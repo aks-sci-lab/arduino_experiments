@@ -219,6 +219,8 @@
     // 팀 이름으로 입장 (가족 행사): 빈 조 자리 하나를 그 팀 이름으로 잡음 → { jo, num: 1, name, group }
     function joinTeam(url, o, fetchImpl) { return post(url, { action: 'teamJoin', 'class': o.classCode, name: String(o.name || ''), device: o.device || '' }, fetchImpl, 20000); }
     // 수업 정보 새로 읽기 (선생님이 행사 설정을 고친 뒤)
+    // 교사: 팀 자리를 새 폰에 넘기기 (6차 상 1, 주인 교사만)
+    function teamRelease(space, jo, fetchImpl) { return post('lab:' + space, { action: 'teamRelease', jo: Number(jo) }, fetchImpl, 20000); }
     function classInfo(url, classCode, fetchImpl) { return post(url, { action: 'classInfo', 'class': classCode }, fetchImpl, 15000); }
     function classDone(space, done, fetchImpl) { return post('lab:' + space, { action: 'classDone', done: !!done }, fetchImpl, 20000); }
     function classStage(space, stage, fetchImpl) { return post('lab:' + space, { action: 'classStage', stage: Number(stage) }, fetchImpl, 20000); }
@@ -256,7 +258,7 @@
         normalizeClass: normalizeClass, isClassCode: isClassCode, splitGroups: splitGroups, groupFor: groupFor,
         studentUrl: studentUrl, readClassParam: readClassParam,
         studentState: studentState, submissionText: submissionText, checkCustom: checkCustom, agoText: agoText, stepName: stepName, summarize: summarize,
-        ping: ping, createClass: createClass, joinInfo: joinInfo, joinTeam: joinTeam, classInfo: classInfo, classSetup: classSetup, classStage: classStage, classDone: classDone, classLesson: classLesson, answerSave: answerSave, answerMine: answerMine, answerList: answerList, mediaSave: mediaSave, mediaGet: mediaGet, gateSteps: gateSteps, stageInfo: stageInfo, canFlow: canFlow, flowOf: flowOf, STEPS_HD: STEPS_HD, HD_OF: HD_OF, FLOW_NAMES: FLOW_NAMES, STAGE_ALL: STAGE_ALL, heartbeat: heartbeat, leaveSeat: leaveSeat, classStatus: classStatus,
+        ping: ping, createClass: createClass, joinInfo: joinInfo, joinTeam: joinTeam, teamRelease: teamRelease, classInfo: classInfo, classSetup: classSetup, classStage: classStage, classDone: classDone, classLesson: classLesson, answerSave: answerSave, answerMine: answerMine, answerList: answerList, mediaSave: mediaSave, mediaGet: mediaGet, gateSteps: gateSteps, stageInfo: stageInfo, canFlow: canFlow, flowOf: flowOf, STEPS_HD: STEPS_HD, HD_OF: HD_OF, FLOW_NAMES: FLOW_NAMES, STAGE_ALL: STAGE_ALL, heartbeat: heartbeat, leaveSeat: leaveSeat, classStatus: classStatus,
         myClasses: myClasses, classExport: classExport, deleteClass: deleteClass, reopenCode: reopenCode, expireText: expireText
     };
 });

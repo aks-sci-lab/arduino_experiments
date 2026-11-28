@@ -225,7 +225,12 @@ service cloud.firestore {
                     request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 24 &&
                     shortStr(request.resource.data.key, 24) && shortStr(request.resource.data.device, 20) &&
                     request.resource.data.createdAt == request.time && okExpire(request.resource.data);
-      allow update: if false;
+      // 🔁 팀 자리를 새 폰에 넘기기 (6차 상 1, js/lab-store.js teamRelease·teamJoin): 바뀌는 칸은 uid·device 뿐, 이름·key·조 번호 그대로
+      //  ① 주인 교사만 자리를 풂 (uid → '') ② 풀린 자리는 같은 이름(key)으로 들어온 폰이 자기 uid 로 잡음 — 다른 팀은 이름이 달라 못 잡음
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'device']) &&
+                    shortStr(request.resource.data.device, 20) &&
+                    ((isOwner(space) && request.resource.data.uid == '') ||
+                     (resource.data.uid == '' && request.resource.data.uid == request.auth.uid));
       allow delete: if isOwner(space);
     }
     // ----- 🎯 도전 장면 사진·영상 (필름통 로켓 팀 수업, 2026-11-23, js/lab-store.js mediaSave) -----
