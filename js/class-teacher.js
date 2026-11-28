@@ -115,6 +115,7 @@
             repRows(c, joined, part, cur).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('📏 한 번만 잰 값'); });
             newRows(rows, Date.now()).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🆕 새로 들어옴'); });
             rows.filter(function (r) { return r.free; }).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔁 새 폰 기다림'); });
+            var handed = handedGet(c.space);   // 넘긴 자리를 새 폰이 다시 잡음 → 알림 (챙길 팀이 아니라 팀 칸에)
             idle.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('💤 5분+'); });
             // 🛠 만들기를 아직 못 끝낸 팀 (가상 수업 5차 상 1)
             joined.filter(function (r) { return r.build === 0; }).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🛠 만들기 미완'); });
@@ -124,6 +125,7 @@
                     (r.points != null ? '<span class="note">잰 것 ' + esc(r.points) + '</span>' : '') +
                     // 🔁 폰을 바꿨거나 기억을 잃어 '같은 이름' 으로 막힌 팀: 이 자리를 새 폰에 넘김 (6차 상 1)
                     (r.free ? '<span class="note ct-rp-free">🔁 새 폰을 기다려요 — 같은 이름으로 들어오면 이어져요</span>'
+                        : handed[r.jo] ? '<span class="note ct-rp-free">🔁 새 폰으로 이어 함</span><button type="button" class="ct-rp-hand" data-handjo="' + esc(r.jo) + '" data-handname="' + esc(r.name) + '">🔁 새 폰에 넘기기</button>'
                         : '<button type="button" class="ct-rp-hand" data-handjo="' + esc(r.jo) + '" data-handname="' + esc(r.name) + '">🔁 새 폰에 넘기기</button>') + '</div>';
             });
         } else {
@@ -179,12 +181,13 @@
         if (h) {
             var c = watched(); if (!c) return;
             var nm = h.dataset.handname || '';
-            if (!window.confirm('‘' + nm + '’ 팀 자리를 새 폰에 넘길까요?\n\n지금 그 팀 폰은 더 보내지 못하고, 새 폰에서 같은 팀 이름(‘' + nm + '’)으로 들어오면 점수·측정을 이어 받아요.\n폰을 바꿨거나, 다른 앱·사생활 보호 창으로 열어 ‘같은 이름’ 으로 막힌 팀일 때만 눌러 주세요.')) return;
+            if (!window.confirm('‘' + nm + '’ 팀 자리를 새 폰에 넘길까요?\n\n지금 그 팀 폰은 더 보내지 못하고, 새 폰에서 같은 팀 이름(‘' + nm + '’)으로 들어오면 점수·측정을 이어 받아요.\n폰을 바꿨거나, 다른 앱·사생활 보호 창으로 열어 ‘같은 이름’ 으로 막힌 팀일 때만 눌러 주세요.\n\n👉 넘긴 뒤 그 팀에게 ‘이 폰으로 지금 바로 다시 들어오세요(시작하기)’ 라고 말해 주세요.')) return;
             h.disabled = true;
             CC.teamRelease(c.space, Number(h.dataset.handjo)).then(function (r) {
                 if (!r || !r.ok) { h.disabled = false; presentToast('넘기지 못했어요: ' + ((r && r.error) || '다시 눌러 주세요')); return; }
                 var t = state.last && (state.last.teams || []).filter(function (x) { return x.jo === r.jo; })[0];
                 if (t) t.free = true;
+                handedSet(c.space, r.jo);
                 state.boardRows = null; renderPop();
                 presentToast('🔁 ‘' + r.name + '’ 팀 자리를 열었어요 — 새 폰에서 같은 이름으로 들어오면 이어져요');
             });
@@ -950,6 +953,9 @@
         return rows.filter(function (r) { return r.joined && r.joinAt && r.joinAt - first > 300000 && now - r.joinAt < 300000; });
     }
     // 단계를 연 지 2분 안에는 앞 단계 팀을 '↩ 앞 단계' 로 세지 않음 (하던 측정을 마치는 중, 6차 중 6)
+    // 이 브라우저에서 자리를 넘긴 팀 (수업마다): 다시 잡히면 📋 팀 칸에 '🔁 새 폰으로 이어 함'
+    function handedGet(space) { try { return JSON.parse(localStorage.getItem('ct-handed:' + space) || '{}') || {}; } catch (e) { return {}; } }
+    function handedSet(space, jo) { var o = handedGet(space); o[jo] = 1; try { localStorage.setItem('ct-handed:' + space, JSON.stringify(o)); } catch (e) { /* 저장 못 함 */ } }
     function stageFresh(c) { return !!(c && state.stageAt && state.stageAtSpace === c.space && Date.now() - state.stageAt < 120000); }
     function presentStatus(c, si) {
         var st = state.last; if (!st) return '';

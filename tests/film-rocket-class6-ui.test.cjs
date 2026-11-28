@@ -79,6 +79,11 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         await shot(T, 'teacher-handover-4k150.png');
         await T.keyboard.press('Escape');
         await A2.click('#ev-start'); await joined(A2);
+        // 교사 📋: 다시 잡힌 자리는 '🔁 새 폰으로 이어 함'
+        await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #rpSum:not([hidden])');
+        await T.waitForFunction(() => /새 폰으로 이어 함/.test(document.getElementById('rpCells').textContent), null, { timeout: 20000 });
+        assert.doesNotMatch(await T.textContent('#rpCare'), /새 폰 기다림/);
+        await T.keyboard.press('Escape');
         const s2 = await state(A2);
         assert.deepEqual([s2.team.name, s2.team.jo, s2.quiz.gas && s2.quiz.gas.correct, s2.t1.trials.length, s2.t1.changed], ['별빛가족', 1, true, 4, 'temp'], '자리·점수·측정을 이어 받음');
         // (예전 폰이 더 쓰지 못하는 것은 규칙 시험 tests/firestore-rules-team-handover.test.cjs)
