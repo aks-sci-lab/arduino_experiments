@@ -138,7 +138,8 @@ test('팀 이름 수업 (가짜 저장소): 입장·같은 이름 막기·자리
     assert.equal((await core.handle(Object.assign({}, body, { space: '' }), { uid: 'a' })).ok, false, '수업 공간이 아니면 못 씀');
     assert.equal((await core.handle(body, { uid: 'a' })).ok, true);
     const st = await core.handle({ action: 'classStatus', space: c.space }, T);
-    assert.deepEqual(st.teams, [{ jo: 1, name: '별빛 가족' }, { jo: 2, name: '달님' }]);
+    assert.deepEqual(st.teams.map(t => ({ jo: t.jo, name: t.name })), [{ jo: 1, name: '별빛 가족' }, { jo: 2, name: '달님' }]);
+    assert.ok(st.teams.every(t => t.at && !t.free), '들어온 때(🆕 새로 들어옴), 자리가 풀리지 않음');
     assert.equal(st.submissions[0].summary['팀 점수'], 10);
     // 설정 고치기는 주인만
     assert.equal((await core.handle({ action: 'classSetup', space: c.space, setup: { targetTime: 20 } }, { uid: 'x', google: true })).ok, false);

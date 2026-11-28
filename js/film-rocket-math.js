@@ -292,6 +292,8 @@
         var rep = rows.some(function (r) { return r.n >= 2; });
         if (rows.length < 2 || !rep) return { rows: rows, rep: rep, verdict: '' };
         var ab = pairRows(rows, plan), a = ab[0], b = ab[1];
+        // 견주는 두 값 모두 2번 이상 재야 흔들림을 앎 — 한 번만 잰 값이 있으면 '더 재야 해요' (6차 상 3)
+        if (a.n < 2 || b.n < 2) return { rows: rows, rep: rep, pair: [a.value, b.value], verdict: 'more', need: (a.n < 2 ? [a.value] : []).concat(b.n < 2 ? [b.value] : []) };
         return { rows: rows, rep: rep, pair: [a.value, b.value], verdict: a.lo <= b.hi && b.lo <= a.hi ? 'overlap' : 'clear' };
     }
     function cleanShort(t) { return String(t == null ? '' : t).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); }
@@ -320,7 +322,14 @@
         out['로켓 발사 수'] = t2.length + ch2.length;
         // 바꾼 조건의 값 가짓수 (1 이하 = 아직 한 가지 값으로만 잼 → 교사 발표 화면 '값 안 바꾼 팀')
         // 2026-11-27: 두 칸을 한 칸으로 ('1차시·2차시', 예 '2·1') — 요약 칸 20개 안에 '만들기' 자리를 내려고. 교사 화면은 예전 두 칸도 읽음
-        out['값 가짓수'] = valueKinds(t1) + '·' + valueKinds(t2);
+        //  6차 중 6: 두 값은 쟀는데 견줄 ① · ② 가운데 한 번만 잰 값이 있으면 뒤에 '*' (예 '2*·0' → 교사 📋 '📏 한 번만 잰 값')
+        var rep = function (part) {
+            var p = st[part] || {}, defs = part === 't2' ? vars2(s) : vars1(s), d = defs[p.changed];
+            if (!d || valueKinds(p.trials) < 2) return '';
+            var plan = planOf(p), sp = spread(byValue((p.trials || []).map(function (t) { return { value: t.value, y: part === 't2' ? t.pct : t.y }; }), d, plan), plan);
+            return sp.verdict === 'more' || sp.verdict === '' ? '*' : '';
+        };
+        out['값 가짓수'] = valueKinds(t1) + rep('t1') + '·' + valueKinds(t2) + rep('t2');
         // 🛠 만들기 (2026-11-27 가상 수업 5차 상 1): 2차시 만들기 화면을 연 팀만 — 1 다 만듦 · 0 아직 (교사 📋 진행 상황 '챙길 팀')
         if (st.build) out['만들기'] = st.build.done ? 1 : 0;
         // 예측·정리 문장 (교사 결과판 '💬 생각'): 짧은 글만, 40자까지

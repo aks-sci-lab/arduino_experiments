@@ -118,6 +118,7 @@
     }
     // 진짜 인터넷 문제만 (js/lab-store.js 가 network: true 를 붙임). 익명 로그인 꺼짐·권한·한도 같은 오류는 그 문구를 그대로 보여 줌
     function isNetErr(r) { return !!(r && r.network); }
+    function offlineNow() { return !!(CLASS && !PRESENT && st.team && (net.lastNet || (typeof navigator !== 'undefined' && navigator.onLine === false)) && (st.dirty || net.lastNet)); }
     function queueSend() {
         if (!share) return;
         clearTimeout(net.sendTimer);
@@ -133,7 +134,9 @@
         var rev = st.rev || 0;
         var r = await share.send();
         if (r && r.ok) {
+            var wasOff = !!app.querySelector('.ev-wait.ev-off');   // '연결되면 보낼게요' 를 띄워 둔 화면 → ✅ 로 바꿈
             st.sentAt = new Date().toISOString(); net.lastErr = ''; net.lastNet = false;
+            if (wasOff && st.screen === 'sent' && app.getAttribute('data-screen') === 'sent') setTimeout(function () { if (st.screen === 'sent') show('sent', { back: true, follow: true }); }, 0);
             st.dirty = (st.rev || 0) !== rev;   // 보내는 동안 또 바뀌었으면 한 번 더
             if (st.dirty) queueSend();
         } else if (r && r.busy) queueSend();
@@ -145,11 +148,33 @@
         net.timer = setInterval(function () { if (st.dirty || (st.team && st.team.pending)) sendNow(); }, 20000);
         window.addEventListener('online', function () { sendNow(); });
     }
+    // 🔁 선생님이 넘겨 준 팀 자리 (6차 상 1): 예전 폰이 마지막으로 보낸 팀 줄(js/film-rocket-math.js payload)에서 점수·측정·답을 이어 받음
+    //  이 폰에 이미 그 팀 기록이 있으면 더 많은 쪽을 남김 (같은 이름으로 다시 들어온 폰)
+    function takeOver(prev) {
+        var p = null; try { p = prev && prev.data ? JSON.parse(prev.data) : null; } catch (e) { p = null; }
+        if (!p || typeof p !== 'object') return;
+        var more = function (a, b) { return ((a && a.length) || 0) >= ((b && b.length) || 0) ? a : b; };
+        if (p.quiz && typeof p.quiz === 'object') Object.keys(p.quiz).forEach(function (k) { if (!(st.quiz[k] && st.quiz[k].tries)) st.quiz[k] = p.quiz[k]; });
+        if (p.think) { st.think.first = Object.assign({}, p.think.first || {}, st.think.first); st.think.last = Object.assign({}, p.think.last || {}, st.think.last); }
+        ['t1', 't2'].forEach(function (k) {
+            var o = p[k]; if (!o || !o.changed) return;
+            var cur = st[k];
+            if ((cur.trials || []).length > (o.trials || []).length) return;   // 이 폰 기록이 더 많음
+            cur.changed = o.changed; if (o.plan) cur.plan = o.plan.slice(0, 2);
+            if (o.base) cur.base = Object.assign({}, o.base);
+            cur.trials = more(o.trials, cur.trials).slice(); cur.challenge = more(o.challenge, cur.challenge).slice();
+            if (o.why) cur.why = o.why;
+            if (p.guess && p.guess[k]) cur.guess = p.guess[k];
+        });
+        if (p.concl) st.concl = Object.assign({}, p.concl, st.concl || {});
+        if (p.build && p.build.done) st.build = Object.assign(st.build || { steps: {} }, { done: true });
+        st.takenOver = new Date().toISOString();
+    }
     async function tryJoin(name, quiet) {
         net.joining = true;
         var r = await share.joinTeam(name);
         net.joining = false;
-        if (r.ok) { st.team = { name: r.name, jo: r.jo, joined: true }; st.dirty = true; save(); renderTop(); queueSend(); }
+        if (r.ok) { if (r.takeover) takeOver(r.prev); st.team = { name: r.name, jo: r.jo, joined: true }; st.dirty = true; save(); renderTop(); queueSend(); }
         else if (!isNetErr(r) && quiet && st.team) { st.team.problem = r.error; save(); renderTop(); }
         return r;
     }
@@ -169,7 +194,12 @@
     // 측정 중(🎥 녹화·⏱ 초시계·장면 고르기·세 곳 누르기, 👀 눈으로 고르기 전)이면 화면을 바꾸지 않음
     // (촬영 안내 t2-film 은 아직 발사 전이라 막지 않음. 눈으로 고르기 화면은 고르면 바로 결과로 넘어가고 ← 뒤로도 있음)
     var BUSY_RE = /measure$|^t2-hand$|-ch-check$/;
-    function busy() { return (BUSY_RE.test(st.screen) || (st.screen === 't2-build' && st.build && !st.build.done && Object.keys(st.build.steps || {}).some(function (x) { return st.build.steps[x]; }) && following() && lessonNow().key !== 'build')) && app.getAttribute('data-screen') === st.screen; }
+    function busy() { return BUSY_RE.test(st.screen) && app.getAttribute('data-screen') === st.screen; }
+    // 🛠 만들기를 시작하고 아직 안 끝낸 팀 (6차 상 2): 응답 장이 오면 그 답 칸을 먼저, 답하면(또는 물음이 없는 장이면) 만들기로 돌아감
+    function buildPending() {
+        var b = st.build;
+        return !!(b && !b.done && Object.keys(b.steps || {}).some(function (x) { return b.steps[x]; }) && following() && !PRESENT && lessonNow().stage === 't2' && lessonNow().key !== 'build');
+    }
     // 측정 화면은 처음부터 다시 (조건 화면으로), 나머지는 그 화면 그대로
     function resumeId(id) { return /measure$/.test(id) ? id.replace(/measure$/, 'cond') : id; }
     // 선생님이 내 단계보다 뒤 단계를 열었을 때 위에 늘 보이는 띠
@@ -239,7 +269,7 @@
             '<p class="ev-small">QR 이 안 되면 메인 화면 → <b>학생</b> → 수업 코드 <b class="ev-code">' + esc(CLASS) + '</b> 넣기</p>' +
             '<p class="ev-small">💾 이 폰에 먼저 저장해 둔 답은 다시 연결되면 저절로 보내요.</p>';
     }
-    window.addEventListener('offline', function () { renderTop(); });
+    window.addEventListener('offline', function () { renderTop(); if (st.screen === 'sent' && st.dirty) show('sent', { back: true, follow: true }); });
     window.addEventListener('online', function () { renderTop(); });
     // 응답 장 가운데 놓기용 창 높이 (css/film-rocket.css --ev-vh): 발표용 틀의 zoom 을 나눠 실제 창 높이에 맞춤
     function setVh() {
@@ -406,11 +436,12 @@
     function followTarget() {
         var t = followTarget0();
         if (typeof t === 'string' && t !== 'wait' && t !== 'sent' && t !== 'end-card') { var miss = missedQuiz(); if (miss) return miss; }
+        if (buildPending() && (t === 'wait' || t === 'sent' || (t && t.free))) return 't2-build';
         return t;
     }
     function followTarget0() {
         var k = lessonNow().key || '';
-        if (DO_PART[k]) return { free: DO_PART[k] };
+        if (DO_PART[k]) { if (!(st.seenDo && st.seenDo[DO_PART[k]])) { st.seenDo = st.seenDo || {}; st.seenDo[DO_PART[k]] = 1; } return { free: DO_PART[k] }; }
         if (CH_PART[k]) return { free: CH_PART[k], ch: true };
         if (conceptOf(k)) return st.think.first[k] ? 'sent' : 'think-' + k;
         if (SEQ[k]) return seqTarget(k);
@@ -450,6 +481,8 @@
     }
     function followRedirect(id, opt) {
         if (!following() || id === 'enter' || id === 'locked') return id;
+        if (st.extra && st.extra.key === (lessonNow().key || '') && stageOf(id) === st.extra.part) return id;   // ⏱ 남은 측정 마저 하기 (선생님이 장을 넘기기 전까지)
+        if (st.changing && (id === 'q-' + st.changing || id === 'think-' + st.changing) && changingNow(st.changing)) return id;   // ✏️ 풀이 전 답 바꾸기
         if (id === 't2-build' && !(st.build && st.build.done)) return id;   // 마저 만들기 (상 1)
         if (busy() && /measure$|^t2-hand$/.test(id) && !(opt && opt.follow)) return id;   // 측정 화면을 다시 그리는 것은 그대로 (측정을 마치고 결과로 가면 띄운 장에 맞춤)
         var t = followTarget();
@@ -539,12 +572,31 @@
     // 수업 중 팀 폰 대기 화면 (2026-11-23 선생님 '응답한 답과 화면을 보세요만'): 👀 앞 화면을 봐요 · 팀 이름 · 우리가 낸 답(이 차시, 최근 3줄)
     SCREENS['wait'] = function () {
         return { html: '<div class="ev-hero ev-wait"><div class="ev-hero-ic" aria-hidden="true">👀</div><h2>앞 화면을 봐요</h2>' +
-            '<p class="ev-wait-team">👨‍👩‍👧 <b>' + esc(st.team ? st.team.name : PRESENT ? '팀 이름' : '') + '</b></p></div>' + buildLine() + sentList(), mount: mountBuildLine };
+            '<p class="ev-wait-team">👨‍👩‍👧 <b>' + esc(st.team ? st.team.name : PRESENT ? '팀 이름' : '') + '</b></p></div>' + buildLine() + measureLine() + sentList(), mount: mountBuildLine };
     };
     /* 🛠 만들기를 못 끝낸 팀 (가상 수업 5차 상 1): 만들기 장을 넘긴 뒤에도 대기·보냄 화면에 '마저 만들기' → 만들기 화면 (다 만들면 지금 장으로) */
     function buildLeft() { return !!(following() && !PRESENT && !(st.build && st.build.done) && (lessonNow().stage === 't2' || stageOf(st.screen) === 't2') && lessonNow().key !== 'build'); }
     function buildLine() { return buildLeft() ? '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next warn" id="ev-build-back">🛠 마저 만들기 →</button></div>' : ''; }
-    function mountBuildLine(el) { var b = el.querySelector('#ev-build-back'); if (b) b.addEventListener('click', function () { show('t2-build', { back: true }); }); }
+    function mountBuildLine(el) {
+        var b = el.querySelector('#ev-build-back'); if (b) b.addEventListener('click', function () { show('t2-build', { back: true }); });
+        var m = el.querySelector('#ev-measure-back'); if (m) m.addEventListener('click', function () { var part = m.dataset.part; st.extra = { part: part, key: lessonNow().key || '' }; save(); show(doEntry(part), { back: true }); });
+    }
+    /* ⏱ 측정 장이 지나갔는데 아직 덜 잰 팀 (6차 중 3): 대기·보냄 화면에 '남은 측정 마저 하기' → 그 차시 측정 (선생님이 다음 장으로 넘기면 그 장에 맞춤, 재는 중이면 끝날 때까지 그대로) */
+    function measureLeft() {
+        if (!following() || PRESENT) return '';
+        var L = lessonNow(), si = { think: 0, t1: 1, t2: 2, end: 3 }[L.stage];
+        for (var j = 0; j < 2; j++) {
+            var part = ['t1', 't2'][j], p = st[part];
+            // 측정 장을 이미 지나간 뒤(그 차시 측정 장을 한 번 띄웠고 지금은 다른 장), 그 차시나 바로 다음 차시 동안만
+            if (!(st.seenDo && st.seenDo[part]) || DO_PART[L.key] === part || !(si === j + 1 || si === j + 2)) continue;
+            if (!p.changed || stageLocked(part)) continue;
+            var d = ensureBase(part)[p.changed]; if (!d) continue;
+            var plan = M.planOf(p), sp = M.spread(M.byValue(p.trials.map(function (t) { return { value: t.value, y: part === 't1' ? t.y : t.pct }; }), d, plan), plan);
+            if (M.valueKinds(p.trials) < 2 || sp.verdict === 'more' || sp.verdict === '') return part;
+        }
+        return '';
+    }
+    function measureLine() { var part = measureLeft(); return part ? '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next secondary" id="ev-measure-back" data-part="' + part + '">⏱ ' + (part === 't1' ? '1차시' : '2차시') + ' 남은 측정 마저 하기</button></div>' : ''; }
     // 선생님이 앞 화면에서 풀이를 열었을 때: 지금 장의 핵심 개념 정의(힘·가속도·압력 등)를 폰에도 함께 보여 줌
     function revealedDef() {
         var L = lessonNow(), k = L && L.key;
@@ -567,9 +619,33 @@
     SCREENS['sent'] = function () {
         var L = lessonNow(), def = revealedDef();
         var sub = L && L.key === 'end-think' && !L.reveal ? '앞 화면에서 풀이를 열면 처음 생각 → 지금 생각 비교가 나와요' : '앞 화면을 봐요';
-        return { html: '<div class="ev-hero ev-wait"><div class="ev-hero-ic" aria-hidden="true">✅</div><h2>보냈어요</h2><p class="ev-wait-sub">' + sub + '</p>' +
-            '<p class="ev-wait-team">👨‍👩‍👧 <b>' + esc(st.team ? st.team.name : '') + '</b></p></div>' + def + buildLine() + sentList(), mount: mountBuildLine };
+        // 끊긴 동안은 '보냈어요' 대신 '연결되면 보낼게요' (폰에 저장됨) — 보내지면 ✅ 로 바뀜 (6차 중 1)
+        var off = offlineNow();
+        return { html: '<div class="ev-hero ev-wait' + (off ? ' ev-off' : '') + '"><div class="ev-hero-ic" aria-hidden="true">' + (off ? '📶' : '✅') + '</div><h2>' + (off ? '연결되면 보낼게요' : '보냈어요') + '</h2>' +
+            (off ? '<p class="ev-wait-sub">폰에 저장했어요 · 와이파이가 다시 잡히면 저절로 보내요</p>' : '') + '<p class="ev-wait-sub">' + sub + '</p>' +
+            '<p class="ev-wait-team">👨‍👩‍👧 <b>' + esc(st.team ? st.team.name : '') + '</b></p></div>' + def + changeLine() + buildLine() + measureLine() + sentList(), mount: function (el) { mountBuildLine(el); mountChange(el); } };
     };
+    // ✏️ 풀이 전 답 바꾸기 (6차 중 2): 응답 장에서 고른 답은 앞 화면에서 풀이를 열기 전까지 다시 고를 수 있음 (점수는 한 번 고른 것으로)
+    function changeKey() {
+        if (!following() || PRESENT) return '';
+        var k = lessonNow().key || '', cand = [k].concat((SEQ[k] || []).filter(function (x) { return M.QUIZ[x]; })).reverse();
+        for (var i = 0; i < cand.length; i++) {
+            var x = cand[i];
+            if (conceptOf(x) && st.think.first[x] && held(x)) return x;
+            if (M.QUIZ[x] && SCREENS['q-' + x] && st.quiz[x] && st.quiz[x].tries === 1 && held(x)) return x;
+        }
+        return '';
+    }
+    function changeLine() {
+        var k = changeKey();
+        return k ? '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next secondary" id="ev-change-ans" data-ck="' + k + '">✏️ 방금 고른 답 바꾸기</button></div>' : '';
+    }
+    function mountChange(el) {
+        var b = el && el.querySelector('#ev-change-ans');
+        if (b) b.addEventListener('click', function () { var k = b.dataset.ck; st.changing = k; save(); show(conceptOf(k) ? 'think-' + k : 'q-' + k, { back: true, change: true }); });
+    }
+    function changingNow(k) { return !!(st.changing === k && following() && held(k)); }
+    var CHANGE_TXT = '<p class="ev-small ev-late ev-keep" role="status">✏️ 다시 골라요 — 앞 화면에서 풀이가 나오기 전까지 바꿀 수 있어요</p>';
     // 우리가 낸 답: 선생님이 띄운 응답 장에서 고른(보낸) 답을 폰에만 적어 둠 (선생님께 보내는 자료는 그대로)
     function logAnswer(word, text) {
         if (!following() || PRESENT) return;
@@ -732,13 +808,19 @@
                 msg.textContent = '⏳ 입장하는 중…';
                 var r = await tryJoin(name, false);
                 btn.disabled = false;
-                if (r.ok) { if (r.again) alert('이 폰은 이미 ‘' + r.name + '’ 팀이에요. 그 팀으로 이어서 해요.'); show('think-intro'); return; }
+                if (r.ok) {
+                    if (r.again) alert('이 폰은 이미 ‘' + r.name + '’ 팀이에요. 그 팀으로 이어서 해요.');
+                    else if (r.takeover) alert('🔁 선생님이 넘겨 준 ‘' + r.name + '’ 팀 자리로 이어서 해요.' + (r.prev ? ' 점수·측정도 이어 받았어요.' : ''));
+                    show('think-intro'); if (following()) followApply(); return;
+                }
                 if (isNetErr(r)) {   // 인터넷이 끊김 → 폰에 저장하고 진행, 연결되면 다시 입장
                     st.team = { name: name, pending: true }; st.dirty = true; save();
                     alert('인터넷이 연결되지 않았어요. 이 폰에 저장하고 계속해요. 연결되면 저절로 선생님께 보내요.');
                     show('think-intro'); retryLoop(); return;
                 }
                 // 인터넷 문제가 아님 (예: 익명 로그인 꺼짐·권한) → 진짜 이유를 그대로. 선생님이 고친 뒤 다시 누르면 됨
+                // 같은 이름으로 막힘 (폰을 바꿨거나 다른 앱·사생활 보호 창): 선생님이 자리를 넘겨 줄 수 있다고 크게 (6차 상 1)
+                if (r.sameName) { msg.innerHTML = '⚠ <b>같은 이름의 팀이 벌써 있어요.</b><br>🙋 <b>우리 팀이 맞으면 선생님께 팀 이름을 말해요</b> — 선생님이 팀 자리를 이 폰으로 넘겨 줄 수 있어요. 넘겨 주면 <b>[시작하기]</b> 를 다시 눌러요.<br><small>다른 팀이면 다른 이름을 정해 주세요 (예: 이름 뒤에 숫자).</small>'; return; }
                 msg.textContent = '⚠ ' + r.error;
                 if (!/같은 이름|자리가 다 찼|팀 이름을 넣어/.test(String(r.error || ''))) alert('입장하지 못했어요: ' + r.error + '\n선생님께 이 화면을 보여 주세요.');
             });
@@ -781,14 +863,15 @@
     function conceptScreen(c, next, final) {
         return function () {
             if (!final) {
-                var picked = st.think.first[c.key];
-                var html = '<p class="ev-kicker">내 생각</p><h2>' + esc(c.q) + '</h2>' + choiceList(c.opts, picked) +
+                var picked = st.think.first[c.key], chg = changingNow(c.key);
+                if (chg) picked = '';
+                var html = '<p class="ev-kicker">내 생각</p><h2>' + esc(c.q) + '</h2>' + (chg ? CHANGE_TXT : '') + choiceList(c.opts, picked) +
                     (picked ? '<div data-lesson-answer="' + c.key + '">' + defBox(c.def, c.word + '의 과학적 정의', c.key).replace(' data-lesson-answer="' + c.key + '"', '') + '<p class="ev-ex">💡 ' + esc(c.ex) + '</p></div>' : '<p class="ev-small">정답이 아니어도 괜찮아요. 지금 생각을 골라요.</p>') +
                     nav(next, '다음 →', picked ? '' : ' disabled');
                 return { html: html, mount: function (el) {
                     el.querySelector('.ev-choices').addEventListener('click', function (e) {
-                        var b = e.target.closest('[data-k]'); if (!b || st.think.first[c.key]) return;   // 처음 생각은 한 번만
-                        st.think.first[c.key] = b.dataset.k; logAnswer(c.word, M.optText(c.opts, b.dataset.k)); changed(); show(st.screen, { back: true });
+                        var b = e.target.closest('[data-k]'); if (!b || (st.think.first[c.key] && !changingNow(c.key))) return;   // 처음 생각은 한 번만 (풀이 전 '바꾸기' 만 빼고)
+                        st.changing = null; st.think.first[c.key] = b.dataset.k; logAnswer(c.word, M.optText(c.opts, b.dataset.k)); changed(); show(st.screen, { back: true });
                     });
                 } };
             }
@@ -826,7 +909,17 @@
     // 정의 퀴즈 (점수): 고르면 맞음/틀림, 틀리면 다시 (두 번째 5점)
     function quizScreen(key, next, kicker) {
         return function () {
-            var Q = M.QUIZ[key], q = st.quiz[key] || { tries: 0, correct: false, picks: [] };
+            var Q = M.QUIZ[key], q = st.quiz[key] || { tries: 0, correct: false, picks: [] }, chg = changingNow(key) && q.tries === 1;
+            if (chg) return { html: '<p class="ev-kicker">⭐ 정의 퀴즈' + (kicker ? ' · ' + esc(kicker) : '') + '</p><h2>' + esc(Q.q) + '</h2>' + CHANGE_TXT +
+                '<div class="ev-choices">' + Q.opts.map(function (o) { return '<button type="button" class="ev-choice' + (q.picks[0] === o.k ? ' on' : '') + '" data-k="' + o.k + '">' + esc(o.t) + '</button>'; }).join('') + '</div>',
+                mount: function (el) {
+                    el.querySelector('.ev-choices').addEventListener('click', function (e) {
+                        var b = e.target.closest('[data-k]'); if (!b) return;
+                        var cur = st.quiz[key];
+                        if (changingNow(key) && cur && cur.tries === 1) { cur.picks = [b.dataset.k]; cur.correct = b.dataset.k === 'ok'; logAnswer(Q.word, '바꿈: ' + M.optText(Q.opts, b.dataset.k)); }
+                        st.changing = null; changed(); show(st.screen, { back: true });
+                    });
+                } };
             if (q.tries && held(key)) return { html: '<p class="ev-kicker">⭐ 정의 퀴즈' + (kicker ? ' · ' + esc(kicker) : '') + '</p><h2>' + esc(Q.q) + '</h2>' + heldChoices(Q.opts, q.picks) + HOLD_TXT + nav(next, '다음 →') };
             var last = q.picks[q.picks.length - 1];
             var done = q.correct || q.tries >= 3;
@@ -1125,7 +1218,8 @@
         }).join('') + '</tbody></table>' +
             // 차이가 흔들림보다 큰가요? (같은 조건 반복이 있을 때만)
             (sp.verdict ? '<div class="ev-def ev-spread" data-spread="' + sp.verdict + '"><p>↕ <b>차이가 흔들림보다 큰가요?</b></p><p>' +
-                (sp.verdict === 'clear' ? '✅ ' + pairTxt + '의 범위가 겹치지 않아요. 바꾼 조건 때문에 달라졌다고 말할 수 있어요.'
+                (sp.verdict === 'more' ? '🤔 ' + sp.need.map(function (v) { return esc(d.label(v)); }).join('·') + ' 은(는) 한 번만 쟀어요. 같은 조건으로 한 번 더 ' + (part === 't1' ? '재면' : '쏘면') + ' 차이가 흔들림보다 큰지 알 수 있어요.'
+                    : sp.verdict === 'clear' ? '✅ ' + pairTxt + '의 범위가 겹치지 않아요. 바꾼 조건 때문에 달라졌다고 말할 수 있어요.'
                     : '🤔 ' + pairTxt + '의 범위가 겹쳐요. 같은 조건에서도 이만큼 흔들려서, 차이가 있다고 말하기 어려워요. 값을 더 크게 바꿔 볼까요?') + '</p></div>' : '')
             : '<p class="ev-small">아직 잰 값이 없어요.</p>';
     }

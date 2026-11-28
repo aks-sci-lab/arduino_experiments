@@ -417,6 +417,8 @@ button.ct-rp-cell { cursor: pointer; }
 .ct-rp-cell.care { border: 2px solid var(--c-warn-text); background: var(--c-warn-bg); }
 .ct-rp-cell.empty { opacity: .65; }
 .ct-rp-cell .note { font-size: .8rem; }
+.ct-rp-hand { margin-top: 4px; min-height: 44px; padding: 4px 10px; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-bg, #fff); color: var(--c-primary); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.ct-rp-free { color: var(--c-primary); font-weight: 700; }
 #runPane.in-pop #stageCard { grid-area: stage; overflow: auto; padding: var(--sp-2) var(--sp-3); }
 #runPane.in-pop #stageCard > .note:first-child, #runPane.in-pop #stageWait { display: none !important; }
 #runPane.in-pop .ct-stage-now { font-size: 1.1rem; margin: 0 0 var(--sp-1); }

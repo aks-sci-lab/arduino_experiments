@@ -348,7 +348,7 @@
         }
         // ----- 팀 이름으로 입장 (mode 'team') -----
         async function teamList(c, live) {
-            return (await db.query('labClasses/' + c.space + '/teams', [], live ? { live: true } : undefined)).map(function (r) { return { jo: Number(r.id), name: String(r.data.name || ''), key: String(r.data.key || ''), uid: String(r.data.uid || '') }; })
+            return (await db.query('labClasses/' + c.space + '/teams', [], live ? { live: true } : undefined)).map(function (r) { return { jo: Number(r.id), name: String(r.data.name || ''), key: String(r.data.key || ''), uid: String(r.data.uid || ''), at: iso(r.data.createdAt) }; })
                 .filter(function (t) { return t.jo >= 1; }).sort(function (a, x) { return a.jo - x.jo; });
         }
         async function teamJoin(b, auth) {
@@ -366,7 +366,15 @@
                     var g0 = (c.groups || []).filter(function (x) { return Number(x.jo) === mine.jo; })[0];
                     return { ok: true, again: true, jo: mine.jo, num: 1, name: mine.name, group: g0 ? g0.code : '' };
                 }
-                if (teams.some(function (t) { return t.key === key; })) fail('같은 이름의 팀이 벌써 있어요. 다른 이름을 정해 주세요 (예: 이름 뒤에 숫자).');
+                var same = teams.filter(function (t) { return t.key === key; })[0];
+                if (same && same.uid === '') {
+                    // 🔁 선생님이 이 팀 자리를 풀어 둠 (폰을 바꿨거나 기억을 잃은 팀, 6차 상 1) → 같은 이름으로 들어온 이 폰이 그 자리(조 번호)를 이어 받음
+                    var gs = (c.groups || []).filter(function (x) { return Number(x.jo) === same.jo; })[0];
+                    try { await db.update('labClasses/' + c.space + '/teams/' + same.jo, { uid: auth.uid, device: DEVICE_RE.test(device) ? device : '' }); }
+                    catch (e) { if (!/permission|insufficient/i.test(String(e && (e.code || '') + (e.message || '')))) throw e; continue; }   // 같은 순간 다른 폰이 잡음
+                    return { ok: true, takeover: true, jo: same.jo, num: 1, name: same.name, group: gs ? gs.code : '', prev: gs ? await lastTeamItem(c, gs.code) : null };
+                }
+                if (same) { var er = new Error('같은 이름의 팀이 벌써 있어요. 우리 팀이 맞으면 선생님께 팀 이름을 말해요 — 선생님이 팀 자리를 이 폰으로 넘겨 줄 수 있어요. 다른 팀이면 다른 이름을 정해 주세요 (예: 이름 뒤에 숫자).'); er.userError = true; er.sameName = true; throw er; }
                 var used = {}; teams.forEach(function (t) { used[t.jo] = 1; });
                 var g = (c.groups || []).filter(function (x) { return !used[Number(x.jo)]; })[0];
                 if (!g) fail('팀 자리가 다 찼어요 (' + (c.groups || []).length + '팀). 선생님께 알려 주세요.');
@@ -378,6 +386,23 @@
                 }
             }
             fail('팀 자리를 잡지 못했어요. 다시 눌러 주세요.');
+        }
+        // 그 팀의 가장 최근 팀 줄 (자리를 넘겨 받은 새 폰이 점수·측정을 이어 가도록 — 같은 수업 공간의 줄은 학생도 읽을 수 있음)
+        async function lastTeamItem(c, group) {
+            var rows = await db.query(itemsPath(c.space), [['exp', c.exp], ['group', group]]), best = null;
+            rows.forEach(function (r) { if (r.data && Number(r.data.n) && (!best || String(r.data.sentAt) > String(best.sentAt))) best = r.data; });
+            return best ? { data: String(best.data || ''), sentAt: String(best.sentAt || '') } : null;
+        }
+        // 교사: 팀 자리를 새 폰에 넘기기 (6차 상 1) — 그 팀 자리의 폰(uid)만 풀고 이름·조 번호는 그대로. 같은 이름으로 들어오는 폰이 이어 받음
+        async function teamRelease(b, auth) {
+            var c = await ownedClass(b, auth);
+            if (c.mode !== 'team') fail('팀 이름 수업이 아니에요.');
+            var jo = Math.round(Number(b.jo));
+            if (!(jo >= 1 && jo <= (c.groups || []).length)) fail('팀 번호가 올바르지 않습니다.');
+            var t = await db.get('labClasses/' + c.space + '/teams/' + jo);
+            if (!t) fail('아직 그 자리에 들어온 팀이 없어요.');
+            await db.update('labClasses/' + c.space + '/teams/' + jo, { uid: '', device: '' });
+            return { ok: true, jo: jo, name: String(t.name || '') };
         }
         // 수업 정보 다시 받기 (선생님이 행사 설정을 고친 뒤: 저장해 둔 것을 쓰지 않고 새로 읽음)
         async function classInfo(b) {
@@ -749,7 +774,7 @@
             });
             Object.keys(devs).forEach(function (gc) { subs[gc].devices = Object.keys(devs[gc]).length; });
             var out = publicClass(c);
-            if (c.mode === 'team') out.teams = (await teamList(c, true)).map(function (t) { return { jo: t.jo, name: t.name }; });
+            if (c.mode === 'team') out.teams = (await teamList(c, true)).map(function (t) { var o = { jo: t.jo, name: t.name, at: t.at }; if (!t.uid) o.free = true; return o; });   // free = 선생님이 자리를 풀어 새 폰을 기다림
             out.now = db.now().toISOString();
             out.students = students;
             out.submissions = (c.groups || []).map(function (g) { return subs[g.code]; });
@@ -1053,6 +1078,7 @@
                 if (a === 'heartbeat') return await heartbeat(body, auth);
                 if (a === 'leaveSeat') return await leaveSeat(body, auth);
                 if (a === 'teamJoin') return await teamJoin(body, auth);
+                if (a === 'teamRelease') return await teamRelease(body, auth);
                 if (a === 'classInfo') return await classInfo(body);
                 if (a === 'classSetup') return await classSetup(body, auth);
                 if (a === 'classStage') return await classStage(body, auth);
@@ -1092,7 +1118,7 @@
                 if (a === 'bleSensorDelete') return await bleSensorDelete(body, auth);
                 fail('알 수 없는 요청입니다.');
             } catch (err) {
-                if (err && err.userError) return { ok: false, error: err.message };
+                if (err && err.userError) return err.sameName ? { ok: false, error: err.message, sameName: true } : { ok: false, error: err.message };
                 return isNetworkError(err) ? { ok: false, error: friendlyError(err), network: true } : { ok: false, error: friendlyError(err) };
             }
         }

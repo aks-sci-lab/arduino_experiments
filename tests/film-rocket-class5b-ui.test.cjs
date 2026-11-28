@@ -215,13 +215,13 @@ test('5b 하 5: 챙길 팀 \'🔧 값 안 바꿈\' 은 측정 시간이 끝난 �
         const care = async () => { await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #rpSum:not([hidden])');
             await T.waitForFunction(() => /들어옴/.test(document.getElementById('rpSum').textContent), null, { timeout: 15000 });
             const t = await T.textContent('#rpCare'); await T.keyboard.press('Escape'); return t; };
-        assert.doesNotMatch(await care(), /값 안 바꿈/, '측정 장 동안에는 없음');
+        assert.doesNotMatch(await care(), /한 가지 값만 잼/, '측정 장 동안에는 없음');
         // 🎯 도전 장을 띄우면 한 가지 값만 잰 팀만
         await app.post({ action: 'classLesson', space: c.space, lesson: { on: true, stage: 't1', i: 5, key: 'ch-t1', reveal: false, mode: 'phone' }, open: [] });
         await T.reload(); await T.waitForSelector('#pSlides .ls-title');
         const t2 = await care();
-        assert.match(t2, /별빛가족[^가-힣]*[\s\S]*값 안 바꿈/);
-        assert.doesNotMatch(t2, /달님가족[^⚠]*값 안 바꿈|번개팀[^⚠]*값 안 바꿈/);
+        assert.match(t2, /별빛가족[^가-힣]*[\s\S]*한 가지 값만 잼/);
+        assert.doesNotMatch(t2, /달님가족[^⚠]*한 가지 값만|번개팀[^⚠]*한 가지 값만/);
     } finally {
         await browser.close(); api.close(); stat.close();
     }

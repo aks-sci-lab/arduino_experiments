@@ -32,7 +32,7 @@ test('5차 중 1·2: 계획 ① → ② 차례·줄였더니·흔들림은 ① �
     const q = { changed: 'temp', plan: [20, 30], trials: [{ value: 20, y: 14 }, { value: 20, y: 12 }, { value: 30, y: 13 }, { value: 30, y: 11.5 }, { value: 40, y: 8 }] };
     const r2 = M.byValue(q.trials, M.vars1().temp, q.plan);
     assert.equal(M.spread(r2, q.plan).verdict, 'overlap');
-    assert.equal(M.spread(r2).verdict, 'clear', '계획이 없으면 예전처럼 처음·끝');
+    assert.equal(M.spread(r2).verdict, 'more', '계획이 없으면 처음·끝 — 40 °C 는 한 번만 재서 더 재야 함 (6차 상 3)');
     const sm = M.summary({ quiz: {}, think: {}, t1: q, t2: { trials: [] }, build: { done: false } }, {});
     assert.equal(sm['값 가짓수'], '3·0'); assert.equal(sm['만들기'], 0);
     assert.ok(Object.keys(M.summary({ quiz: {}, think: {}, t1: q, t2: p, build: { done: true }, media: { t1: 'v' }, guess: {}, concl: {} }, {})).length <= 20);
@@ -127,11 +127,14 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #rpSum:not([hidden])');
         await T.waitForFunction(() => /늦은가족[^<]*🛠 만들기 미완/.test(document.getElementById('rpCare').textContent), null, { timeout: 25000 });
         await T.keyboard.press('Escape');
+        // (6차 상 2: 응답 장이 오면 만들던 팀도 답 칸을 먼저 → 답하면 만들기로 돌아감)
         await toSlide(T, /로켓은 왜 솟고/);
-        await F.waitForTimeout(800);
-        assert.equal(await F.getAttribute('#ev-app', 'data-screen'), 't2-build', '다 만들기 전에는 장이 바뀌어도 만들기 화면');
+        await go(F, 'q-action'); await F.click('.ev-choice[data-k="ok"]');
+        await go(F, 'q-mass'); await F.click('.ev-choice[data-k="ok"]');
+        await go(F, 't2-build');
+        assert.equal(await F.getAttribute('[data-build="body"]', 'aria-pressed'), 'true', '만들던 칸은 그대로');
         await F.click('[data-build="nose"]'); await F.click('[data-build="clay"]'); await F.click('#ev-build-done');
-        await go(F, 'q-action');   // 다 만들면 지금 장(쏘는 힘 + 무게)으로
+        await go(F, 'sent');
 
         // 중 5: 2차시 계획 → 측정 장 첫 진입은 '이어서 · 0번' 없이 조건, 안전 체크는 한 번
         await go(A, 'q-action'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 'q-mass'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');

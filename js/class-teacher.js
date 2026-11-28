@@ -96,6 +96,8 @@
         else if (team) {
             var rows = state.boardRows || boardRows(st), joined = rows.filter(function (r) { return r.joined; });
             var cur = si && !si.all ? si.cur : '', part = si && (si.cur === 't1' || si.cur === 't2') ? si.cur : '';
+            // 설명 화면을 띄우는 동안은 지금 장의 차시로 셈 (모두 연 수업에서도 '한 가지 값만'·'한 번만 잰 값' 이 맞게)
+            if (c.lesson && c.lesson.on && (c.lesson.stage === 't1' || c.lesson.stage === 't2')) part = c.lesson.stage;
             var wait = cur ? joined.filter(function (r) { return r.doneStage === cur; }) : [];
             var behind = joined.filter(function (r) { return r.behind; }), off = joined.filter(function (r) { return r.off; });
             var still = stillRows(c, joined, part, cur);
@@ -109,14 +111,20 @@
             var why = {};
             behind.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('↩ 앞 단계 (' + esc(r.step) + ')'); });
             off.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔌 끊김 ' + esc(CC.agoText(r.state.ago))); });
-            still.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔧 값 안 바꿈'); });
+            still.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔧 한 가지 값만 잼'); });
+            repRows(c, joined, part, cur).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('📏 한 번만 잰 값'); });
+            newRows(rows, Date.now()).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🆕 새로 들어옴'); });
+            rows.filter(function (r) { return r.free; }).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔁 새 폰 기다림'); });
             idle.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('💤 5분+'); });
             // 🛠 만들기를 아직 못 끝낸 팀 (가상 수업 5차 상 1)
             joined.filter(function (r) { return r.build === 0; }).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🛠 만들기 미완'); });
             care = rows.filter(function (r) { return why[r.jo]; }).map(function (r) { return '<li><b>' + esc(r.name) + '</b> ' + why[r.jo].join(' · ') + '</li>'; });
             cells = rows.slice().sort(function (a, b) { return (why[b.jo] ? 1 : 0) - (why[a.jo] ? 1 : 0); }).map(function (r) {
                 return '<div class="ct-rp-cell' + (why[r.jo] ? ' care' : '') + (r.joined ? '' : ' empty') + '"><b>' + esc(r.name) + '</b><span>' + (r.joined ? esc(r.step) : '아직 안 들어옴') + '</span>' +
-                    (r.points != null ? '<span class="note">잰 것 ' + esc(r.points) + '</span>' : '') + '</div>';
+                    (r.points != null ? '<span class="note">잰 것 ' + esc(r.points) + '</span>' : '') +
+                    // 🔁 폰을 바꿨거나 기억을 잃어 '같은 이름' 으로 막힌 팀: 이 자리를 새 폰에 넘김 (6차 상 1)
+                    (r.free ? '<span class="note ct-rp-free">🔁 새 폰을 기다려요 — 같은 이름으로 들어오면 이어져요</span>'
+                        : '<button type="button" class="ct-rp-hand" data-handjo="' + esc(r.jo) + '" data-handname="' + esc(r.name) + '">🔁 새 폰에 넘기기</button>') + '</div>';
             });
         } else {
             var s = CC.summarize(st), curI = si && !si.all ? si.gate.indexOf(si.cur) : -1, idleN = 0;
@@ -166,6 +174,22 @@
     });
     // 조 칸을 누르면 📤 제출 탭(조별 카드)에서 그 조
     $('rpCells').addEventListener('click', function (e) {
+        // 🔁 팀 자리를 새 폰에 넘기기 (6차 상 1): 그 팀 폰만 풀고 이름·조 번호·점수·측정은 그대로 → 같은 이름으로 들어온 폰이 이어 받음
+        var h = e.target.closest('[data-handjo]');
+        if (h) {
+            var c = watched(); if (!c) return;
+            var nm = h.dataset.handname || '';
+            if (!window.confirm('‘' + nm + '’ 팀 자리를 새 폰에 넘길까요?\n\n지금 그 팀 폰은 더 보내지 못하고, 새 폰에서 같은 팀 이름(‘' + nm + '’)으로 들어오면 점수·측정을 이어 받아요.\n폰을 바꿨거나, 다른 앱·사생활 보호 창으로 열어 ‘같은 이름’ 으로 막힌 팀일 때만 눌러 주세요.')) return;
+            h.disabled = true;
+            CC.teamRelease(c.space, Number(h.dataset.handjo)).then(function (r) {
+                if (!r || !r.ok) { h.disabled = false; presentToast('넘기지 못했어요: ' + ((r && r.error) || '다시 눌러 주세요')); return; }
+                var t = state.last && (state.last.teams || []).filter(function (x) { return x.jo === r.jo; })[0];
+                if (t) t.free = true;
+                state.boardRows = null; renderPop();
+                presentToast('🔁 ‘' + r.name + '’ 팀 자리를 열었어요 — 새 폰에서 같은 이름으로 들어오면 이어져요');
+            });
+            return;
+        }
         var b = e.target.closest('[data-rpjo]'); if (!b) return;
         $('runPane').setAttribute('data-rptab', 'sub'); renderPop();
         var sec = Array.prototype.filter.call(document.querySelectorAll('#groups .ct-group'), function (g) { var h = g.querySelector('h3 span'); return h && h.textContent === b.dataset.rpjo + '조'; })[0];
@@ -545,6 +569,7 @@
         state.stageBusy = false;
         if (!r.ok) { $('stageMsg').className = 'note err'; $('stageMsg').textContent = '⚠️ ' + r.error; renderStage(); return false; }
         c.stage = r.stage;
+        state.stageAt = Date.now(); state.stageAtSpace = c.space;   // 연 지 2분 안에는 '↩ 앞 단계' 를 세지 않음
         var n = CC.stageInfo(c.exp, c.stage, c.flow);
         $('stageMsg').textContent = '✅ ' + (n.all ? '모든 단계를 열었어요' : '‘' + CC.stepName(c.exp, n.cur, c.flow) + '’ 까지 열었어요') + '. 학생 화면이 저절로 바뀌어요.';
         renderStage();
@@ -585,8 +610,9 @@
     var OFF_MS = 2 * 60 * 1000;
     // 바꾼 조건의 값 가짓수: 요약 '값 가짓수' = '1차시·2차시' (예전 줄은 '1차시 값 가짓수'·'2차시 값 가짓수' 두 칸)
     function kindsOf(sm) {
-        var m = /^(\d+)·(\d+)$/.exec(String(sm['값 가짓수'] || ''));
-        return m ? { t1: Number(m[1]), t2: Number(m[2]) } : { t1: Number(sm['1차시 값 가짓수']) || 0, t2: Number(sm['2차시 값 가짓수']) || 0 };
+        // 뒤 '*' = 두 값은 쟀지만 한 번만 잰 값이 있음 (6차 중 6, 같은 조건 반복 부족)
+        var m = /^(\d+)(\*?)·(\d+)(\*?)$/.exec(String(sm['값 가짓수'] || ''));
+        return m ? { t1: Number(m[1]), t2: Number(m[3]), rep: { t1: !!m[2], t2: !!m[4] } } : { t1: Number(sm['1차시 값 가짓수']) || 0, t2: Number(sm['2차시 값 가짓수']) || 0, rep: {} };
     }
     function boardRows(st) {
         var subs = {}; (st.submissions || []).forEach(function (x) { subs[x.jo] = x; });
@@ -595,7 +621,7 @@
             var sub = subs[t.jo], sm = (sub && sub.summary) || {}, pg = prog[t.jo] || null;
             // 팀 폰은 앞 단계를 끝내고 잠김 화면에서 기다리면 '앞단계-done', 끝낸 단계에서 결과를 보거나 더 재면 '단계-more' (js/film-rocket.js stepNow)
             var done = pg && /^([a-z0-9_]+)-(done|more)$/.exec(String(pg.step || '')), ss = CC.studentState(pg, st.now);
-            return { jo: t.jo, name: t.name, score: Number(sm['팀 점수']) || 0, quiz: sm['퀴즈 맞힘'], tDiff: sm['시간 도전 차이(초)'], tOk: sm['시간 도전 성공'] === 1,
+            return { jo: t.jo, name: t.name, free: !!t.free, joinAt: t.at ? Date.parse(t.at) || 0 : 0, score: Number(sm['팀 점수']) || 0, quiz: sm['퀴즈 맞힘'], tDiff: sm['시간 도전 차이(초)'], tOk: sm['시간 도전 성공'] === 1,
                 hDiff: sm['높이 도전 차이(%)'], media: String(sm['도전 장면'] || ''), hOk: sm['높이 도전 성공'] === 1, spark: sm['생각 바뀜 ✨'],
                 ev: { t1: String(sm['1차시 증거'] || ''), t2: String(sm['2차시 증거'] || '') },
                 kinds: kindsOf(sm), build: sm['만들기'] == null ? null : Number(sm['만들기']),
@@ -617,7 +643,10 @@
         if (!si || !rows) { els.forEach(function (e) { e.hidden = true; }); return; }
         // 앞 단계에 남은 팀: 지금 열린 마지막 단계보다 앞 단계에 있는 팀 (끝낸 앞 단계에서 더 하는 중이어도)
         var curI = si.gate.indexOf(si.cur);
-        rows.forEach(function (r) { var k = si.gate.indexOf(r.at); r.behind = !!(r.joined && r.doneStage !== si.cur && (k < 0 || k < curI)); });
+        var fresh = stageFresh(c);
+        // 단계를 연 지 2분 안에는, 앞 단계를 이미 끝내고 더 재던 팀('… ✓ 끝냄 · 더 재는 중')은 세지 않음 (6차 중 6: 열자마자 모든 팀이 '↩' 로 뜸)
+        //  모든 단계를 연 수업은 '앞 단계' 가 없음 (모두 열기 뒤 전 팀이 '↩' 로 뜨던 것)
+        rows.forEach(function (r) { var k = si.gate.indexOf(r.at); r.behind = !!(!si.all && r.joined && r.doneStage !== si.cur && (k < 0 || k < curI) && !(fresh && r.doneStage && r.doneStage === si.gate[curI - 1])); });
         var behind = rows.filter(function (r) { return r.behind; });
         var w = rows.filter(function (r) { return r.doneStage === si.cur; }).length, m = rows.length, off = rows.filter(function (r) { return r.off; }).length;
         if (si.all) {   // 모두 열림: 기다림은 없음 — 끊긴 팀만 알림
@@ -907,8 +936,21 @@
     function stillRows(c, joined, part, cur) {
         if (!part) return [];
         var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
-        return joined.filter(function (r) { return (r.kinds && r.kinds[part] || 0) === 1 && (past || r.doneStage === cur); });
+        return joined.filter(function (r) { return (r.kinds && r.kinds[part] || 0) === 1 && (past || (cur && r.doneStage === cur)); });
     }
+    // 📏 두 값은 쟀지만 한 번만 잰 값이 있는 팀 (요약 '값 가짓수' 뒤 '*', 6차 중 6) — 측정 시간이 끝난 뒤에만
+    function repRows(c, joined, part, cur) {
+        if (!part) return [];
+        var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
+        return joined.filter(function (r) { return r.kinds && r.kinds.rep && r.kinds.rep[part] && (past || (cur && r.doneStage === cur)); });
+    }
+    // 🆕 수업 중에 새로 들어온 팀 (다른 팀보다 5분 넘게 늦게, 들어온 지 5분 안) — 앞 내용을 놓쳤을 수 있음
+    function newRows(rows, now) {
+        var first = rows.filter(function (r) { return r.joinAt; }).reduce(function (m, r) { return Math.min(m, r.joinAt); }, Infinity);
+        return rows.filter(function (r) { return r.joined && r.joinAt && r.joinAt - first > 300000 && now - r.joinAt < 300000; });
+    }
+    // 단계를 연 지 2분 안에는 앞 단계 팀을 '↩ 앞 단계' 로 세지 않음 (하던 측정을 마치는 중, 6차 중 6)
+    function stageFresh(c) { return !!(c && state.stageAt && state.stageAtSpace === c.space && Date.now() - state.stageAt < 120000); }
     function presentStatus(c, si) {
         var st = state.last; if (!st) return '';
         var names = function (list) { return list.map(function (x) { return '<span class="ct-pname">' + esc(x) + '</span>'; }).join(''); };

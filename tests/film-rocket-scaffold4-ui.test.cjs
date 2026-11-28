@@ -30,9 +30,11 @@ test('로켓 계산: 변인별 까닭 보기·우리 숫자·흔들림·요약 2
     assert.equal(ev.short, '물의 온도 20 °C→40 °C: 14.2초→9.8초');
     assert.equal(M.evidence('t1', { changed: 'temp', trials: [{ value: 20, y: 14 }] }).one, true);
     // 흔들림: 겹침 / 안 겹침 / 반복 없음
-    assert.equal(M.spread(M.byValue([{ value: 10, y: 10 }, { value: 10, y: 14 }, { value: 20, y: 12 }])).verdict, 'overlap');
-    assert.equal(M.spread(M.byValue([{ value: 10, y: 10 }, { value: 10, y: 11 }, { value: 20, y: 15 }])).verdict, 'clear');
+    assert.equal(M.spread(M.byValue([{ value: 10, y: 10 }, { value: 10, y: 14 }, { value: 20, y: 12 }, { value: 20, y: 13 }])).verdict, 'overlap');
+    assert.equal(M.spread(M.byValue([{ value: 10, y: 10 }, { value: 10, y: 11 }, { value: 20, y: 15 }, { value: 20, y: 16 }])).verdict, 'clear');
     assert.equal(M.spread(M.byValue([{ value: 10, y: 10 }, { value: 20, y: 15 }])).verdict, '');
+    // 6차 상 3: 한 값만 한 번 잰 경우 '더 재야 해요' (말할 수 있어요 아님)
+    assert.deepEqual([M.spread(M.byValue([{ value: 10, y: 10 }, { value: 10, y: 11 }, { value: 20, y: 15 }])).verdict, M.spread(M.byValue([{ value: 10, y: 10 }, { value: 10, y: 11 }, { value: 20, y: 15 }])).need], ['more', [20]]);
     // 모든 칸이 다 찬 요약도 20칸 안
     const st = {
         quiz: { gas: { tries: 1, correct: true } }, think: { first: {}, last: {} },
