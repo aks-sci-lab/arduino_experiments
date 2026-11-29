@@ -1069,7 +1069,10 @@
         if (!d) return null;
         var vals = d.values || [];
         if (!Array.isArray(p.plan) || p.plan.length < 2 || vals.indexOf(p.plan[0]) < 0 || vals.indexOf(p.plan[1]) < 0) {
-            var v1 = vals.indexOf(p.base[p.changed]) >= 0 ? p.base[p.changed] : vals[0];
+            // 계획이 없는 예전 기록: 이미 잰 값 두 가지가 있으면 그것을 ① · ② 로 (조건 화면 ①·② 카드에서 고를 수 있게)
+            var seen = []; (p.trials || []).forEach(function (t) { if (vals.indexOf(t.value) >= 0 && seen.indexOf(t.value) < 0) seen.push(t.value); });
+            if (seen.length >= 2) { p.plan = [seen[0], seen[1]]; return p.plan; }
+            var v1 = seen.length ? seen[0] : vals.indexOf(p.base[p.changed]) >= 0 ? p.base[p.changed] : vals[0];
             var i1 = vals.indexOf(v1);
             var v2 = vals.length > 1 ? vals[i1 + 1 < vals.length ? i1 + 1 : i1 - 1] : v1;
             p.plan = [v1, v2];
@@ -1093,6 +1096,18 @@
         var target = plan[idx];
         var cnt = p.trials.filter(function (t) { return t.value === target; }).length;
         return cnt < reps ? { idx: idx, val: target } : null;
+    }
+    // ①·② 큰 카드 (조건 화면): 그림 · 값 · 지금 몇 번 쟀는지, 하나만 누름 · '✏️ 계획 바꾸기'
+    function pickCards(part, d, plan, challenge) {
+        var p = st[part], reps = setup().repeats;
+        var card = function (i) {
+            var v = plan[i], cnt = p.trials.filter(function (t) { return t.value === v; }).length, on = p.value === v;
+            return '<button type="button" class="ev-pick2-card' + (on ? ' on' : '') + (i ? ' two' : '') + (!challenge && cnt >= reps ? ' done' : '') + '" data-pick-plan="' + i + '" aria-pressed="' + on + '">' +
+                '<span class="ev-pick2-tag">' + (i ? '②' : '①') + '</span><span class="ev-pic" aria-hidden="true">' + varPic(p.changed, v, d, true) + '</span>' +
+                '<b>' + esc(d.label(v)) + '</b>' + (challenge ? '' : '<small>' + cnt + '/' + reps + (cnt >= reps ? ' ✅' : '') + '</small>') + '</button>';
+        };
+        return '<div class="ev-pick2" role="group" aria-label="① 또는 ② 고르기">' + card(0) + card(1) + '</div>' +
+            '<p class="ev-small ev-replan-row"><button type="button" class="ev-link" id="ev-replan">✏️ 계획 바꾸기</button> <span>(① → ② 를 다시 정해요)</span></p>';
     }
     function planBar(part, opt) {
         opt = opt || {};
@@ -1218,37 +1233,51 @@
         return function () {
             var defs = ensureBase(part), p = st[part], d = defs[p.changed];
             if (!d) return { html: '<p>먼저 바꿀 조건을 골라요.</p>' + nav(part + '-var', '고르러 가기 →') };
-            if (!challenge) ensurePlan(part);
+            var plan = d.values.length > 1 ? ensurePlan(part) : null;
             if (part === 't2' && p.ch !== !!challenge) { p.ch = !!challenge; save(); }
             var s = setup();
             p.quick = false;
-            var countOf = function () { return p.trials.filter(function (t) { return t.value === p.value; }).length; }, count = countOf();
+            var countOf = function () { return p.trials.filter(function (t) { return t.value === p.value; }).length; };
+            // ①·② 고르기 (2026-11-29 선생님 '조건 화면을 ①·② 고르기로'): 계획한 두 값 말고는 고를 수 없음, 덜 잰 쪽을 먼저 골라 둠
+            var cntOf = function (v) { return p.trials.filter(function (t) { return t.value === v; }).length; };
+            if (plan) {
+                var reps0 = s.repeats, ia = plan.indexOf(p.value);
+                if (ia < 0 || (!challenge && cntOf(plan[ia]) >= reps0 && cntOf(plan[1 - ia]) < reps0)) {
+                    var pick = ia < 0 ? (cntOf(plan[0]) < reps0 || cntOf(plan[1]) >= reps0 ? 0 : 1) : 1 - ia;
+                    if (!challenge && p.mustChange != null && plan[pick] === p.mustChange) pick = 1 - pick;
+                    p.value = plan[pick]; save();
+                }
+            }
+            var count = countOf();
             var html = '<p class="ev-kicker">' + (challenge ? '🎯 도전' : (part === 't1' ? '1차시' : '2차시') + ' · 이번 조건') + '</p>' +
                 '<h2>' + esc(M.josa(d.short || d.name, '을를')) + ' 얼마로 할까요?</h2>' +
-                (challenge ? '<p class="ev-target">목표: <b>' + (part === 't1' ? esc(s.targetTime) + '초' : '아이 키만큼 (' + esc(s.targetPct) + '%)') + '</b> · 우리 결과 표를 보고 정해요</p>' : planBar(part, { pickable: true })) +
-                stepper(p.changed, d.short || d.name, d.label(p.value), { pic: varPic(p.changed, p.value, d, true) }) +
+                (challenge ? '<p class="ev-target">목표: <b>' + (part === 't1' ? esc(s.targetTime) + '초' : '아이 키만큼 (' + esc(s.targetPct) + '%)') + '</b> · 우리 결과 표를 보고 정해요</p>' : '') +
+                (plan ? pickCards(part, d, plan, challenge) : stepper(p.changed, d.short || d.name, d.label(p.value), { pic: varPic(p.changed, p.value, d, true) })) +
                 '<h3>같게 할 조건 🔒</h3>' + Object.keys(defs).filter(function (k) { return k !== p.changed; }).map(function (k) { return stepper(k, defs[k].short || defs[k].name, lockedLabel(defs, k, p), { locked: true }); }).join('') +
                 (!challenge && part === 't1' ? '<p class="ev-small">같은 조건으로 <b>' + s.repeats + '번</b> 재서 평균' + easySpan('평균') + '을 내요. 이 조건은 지금까지 <b id="ev-count">' + count + '</b>번 쟀어요.</p>' : '') +
                 (challenge ? '<div id="ev-mini"></div>' : '') +
-                (!challenge && p.mustChange != null ? '<p class="ev-small" id="ev-must">🔧 지난번(<b>' + esc(d.label(p.mustChange)) + '</b>)과 <b>다른 값</b>으로 비교해요.' + (p.value === p.mustChange ? ' + 나 − 또는 위 계획에서 골라요.' : ' 지금 <b>' + esc(d.label(p.value)) + '</b>로 준비됐어요!') + '</p>' : '') +
+                (!challenge && p.mustChange != null ? '<p class="ev-small" id="ev-must">🔧 지난번(<b>' + esc(d.label(p.mustChange)) + '</b>)과 <b>다른 값</b>으로 비교해요.' + (p.value === p.mustChange ? (plan ? ' 위에서 다른 쪽을 골라요.' : ' + 나 − 를 눌러요.') : ' 지금 <b>' + esc(d.label(p.value)) + '</b>로 준비됐어요!') + '</p>' : '') +
                 nav(next, '이 조건으로 →');
             return { html: html, mount: function (el) {
                 var syncVal = function () {
-                    el.querySelector('.ev-stepper:not(.locked) .ev-sval').textContent = d.label(p.value);
+                    var sv = el.querySelector('.ev-stepper:not(.locked) .ev-sval'); if (sv) sv.textContent = d.label(p.value);
                     var pic = el.querySelector('.ev-stepper:not(.locked) .ev-pic'); if (pic) pic.innerHTML = varPic(p.changed, p.value, d, true);
                     var ce = el.querySelector('#ev-count'); if (ce) ce.textContent = String(countOf());
                     var pl = p.plan;
                     Array.prototype.forEach.call(el.querySelectorAll('[data-pick-plan]'), function (b) {
                         var v = pl && pl[Number(b.dataset.pickPlan)];
-                        b.classList.toggle('on', v === p.value);
+                        b.classList.toggle('on', v === p.value); b.setAttribute('aria-pressed', String(v === p.value));
                     });
                 };
-                el.querySelector('.ev-stepper:not(.locked)').addEventListener('click', function (e) {
+                var stp = el.querySelector('.ev-stepper:not(.locked)');
+                if (stp) stp.addEventListener('click', function (e) {
                     var b = e.target.closest('[data-pm]'); if (!b) return;
                     p.value = M.stepIn(d.values, p.value, Number(b.dataset.pm)); save();
                     syncVal();
                 });
-                var bar = el.querySelector('.ev-plan-bar');
+                var rp = el.querySelector('#ev-replan');
+                if (rp) rp.addEventListener('click', function () { p.guess = null; changed(); show(part + '-var'); });   // ✏️ 계획 바꾸기 → ① → ② 다시 정하고 예측도 다시
+                var bar = el.querySelector('.ev-pick2') || el.querySelector('.ev-plan-bar');
                 if (bar) bar.addEventListener('click', function (e) {
                     var b = e.target.closest('[data-pick-plan]'); if (!b || !p.plan) return;
                     var v = p.plan[Number(b.dataset.pickPlan)];
@@ -1261,7 +1290,7 @@
                     if (p.mustChange == null) return;
                     if (p.value === p.mustChange) {
                         e.preventDefault(); e.stopPropagation();
-                        var m = $('#ev-must'); if (m) { m.className = 'ev-no'; m.setAttribute('role', 'alert'); m.innerHTML = '✋ <b>값을 하나 바꿔요</b> — 지금은 지난번과 같은 ' + esc(d.label(p.value)) + '이에요. + 나 − 를 눌러요.'; }
+                        var m = $('#ev-must'); if (m) { m.className = 'ev-no'; m.setAttribute('role', 'alert'); m.innerHTML = '✋ <b>값을 하나 바꿔요</b> — 지금은 지난번과 같은 ' + esc(d.label(p.value)) + '이에요. ' + (plan ? '위에서 다른 쪽을 골라요.' : '+ 나 − 를 눌러요.'); }
                         return;
                     }
                     p.mustChange = null; save();

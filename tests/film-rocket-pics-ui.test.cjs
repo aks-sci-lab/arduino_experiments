@@ -89,15 +89,35 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         assert.ok(await waterH(P, '[data-plan-slot="1"]') > h1, '+ 하면 물이 더 차오름');
         await P.locator('.ev-pics').scrollIntoViewIfNeeded();
         await shot(P, 'phone-plan-water.png');
-        // 조건 화면: 지금 값 그림 + 계획 칩 그림, + 하면 그림이 바뀜
+        // 조건 화면 (2026-11-29 '①·② 고르기'): 계획한 ① · ② 큰 그림 카드 둘 중 하나만 — +/− 없음, 덜 잰 쪽이 골라져 있음
         await P.click('[data-guess] [data-dir="down"]');
-        await P.evaluate(() => window.__filmRocket.show('t1-cond')); await go(P, 't1-cond');
-        assert.equal(await P.locator('.ev-plan-chip .ev-chip-pic svg').count(), 2, '① · ② 칩에 그림');
-        const c0 = await waterH(P, '.ev-stepper:not(.locked)');
-        await P.click('.ev-stepper:not(.locked) [data-pm="1"]');
-        assert.ok(await waterH(P, '.ev-stepper:not(.locked)') > c0, '조건 화면 그림도 바뀜');
+        const plan = await P.evaluate(() => window.__filmRocket.state().t1.plan);
+        await P.evaluate(() => window.__filmRocket.show('t1-cond')); await P.waitForSelector('#ev-app[data-screen="t1-cond"]');
+        assert.equal(await P.locator('.ev-pick2-card').count(), 2, '① · ② 카드 둘');
+        assert.equal(await P.locator('.ev-pick2-card .ev-pic svg').count(), 2, '카드마다 그림');
+        assert.equal(await P.locator('.ev-screen .ev-pm').count(), 0, '+/− 로 다른 값을 고를 수 없음');
+        assert.equal(await P.getAttribute('[data-pick-plan="0"]', 'aria-pressed'), 'true', '처음은 ①');
+        await P.click('[data-pick-plan="1"]');
+        assert.equal(await P.evaluate(() => window.__filmRocket.state().t1.value), plan[1]);
+        assert.equal(await P.getAttribute('[data-pick-plan="1"]', 'aria-pressed'), 'true');
+        const ch = await P.$$eval('.ev-pick2-card', e => e.map(x => x.getBoundingClientRect().height));
+        assert.ok(ch.every(h => h >= 56), '카드 56px 이상: ' + ch);
         assert.equal(await small(P), 0); assert.equal(await noScroll(P), 0);
         await shot(P, 'phone-cond-water.png');
+        // ① 을 3번 다 재면 ② 가 골라져 있음
+        await P.evaluate(pl => { const s = window.__filmRocket.state(); s.t1.value = pl[0]; s.t1.trials = [1, 2, 3].map(i => ({ value: pl[0], y: 10 + i })); window.__filmRocket.show('t1-cond'); }, plan);
+        await P.waitForSelector('[data-pick-plan="1"][aria-pressed="true"]');
+        assert.match(await P.textContent('[data-pick-plan="0"]'), /3\/3/);
+        await shot(P, 'phone-cond-water-2.png');
+        // ✏️ 계획 바꾸기 → ① → ② 정하는 화면, 예측은 다시
+        await P.click('#ev-replan'); await P.waitForSelector('#ev-app[data-screen="t1-var"]');
+        assert.equal(await P.evaluate(() => window.__filmRocket.state().t1.guess), null, '예측을 다시 물음');
+        assert.equal(await P.isDisabled('.ev-screen .ev-next[data-go]'), true);
+        await P.click('[data-plan-slot="1"] [data-pm="1"]'); await P.click('[data-guess] [data-dir="up"]');
+        const plan2 = await P.evaluate(() => window.__filmRocket.state().t1.plan);
+        await P.evaluate(() => window.__filmRocket.show('t1-cond')); await P.waitForSelector('#ev-app[data-screen="t1-cond"]');
+        assert.match(await P.textContent('[data-pick-plan="1"]'), new RegExp(plan2[1] + ' mL'), '바꾼 계획의 ②');
+        await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = []; });
         // 2차시: 몸체 무게 = 점토 공, 날개 = 날개 그림
         await P.evaluate(() => window.__filmRocket.show('t2-var')); await go(P, 't2-var');
         await P.click('.ev-choice[data-k="mass"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
@@ -113,7 +133,12 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         assert.match(await P.textContent('#ev-mini'), /20 °C[\s\S]*30 °C/);
         await P.evaluate(() => window.__filmRocket.show('t1-var')); await go(P, 't1-var');
         assert.equal(await P.locator('.ev-screen > .ev-choices [data-k="temp"].on').count(), 1, '예전에 고른 온도는 보여 줌');
-        assert.ok(await P.locator('[data-plan-slot="0"] .ev-pic svg').count() === 1, '온도 그림(온도계)');
+        // 계획(①·②)이 없는 예전 기록도 조건 화면이 깨지지 않음 — 잰 값으로 ①·② 를 채워 카드로
+        await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.plan = null; s.t1.trials = [{ value: 40, y: 8 }, { value: 40, y: 9 }, { value: 10, y: 15 }]; window.__filmRocket.show('t1-cond'); });
+        await go(P, 't1-cond');
+        assert.equal(await P.locator('.ev-pick2-card').count(), 2);
+        assert.equal(await P.locator('.ev-pick2-card .ev-pic svg').count(), 2, '온도 그림(온도계)');
+        assert.match(await P.textContent('[data-pick-plan="0"]'), /40 °C[\s\S]*2\/3/); assert.match(await P.textContent('[data-pick-plan="1"]'), /10 °C[\s\S]*1\/3/);
 
         // ===== 교사 4K 150 %: 설명 장 '이제 폰으로 재요' · '쏘아요' =====
         const c = await app.post({ action: 'createClass', ban: 6, mode: 'team', nTeams: 3, exp: 'rocket', stage: 4 });

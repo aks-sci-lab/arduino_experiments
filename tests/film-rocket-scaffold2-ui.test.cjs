@@ -83,13 +83,13 @@ test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 �
         assert.equal(await A.locator('[data-go="t1-graph"]').count(), 0, '한 값이면 그래프 단추 대신 안내');
         // '정해 둔 ②' 누르면 30 °C 로 바로 맞춰짐 → 일부러 지난번 20 °C 로 되돌리면 받지 않음
         await A.click('#ev-change'); await go(A, 't1-cond');
-        assert.match(await A.textContent('.ev-stepper:not(.locked) .ev-sval'), /15 mL/, '정해 둔 ② 로 자동 맞춤');
+        assert.match(await A.textContent('.ev-pick2-card.on b'), /15 mL/, '정해 둔 ② 로 자동 맞춤');
         assert.match(await A.textContent('#ev-must'), /지난번\(10 mL\)과 다른 값/);
-        await A.click('.ev-stepper:not(.locked) [data-pm="-1"]');   // 일부러 20 °C 로 되돌림
+        await A.click('[data-pick-plan="0"]');   // 일부러 지난번 ① 로 되돌림
         await next(A); await A.waitForTimeout(300);
         assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 't1-cond', '같은 값이면 넘어가지 않음');
         assert.match(await A.textContent('#ev-must'), /값을 하나 바꿔요/);
-        await A.click('.ev-stepper:not(.locked) [data-pm="1"]');
+        await A.click('[data-pick-plan="1"]');
         await next(A); await go(A, 't1-measure');
         assert.equal(await A.evaluate(() => window.__filmRocket.state().t1.mustChange), null);
         // 안내 화면: 다음 단계(2차시)가 잠겨 있으면 그리로 가는 단추 없음

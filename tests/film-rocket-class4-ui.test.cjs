@@ -85,8 +85,8 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         assert.equal((await P.evaluate(() => window.__filmRocket.state().t2.trials.map(t => t.value))).join(','), '0,0', '같은 값 두 발');
         // '정해 둔 ②' 로 바로 맞춰지고, 일부러 지난번(0개)으로 되돌리면 여전히 막음
         await P.click('#ev-change'); await go(P, 't2-cond');
-        assert.match(await P.textContent('.ev-stepper:not(.locked) .ev-sval'), /1개/, '정해 둔 ② 로 자동 맞춤');
-        await P.click('.ev-stepper:not(.locked) [data-pm="-1"]');
+        assert.match(await P.textContent('.ev-pick2-card.on b'), /1개/, '정해 둔 ② 로 자동 맞춤');
+        await P.click('[data-pick-plan="0"]');
         await next(P); await P.waitForTimeout(200);
         assert.equal(await P.getAttribute('#ev-app', 'data-screen'), 't2-cond'); assert.match(await P.textContent('#ev-must'), /값을 하나 바꿔요/);
         // 다른 값 두 발 → 그래프 표에 ↕ 범위·흔들림 판정
@@ -164,7 +164,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await A.click('.ev-choice[data-k="tablet"]'); await A.click('[data-guess] [data-dir="down"]');
         await next(A); await go(A, 't1-cond');   // ⑤ q-control 을 건너뜀
         // ⑦ 교사 설정 2·4 (¼ 알 단위) → 폰 '½ 알', 교사 화면 고르기도 같은 이름
-        assert.match(await A.textContent('.ev-stepper:not(.locked) .ev-sval'), /½ 알/);
+        assert.match(await A.textContent('.ev-pick2-card.on b'), /½ 알/);
         const pressure = await A.evaluate(() => window.__filmRocket.state().quiz.pressure);
         assert.ok(!pressure || !pressure.tries, '측정 장 안에서 정의 퀴즈(압력)를 풀지 않음');
         // 잰 값 두 가지 (½ 알 · 1 알) 를 넣고 → 🎯 도전 장 → 폰은 1차시 도전 화면

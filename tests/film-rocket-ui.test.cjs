@@ -117,7 +117,7 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         await quiz(A, true);                          // 두 번째에 맞힘 5점 → 25점
         await go(A, 't1-cond');
         assert.match(await A.textContent('#ev-score'), /25점/);
-        assert.match(await A.textContent('.ev-stepper:not(.locked) .ev-sval'), /15 mL/);
+        assert.match(await A.textContent('.ev-pick2-card.on b'), /15 mL/);
         // 2026-11-23 '몇 초?' 예측은 뺌 — 조건 다음은 바로 측정 (🔮 방향 예측은 위에서 고름)
         await next(A); await go(A, 't1-measure');
         assert.match(await A.textContent('.ev-screen'), /‘펑’까지 시간 재기/);
@@ -151,7 +151,7 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         assert.match(await A.textContent('.ev-screen'), /같은 조건으로 2번 쟀어요/);
         // 정해 둔 ② (20 mL) 로 바로 맞춰짐 → 초시계 한 번 → 그래프
         await A.click('#ev-change'); await go(A, 't1-cond');
-        assert.match(await A.textContent('.ev-stepper:not(.locked) .ev-sval'), /20 mL/, '정해 둔 ② 로 자동 맞춤');
+        assert.match(await A.textContent('.ev-pick2-card.on b'), /20 mL/, '정해 둔 ② 로 자동 맞춤');
         await next(A); await go(A, 't1-measure');
         await A.click('#ev-m-sw'); await A.click('#ev-sw1'); await A.waitForTimeout(300); await A.click('#ev-sw2'); await A.click('#ev-sw3');
         await go(A, 't1-result');
@@ -302,9 +302,12 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         await go('q-action'); await P.click('.ev-choice[data-k="ok"]'); await next();
         // 2026-11-23 '✏️ 로켓 설계 기록' 은 뺌 — 발사 전 퀴즈 다음은 바로 mass 퀴즈
         await go('q-mass'); await P.click('.ev-choice[data-k="ok"]'); await next();
-        await go('t2-var'); await P.click('.ev-choice[data-k="mass"]'); await P.click('[data-guess] [data-dir="up"]'); await next();
-        await go('t2-cond'); await P.click('.ev-stepper:not(.locked) [data-pm="1"]'); await P.click('.ev-stepper:not(.locked) [data-pm="1"]');
-        assert.match(await P.textContent('.ev-stepper:not(.locked)'), /2개/);
+        await go('t2-var'); await P.click('.ev-choice[data-k="mass"]');
+        for (const [slot, n] of [[0, 2], [1, 2]]) for (let k = 0; k < n; k++) await P.click('[data-plan-slot="' + slot + '"] [data-pm="1"]');   // ① 2개 → ② 3개
+        await P.click('[data-guess] [data-dir="up"]'); await next();
+        await go('t2-cond');   // ①·② 카드 (2026-11-29): 덜 잰 ① 이 골라져 있음
+        assert.match(await P.textContent('.ev-pick2-card.on b'), /2개/);
+        assert.equal(await P.locator('.ev-screen .ev-pick2 ~ * .ev-pm, .ev-screen .ev-pick2 .ev-pm').count(), 0, '+/− 없음');
         await next(); await go('t2-safe');
         for (const k of ['goggle', 'face', 'away', 'wait']) await P.check('[data-safe="' + k + '"]');
         await next(); await go('t2-film');
@@ -330,7 +333,7 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         await P.click('[data-var="child"] [data-pm="1"]');
         assert.match(await P.textContent('#ev-cm'), /로켓 높이 약 1\d\d cm/);
         // 눈으로 한 번 (무게 3개)
-        await P.click('#ev-change'); await go('t2-cond'); await P.click('.ev-stepper:not(.locked) [data-pm="1"]');
+        await P.click('#ev-change'); await go('t2-cond'); assert.match(await P.textContent('.ev-pick2-card.on b'), /3개/, '② 로 골라져 있음');
         await next(); await go('t2-film'); /* 안전 체크는 한 번 (가상 수업 5차 중 5) */ await P.click('[data-go="t2-hand"]'); await go('t2-hand');
         await P.click('.ev-choice[data-k="low"]'); await go('t2-result');
         await P.click('[data-go="t2-graph"]'); await go('t2-graph');
