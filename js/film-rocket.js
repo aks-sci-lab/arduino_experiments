@@ -527,8 +527,68 @@
         return '<div class="ev-nav">' + (st.history.length ? '<button type="button" class="ev-back secondary" data-back>← 뒤로</button>' : '') +
             (next ? '<button type="button" class="ev-next good" data-go="' + next + '"' + (extra || '') + '>' + (label || '다음 →') + '</button>' : '') + '</div>';
     }
+    /* 값 그림 (2026-11-29 선생님 '발포비타민 양 조절을 더 직관적으로 — 물의 양 그림·조각 그림처럼'): ① · ② 를 숫자만이 아니라 그림으로
+       발포비타민 = 알을 4조각으로 나눈 원에 그만큼 칠함 · 물의 양 = 필름통에 물 높이 · 몸체 무게 = 점토 공 · 날개 = 날개 수 · 조각 크기 · 앞코 모양
+       (색은 그림 전용, 글자 색 변수 규칙의 예외) */
+    function varPic(key, v, def, big) {
+        var h = big ? 84 : 44, svg = function (w, hh, body, label) { return '<svg class="ev-vpic" viewBox="0 0 ' + w + ' ' + hh + '" height="' + h + '" role="img" aria-label="' + esc(label) + '">' + body + '</svg>'; };
+        var lbl = def && def.label ? def.label(v) : String(v);
+        if (key === 'tablet') {   // ¼ 알 단위: 알 하나 = 4조각 원
+            var q = Math.max(0, Math.round(Number(v))), n = Math.max(1, Math.ceil(q / 4)), out = '';
+            for (var i = 0; i < n; i++) {
+                var left = Math.min(4, q - i * 4), cx = 24 + i * 46, cy = 24, r = 20;
+                var quad = [[0, -1, 1, 0], [1, 0, 0, 1], [0, 1, -1, 0], [-1, 0, 0, -1]];   // 위→오른쪽→아래→왼쪽 (시계 방향 4조각)
+                quad.forEach(function (o, k) {
+                    out += '<path d="M' + cx + ' ' + cy + ' L' + (cx + o[0] * r) + ' ' + (cy + o[1] * r) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + o[2] * r) + ' ' + (cy + o[3] * r) + ' Z" fill="' + (k < left ? '#ff9800' : '#fff') + '" stroke="#e65100" stroke-width="2"/>';
+                });
+            }
+            return svg(n * 46 + 2, 48, out, '발포비타민 ' + lbl);
+        }
+        if (key === 'water') {    // 필름통 (물이 값만큼 차오름)
+            var vals = (def && def.values) || [v], cap = Math.max.apply(null, vals.map(Number)) * 1.2 || 1, fh = Math.round(52 * Math.min(1, Number(v) / cap));
+            return svg(44, 72, '<rect x="6" y="2" width="32" height="8" rx="3" fill="#ffb74d"/><rect x="8" y="10" width="28" height="56" rx="4" fill="#f5f5f5" stroke="#455a64" stroke-width="2.5"/>' +
+                '<rect x="10" y="' + (64 - fh) + '" width="24" height="' + fh + '" fill="#42a5f5"/><path d="M10 ' + (64 - fh) + ' q6 -3 12 0 t12 0" stroke="#1e88e5" stroke-width="1.5" fill="none"/>', '물 ' + lbl);
+        }
+        if (key === 'mass') {     // 점토·클립 공
+            var m = Math.max(0, Math.round(Number(v))), b = '';
+            if (!m) b = '<circle cx="22" cy="22" r="14" fill="none" stroke="#8d6e63" stroke-width="2" stroke-dasharray="4 3"/><text x="22" y="27" text-anchor="middle" font-size="13" fill="#6d4c41">0</text>';
+            for (var j = 0; j < m; j++) b += '<circle cx="' + (11 + (j % 5) * 18) + '" cy="' + (12 + Math.floor(j / 5) * 20) + '" r="8" fill="#a1887f" stroke="#6d4c41" stroke-width="1.5"/>';
+            return svg(m > 1 ? Math.min(5, m) * 18 + 4 : 44, m > 5 ? 44 : 30 + (m ? 0 : 14), b, '점토·클립 ' + lbl);
+        }
+        if (key === 'fins' || key === 'nose') {   // 로켓 몸통 + 날개 수 / 앞코 모양
+            var body = '<rect x="20" y="16" width="20" height="42" rx="3" fill="#ef6c00"/>';
+            var nose = key === 'nose' ? v : 'point', fins = key === 'fins' ? Number(v) : 3;
+            body += nose === 'point' ? '<path d="M20 16 L30 2 L40 16 Z" fill="#c62828"/>' : nose === 'round' ? '<path d="M20 16 Q30 0 40 16 Z" fill="#c62828"/>' : '';
+            var fl = '<path d="M20 44 L8 60 L20 58 Z" fill="#1e88e5"/>', fr = '<path d="M40 44 L52 60 L40 58 Z" fill="#1e88e5"/>', fm = '<path d="M27 46 L30 64 L33 46 Z" fill="#1565c0"/>';
+            body += fins >= 2 ? fl + fr : ''; body += fins === 3 ? fm : ''; body += fins >= 4 ? '<path d="M20 34 L10 46 L20 44 Z" fill="#1e88e5"/><path d="M40 34 L50 46 L40 44 Z" fill="#1e88e5"/>' : '';
+            return svg(60, 66, body, (key === 'fins' ? '날개 ' : '') + lbl);
+        }
+        if (key === 'piece') {    // 한 덩어리 · 2조각 · 4조각 · 가루
+            var pc = { whole: '<circle cx="30" cy="22" r="18" fill="#ff9800" stroke="#e65100" stroke-width="2"/>',
+                half: '<path d="M26 4 A18 18 0 0 0 26 40 Z" fill="#ff9800" stroke="#e65100" stroke-width="2"/><path d="M34 4 A18 18 0 0 1 34 40 Z" fill="#ff9800" stroke="#e65100" stroke-width="2"/>',
+                quarter: '<path d="M27 19 L27 3 A16 16 0 0 0 11 19 Z" fill="#ff9800" stroke="#e65100" stroke-width="2"/><path d="M33 19 L49 19 A16 16 0 0 0 33 3 Z" fill="#ff9800" stroke="#e65100" stroke-width="2"/>' +
+                    '<path d="M27 25 L11 25 A16 16 0 0 0 27 41 Z" fill="#ff9800" stroke="#e65100" stroke-width="2"/><path d="M33 25 L33 41 A16 16 0 0 0 49 25 Z" fill="#ff9800" stroke="#e65100" stroke-width="2"/>',
+                powder: '<g fill="#ff9800">' + [[10, 30], [18, 22], [26, 34], [34, 26], [42, 33], [50, 24], [22, 38], [38, 38], [30, 18], [46, 16], [14, 14]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="2.6"/>'; }).join('') + '</g>' };
+            return svg(60, 44, pc[v] || pc.whole, '발포비타민 ' + lbl);
+        }
+        if (key === 'temp') {     // 예전 기록 보기용 (변인에서 뺌, 2026-11-29)
+            var t = Math.max(0, Math.min(1, (Number(v) - 0) / 50)), th = Math.round(40 * t);
+            return svg(30, 66, '<rect x="11" y="4" width="8" height="46" rx="4" fill="#fff" stroke="#455a64" stroke-width="2"/><circle cx="15" cy="56" r="8" fill="#e53935"/><rect x="13" y="' + (50 - th) + '" width="4" height="' + (th + 2) + '" fill="#e53935"/>', '물 ' + lbl);
+        }
+        return '';
+    }
+    function picSlot(key, d, plan, i) {
+        return '<div class="ev-stepper ev-plan-step ev-pic-step" data-plan-slot="' + i + '"><span class="ev-sname">' + (i ? '② 바꿔 볼 값' : '① 첫 번째') + '</span>' +
+            '<span class="ev-pic" aria-hidden="true">' + varPic(key, plan[i], d, true) + '</span><b class="ev-sval">' + esc(d.label(plan[i])) + '</b>' +
+            '<span class="ev-pic-pm"><button type="button" class="ev-pm" data-pm="-1" aria-label="' + (i ? '바꿔 볼 값' : '첫 번째 값') + ' 줄이기">−</button><button type="button" class="ev-pm" data-pm="1" aria-label="' + (i ? '바꿔 볼 값' : '첫 번째 값') + ' 늘리기">+</button></span></div>';
+    }
+    // 같게 할 조건 🔒: 물 온도는 바꿀 것에서 뺐지만 '같게' 는 지킴 (예전 기록의 값 대신 '같은 물')
+    function lockedLabel(defs, k, p) { return k === 'temp' ? '같은 물 (방 온도)' : defs[k].label(p.base[k]); }
     function stepper(id, name, valueText, opt) {
         opt = opt || {};
+        if (opt.pic && !opt.locked) return '<div class="ev-stepper ev-pic-step solo" data-var="' + id + '"><span class="ev-sname">' + esc(name) + '</span>' +
+            '<span class="ev-pic" aria-hidden="true">' + opt.pic + '</span><b class="ev-sval" aria-live="polite">' + esc(valueText) + '</b>' +
+            '<span class="ev-pic-pm"><button type="button" class="ev-pm" data-pm="-1" aria-label="' + esc(name) + ' 줄이기">−</button><button type="button" class="ev-pm" data-pm="1" aria-label="' + esc(name) + ' 늘리기">+</button></span></div>';
         return '<div class="ev-stepper' + (opt.locked ? ' locked' : '') + '" data-var="' + id + '"><span class="ev-sname">' + (opt.locked ? '🔒 ' : '') + esc(name) + '</span>' +
             (opt.locked ? '<b class="ev-sval">' + esc(valueText) + '</b>' :
                 '<button type="button" class="ev-pm" data-pm="-1" aria-label="' + esc(name) + ' 줄이기">−</button><b class="ev-sval" aria-live="polite">' + esc(valueText) + '</b>' +
@@ -1043,7 +1103,7 @@
         var item = function (idx) {
             var v = plan[idx], cnt = p.trials.filter(function (t) { return t.value === v; }).length;
             var tag = idx === 0 ? '①' : '②', on = p.value === v ? ' on' : '', done = cnt >= reps ? ' done' : '';
-            var txt = tag + ' <b>' + esc(d.label(v)) + '</b> <small>(' + cnt + '/' + reps + (cnt >= reps ? ' ✅' : '') + ')</small>';
+            var txt = '<span class="ev-chip-pic" aria-hidden="true">' + varPic(p.changed, v, d) + '</span>' + tag + ' <b>' + esc(d.label(v)) + '</b> <small>(' + cnt + '/' + reps + (cnt >= reps ? ' ✅' : '') + ')</small>';
             return opt.pickable
                 ? '<button type="button" class="ev-plan-chip' + on + done + '" data-pick-plan="' + idx + '">' + txt + '</button>'
                 : '<span class="ev-plan-chip' + on + done + '">' + txt + '</span>';
@@ -1061,12 +1121,13 @@
         return function () {
             var defs = ensureBase(part), p = st[part], d = p.changed ? defs[p.changed] : null;
             var plan = d ? ensurePlan(part) : null, okP = planOk(part), okG = hasGuess(part);
-            var keys = part === 't1' ? ['water', 'temp', 'tablet', 'piece'] : ['mass', 'water', 'tablet', 'fins'];
+            // 물의 온도는 바꿀 것에서 뺌 (2026-11-29 선생님 결정) — 예전에 온도로 잰 기록은 그대로 보여 줌
+            var keys = part === 't1' ? ['water', 'tablet', 'piece'] : ['mass', 'water', 'tablet', 'fins'];
+            if (p.changed && keys.indexOf(p.changed) < 0 && defs[p.changed]) keys = keys.concat([p.changed]);
             var planHtml = d && plan && d.values.length > 1
                 ? '<div class="ev-plan" data-plan="' + part + '"><h3>🎯 어떻게 바꿔서 비교할까요? <small>(① → ②)</small></h3>' +
-                    '<div class="ev-plan-row">' +
-                    '<div class="ev-stepper ev-plan-step" data-plan-slot="0"><span class="ev-sname">① 첫 번째</span><button type="button" class="ev-pm" data-pm="-1" aria-label="첫 번째 값 줄이기">−</button><b class="ev-sval">' + esc(d.label(plan[0])) + '</b><button type="button" class="ev-pm" data-pm="1" aria-label="첫 번째 값 늘리기">+</button></div>' +
-                    '<div class="ev-stepper ev-plan-step" data-plan-slot="1"><span class="ev-sname">② 바꿔 볼 값</span><button type="button" class="ev-pm" data-pm="-1" aria-label="바꿔 볼 값 줄이기">−</button><b class="ev-sval">' + esc(d.label(plan[1])) + '</b><button type="button" class="ev-pm" data-pm="1" aria-label="바꿔 볼 값 늘리기">+</button></div>' +
+                    // ① · ② 를 그림으로 나란히 (2026-11-29): 무엇이 얼마나 바뀌는지 한눈에
+                    '<div class="ev-plan-row ev-pics">' + picSlot(p.changed, d, plan, 0) + '<span class="ev-plan-arr" aria-hidden="true">→</span>' + picSlot(p.changed, d, plan, 1) +
                     '</div><p class="ev-no" role="alert" id="ev-plan-same"' + (okP ? ' hidden' : '') + '>✋ ①과 ②는 <b>서로 다른 값</b>으로 정해요. + 나 − 를 눌러 바꿔요.</p></div>'
                 : '';
             var html = '<h2>🔒 ' + esc(title) + '</h2>' + (p.changed ? '<p class="ev-small"><b>한 가지만 바꾸기(변인 통제)</b> · 나머지는 같게 🔒</p>' : '<p><b>한 가지만 바꾸기(변인 통제)</b>: 바꿀 조건을 <b>하나</b> 고르고 ① → ② 를 정해요. 나머지는 같게 🔒 잠가요.</p>') +
@@ -1077,7 +1138,7 @@
                 // 🔮 예측은 ① → ② 바로 아래, ①≠② 와 방향을 골라야 [다음 →]
                 (p.changed ? guessBlock(part, d) : '') +
                 (p.changed ? '<h3>같게 할 조건 🔒 <small>(①·② 둘 다 똑같이)</small></h3>' + Object.keys(defs).filter(function (k) { return k !== p.changed; }).map(function (k) {
-                    return stepper(k, defs[k].short || defs[k].name, defs[k].label(p.base[k]), { locked: true });
+                    return stepper(k, defs[k].short || defs[k].name, lockedLabel(defs, k, p), { locked: true });
                 }).join('') : '') +
                 (p.trials.length && p.changed ? '<p class="ev-small">바꿀 조건을 바꾸면 지금까지 잰 값은 그대로 두고, 결과 비교 표는 새 조건으로 보여 줘요.</p>' : '') +
                 (p.changed && !okG ? '<p class="ev-small ev-need-guess">' + (okP ? '🔮 예측을 골라야 다음으로 가요' : '✋ ①과 ②를 서로 다른 값으로 정해야 다음으로 가요') + '</p>' : '') +
@@ -1107,6 +1168,7 @@
                     pl[slot] = M.stepIn(d.values, pl[slot], Number(b.dataset.pm));
                     if (slot === 0 && !p.trials.length) p.value = pl[0];
                     row.querySelector('.ev-sval').textContent = d.label(pl[slot]);
+                    var pic = row.querySelector('.ev-pic'); if (pic) pic.innerHTML = varPic(p.changed, pl[slot], d, true);
                     var gh = el.querySelector('[data-guess] h3'); if (gh) gh.innerHTML = guessHeading(part, d);
                     changed(); syncNext();
                 });
@@ -1164,8 +1226,8 @@
             var html = '<p class="ev-kicker">' + (challenge ? '🎯 도전' : (part === 't1' ? '1차시' : '2차시') + ' · 이번 조건') + '</p>' +
                 '<h2>' + esc(M.josa(d.short || d.name, '을를')) + ' 얼마로 할까요?</h2>' +
                 (challenge ? '<p class="ev-target">목표: <b>' + (part === 't1' ? esc(s.targetTime) + '초' : '아이 키만큼 (' + esc(s.targetPct) + '%)') + '</b> · 우리 결과 표를 보고 정해요</p>' : planBar(part, { pickable: true })) +
-                stepper(p.changed, d.short || d.name, d.label(p.value), {}) +
-                '<h3>같게 할 조건 🔒</h3>' + Object.keys(defs).filter(function (k) { return k !== p.changed; }).map(function (k) { return stepper(k, defs[k].short || defs[k].name, defs[k].label(p.base[k]), { locked: true }); }).join('') +
+                stepper(p.changed, d.short || d.name, d.label(p.value), { pic: varPic(p.changed, p.value, d, true) }) +
+                '<h3>같게 할 조건 🔒</h3>' + Object.keys(defs).filter(function (k) { return k !== p.changed; }).map(function (k) { return stepper(k, defs[k].short || defs[k].name, lockedLabel(defs, k, p), { locked: true }); }).join('') +
                 (!challenge && part === 't1' ? '<p class="ev-small">같은 조건으로 <b>' + s.repeats + '번</b> 재서 평균' + easySpan('평균') + '을 내요. 이 조건은 지금까지 <b id="ev-count">' + count + '</b>번 쟀어요.</p>' : '') +
                 (challenge ? '<div id="ev-mini"></div>' : '') +
                 (!challenge && p.mustChange != null ? '<p class="ev-small" id="ev-must">🔧 지난번(<b>' + esc(d.label(p.mustChange)) + '</b>)과 <b>다른 값</b>으로 비교해요.' + (p.value === p.mustChange ? ' + 나 − 또는 위 계획에서 골라요.' : ' 지금 <b>' + esc(d.label(p.value)) + '</b>로 준비됐어요!') + '</p>' : '') +
@@ -1173,6 +1235,7 @@
             return { html: html, mount: function (el) {
                 var syncVal = function () {
                     el.querySelector('.ev-stepper:not(.locked) .ev-sval').textContent = d.label(p.value);
+                    var pic = el.querySelector('.ev-stepper:not(.locked) .ev-pic'); if (pic) pic.innerHTML = varPic(p.changed, p.value, d, true);
                     var ce = el.querySelector('#ev-count'); if (ce) ce.textContent = String(countOf());
                     var pl = p.plan;
                     Array.prototype.forEach.call(el.querySelectorAll('[data-pick-plan]'), function (b) {

@@ -61,9 +61,9 @@ test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 �
         Object.assign(doc(), { lesson: { on: false, stage: 't1', i: 0, key: '', reveal: false, mode: 'look' } });
         await A.waitForFunction(() => !document.documentElement.classList.contains('ev-following'), null, { timeout: 15000 });
         await A.evaluate(() => window.__filmRocket.show('t1-var')); await go(A, 't1-var');
-        await A.click('.ev-choice[data-k="temp"]');
+        await A.click('.ev-choice[data-k="water"]');   // (2026-11-29 물의 온도는 바꿀 것에서 뺌)
         await A.waitForSelector('[data-guess="t1"]');
-        assert.match(await A.textContent('[data-guess="t1"] h3'), /물의 온도를 20 °C → 30 °C 로 바꾸면 열리는 시간이/);
+        assert.match(await A.textContent('[data-guess="t1"] h3'), /물의 양을 10 mL → 15 mL 로 바꾸면 열리는 시간이/);
         // ①과 ②가 같으면 경고 + 다음 꺼짐 → 다시 다르게 바꾸면 풀림
         await A.click('[data-plan-slot="1"] [data-pm="-1"]');
         assert.equal(await A.isVisible('#ev-plan-same'), true, '①=② 면 경고');
@@ -75,16 +75,16 @@ test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 �
         await A.fill('[data-guess="t1"] .ev-why-in', '따뜻하면 거품이 빨리 나서'); await A.dispatchEvent('[data-guess="t1"] .ev-why-in', 'change');
         assert.deepEqual(await A.evaluate(() => window.__filmRocket.state().t1.guess), { dir: 'down', why: '따뜻하면 거품이 빨리 나서' });
         assert.deepEqual(await small(A), [], '56px');
-        // ① 한 값(20 °C)으로 3번 → 결과 화면에서 바로 '정해 둔 ② 30 °C 로', 그래프 단추 없음
-        await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.value = 20; s.t1.trials = [1, 2, 3].map(i => ({ value: 20, y: 10 + i, predict: 10, method: 'stopwatch' })); s.last = s.t1.trials[2]; window.__filmRocket.show('t1-result'); });
+        // ① 한 값(10 mL)으로 3번 → 결과 화면에서 바로 '정해 둔 ② 15 mL 로', 그래프 단추 없음
+        await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.value = 10; s.t1.trials = [1, 2, 3].map(i => ({ value: 10, y: 10 + i, predict: 10, method: 'stopwatch' })); s.last = s.t1.trials[2]; window.__filmRocket.show('t1-result'); });
         await go(A, 't1-result');
-        assert.match(await A.textContent('.ev-more-hint'), /정해 둔 ② 물의 온도 30 °C 로 바꿔/);
-        assert.match(await A.textContent('#ev-change'), /정해 둔 ② 30 °C 로 재러 가기/);
+        assert.match(await A.textContent('.ev-more-hint'), /정해 둔 ② 물의 양 15 mL 로 바꿔/);
+        assert.match(await A.textContent('#ev-change'), /정해 둔 ② 15 mL 로 재러 가기/);
         assert.equal(await A.locator('[data-go="t1-graph"]').count(), 0, '한 값이면 그래프 단추 대신 안내');
         // '정해 둔 ②' 누르면 30 °C 로 바로 맞춰짐 → 일부러 지난번 20 °C 로 되돌리면 받지 않음
         await A.click('#ev-change'); await go(A, 't1-cond');
-        assert.match(await A.textContent('.ev-stepper:not(.locked) .ev-sval'), /30 °C/, '정해 둔 ② 로 자동 맞춤');
-        assert.match(await A.textContent('#ev-must'), /지난번\(20 °C\)과 다른 값/);
+        assert.match(await A.textContent('.ev-stepper:not(.locked) .ev-sval'), /15 mL/, '정해 둔 ② 로 자동 맞춤');
+        assert.match(await A.textContent('#ev-must'), /지난번\(10 mL\)과 다른 값/);
         await A.click('.ev-stepper:not(.locked) [data-pm="-1"]');   // 일부러 20 °C 로 되돌림
         await next(A); await A.waitForTimeout(300);
         assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 't1-cond', '같은 값이면 넘어가지 않음');

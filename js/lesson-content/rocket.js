@@ -33,16 +33,19 @@
             '</g>';
     };
     var SW = function (x, y) { return '<g transform="translate(' + x + ' ' + y + ')"><circle cx="0" cy="0" r="11" fill="#fff" stroke="#455a64" stroke-width="3"/><path d="M0 0 L0 -7 M0 0 L5 3" stroke="#e53935" stroke-width="2.5"/><rect x="-3" y="-17" width="6" height="5" fill="#455a64"/></g>'; };
-    var SVG_SAME3 = '<svg viewBox="0 10 150 85" role="img" aria-label="같은 필름통을 3번 재는 그림">' + CAN(10, '①', '#90caf9') + SW(80, 40) + SW(108, 40) + SW(136, 40) +
-        '<text x="108" y="80" text-anchor="middle" font-size="16" fill="#455a64">3번</text></svg>';
-    var SVG_CHG3 = '<svg viewBox="0 10 150 85" role="img" aria-label="하나만 바꾼 필름통을 3번 재는 그림">' + CAN(10, '②', '#ef9a9a') + SW(80, 40) + SW(108, 40) + SW(136, 40) +
-        '<text x="108" y="80" text-anchor="middle" font-size="16" fill="#455a64">3번</text></svg>';
-    var SVG_BARS = '<svg viewBox="0 0 150 110" role="img" aria-label="①과 ②의 평균 막대를 견주는 그림"><rect x="10" y="96" width="130" height="3" fill="#90a4ae"/>' +
-        '<rect x="30" y="34" width="34" height="62" rx="3" fill="#90caf9"/><rect x="86" y="54" width="34" height="42" rx="3" fill="#ef9a9a"/>' +
-        '<text x="47" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1565c0">①</text><text x="103" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="#c62828">②</text></svg>';
+    var AVGTAG = function (x, lbl, col) { return '<g transform="translate(' + x + ' 82)"><rect x="-30" y="-14" width="60" height="22" rx="11" fill="#fff" stroke="' + col + '" stroke-width="2.5"/><text x="0" y="3" text-anchor="middle" font-size="13" font-weight="700" fill="' + col + '">' + lbl + ' 평균</text></g>'; };
+    var SVG_SAME3 = '<svg viewBox="0 10 150 85" role="img" aria-label="같은 필름통을 3번 재서 ① 평균을 내는 그림">' + CAN(10, '①', '#90caf9') + SW(80, 32) + SW(108, 32) + SW(136, 32) +
+        '<text x="108" y="60" text-anchor="middle" font-size="13" fill="#455a64">3번</text>' + AVGTAG(108, '①', '#1565c0') + '</svg>';
+    var SVG_CHG3 = '<svg viewBox="0 10 150 85" role="img" aria-label="하나만 바꾼 필름통을 3번 재서 ② 평균을 내는 그림">' + CAN(10, '②', '#ef9a9a') + SW(80, 32) + SW(108, 32) + SW(136, 32) +
+        '<text x="108" y="60" text-anchor="middle" font-size="13" fill="#455a64">3번</text>' + AVGTAG(108, '②', '#c62828') + '</svg>';
+    // ① 평균 · ② 평균 을 따로 내서 견줌 (2026-11-29 선생님 '1의 평균과 2의 평균을 각각 잰다는 것을 명시')
+    var SVG_BARS = '<svg viewBox="0 0 150 110" role="img" aria-label="① 평균 막대와 ② 평균 막대를 견주는 그림"><rect x="10" y="100" width="130" height="3" fill="#90a4ae"/>' +
+        '<rect x="30" y="40" width="34" height="60" rx="3" fill="#90caf9"/><rect x="86" y="60" width="34" height="40" rx="3" fill="#ef9a9a"/>' +
+        '<text x="47" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="#1565c0">① 평균</text><text x="103" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#c62828">② 평균</text>' +
+        '<text x="75" y="20" text-anchor="middle" font-size="18" font-weight="700" fill="#455a64">↔</text></svg>';
     var AVG = '<p class="ls-aside">⏱ 초시계 또는 🎥 녹화(‘펑’ 장면 고르기) · 🧒 평균 = 여러 번 잰 값을 모두 더해 잰 횟수로 나눈 값</p>';
     // 1차시: 그림 카드 3칸 흐름 (① 그대로 3번 → ② 하나만 바꿔 3번 → 평균 견주기)
-    var HOW_T1 = { flow: [{ n: '①', img: SVG_SAME3, t: '그대로<br>3번 재요' }, { n: '②', img: SVG_CHG3, t: '하나만 바꿔<br>3번 재요' }, { n: '📊', img: SVG_BARS, t: '평균을<br>견줘요' }], body: AVG };
+    var HOW_T1 = { flow: [{ n: '①', img: SVG_SAME3, t: '그대로 3번 재요<br>→ <b>① 평균</b>' }, { n: '②', img: SVG_CHG3, t: '하나만 바꿔 3번 재요<br>→ <b>② 평균</b>' }, { n: '📊', img: SVG_BARS, t: '<b>① 평균 ↔ ② 평균</b><br>견줘요' }], body: AVG };
     var KID = function (x, h) {   // 아이 (발끝 y=150, 키 h)
         var top = 150 - h;
         return '<circle cx="' + x + '" cy="' + (top + 10) + '" r="10" fill="#ffcc80"/><rect x="' + (x - 9) + '" y="' + (top + 20) + '" width="18" height="' + (h * 0.42) + '" rx="6" fill="#42a5f5"/>' +
@@ -61,7 +64,8 @@
         '<path d="M312 104 L150 40 M312 104 L150 182" stroke="#b0bec5" stroke-width="2" stroke-dasharray="4 4"/>' +
         '<path d="M150 214 L330 214" stroke="#455a64" stroke-width="2.5"/><path d="M150 208 L150 220 M330 208 L330 220" stroke="#455a64" stroke-width="2.5"/>' +
         '<text x="240" y="205" text-anchor="middle" font-size="16" font-weight="700" fill="#455a64">2~3 m · 폰은 세로로</text></svg>';
-    var PCT = '<p class="ls-aside">📏 자 대신 <b>같은 장면 속 아이 키</b>와 견줘요 · 녹화가 안 되면 눈으로 높다·비슷·낮다</p>' +
+    var PCT = '<p class="ls-aside">🚀 ① 로 3번 → <b>① 평균 %</b> · ② 로 3번 → <b>② 평균 %</b> · 두 평균을 견줘요</p>' +
+        '<p class="ls-aside">📏 자 대신 <b>같은 장면 속 아이 키</b>와 견줘요 · 녹화가 안 되면 눈으로 높다·비슷·낮다</p>' +
         '<p class="ls-easy">🧒 쉬운 말 · % = 아이 키를 100 으로 볼 때 얼마만큼인지 · 정수리 = 머리 꼭대기</p>';
     // 2차시: 장면 그림 하나 (아이·로켓·찍는 부모님·2~3 m·세 점)
     var HOW_T2 = { flow: [{ img: SVG_SCENE2 }],
@@ -155,7 +159,7 @@
                   note: '폰에서도 네 가지를 체크해야 다음으로 넘어가요. 보안경을 쓴 것을 눈으로 확인해 주세요. 안 열린 통은 들여다보거나 흔들지 않게 해 주세요.' },
                 // 우리 팀 계획 + 🔮 예측 = 폰 응답 장 (2026-11-27 '질문 추가'): 폰은 '변인 통제' 퀴즈 → 바꿀 것 하나·① → ②·🔮 예측·까닭, 프로젝터에 팀 답 모음
                 { kind: 'ask', title: '우리 팀 실험 계획 🔮', key: 'plan-t1', mode: 'phone', opens: ['control'],
-                  body: '<p>바꿀 것 <b>하나</b>만 고르고 나머지는 똑같이 🔒</p><p class="ls-aside">물의 양 · 물의 온도 · 발포비타민 양 · 조각 크기</p>',
+                  body: '<p>바꿀 것 <b>하나</b>만 고르고 나머지는 똑같이 🔒</p><p class="ls-aside">물의 양 · 발포비타민 양 · 조각 크기 · 🌡 물 온도는 늘 같게</p>',
                   ask: '① → ② 로 바꾸면 시간이 길어질까요, 짧아질까요? 왜?',
                   reveal: '<p><b>변인 통제</b>: 하나만 바꿔야 결과가 달라진 <b>원인</b>을 알 수 있어요</p><p class="ls-easy">🧒 쉬운 말 · 변인 통제 = 한 가지만 바꾸고 나머지는 똑같이 하기</p>',
                   note: '폰은 ‘변인 통제’ 퀴즈(팀 점수) → ‘무엇을 바꿔 볼까요?’(바꿀 것 하나 · ① → ② · 🔮 예측 · 까닭)예요. 예측은 정답이 없어요 — 프로젝터에 모인 길어질·짧아질·비슷과 까닭을 두세 팀 말하게 한 뒤 풀이(변인 통제)를 여세요. 측정할 때는 예측을 다시 묻지 않아요.<br>👥 팀 사이 물음: “같은 것을 바꾼 두 팀의 예측이 달라요. 누구 까닭이 더 그럴듯할까요?” · “다른 것을 바꾼 팀과 견주면 어느 쪽이 시간을 더 많이 바꿀까요?”' },
