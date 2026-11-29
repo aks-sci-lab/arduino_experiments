@@ -84,7 +84,7 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px');
         await A.click('.ev-choice[data-k="ok"]'); await go(A, 't1-var');
         assert.equal(await A.isVisible('.ev-ok'), false, '풀이 전에는 ⭕ 안 보임');
-        await A.click('.ev-choice[data-k="temp"]');
+        await A.click('.ev-choice[data-k="tablet"]');   // (2026-11-29 물의 온도는 바꿀 것에서 뺌)
         await A.waitForSelector('[data-guess]');
         assert.equal(await A.isDisabled('#ev-plan-send'), true, '예측을 골라야 보내기');
         await A.click('[data-guess] [data-dir="down"]');
@@ -93,7 +93,7 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '계획 화면 375px');
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-plan-t1.png') });
         await A.click('#ev-plan-send'); await go(A, 'sent');
-        assert.match(await A.textContent('.ev-sentlist'), /✅ 보냈어요: 계획 · 물의 온도 .*→.* · 🔮 짧아질 것 같아요/);
+        assert.match(await A.textContent('.ev-sentlist'), /✅ 보냈어요: 계획 · 발포비타민 양 .*→.* · 🔮 짧아질 것 같아요/);
         await B.click('.ev-choice[data-k="ok"]'); await go(B, 't1-var');
         await B.click('.ev-choice[data-k="water"]'); await B.waitForSelector('[data-guess]');
         await B.click('[data-guess] [data-dir="up"]'); await B.click('#ev-plan-send'); await go(B, 'sent');
@@ -101,11 +101,11 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         // 프로젝터: 예측 칸마다 팀 수·막대, 팀마다 바꾼 것 ① → ② · 예측 · 까닭 (정답 ✅ 없음)
         await T.waitForFunction(() => /답한 팀 2 \/ 2/.test((document.querySelector('#pSlides .ls-answers') || {}).textContent || ''), null, { timeout: 25000 });
         const ans = await answers(T);
-        assert.match(ans, /별빛가족 물의 온도 [^·]+→[^·]+ · 짧아질 것 같아요 · 왜냐하면 따뜻하면 빨리 녹아서/);
+        assert.match(ans, /별빛가족 발포비타민 양 [^·]+→[^·]+ · 짧아질 것 같아요 · 왜냐하면 따뜻하면 빨리 녹아서/);
         assert.match(ans, /달님가족 물의 양 [^·]+→[^·]+ · 길어질 것 같아요/);
         // 바꿀 것별 묶음: 고른 변인마다 예측 칸 수·막대
         const grp = await T.$$eval('#pSlides .ls-ans-g', els => els.map(g => [g.querySelector('.ls-ans-title').textContent, [...g.querySelectorAll('.ls-bar')].map(b => b.querySelector('.ls-bar-n').textContent).join(',')]));
-        assert.deepEqual(grp, [['물의 양 · 1팀', '0,1,0'], ['물의 온도 · 1팀', '1,0,0']]);
+        assert.deepEqual(grp, [['물의 양 · 1팀', '0,1,0'], ['발포비타민 양 · 1팀', '1,0,0']]);
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'projector-plan-t1.png') });
         // 풀이 열기 → 변인 통제 퀴즈 ⭕ 도 열림 (opens), 프로젝터에 정답 ✅ 없음 (예측에는 정답이 없음)
         await T.keyboard.press('ArrowRight');

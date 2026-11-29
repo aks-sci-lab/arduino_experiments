@@ -10,7 +10,7 @@
     var DEFAULT_SETUP = {
         waterMin: 5, waterMax: 20, waterStep: 5, waterBase: 10,       // 물의 양 (mL)
         tabletMin: 1, tabletMax: 4, tabletBase: 2,                    // 발포비타민 양 (¼ 알 단위: 2 = ½ 알)
-        tempMin: 10, tempMax: 40, tempStep: 10, tempBase: 20,         // 물의 온도 (°C)
+        tempMin: 10, tempMax: 40, tempStep: 10, tempBase: 20,         // 물의 온도 (°C) — 2026-11-29 바꿀 것에서 뺌, 예전 기록 보기·'같게 할 것' 용으로만 남김
         pieces: 'whole,half,quarter,powder', pieceBase: 'whole',      // 조각 크기
         targetTime: 15, tolTime: 2, repeats: 3,                       // 1차시 도전 목표(초)·'맞췄다' 허용 오차(초)·같은 조건 반복 횟수
         targetPct: 100, tolPct: 10                                    // 2차시 목표(아이 키의 %)·허용 오차(%)
@@ -49,7 +49,7 @@
         var s = mergeSetup(setup);
         return {
             water: { name: '물의 양', unit: 'mL', values: range(s.waterMin, s.waterMax, s.waterStep), base: s.waterBase, label: function (v) { return v + ' mL'; } },
-            temp: { name: '물의 온도', unit: '°C', values: range(s.tempMin, s.tempMax, s.tempStep), base: s.tempBase, label: function (v) { return v + ' °C'; } },
+            temp: { name: '물의 온도', retired: true, unit: '°C', values: range(s.tempMin, s.tempMax, s.tempStep), base: s.tempBase, label: function (v) { return v + ' °C'; } },
             tablet: { name: '발포비타민 양', unit: '알', values: range(s.tabletMin, s.tabletMax, 1), base: s.tabletBase, label: tabletLabel },
             piece: { name: '조각 크기', unit: '', cat: true, values: PIECE_ORDER.filter(function (k) { return s.pieces.split(',').indexOf(k) >= 0; }), base: s.pieceBase, label: function (v) { return PIECES[v] || v; } }
         };

@@ -201,3 +201,29 @@ html.ev-answering .ev-wrap { min-height: var(--ev-vh, 100vh); box-sizing: border
 .ev-chk figure { margin: 0; min-width: 0; }
 .ev-chk figcaption { font-size: .9rem; color: var(--c-muted); text-align: center; margin-top: 2px; }
 .ev-chk-img { display: block; width: 100%; height: 16vh; object-fit: contain; border-radius: 12px; background: #000; }
+
+/* 값 그림 (2026-11-29): ① · ② 를 그림으로 나란히 — 발포비타민 조각·필름통 물 높이·점토 공·날개·조각·앞코 */
+.ev-plan-row.ev-pics { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; }
+.ev-plan-row.ev-pics .ev-plan-arr { align-self: center; font-size: 1.6rem; font-weight: 800; color: var(--c-primary); }
+.ev-stepper.ev-pic-step { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: var(--sp-2); border-width: 2px; border-color: var(--c-primary); }
+.ev-plan-row.ev-pics .ev-pic-step[data-plan-slot="1"] { border-color: #c62828; }
+.ev-pic-step .ev-sname { font-size: .95rem; font-weight: 700; }
+.ev-pic { display: flex; align-items: center; justify-content: center; min-height: 88px; max-width: 100%; }
+.ev-pic svg { max-width: 100%; height: auto; max-height: 88px; }
+.ev-pic-step .ev-sval { font-size: 1.15rem; }
+.ev-pic-pm { display: flex; gap: var(--sp-2); justify-content: center; }
+.ev-pic-pm .ev-pm { min-width: var(--ev-tap); min-height: var(--ev-tap); }
+.ev-stepper.ev-pic-step.solo { flex-direction: column; }
+.ev-chip-pic { display: inline-flex; align-items: center; }
+.ev-chip-pic svg { height: 32px; width: auto; }
+/* 조건 화면 ①·② 고르기 (2026-11-29): 계획한 두 값 카드 중 하나만 */
+.ev-pick2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin: var(--sp-2) 0; }
+.ev-pick2-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 160px; padding: var(--sp-2); border: 3px solid var(--c-line); border-radius: 16px; background: var(--c-card); color: var(--c-text); font: inherit; cursor: pointer; }
+.ev-pick2-card b { font-size: 1.2rem; }
+.ev-pick2-card small { color: var(--c-muted); font-size: .95rem; }
+.ev-pick2-card.on { border-color: var(--c-primary); background: var(--c-primary-soft); box-shadow: 0 0 0 3px var(--c-primary-soft); }
+.ev-pick2-card.two.on { border-color: #c62828; }
+.ev-pick2-card.done small { color: var(--c-ok-text); font-weight: 700; }
+.ev-pick2-tag { font-size: 1.4rem; font-weight: 800; }
+.ev-replan-row { margin-top: 0; }
+.ev-replan-row .ev-link { min-height: 44px; padding: 0 var(--sp-2); border: 0; background: none; color: var(--c-primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }

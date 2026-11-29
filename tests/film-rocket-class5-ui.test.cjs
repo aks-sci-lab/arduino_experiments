@@ -85,26 +85,26 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         await F.click('.ev-choice[data-k="ok"]');
         // 중 7: 수업(설명 화면을 쓰는 반)에서는 ⭐ 점수 숨김
         assert.equal(await F.isVisible('#ev-score'), false);
-        // 계획: A 는 온도 30 → 20 으로 줄임 + 예측
+        // 계획: A 는 물의 양 15 → 5 로 줄임 (2026-11-29 온도는 바꿀 것에서 뺌) + 예측
         await go(A, 'q-control'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 't1-var');
-        await A.click('.ev-choice[data-k="temp"]'); await A.waitForSelector('[data-plan-slot="1"]');
+        await A.click('.ev-choice[data-k="water"]'); await A.waitForSelector('[data-plan-slot="1"]');
         await A.click('[data-plan-slot="0"] [data-pm="1"]'); await A.click('[data-plan-slot="1"] [data-pm="-1"]'); await A.click('[data-plan-slot="1"] [data-pm="-1"]');
-        assert.deepEqual(await A.evaluate(() => window.__filmRocket.state().t1.plan), [30, 10]);
+        assert.deepEqual(await A.evaluate(() => window.__filmRocket.state().t1.plan), [15, 5]);
         await A.click('[data-guess] [data-dir="up"]'); await A.click('#ev-plan-send'); await go(A, 'sent');
         // 측정 장: 이미 계획했으면 안전 → 조건 (중 5 의 1차시 쪽도 '이어서 · 0번' 없음), 측정 화면에도 ⭐ 숨김
         await toSlide(T, /이제 폰으로 재요/);
         await go(A, 't1-safe'); for (const k of ['goggle', 'face', 'away', 'wait']) await A.check('[data-safe="' + k + '"]');
         await A.locator('.ev-screen .ev-next[data-go]').last().click(); await go(A, 't1-cond');
         assert.equal(await A.isVisible('#ev-score'), false, '측정 화면에도 점수 숨김');
-        // 잰 값 넣기 (30 °C: 9·10, 10 °C: 15·16) → 결과 표·정리 문장은 계획 ① → ② 차례 · '줄였더니'
-        await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = [{ value: 30, y: 9 }, { value: 30, y: 10 }, { value: 10, y: 15 }, { value: 10, y: 16 }]; s.t1.value = 30; });
+        // 잰 값 넣기 (15 mL: 9·10, 5 mL: 15·16) → 결과 표·정리 문장은 계획 ① → ② 차례 · '줄였더니'
+        await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = [{ value: 15, y: 9 }, { value: 15, y: 10 }, { value: 5, y: 15 }, { value: 5, y: 16 }]; s.t1.value = 15; });
         await A.evaluate(() => window.__filmRocket.show('t1-graph')); await go(A, 't1-graph');
-        assert.match(await A.textContent('#ev-mini'), /30 °C[\s\S]*10 °C/, '표는 ① → ② 차례');
-        assert.match(await A.textContent('.ev-spread'), /30 °C과\(와\) 10 °C의 범위가 겹치지 않아요/);
+        assert.match(await A.textContent('#ev-mini'), /15 mL[\s\S]*5 mL/, '표는 ① → ② 차례');
+        assert.match(await A.textContent('.ev-spread'), /15 mL과\(와\) 5 mL의 범위가 겹치지 않아요/);
         // 중 4: 도전 장 → 폰 도전 첫 화면에 우리 결과 표
         await toSlide(T, /도전: 목표 시간/);
         await go(A, 't1-challenge');
-        assert.match(await A.textContent('#ev-mini-ch'), /30 °C[\s\S]*10 °C/, '도전 화면에 결과 표');
+        assert.match(await A.textContent('#ev-mini-ch'), /15 mL[\s\S]*5 mL/, '도전 화면에 결과 표');
 
         // ===== 2차시: 🛠 만들기 (상 1) =====
         for (let k = 0; k < 10 && !(await T.isVisible('#pAsk')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
