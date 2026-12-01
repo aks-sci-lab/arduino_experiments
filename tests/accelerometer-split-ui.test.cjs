@@ -84,8 +84,8 @@ test('자유낙하: 노트북은 영상·점 찍기 없이 QR 카드, 폰에서 
     try {
         const { page: L } = await open(browser, S, LAPTOP, 'L', errors);
         await L.goto(S.BASE + '/projects/free-fall.html#step-5');
-        assert.equal(await visible(L, '#video-upload'), false, '노트북: 영상 열기 없음');
-        assert.equal(await visible(L, '#btn-extract'), false);
+        assert.equal(await visible(L, '#cam-on'), false, '노트북: 카메라 찍기 없음');
+        assert.equal(await L.locator('input[type=file]').count(), 0, '파일 올리기 칸 없음');
         assert.equal(await visible(L, '#canvas'), false);
         assert.equal(await visible(L, '#laptop-note'), true);
         assert.equal(await visible(L, '#data-table'), true, '노트북: 측정값 표는 그대로');
@@ -96,7 +96,7 @@ test('자유낙하: 노트북은 영상·점 찍기 없이 QR 카드, 폰에서 
         const { page: P } = await open(browser, S, devices['iPhone 13'], 'P', errors);
         await P.goto(link);
         await P.waitForSelector('.cs-phone');
-        assert.equal(await visible(P, '#video-upload'), true, '폰: 영상 열기');
+        assert.equal(await visible(P, '#cam-on'), true, '폰: 📷 카메라 켜기');
         assert.equal(await visible(P, '.phone-only'), true, '폰 순서 안내, 바로 5. 데이터');
         await fakeFrames(P, 8);
         await P.fill('#pixel-to-mm', '2');
@@ -127,7 +127,7 @@ test('자유낙하: 노트북은 영상·점 찍기 없이 QR 카드, 폰에서 
         const { page: T } = await open(browser, S, devices['Galaxy Tab S4'], 'T', errors);
         await T.goto(S.BASE + '/projects/free-fall.html#step-5');
         assert.equal(await T.getAttribute('html', 'data-device'), 'tablet');
-        assert.equal(await visible(T, '#video-upload'), true);
+        assert.equal(await visible(T, '#cam-on'), true);
         assert.equal(await visible(T, '#phone-card'), false);
         await fakeFrames(T, 6);
         await T.click('#btn-manual-track');

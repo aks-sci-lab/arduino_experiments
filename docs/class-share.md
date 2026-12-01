@@ -154,7 +154,7 @@ saveRun(run); share.saved();
 | `idealgas` | 이상기체 | `projects/ideal-gas.html` | 공용 `submissions` (붙임 완료: 실험 1·2 한 줄씩, `js/ideal-gas-share.js`) |
 | `eminduction` | 전자기 유도 | `projects/em-induction.html` | 공용 (붙임 완료: 저장한 측정 하나 = 한 줄, 요약 봉우리·∫ε dt·ΔΦ + 줄인 파형) |
 | `malus` | 말루스 법칙 | `projects/malus-law.html` | 공용 (붙임 완료, `js/malus-share.js`) |
-| `freefall` | 자유낙하 | `projects/free-fall.html` | 공용 (붙임 완료, 📱 폰 연결: 폰에서 영상·점 찍기 → 회차(점·기준 길이·FPS, 영상은 안 보냄) 골라 보내기 → 노트북 📈 보기, 이원화: 노트북은 QR 카드·분석만) |
+| `freefall` | 자유낙하 | `projects/free-fall.html` | 공용 (붙임 완료, 📱 폰 연결: 폰에서 📷 바로 찍기·점 찍기 → 회차(점·기준 길이·실제 fps·프레임 시각, 장면은 안 보냄) 골라 보내기 → 노트북 📈 보기, 이원화: 노트북은 QR 카드·분석만) |
 | `env` · `light` · `uv` | 환경 센서 · 조도 · 자외선 | `projects/environment-lab.html`(`?sensor=light|uv`) | 공용 |
 | `accel` | 가속도계 | `projects/accelerometer-lab.html` | 공용 (붙임 완료) |
 | `nano` | Nano 33 BLE Sense | `projects/arduino-nano-lab.html` | 공용 |

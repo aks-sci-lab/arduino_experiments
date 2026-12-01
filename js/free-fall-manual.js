@@ -1,22 +1,19 @@
 /* ========================================
    자유낙하 및 2차원 운동 분석
    - 보고서 순서 7단계 화면 (LabUI.initSteps), 1. 목적 맨 위에서 실험 종류(자유낙하 / 2차원 운동) 고르기
+   - 📷 웹앱 안에서 바로 찍기(js/free-fall-camera.js): 프레임마다 실제 시각 → t, 영상 파일 올리기 없음
    - 모바일 터치 확대 선택
    - 픽셀-실제 길이 보정 (자 양 끝을 눌러 mm/px 재기)
    - 측정값 표, 2차 함수·직선 맞춤으로 g·수평 속도 계산
    - 👥 조 공유(js/class-share.js): 내 결과를 사이트 저장소·같은 조 노트북으로, 받은 결과는 6. 결과의 '조 결과 모아 보기'
    ======================================== */
 
-const fileInput = document.getElementById('video-upload');
-const fpsInput = document.getElementById('fps-input');
 const stepSlider = document.getElementById('step-slider');
 const stepVal = document.getElementById('step-val');
 const pixelToMmInput = document.getElementById('pixel-to-mm');
 
-const btnExtract = document.getElementById('btn-extract');
 const btnManualTrack = document.getElementById('btn-manual-track');
 const btnStrobo = document.getElementById('btn-strobo');
-const btnReset = document.getElementById('btn-reset');
 const btnCsv = document.getElementById('btn-csv');
 const btnDownloadStrobo = document.getElementById('btn-download-strobo');
 const btnPrevFrame = document.getElementById('btn-prev-frame');
@@ -25,8 +22,6 @@ const btnUndoPoint = document.getElementById('btn-undo-point');
 const btnClearPoints = document.getElementById('btn-clear-points');
 
 const statusMsg = document.getElementById('status-msg');
-const loadingOverlay = document.getElementById('loading-overlay');
-const progressText = document.getElementById('progress-text');
 const trackControls = document.getElementById('track-controls');
 const frameNavControls = document.getElementById('frame-nav-controls');
 const stroboContainer = document.getElementById('strobo-container');
@@ -35,7 +30,6 @@ const selectedCount = document.getElementById('selected-count');
 const frameInput = document.getElementById('frame-input');
 const frameTotal = document.getElementById('frame-total');
 
-const video = document.getElementById('video');
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
@@ -50,15 +44,12 @@ const zoomCtx = zoomCanvas.getContext('2d', { willReadFrequently: true });
 let frames = [];
 let dataPoints = [];
 let chartInstance = null;
-let fps = 30;
-let frameInterval = 1 / fps;
-let extractionTime = 0;
+let fps = 30;            // 찍은 장면의 실제 fps (프레임 시각으로 잰 값)
+let camInfo = null;      // 찍을 때 정보 { fps, n, locked, w, h, camFps, … } (js/free-fall-camera.js)
 let currentFrameIndex = 0;
 let isSelectingMode = false;
 let currentAnalysisMode = 'free-fall';
 
-const MAX_DIMENSION = 800;
-const MAX_FRAMES = 150;
 const ZOOM_RADIUS = 110;
 const ZOOM_SCALE = 3;
 
@@ -201,89 +192,51 @@ function showFitResult(items, note) {
 }
 
 /* ========================================
-   단계 1: 영상 로드 및 프레임 추출
+   단계 1: 웹앱으로 찍기 (📷 js/free-fall-camera.js, 영상 파일 올리기 없음)
    ======================================== */
 
 stepSlider.addEventListener('input', (e) => {
     stepVal.innerText = e.target.value;
 });
 
-fileInput.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const fileURL = URL.createObjectURL(file);
-    video.src = fileURL;
-    statusMsg.innerText = "영상이 로드되었습니다. '영상 로드 및 추출' 버튼을 누르세요.";
-});
-
-video.addEventListener('error', () => {
-    alert("브라우저에서 지원하지 않는 영상 포맷입니다.");
-    btnExtract.disabled = false;
-});
-
-btnExtract.addEventListener('click', () => {
-    if (!video.src) { alert("동영상 파일을 선택해주세요."); return; }
-
-    fps = parseInt(fpsInput.value) || 30;
-    frameInterval = 1 / fps;
-    videoTag = Date.now().toString(36);   // 새 영상 = 새 회차
-    frames = [];
+/* 📷 웹앱 안에서 바로 찍기 (js/free-fall-camera.js): 녹화가 끝나면 프레임(줄인 그림 + 실제 시각)이 여기로 */
+function loadFrames(list, info) {
+    videoTag = Date.now().toString(36);   // 새로 찍은 장면 = 새 회차
+    frames = list;
     dataPoints = [];
-    extractionTime = 0;
     currentFrameIndex = 0;
-
-    btnExtract.disabled = true;
-    fileInput.disabled = true;
-    fpsInput.disabled = true;
-    loadingOverlay.style.display = 'block';
-    statusMsg.innerText = "2단계: 프레임 추출 중...";
-
-    let vw = video.videoWidth;
-    let vh = video.videoHeight;
-    if (vw > vh) {
-        if (vw > MAX_DIMENSION) { vh *= MAX_DIMENSION / vw; vw = MAX_DIMENSION; }
-    } else {
-        if (vh > MAX_DIMENSION) { vw *= MAX_DIMENSION / vh; vh = MAX_DIMENSION; }
-    }
-
-    canvas.width = vw;
-    canvas.height = vh;
-    canvasStrobo.width = vw;
-    canvasStrobo.height = vh;
-
-    video.currentTime = 0;
-    video.addEventListener('seeked', extractFrameListener);
-});
-
-function extractFrameListener() {
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    frames.push({
-        img: ctx.getImageData(0, 0, canvas.width, canvas.height),
-        time: extractionTime
-    });
-    progressText.innerText = `(${frames.length} 프레임)`;
-    extractionTime += frameInterval;
-
-    if (extractionTime <= video.duration && frames.length < MAX_FRAMES) {
-        video.currentTime = extractionTime;
-    } else {
-        video.removeEventListener('seeked', extractFrameListener);
-        finishExtraction();
-    }
+    camInfo = info || null;
+    fps = (info && info.fps) || (frames.length > 1 ? (frames.length - 1) / (frames[frames.length - 1].time - frames[0].time) : 30);
+    const w = frames[0].img.width, h = frames[0].img.height;
+    canvas.width = w; canvas.height = h;
+    canvasStrobo.width = w; canvasStrobo.height = h;
+    selectedCount.innerText = '0';
+    stroboContainer.style.display = 'none';
+    renderDataTable();
+    finishExtraction();
 }
+const camera = window.FreeFallCamera && document.getElementById('cam-box') ? FreeFallCamera.create({
+    onFrames: loadFrames,
+    onRetake: () => {
+        // 다시 찍기: 점 찍던 화면을 접고 카메라로
+        isSelectingMode = false;
+        trackControls.style.display = 'none';
+        frameNavControls.style.display = 'none';
+        trackingInfo.style.display = 'none';
+        statusMsg.innerText = "1단계: 🔒 노출 고정 → ● 녹화 → 공을 떨어뜨리고 ■ 멈춤.";
+    }
+}) : null;
 
 function finishExtraction() {
-    loadingOverlay.style.display = 'none';
     if (frames.length > 0) {
         currentFrameIndex = 0;
         displayFrame(currentFrameIndex);
         trackControls.style.display = 'flex';
         btnManualTrack.style.display = 'inline-block';
         frameTotal.innerText = `/ ${frames.length}`;
-        statusMsg.innerText = `3단계: '수동 선택 시작'을 누르고 각 프레임에서 물체 중심을 클릭하세요.`;
+        statusMsg.innerText = `2단계: 📏 기준 길이를 재고 '수동 선택 시작'을 누른 뒤 각 프레임에서 물체 중심을 누르세요. (실제 ${fps ? fps.toFixed(1) : '?'} fps, ${frames.length}장)`;
     } else {
-        statusMsg.innerText = "프레임 추출 실패. 영상 포맷을 확인해주세요.";
-        btnExtract.disabled = false;
+        statusMsg.innerText = "찍힌 장면이 없어요. 🔁 다시 찍기를 눌러 주세요.";
     }
 }
 
@@ -973,7 +926,9 @@ function setRun(mode, rows, mmPerPx, fit) {
         r = { id, num, title: num + '회 ' + AccelShare.FF_MODES[mode], at: new Date().toISOString(), mode };
         ffRuns.push(r);
     }
-    Object.assign(r, { rows: rows.slice().sort((a, b) => a.t - b.t).map(p => ({ t: p.t, x: p.x, y: p.y })), mmPerPx, fps, fit });
+    Object.assign(r, { rows: rows.slice().sort((a, b) => a.t - b.t).map(p => ({ t: p.t, x: p.x, y: p.y })), mmPerPx, fps, fit,
+        cam: camInfo ? { fps: camInfo.fps, n: camInfo.n, locked: !!camInfo.locked, clock: camInfo.clock, camFps: camInfo.camFps } : undefined,
+        ft: frames.length ? frames.map(f => Math.round((f.time - frames[0].time) * 1e4) / 1e4) : undefined });
     writeJson(RUNS_KEY, ffRuns);
     renderGroupResults();
     if (share) { share.saved(); share.render(); share.stepChanged(); }   // 폰: 회차 목록에 쌓임
@@ -1145,7 +1100,6 @@ btnCsv.addEventListener('click', () => {
     }
 });
 
-btnReset.addEventListener('click', () => { location.reload(); });
 
 /* ========================================
    7단계 화면 (js/lab-ui.js 의 LabUI.initSteps)

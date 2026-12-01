@@ -75,7 +75,7 @@ async function fakeFrames(P, n) {
     await P.evaluate(n => {
         canvas.width = 400; canvas.height = 300; canvasStrobo.width = 400; canvasStrobo.height = 300;
         frames = Array.from({ length: n }, (_, i) => ({ img: new ImageData(400, 300), time: i / 30 }));
-        fpsInput.value = '30'; fps = 30;
+        fps = 30;
         finishExtraction();
     }, n);
 }
