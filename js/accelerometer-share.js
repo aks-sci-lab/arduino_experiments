@@ -88,7 +88,9 @@
         var rows = (mine.rows || []).map(function (r) { return [r.t, r.x, r.y]; });
         var data = pack(rows, FF_COLS, FF_DIGITS);
         data.mode = mine.mode; data.mmPerPx = mine.mmPerPx;
-        if (isFinite(Number(mine.fps)) && Number(mine.fps) > 0) data.fps = Number(mine.fps);   // 영상 FPS (영상 자체는 셀 한도 때문에 보내지 않음)
+        if (isFinite(Number(mine.fps)) && Number(mine.fps) > 0) data.fps = round(Number(mine.fps), 2);   // 찍은 장면의 실제 fps (장면 자체는 보내지 않음)
+        if (mine.cam && typeof mine.cam === 'object') data.cam = mine.cam;   // 웹앱 촬영 정보 (장 수·노출 고정·시계)
+        if (Array.isArray(mine.ft) && mine.ft.length && mine.ft.length <= 600) data.ft = mine.ft;   // 프레임마다 실제 시각 (초)
         return { id: mine.mode === 'projectile' ? 'pj' : 'ff', title: (FF_MODES[mine.mode] || '측정') + ' ' + rows.length + '점', n: rows.length,
             summary: freeFallSummary(mine.mode, rows.length, mine.fit), data: data };
     }

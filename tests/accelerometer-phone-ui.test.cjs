@@ -78,7 +78,7 @@ test('📱 자유낙하: 폰에서 프레임에 손가락으로 점 찍기 → �
         await P.evaluate(() => {
             canvas.width = 400; canvas.height = 300; canvasStrobo.width = 400; canvasStrobo.height = 300;
             frames = Array.from({ length: 10 }, (_, i) => ({ img: new ImageData(400, 300), time: i / 30 }));
-            fpsInput.value = '30'; fps = 30;
+            fps = 30;
             finishExtraction();
         });
         await P.fill('#pixel-to-mm', '2');
