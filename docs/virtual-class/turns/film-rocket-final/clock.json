@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "force",
-  "at": 3
+  "key": "accel",
+  "at": 5.3
  },
  "slides": [
   {
@@ -11,11 +11,15 @@
   {
    "key": "force",
    "at": 3
+  },
+  {
+   "key": "accel",
+   "at": 5.3
   }
  ],
  "team": {
   "A": {
-   "clock": 4,
+   "clock": 6.2,
    "acts": [
     {
      "slide": "enter",
@@ -34,6 +38,15 @@
      "end": 4,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 53,
+     "start": 5.3,
+     "end": 6.2,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -42,6 +55,12 @@
      "from": 0.9,
      "to": 3,
      "min": 2.1
+    },
+    {
+     "key": "force",
+     "from": 4,
+     "to": 4.3,
+     "min": 0.3
     }
    ],
    "mood": [
@@ -60,13 +79,21 @@
      "asked": 2,
      "why": "아이가 천천히 읽고 골랐고 엄마가 기다림",
      "capBy": "기다림 2.1분"
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 읽고 고름, 엄마 기다림",
+     "capBy": ""
     }
    ],
-   "kid": 1.5,
+   "kid": 2.5,
    "parent": 0.5
   },
   "B": {
-   "clock": 3.6,
+   "clock": 5.8,
    "acts": [
     {
      "slide": "enter",
@@ -85,6 +112,15 @@
      "end": 3.6,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 30,
+     "start": 5.3,
+     "end": 5.8,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -93,6 +129,12 @@
      "from": 0.7,
      "to": 3,
      "min": 2.3
+    },
+    {
+     "key": "force",
+     "from": 3.6,
+     "to": 4.3,
+     "min": 0.7
     }
    ],
    "mood": [
@@ -111,21 +153,57 @@
      "asked": 1,
      "why": "아빠가 먼저 읽고 골라 줌, 아들은 구경",
      "capBy": ""
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 먼저 읽고 고름",
+     "capBy": ""
+    }
+   ],
+   "kid": 0,
+   "parent": 3
+  },
+  "C": {
+   "clock": 7.6,
+   "acts": [
+    {
+     "slide": "accel",
+     "kind": "enter",
+     "sec": 78,
+     "start": 5.3,
+     "end": 6.6,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 61,
+     "start": 6.6,
+     "end": 7.6,
+     "who": "부모",
+     "note": ""
+    }
+   ],
+   "idle": [],
+   "mood": [
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 1,
+     "asked": 1,
+     "why": "엄마가 폰이 서툴러 단추를 늦게 찾음, 6분 늦게 합류",
+     "capBy": ""
     }
    ],
    "kid": 0,
    "parent": 2
   },
-  "C": {
-   "clock": null,
-   "acts": [],
-   "idle": [],
-   "mood": [],
-   "kid": 0,
-   "parent": 0
-  },
   "D": {
-   "clock": 4.3,
+   "clock": 6.5,
    "acts": [
     {
      "slide": "enter",
@@ -142,6 +220,15 @@
      "sec": 75,
      "start": 3,
      "end": 4.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 72,
+     "start": 5.3,
+     "end": 6.5,
      "who": "아이",
      "note": ""
     }
@@ -170,13 +257,21 @@
      "asked": 2,
      "why": "아이가 고르고 엄마가 설명 덧붙임",
      "capBy": "기다림 2.2분"
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마가 \"속도랑 달라\" 덧붙임, 아이가 질문",
+     "capBy": ""
     }
    ],
-   "kid": 1.5,
+   "kid": 2.5,
    "parent": 0.5
   },
   "E": {
-   "clock": 3.7,
+   "clock": 6,
    "acts": [
     {
      "slide": "enter",
@@ -195,6 +290,15 @@
      "end": 3.7,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 40,
+     "start": 5.3,
+     "end": 6,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -203,6 +307,12 @@
      "from": 0.8,
      "to": 3,
      "min": 2.2
+    },
+    {
+     "key": "force",
+     "from": 3.7,
+     "to": 4.3,
+     "min": 0.6
     }
    ],
    "mood": [
@@ -221,13 +331,21 @@
      "asked": 3,
      "why": "바로 읽고 골라 정답처럼 말함",
      "capBy": "기다림 2.2분"
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 2,
+     "asked": 2,
+     "why": "바로 고르고 대기",
+     "capBy": ""
     }
    ],
-   "kid": 1.5,
+   "kid": 2.5,
    "parent": 0.5
   },
   "F": {
-   "clock": 4,
+   "clock": 6.2,
    "acts": [
     {
      "slide": "enter",
@@ -246,6 +364,15 @@
      "end": 4,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 55,
+     "start": 5.3,
+     "end": 6.2,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -254,6 +381,12 @@
      "from": 1.2,
      "to": 3,
      "min": 1.8
+    },
+    {
+     "key": "force",
+     "from": 4,
+     "to": 4.3,
+     "min": 0.3
     }
    ],
    "mood": [
@@ -272,13 +405,21 @@
      "asked": 1,
      "why": "할머니가 천천히 읽고 고름",
      "capBy": ""
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 1,
+     "asked": 1,
+     "why": "할머니가 천천히 고름",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 2
+   "parent": 3
   },
   "G": {
-   "clock": 3.6,
+   "clock": 5.9,
    "acts": [
     {
      "slide": "enter",
@@ -297,6 +438,15 @@
      "end": 3.6,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 36,
+     "start": 5.3,
+     "end": 5.9,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -305,6 +455,12 @@
      "from": 0.8,
      "to": 3,
      "min": 2.2
+    },
+    {
+     "key": "force",
+     "from": 3.6,
+     "to": 4.3,
+     "min": 0.7
     }
    ],
    "mood": [
@@ -323,13 +479,21 @@
      "asked": 1,
      "why": "\"시시해\" 첫 보기 대충",
      "capBy": ""
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 1,
+     "asked": 1,
+     "why": "첫 보기 대충",
+     "capBy": ""
     }
    ],
-   "kid": 1.5,
+   "kid": 2.5,
    "parent": 0.5
   },
   "H": {
-   "clock": 4.1,
+   "clock": 6.4,
    "acts": [
     {
      "slide": "enter",
@@ -348,6 +512,15 @@
      "end": 4.1,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 66,
+     "start": 5.3,
+     "end": 6.4,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -356,6 +529,12 @@
      "from": 0.8,
      "to": 3,
      "min": 2.2
+    },
+    {
+     "key": "force",
+     "from": 4.1,
+     "to": 4.3,
+     "min": 0.2
     }
    ],
    "mood": [
@@ -374,9 +553,17 @@
      "asked": 2,
      "why": "빠르게 골라 옆 팀과 견주려 함",
      "capBy": "기다림 2.2분"
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게, 다른 팀 답이 궁금",
+     "capBy": ""
     }
    ],
-   "kid": 1.5,
+   "kid": 2.5,
    "parent": 0.5
   }
  }
