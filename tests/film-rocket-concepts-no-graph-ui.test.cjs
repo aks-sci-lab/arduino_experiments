@@ -18,7 +18,7 @@ test('가족 체험형 로켓: 설명 장에 그래프 안내 없음 + 들어가
     const think = LessonContent.get('rocket').stages.think;
     // 불러온 설명 장 전부(제목·본문·물음·풀이·선생님용)에 그래프 안내가 없음
     const allSlides = Object.values(LessonContent.get('rocket').stages).flat();
-    assert.ok(allSlides.length > 20);
+    assert.ok(allSlides.length >= 20);   // (2026-12-06 흔들림 장을 빼 20장)
     const withGraph = allSlides.filter(sl => /그래프/.test([sl.title, sl.body, sl.ask, sl.reveal, sl.note].join(' '))).map(sl => sl.title);
     assert.deepEqual(withGraph, [], '발표 설명 장에서 그래프 안내 제거');
     assert.equal(CC.EXPS.rocket.steps.think, '들어가기', '1단계 이름은 들어가기');

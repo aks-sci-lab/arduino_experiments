@@ -29,7 +29,8 @@
         var ps = o.pieces.split(',').filter(function (x) { return PIECES[x]; });
         o.pieces = (ps.length ? ps : ['whole']).join(',');
         if (o.pieces.split(',').indexOf(o.pieceBase) < 0) o.pieceBase = o.pieces.split(',')[0];
-        o.repeats = Math.max(1, Math.min(10, Math.round(o.repeats)));
+        // 2026-12-06 선생님 '평균내는 과정은 생략하고 목표만 성취하도록': ① 한 번 → ② 한 번 → 도전 (예전 설정의 반복 횟수는 읽기만, 늘 1)
+        o.repeats = 1;
         return o;
     }
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -192,7 +193,6 @@
         '일정한 넓이': '똑같은 크기의 넓이',
         '이산화 탄소': '발포비타민에서 나오는 거품 속 기체',
         '변인 통제': '한 가지만 바꾸고 나머지는 똑같이 하기',
-        '평균': '여러 번 잰 값을 모두 더해 잰 횟수로 나눈 값',
         '반작용': '내가 밀면 나도 반대쪽으로 밀리는 것',
         '질량': '물체에 든 양, 무거울수록 커요',
         '%': '아이 키를 100 으로 볼 때 얼마만큼인지',
@@ -243,7 +243,7 @@
     };
     function teamQuestion(part, k) { return (QUESTION[part] && QUESTION[part][k]) || ''; }
     /* 📏 우리 숫자 (정리 문장의 증거): 바꾼 조건의 값마다 평균 → { labels, means, text, short }
-       part 't1' 은 열리는 시간(초), 't2' 는 아이 키의 %. 한 가지 값뿐이면 one: true, 같은 조건 반복이 하나도 없으면 norep: true */
+       part 't1' 은 열리는 시간(초), 't2' 는 아이 키의 %. 한 가지 값뿐이면 one: true, norep 은 늘 false (2026-12-06 ① · ② 한 번씩이면 바로 말함, 예전 값 모양만 남김) */
     function evidence(part, p, setup) {
         var defs = part === 't2' ? vars2(setup) : vars1(setup), d = p && defs[p.changed];
         if (!d) return null;
@@ -255,14 +255,16 @@
         // 결과판용 두 값: 계획한 ① · ② 를 둘 다 쟀으면 그 둘, 아니면 처음·끝 (5차 중 2)
         var pair = pairRows(rows, plan), name = d.short || d.name, first = pair[0], last = pair[1];
         var one = rows.length < 2;
-        var text = one ? josa(name, '을를') + ' ' + labels[0] + ' 로 했더니 평균 ' + means[0]
-            : josa(name, '을를') + ' ' + labels.join(' → ') + ' 로 ' + planVerb(d, plan) + ' 평균 ' + means.join(' → ');
+        var avgW = rows.some(function (r) { return r.n > 1; }) ? '평균 ' : '';   // 한 번씩만 쟀으면 '평균' 없이 (2026-12-06)
+        var text = one ? josa(name, '을를') + ' ' + labels[0] + ' 로 했더니 ' + avgW + means[0]
+            : josa(name, '을를') + ' ' + labels.join(' → ') + ' 로 ' + planVerb(d, plan) + ' ' + avgW + means.join(' → ');
         // 계획한 ① → ② 의 결과 방향 (정리 문장과 견줌, 5b 중 3)
         var dir = one ? '' : last.mean > first.mean ? 'up' : last.mean < first.mean ? 'down' : 'same';
         // 선생님 결과판용 (40자 안): 계획한 ① → ② (또는 처음·끝) 값만
         var short = one ? name + ' ' + labels[0] + ': ' + means[0] : name + ' ' + d.label(first.value) + '→' + d.label(last.value) + ': ' + unit(first.mean) + '→' + unit(last.mean);
         // 값은 두 가지 넘는데 같은 조건 반복이 하나도 없으면 흔들림을 몰라 아직 말할 수 없음 (2026-11-23 가상 수업 4차: 2차시를 값마다 1발씩만 쏴도 결론이 열림)
-        var norep = !one && !rows.some(function (r) { return r.n >= 2; });
+        // 같은 조건 반복은 빼서(2026-12-06) '반복이 없어 아직 말할 수 없음' 도 없음 — ① · ② 한 번씩이면 결과를 말함
+        var norep = false;
         return { one: one, norep: norep, labels: labels, means: means, text: text, short: cleanShort(short), rows: rows, dir: dir };
     }
     // 조사 (5b 하 5 '온도을(를)'): 끝 글자가 한글이면 받침에 맞춰 하나로, 숫자·기호로 끝나면 '을(를)' 그대로
@@ -270,6 +272,17 @@
         var w = String(word == null ? '' : word), c = w.charCodeAt(w.length - 1), a = pair.charAt(0), b = pair.charAt(1);
         if (!(c >= 0xac00 && c <= 0xd7a3)) return w + a + '(' + b + ')';
         return w + ((c - 0xac00) % 28 ? a : b);
+    }
+    /* ① · ② 한 번씩 잰 결과 (2026-12-06 '①→② 한 번씩 보고 도전'): 계획한 ① 값·② 값의 (마지막) 결과와 방향
+       → { a, b, ya, yb, dir: 'up'|'down'|'same', fast: '①'|'②'|'' } — 1차시 dir 은 시간, 2차시는 높이(%) 기준. 거의 같으면 'same' */
+    function pairOutcome(part, p) {
+        var plan = planOf(p); if (!plan) return null;
+        var key = part === 't2' ? 'pct' : 'y', last = function (v) { var r = null; ((p && p.trials) || []).forEach(function (t) { if (String(t.value) === String(v) && isFinite(t[key])) r = t[key]; }); return r; };
+        var ya = last(plan[0]), yb = last(plan[1]);
+        if (ya == null || yb == null) return { a: plan[0], b: plan[1], ya: ya, yb: yb, dir: '', done: false };
+        var tol = part === 't2' ? 3 : Math.max(0.3, Math.abs(ya) * 0.05);
+        var dir = Math.abs(yb - ya) <= tol ? 'same' : yb > ya ? 'up' : 'down';
+        return { a: plan[0], b: plan[1], ya: ya, yb: yb, dir: dir, done: true };
     }
     function planOf(p) { var pl = p && p.plan; return Array.isArray(pl) && pl.length === 2 && String(pl[0]) !== String(pl[1]) ? pl : null; }
     // 견줄 두 줄: 계획한 ① · ② 가 둘 다 있으면 그 둘, 아니면 처음·끝
@@ -327,7 +340,7 @@
             var p = st[part] || {}, defs = part === 't2' ? vars2(s) : vars1(s), d = defs[p.changed];
             if (!d || valueKinds(p.trials) < 2) return '';
             var plan = planOf(p), sp = spread(byValue((p.trials || []).map(function (t) { return { value: t.value, y: part === 't2' ? t.pct : t.y }; }), d, plan), plan);
-            return sp.verdict === 'more' || sp.verdict === '' ? '*' : '';
+            return '';   // 2026-12-06: 같은 조건 반복을 빼서 '한 번만 잰 값' 표시는 쓰지 않음 (예전 줄의 '*' 는 교사 화면이 읽기만)
         };
         out['값 가짓수'] = valueKinds(t1) + rep('t1') + '·' + valueKinds(t2) + rep('t2');
         // 🛠 만들기 (2026-11-27 가상 수업 5차 상 1): 2차시 만들기 화면을 연 팀만 — 1 다 만듦 · 0 아직 (교사 📋 진행 상황 '챙길 팀')
@@ -373,7 +386,7 @@
 
     return {
         DEFAULT_SETUP: DEFAULT_SETUP, mergeSetup: mergeSetup, valueKinds: valueKinds, EASY: EASY, KEY_WORDS: KEY_WORDS, easyLine: easyLine, GUESS: GUESS, BECAUSE: BECAUSE, becauseFor: becauseFor, whyExample: whyExample, teamQuestion: teamQuestion, evidence: evidence, spread: spread, cleanShort: cleanShort, PIECES: PIECES, NOSES: NOSES, tabletLabel: tabletLabel, vars1: vars1, vars2: vars2,
-        range: range, stepIn: stepIn, axisValue: axisValue, mean: mean, sd: sd, round: round, byValue: byValue, planVerb: planVerb, josa: josa, planOf: planOf, targetDiff: targetDiff,
+        range: range, stepIn: stepIn, axisValue: axisValue, mean: mean, sd: sd, round: round, byValue: byValue, planVerb: planVerb, josa: josa, pairOutcome: pairOutcome, planOf: planOf, targetDiff: targetDiff,
         heightPct: heightPct, cmFrom: cmFrom, HAND: HAND, handPct: handPct,
         DEF: DEF, CONCEPTS: CONCEPTS, QUIZ: QUIZ, quizPoints: quizPoints, score: score, conceptChanges: conceptChanges, optText: optText, WHY: WHY,
         summary: summary, payload: payload

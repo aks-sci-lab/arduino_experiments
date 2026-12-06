@@ -227,3 +227,15 @@ html.ev-answering .ev-wrap { min-height: var(--ev-vh, 100vh); box-sizing: border
 .ev-pick2-tag { font-size: 1.4rem; font-weight: 800; }
 .ev-replan-row { margin-top: 0; }
 .ev-replan-row .ev-link { min-height: 44px; padding: 0 var(--sp-2); border: 0; background: none; color: var(--c-primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+/* ① → ② 한 번씩 견주기 (2026-12-06 '①→② 한 번씩 보고 도전') */
+.ev-pair { background: #fff; border: 2px solid var(--c-primary); border-radius: 16px; padding: var(--sp-3); margin: var(--sp-3) 0; text-align: center; }
+.ev-pair-row { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); }
+.ev-pair-it { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2); border: 2px solid #90caf9; border-radius: 12px; background: #f5f9ff; }
+.ev-pair-it.two { border-color: #ef9a9a; background: #fff6f6; }
+.ev-pair-it .ev-pic { min-height: 64px; }
+.ev-pair-it .ev-pic svg { max-height: 64px; }
+.ev-pair-y { font-size: 1.5rem; }
+.ev-pair-row .ev-plan-arr { flex: none; font-size: 1.4rem; color: var(--c-primary); }
+.ev-pair-res { font-size: 1.25rem; font-weight: 700; margin: var(--sp-3) 0 var(--sp-1); }
+.ev-pair-guess { margin: 0; }

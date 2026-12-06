@@ -151,7 +151,8 @@ test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t2.trials = [{ value: 3, pct: 60, method: 'film' }]; s.last2 = s.t2.trials[0]; });
         await show(A, 't2-result');
         const hint = await A.locator('.ev-screen .ev-card p').first().textContent();   // 아래 줄은 운영계획서의 설계 정의 (그대로)
-        assert.match(hint, /날개 수 값을 바꿔서 다시 쏘아 볼까요/);
+        assert.match(hint, /다음은 ②/);   // (2026-12-06 첫 발 뒤 바로 정해 둔 ② 로)
+        assert.match(await A.textContent('#ev-change'), /이제 ② [0-9]장 로 발사하기/);
         assert.doesNotMatch(hint, /무게|물·발포비타민/, '잠긴 조건을 권하지 않음');
         assert.match(await A.textContent('.ev-teamq'), /날개 수를 바꾸면/);
 

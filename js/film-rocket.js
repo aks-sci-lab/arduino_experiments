@@ -442,7 +442,7 @@
     function followTarget0() {
         var k = lessonNow().key || '';
         if (DO_PART[k]) { if (!(st.seenDo && st.seenDo[DO_PART[k]])) { st.seenDo = st.seenDo || {}; st.seenDo[DO_PART[k]] = 1; } return { free: DO_PART[k] }; }
-        if (CH_PART[k]) return { free: CH_PART[k], ch: true };
+        if (CH_PART[k]) { if (!(st.seenCh && st.seenCh[CH_PART[k]])) { st.seenCh = st.seenCh || {}; st.seenCh[CH_PART[k]] = 1; } return { free: CH_PART[k], ch: true }; }
         if (conceptOf(k)) return st.think.first[k] ? 'sent' : 'think-' + k;
         if (SEQ[k]) return seqTarget(k);
         if (M.QUIZ[k] && SCREENS['q-' + k]) return st.quiz[k] && st.quiz[k].tries ? 'sent' : 'q-' + k;   // 고르면 바로 ✅ 보냈어요 (점수 계산은 그대로)
@@ -507,7 +507,9 @@
     function followClass() {
         var f = following(), t = f ? followTarget() : null;
         document.documentElement.classList.toggle('ev-following', f);
-        document.documentElement.classList.toggle('ev-answering', !!(f && t && !t.free && t !== 'end-card'));
+        // ⏱ 마저 하기 중(st.extra)에는 측정 화면 그대로 — 다음 단추(이 조건으로 →)가 숨지 않게 (2026-12-06 학생 기록 '눌러도 쏠 수 없음')
+        var extra = !!(f && st.extra && st.extra.key === (lessonNow().key || '') && stageOf(st.screen) === st.extra.part);
+        document.documentElement.classList.toggle('ev-answering', !!(f && t && !t.free && t !== 'end-card' && !extra));
     }
     /* 🔎 우리 팀 물음 (2026-11-21 비계 4): 바꿀 것을 고른 뒤 측정·결과 화면 위에 이어서 (정리 문장은 카드 안에) */
     var NO_TEAMQ = { 't2-build': 1, 't1-intro': 1, 't1-again': 1, 't1-safe': 1, 't1-var': 1, 't2-intro': 1, 't2-again': 1, 't2-base': 1, 't2-var': 1 };
@@ -639,24 +641,29 @@
     function buildLine() { return buildLeft() ? '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next warn" id="ev-build-back">🛠 마저 만들기 →</button></div>' : ''; }
     function mountBuildLine(el) {
         var b = el.querySelector('#ev-build-back'); if (b) b.addEventListener('click', function () { show('t2-build', { back: true }); });
-        var m = el.querySelector('#ev-measure-back'); if (m) m.addEventListener('click', function () { var part = m.dataset.part; st.extra = { part: part, key: lessonNow().key || '' }; save(); show(doEntry(part), { back: true }); });
+        var m = el.querySelector('#ev-measure-back'); if (m) m.addEventListener('click', function () { var part = m.dataset.part; st.extra = { part: part, key: lessonNow().key || '' }; save(); show(m.dataset.ch ? chEntry(part) : doEntry(part), { back: true }); followClass(); });
     }
     /* ⏱ 측정 장이 지나갔는데 아직 덜 잰 팀 (6차 중 3): 대기·보냄 화면에 '남은 측정 마저 하기' → 그 차시 측정 (선생님이 다음 장으로 넘기면 그 장에 맞춤, 재는 중이면 끝날 때까지 그대로) */
     function measureLeft() {
-        if (!following() || PRESENT) return '';
+        if (!following() || PRESENT) return null;
         var L = lessonNow(), si = { think: 0, t1: 1, t2: 2, end: 3 }[L.stage];
         for (var j = 0; j < 2; j++) {
             var part = ['t1', 't2'][j], p = st[part];
             // 측정 장을 이미 지나간 뒤(그 차시 측정 장을 한 번 띄웠고 지금은 다른 장), 그 차시나 바로 다음 차시 동안만
-            if (!(st.seenDo && st.seenDo[part]) || DO_PART[L.key] === part || !(si === j + 1 || si === j + 2)) continue;
+            if (!(st.seenDo && st.seenDo[part]) || DO_PART[L.key] === part || CH_PART[L.key] === part || !(si === j + 1 || si === j + 2)) continue;
             if (!p.changed || stageLocked(part)) continue;
-            var d = ensureBase(part)[p.changed]; if (!d) continue;
-            var plan = M.planOf(p), sp = M.spread(M.byValue(p.trials.map(function (t) { return { value: t.value, y: part === 't1' ? t.y : t.pct }; }), d, plan), plan);
-            if (M.valueKinds(p.trials) < 2 || sp.verdict === 'more' || sp.verdict === '') return part;
+            var o = M.pairOutcome(part, p);
+            if (!o || !o.done) return { part: part, ch: false };   // ① · ② 를 아직 다 못 잼
+            // 🎯 도전 장이 지나갔는데 아직 도전을 안 한 팀 (2026-12-06 '시간에 잘린 팀' — 2차시 쏘기·도전에도)
+            if (st.seenCh && st.seenCh[part] && !(p.challenge && p.challenge.length)) return { part: part, ch: true };
         }
-        return '';
+        return null;
     }
-    function measureLine() { var part = measureLeft(); return part ? '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next secondary" id="ev-measure-back" data-part="' + part + '">⏱ ' + (part === 't1' ? '1차시' : '2차시') + ' 남은 측정 마저 하기</button></div>' : ''; }
+    function measureLine() {
+        var m = measureLeft(); if (!m) return '';
+        var lbl = m.ch ? '🎯 ' + (m.part === 't1' ? '1차시' : '2차시') + ' 도전 마저 하기' : '⏱ ' + (m.part === 't1' ? '1차시 남은 측정' : '2차시 남은 발사') + ' 마저 하기';
+        return '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next secondary" id="ev-measure-back" data-part="' + m.part + '"' + (m.ch ? ' data-ch="1"' : '') + '>' + lbl + '</button></div>';
+    }
     // 선생님이 앞 화면에서 풀이를 열었을 때: 지금 장의 핵심 개념 정의(힘·가속도·압력 등)를 폰에도 함께 보여 줌
     function revealedDef() {
         var L = lessonNow(), k = L && L.key;
@@ -1098,13 +1105,15 @@
         return cnt < reps ? { idx: idx, val: target } : null;
     }
     // ①·② 큰 카드 (조건 화면): 그림 · 값 · 지금 몇 번 쟀는지, 하나만 누름 · '✏️ 계획 바꾸기'
+    // 잰 횟수 글: 한 번씩 재는 흐름(2026-12-06)은 '✅ 쟀어요 / 아직', 예전 반복 설정이면 n/반복
+    function cntTxt(cnt, reps) { return reps <= 1 ? (cnt ? '✅ 쟀어요' : '아직') : cnt + '/' + reps + (cnt >= reps ? ' ✅' : ''); }
     function pickCards(part, d, plan, challenge) {
         var p = st[part], reps = setup().repeats;
         var card = function (i) {
             var v = plan[i], cnt = p.trials.filter(function (t) { return t.value === v; }).length, on = p.value === v;
             return '<button type="button" class="ev-pick2-card' + (on ? ' on' : '') + (i ? ' two' : '') + (!challenge && cnt >= reps ? ' done' : '') + '" data-pick-plan="' + i + '" aria-pressed="' + on + '">' +
                 '<span class="ev-pick2-tag">' + (i ? '②' : '①') + '</span><span class="ev-pic" aria-hidden="true">' + varPic(p.changed, v, d, true) + '</span>' +
-                '<b>' + esc(d.label(v)) + '</b>' + (challenge ? '' : '<small>' + cnt + '/' + reps + (cnt >= reps ? ' ✅' : '') + '</small>') + '</button>';
+                '<b>' + esc(d.label(v)) + '</b>' + (challenge ? '' : '<small>' + cntTxt(cnt, reps) + '</small>') + '</button>';
         };
         return '<div class="ev-pick2" role="group" aria-label="① 또는 ② 고르기">' + card(0) + card(1) + '</div>' +
             '<p class="ev-small ev-replan-row"><button type="button" class="ev-link" id="ev-replan">✏️ 계획 바꾸기</button> <span>(① → ② 를 다시 정해요)</span></p>';
@@ -1118,7 +1127,7 @@
         var item = function (idx) {
             var v = plan[idx], cnt = p.trials.filter(function (t) { return t.value === v; }).length;
             var tag = idx === 0 ? '①' : '②', on = p.value === v ? ' on' : '', done = cnt >= reps ? ' done' : '';
-            var txt = '<span class="ev-chip-pic" aria-hidden="true">' + varPic(p.changed, v, d) + '</span>' + tag + ' <b>' + esc(d.label(v)) + '</b> <small>(' + cnt + '/' + reps + (cnt >= reps ? ' ✅' : '') + ')</small>';
+            var txt = '<span class="ev-chip-pic" aria-hidden="true">' + varPic(p.changed, v, d) + '</span>' + tag + ' <b>' + esc(d.label(v)) + '</b> <small>(' + cntTxt(cnt, reps) + ')</small>';
             return opt.pickable
                 ? '<button type="button" class="ev-plan-chip' + on + done + '" data-pick-plan="' + idx + '">' + txt + '</button>'
                 : '<span class="ev-plan-chip' + on + done + '">' + txt + '</span>';
@@ -1254,7 +1263,7 @@
                 (challenge ? '<p class="ev-target">목표: <b>' + (part === 't1' ? esc(s.targetTime) + '초' : '아이 키만큼 (' + esc(s.targetPct) + '%)') + '</b> · 우리 결과 표를 보고 정해요</p>' : '') +
                 (plan ? pickCards(part, d, plan, challenge) : stepper(p.changed, d.short || d.name, d.label(p.value), { pic: varPic(p.changed, p.value, d, true) })) +
                 '<h3>같게 할 조건 🔒</h3>' + Object.keys(defs).filter(function (k) { return k !== p.changed; }).map(function (k) { return stepper(k, defs[k].short || defs[k].name, lockedLabel(defs, k, p), { locked: true }); }).join('') +
-                (!challenge && part === 't1' ? '<p class="ev-small">같은 조건으로 <b>' + s.repeats + '번</b> 재서 평균' + easySpan('평균') + '을 내요. 이 조건은 지금까지 <b id="ev-count">' + count + '</b>번 쟀어요.</p>' : '') +
+                (!challenge ? '<p class="ev-small">① 한 번, ② 한 번 재서 견줘요. <span id="ev-count" hidden>' + count + '</span></p>' : '') +
                 (challenge ? '<div id="ev-mini"></div>' : '') +
                 (!challenge && p.mustChange != null ? '<p class="ev-small" id="ev-must">🔧 지난번(<b>' + esc(d.label(p.mustChange)) + '</b>)과 <b>다른 값</b>으로 비교해요.' + (p.value === p.mustChange ? (plan ? ' 위에서 다른 쪽을 골라요.' : ' + 나 − 를 눌러요.') : ' 지금 <b>' + esc(d.label(p.value)) + '</b>로 준비됐어요!') + '</p>' : '') +
                 nav(next, '이 조건으로 →');
@@ -1304,12 +1313,21 @@
         var plan = M.planOf(p), rows = M.byValue(p.trials.map(function (t) { return { value: t.value, y: part === 't1' ? t.y : t.pct }; }), d, plan);
         var f = function (v) { return part === 't1' ? fmtS(v) : Math.round(v) + '%'; }, sp = M.spread(rows, plan);
         var pairTxt = sp.pair ? esc(M.josa(d.label(sp.pair[0]), '과와')) + ' ' + esc(d.label(sp.pair[1])) : '처음 값과 끝 값';
+        // 한 번씩만 쟀으면(2026-12-06 흐름) 평균·범위·횟수 없이 값만
+        if (rows.length && rows.every(function (r) { return r.n <= 1; })) {
+            box.innerHTML = '<table class="ev-table"><thead><tr><th>' + esc(d.short || d.name) + '</th><th>' + (part === 't1' ? '열린 시간' : '높이 (아이 키의 %)') + '</th></tr></thead><tbody>' + rows.map(function (r, i) {
+                var tag = plan && String(r.value) === String(plan[0]) ? '① ' : plan && String(r.value) === String(plan[1]) ? '② ' : '';
+                return '<tr><td>' + tag + esc(d.label(r.value)) + '</td><td>' + f(r.mean) + '</td></tr>';
+            }).join('') + '</tbody></table>';
+            return;
+        }
         box.innerHTML = rows.length ? '<table class="ev-table"><thead><tr><th>' + esc(d.short || d.name) + '</th><th>평균</th><th>↕ 범위</th><th>횟수</th></tr></thead><tbody>' + rows.map(function (r) {
             var lo = Math.min.apply(null, r.ys), hi = Math.max.apply(null, r.ys);
             return '<tr><td>' + esc(d.label(r.value)) + '</td><td>' + f(r.mean) + '</td><td>' + (r.n > 1 ? f(lo) + '~' + f(hi) : '–') + '</td><td>' + r.n + '</td></tr>';
         }).join('') + '</tbody></table>' +
-            // 차이가 흔들림보다 큰가요? (같은 조건 반복이 있을 때만)
-            (sp.verdict ? '<div class="ev-def ev-spread" data-spread="' + sp.verdict + '"><p>↕ <b>차이가 흔들림보다 큰가요?</b></p><p>' +
+            // 차이가 흔들림보다 큰가요? (예전 자료: 같은 조건 반복이 있을 때만)
+            // (2026-12-06 반복을 뺀 흐름: '한 번만 쟀어요 · 한 번 더' 는 띄우지 않음, 예전 자료에 두 값 모두 반복이 있을 때만 판정)
+            (sp.verdict && sp.verdict !== 'more' ? '<div class="ev-def ev-spread" data-spread="' + sp.verdict + '"><p>↕ <b>차이가 흔들림보다 큰가요?</b></p><p>' +
                 (sp.verdict === 'more' ? '🤔 ' + sp.need.map(function (v) { return esc(d.label(v)); }).join('·') + ' 은(는) 한 번만 쟀어요. 같은 조건으로 한 번 더 ' + (part === 't1' ? '재면' : '쏘면') + ' 차이가 흔들림보다 큰지 알 수 있어요.'
                     : sp.verdict === 'clear' ? '✅ ' + pairTxt + '의 범위가 겹치지 않아요. 바꾼 조건 때문에 달라졌다고 말할 수 있어요.'
                     : '🤔 ' + pairTxt + '의 범위가 겹쳐요. 같은 조건에서도 이만큼 흔들려서, 차이가 있다고 말하기 어려워요. 값을 더 크게 바꿔 볼까요?') + '</p></div>' : '')
@@ -1474,26 +1492,37 @@
     SCREENS['t1-measure'] = measureTimeScreen(false);
     SCREENS['t1-ch-measure'] = measureTimeScreen(true);
 
+    /* ① · ② 한 번씩 잰 뒤 (2026-12-06 선생님 '평균내는 과정은 생략하고 목표만 성취하도록'): 어느 쪽이 더 빨리 열렸나/높이 올랐나 + 예측과 같았나 → 🎯 도전 */
+    function pairBox(part) {
+        var p = st[part], d = ensureBase(part)[p.changed], o = M.pairOutcome(part, p);
+        if (!o || !o.done || !d) return '';
+        var fmt = part === 't1' ? fmtS : function (v) { return Math.round(v) + '%'; };
+        var word = part === 't1' ? { down: '② 가 더 빨리 열렸어요', up: '① 이 더 빨리 열렸어요', same: '거의 같았어요' }
+            : { up: '② 가 더 높이 올랐어요', down: '① 이 더 높이 올랐어요', same: '거의 같았어요' };
+        var g = p.guess, G = M.GUESS[part];
+        var gm = g && G[g.dir] ? (g.dir === o.dir ? '✅ <b>예측과 같았어요</b>' : '🤔 <b>예측과 달랐어요</b>') + ' <small>(🔮 ' + esc(G[g.dir]) + ')</small>' : '';
+        return '<div class="ev-pair" data-pair="' + part + '" data-dir="' + o.dir + '">' +
+            '<div class="ev-pair-row"><span class="ev-pair-it">① <b>' + esc(d.label(o.a)) + '</b><span class="ev-pic" aria-hidden="true">' + varPic(p.changed, o.a, d) + '</span><b class="ev-pair-y">' + fmt(o.ya) + '</b></span>' +
+            '<span class="ev-plan-arr" aria-hidden="true">→</span>' +
+            '<span class="ev-pair-it two">② <b>' + esc(d.label(o.b)) + '</b><span class="ev-pic" aria-hidden="true">' + varPic(p.changed, o.b, d) + '</span><b class="ev-pair-y">' + fmt(o.yb) + '</b></span></div>' +
+            '<p class="ev-pair-res">' + word[o.dir] + '</p>' + (gm ? '<p class="ev-pair-guess">' + gm + '</p>' : '') + '</div>';
+    }
     SCREENS['t1-result'] = function () {
-        var p = st.t1, s = setup(), r = st.last || p.trials[p.trials.length - 1], defs = ensureBase('t1'), d = defs[p.changed];
+        var p = st.t1, r = st.last || p.trials[p.trials.length - 1], defs = ensureBase('t1'), d = defs[p.changed];
         if (!r) return { html: '<p>아직 잰 값이 없어요.</p>' + nav('t1-cond', '재러 가기 →') };
-        var same = p.trials.filter(function (t) { return t.value === r.value; }), avg = M.mean(same.map(function (t) { return t.y; }));
-        var oneKind = M.valueKinds(p.trials) < 2 && same.length >= s.repeats;   // 한 값으로 다 쟀음 → 바로 '정해 둔 ②로'
-        var np = nextPlanned('t1', r.value);
+        var o = M.pairOutcome('t1', p), np = nextPlanned('t1', r.value), both = o && o.done;
         var changeBtn = np && d
-            ? '▶ 정해 둔 ' + (np.idx === 0 ? '① ' : '② ') + esc(d.label(np.val)) + ' 로 재러 가기'
+            ? '▶ 이제 ' + (np.idx === 0 ? '① ' : '② ') + esc(d.label(np.val)) + ' 로 재러 가기'
             : '🔧 ' + esc(M.josa(d ? d.short || d.name : '조건', '을를')) + ' 바꿔서 재기';
         var html = '<p class="ev-kicker">결과 · ' + esc(d ? d.label(r.value) : '') + '</p><h2>💥 ' + fmtS(r.y) + ' 만에 ‘펑’!</h2>' +
-            card('<p>이 조건: <b>' + same.length + '번째</b> · 평균 <b>' + fmtS(avg) + '</b></p>' + planBar('t1') + (guessLine('t1') ? '<p class="ev-small">' + guessLine('t1') + '</p>' : '')) +
-            '<div class="ev-nav col">' + (same.length < s.repeats ? '<button type="button" class="ev-next good" id="ev-again">🔁 같은 조건으로 한 번 더 (' + same.length + '/' + s.repeats + ')</button>' : '<p class="ev-ok">✅ 같은 조건으로 ' + s.repeats + '번 쟀어요!</p>') +
-            (oneKind ? moreHint('t1', r.value) : '') +
-            '<button type="button" class="ev-next ' + (same.length < s.repeats ? 'secondary' : 'good') + '" id="ev-change">' + changeBtn + '</button>' +
-            (oneKind ? '' : '<button type="button" class="ev-next secondary" data-go="t1-graph">📊 결과 비교 보기</button>') + '</div>' +
+            (both ? pairBox('t1') +
+                '<div class="ev-nav col"><button type="button" class="ev-next good" data-go="t1-challenge">🎯 목표 시간 도전하러 가기 →</button></div>'
+                : card('<p>' + (np ? '다음은 <b>' + (np.idx === 0 ? '①' : '②') + '</b>! 한 번 재서 견줘 봐요.' : '') + '</p>' + planBar('t1') + (guessLine('t1') ? '<p class="ev-small">' + guessLine('t1').replace(/ · $/, '') + '</p>' : '')) +
+                  '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-change">' + changeBtn + '</button></div>') +
             '<p class="ev-small">잘못 잰 값이면 <button type="button" class="ev-link" id="ev-undo">이 기록 지우기</button></p>';
         return { html: html, mount: function () {
-            var ag = $('#ev-again');
-            if (ag) ag.addEventListener('click', function () { p.value = r.value; p.quick = true; save(); show('t1-measure'); });
-            $('#ev-change').addEventListener('click', function () { mustChange('t1', r.value, np ? np.val : null); });
+            var chg = $('#ev-change');
+            if (chg) chg.addEventListener('click', function () { mustChange('t1', r.value, np ? np.val : null); });
             $('#ev-undo').addEventListener('click', function () {
                 if (!confirm('방금 잰 값을 지울까요?')) return;
                 var i = p.trials.indexOf(r); if (i < 0) i = p.trials.length - 1;
@@ -1525,11 +1554,11 @@
                 (guessLine(part) ? '<p class="ev-small">' + guessLine(part).replace(/ · $/, '') + '</p>' : '') +
                 '<div id="ev-mini"></div>' +
                 conceptLinkBox(part) +
-                '<div class="ev-nav col"><button type="button" class="ev-next secondary" data-go="' + part + '-cond">➕ 더 재기</button></div>' + nav(next, nextLabel);
+                pairBox(part) + nav(next, nextLabel);
             return { html: html, mount: function (el) { miniTable(el.querySelector('#ev-mini'), part); } };
         };
     }
-    SCREENS['t1-graph'] = compareScreen('t1', 't1-why', '다음: 왜 달랐을까? →');
+    SCREENS['t1-graph'] = compareScreen('t1', 't1-challenge', '🎯 목표 시간 도전 →');   // (2026-12-06 '왜 달랐을까?' 는 흐름에서 뺌, 예측과 같았나는 결과 화면에)
     // 결과 비교·도전 앞에서: 값을 두 가지 넘게 재야 넘어감
     var NEED_KINDS = { 't1-graph': 't1', 't1-why': 't1', 't1-challenge': 't1', 't1-ch-cond': 't1', 't2-graph': 't2', 't2-challenge': 't2', 't2-ch-cond': 't2' };
     function moreScreen(part) {
@@ -1783,27 +1812,23 @@
     SCREENS['t2-result'] = function () {
         var p = st.t2, r = st.last2 || p.trials[p.trials.length - 1], defs = ensureBase('t2'), d = defs[p.changed];
         if (!r) return { html: nav('t2-cond', '발사하러 가기 →') };
-        // 같은 조건 반복 (2026-11-23 가상 수업 4차 '없어서 불편한 기능 상'): 1차시처럼 예측·방법을 다시 묻지 않고 바로 발사 → 반복 범위·흔들림 판정
-        var same = p.trials.filter(function (t) { return t.value === r.value; }), reps = setup().repeats;
-        var np = nextPlanned('t2', r.value);
+        // ① 한 발 → ② 한 발 → 견주고 바로 🎯 도전 (2026-12-06, 같은 조건 반복·평균은 뺌)
+        var o = M.pairOutcome('t2', p), np = nextPlanned('t2', r.value), both = o && o.done;
         var changeBtn = np && d
-            ? '▶ 정해 둔 ' + (np.idx === 0 ? '① ' : '② ') + esc(d.label(np.val)) + ' 로 발사하기'
+            ? '▶ 이제 ' + (np.idx === 0 ? '① ' : '② ') + esc(d.label(np.val)) + ' 로 발사하기'
             : '🔧 바꿔서 다시 발사';
         var html = '<p class="ev-kicker">결과 · ' + esc(d ? d.label(r.value) : '') + '</p><h2>🚀 아이 키의 ' + r.pct + '%' + (r.method === 'hand' ? ' <small>(눈으로)</small>' : '') + '</h2>' + '<p class="ev-small ev-easy">🧒 % = ' + esc(M.EASY['%']) + '</p>' +
-            '<p class="ev-small">이 조건: <b>' + same.length + '번째</b>' + (same.length > 1 ? ' · 평균 <b>' + Math.round(M.mean(same.map(function (t) { return t.pct; }))) + '%</b>' : '') + '</p>' +
-            planBar('t2') +
-            card('<p>' + (r.pct >= 90 && r.pct <= 110 ? '🎉 아이 키와 거의 같아요!' : (r.pct > 110 ? '아이 키보다 높아요. 천장 조심! ' : '아이 키보다 낮아요. ') + t2Hint(r.pct > 110)) + '</p>' +
-                '<p class="ev-small">' + esc(M.DEF.design) + '</p>') +
+            (both ? pairBox('t2') :
+                planBar('t2') + card('<p>' + (r.pct >= 90 && r.pct <= 110 ? '🎉 아이 키와 거의 같아요!' : r.pct > 110 ? '아이 키보다 높아요. 천장 조심!' : '아이 키보다 낮아요.') + (np ? ' 다음은 <b>' + (np.idx === 0 ? '①' : '②') + '</b>!' : '') + '</p>' +
+                    (guessLine('t2') ? '<p class="ev-small">' + guessLine('t2').replace(/ · $/, '') + '</p>' : ''))) +
             '<details class="ev-more"><summary>📏 아이 키(cm)로도 보기 (선택, 이 폰에만)</summary>' + stepper('child', '아이 키', st.childCm ? st.childCm + ' cm' : '넣지 않음', {}) +
             '<p class="ev-small" id="ev-cm">' + (st.childCm ? '로켓 높이 약 ' + M.cmFrom(r.pct, st.childCm) + ' cm' : '+ 를 누르면 넣어요. 선생님께는 %만 보내요.') + '</p></details>' +
-            '<div class="ev-nav col">' + (same.length < reps ? '<button type="button" class="ev-next good" id="ev-again2">🔁 같은 조건으로 한 번 더 (' + same.length + '/' + reps + ')</button>' : '<p class="ev-ok">✅ 같은 조건으로 ' + reps + '번 쐈어요!</p>') +
-            (M.valueKinds(p.trials) < 2 && same.length >= reps ? moreHint('t2', r.value) : '') + '<button type="button" class="ev-next ' + (same.length < reps ? 'secondary' : 'good') + '" id="ev-change">' + changeBtn + '</button>' +
-            (M.valueKinds(p.trials) < 2 ? '' : '<button type="button" class="ev-next secondary" data-go="t2-graph">📊 결과 비교 보기</button>') + '</div>' +
+            '<div class="ev-nav col">' + (both ? '<button type="button" class="ev-next good" data-go="t2-challenge">🎯 딱 아이 키만큼 도전하러 가기 →</button>'
+                : '<button type="button" class="ev-next good" id="ev-change">' + changeBtn + '</button>') + '</div>' +
             '<p class="ev-small">잘못 잰 값이면 <button type="button" class="ev-link" id="ev-undo">이 기록 지우기</button></p>';
         return { html: html, mount: function (el) {
-            $('#ev-change').addEventListener('click', function () { mustChange('t2', r.value, np ? np.val : null); });
-            var ag2 = $('#ev-again2');
-            if (ag2) ag2.addEventListener('click', function () { p.value = r.value; p.ch = false; p.quick = true; save(); show(r.method === 'hand' ? 't2-hand' : 't2-measure'); });
+            var chg = $('#ev-change');
+            if (chg) chg.addEventListener('click', function () { mustChange('t2', r.value, np ? np.val : null); });
             el.querySelector('[data-var="child"]').addEventListener('click', function (e) {
                 var b = e.target.closest('[data-pm]'); if (!b) return;
                 st.childCm = Math.max(80, Math.min(190, (st.childCm || 129) + Number(b.dataset.pm))); save();
@@ -1860,7 +1885,9 @@
         return { html: html };
     };
     /* 정리 문장 (2026-11-21): '○○을(를) 늘렸더니 □□가 ___. 왜냐하면 ___' — 고르기 먼저, 까닭은 고르거나 짧게 쓰기 */
-    function numClash(pick, dir) { return (pick === 'up' && dir === 'down') || (pick === 'down' && dir === 'up'); }
+    // 고른 결과가 숫자와 어긋남: 반대 방향이거나, 두 값이 거의 같은데 '길어짐/짧아짐' 을 고름 (2026-12-06 '비슷' 권고)
+    function numClash(pick, dir) { return (pick === 'up' && dir === 'down') || (pick === 'down' && dir === 'up') || (dir === 'same' && (pick === 'up' || pick === 'down')); }
+    function numCheckTxt(G, dir) { return dir === 'same' ? '📏 <b>숫자를 다시 봐요</b> — 두 값이 거의 같아요. <b>‘' + esc(G.sameDone) + '’</b> 일 수도 있어요' : '📏 <b>숫자를 다시 봐요</b> — 우리 숫자는 <b>' + esc(G.word[dir] || '') + '</b> 쪽이에요'; }
     SCREENS['end-sentence'] = function () {
         st.concl = st.concl || {};
         var parts = ['t1', 't2'].filter(function (k) { return st[k].changed && st[k].trials.length; });
@@ -1875,15 +1902,13 @@
                 // 한 가지 값만 잰 차시: 결과·까닭을 고르지 않음 (결과 없는 결론 막기)
                 if (!ev || ev.one) return head + '<p class="ev-notyet">🤔 <b>아직 말할 수 없어요</b> — 값을 하나 바꿔 재야 알 수 있어요.</p>' +
                     (stageLocked(k) ? '' : '<div class="ev-nav col"><button type="button" class="ev-next secondary" data-go="' + k + '-again">🔧 ' + esc(d.short || d.name) + ' 바꿔서 재러 가기</button></div>') + '</div>';
-                // 같은 조건 반복이 없으면 흔들림을 몰라 결과를 말할 수 없음
-                if (ev.norep) return head + '<p class="ev-notyet">🤔 <b>아직 말할 수 없어요</b> — 같은 조건으로 한 번 더 ' + (k === 't1' ? '재야' : '쏘아야') + ' 차이가 흔들림보다 큰지 알 수 있어요.</p>' +
-                    (stageLocked(k) ? '' : '<div class="ev-nav col"><button type="button" class="ev-next secondary" data-go="' + k + '-again">🔁 같은 조건으로 한 번 더 ' + (k === 't1' ? '재러' : '쏘러') + ' 가기</button></div>') + '</div>';
                 // 계획한 ① → ② 차례·방향 그대로 ('줄였더니'·'늘렸더니'·'바꿨더니', 가상 수업 5차 중 1)
-                var pl = M.planOf(st[k]);
+                var pl = M.planOf(st[k]), po = M.pairOutcome(k, st[k]);
+                if (po && po.done) ev.dir = po.dir;   // ① · ② 한 번씩이면 그 둘로 (거의 같으면 'same')
                 return head + '<p><b>' + esc(d.short || d.name) + '</b>' + M.josa(d.short || d.name, '을를').slice((d.short || d.name).length) + ' ' + (pl ? '<b>' + esc(d.label(pl[0])) + ' → ' + esc(d.label(pl[1])) + '</b> 로 ' : '') + M.planVerb(d, pl) + ' ' + G.what + '</p>' +
                     '<div class="ev-choices" data-evdir="' + (ev.dir || '') + '">' + ['down', 'up', 'same'].map(function (x) { return '<button type="button" class="ev-choice' + (c.dir === x ? ' on' : '') + '" data-dir="' + x + '">' + esc(G[x + 'Done']) + '</button>'; }).join('') + '</div>' +
                     // 고른 결과가 📏 우리 숫자와 반대면 한 줄 (막지는 않음, 5b 중 3)
-                    '<p class="ev-numcheck ev-keep" role="status"' + (numClash(c.dir, ev.dir) ? '' : ' hidden') + '>📏 <b>숫자를 다시 봐요</b> — 우리 숫자는 <b>' + esc(G.word[ev.dir] || '') + '</b> 쪽이에요</p>' +
+                    '<p class="ev-numcheck ev-keep" role="status"' + (numClash(c.dir, ev.dir) ? '' : ' hidden') + '>' + numCheckTxt(G, ev.dir) + '</p>' +
                     '<p>왜냐하면…</p><div class="ev-choices">' + bec.map(function (t) { return '<button type="button" class="ev-choice' + (c.why === t ? ' on' : '') + '" data-why="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>' +
                     '<label class="ev-field">직접 쓰기 <small>(짧게, 안 써도 돼요)</small><input type="text" class="ev-why-in" maxlength="40" autocomplete="off" value="' + esc(c.why && bec.indexOf(c.why) < 0 ? c.why : '') + '"></label></div>';
             }).join('') : card('<p>아직 바꿔서 잰 조건이 없어요. 결과 카드로 가요.</p>')) +
