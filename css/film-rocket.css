@@ -245,3 +245,4 @@ html.ev-answering .ev-wrap { min-height: var(--ev-vh, 100vh); box-sizing: border
 .ev-kid-ans { display: none; text-align: center; }
 html.ev-answering .ev-screen .ev-kid-ans { display: block; }
 .ev-retry { font-weight: 700; color: var(--c-success, #2e7d32); margin: var(--sp-2) 0; }
+.ev-homework { font-weight: 700; color: var(--c-primary); margin: var(--sp-2) 0; }

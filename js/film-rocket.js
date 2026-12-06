@@ -660,13 +660,14 @@
             var o = M.pairOutcome(part, p);
             if (!o || !o.done) return { part: part, ch: false };   // ① · ② 를 아직 다 못 잼
             // 🎯 도전 장이 지나갔는데 아직 도전을 안 한 팀 (2026-12-06 '시간에 잘린 팀' — 2차시 쏘기·도전에도)
-            if (st.seenCh && st.seenCh[part] && !(p.challenge && p.challenge.length)) return { part: part, ch: true };
+            // (2026-12-06 최종 2회 판정 상 2: 첫 도전이 ❌ 인 팀도 — 맞출 때까지 다시)
+            if (st.seenCh && st.seenCh[part] && !(p.challenge || []).some(function (c) { return c.ok; })) return { part: part, ch: true };
         }
         return null;
     }
     function measureLine() {
         var m = measureLeft(); if (!m) return '';
-        var lbl = m.ch ? '🎯 ' + (m.part === 't1' ? '1차시' : '2차시') + ' 도전 마저 하기' : '⏱ ' + (m.part === 't1' ? '1차시 남은 측정' : '2차시 남은 발사') + ' 마저 하기';
+        var lbl = m.ch ? '🎯 ' + (m.part === 't1' ? '1차시' : '2차시') + ' 도전 ' + ((st[m.part].challenge || []).length ? '다시 하기 (맞출 때까지)' : '마저 하기') : '⏱ ' + (m.part === 't1' ? '1차시 남은 측정' : '2차시 남은 발사') + ' 마저 하기';
         return '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next secondary" id="ev-measure-back" data-part="' + m.part + '"' + (m.ch ? ' data-ch="1"' : '') + '>' + lbl + '</button></div>';
     }
     // 선생님이 앞 화면에서 풀이를 열었을 때: 지금 장의 핵심 개념 정의(힘·가속도·압력 등)를 폰에도 함께 보여 줌
@@ -1665,6 +1666,7 @@
                 return '<button type="button" class="ev-choice' + (b.steps[x[0]] ? ' on' : '') + '" data-build="' + x[0] + '" aria-pressed="' + !!b.steps[x[0]] + '">' + (b.steps[x[0]] ? '✅ ' : (i + 1) + '. ') + x[1] + '</button>';
             }).join('') + '</div>' +
             '<p class="ev-small">🧰 필름통 · 색지 · 가위 · 투명테이프 · 점토·클립</p>' +
+            '<p class="ev-small ev-keep ev-decor">🎨 꾸미기는 집에 가서 해요 — 오늘은 날게 하는 것만!</p>' +
             // 응답 장을 띄운 동안은 네 단계를 다 체크해야 보냄, 혼자 하는 화면은 언제든 다음으로
             '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next good" id="ev-build-done"' + (all || !following() ? '' : ' disabled') + '>✅ 다 만들었어요</button></div>';
         return { html: html, mount: function (el) {
@@ -1948,7 +1950,7 @@
     SCREENS['end-card'] = function () {
         var html = (CLASS && !PAST && classDone() ? '<p class="ev-done-band ev-keep" role="status">🏁 <b>수업이 끝났어요</b> · 결과 카드를 저장해 두세요</p>' : '') + '<h2>🏅 우리 팀 결과 카드</h2><canvas id="ev-card" class="ev-cardimg" width="1080" height="1660" aria-label="팀 결과 카드"></canvas>' +
             '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-save">📥 이미지로 저장</button>' + (navigator.share ? '<button type="button" class="ev-next secondary" id="ev-share">📤 공유하기</button>' : '') + '</div>' +
-            '<p id="ev-card-msg" class="ev-msg" role="status"></p><p class="ev-small">수고했어요! 이 카드는 이 폰에서 만들었어요. 선생님 화면에는 팀 점수·시간 차이·높이 %만 가요.</p>';
+            '<p id="ev-card-msg" class="ev-msg" role="status"></p><p class="ev-homework ev-keep">🏠 집에서 해 볼 것: 로켓 꾸미기 🎨 (그림·색칠·스티커)</p><p class="ev-small">수고했어요! 이 카드는 이 폰에서 만들었어요. 선생님 화면에는 팀 점수·시간 차이·높이 %만 가요.</p>';
         return { html: html, mount: function () {
             var cv = $('#ev-card'); drawCard(cv);
             $('#ev-save').addEventListener('click', function () {
