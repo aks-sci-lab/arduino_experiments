@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "endcause",
-  "at": 89.5
+  "key": "card",
+  "at": 94
  },
  "slides": [
   {
@@ -83,11 +83,15 @@
   {
    "key": "endcause",
    "at": 89.5
+  },
+  {
+   "key": "card",
+   "at": 94
   }
  ],
  "team": {
   "A": {
-   "clock": 93,
+   "clock": 94.8,
    "acts": [
     {
      "slide": "enter",
@@ -358,6 +362,15 @@
      "end": 93,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 50,
+     "start": 94,
+     "end": 94.8,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -560,9 +573,17 @@
      "asked": 2,
      "why": "정리 문장을 골라 보냄, 압력 문제는 못 풀고 넘어옴",
      "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 94,
+     "score": 3,
+     "asked": 3,
+     "why": "결과 카드를 보고 이미지 저장, 아이가 신남",
+     "capBy": ""
     }
    ],
-   "kid": 29.5,
+   "kid": 30.5,
    "parent": 0.5,
    "spill": [
     {
@@ -576,7 +597,7 @@
    ]
   },
   "B": {
-   "clock": 91.5,
+   "clock": 94.7,
    "acts": [
     {
      "slide": "enter",
@@ -838,6 +859,15 @@
      "end": 91.5,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 40,
+     "start": 94,
+     "end": 94.7,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -930,6 +960,12 @@
      "from": 86.1,
      "to": 88.5,
      "min": 2.4
+    },
+    {
+     "key": "endcause",
+     "from": 91.5,
+     "to": 93,
+     "min": 1.5
     }
    ],
    "mood": [
@@ -1052,10 +1088,18 @@
      "asked": 1,
      "why": "아빠가 문장을 골라 보냄",
      "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 94,
+     "score": 2,
+     "asked": 2,
+     "why": "카드 보기만, 아들은 카드의 로켓에 관심",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 29,
+   "parent": 30,
    "spill": [
     {
      "key": "ch2",
@@ -1064,7 +1108,7 @@
    ]
   },
   "C": {
-   "clock": 92.8,
+   "clock": 95.2,
    "acts": [
     {
      "slide": "accel",
@@ -1281,6 +1325,15 @@
      "end": 92.8,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 72,
+     "start": 94,
+     "end": 95.2,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -1355,6 +1408,12 @@
      "from": 88,
      "to": 88.5,
      "min": 0.5
+    },
+    {
+     "key": "endcause",
+     "from": 92.8,
+     "to": 93,
+     "min": 0.2
     }
    ],
    "mood": [
@@ -1461,10 +1520,18 @@
      "asked": 1,
      "why": "헤매다 문장만 보냄",
      "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 94,
+     "score": 1,
+     "asked": 1,
+     "why": "카드에 못 한 도전이 비어 있어 의아해 함",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 24,
+   "parent": 25,
    "spill": [
     {
      "key": "spread",
@@ -1481,7 +1548,7 @@
    ]
   },
   "D": {
-   "clock": 92.5,
+   "clock": 94.8,
    "acts": [
     {
      "slide": "enter",
@@ -1743,6 +1810,15 @@
      "end": 92.5,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 46,
+     "start": 94,
+     "end": 94.8,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1823,6 +1899,12 @@
      "from": 88.3,
      "to": 88.5,
      "min": 0.2
+    },
+    {
+     "key": "endcause",
+     "from": 92.5,
+     "to": 93,
+     "min": 0.5
     }
    ],
    "mood": [
@@ -1945,9 +2027,17 @@
      "asked": 2,
      "why": "\"13.7이 더 크니까\" 길어졌어요를 그대로 보냄(화면은 지적 안 함)",
      "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 94,
+     "score": 3,
+     "asked": 3,
+     "why": "카드를 엄마와 저장하며 만족",
+     "capBy": ""
     }
    ],
-   "kid": 20,
+   "kid": 21,
    "parent": 9,
    "spill": [
     {
@@ -1957,7 +2047,7 @@
    ]
   },
   "E": {
-   "clock": 91.8,
+   "clock": 94.8,
    "acts": [
     {
      "slide": "enter",
@@ -2219,6 +2309,15 @@
      "end": 91.8,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 46,
+     "start": 94,
+     "end": 94.8,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -2323,6 +2422,12 @@
      "from": 86.7,
      "to": 88.5,
      "min": 1.8
+    },
+    {
+     "key": "endcause",
+     "from": 91.8,
+     "to": 93,
+     "min": 1.2
     }
    ],
    "mood": [
@@ -2445,9 +2550,17 @@
      "asked": 2,
      "why": "숫자 보고 바로 문장 완성",
      "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 94,
+     "score": 3,
+     "asked": 3,
+     "why": "카드 보며 점수 확인, 뿌듯",
+     "capBy": ""
     }
    ],
-   "kid": 28.5,
+   "kid": 29.5,
    "parent": 0.5,
    "spill": [
     {
@@ -2457,7 +2570,7 @@
    ]
   },
   "F": {
-   "clock": 89.5,
+   "clock": 95.1,
    "acts": [
     {
      "slide": "enter",
@@ -2692,6 +2805,15 @@
      "end": 88.2,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 66,
+     "start": 94,
+     "end": 95.1,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -2796,6 +2918,12 @@
      "from": 88.2,
      "to": 88.5,
      "min": 0.3
+    },
+    {
+     "key": "endcause",
+     "from": 89.5,
+     "to": 93,
+     "min": 3.5
     }
    ],
    "mood": [
@@ -2918,9 +3046,17 @@
      "asked": 2,
      "why": "\"남은 측정 마저 하기\" 단추로 한 발 더 쏨",
      "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 94,
+     "score": 1,
+     "asked": 2,
+     "why": "할머니와 카드를 보며 웃음",
+     "capBy": "기다림 3.5분"
     }
    ],
-   "kid": 20,
+   "kid": 21,
    "parent": 6,
    "spill": [
     {
@@ -2934,7 +3070,7 @@
    ]
   },
   "G": {
-   "clock": 91.5,
+   "clock": 94.7,
    "acts": [
     {
      "slide": "enter",
@@ -3178,6 +3314,15 @@
      "end": 91.5,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 44,
+     "start": 94,
+     "end": 94.7,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -3288,6 +3433,12 @@
      "from": 86.3,
      "to": 88.5,
      "min": 2.2
+    },
+    {
+     "key": "endcause",
+     "from": 91.5,
+     "to": 93,
+     "min": 1.5
     }
    ],
    "mood": [
@@ -3410,13 +3561,21 @@
      "asked": 1,
      "why": "\"숫자를 다시 봐요\" 보고도 그대로 보냄",
      "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 94,
+     "score": 2,
+     "asked": 2,
+     "why": "\"뭐 이쁘네\" 카드는 보고 저장 안 함",
+     "capBy": ""
     }
    ],
-   "kid": 26.5,
+   "kid": 27.5,
    "parent": 0.5
   },
   "H": {
-   "clock": 92,
+   "clock": 94.7,
    "acts": [
     {
      "slide": "enter",
@@ -3660,6 +3819,15 @@
      "end": 92,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 44,
+     "start": 94,
+     "end": 94.7,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -3769,6 +3937,12 @@
      "key": "endthink",
      "from": 87.5,
      "to": 88.5,
+     "min": 1
+    },
+    {
+     "key": "endcause",
+     "from": 92,
+     "to": 93,
      "min": 1
     }
    ],
@@ -3892,9 +4066,17 @@
      "asked": 2,
      "why": "문장을 빠르게 골라 보냄",
      "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 94,
+     "score": 3,
+     "asked": 3,
+     "why": "점수를 다른 팀과 견주며 저장",
+     "capBy": ""
     }
    ],
-   "kid": 26.5,
+   "kid": 27.5,
    "parent": 0.5,
    "spill": [
     {

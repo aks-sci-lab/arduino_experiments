@@ -1,0 +1,964 @@
+{
+ "A": {
+  "1": {
+   "바꿀것": "tablet",
+   "계획": [
+    2,
+    4
+   ],
+   "예측": {
+    "dir": "down"
+   },
+   "잰값": [
+    "2:15.2",
+    "2:13.8",
+    "2:16",
+    "4:8.4",
+    "4:9.1",
+    "4:8"
+   ],
+   "도전": [
+    "2:14.6✅"
+   ]
+  },
+  "2": {
+   "바꿀것": "fins",
+   "계획": [
+    3,
+    0
+   ],
+   "예측": {
+    "dir": "down",
+    "why": "날개가 없으면 삐뚤어져서"
+   },
+   "잰값": [
+    "3:100(눈)",
+    "3:100(눈)",
+    "3:100(눈)",
+    "0:70(눈)",
+    "0:70(눈)"
+   ],
+   "도전": [
+    "0:100✅",
+    "3:100✅"
+   ]
+  },
+  "팀": "별빛가족",
+  "처음생각": {
+   "first": {
+    "force": "fast",
+    "accel": "fast",
+    "pressure": "air"
+   },
+   "last": {
+    "force": "ok",
+    "accel": "fast"
+   }
+  },
+  "퀴즈": {
+   "gas": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "control": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "action": {
+    "tries": 1,
+    "correct": false,
+    "picks": [
+     "light"
+    ]
+   },
+   "mass": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_force": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_accel": {
+    "tries": 1,
+    "correct": false,
+    "picks": [
+     "fast"
+    ]
+   }
+  },
+  "정리": {
+   "t1": {
+    "dir": "down",
+    "why": "기체가 더 많이 생겨서"
+   },
+   "t2": {
+    "dir": "down",
+    "why": "날개가 있어 똑바로 날아가서"
+   }
+  },
+  "만들기": {
+   "steps": {
+    "body": true,
+    "fins": true,
+    "nose": true,
+    "clay": true
+   },
+   "done": true
+  },
+  "화면": "end-card"
+ },
+ "B": {
+  "1": {
+   "바꿀것": "water",
+   "계획": [
+    10,
+    20
+   ],
+   "예측": {
+    "dir": "up",
+    "why": "물이 많으면 늦게 차서"
+   },
+   "잰값": [
+    "10:12.6",
+    "10:14.9",
+    "10:13.3",
+    "20:18.8",
+    "20:20.5",
+    "20:19.1"
+   ],
+   "도전": [
+    "20:18.8❌"
+   ]
+  },
+  "2": {
+   "바꿀것": "mass",
+   "계획": [
+    0,
+    2
+   ],
+   "예측": {
+    "dir": "down",
+    "why": "무거우면 못 올라가서"
+   },
+   "잰값": [
+    "0:88",
+    "0:81",
+    "0:91",
+    "2:60"
+   ],
+   "도전": [
+    "2:65❌"
+   ]
+  },
+  "팀": "꼬마 박사",
+  "처음생각": {
+   "first": {
+    "force": "ok",
+    "accel": "ok",
+    "pressure": "push"
+   },
+   "last": {
+    "force": "ok",
+    "accel": "ok",
+    "pressure": "ok"
+   }
+  },
+  "퀴즈": {
+   "gas": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "control": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "action": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "mass": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_force": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_accel": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_pressure": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   }
+  },
+  "정리": {
+   "t1": {
+    "dir": "up",
+    "why": "물이 많아 발포비타민이 천천히 퍼져서"
+   },
+   "t2": {
+    "dir": "down",
+    "why": "무거우면 덜 빨라져서(질량)"
+   }
+  },
+  "만들기": {
+   "steps": {
+    "body": true,
+    "fins": true,
+    "nose": true,
+    "clay": true
+   },
+   "done": true
+  },
+  "화면": "end-card"
+ },
+ "D": {
+  "1": {
+   "바꿀것": "water",
+   "계획": [
+    5,
+    10
+   ],
+   "예측": {
+    "dir": "up",
+    "why": "물이 많으면 기체가 차는 데 오래 걸려요"
+   },
+   "잰값": [
+    "5:11.8",
+    "5:14.6",
+    "5:12.9",
+    "10:13.5",
+    "10:15.2",
+    "10:12.4"
+   ],
+   "도전": [
+    "10:16.2✅"
+   ]
+  },
+  "2": {
+   "바꿀것": "tablet",
+   "계획": [
+    2,
+    4
+   ],
+   "예측": {
+    "dir": "up",
+    "why": "기체가 많으면 세게 밀어서"
+   },
+   "잰값": [
+    "2:64",
+    "2:70",
+    "2:60",
+    "4:98"
+   ],
+   "도전": [
+    "4:106✅"
+   ]
+  },
+  "팀": "무지개",
+  "처음생각": {
+   "first": {
+    "force": "have",
+    "accel": "fast",
+    "pressure": "push"
+   },
+   "last": {
+    "force": "ok",
+    "accel": "ok",
+    "pressure": "ok"
+   }
+  },
+  "퀴즈": {
+   "gas": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "control": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "action": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "mass": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_force": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_accel": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_pressure": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   }
+  },
+  "정리": {
+   "t1": {
+    "dir": "up",
+    "why": "통 안 빈 공간(기체가 모일 자리)이 달라져서"
+   },
+   "t2": {
+    "dir": "up",
+    "why": "기체가 빨리 쌓여 압력이 커져서"
+   }
+  },
+  "만들기": {
+   "steps": {
+    "body": true,
+    "fins": true,
+    "nose": true,
+    "clay": true
+   },
+   "done": true
+  },
+  "화면": "end-card"
+ },
+ "E": {
+  "1": {
+   "바꿀것": "tablet",
+   "계획": [
+    2,
+    1
+   ],
+   "예측": {
+    "dir": "up",
+    "why": "적으면 기체가 천천히"
+   },
+   "잰값": [
+    "2:14.1",
+    "2:15",
+    "2:13.6",
+    "1:22.8",
+    "1:24.1",
+    "1:21.5"
+   ],
+   "도전": [
+    "2:14✅"
+   ]
+  },
+  "2": {
+   "바꿀것": "mass",
+   "계획": [
+    0,
+    1
+   ],
+   "예측": {
+    "dir": "down",
+    "why": "무거우면 가속도가 작아서"
+   },
+   "잰값": [
+    "0:90",
+    "0:84",
+    "0:95",
+    "1:81"
+   ],
+   "도전": [
+    "1:88❌"
+   ]
+  },
+  "팀": "번개팀",
+  "처음생각": {
+   "first": {
+    "force": "ok",
+    "accel": "ok",
+    "pressure": "push"
+   },
+   "last": {
+    "force": "ok",
+    "accel": "ok",
+    "pressure": "ok"
+   }
+  },
+  "퀴즈": {
+   "gas": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "control": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "action": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "mass": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_force": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_accel": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_pressure": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   }
+  },
+  "정리": {
+   "t1": {
+    "dir": "up",
+    "why": "기체가 더 많이 생겨서"
+   },
+   "t2": {
+    "dir": "same",
+    "why": "무게가 달라도 미는 힘은 같아서"
+   }
+  },
+  "만들기": {
+   "steps": {
+    "body": true,
+    "fins": true,
+    "nose": true,
+    "clay": true
+   },
+   "done": true
+  },
+  "화면": "end-card"
+ },
+ "F": {
+  "1": {
+   "바꿀것": "piece",
+   "계획": [
+    "whole",
+    "half"
+   ],
+   "예측": {
+    "dir": "down",
+    "why": "쪼개면 빨리 녹아서"
+   },
+   "잰값": [
+    "whole:15",
+    "whole:13.2",
+    "whole:16.4",
+    "half:13.9",
+    "half:12.1",
+    "half:15.2"
+   ],
+   "도전": [
+    "whole:17.6❌"
+   ]
+  },
+  "2": {
+   "바꿀것": "fins",
+   "계획": [
+    3,
+    0
+   ],
+   "예측": {
+    "dir": "down",
+    "why": "공기 저항"
+   },
+   "잰값": [
+    "3:85",
+    "3:79"
+   ],
+   "도전": []
+  },
+  "팀": "할머니와 나",
+  "처음생각": {
+   "first": {
+    "force": "fast",
+    "accel": "fast",
+    "pressure": "ok"
+   },
+   "last": {
+    "force": "ok",
+    "accel": "ok",
+    "pressure": "ok"
+   }
+  },
+  "퀴즈": {
+   "gas": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "control": {
+    "tries": 1,
+    "correct": false,
+    "picks": [
+     "many"
+    ]
+   },
+   "action": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "mass": {
+    "tries": 1,
+    "correct": false,
+    "picks": [
+     "more"
+    ]
+   },
+   "end_force": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_accel": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_pressure": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   }
+  },
+  "정리": {
+   "t1": {
+    "dir": "same",
+    "why": "조각이 작으면 물에 닿는 면이 넓어 빨리 녹아서"
+   }
+  },
+  "만들기": {
+   "steps": {
+    "body": true,
+    "fins": true,
+    "nose": true,
+    "clay": true
+   },
+   "done": true
+  },
+  "화면": "end-card"
+ },
+ "G": {
+  "1": {
+   "바꿀것": "water",
+   "계획": [
+    10,
+    15
+   ],
+   "예측": {
+    "dir": "up"
+   },
+   "잰값": [
+    "10:13",
+    "10:14.2",
+    "10:12.5",
+    "15:11",
+    "15:10.1",
+    "15:11.8"
+   ],
+   "도전": [
+    "15:9.8❌"
+   ]
+  },
+  "2": {
+   "바꿀것": "water",
+   "계획": [
+    10,
+    20
+   ],
+   "예측": {
+    "dir": "up"
+   },
+   "잰값": [
+    "10:70",
+    "20:91"
+   ],
+   "도전": [
+    "20:107✅"
+   ]
+  },
+  "팀": "하늘 탐험대",
+  "처음생각": {
+   "first": {
+    "force": "have",
+    "accel": "fast",
+    "pressure": "push"
+   },
+   "last": {
+    "force": "ok",
+    "accel": "ok",
+    "pressure": "ok"
+   }
+  },
+  "퀴즈": {
+   "gas": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "control": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "action": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "mass": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_force": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_accel": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "end_pressure": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   }
+  },
+  "정리": {
+   "t1": {
+    "dir": "up",
+    "why": "물이 많아 발포비타민이 천천히 퍼져서"
+   }
+  },
+  "만들기": {
+   "steps": {
+    "body": true,
+    "fins": true,
+    "nose": true,
+    "clay": true
+   },
+   "done": true
+  },
+  "화면": "end-card"
+ },
+ "H": {
+  "1": {
+   "바꿀것": "tablet",
+   "계획": [
+    2,
+    3
+   ],
+   "예측": {
+    "dir": "down",
+    "why": "기체가 많이 생겨 압력이 빨리 커져서"
+   },
+   "잰값": [
+    "2:14.8",
+    "2:13.9",
+    "2:15.5",
+    "3:10.9",
+    "3:11.6",
+    "3:10.2"
+   ],
+   "도전": [
+    "2:15.1✅"
+   ]
+  },
+  "2": {
+   "바꿀것": "mass",
+   "계획": [
+    0,
+    3
+   ],
+   "예측": {
+    "dir": "down",
+    "why": "질량이 크면 가속도가 작아서"
+   },
+   "잰값": [
+    "0:96",
+    "0:101",
+    "0:93",
+    "3:62"
+   ],
+   "도전": [
+    "3:58❌",
+    "3:65❌"
+   ]
+  },
+  "팀": "별똥별",
+  "처음생각": {
+   "first": {
+    "force": "ok",
+    "accel": "ok",
+    "pressure": "ok"
+   },
+   "last": {}
+  },
+  "퀴즈": {
+   "gas": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "control": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "action": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   },
+   "mass": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   }
+  },
+  "정리": {
+   "t1": {
+    "dir": "down",
+    "why": "기체가 빨리 쌓여 압력이 빨리 커져서"
+   },
+   "t2": {
+    "dir": "down",
+    "why": "무거우면 덜 빨라져서(질량)"
+   }
+  },
+  "만들기": {
+   "steps": {
+    "body": true,
+    "fins": true,
+    "nose": true,
+    "clay": true
+   },
+   "done": true
+  },
+  "화면": "end-card"
+ },
+ "C": {
+  "1": {
+   "바꿀것": "piece",
+   "계획": [
+    "whole",
+    "powder"
+   ],
+   "예측": {
+    "dir": "down"
+   },
+   "잰값": [
+    "whole:14.4",
+    "whole:15.6",
+    "whole:13.1",
+    "powder:7.6",
+    "powder:8.3"
+   ],
+   "도전": [
+    "whole:15.3✅"
+   ]
+  },
+  "2": {
+   "바꿀것": "water",
+   "계획": [
+    10,
+    15
+   ],
+   "예측": {
+    "dir": "up"
+   },
+   "잰값": [
+    "10:72",
+    "10:80",
+    "15:93"
+   ],
+   "도전": []
+  },
+  "팀": "달님 탐험대",
+  "처음생각": {
+   "first": {
+    "accel": "fast",
+    "pressure": "push"
+   },
+   "last": {
+    "force": "fast",
+    "accel": "ok"
+   }
+  },
+  "퀴즈": {
+   "gas": {
+    "tries": 1,
+    "correct": false,
+    "picks": [
+     "heavy"
+    ]
+   },
+   "control": {
+    "tries": 1,
+    "correct": false,
+    "picks": [
+     "fast"
+    ]
+   },
+   "action": {
+    "tries": 1,
+    "correct": false,
+    "picks": [
+     "suck"
+    ]
+   },
+   "mass": {
+    "tries": 1,
+    "correct": false,
+    "picks": [
+     "same"
+    ]
+   },
+   "end_force": {
+    "tries": 1,
+    "correct": false,
+    "picks": [
+     "fast"
+    ]
+   },
+   "end_accel": {
+    "tries": 1,
+    "correct": true,
+    "picks": [
+     "ok"
+    ]
+   }
+  },
+  "정리": {
+   "t1": {
+    "dir": "down",
+    "why": "조각이 작으면 물에 닿는 면이 넓어 빨리 녹아서"
+   },
+   "t2": {
+    "dir": "up",
+    "why": "물이 많아 아래로 뿜는 양이 달라져서"
+   }
+  },
+  "만들기": {
+   "steps": {
+    "body": true,
+    "fins": true,
+    "nose": true,
+    "clay": true
+   },
+   "done": true
+  },
+  "화면": "end-card"
+ }
+}
