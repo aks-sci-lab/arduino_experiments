@@ -13,13 +13,13 @@ const REPO = path.join(__dirname, '..');
 const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){return "<svg data-fake=1 viewBox=\\"0 0 10 10\\"><rect width=10 height=10 /></svg>"}}};';
 const SHOTS = process.env.ROCKET6_SHOTS ? path.resolve(process.env.ROCKET6_SHOTS) : '';
 
-test('6차 계산: 흔들림은 두 값 모두 2번 이상 · 요약 한 번만 잰 값 표시', () => {
+test('6차 계산: 흔들림은 두 값 모두 2번 이상 · 요약에 한 번만 잰 표시 없음 (2026-12-06)', () => {
     const d = M.vars1().temp;
     const rows = M.byValue([{ value: 30, y: 9 }, { value: 30, y: 9.4 }, { value: 30, y: 9.1 }, { value: 10, y: 4.2 }], d, [30, 10]);
     const sp = M.spread(rows, [30, 10]);
     assert.deepEqual([sp.verdict, sp.need], ['more', [10]], '한 번 잰 ② 로는 말할 수 없음');
     const sm = M.summary({ quiz: {}, think: {}, t1: { changed: 'temp', plan: [30, 10], trials: [{ value: 30, y: 9 }, { value: 30, y: 9.4 }, { value: 10, y: 4.2 }] }, t2: { trials: [] } }, {});
-    assert.equal(sm['값 가짓수'], '2*·0');
+    assert.equal(sm['값 가짓수'], '2·0', '한 번씩 재는 흐름이라 * 표시 없음');
     const ok = M.summary({ quiz: {}, think: {}, t1: { changed: 'temp', plan: [30, 10], trials: [{ value: 30, y: 9 }, { value: 30, y: 9.4 }, { value: 10, y: 4.2 }, { value: 10, y: 4.4 }] }, t2: { trials: [] } }, {});
     assert.equal(ok['값 가짓수'], '2·0');
 });
@@ -89,14 +89,14 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         // (예전 폰이 더 쓰지 못하는 것은 규칙 시험 tests/firestore-rules-team-handover.test.cjs)
         await A.close();
 
-        // ===== 상 3 · 중 3: ② 를 한 번만 잰 팀 — 결과 화면 '더 재야', 측정 장이 지나간 뒤 '⏱ 남은 측정 마저 하기' =====
+        // ===== 중 3: ① → ② 결과 비교 (흔들림 '한 번만 쟀어요' 없음, 2026-12-06) · 측정 장이 지나간 뒤 '⏱ 남은 측정 마저 하기' =====
         await lesson('t1', 3, 'do-t1', []);
         await A2.waitForFunction(() => /^t1-/.test(document.getElementById('ev-app').dataset.screen), null, { timeout: 10000 });
         await A2.evaluate(() => window.__filmRocket.show('t1-graph')); await go(A2, 't1-graph');
-        assert.equal(await A2.getAttribute('.ev-spread', 'data-spread'), 'more');
-        assert.match(await A2.textContent('.ev-spread'), /10 °C 은\(는\) 한 번만 쟀어요/);
-        assert.doesNotMatch(await A2.textContent('.ev-spread'), /겹치지 않아요|말할 수 있어요/);
-        await shot(A2, 'phone-spread-more.png');
+        assert.equal(await A2.locator('.ev-spread').count(), 0, '한 번 더 재라는 흔들림 안내 없음');
+        assert.match(await A2.textContent('.ev-pair'), /② 가 더 빨리 열렸어요/);
+        await shot(A2, 'phone-pair-graph.png');
+        await A2.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = s.t1.trials.filter(t => t.value === 30); });   // ② 를 아직 못 잰 팀
         await lesson('t1', 4, '', []);   // 측정 장이 닫힘
         await go(A2, 'wait');
         assert.match(await A2.textContent('#ev-measure-back'), /1차시 남은 측정 마저 하기/);
@@ -105,15 +105,15 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         await A2.waitForFunction(() => /^t1-/.test(document.getElementById('ev-app').dataset.screen), null, { timeout: 8000 });
         await A2.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials.push({ value: 10, y: 4.4 }); s.dirty = true; });
         await A2.evaluate(() => window.__filmRocket.sendNow());
-        // 중 6: 교사 📋 — 한 번만 잰 값이 채워졌으니 '📏' 없음. 다른 팀(B)은 ② 를 한 번만 → '📏 한 번만 잰 값'
+        // 중 6: 교사 📋 — 2026-12-06 부터 한 번씩 재는 흐름이라 '📏 한 번만 잰 값' 은 띄우지 않음
         const B = await ctx(devices['iPhone 13'], 'B'); await enter(B, '달님가족'); await joined(B);
         await B.evaluate(() => { const s = window.__filmRocket.state(); Object.assign(s.t1, { changed: 'water', plan: [10, 15], value: 15, trials: [{ value: 10, y: 12 }, { value: 10, y: 12.5 }, { value: 15, y: 15 }] }); s.dirty = true; });
         await B.evaluate(() => window.__filmRocket.sendNow());
         await lesson('t1', 5, 'ch-t1', []);
         await T.reload(); await T.waitForSelector('#presentPane:not([hidden])');
         await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #rpSum:not([hidden])');
-        await T.waitForFunction(() => /달님가족[^<]*📏 한 번만 잰 값/.test(document.getElementById('rpCare').textContent), null, { timeout: 20000 }).catch(async e => { throw new Error('care: ' + await T.textContent('#rpCare') + ' / ' + JSON.stringify((await app.post({ action: 'classStatus', space: c.space })).submissions.map(x => x && x.summary && x.summary['값 가짓수']))); });
-        assert.doesNotMatch(await T.textContent('#rpCare'), /별빛가족[^·]*📏/);
+        await T.waitForFunction(() => /달님가족/.test(document.getElementById('rpCells').textContent), null, { timeout: 20000 });
+        assert.doesNotMatch(await T.textContent('#rpCare'), /📏/);
         assert.doesNotMatch(await T.textContent('#rpCare'), /값 안 바꿈/);
         await shot(T, 'teacher-care-4k150.png');
         await T.keyboard.press('Escape');

@@ -61,7 +61,8 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         assert.equal(await T.isVisible('#teamBox'), true, '팀 이름 입장 칸');
         assert.equal(await T.isVisible('#rowN'), false, '학생 수 칸은 숨김');
         await T.fill('#inTeams', '6');
-        await T.fill('#ts-targetTime', '12'); await T.fill('#ts-tolTime', '3'); await T.fill('#ts-repeats', '2');
+        await T.fill('#ts-targetTime', '12'); await T.fill('#ts-tolTime', '3');
+        assert.equal(await T.locator('#ts-repeats').count(), 0, '반복 횟수 칸 없음 (2026-12-06 한 번씩)');
         assert.match(await T.textContent('#preview'), /최대 6팀 · 1차시 목표 12초\(±3초\)/);
         await T.click('#btnCreate');
         await T.waitForSelector('#classOut:not([hidden])');
@@ -139,32 +140,21 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         assert.equal(st1.t1.trials[0].method, 'video');
         assert.equal(st1.t1.trials[0].value, 15);
         assert.ok(st1.t1.trials[0].y > 0.8 && st1.t1.trials[0].y < 2.5, '시계 시작부터 펑까지 약 1.5초: ' + st1.t1.trials[0].y);
-        // ⏱ 초시계로 한 번 더 (같은 조건 2/2)
-        // 같은 조건 반복은 예측·방법을 다시 묻지 않음 (지난 방법 = 녹화로 바로) → '다른 방법으로' 로 초시계
-        await A.click('#ev-again'); await go(A, 't1-measure');
-        assert.match(await A.textContent('.ev-screen'), /같은 조건 2번째[\s\S]*🔮 우리 예측/);
-        await A.waitForSelector('#ev-r1');
-        await A.click('#ev-m-other'); await A.waitForSelector('#ev-m-sw');
-        await A.click('#ev-m-sw'); await A.click('#ev-sw1'); await A.waitForTimeout(700); await A.click('#ev-sw2');
-        await A.click('#ev-sw-adj [data-pm="1"]');
-        await A.click('#ev-sw3'); await go(A, 't1-result');
-        assert.match(await A.textContent('.ev-screen'), /같은 조건으로 2번 쟀어요/);
+        // (2026-12-06) 같은 조건 반복 없음 → '다음은 ②'
+        assert.equal(await A.locator('#ev-again').count(), 0);
+        assert.match(await A.textContent('.ev-screen'), /다음은 ②/);
         // 정해 둔 ② (20 mL) 로 바로 맞춰짐 → 초시계 한 번 → 그래프
         await A.click('#ev-change'); await go(A, 't1-cond');
         assert.match(await A.textContent('.ev-pick2-card.on b'), /20 mL/, '정해 둔 ② 로 자동 맞춤');
         await next(A); await go(A, 't1-measure');
         await A.click('#ev-m-sw'); await A.click('#ev-sw1'); await A.waitForTimeout(300); await A.click('#ev-sw2'); await A.click('#ev-sw3');
         await go(A, 't1-result');
-        await A.click('[data-go="t1-graph"]'); await go(A, 't1-graph');
-        assert.match(await A.textContent('#ev-mini'), /15 mL[\s\S]*2[\s\S]*20 mL/);
-        await noScroll(A, '그래프');
-        await next(A); await go(A, 't1-why');
-        await A.click('.ev-choice[data-k="lid"]');
-        await A.waitForSelector('.ev-def');
-        await next(A); await go(A, 't1-challenge');
+        assert.match(await A.textContent('.ev-pair'), /① 15 mL[\s\S]*② 20 mL/);
+        await noScroll(A, '① ↔ ② 결과');
+        await A.click('[data-go="t1-challenge"]'); await go(A, 't1-challenge');
         assert.match(await A.textContent('.ev-screen h2'), /12초/);
         await A.click('.ev-screen [data-go="t1-ch-cond"]'); await go(A, 't1-ch-cond');
-        assert.match(await A.textContent('#ev-mini'), /15 mL/, '도전 조건 화면에 지난 평균 표');
+        assert.match(await A.textContent('#ev-mini'), /15 mL/, '도전 조건 화면에 지난 결과 표');
         await next(A); await go(A, 't1-ch-measure');
         await A.click('#ev-m-sw'); await A.click('#ev-sw1'); await A.waitForTimeout(400); await A.click('#ev-sw2'); await A.click('#ev-sw3');
         await go(A, 't1-ch-result');
@@ -176,7 +166,7 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         assert.equal(itA.length, 1);
         assert.equal(itA[0].summary['팀 점수'], 25);
         assert.ok(itA[0].summary['시간 도전 차이(초)'] < 0, '목표보다 빠름');
-        assert.equal(itA[0].summary['열림 측정 수'], 4);
+        assert.equal(itA[0].summary['열림 측정 수'], 3);   // ① 한 번 + ② 한 번 + 도전 한 번 (2026-12-06)
         assert.match(itA[0].data, /"method":"video"/);
         assert.equal(/childCm|blob:/.test(itA[0].data), false, '아이 키·영상은 보내지 않음');
 
@@ -229,14 +219,14 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         await A.click('#ev-m-sw'); await A.click('#ev-sw1'); await A.waitForTimeout(300); await A.click('#ev-sw2'); await A.click('#ev-sw3');
         await go(A, 't1-ch-result');
         await A.waitForFunction(() => /폰에 저장됨/.test(document.getElementById('ev-sync').textContent), null, { timeout: 25000 });
-        assert.equal(app.items('rocket').filter(d => d.title !== '달님 탐험대')[0].summary['열림 측정 수'], 4, '끊긴 동안은 안 감');
+        assert.equal(app.items('rocket').filter(d => d.title !== '달님 탐험대')[0].summary['열림 측정 수'], 3, '끊긴 동안은 안 감');
         await A.reload();
         await go(A, 't1-ch-result');
         assert.equal((await A.evaluate(() => window.__filmRocket.state())).t1.challenge.length, 2, '새로고침해도 폰에 남음');
         net.off = false;
         await A.evaluate(() => window.dispatchEvent(new Event('online')));
         await A.waitForFunction(() => /선생님께 보냄/.test(document.getElementById('ev-sync').textContent), null, { timeout: 25000 });
-        assert.equal(app.items('rocket').filter(d => d.title !== '달님 탐험대')[0].summary['열림 측정 수'], 5, '다시 연결되면 보냄');
+        assert.equal(app.items('rocket').filter(d => d.title !== '달님 탐험대')[0].summary['열림 측정 수'], 4, '다시 연결되면 보냄');
         // 도전 화면을 다시 열면 선생님이 바꾼 목표(20초)
         await A.click('[data-stage="t1"]'); await go(A, 't1-again');   // 이미 한 단계: 소개·안전·퀴즈 없이 '이어서 하기'
         await A.evaluate(() => window.__filmRocket.show('t1-challenge'));
@@ -336,9 +326,8 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         await P.click('#ev-change'); await go('t2-cond'); assert.match(await P.textContent('.ev-pick2-card.on b'), /3개/, '② 로 골라져 있음');
         await next(); await go('t2-film'); /* 안전 체크는 한 번 (가상 수업 5차 중 5) */ await P.click('[data-go="t2-hand"]'); await go('t2-hand');
         await P.click('.ev-choice[data-k="low"]'); await go('t2-result');
-        await P.click('[data-go="t2-graph"]'); await go('t2-graph');
-        assert.match(await P.textContent('#ev-mini'), /2개[\s\S]*11[67]%[\s\S]*3개[\s\S]*70%/);
-        await next(); await go('t2-challenge');
+        assert.match(await P.textContent('.ev-pair'), /① 2개[\s\S]*11[67]%[\s\S]*② 3개[\s\S]*70%[\s\S]*① 이 더 높이 올랐어요/);
+        await P.click('[data-go="t2-challenge"]'); await go('t2-challenge');
         await P.click('#ev-ch2'); await go('t2-ch-cond'); await next(); await go('t2-film');   // 안전 체크는 한 번 (가상 수업 5차 중 5)
         await P.click('[data-go="t2-hand"]'); await P.click('.ev-choice[data-k="same"]'); await go('t2-ch-result');
         assert.match(await P.textContent('.ev-screen h2'), /성공/);
@@ -350,11 +339,9 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         }
         await go('end-compare');
         assert.equal(await P.locator('.ev-cmp.spark').count(), 3, '처음 셋 다 흔한 생각 → 지금 맞음 ✨');
-        // ✍️ 정리 문장: 2차시를 값마다 한 발씩만 쏘면 '아직 말할 수 없어요'(같은 조건 반복) → 한 발 더 넣으면 결과·까닭 고르기
+        // ✍️ 정리 문장: 값마다 한 발씩이어도 결과·까닭 고르기 (2026-12-06 '아직 말할 수 없어요' 뺌)
         await next(); await go('end-sentence');
-        assert.match(await P.textContent('.ev-concl[data-concl="t2"]'), /아직 말할 수 없어요[\s\S]*같은 조건으로 한 번 더/);
-        await P.evaluate(() => { const s = window.__filmRocket.state(), t = s.t2.trials[0]; s.t2.trials.push(Object.assign({}, t, { pct: t.pct + 2 })); window.__filmRocket.show('end-sentence'); });
-        await go('end-sentence');
+        assert.doesNotMatch(await P.textContent('.ev-concl[data-concl="t2"]'), /아직 말할 수 없어요/);
         assert.match(await P.textContent('.ev-concl[data-concl="t2"]'), /늘렸더니 높이가/);
         await P.click('.ev-concl[data-concl="t2"] [data-dir="down"]');
         await P.click('.ev-concl[data-concl="t2"] [data-why] >> nth=0');
@@ -365,7 +352,7 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         const [dl] = await Promise.all([P.waitForEvent('download'), P.click('#ev-save')]);
         assert.equal(fs.readFileSync(await dl.path()).subarray(1, 4).toString(), 'PNG', '결과 카드 PNG (시험 브라우저는 한글 파일 이름을 download 로 보임)');
         const st = await P.evaluate(() => window.__filmRocket.state());
-        assert.equal(st.t2.trials.length, 3, '두 값 + 같은 조건 한 발 더'); assert.equal(st.t2.challenge.length, 1);
+        assert.equal(st.t2.trials.length, 2, '① 한 발 + ② 한 발'); assert.equal(st.t2.challenge.length, 1);
         assert.equal(Object.keys(st.quiz).length, 5);
         assert.match(await P.textContent('#ev-score'), /50점/);
         assert.match(await P.textContent('#ev-sync'), /이 폰에만 저장/);

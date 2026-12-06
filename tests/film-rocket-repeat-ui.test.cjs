@@ -64,22 +64,15 @@ test('로켓: 다시 재기 바로 가기·반복 측정·끊긴 채 새로고�
         // 첫 측정: ⏱ 초시계
         await A.click('#ev-m-sw'); await A.click('#ev-sw1'); await A.waitForTimeout(400); await A.click('#ev-sw2'); await A.click('#ev-sw3');
         await go('t1-result');
-        // ③ 같은 조건 한 번 더: 예측·방법 고르기 없이 지난 방법(초시계)으로 바로
-        const before = (await trail()).length;
-        await A.click('#ev-again'); await go('t1-measure');
-        assert.match(await A.textContent('.ev-screen'), /같은 조건 2번째[\s\S]*🔮 우리 예측/);
-        assert.equal(await A.isVisible('#ev-m-sw'), false, '방법 고르기 없음');
-        assert.equal(await A.isVisible('#ev-sw1'), true, '초시계가 바로');
-        assert.deepEqual((await trail()).slice(before), ['t1-measure'], '예측 화면을 지나지 않음');
-        await layout('같은 조건 측정');
-        await A.click('#ev-sw1'); await A.waitForTimeout(300); await A.click('#ev-sw2'); await A.click('#ev-sw3');
-        await go('t1-result');
-        assert.match(await A.textContent('.ev-screen'), /이 조건: 2번째/);
-        // ④ 조건 화면: 정해 둔 ② 로 자동 맞춤(0번), − 로 ① 로 가면 2번, 다시 + 로 ② 로 가면 0번
+        // ③ (2026-12-06 반복·평균 뺌) 같은 조건 반복 단추 없음 → '다음은 ②'
+        assert.equal(await A.locator('#ev-again').count(), 0, '같은 조건 한 번 더 없음');
+        assert.match(await A.textContent('.ev-screen'), /다음은 ②/);
+        await layout('① 결과');
+        // ④ 조건 화면: 정해 둔 ② 로 자동 맞춤(0번), ① 을 누르면 1번, 다시 ② 면 0번
         await A.click('#ev-change'); await go('t1-cond');
         assert.equal(await A.textContent('#ev-count'), '0', '정해 둔 ② 로 자동 맞춤');
         await A.click('[data-pick-plan="0"]');
-        assert.equal(await A.textContent('#ev-count'), '2', '① 값 기준');
+        assert.equal(await A.textContent('#ev-count'), '1', '① 값 기준');
         await A.click('[data-pick-plan="1"]');
         assert.equal(await A.textContent('#ev-count'), '0', '바꾼 값 기준');
         // 조건을 바꾸면 방법을 다시 고름 ('몇 초?' 예측 화면은 2026-11-23 에 뺌)
@@ -100,13 +93,15 @@ test('로켓: 다시 재기 바로 가기·반복 측정·끊긴 채 새로고�
         assert.ok(pos.t - t2 > 1.5, '⏪ 는 2초 앞으로: ' + pos.t + ' → ' + t2);
         await A.click('.ev-frames [data-f="60"]'); await A.waitForTimeout(500);
         await A.click('#ev-pick'); await go('t1-result');
-        assert.equal((await A.evaluate(() => window.__filmRocket.state())).t1.trials.length, 3);
+        assert.equal((await A.evaluate(() => window.__filmRocket.state())).t1.trials.length, 2);
+        assert.equal(await A.isVisible('.ev-pair'), true, '① ↔ ② 견주기');
+        assert.equal(await A.isVisible('[data-go="t1-challenge"]'), true, '② 뒤 바로 도전');
 
         // ① 위 탭으로 다시 1차시: 소개·안전·퀴즈 없이 '이어서 하기' → 조건 → 측정 (3화면)
         await A.evaluate(() => window.__filmRocket.show('think-pressure')); await go('think-pressure');
         const b0 = (await trail()).length;
         await A.click('.ev-stage[data-stage="t1"]'); await go('t1-again');
-        assert.match(await A.textContent('.ev-screen'), /이어서 해요[\s\S]*3번[\s\S]*안전 다시 확인[\s\S]*보안경/);
+        assert.match(await A.textContent('.ev-screen'), /이어서 해요[\s\S]*2번[\s\S]*안전 다시 확인[\s\S]*보안경/);
         await layout('이어서 하기');
         await A.click('.ev-screen [data-go="t1-cond"]'); await go('t1-cond');
         await next(); await go('t1-measure');
@@ -124,7 +119,7 @@ test('로켓: 다시 재기 바로 가기·반복 측정·끊긴 채 새로고�
 
         // ⑥ 수업이 끝난 뒤 주소만(수업 코드 없이) 열어도 이 폰의 지난 기록
         await A.goto(ROOT + 'projects/film-rocket.html'); await go('enter');
-        assert.match(await A.textContent('.ev-screen'), /이 폰의 지난 기록[\s\S]*무지개 팀[\s\S]*잰 값 3개/);
+        assert.match(await A.textContent('.ev-screen'), /이 폰의 지난 기록[\s\S]*무지개 팀[\s\S]*잰 값 2개/);
         await layout('지난 기록 목록');
         await Promise.all([A.waitForURL(/past=2-\d{4}/), A.click('[data-past]')]);
         await go('enter');
@@ -132,7 +127,7 @@ test('로켓: 다시 재기 바로 가기·반복 측정·끊긴 채 새로고�
         await A.click('#ev-continue');
         await A.waitForFunction(() => document.getElementById('ev-app').getAttribute('data-screen') !== 'enter');
         assert.match(await A.textContent('#ev-sync'), /지난 기록/);
-        assert.equal((await A.evaluate(() => window.__filmRocket.state())).t1.trials.length, 3, '지난 기록 그대로');
+        assert.equal((await A.evaluate(() => window.__filmRocket.state())).t1.trials.length, 2, '지난 기록 그대로');
         assert.equal(await A.evaluate(() => window.__filmRocket.share()), null, '지난 기록은 선생님께 보내지 않음');
         // 2차시 발사 영상: 가장 높은 장면은 발사 0.5~1초 뒤, 떨어진 뒤 녹화를 멈추므로 끝에서 2.5초 앞에서 열림 (맨 앞 0초가 아님)
         await A.evaluate(() => window.__filmRocket.show('t2-measure')); await go('t2-measure');

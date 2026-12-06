@@ -20,15 +20,16 @@ function rocketDef() {
     return LessonContent.get('rocket');
 }
 
-test('설명 장: ① 평균 · ② 평균 을 따로 낸다는 것이 그림·글에, 계획 장 보기에서 물의 온도 빠짐', () => {
+test('설명 장: ① 한 번 → ② 한 번 → 견줘요 (2026-12-06 평균 뺌), 계획 장 보기에서 물의 온도 빠짐', () => {
     const all = Object.values(rocketDef().stages).flat();
     const d1 = all.find(s => s.key === 'do-t1'), d2 = all.find(s => s.key === 'do-t2');
-    assert.match(d1.flow[0].t, /그대로 3번 재요[\s\S]*① 평균/);
-    assert.match(d1.flow[1].t, /하나만 바꿔 3번 재요[\s\S]*② 평균/);
-    assert.match(d1.flow[2].t, /① 평균 ↔ ② 평균/);
-    assert.match(d1.flow[0].img, /① 평균/); assert.match(d1.flow[1].img, /② 평균/);
-    assert.match(d1.flow[2].img, /① 평균[\s\S]*② 평균/, '막대 그림 위에도');
-    assert.match(d2.body, /① 평균 %[\s\S]*② 평균 %/);
+    assert.match(d1.flow[0].t, /①[\s\S]*한 번 재요/);
+    assert.match(d1.flow[1].t, /하나만 바꿔[\s\S]*②[\s\S]*한 번 재요/);
+    assert.match(d1.flow[2].t, /① ↔ ②[\s\S]*견줘요/);
+    assert.match(d1.flow[0].img, /①/); assert.match(d1.flow[1].img, /②/);
+    assert.match(d1.flow[2].img, /①[\s\S]*②/, '막대 그림 위에도');
+    for (const s of [d1, d2]) assert.doesNotMatch(JSON.stringify(s), /평균|3번/, s.key + ' 평균·3번 없음');
+    assert.match(d2.body, /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/);
     const plan = all.find(s => s.key === 'plan-t1');
     assert.doesNotMatch(plan.body.replace(/물 온도는 늘 같게/, ''), /온도/, '바꿀 것 보기에 물의 온도 없음');
     // 교사 예비 실험 값 칸에서도 물의 온도 범위를 뺌
@@ -104,10 +105,11 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         assert.ok(ch.every(h => h >= 56), '카드 56px 이상: ' + ch);
         assert.equal(await small(P), 0); assert.equal(await noScroll(P), 0);
         await shot(P, 'phone-cond-water.png');
-        // ① 을 3번 다 재면 ② 가 골라져 있음
-        await P.evaluate(pl => { const s = window.__filmRocket.state(); s.t1.value = pl[0]; s.t1.trials = [1, 2, 3].map(i => ({ value: pl[0], y: 10 + i })); window.__filmRocket.show('t1-cond'); }, plan);
+        // ① 을 한 번 재면 ② 가 골라져 있음 (2026-12-06 한 번씩)
+        await P.evaluate(pl => { const s = window.__filmRocket.state(); s.t1.value = pl[0]; s.t1.trials = [{ value: pl[0], y: 11 }]; window.__filmRocket.show('t1-cond'); }, plan);
         await P.waitForSelector('[data-pick-plan="1"][aria-pressed="true"]');
-        assert.match(await P.textContent('[data-pick-plan="0"]'), /3\/3/);
+        assert.match(await P.textContent('[data-pick-plan="0"]'), /✅ 쟀어요/);
+        assert.match(await P.textContent('[data-pick-plan="1"]'), /아직/);
         await shot(P, 'phone-cond-water-2.png');
         // ✏️ 계획 바꾸기 → ① → ② 정하는 화면, 예측은 다시
         await P.click('#ev-replan'); await P.waitForSelector('#ev-app[data-screen="t1-var"]');
@@ -138,12 +140,12 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         await go(P, 't1-cond');
         assert.equal(await P.locator('.ev-pick2-card').count(), 2);
         assert.equal(await P.locator('.ev-pick2-card .ev-pic svg').count(), 2, '온도 그림(온도계)');
-        assert.match(await P.textContent('[data-pick-plan="0"]'), /40 °C[\s\S]*2\/3/); assert.match(await P.textContent('[data-pick-plan="1"]'), /10 °C[\s\S]*1\/3/);
+        assert.match(await P.textContent('[data-pick-plan="0"]'), /40 °C[\s\S]*✅ 쟀어요/); assert.match(await P.textContent('[data-pick-plan="1"]'), /10 °C[\s\S]*✅ 쟀어요/);   // (예전 자료: 여러 번 잰 값도 '쟀어요')
 
         // ===== 교사 4K 150 %: 설명 장 '이제 폰으로 재요' · '쏘아요' =====
         const c = await app.post({ action: 'createClass', ban: 6, mode: 'team', nTeams: 3, exp: 'rocket', stage: 4 });
         const T = await ctx({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1.5 }, 'T', true);
-        for (const [stage, key, file, re] of [['t1', 'do-t1', 'slide-do-t1-4k150.png', /① 평균[\s\S]*② 평균/], ['t2', 'do-t2', 'slide-do-t2-4k150.png', /① 평균 %[\s\S]*② 평균 %/]]) {
+        for (const [stage, key, file, re] of [['t1', 'do-t1', 'slide-do-t1-4k150.png', /①[\s\S]*한 번 재요[\s\S]*②[\s\S]*한 번 재요/], ['t2', 'do-t2', 'slide-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발/]]) {
             await app.post({ action: 'classLesson', space: c.space, lesson: { on: true, stage, i: stage === 't1' ? 3 : 5, key, reveal: false, mode: 'phone' }, open: [] });
             await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present'); await T.reload();
             await T.waitForSelector('#pSlides .ls-title');

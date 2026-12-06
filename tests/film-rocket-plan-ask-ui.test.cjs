@@ -21,10 +21,10 @@ function rocketDef() {
     return LessonContent.get('rocket');
 }
 
-test('로켓 설명 장 분량: 21장 안팎, 한 장 글 80자 안(쉬운 말·작은 줄·선생님용·그림 빼고), 이렇게 재요는 측정 장 안 그림 흐름', () => {
+test('로켓 설명 장 분량: 20장 안팎, 한 장 글 80자 안(쉬운 말·작은 줄·선생님용·그림 빼고), 이렇게 재요는 측정 장 안 그림 흐름', () => {
     const def = rocketDef(), st = def.stages;
     assert.equal(Object.keys(st).join(','), 'think,t1,t2,end', '단계 키 그대로');
-    assert.equal(Object.keys(st).map(k => st[k].length).join(','), '5,6,7,3');
+    assert.equal(Object.keys(st).map(k => st[k].length).join(','), '5,5,7,3');   // (2026-12-06 흔들림 장 뺌 → 20장)
     const all = Object.values(st).flat();
     const text = h => String(h || '').replace(/<p class="ls-(easy|aside)">[\s\S]*?<\/p>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').length;
     const over = all.filter(s => !s.summary).map(s => [s.title, text(s.body) + text(s.ask), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80);

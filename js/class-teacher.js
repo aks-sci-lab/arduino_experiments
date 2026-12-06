@@ -112,7 +112,7 @@
             behind.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('↩ 앞 단계 (' + esc(r.step) + ')'); });
             off.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔌 끊김 ' + esc(CC.agoText(r.state.ago))); });
             still.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔧 한 가지 값만 잼'); });
-            repRows(c, joined, part, cur).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('📏 한 번만 잰 값'); });
+            // (2026-12-06 같은 조건 반복을 빼서 '📏 한 번만 잰 값' 은 띄우지 않음)
             newRows(rows, Date.now()).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🆕 새로 들어옴'); });
             rows.filter(function (r) { return r.free; }).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔁 새 폰 기다림'); });
             var handed = handedGet(c.space);   // 넘긴 자리를 새 폰이 다시 잡음 → 알림 (챙길 팀이 아니라 팀 칸에)
@@ -321,7 +321,7 @@
         ['h', '💧 물의 양 (mL)'], ['waterMin', '최소', 5], ['waterMax', '최대', 20], ['waterStep', '간격', 5], ['waterBase', '기본(같게 할 값)', 10],
         ['h', '💊 발포비타민 양 (알)'], ['tabletMin', '최소', 1, 'tablet'], ['tabletMax', '최대', 4, 'tablet'], ['tabletBase', '기본', 2, 'tablet'],
         ['pieces'],
-        ['h', '🎯 1차시 (열리는 시간)'], ['targetTime', '목표 시간 (초)', 15], ['tolTime', '‘맞췄다’ 허용 오차 (초)', 2], ['repeats', '같은 조건 반복 횟수', 3],
+        ['h', '🎯 1차시 (열리는 시간)'], ['targetTime', '목표 시간 (초)', 15], ['tolTime', '‘맞췄다’ 허용 오차 (초)', 2],   // (2026-12-06 같은 조건 반복 횟수 칸은 뺌 — ① 한 번 · ② 한 번)
         ['h', '🚀 2차시 (아이 키만큼)'], ['targetPct', '목표 (아이 키의 %)', 100], ['tolPct', '‘맞췄다’ 허용 오차 (%)', 10]
     ];
     var PIECE_NAMES = { whole: '한 덩어리', half: '2조각', quarter: '4조각', powder: '가루' };

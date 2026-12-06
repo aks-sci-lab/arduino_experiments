@@ -75,11 +75,11 @@ test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 �
         await A.fill('[data-guess="t1"] .ev-why-in', '따뜻하면 거품이 빨리 나서'); await A.dispatchEvent('[data-guess="t1"] .ev-why-in', 'change');
         assert.deepEqual(await A.evaluate(() => window.__filmRocket.state().t1.guess), { dir: 'down', why: '따뜻하면 거품이 빨리 나서' });
         assert.deepEqual(await small(A), [], '56px');
-        // ① 한 값(10 mL)으로 3번 → 결과 화면에서 바로 '정해 둔 ② 15 mL 로', 그래프 단추 없음
-        await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.value = 10; s.t1.trials = [1, 2, 3].map(i => ({ value: 10, y: 10 + i, predict: 10, method: 'stopwatch' })); s.last = s.t1.trials[2]; window.__filmRocket.show('t1-result'); });
+        // ① 한 값(10 mL)으로 한 번 → 결과 화면에서 바로 '다음은 ② · 15 mL 로' (2026-12-06 한 번씩), 그래프 단추 없음
+        await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.value = 10; s.t1.trials = [{ value: 10, y: 11, predict: 10, method: 'stopwatch' }]; s.last = s.t1.trials[0]; window.__filmRocket.show('t1-result'); });
         await go(A, 't1-result');
-        assert.match(await A.textContent('.ev-more-hint'), /정해 둔 ② 물의 양 15 mL 로 바꿔/);
-        assert.match(await A.textContent('#ev-change'), /정해 둔 ② 15 mL 로 재러 가기/);
+        assert.match(await A.textContent('.ev-screen'), /다음은 ②/);
+        assert.match(await A.textContent('#ev-change'), /이제 ② 15 mL 로 재러 가기/);
         assert.equal(await A.locator('[data-go="t1-graph"]').count(), 0, '한 값이면 그래프 단추 대신 안내');
         // '정해 둔 ②' 누르면 30 °C 로 바로 맞춰짐 → 일부러 지난번 20 °C 로 되돌리면 받지 않음
         await A.click('#ev-change'); await go(A, 't1-cond');
@@ -109,11 +109,10 @@ test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 �
         await go(A, 't2-result');
         assert.match(await A.textContent('.ev-screen'), /아이 키보다 낮아요/);
         assert.doesNotMatch(await A.textContent('.ev-screen'), /무게를 줄이거나/);
-        // 2026-11-23 가상 수업 4차: 첫 발 뒤에는 '같은 조건으로 한 번 더' 가 먼저, 같은 조건을 다 쏜 뒤에 '정해 둔 ②' 안내
-        assert.equal(await A.isVisible('#ev-again2'), true, '2차시 첫 발 뒤 같은 조건 반복');
-        await A.evaluate(() => { const s = window.__filmRocket.state(); s.t2.trials.push({ value: 10, pct: 62, method: 'hand' }, { value: 10, pct: 58, method: 'hand' }); s.last2 = s.t2.trials[2]; window.__filmRocket.show('t2-result'); });
-        await A.waitForSelector('.ev-more-hint');
-        assert.match(await A.textContent('.ev-more-hint'), /바꿔 한 번 더 쏘아요/, '같은 조건을 다 쏘면 바로 안내');
+        // 2026-12-06: 같은 조건 반복 없이 첫 발 뒤 바로 '다음은 ②'
+        assert.equal(await A.locator('#ev-again2').count(), 0, '같은 조건 반복 없음');
+        assert.match(await A.textContent('.ev-screen'), /다음은 ②/);
+        assert.equal(await A.isVisible('#ev-change'), true);
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px');
         // 요약 → 교사 결과판 💬 생각
         await A.evaluate(() => window.__filmRocket.sendNow());

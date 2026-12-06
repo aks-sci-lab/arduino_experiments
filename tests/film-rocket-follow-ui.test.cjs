@@ -101,14 +101,16 @@ test('로켓 폰은 응답만: 대기 → 응답 장 → 보냄 → 대기, 새�
         await A.locator('.ev-screen .ev-next:not([disabled])[data-go]').last().click(); await go(A, 't1-measure');
         await A.click('#ev-m-sw'); await A.click('#ev-sw1');
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-3-measure.png') });
-        // 교사가 다음 장(설명) → B 는 대기, A 는 재는 중이라 그대로
-        await T.keyboard.press('ArrowRight');
+        // 교사가 앞 장(보기 장 '시작하기 전에')으로 → B 는 대기, A 는 재는 중이라 그대로 (2026-12-06 흔들림 보기 장을 빼 측정 장 다음은 도전 장)
+        await T.keyboard.press('ArrowLeft'); await T.waitForTimeout(300); await T.keyboard.press('ArrowLeft'); await T.waitForTimeout(300); await T.keyboard.press('ArrowLeft');
+        await T.waitForFunction(() => /시작하기 전에/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''));
         await go(B, 'wait');
         await A.waitForTimeout(3500);
         assert.equal(await scr(A), 't1-measure', '측정 중에는 장이 바뀌어도 그대로');
         // 측정을 마치면 → 대기 (기록은 저장)
         await A.waitForTimeout(300); await A.click('#ev-sw2'); await A.click('#ev-sw3');
         await go(A, 'wait');
+        for (let k = 0; k < 4 && !/폰으로 재요/.test(await T.textContent('#pSlides .ls-title')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(300); }
         assert.equal(await A.evaluate(() => window.__filmRocket.state().t1.trials.length), 1, '잰 값은 저장');
 
         // 1차시 마지막 장(🎯 도전)까지 → 다음은 '2차시를 열까요?' (학생 화면 단독 없음, 2026-11-27) — 폰은 도전 화면에서 멈추지 않음
