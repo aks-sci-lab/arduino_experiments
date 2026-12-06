@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "do1",
-  "at": 21
+  "key": "ch1",
+  "at": 39.1
  },
  "slides": [
   {
@@ -39,11 +39,19 @@
   {
    "key": "do1",
    "at": 21
+  },
+  {
+   "key": "spread",
+   "at": 36.1
+  },
+  {
+   "key": "ch1",
+   "at": 39.1
   }
  ],
  "team": {
   "A": {
-   "clock": 35.6,
+   "clock": 41.8,
    "acts": [
     {
      "slide": "enter",
@@ -161,6 +169,24 @@
      "end": 35.6,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "spread",
+     "kind": "trial1",
+     "sec": 154,
+     "start": 36.1,
+     "end": 38.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 160.6,
+     "start": 39.1,
+     "end": 41.8,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -205,6 +231,12 @@
      "from": 15,
      "to": 16,
      "min": 1
+    },
+    {
+     "key": "spread",
+     "from": 38.7,
+     "to": 39.1,
+     "min": 0.4
     }
    ],
    "mood": [
@@ -263,13 +295,21 @@
      "asked": 2,
      "why": "아이가 직접 초시계, 엄마 기다림. 5번 재고 한계",
      "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 39.1,
+     "score": 2,
+     "asked": 2,
+     "why": "덜 잰 한 번을 ← 뒤로 로 찾아 마저 잼, 도전 성공에 신남",
+     "capBy": ""
     }
    ],
-   "kid": 12.5,
+   "kid": 14.5,
    "parent": 0.5
   },
   "B": {
-   "clock": 35.7,
+   "clock": 41.4,
    "acts": [
     {
      "slide": "enter",
@@ -396,6 +436,15 @@
      "end": 35.7,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 140.8,
+     "start": 39.1,
+     "end": 41.4,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -446,6 +495,12 @@
      "from": 18.3,
      "to": 20,
      "min": 1.7
+    },
+    {
+     "key": "spread",
+     "from": 36.1,
+     "to": 39.1,
+     "min": 3
     }
    ],
    "mood": [
@@ -504,13 +559,21 @@
      "asked": 1,
      "why": "아빠가 물 붓고 재고 아들은 펑 때만 신남",
      "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 39.1,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 재고 도전 실패(3.8초 늦음), 아들은 딴짓",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 14
+   "parent": 15
   },
   "C": {
-   "clock": 34.6,
+   "clock": 42.7,
    "acts": [
     {
      "slide": "accel",
@@ -610,6 +673,24 @@
      "end": 34.6,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "spread",
+     "kind": "trial1",
+     "sec": 220.3,
+     "start": 36.1,
+     "end": 39.8,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 174.3,
+     "start": 39.8,
+     "end": 42.7,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -635,6 +716,12 @@
      "key": "safe1",
      "from": 15,
      "to": 16,
+     "min": 1
+    },
+    {
+     "key": "do1",
+     "from": 34.6,
+     "to": 35.6,
      "min": 1
     }
    ],
@@ -678,13 +765,27 @@
      "asked": 1,
      "why": "엄마가 서툴러 가루 준비·단추에 오래, 4번만 잼",
      "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 39.1,
+     "score": 1,
+     "asked": 1,
+     "why": "엄마가 뒤로 가기를 찾는 데 오래, ② 한 번 못 잼, 도전은 성공",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 11
+   "parent": 13,
+   "spill": [
+    {
+     "key": "spread",
+     "over": 0.7
+    }
+   ]
   },
   "D": {
-   "clock": 35.3,
+   "clock": 41.4,
    "acts": [
     {
      "slide": "enter",
@@ -811,6 +912,15 @@
      "end": 35.3,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 137.2,
+     "start": 39.1,
+     "end": 41.4,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -843,6 +953,18 @@
      "from": 19.9,
      "to": 20,
      "min": 0.1
+    },
+    {
+     "key": "do1",
+     "from": 35.3,
+     "to": 35.6,
+     "min": 0.3
+    },
+    {
+     "key": "spread",
+     "from": 36.1,
+     "to": 39.1,
+     "min": 3
     }
    ],
    "mood": [
@@ -901,13 +1023,21 @@
      "asked": 2,
      "why": "엄마가 설명 덧붙이며 6번, 아이 질문",
      "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 39.1,
+     "score": 1,
+     "asked": 2,
+     "why": "차이 흔들림 물음에 엄마와 의논",
+     "capBy": "기다림 3분"
     }
    ],
-   "kid": 9.5,
-   "parent": 4.5
+   "kid": 10,
+   "parent": 5
   },
   "E": {
-   "clock": 35.3,
+   "clock": 41.3,
    "acts": [
     {
      "slide": "enter",
@@ -1034,6 +1164,15 @@
      "end": 35.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 130,
+     "start": 39.1,
+     "end": 41.3,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1084,6 +1223,18 @@
      "from": 18.7,
      "to": 20,
      "min": 1.3
+    },
+    {
+     "key": "do1",
+     "from": 35.3,
+     "to": 35.6,
+     "min": 0.3
+    },
+    {
+     "key": "spread",
+     "from": 36.1,
+     "to": 39.1,
+     "min": 3
     }
    ],
    "mood": [
@@ -1142,13 +1293,21 @@
      "asked": 3,
      "why": "빠르고 정확, 펑에 신남",
      "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 39.1,
+     "score": 1,
+     "asked": 3,
+     "why": "도전 성공에 신남",
+     "capBy": "기다림 3분"
     }
    ],
-   "kid": 13.5,
+   "kid": 14.5,
    "parent": 0.5
   },
   "F": {
-   "clock": 36.4,
+   "clock": 41.5,
    "acts": [
     {
      "slide": "enter",
@@ -1275,6 +1434,15 @@
      "end": 36.4,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 146.6,
+     "start": 39.1,
+     "end": 41.5,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1325,6 +1493,12 @@
      "from": 19.6,
      "to": 20,
      "min": 0.4
+    },
+    {
+     "key": "spread",
+     "from": 36.4,
+     "to": 39.1,
+     "min": 2.7
     }
    ],
    "mood": [
@@ -1383,13 +1557,27 @@
      "asked": 2,
      "why": "할머니 → 손자가 \"제가 할게요\", 6번 다 잼",
      "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 39.1,
+     "score": 1,
+     "asked": 2,
+     "why": "손자가 하고 도전 실패 2.6초 늦음",
+     "capBy": "기다림 2.7분"
     }
    ],
-   "kid": 8,
-   "parent": 6
+   "kid": 9,
+   "parent": 6,
+   "spill": [
+    {
+     "key": "do1",
+     "over": 0.3
+    }
+   ]
   },
   "G": {
-   "clock": 33.7,
+   "clock": 41.1,
    "acts": [
     {
      "slide": "enter",
@@ -1516,6 +1704,15 @@
      "end": 33.7,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 117.8,
+     "start": 39.1,
+     "end": 41.1,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1566,6 +1763,18 @@
      "from": 18.4,
      "to": 20,
      "min": 1.6
+    },
+    {
+     "key": "do1",
+     "from": 33.7,
+     "to": 35.6,
+     "min": 1.9
+    },
+    {
+     "key": "spread",
+     "from": 36.1,
+     "to": 39.1,
+     "min": 3
     }
    ],
    "mood": [
@@ -1624,13 +1833,21 @@
      "asked": 1,
      "why": "대충, ②에서 조각 쪼갬(말 안 함)",
      "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 39.1,
+     "score": 1,
+     "asked": 1,
+     "why": "도전 5.2초 빠름 \"봐 시시해\"",
+     "capBy": ""
     }
    ],
-   "kid": 13.5,
+   "kid": 14.5,
    "parent": 0.5
   },
   "H": {
-   "clock": 33.8,
+   "clock": 41.2,
    "acts": [
     {
      "slide": "enter",
@@ -1757,6 +1974,15 @@
      "end": 33.8,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 123.1,
+     "start": 39.1,
+     "end": 41.2,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1807,6 +2033,18 @@
      "from": 19.4,
      "to": 20,
      "min": 0.6
+    },
+    {
+     "key": "do1",
+     "from": 33.8,
+     "to": 35.6,
+     "min": 1.8
+    },
+    {
+     "key": "spread",
+     "from": 36.1,
+     "to": 39.1,
+     "min": 3
     }
    ],
    "mood": [
@@ -1865,9 +2103,17 @@
      "asked": 3,
      "why": "경쟁하듯 빠르게, 펑 신남",
      "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 39.1,
+     "score": 1,
+     "asked": 3,
+     "why": "도전 0.1초 차이 성공 환호",
+     "capBy": "기다림 3분"
     }
    ],
-   "kid": 13.5,
+   "kid": 14.5,
    "parent": 0.5
   }
  }
