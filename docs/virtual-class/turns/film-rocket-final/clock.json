@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "ch1",
-  "at": 39.1
+  "key": "build",
+  "at": 45
  },
  "slides": [
   {
@@ -47,11 +47,15 @@
   {
    "key": "ch1",
    "at": 39.1
+  },
+  {
+   "key": "build",
+   "at": 45
   }
  ],
  "team": {
   "A": {
-   "clock": 41.8,
+   "clock": 59.3,
    "acts": [
     {
      "slide": "enter",
@@ -187,6 +191,15 @@
      "end": 41.8,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 858,
+     "start": 45,
+     "end": 59.3,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -237,6 +250,12 @@
      "from": 38.7,
      "to": 39.1,
      "min": 0.4
+    },
+    {
+     "key": "ch1",
+     "from": 41.8,
+     "to": 45,
+     "min": 3.2
     }
    ],
    "mood": [
@@ -303,13 +322,21 @@
      "asked": 2,
      "why": "덜 잰 한 번을 ← 뒤로 로 찾아 마저 잼, 도전 성공에 신남",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 1,
+     "asked": 2,
+     "why": "아이가 그림 보며 천천히 만들고 엄마 도움",
+     "capBy": "기다림 3.2분"
     }
    ],
-   "kid": 14.5,
+   "kid": 15.5,
    "parent": 0.5
   },
   "B": {
-   "clock": 41.4,
+   "clock": 57.2,
    "acts": [
     {
      "slide": "enter",
@@ -445,6 +472,15 @@
      "end": 41.4,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 729,
+     "start": 45,
+     "end": 57.2,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -501,6 +537,12 @@
      "from": 36.1,
      "to": 39.1,
      "min": 3
+    },
+    {
+     "key": "ch1",
+     "from": 41.4,
+     "to": 45,
+     "min": 3.6
     }
    ],
    "mood": [
@@ -567,13 +609,21 @@
      "asked": 1,
      "why": "아빠가 재고 도전 실패(3.8초 늦음), 아들은 딴짓",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 거의 다 만듦, 아들은 구경",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 15
+   "parent": 16
   },
   "C": {
-   "clock": 42.7,
+   "clock": 59.5,
    "acts": [
     {
      "slide": "accel",
@@ -691,6 +741,15 @@
      "end": 42.7,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 871,
+     "start": 45,
+     "end": 59.5,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -723,6 +782,12 @@
      "from": 34.6,
      "to": 35.6,
      "min": 1
+    },
+    {
+     "key": "ch1",
+     "from": 42.7,
+     "to": 45,
+     "min": 2.3
     }
    ],
    "mood": [
@@ -773,10 +838,18 @@
      "asked": 1,
      "why": "엄마가 뒤로 가기를 찾는 데 오래, ② 한 번 못 잼, 도전은 성공",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 1,
+     "asked": 1,
+     "why": "6번째 측정 못 한 채 2차시로, 엄마가 서툴러 늦게 완료",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 13,
+   "parent": 14,
    "spill": [
     {
      "key": "spread",
@@ -785,7 +858,7 @@
    ]
   },
   "D": {
-   "clock": 41.4,
+   "clock": 57.1,
    "acts": [
     {
      "slide": "enter",
@@ -921,6 +994,15 @@
      "end": 41.4,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 726,
+     "start": 45,
+     "end": 57.1,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -965,6 +1047,12 @@
      "from": 36.1,
      "to": 39.1,
      "min": 3
+    },
+    {
+     "key": "ch1",
+     "from": 41.4,
+     "to": 45,
+     "min": 3.6
     }
    ],
    "mood": [
@@ -1031,13 +1119,21 @@
      "asked": 2,
      "why": "차이 흔들림 물음에 엄마와 의논",
      "capBy": "기다림 3분"
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 1,
+     "asked": 3,
+     "why": "엄마와 같이 만들며 신남",
+     "capBy": "기다림 3.6분"
     }
    ],
-   "kid": 10,
-   "parent": 5
+   "kid": 10.5,
+   "parent": 5.5
   },
   "E": {
-   "clock": 41.3,
+   "clock": 56.6,
    "acts": [
     {
      "slide": "enter",
@@ -1173,6 +1269,15 @@
      "end": 41.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 693,
+     "start": 45,
+     "end": 56.6,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1235,6 +1340,12 @@
      "from": 36.1,
      "to": 39.1,
      "min": 3
+    },
+    {
+     "key": "ch1",
+     "from": 41.3,
+     "to": 45,
+     "min": 3.7
     }
    ],
    "mood": [
@@ -1301,13 +1412,21 @@
      "asked": 3,
      "why": "도전 성공에 신남",
      "capBy": "기다림 3분"
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 1,
+     "asked": 3,
+     "why": "빠르게 만들고 기다림",
+     "capBy": "기다림 3.7분"
     }
    ],
-   "kid": 14.5,
+   "kid": 15.5,
    "parent": 0.5
   },
   "F": {
-   "clock": 41.5,
+   "clock": 45,
    "acts": [
     {
      "slide": "enter",
@@ -1499,6 +1618,12 @@
      "from": 36.4,
      "to": 39.1,
      "min": 2.7
+    },
+    {
+     "key": "ch1",
+     "from": 41.5,
+     "to": 45,
+     "min": 3.5
     }
    ],
    "mood": [
@@ -1565,6 +1690,14 @@
      "asked": 2,
      "why": "손자가 하고 도전 실패 2.6초 늦음",
      "capBy": "기다림 2.7분"
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 1,
+     "asked": 1,
+     "why": "꼼꼼히 만드느라 앞 두 칸까지만, 한계 넘어감",
+     "capBy": ""
     }
    ],
    "kid": 9,
@@ -1577,7 +1710,7 @@
    ]
   },
   "G": {
-   "clock": 41.1,
+   "clock": 56,
    "acts": [
     {
      "slide": "enter",
@@ -1713,6 +1846,15 @@
      "end": 41.1,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 660,
+     "start": 45,
+     "end": 56,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1775,6 +1917,12 @@
      "from": 36.1,
      "to": 39.1,
      "min": 3
+    },
+    {
+     "key": "ch1",
+     "from": 41.1,
+     "to": 45,
+     "min": 3.9
     }
    ],
    "mood": [
@@ -1841,13 +1989,21 @@
      "asked": 1,
      "why": "도전 5.2초 빠름 \"봐 시시해\"",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 1,
+     "asked": 2,
+     "why": "만들기는 하는 편(직접 만지는 활동)",
+     "capBy": "기다림 3.9분"
     }
    ],
-   "kid": 14.5,
+   "kid": 15.5,
    "parent": 0.5
   },
   "H": {
-   "clock": 41.2,
+   "clock": 56,
    "acts": [
     {
      "slide": "enter",
@@ -1983,6 +2139,15 @@
      "end": 41.2,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 660,
+     "start": 45,
+     "end": 56,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -2045,6 +2210,12 @@
      "from": 36.1,
      "to": 39.1,
      "min": 3
+    },
+    {
+     "key": "ch1",
+     "from": 41.2,
+     "to": 45,
+     "min": 3.8
     }
    ],
    "mood": [
@@ -2111,9 +2282,17 @@
      "asked": 3,
      "why": "도전 0.1초 차이 성공 환호",
      "capBy": "기다림 3분"
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 1,
+     "asked": 2,
+     "why": "빠르게 만들고 옆 팀과 견줌",
+     "capBy": "기다림 3.8분"
     }
    ],
-   "kid": 14.5,
+   "kid": 15.5,
    "parent": 0.5
   }
  }
