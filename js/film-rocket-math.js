@@ -275,6 +275,8 @@
     }
     /* ① · ② 한 번씩 잰 결과 (2026-12-06 '①→② 한 번씩 보고 도전'): 계획한 ① 값·② 값의 (마지막) 결과와 방향
        → { a, b, ya, yb, dir: 'up'|'down'|'same', fast: '①'|'②'|'' } — 1차시 dir 은 시간, 2차시는 높이(%) 기준. 거의 같으면 'same' */
+    var SMALL = { t1: 2, t2: 10 };   // 초 · %p
+    var SMALL_TXT = '🤏 차이가 작아요 — 한 번만 쟀으니 다시 재면 달라질 수도 있어요';
     function pairOutcome(part, p) {
         var plan = planOf(p); if (!plan) return null;
         var key = part === 't2' ? 'pct' : 'y', last = function (v) { var r = null; ((p && p.trials) || []).forEach(function (t) { if (String(t.value) === String(v) && isFinite(t[key])) r = t[key]; }); return r; };
@@ -282,7 +284,9 @@
         if (ya == null || yb == null) return { a: plan[0], b: plan[1], ya: ya, yb: yb, dir: '', done: false };
         var tol = part === 't2' ? 3 : Math.max(0.3, Math.abs(ya) * 0.05);
         var dir = Math.abs(yb - ya) <= tol ? 'same' : yb > ya ? 'up' : 'down';
-        return { a: plan[0], b: plan[1], ya: ya, yb: yb, dir: dir, done: true };
+        // 🤏 차이가 작음 (2026-12-06 최종 2회 판정 뒤 선생님 고름): 1차시 2초 이하 · 2차시 10 %p 이하 — 한 번씩만 쟀으니 다시 재면 달라질 수 있음
+        var small = Math.abs(yb - ya) <= (part === 't2' ? SMALL.t2 : SMALL.t1) + 1e-9;
+        return { a: plan[0], b: plan[1], ya: ya, yb: yb, dir: dir, done: true, small: small };
     }
     function planOf(p) { var pl = p && p.plan; return Array.isArray(pl) && pl.length === 2 && String(pl[0]) !== String(pl[1]) ? pl : null; }
     // 견줄 두 줄: 계획한 ① · ② 가 둘 다 있으면 그 둘, 아니면 처음·끝
@@ -386,7 +390,7 @@
 
     return {
         DEFAULT_SETUP: DEFAULT_SETUP, mergeSetup: mergeSetup, valueKinds: valueKinds, EASY: EASY, KEY_WORDS: KEY_WORDS, easyLine: easyLine, GUESS: GUESS, BECAUSE: BECAUSE, becauseFor: becauseFor, whyExample: whyExample, teamQuestion: teamQuestion, evidence: evidence, spread: spread, cleanShort: cleanShort, PIECES: PIECES, NOSES: NOSES, tabletLabel: tabletLabel, vars1: vars1, vars2: vars2,
-        range: range, stepIn: stepIn, axisValue: axisValue, mean: mean, sd: sd, round: round, byValue: byValue, planVerb: planVerb, josa: josa, pairOutcome: pairOutcome, planOf: planOf, targetDiff: targetDiff,
+        range: range, stepIn: stepIn, axisValue: axisValue, mean: mean, sd: sd, round: round, byValue: byValue, planVerb: planVerb, josa: josa, pairOutcome: pairOutcome, SMALL: SMALL, SMALL_TXT: SMALL_TXT, planOf: planOf, targetDiff: targetDiff,
         heightPct: heightPct, cmFrom: cmFrom, HAND: HAND, handPct: handPct,
         DEF: DEF, CONCEPTS: CONCEPTS, QUIZ: QUIZ, quizPoints: quizPoints, score: score, conceptChanges: conceptChanges, optText: optText, WHY: WHY,
         summary: summary, payload: payload

@@ -1511,7 +1511,7 @@
             '<div class="ev-pair-row"><span class="ev-pair-it">① <b>' + esc(d.label(o.a)) + '</b><span class="ev-pic" aria-hidden="true">' + varPic(p.changed, o.a, d) + '</span><b class="ev-pair-y">' + fmt(o.ya) + '</b></span>' +
             '<span class="ev-plan-arr" aria-hidden="true">→</span>' +
             '<span class="ev-pair-it two">② <b>' + esc(d.label(o.b)) + '</b><span class="ev-pic" aria-hidden="true">' + varPic(p.changed, o.b, d) + '</span><b class="ev-pair-y">' + fmt(o.yb) + '</b></span></div>' +
-            '<p class="ev-pair-res">' + word[o.dir] + '</p>' + (gm ? '<p class="ev-pair-guess">' + gm + '</p>' : '') + '</div>';
+            '<p class="ev-pair-res">' + word[o.dir] + '</p>' + (o.small ? '<p class="ev-small-diff ev-keep">' + esc(M.SMALL_TXT) + '</p>' : '') + (gm ? '<p class="ev-pair-guess">' + gm + '</p>' : '') + '</div>';
     }
     SCREENS['t1-result'] = function () {
         var p = st.t1, r = st.last || p.trials[p.trials.length - 1], defs = ensureBase('t1'), d = defs[p.changed];
@@ -1912,6 +1912,7 @@
                 // 계획한 ① → ② 차례·방향 그대로 ('줄였더니'·'늘렸더니'·'바꿨더니', 가상 수업 5차 중 1)
                 var pl = M.planOf(st[k]), po = M.pairOutcome(k, st[k]);
                 if (po && po.done) ev.dir = po.dir;   // ① · ② 한 번씩이면 그 둘로 (거의 같으면 'same')
+                if (po && po.done && po.small) head += '<p class="ev-small-diff ev-keep">' + esc(M.SMALL_TXT) + '</p>';
                 return head + '<p><b>' + esc(d.short || d.name) + '</b>' + M.josa(d.short || d.name, '을를').slice((d.short || d.name).length) + ' ' + (pl ? '<b>' + esc(d.label(pl[0])) + ' → ' + esc(d.label(pl[1])) + '</b> 로 ' : '') + M.planVerb(d, pl) + ' ' + G.what + '</p>' +
                     '<div class="ev-choices" data-evdir="' + (ev.dir || '') + '">' + ['down', 'up', 'same'].map(function (x) { return '<button type="button" class="ev-choice' + (c.dir === x ? ' on' : '') + '" data-dir="' + x + '">' + esc(G[x + 'Done']) + '</button>'; }).join('') + '</div>' +
                     // 고른 결과가 📏 우리 숫자와 반대면 한 줄 (막지는 않음, 5b 중 3)
@@ -1974,7 +1975,8 @@
         var name = d.short || d.name, ev = p.trials && p.trials.length ? M.evidence(k, p, st.setup) : null, c = (st.concl || {})[k] || {}, pl = M.planOf(p);
         var what = name + (pl ? ' ' + d.label(pl[0]) + '→' + d.label(pl[1]) : '');
         if (!ev || ev.one || ev.norep) return what + ' · 아직 말할 수 없음';
-        return what + ' → ' + (c.dir ? M.GUESS[k].word[c.dir] : '?') + ' (' + String(ev.short).split(': ').pop() + ')';
+        var po = M.pairOutcome(k, p);
+        return what + ' → ' + (c.dir ? M.GUESS[k].word[c.dir] : '?') + ' (' + String(ev.short).split(': ').pop() + ')' + (po && po.done && po.small ? ' · 차이가 작았어요' : '');
     }
     function drawCard(cv) {
         var g = cv.getContext('2d'), W = cv.width, s = setup(), sc = M.score(st.quiz), sum = M.summary(st, st.setup);

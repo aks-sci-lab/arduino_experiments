@@ -42,9 +42,14 @@ test('줄인 수업: 장마다 분 · 차시 45분 안 · 합 85분 안 · 평�
 test('줄인 수업 계산: ①·② 한 번씩 견주기 · 평균 없음 · 반복 칸 1 · 예전 자료', () => {
     assert.equal(M.mergeSetup({ repeats: 3 }).repeats, 1, '예전 수업 설정의 반복 3 도 1 로');
     const p1 = { changed: 'water', plan: [10, 15], trials: [{ value: 10, y: 12 }, { value: 15, y: 9 }] };
-    assert.deepEqual(M.pairOutcome('t1', p1), { a: 10, b: 15, ya: 12, yb: 9, dir: 'down', done: true });
+    assert.deepEqual(M.pairOutcome('t1', p1), { a: 10, b: 15, ya: 12, yb: 9, dir: 'down', done: true, small: false });
     assert.equal(M.pairOutcome('t1', { changed: 'water', plan: [10, 15], trials: [{ value: 10, y: 12 }, { value: 15, y: 12.2 }] }).dir, 'same', '0.3초 안이면 거의 같음');
     assert.equal(M.pairOutcome('t1', { changed: 'water', plan: [10, 15], trials: [{ value: 10, y: 12 }] }).done, false);
+    // 🤏 차이가 작음: 1차시 2초 이하 · 2차시 10 %p 이하
+    assert.equal(M.pairOutcome('t1', p1).small, false, '3초 차이');
+    assert.equal(M.pairOutcome('t1', { changed: 'water', plan: [10, 15], trials: [{ value: 10, y: 12 }, { value: 15, y: 10.5 }] }).small, true);
+    assert.equal(M.pairOutcome('t2', { changed: 'mass', plan: [0, 2], trials: [{ value: 0, pct: 80 }, { value: 2, pct: 70 }] }).small, true);
+    assert.equal(M.pairOutcome('t2', { changed: 'mass', plan: [0, 2], trials: [{ value: 0, pct: 80 }, { value: 2, pct: 60 }] }).small, false);
     assert.equal(M.pairOutcome('t2', { changed: 'mass', plan: [0, 2], trials: [{ value: 0, pct: 80 }, { value: 2, pct: 82 }] }).dir, 'same', '3%p 안이면 거의 같음');
     const ev = M.evidence('t1', p1);
     assert.equal(ev.norep, false); assert.doesNotMatch(ev.text, /평균/);
@@ -115,6 +120,15 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
         assert.match(await P.textContent('.ev-pair'), /① 10 mL[\s\S]*12[\s\S]*② 15 mL[\s\S]*9[\s\S]*② 가 더 빨리 열렸어요[\s\S]*🤔 예측과 달랐어요/);
         await noRepeat(P, '② 결과'); assert.equal(await noScroll(P), 0);
         await shot(P, 'phone-3-pair.png');
+        assert.equal(await P.locator('.ev-small-diff').count(), 0, '3초 차이는 작지 않음');
+        await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials[1].y = 10.5; window.__filmRocket.show('t1-result'); });
+        await go(P, 't1-result');
+        assert.match(await P.textContent('.ev-pair .ev-small-diff'), /차이가 작아요 — 한 번만 쟀으니 다시 재면 달라질 수도 있어요/);
+        assert.equal(await P.locator('#ev-again').count(), 0, '반복을 되살리지 않음');
+        assert.equal(await P.isVisible('[data-go="t1-challenge"]'), true, '막지 않음');
+        await shot(P, 'phone-3b-small.png');
+        await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials[1].y = 9; window.__filmRocket.show('t1-result'); });
+        await go(P, 't1-result');
         await P.click('[data-go="t1-challenge"]'); await go(P, 't1-challenge');
         assert.match(await P.textContent('#ev-mini-ch, .ev-screen'), /10 mL[\s\S]*15 mL/);
         await noRepeat(P, '도전');
@@ -143,6 +157,7 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = [{ value: 10, y: 12, method: 'stopwatch' }, { value: 15, y: 12.2, method: 'stopwatch' }]; s.concl = {}; window.__filmRocket.show('end-sentence'); });
         await go(P, 'end-sentence');
         await noRepeat(P, '정리 문장');
+        assert.match(await P.textContent('.ev-concl[data-concl="t1"] .ev-small-diff'), /차이가 작아요/);
         await P.click('.ev-concl[data-concl="t1"] [data-dir="down"]');
         const nc = P.locator('.ev-concl[data-concl="t1"] .ev-numcheck');
         assert.equal(await nc.isVisible(), true); assert.match(await nc.textContent(), /거의 같아요[\s\S]*비슷했어요/);

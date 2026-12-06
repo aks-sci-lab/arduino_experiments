@@ -246,3 +246,4 @@ html.ev-answering .ev-wrap { min-height: var(--ev-vh, 100vh); box-sizing: border
 html.ev-answering .ev-screen .ev-kid-ans { display: block; }
 .ev-retry { font-weight: 700; color: var(--c-success, #2e7d32); margin: var(--sp-2) 0; }
 .ev-homework { font-weight: 700; color: var(--c-primary); margin: var(--sp-2) 0; }
+.ev-small-diff { font-size: .95rem; color: #6d4c41; background: #fff8e1; border-radius: 10px; padding: var(--sp-1) var(--sp-2); margin: var(--sp-2) 0; }
