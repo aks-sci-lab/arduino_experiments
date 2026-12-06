@@ -239,3 +239,9 @@ html.ev-answering .ev-wrap { min-height: var(--ev-vh, 100vh); box-sizing: border
 .ev-pair-row .ev-plan-arr { flex: none; font-size: 1.4rem; color: var(--c-primary); }
 .ev-pair-res { font-size: 1.25rem; font-weight: 700; margin: var(--sp-3) 0 var(--sp-1); }
 .ev-pair-guess { margin: 0; }
+
+/* 🧒 폰은 아이 손에 · 🔁 맞출 때까지 다시 (2026-12-06 최종 판정 뒤) */
+.ev-kid { font-size: .95rem; color: var(--c-secondary, #546e7a); margin: var(--sp-2) 0; }
+.ev-kid-ans { display: none; text-align: center; }
+html.ev-answering .ev-screen .ev-kid-ans { display: block; }
+.ev-retry { font-weight: 700; color: var(--c-success, #2e7d32); margin: var(--sp-2) 0; }

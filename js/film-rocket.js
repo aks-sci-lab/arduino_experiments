@@ -377,7 +377,7 @@
         st.screen = id; st.stage = stage; save();
         app.innerHTML = '';
         var view = SCREENS[id]();
-        app.innerHTML = '<section class="ev-screen" data-screen="' + id + '">' + teamQ(id) + view.html + '</section>';
+        app.innerHTML = '<section class="ev-screen" data-screen="' + id + '">' + teamQ(id) + view.html + (/^(wait|sent|enter|end-card)$/.test(id) ? '' : '<p class="ev-kid ev-kid-ans ev-keep">' + KID_TXT + '</p>') + '</section>';   // (답 칸 아래 한 줄, 응답 장에서만 보임)
         app.setAttribute('data-screen', id);
         if (view.mount) view.mount(app.firstChild);
         renderTop();
@@ -630,6 +630,11 @@
         return '<div class="ev-choices">' + opts.map(function (o) { return '<button type="button" class="ev-choice' + (picks.indexOf(o.k) >= 0 ? ' on' : '') + '" data-k="' + o.k + '" disabled>' + esc(o.t) + '</button>'; }).join('') + '</div>';
     }
 
+    // 🧒 폰은 아이 손에 (2026-12-06 최종 판정 뒤 선생님 고름): 입장 화면·응답 장(답 칸 아래)에 짧게
+    var KID_TXT = '🧒 폰은 아이가 눌러요 — 어른은 옆에서 도와요';
+    // 🔁 도전은 맞출 때까지 여러 번 (빨리 끝낸 팀의 기다림 채우기)
+    var RETRY_TXT = '<p class="ev-retry">🔁 목표에 맞출 때까지 다시 해도 돼요</p>';
+
     var SCREENS = {};
     // 수업 중 팀 폰 대기 화면 (2026-11-23 선생님 '응답한 답과 화면을 보세요만'): 👀 앞 화면을 봐요 · 팀 이름 · 우리가 낸 답(이 차시, 최근 3줄)
     SCREENS['wait'] = function () {
@@ -856,7 +861,7 @@
                 (PAST ? '<button type="button" class="ev-next secondary" data-go="end-card">🖼 결과 카드</button><button type="button" class="ev-next secondary" data-go="t1-graph">📊 1차시 결과 비교</button>' : '') + '</div>' + (PAST ? '' : pastBox());
             return { html: html, mount: function () { $('#ev-continue').addEventListener('click', function () { show(st.lastScreen && st.lastScreen !== 'enter' ? st.lastScreen : 'think-intro'); }); } };
         }
-        html += '<h2>팀 이름을 정해요</h2>' +
+        html += '<h2>팀 이름을 정해요</h2>' + '<p class="ev-kid">' + KID_TXT + '</p>' +
             '<p>가족이 함께 정한 <b>별명</b>이나 <b>가족 이름</b>으로 해요. <span class="ev-small">(실명·학번은 쓰지 않아요)</span></p>' +
             '<label class="ev-field">팀 이름 (12글자까지)<input type="text" id="ev-name" maxlength="12" autocomplete="off" placeholder="예: 별빛 가족" value="' + esc(st.team ? st.team.name : '') + '"></label>' +
             (CLASS ? '<p class="ev-small ev-media-note">📷 도전 장면은 얼굴을 캐릭터로 가리고, 팀이 확인한 뒤에만 선생님께 보내요. 수업이 끝나면 지워져요.</p>' +
@@ -1619,7 +1624,7 @@
         var html = '<p class="ev-kicker">🎯 도전</p><h2>' + esc(s.targetTime) + '초에 ‘펑’ 하게 만들어요!</h2>' +
             card('<p>선생님이 낸 목표 시간: <b class="ev-big">' + esc(s.targetTime) + '초</b></p><p>우리 결과 표를 보고 조건을 정한 뒤 재요. 목표와 <b>' + esc(s.tolTime) + '초</b> 안으로 맞으면 성공!</p>') +
             '<h3>📊 우리 결과 표</h3><div id="ev-mini-ch"></div>' +   // '결과 표를 보고' 할 표 (가상 수업 5차 중 4)
-            challengeList('t1') + '<p class="ev-small" id="ev-ch-msg" role="status"></p>' + nav('t1-ch-cond', '도전하기 →') +
+            RETRY_TXT + challengeList('t1') + '<p class="ev-small" id="ev-ch-msg" role="status"></p>' + nav('t1-ch-cond', '도전하기 →') +
             '<div class="ev-nav col"><button type="button" class="ev-next secondary" data-go="t2-intro">2차시로 가기 →</button></div>';
         return { html: html, mount: function (el) {
             if (st.t1.changed) miniTable(el.querySelector('#ev-mini-ch'), 't1');
@@ -1641,7 +1646,7 @@
         var r = st.t1.challenge[st.t1.challenge.length - 1], s = setup();
         if (!r) return { html: nav('t1-challenge', '도전하러 가기 →') };
         var html = '<p class="ev-kicker">🎯 도전 결과</p><h2>' + (r.ok ? '🎉 성공!' : '❌ 목표와 ' + diffText('t1', r.diff)) + '</h2>' +
-            card('<p>목표 <b>' + esc(s.targetTime) + '초</b> → 실제 <b>' + fmtS(r.y) + '</b></p><p class="ev-big">목표와 ' + (Math.round(Math.abs(r.diff) * 10) / 10) + '초 차이</p>') + mediaLine('t1') +
+            card('<p>목표 <b>' + esc(s.targetTime) + '초</b> → 실제 <b>' + fmtS(r.y) + '</b></p><p class="ev-big">목표와 ' + (Math.round(Math.abs(r.diff) * 10) / 10) + '초 차이</p>') + mediaLine('t1') + RETRY_TXT +
             '<div class="ev-nav col"><button type="button" class="ev-next ' + (r.ok ? 'secondary' : 'good') + '" data-go="t1-ch-cond">🔁 다시 도전</button>' +
             '<button type="button" class="ev-next ' + (r.ok ? 'good' : 'secondary') + '" data-go="t2-intro">2차시로 →</button></div>';
         return { html: html };
@@ -1847,7 +1852,7 @@
         var s = setup();
         var html = '<p class="ev-kicker">🎯 도전</p><h2>딱 아이 키만큼 (' + esc(s.targetPct) + '%) 올려요!</h2>' +
             card('<p>우리 결과 표를 보고 조건을 정한 뒤 발사해요. 목표와 <b>' + esc(s.tolPct) + '%</b> 안으로 맞으면 성공!</p>') +
-            '<h3>📊 우리 결과 표</h3><div id="ev-mini-ch"></div>' + challengeList('t2') +
+            '<h3>📊 우리 결과 표</h3><div id="ev-mini-ch"></div>' + RETRY_TXT + challengeList('t2') +
             '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-ch2">도전하기 →</button><button type="button" class="ev-next secondary" id="ev-end">정리로 가기 →</button></div>';
         return { html: html, mount: function () {
             if (st.t2.changed) miniTable($('#ev-mini-ch'), 't2');
@@ -1859,7 +1864,7 @@
         var r = st.t2.challenge[st.t2.challenge.length - 1], s = setup();
         if (!r) return { html: nav('t2-challenge', '도전하러 가기 →') };
         var html = '<p class="ev-kicker">🎯 도전 결과</p><h2>' + (r.ok ? '🎉 성공!' : '❌ 목표와 ' + diffText('t2', r.diff)) + '</h2>' +
-            card('<p>목표 <b>' + esc(s.targetPct) + '%</b> → 실제 <b>' + r.pct + '%</b>' + (r.method === 'hand' ? ' (눈으로)' : '') + '</p><p class="ev-big">목표와 ' + Math.round(Math.abs(r.diff)) + '% 차이</p>') + mediaLine('t2') +
+            card('<p>목표 <b>' + esc(s.targetPct) + '%</b> → 실제 <b>' + r.pct + '%</b>' + (r.method === 'hand' ? ' (눈으로)' : '') + '</p><p class="ev-big">목표와 ' + Math.round(Math.abs(r.diff)) + '% 차이</p>') + mediaLine('t2') + RETRY_TXT +
             '<div class="ev-nav col"><button type="button" class="ev-next ' + (r.ok ? 'secondary' : 'good') + '" data-go="t2-ch-cond">🔁 다시 도전</button>' +
             '<button type="button" class="ev-next ' + (r.ok ? 'good' : 'secondary') + '" id="ev-end">정리로 →</button></div>';
         return { html: html, mount: function () { $('#ev-end').addEventListener('click', function () { st.t2.ch = false; save(); show('end-intro'); }); } };
