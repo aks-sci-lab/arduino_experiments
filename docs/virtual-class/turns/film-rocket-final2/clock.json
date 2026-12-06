@@ -1,0 +1,3778 @@
+{
+ "slide": {
+  "key": "card",
+  "at": 92
+ },
+ "slides": [
+  {
+   "key": "enter",
+   "at": 0
+  },
+  {
+   "key": "force",
+   "at": 3
+  },
+  {
+   "key": "accel",
+   "at": 5.3
+  },
+  {
+   "key": "pressure",
+   "at": 8.6
+  },
+  {
+   "key": "concept",
+   "at": 10.8
+  },
+  {
+   "key": "gas",
+   "at": 12.8
+  },
+  {
+   "key": "safe1",
+   "at": 15
+  },
+  {
+   "key": "plan1",
+   "at": 16
+  },
+  {
+   "key": "do1",
+   "at": 21
+  },
+  {
+   "key": "ch1",
+   "at": 27.3
+  },
+  {
+   "key": "build",
+   "at": 45
+  },
+  {
+   "key": "wings",
+   "at": 59.8
+  },
+  {
+   "key": "action",
+   "at": 61.8
+  },
+  {
+   "key": "safe2",
+   "at": 65.4
+  },
+  {
+   "key": "plan2",
+   "at": 66.4
+  },
+  {
+   "key": "do2",
+   "at": 69.9
+  },
+  {
+   "key": "ch2",
+   "at": 77.7
+  },
+  {
+   "key": "endthink",
+   "at": 82.5
+  },
+  {
+   "key": "endcause",
+   "at": 87.5
+  },
+  {
+   "key": "card",
+   "at": 92
+  }
+ ],
+ "team": {
+  "A": {
+   "clock": 92.8,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 55,
+     "start": 0,
+     "end": 0.9,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "force",
+     "kind": "answer",
+     "sec": 59,
+     "start": 3,
+     "end": 4,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 53,
+     "start": 5.3,
+     "end": 6.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "pressure",
+     "kind": "answer",
+     "sec": 51,
+     "start": 8.6,
+     "end": 9.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 53,
+     "start": 12.8,
+     "end": 13.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 57,
+     "start": 16,
+     "end": 17,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 178,
+     "start": 17,
+     "end": 20,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 76,
+     "start": 21,
+     "end": 22.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 161.2,
+     "start": 22.3,
+     "end": 25,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 154.4,
+     "start": 25,
+     "end": 27.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 160.6,
+     "start": 27.6,
+     "end": 30.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 858,
+     "start": 45,
+     "end": 59.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 61,
+     "start": 61.8,
+     "end": 62.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 61,
+     "start": 62.8,
+     "end": 63.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan2",
+     "kind": "plan",
+     "sec": 178,
+     "start": 66.4,
+     "end": 69.4,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 76,
+     "start": 69.9,
+     "end": 71.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 142,
+     "start": 71.2,
+     "end": 73.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 142,
+     "start": 73.6,
+     "end": 76,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch2",
+     "kind": "trial2",
+     "sec": 142,
+     "start": 77.7,
+     "end": 80.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 57,
+     "start": 82.5,
+     "end": 83.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 57,
+     "start": 83.5,
+     "end": 84.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 57,
+     "start": 84.5,
+     "end": 85.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 210,
+     "start": 87.5,
+     "end": 91,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 50,
+     "start": 92,
+     "end": 92.8,
+     "who": "아이",
+     "note": ""
+    }
+   ],
+   "idle": [
+    {
+     "key": "enter",
+     "from": 0.9,
+     "to": 3,
+     "min": 2.1
+    },
+    {
+     "key": "force",
+     "from": 4,
+     "to": 4.3,
+     "min": 0.3
+    },
+    {
+     "key": "accel",
+     "from": 6.2,
+     "to": 7.6,
+     "min": 1.4
+    },
+    {
+     "key": "pressure",
+     "from": 9.5,
+     "to": 9.8,
+     "min": 0.3
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.7,
+     "to": 14,
+     "min": 0.3
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "ch1",
+     "from": 30.3,
+     "to": 45,
+     "min": 14.7
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
+    },
+    {
+     "key": "action",
+     "from": 63.8,
+     "to": 64.4,
+     "min": 0.6
+    },
+    {
+     "key": "safe2",
+     "from": 65.4,
+     "to": 66.4,
+     "min": 1
+    },
+    {
+     "key": "do2",
+     "from": 76,
+     "to": 77.2,
+     "min": 1.2
+    },
+    {
+     "key": "ch2",
+     "from": 80.1,
+     "to": 82,
+     "min": 1.9
+    },
+    {
+     "key": "endthink",
+     "from": 85.5,
+     "to": 86.5,
+     "min": 1
+    }
+   ],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마가 기다려 주며 딸이 이름 입력",
+     "capBy": ""
+    },
+    {
+     "slide": "force",
+     "at": 3,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 천천히 읽고 고름, 엄마 기다림",
+     "capBy": ""
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 읽고 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "pressure",
+     "at": 8.6,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 읽고 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 읽고 맞게 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 그림 보고 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 3,
+     "asked": 3,
+     "why": "아이가 직접 초시계, 예측과 같음 확인",
+     "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 27.3,
+     "score": 3,
+     "asked": 3,
+     "why": "한 번에 도전 성공, 아이가 환호",
+     "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 2,
+     "why": "아이가 그림 보며 천천히 만듦, 엄마 도움",
+     "capBy": "기다림 14.7분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 읽고 작용반작용 틀림",
+     "capBy": ""
+    },
+    {
+     "slide": "plan2",
+     "at": 66.4,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 그림 고르고 엄마 기다림",
+     "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 69.9,
+     "score": 3,
+     "asked": 3,
+     "why": "눈으로 고르기를 직접, 신남",
+     "capBy": ""
+    },
+    {
+     "slide": "ch2",
+     "at": 77.7,
+     "score": 3,
+     "asked": 3,
+     "why": "눈으로 고르기로 도전 성공",
+     "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "3문제 풀고 가속도 틀림",
+     "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 87.5,
+     "score": 2,
+     "asked": 2,
+     "why": "정리 문장을 골라 보냄",
+     "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 92,
+     "score": 3,
+     "asked": 3,
+     "why": "카드를 보고 이미지 저장, 아이가 신남",
+     "capBy": ""
+    }
+   ],
+   "kid": 23.5,
+   "parent": 0.5,
+   "spill": [
+    {
+     "key": "do1",
+     "over": 0.3
+    }
+   ]
+  },
+  "B": {
+   "clock": 92.7,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 44,
+     "start": 0,
+     "end": 0.7,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "force",
+     "kind": "answer",
+     "sec": 33,
+     "start": 3,
+     "end": 3.6,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 30,
+     "start": 5.3,
+     "end": 5.8,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "pressure",
+     "kind": "answer",
+     "sec": 29,
+     "start": 8.6,
+     "end": 9.1,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 30,
+     "start": 12.8,
+     "end": 13.3,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 32,
+     "start": 16,
+     "end": 16.5,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 109,
+     "start": 16.5,
+     "end": 18.3,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 49,
+     "start": 21,
+     "end": 21.8,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 134.6,
+     "start": 21.8,
+     "end": 24,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 140.8,
+     "start": 24,
+     "end": 26.3,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 140.8,
+     "start": 27.3,
+     "end": 29.6,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 135.9,
+     "start": 29.6,
+     "end": 31.9,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 729,
+     "start": 45,
+     "end": 57.2,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 33,
+     "start": 61.8,
+     "end": 62.4,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 33,
+     "start": 62.4,
+     "end": 63,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "plan2",
+     "kind": "plan",
+     "sec": 109,
+     "start": 66.4,
+     "end": 68.2,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 49,
+     "start": 69.9,
+     "end": 70.7,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 186,
+     "start": 70.7,
+     "end": 73.8,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 186,
+     "start": 73.8,
+     "end": 76.9,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "ch2",
+     "kind": "trial2",
+     "sec": 186,
+     "start": 77.7,
+     "end": 80.8,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 32,
+     "start": 82.5,
+     "end": 83,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 32,
+     "start": 83,
+     "end": 83.5,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 32,
+     "start": 83.5,
+     "end": 84,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 122,
+     "start": 87.5,
+     "end": 89.5,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 40,
+     "start": 92,
+     "end": 92.7,
+     "who": "둘",
+     "note": ""
+    }
+   ],
+   "idle": [
+    {
+     "key": "enter",
+     "from": 0.7,
+     "to": 3,
+     "min": 2.3
+    },
+    {
+     "key": "force",
+     "from": 3.6,
+     "to": 4.3,
+     "min": 0.7
+    },
+    {
+     "key": "accel",
+     "from": 5.8,
+     "to": 7.6,
+     "min": 1.8
+    },
+    {
+     "key": "pressure",
+     "from": 9.1,
+     "to": 9.8,
+     "min": 0.7
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.3,
+     "to": 14,
+     "min": 0.7
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 18.3,
+     "to": 20,
+     "min": 1.7
+    },
+    {
+     "key": "do1",
+     "from": 26.3,
+     "to": 26.8,
+     "min": 0.5
+    },
+    {
+     "key": "ch1",
+     "from": 31.9,
+     "to": 45,
+     "min": 13.1
+    },
+    {
+     "key": "build",
+     "from": 57.2,
+     "to": 59.3,
+     "min": 2.1
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
+    },
+    {
+     "key": "action",
+     "from": 63,
+     "to": 64.4,
+     "min": 1.4
+    },
+    {
+     "key": "safe2",
+     "from": 65.4,
+     "to": 66.4,
+     "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 68.2,
+     "to": 69.4,
+     "min": 1.2
+    },
+    {
+     "key": "do2",
+     "from": 76.9,
+     "to": 77.2,
+     "min": 0.3
+    },
+    {
+     "key": "ch2",
+     "from": 80.8,
+     "to": 82,
+     "min": 1.2
+    },
+    {
+     "key": "endthink",
+     "from": 84,
+     "to": 86.5,
+     "min": 2.5
+    },
+    {
+     "key": "endcause",
+     "from": 89.5,
+     "to": 91,
+     "min": 1.5
+    }
+   ],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 폰을 쥐고 입력, 아들은 구경",
+     "capBy": ""
+    },
+    {
+     "slide": "force",
+     "at": 3,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 고르고 아들은 구경",
+     "capBy": ""
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 먼저 읽고 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "pressure",
+     "at": 8.6,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 폰을 아들에게 넘겼으나 아들은 아빠를 쳐다봄",
+     "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 고름, 아들 딴짓",
+     "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 정하고 까닭도 말함, 아들 딴짓",
+     "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠와 아들이 같이 재고 예측 맞음",
+     "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 27.3,
+     "score": 2,
+     "asked": 2,
+     "why": "실패 뒤 10 mL 로 바꿔 성공, 아들이 처음으로 직접 말함",
+     "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 2,
+     "why": "아빠와 아들이 같이 만듦(아들이 직접 붙임)",
+     "capBy": "기다림 13.1분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠와 아들이 같이 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "plan2",
+     "at": 66.4,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠가 까닭 말하고 아들이 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 69.9,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠가 세 곳 누르기, 아들은 발사 때 신남",
+     "capBy": ""
+    },
+    {
+     "slide": "ch2",
+     "at": 77.7,
+     "score": 2,
+     "asked": 2,
+     "why": "88%는 실패, 93%로 성공",
+     "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠와 아들이 같이 풂",
+     "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 87.5,
+     "score": 1,
+     "asked": 2,
+     "why": "아빠와 아들이 같이 문장 고름",
+     "capBy": "기다림 2.5분"
+    },
+    {
+     "slide": "card",
+     "at": 92,
+     "score": 2,
+     "asked": 2,
+     "why": "카드 보기만, 아들이 로켓에 관심",
+     "capBy": ""
+    }
+   ],
+   "kid": 9,
+   "parent": 16
+  },
+  "C": {
+   "clock": 93.2,
+   "acts": [
+    {
+     "slide": "accel",
+     "kind": "enter",
+     "sec": 78,
+     "start": 5.3,
+     "end": 6.6,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 61,
+     "start": 6.6,
+     "end": 7.6,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "pressure",
+     "kind": "answer",
+     "sec": 59,
+     "start": 8.6,
+     "end": 9.6,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 61,
+     "start": 12.8,
+     "end": 13.8,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 64,
+     "start": 16,
+     "end": 17.1,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 172,
+     "start": 17.1,
+     "end": 20,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 72,
+     "start": 21,
+     "end": 22.2,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 173.4,
+     "start": 22.2,
+     "end": 25.1,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 219.6,
+     "start": 25.1,
+     "end": 28.8,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 174.3,
+     "start": 28.8,
+     "end": 31.7,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 871,
+     "start": 45,
+     "end": 59.5,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 67,
+     "start": 61.8,
+     "end": 62.9,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 67,
+     "start": 62.9,
+     "end": 64,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "plan2",
+     "kind": "plan",
+     "sec": 172,
+     "start": 66.4,
+     "end": 69.3,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 72,
+     "start": 69.9,
+     "end": 71.1,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 260,
+     "start": 71.1,
+     "end": 75.4,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 260,
+     "start": 75.4,
+     "end": 79.7,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 64,
+     "start": 82.5,
+     "end": 83.6,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 64,
+     "start": 83.6,
+     "end": 84.7,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 64,
+     "start": 84.7,
+     "end": 85.8,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 196,
+     "start": 87.5,
+     "end": 90.8,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 72,
+     "start": 92,
+     "end": 93.2,
+     "who": "둘",
+     "note": ""
+    }
+   ],
+   "idle": [
+    {
+     "key": "pressure",
+     "from": 9.6,
+     "to": 9.8,
+     "min": 0.2
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.8,
+     "to": 14,
+     "min": 0.2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "ch1",
+     "from": 31.7,
+     "to": 45,
+     "min": 13.3
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
+    },
+    {
+     "key": "action",
+     "from": 64,
+     "to": 64.4,
+     "min": 0.4
+    },
+    {
+     "key": "safe2",
+     "from": 65.4,
+     "to": 66.4,
+     "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 69.3,
+     "to": 69.4,
+     "min": 0.1
+    },
+    {
+     "key": "ch2",
+     "from": 79.7,
+     "to": 82,
+     "min": 2.3
+    },
+    {
+     "key": "endthink",
+     "from": 85.8,
+     "to": 86.5,
+     "min": 0.7
+    },
+    {
+     "key": "endcause",
+     "from": 90.8,
+     "to": 91,
+     "min": 0.2
+    }
+   ],
+   "mood": [
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 1,
+     "asked": 1,
+     "why": "엄마가 폰이 서툴러 늦게 합류, 단추 찾기 느림",
+     "capBy": ""
+    },
+    {
+     "slide": "pressure",
+     "at": 8.6,
+     "score": 1,
+     "asked": 1,
+     "why": "엄마 단추 찾기 느림",
+     "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마와 \"물이 무거워지나?\" 틀린 답, 아이 호기심",
+     "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 1,
+     "asked": 1,
+     "why": "엄마 단추 느림, 까닭 건너뜀",
+     "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 2,
+     "asked": 2,
+     "why": "가루를 만드느라 시간, 예측 맞음에 기뻐함",
+     "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 27.3,
+     "score": 2,
+     "asked": 2,
+     "why": "도전 한 번에 성공",
+     "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 1,
+     "why": "엄마가 서툴러 오래, 아이가 도움",
+     "capBy": "기다림 13.3분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 1,
+     "asked": 1,
+     "why": "엄마가 읽어 주고 둘 다 틀림",
+     "capBy": ""
+    },
+    {
+     "slide": "plan2",
+     "at": 66.4,
+     "score": 1,
+     "asked": 1,
+     "why": "엄마 단추 느림, 까닭 건너뜀",
+     "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 69.9,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마와 같이 쏨, 발사 보고 기뻐함",
+     "capBy": ""
+    },
+    {
+     "slide": "ch2",
+     "at": 77.7,
+     "score": 2,
+     "asked": 2,
+     "why": "한 번에 성공",
+     "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 1,
+     "asked": 1,
+     "why": "덜 끝낸 도전·힘 오개념, 엄마 도움",
+     "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 87.5,
+     "score": 1,
+     "asked": 1,
+     "why": "문장은 보냈으나 도전은 못 마침",
+     "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 92,
+     "score": 1,
+     "asked": 1,
+     "why": "카드에 못 한 도전이 비어 있어 의아해 함",
+     "capBy": ""
+    }
+   ],
+   "kid": 10,
+   "parent": 12,
+   "spill": [
+    {
+     "key": "do1",
+     "over": 1.5
+    },
+    {
+     "key": "do2",
+     "over": 2
+    }
+   ]
+  },
+  "D": {
+   "clock": 92.8,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 49,
+     "start": 0,
+     "end": 0.8,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "force",
+     "kind": "answer",
+     "sec": 75,
+     "start": 3,
+     "end": 4.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 72,
+     "start": 5.3,
+     "end": 6.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "pressure",
+     "kind": "answer",
+     "sec": 71,
+     "start": 8.6,
+     "end": 9.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 72,
+     "start": 12.8,
+     "end": 14,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 74,
+     "start": 16,
+     "end": 17.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 161,
+     "start": 17.2,
+     "end": 19.9,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 52,
+     "start": 21,
+     "end": 21.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 132.8,
+     "start": 21.9,
+     "end": 24.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 134.5,
+     "start": 24.1,
+     "end": 26.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 137.2,
+     "start": 27.3,
+     "end": 29.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 726,
+     "start": 45,
+     "end": 57.1,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 77,
+     "start": 61.8,
+     "end": 63.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 77,
+     "start": 63.1,
+     "end": 64.4,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan2",
+     "kind": "plan",
+     "sec": 161,
+     "start": 66.4,
+     "end": 69.1,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 52,
+     "start": 69.9,
+     "end": 70.8,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 192,
+     "start": 70.8,
+     "end": 74,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 192,
+     "start": 74,
+     "end": 77.2,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "ch2",
+     "kind": "trial2",
+     "sec": 192,
+     "start": 77.7,
+     "end": 80.9,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 74,
+     "start": 82.5,
+     "end": 83.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 74,
+     "start": 83.7,
+     "end": 84.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 74,
+     "start": 84.9,
+     "end": 86.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 180,
+     "start": 87.5,
+     "end": 90.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 46,
+     "start": 92,
+     "end": 92.8,
+     "who": "둘",
+     "note": ""
+    }
+   ],
+   "idle": [
+    {
+     "key": "enter",
+     "from": 0.8,
+     "to": 3,
+     "min": 2.2
+    },
+    {
+     "key": "accel",
+     "from": 6.5,
+     "to": 7.6,
+     "min": 1.1
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 19.9,
+     "to": 20,
+     "min": 0.1
+    },
+    {
+     "key": "do1",
+     "from": 26.3,
+     "to": 26.8,
+     "min": 0.5
+    },
+    {
+     "key": "ch1",
+     "from": 29.6,
+     "to": 45,
+     "min": 15.4
+    },
+    {
+     "key": "build",
+     "from": 57.1,
+     "to": 59.3,
+     "min": 2.2
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
+    },
+    {
+     "key": "safe2",
+     "from": 65.4,
+     "to": 66.4,
+     "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 69.1,
+     "to": 69.4,
+     "min": 0.3
+    },
+    {
+     "key": "ch2",
+     "from": 80.9,
+     "to": 82,
+     "min": 1.1
+    },
+    {
+     "key": "endthink",
+     "from": 86.1,
+     "to": 86.5,
+     "min": 0.4
+    },
+    {
+     "key": "endcause",
+     "from": 90.5,
+     "to": 91,
+     "min": 0.5
+    }
+   ],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 2,
+     "asked": 2,
+     "why": "아들이 입력, 엄마가 설명 덧붙임",
+     "capBy": ""
+    },
+    {
+     "slide": "force",
+     "at": 3,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 고르고 엄마가 설명 덧붙임",
+     "capBy": ""
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마가 \"속도랑 달라\" 덧붙임",
+     "capBy": ""
+    },
+    {
+     "slide": "pressure",
+     "at": 8.6,
+     "score": 2,
+     "asked": 2,
+     "why": "아이 고르고 엄마 \"압력 알아\"",
+     "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 3,
+     "asked": 3,
+     "why": "아이 바로 맞힘, 점수에 신남",
+     "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마와 까닭 의논",
+     "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 2,
+     "asked": 2,
+     "why": "예측 맞음, 엄마 설명",
+     "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 27.3,
+     "score": 2,
+     "asked": 2,
+     "why": "한 번에 성공(1.2초 차이도 성공)",
+     "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 3,
+     "why": "엄마와 같이 만들며 신남",
+     "capBy": "기다림 15.4분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "아이 풀고 엄마 덧붙임",
+     "capBy": ""
+    },
+    {
+     "slide": "plan2",
+     "at": 66.4,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마와 까닭 의논",
+     "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 69.9,
+     "score": 3,
+     "asked": 3,
+     "why": "엄마와 함께 쏘며 신남",
+     "capBy": ""
+    },
+    {
+     "slide": "ch2",
+     "at": 77.7,
+     "score": 3,
+     "asked": 3,
+     "why": "한 번에 성공, 신남",
+     "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "3문제 다 맞힘",
+     "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 87.5,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마와 문장 의논",
+     "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 92,
+     "score": 3,
+     "asked": 3,
+     "why": "엄마와 카드 저장하며 만족",
+     "capBy": ""
+    }
+   ],
+   "kid": 19.5,
+   "parent": 4.5
+  },
+  "E": {
+   "clock": 92.8,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 49,
+     "start": 0,
+     "end": 0.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "force",
+     "kind": "answer",
+     "sec": 43,
+     "start": 3,
+     "end": 3.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 40,
+     "start": 5.3,
+     "end": 6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "pressure",
+     "kind": "answer",
+     "sec": 39,
+     "start": 8.6,
+     "end": 9.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 40,
+     "start": 12.8,
+     "end": 13.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 42,
+     "start": 16,
+     "end": 16.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 122,
+     "start": 16.7,
+     "end": 18.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 48,
+     "start": 21,
+     "end": 21.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 130.1,
+     "start": 21.8,
+     "end": 24,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 138.8,
+     "start": 24,
+     "end": 26.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 130,
+     "start": 27.3,
+     "end": 29.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 131.1,
+     "start": 29.5,
+     "end": 31.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 693,
+     "start": 45,
+     "end": 56.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 44,
+     "start": 61.8,
+     "end": 62.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 44,
+     "start": 62.5,
+     "end": 63.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan2",
+     "kind": "plan",
+     "sec": 122,
+     "start": 66.4,
+     "end": 68.4,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 48,
+     "start": 69.9,
+     "end": 70.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 188,
+     "start": 70.7,
+     "end": 73.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 188,
+     "start": 73.8,
+     "end": 76.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch2",
+     "kind": "trial2",
+     "sec": 188,
+     "start": 77.7,
+     "end": 80.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 42,
+     "start": 82.5,
+     "end": 83.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 42,
+     "start": 83.2,
+     "end": 83.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 42,
+     "start": 83.9,
+     "end": 84.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 138,
+     "start": 87.5,
+     "end": 89.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 46,
+     "start": 92,
+     "end": 92.8,
+     "who": "아이",
+     "note": ""
+    }
+   ],
+   "idle": [
+    {
+     "key": "enter",
+     "from": 0.8,
+     "to": 3,
+     "min": 2.2
+    },
+    {
+     "key": "force",
+     "from": 3.7,
+     "to": 4.3,
+     "min": 0.6
+    },
+    {
+     "key": "accel",
+     "from": 6,
+     "to": 7.6,
+     "min": 1.6
+    },
+    {
+     "key": "pressure",
+     "from": 9.3,
+     "to": 9.8,
+     "min": 0.5
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.5,
+     "to": 14,
+     "min": 0.5
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 18.7,
+     "to": 20,
+     "min": 1.3
+    },
+    {
+     "key": "do1",
+     "from": 26.3,
+     "to": 26.8,
+     "min": 0.5
+    },
+    {
+     "key": "ch1",
+     "from": 31.7,
+     "to": 45,
+     "min": 13.3
+    },
+    {
+     "key": "build",
+     "from": 56.6,
+     "to": 59.3,
+     "min": 2.7
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
+    },
+    {
+     "key": "action",
+     "from": 63.2,
+     "to": 64.4,
+     "min": 1.2
+    },
+    {
+     "key": "safe2",
+     "from": 65.4,
+     "to": 66.4,
+     "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 68.4,
+     "to": 69.4,
+     "min": 1
+    },
+    {
+     "key": "do2",
+     "from": 76.9,
+     "to": 77.2,
+     "min": 0.3
+    },
+    {
+     "key": "ch2",
+     "from": 80.8,
+     "to": 82,
+     "min": 1.2
+    },
+    {
+     "key": "endthink",
+     "from": 84.6,
+     "to": 86.5,
+     "min": 1.9
+    },
+    {
+     "key": "endcause",
+     "from": 89.8,
+     "to": 91,
+     "min": 1.2
+    }
+   ],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 입장 후 대기",
+     "capBy": ""
+    },
+    {
+     "slide": "force",
+     "at": 3,
+     "score": 3,
+     "asked": 3,
+     "why": "바로 읽고 골라 정답처럼 말함",
+     "capBy": ""
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 2,
+     "asked": 2,
+     "why": "바로 고르고 대기",
+     "capBy": ""
+    },
+    {
+     "slide": "pressure",
+     "at": 8.6,
+     "score": 2,
+     "asked": 2,
+     "why": "바로 고르고 기다림",
+     "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 2,
+     "asked": 2,
+     "why": "바로 맞히고 기다림",
+     "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 3,
+     "asked": 3,
+     "why": "빠르게 정하고 까닭 직접",
+     "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 3,
+     "asked": 3,
+     "why": "빠르게 재고 예측 맞음",
+     "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 27.3,
+     "score": 3,
+     "asked": 3,
+     "why": "성공 뒤 더 가깝게 한 번 더",
+     "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 3,
+     "why": "빠르게 만들고 기다림",
+     "capBy": "기다림 13.3분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 맞힘",
+     "capBy": ""
+    },
+    {
+     "slide": "plan2",
+     "at": 66.4,
+     "score": 3,
+     "asked": 3,
+     "why": "빠르게 정하고 까닭 직접",
+     "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 69.9,
+     "score": 3,
+     "asked": 3,
+     "why": "빠르게 쏘고 결과에 신남",
+     "capBy": ""
+    },
+    {
+     "slide": "ch2",
+     "at": 77.7,
+     "score": 3,
+     "asked": 3,
+     "why": "성공 뒤 더 가깝게",
+     "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 맞힘",
+     "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 87.5,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 문장 보냄",
+     "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 92,
+     "score": 3,
+     "asked": 3,
+     "why": "점수 확인, 뿌듯",
+     "capBy": ""
+    }
+   ],
+   "kid": 25,
+   "parent": 0
+  },
+  "F": {
+   "clock": 93.1,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 69,
+     "start": 0,
+     "end": 1.2,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "force",
+     "kind": "answer",
+     "sec": 59,
+     "start": 3,
+     "end": 4,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 55,
+     "start": 5.3,
+     "end": 6.2,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "pressure",
+     "kind": "answer",
+     "sec": 53,
+     "start": 8.6,
+     "end": 9.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 55,
+     "start": 12.8,
+     "end": 13.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 58,
+     "start": 16,
+     "end": 17,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 154,
+     "start": 17,
+     "end": 19.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 57,
+     "start": 21,
+     "end": 22,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 144,
+     "start": 22,
+     "end": 24.4,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 142.9,
+     "start": 24.4,
+     "end": 26.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 146.6,
+     "start": 27.3,
+     "end": 29.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 144.9,
+     "start": 29.7,
+     "end": 32.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 906,
+     "start": 45,
+     "end": 60.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 61,
+     "start": 61.8,
+     "end": 62.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 61,
+     "start": 62.8,
+     "end": 63.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan2",
+     "kind": "plan",
+     "sec": 154,
+     "start": 66.4,
+     "end": 69,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 57,
+     "start": 69.9,
+     "end": 70.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 222,
+     "start": 70.9,
+     "end": 74.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 222,
+     "start": 74.6,
+     "end": 78.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch2",
+     "kind": "trial2",
+     "sec": 222,
+     "start": 78.3,
+     "end": 82,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 58,
+     "start": 82.5,
+     "end": 83.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 58,
+     "start": 83.5,
+     "end": 84.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 58,
+     "start": 84.5,
+     "end": 85.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 178,
+     "start": 87.5,
+     "end": 90.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 66,
+     "start": 92,
+     "end": 93.1,
+     "who": "아이",
+     "note": ""
+    }
+   ],
+   "idle": [
+    {
+     "key": "enter",
+     "from": 1.2,
+     "to": 3,
+     "min": 1.8
+    },
+    {
+     "key": "force",
+     "from": 4,
+     "to": 4.3,
+     "min": 0.3
+    },
+    {
+     "key": "accel",
+     "from": 6.2,
+     "to": 7.6,
+     "min": 1.4
+    },
+    {
+     "key": "pressure",
+     "from": 9.5,
+     "to": 9.8,
+     "min": 0.3
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.7,
+     "to": 14,
+     "min": 0.3
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 19.6,
+     "to": 20,
+     "min": 0.4
+    },
+    {
+     "key": "ch1",
+     "from": 32.1,
+     "to": 45,
+     "min": 12.9
+    },
+    {
+     "key": "wings",
+     "from": 60.1,
+     "to": 61.8,
+     "min": 1.7
+    },
+    {
+     "key": "action",
+     "from": 63.8,
+     "to": 64.4,
+     "min": 0.6
+    },
+    {
+     "key": "safe2",
+     "from": 65.4,
+     "to": 66.4,
+     "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 69,
+     "to": 69.4,
+     "min": 0.4
+    },
+    {
+     "key": "endthink",
+     "from": 85.5,
+     "to": 86.5,
+     "min": 1
+    },
+    {
+     "key": "endcause",
+     "from": 90.5,
+     "to": 91,
+     "min": 0.5
+    }
+   ],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 1,
+     "asked": 1,
+     "why": "할머니가 폰을 쥐고 천천히 입력",
+     "capBy": ""
+    },
+    {
+     "slide": "force",
+     "at": 3,
+     "score": 1,
+     "asked": 1,
+     "why": "할머니가 천천히 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 1,
+     "asked": 1,
+     "why": "할머니 천천히",
+     "capBy": ""
+    },
+    {
+     "slide": "pressure",
+     "at": 8.6,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 맞게 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 정하고 할머니 지켜봄",
+     "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 ②를 직접, 예측 맞음",
+     "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 27.3,
+     "score": 3,
+     "asked": 3,
+     "why": "실패 뒤 2조각으로 바꿔 성공, 손자가 신남",
+     "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 1,
+     "why": "꼼꼼히 만드느라 한계에 걸림",
+     "capBy": "기다림 12.9분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 질량 문제 틀림",
+     "capBy": ""
+    },
+    {
+     "slide": "plan2",
+     "at": 66.4,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 정하고 할머니 지켜봄",
+     "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 69.9,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 쏘고 할머니 구경",
+     "capBy": ""
+    },
+    {
+     "slide": "ch2",
+     "at": 77.7,
+     "score": 2,
+     "asked": 2,
+     "why": "86% 실패 뒤 92% 성공",
+     "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 3문제 맞힘",
+     "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 87.5,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 문장 고름",
+     "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 92,
+     "score": 2,
+     "asked": 2,
+     "why": "할머니와 카드를 보며 웃음",
+     "capBy": ""
+    }
+   ],
+   "kid": 20,
+   "parent": 5,
+   "spill": [
+    {
+     "key": "build",
+     "over": 0.3
+    },
+    {
+     "key": "do2",
+     "over": 0.6
+    }
+   ]
+  },
+  "G": {
+   "clock": 92.7,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 46,
+     "start": 0,
+     "end": 0.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "force",
+     "kind": "answer",
+     "sec": 38,
+     "start": 3,
+     "end": 3.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 36,
+     "start": 5.3,
+     "end": 5.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "pressure",
+     "kind": "answer",
+     "sec": 35,
+     "start": 8.6,
+     "end": 9.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 36,
+     "start": 12.8,
+     "end": 13.4,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 37,
+     "start": 16,
+     "end": 16.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 105,
+     "start": 16.6,
+     "end": 18.4,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 39,
+     "start": 21,
+     "end": 21.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 121,
+     "start": 21.7,
+     "end": 23.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 119,
+     "start": 23.7,
+     "end": 25.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 117.8,
+     "start": 27.3,
+     "end": 29.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 120.4,
+     "start": 29.3,
+     "end": 31.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 122.2,
+     "start": 31.3,
+     "end": 33.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 660,
+     "start": 45,
+     "end": 56,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 39,
+     "start": 61.8,
+     "end": 62.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 39,
+     "start": 62.5,
+     "end": 63.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan2",
+     "kind": "plan",
+     "sec": 105,
+     "start": 66.4,
+     "end": 68.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 39,
+     "start": 69.9,
+     "end": 70.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 70.6,
+     "end": 73.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 73.6,
+     "end": 76.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 77.7,
+     "end": 80.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 80.7,
+     "end": 83.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 37,
+     "start": 83.7,
+     "end": 84.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 37,
+     "start": 84.3,
+     "end": 84.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 37,
+     "start": 84.9,
+     "end": 85.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 117,
+     "start": 87.5,
+     "end": 89.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 44,
+     "start": 92,
+     "end": 92.7,
+     "who": "아이",
+     "note": ""
+    }
+   ],
+   "idle": [
+    {
+     "key": "enter",
+     "from": 0.8,
+     "to": 3,
+     "min": 2.2
+    },
+    {
+     "key": "force",
+     "from": 3.6,
+     "to": 4.3,
+     "min": 0.7
+    },
+    {
+     "key": "accel",
+     "from": 5.9,
+     "to": 7.6,
+     "min": 1.7
+    },
+    {
+     "key": "pressure",
+     "from": 9.2,
+     "to": 9.8,
+     "min": 0.6
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.4,
+     "to": 14,
+     "min": 0.6
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 18.4,
+     "to": 20,
+     "min": 1.6
+    },
+    {
+     "key": "do1",
+     "from": 25.7,
+     "to": 26.8,
+     "min": 1.1
+    },
+    {
+     "key": "ch1",
+     "from": 33.3,
+     "to": 45,
+     "min": 11.7
+    },
+    {
+     "key": "build",
+     "from": 56,
+     "to": 59.3,
+     "min": 3.3
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
+    },
+    {
+     "key": "action",
+     "from": 63.2,
+     "to": 64.4,
+     "min": 1.2
+    },
+    {
+     "key": "safe2",
+     "from": 65.4,
+     "to": 66.4,
+     "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 68.2,
+     "to": 69.4,
+     "min": 1.2
+    },
+    {
+     "key": "do2",
+     "from": 76.6,
+     "to": 77.2,
+     "min": 0.6
+    },
+    {
+     "key": "endthink",
+     "from": 85.5,
+     "to": 86.5,
+     "min": 1
+    },
+    {
+     "key": "endcause",
+     "from": 89.5,
+     "to": 91,
+     "min": 1.5
+    }
+   ],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 1,
+     "asked": 1,
+     "why": "\"시시해\" 이름만 대충",
+     "capBy": ""
+    },
+    {
+     "slide": "force",
+     "at": 3,
+     "score": 1,
+     "asked": 1,
+     "why": "\"시시해\" 첫 보기 대충",
+     "capBy": ""
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 1,
+     "asked": 1,
+     "why": "첫 보기 대충",
+     "capBy": ""
+    },
+    {
+     "slide": "pressure",
+     "at": 8.6,
+     "score": 1,
+     "asked": 1,
+     "why": "대충",
+     "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 1,
+     "asked": 1,
+     "why": "대충 맞게",
+     "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 1,
+     "asked": 1,
+     "why": "\"시시해\" 까닭 건너뜀",
+     "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 2,
+     "asked": 2,
+     "why": "예측과 달라서 \"어?\" 하고 관심",
+     "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 27.3,
+     "score": 2,
+     "asked": 2,
+     "why": "실패 둘 뒤 성공, 조금 흥미 오름",
+     "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 2,
+     "why": "만지는 활동이라 참여",
+     "capBy": "기다림 11.7분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 1,
+     "asked": 1,
+     "why": "대충 맞힘",
+     "capBy": ""
+    },
+    {
+     "slide": "plan2",
+     "at": 66.4,
+     "score": 1,
+     "asked": 1,
+     "why": "\"시시해\" 까닭 건너뜀",
+     "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 69.9,
+     "score": 2,
+     "asked": 2,
+     "why": "높이 올라가자 조금 흥미",
+     "capBy": ""
+    },
+    {
+     "slide": "ch2",
+     "at": 77.7,
+     "score": 3,
+     "asked": 3,
+     "why": "108% 성공 뒤 97% \"재미있다\"",
+     "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "교사 물음에 인정한 뒤 대충 맞힘",
+     "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 87.5,
+     "score": 2,
+     "asked": 2,
+     "why": "안내를 보고 짧아졌어요로 바꿔 보냄",
+     "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 92,
+     "score": 2,
+     "asked": 2,
+     "why": "\"뭐 이쁘네\" 카드는 보고 저장 안 함",
+     "capBy": ""
+    }
+   ],
+   "kid": 27,
+   "parent": 0,
+   "spill": [
+    {
+     "key": "ch2",
+     "over": 1.2
+    }
+   ]
+  },
+  "H": {
+   "clock": 92.7,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 46,
+     "start": 0,
+     "end": 0.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "force",
+     "kind": "answer",
+     "sec": 68,
+     "start": 3,
+     "end": 4.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "accel",
+     "kind": "answer",
+     "sec": 66,
+     "start": 5.3,
+     "end": 6.4,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "pressure",
+     "kind": "answer",
+     "sec": 65,
+     "start": 8.6,
+     "end": 9.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 66,
+     "start": 12.8,
+     "end": 13.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 67,
+     "start": 16,
+     "end": 17.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 135,
+     "start": 17.1,
+     "end": 19.4,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 39,
+     "start": 21,
+     "end": 21.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 122.8,
+     "start": 21.7,
+     "end": 23.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 118.9,
+     "start": 23.7,
+     "end": 25.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 123.1,
+     "start": 27.3,
+     "end": 29.4,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch1",
+     "kind": "trial1",
+     "sec": 122.9,
+     "start": 29.4,
+     "end": 31.4,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 660,
+     "start": 45,
+     "end": 56,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 69,
+     "start": 61.8,
+     "end": 63,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 69,
+     "start": 63,
+     "end": 64.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan2",
+     "kind": "plan",
+     "sec": 135,
+     "start": 66.4,
+     "end": 68.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 39,
+     "start": 69.9,
+     "end": 70.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 70.6,
+     "end": 73.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 73.6,
+     "end": 76.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 77.7,
+     "end": 80.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "ch2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 80.7,
+     "end": 83.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 67,
+     "start": 83.7,
+     "end": 84.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 67,
+     "start": 84.8,
+     "end": 85.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 147,
+     "start": 87.5,
+     "end": 90,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "card",
+     "kind": "card",
+     "sec": 44,
+     "start": 92,
+     "end": 92.7,
+     "who": "아이",
+     "note": ""
+    }
+   ],
+   "idle": [
+    {
+     "key": "enter",
+     "from": 0.8,
+     "to": 3,
+     "min": 2.2
+    },
+    {
+     "key": "force",
+     "from": 4.1,
+     "to": 4.3,
+     "min": 0.2
+    },
+    {
+     "key": "accel",
+     "from": 6.4,
+     "to": 7.6,
+     "min": 1.2
+    },
+    {
+     "key": "pressure",
+     "from": 9.7,
+     "to": 9.8,
+     "min": 0.1
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.9,
+     "to": 14,
+     "min": 0.1
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 19.4,
+     "to": 20,
+     "min": 0.6
+    },
+    {
+     "key": "do1",
+     "from": 25.7,
+     "to": 26.8,
+     "min": 1.1
+    },
+    {
+     "key": "ch1",
+     "from": 31.4,
+     "to": 45,
+     "min": 13.6
+    },
+    {
+     "key": "build",
+     "from": 56,
+     "to": 59.3,
+     "min": 3.3
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
+    },
+    {
+     "key": "action",
+     "from": 64.2,
+     "to": 64.4,
+     "min": 0.2
+    },
+    {
+     "key": "safe2",
+     "from": 65.4,
+     "to": 66.4,
+     "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 68.7,
+     "to": 69.4,
+     "min": 0.7
+    },
+    {
+     "key": "do2",
+     "from": 76.6,
+     "to": 77.2,
+     "min": 0.6
+    },
+    {
+     "key": "endthink",
+     "from": 85.9,
+     "to": 86.5,
+     "min": 0.6
+    },
+    {
+     "key": "endcause",
+     "from": 90,
+     "to": 91,
+     "min": 1
+    }
+   ],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠와 경쟁하듯 빠르게",
+     "capBy": ""
+    },
+    {
+     "slide": "force",
+     "at": 3,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 골라 옆 팀과 견주려 함",
+     "capBy": ""
+    },
+    {
+     "slide": "accel",
+     "at": 5.3,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게, 다른 팀 답 궁금",
+     "capBy": ""
+    },
+    {
+     "slide": "pressure",
+     "at": 8.6,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게, 숫자 궁금",
+     "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 맞히고 점수 궁금",
+     "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 2,
+     "asked": 2,
+     "why": "까닭 길게, 다른 팀과 견줌",
+     "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 3,
+     "asked": 3,
+     "why": "빠르게 재고 숫자 견줌",
+     "capBy": ""
+    },
+    {
+     "slide": "ch1",
+     "at": 27.3,
+     "score": 3,
+     "asked": 3,
+     "why": "성공 뒤 더 가깝게 한 번 더, 환호",
+     "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 2,
+     "why": "빠르게 만들고 견줌",
+     "capBy": "기다림 13.6분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "맞히고 점수 궁금",
+     "capBy": ""
+    },
+    {
+     "slide": "plan2",
+     "at": 66.4,
+     "score": 2,
+     "asked": 2,
+     "why": "까닭 길게, 다른 팀과 견줌",
+     "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 69.9,
+     "score": 3,
+     "asked": 3,
+     "why": "경쟁하듯 쏨, 신남",
+     "capBy": ""
+    },
+    {
+     "slide": "ch2",
+     "at": 77.7,
+     "score": 3,
+     "asked": 3,
+     "why": "성공 뒤 더 가깝게",
+     "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "맞히고 점수 견줌",
+     "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 87.5,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 문장 보냄",
+     "capBy": ""
+    },
+    {
+     "slide": "card",
+     "at": 92,
+     "score": 3,
+     "asked": 3,
+     "why": "점수를 다른 팀과 견주며 저장",
+     "capBy": ""
+    }
+   ],
+   "kid": 25,
+   "parent": 0,
+   "spill": [
+    {
+     "key": "ch2",
+     "over": 1.2
+    }
+   ]
+  }
+ },
+ "look": {
+  "enter": true,
+  "concept": true,
+  "safe1": true,
+  "wings": true,
+  "safe2": true
+ }
+}
