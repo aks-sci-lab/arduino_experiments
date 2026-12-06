@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "endthink",
-  "at": 84.5
+  "key": "endcause",
+  "at": 89.5
  },
  "slides": [
   {
@@ -79,11 +79,15 @@
   {
    "key": "endthink",
    "at": 84.5
+  },
+  {
+   "key": "endcause",
+   "at": 89.5
   }
  ],
  "team": {
   "A": {
-   "clock": 88.3,
+   "clock": 93,
    "acts": [
     {
      "slide": "enter",
@@ -345,6 +349,15 @@
      "end": 88.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 210,
+     "start": 89.5,
+     "end": 93,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -419,6 +432,12 @@
      "from": 63.3,
      "to": 64.3,
      "min": 1
+    },
+    {
+     "key": "endthink",
+     "from": 88.3,
+     "to": 88.5,
+     "min": 0.2
     }
    ],
    "mood": [
@@ -533,9 +552,17 @@
      "asked": 2,
      "why": "다시 풀기 3문제 중 2개, 세 번째는 한계",
      "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 89.5,
+     "score": 2,
+     "asked": 2,
+     "why": "정리 문장을 골라 보냄, 압력 문제는 못 풀고 넘어옴",
+     "capBy": ""
     }
    ],
-   "kid": 28.5,
+   "kid": 29.5,
    "parent": 0.5,
    "spill": [
     {
@@ -549,7 +576,7 @@
    ]
   },
   "B": {
-   "clock": 86.1,
+   "clock": 91.5,
    "acts": [
     {
      "slide": "enter",
@@ -802,6 +829,15 @@
      "end": 86.1,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 122,
+     "start": 89.5,
+     "end": 91.5,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -888,6 +924,12 @@
      "from": 66.1,
      "to": 67.3,
      "min": 1.2
+    },
+    {
+     "key": "endthink",
+     "from": 86.1,
+     "to": 88.5,
+     "min": 2.4
     }
    ],
    "mood": [
@@ -1002,10 +1044,18 @@
      "asked": 1,
      "why": "아빠가 3문제 다 풂, 아들은 구경",
      "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 89.5,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 문장을 골라 보냄",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 28,
+   "parent": 29,
    "spill": [
     {
      "key": "ch2",
@@ -1014,7 +1064,7 @@
    ]
   },
   "C": {
-   "clock": 88,
+   "clock": 92.8,
    "acts": [
     {
      "slide": "accel",
@@ -1222,6 +1272,15 @@
      "end": 88,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 196,
+     "start": 89.5,
+     "end": 92.8,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -1290,6 +1349,12 @@
      "from": 77.6,
      "to": 81,
      "min": 3.4
+    },
+    {
+     "key": "endthink",
+     "from": 88,
+     "to": 88.5,
+     "min": 0.5
     }
    ],
    "mood": [
@@ -1388,10 +1453,18 @@
      "asked": 1,
      "why": "도전·쏘기 못 마치고 다시 풀기로 넘어옴, 3번째는 한계",
      "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 89.5,
+     "score": 1,
+     "asked": 1,
+     "why": "헤매다 문장만 보냄",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 23,
+   "parent": 24,
    "spill": [
     {
      "key": "spread",
@@ -1408,7 +1481,7 @@
    ]
   },
   "D": {
-   "clock": 88.3,
+   "clock": 92.5,
    "acts": [
     {
      "slide": "enter",
@@ -1661,6 +1734,15 @@
      "end": 88.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 180,
+     "start": 89.5,
+     "end": 92.5,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1735,6 +1817,12 @@
      "from": 67,
      "to": 67.3,
      "min": 0.3
+    },
+    {
+     "key": "endthink",
+     "from": 88.3,
+     "to": 88.5,
+     "min": 0.2
     }
    ],
    "mood": [
@@ -1849,9 +1937,17 @@
      "asked": 2,
      "why": "아이가 3문제 풀고 엄마 덧붙임",
      "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 89.5,
+     "score": 2,
+     "asked": 2,
+     "why": "\"13.7이 더 크니까\" 길어졌어요를 그대로 보냄(화면은 지적 안 함)",
+     "capBy": ""
     }
    ],
-   "kid": 19,
+   "kid": 20,
    "parent": 9,
    "spill": [
     {
@@ -1861,7 +1957,7 @@
    ]
   },
   "E": {
-   "clock": 86.7,
+   "clock": 91.8,
    "acts": [
     {
      "slide": "enter",
@@ -2114,6 +2210,15 @@
      "end": 86.7,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 138,
+     "start": 89.5,
+     "end": 91.8,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -2212,6 +2317,12 @@
      "from": 66.3,
      "to": 67.3,
      "min": 1
+    },
+    {
+     "key": "endthink",
+     "from": 86.7,
+     "to": 88.5,
+     "min": 1.8
     }
    ],
    "mood": [
@@ -2326,9 +2437,17 @@
      "asked": 2,
      "why": "바로 3문제 다 맞힘, 기다림",
      "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 89.5,
+     "score": 2,
+     "asked": 2,
+     "why": "숫자 보고 바로 문장 완성",
+     "capBy": ""
     }
    ],
-   "kid": 27.5,
+   "kid": 28.5,
    "parent": 0.5,
    "spill": [
     {
@@ -2338,7 +2457,7 @@
    ]
   },
   "F": {
-   "clock": 88.2,
+   "clock": 89.5,
    "acts": [
     {
      "slide": "enter",
@@ -2671,6 +2790,12 @@
      "from": 80.2,
      "to": 81,
      "min": 0.8
+    },
+    {
+     "key": "endthink",
+     "from": 88.2,
+     "to": 88.5,
+     "min": 0.3
     }
    ],
    "mood": [
@@ -2785,6 +2910,14 @@
      "asked": 1,
      "why": "손자가 풀지만 앞 쏘기 못 마친 채 넘어옴",
      "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 89.5,
+     "score": 2,
+     "asked": 2,
+     "why": "\"남은 측정 마저 하기\" 단추로 한 발 더 쏨",
+     "capBy": ""
     }
    ],
    "kid": 20,
@@ -2801,7 +2934,7 @@
    ]
   },
   "G": {
-   "clock": 86.3,
+   "clock": 91.5,
    "acts": [
     {
      "slide": "enter",
@@ -3036,6 +3169,15 @@
      "end": 86.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 117,
+     "start": 89.5,
+     "end": 91.5,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -3140,6 +3282,12 @@
      "from": 74.5,
      "to": 81,
      "min": 6.5
+    },
+    {
+     "key": "endthink",
+     "from": 86.3,
+     "to": 88.5,
+     "min": 2.2
     }
    ],
    "mood": [
@@ -3254,13 +3402,21 @@
      "asked": 2,
      "why": "교사 물음에 인정한 뒤 다시 풀기는 대충 맞힘",
      "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 89.5,
+     "score": 1,
+     "asked": 1,
+     "why": "\"숫자를 다시 봐요\" 보고도 그대로 보냄",
+     "capBy": ""
     }
    ],
-   "kid": 25.5,
+   "kid": 26.5,
    "parent": 0.5
   },
   "H": {
-   "clock": 87.5,
+   "clock": 92,
    "acts": [
     {
      "slide": "enter",
@@ -3495,6 +3651,15 @@
      "end": 87.5,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "endcause",
+     "kind": "concl",
+     "sec": 147,
+     "start": 89.5,
+     "end": 92,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -3599,6 +3764,12 @@
      "from": 80.5,
      "to": 81,
      "min": 0.5
+    },
+    {
+     "key": "endthink",
+     "from": 87.5,
+     "to": 88.5,
+     "min": 1
     }
    ],
    "mood": [
@@ -3713,9 +3884,17 @@
      "asked": 1,
      "why": "앞 쏘기·도전이 안 끝난 채 넘어와 시작 못 함(한계)",
      "capBy": ""
+    },
+    {
+     "slide": "endcause",
+     "at": 89.5,
+     "score": 2,
+     "asked": 2,
+     "why": "문장을 빠르게 골라 보냄",
+     "capBy": ""
     }
    ],
-   "kid": 25.5,
+   "kid": 26.5,
    "parent": 0.5,
    "spill": [
     {
