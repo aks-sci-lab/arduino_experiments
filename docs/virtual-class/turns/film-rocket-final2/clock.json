@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "ch2",
-  "at": 77.7
+  "key": "endthink",
+  "at": 82.5
  },
  "slides": [
   {
@@ -71,11 +71,15 @@
   {
    "key": "ch2",
    "at": 77.7
+  },
+  {
+   "key": "endthink",
+   "at": 82.5
   }
  ],
  "team": {
   "A": {
-   "clock": 80.1,
+   "clock": 85.5,
    "acts": [
     {
      "slide": "enter",
@@ -247,6 +251,33 @@
      "end": 80.1,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 57,
+     "start": 82.5,
+     "end": 83.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 57,
+     "start": 83.5,
+     "end": 84.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 57,
+     "start": 84.5,
+     "end": 85.5,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -321,6 +352,12 @@
      "from": 76,
      "to": 77.2,
      "min": 1.2
+    },
+    {
+     "key": "ch2",
+     "from": 80.1,
+     "to": 82,
+     "min": 1.9
     }
    ],
    "mood": [
@@ -427,9 +464,17 @@
      "asked": 3,
      "why": "눈으로 고르기로 도전 성공",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "3문제 풀고 가속도 틀림",
+     "capBy": ""
     }
    ],
-   "kid": 18.5,
+   "kid": 21.5,
    "parent": 0.5,
    "spill": [
     {
@@ -439,7 +484,7 @@
    ]
   },
   "B": {
-   "clock": 80.8,
+   "clock": 84,
    "acts": [
     {
      "slide": "enter",
@@ -620,6 +665,33 @@
      "end": 80.8,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 32,
+     "start": 82.5,
+     "end": 83,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 32,
+     "start": 83,
+     "end": 83.5,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 32,
+     "start": 83.5,
+     "end": 84,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -718,6 +790,12 @@
      "from": 76.9,
      "to": 77.2,
      "min": 0.3
+    },
+    {
+     "key": "ch2",
+     "from": 80.8,
+     "to": 82,
+     "min": 1.2
     }
    ],
    "mood": [
@@ -824,13 +902,21 @@
      "asked": 2,
      "why": "88%는 실패, 93%로 성공",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠와 아들이 같이 풂",
+     "capBy": ""
     }
    ],
-   "kid": 6.5,
-   "parent": 13.5
+   "kid": 8,
+   "parent": 15
   },
   "C": {
-   "clock": 79.7,
+   "clock": 85.8,
    "acts": [
     {
      "slide": "accel",
@@ -984,6 +1070,33 @@
      "end": 79.7,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 64,
+     "start": 82.5,
+     "end": 83.6,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 64,
+     "start": 83.6,
+     "end": 84.7,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 64,
+     "start": 84.7,
+     "end": 85.8,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -1040,6 +1153,12 @@
      "from": 69.3,
      "to": 69.4,
      "min": 0.1
+    },
+    {
+     "key": "ch2",
+     "from": 79.7,
+     "to": 82,
+     "min": 2.3
     }
    ],
    "mood": [
@@ -1130,10 +1249,18 @@
      "asked": 2,
      "why": "한 번에 성공",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 1,
+     "asked": 1,
+     "why": "덜 끝낸 도전·힘 오개념, 엄마 도움",
+     "capBy": ""
     }
    ],
-   "kid": 7.5,
-   "parent": 9.5,
+   "kid": 9,
+   "parent": 11,
    "spill": [
     {
      "key": "do1",
@@ -1146,7 +1273,7 @@
    ]
   },
   "D": {
-   "clock": 80.9,
+   "clock": 86.1,
    "acts": [
     {
      "slide": "enter",
@@ -1318,6 +1445,33 @@
      "end": 80.9,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 74,
+     "start": 82.5,
+     "end": 83.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 74,
+     "start": 83.7,
+     "end": 84.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 74,
+     "start": 84.9,
+     "end": 86.1,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1386,6 +1540,12 @@
      "from": 69.1,
      "to": 69.4,
      "min": 0.3
+    },
+    {
+     "key": "ch2",
+     "from": 80.9,
+     "to": 82,
+     "min": 1.1
     }
    ],
    "mood": [
@@ -1492,13 +1652,21 @@
      "asked": 3,
      "why": "한 번에 성공, 신남",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "3문제 다 맞힘",
+     "capBy": ""
     }
    ],
-   "kid": 15,
+   "kid": 18,
    "parent": 4
   },
   "E": {
-   "clock": 80.8,
+   "clock": 84.6,
    "acts": [
     {
      "slide": "enter",
@@ -1679,6 +1847,33 @@
      "end": 80.8,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 42,
+     "start": 82.5,
+     "end": 83.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 42,
+     "start": 83.2,
+     "end": 83.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 42,
+     "start": 83.9,
+     "end": 84.6,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1777,6 +1972,12 @@
      "from": 76.9,
      "to": 77.2,
      "min": 0.3
+    },
+    {
+     "key": "ch2",
+     "from": 80.8,
+     "to": 82,
+     "min": 1.2
     }
    ],
    "mood": [
@@ -1883,13 +2084,21 @@
      "asked": 3,
      "why": "성공 뒤 더 가깝게",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 맞힘",
+     "capBy": ""
     }
    ],
-   "kid": 20,
+   "kid": 23,
    "parent": 0
   },
   "F": {
-   "clock": 82,
+   "clock": 85.5,
    "acts": [
     {
      "slide": "enter",
@@ -2068,6 +2277,33 @@
      "sec": 222,
      "start": 78.3,
      "end": 82,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 58,
+     "start": 82.5,
+     "end": 83.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 58,
+     "start": 83.5,
+     "end": 84.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 58,
+     "start": 84.5,
+     "end": 85.5,
      "who": "아이",
      "note": ""
     }
@@ -2256,9 +2492,17 @@
      "asked": 2,
      "why": "86% 실패 뒤 92% 성공",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 3문제 맞힘",
+     "capBy": ""
     }
    ],
-   "kid": 15,
+   "kid": 18,
    "parent": 5,
    "spill": [
     {
@@ -2272,7 +2516,7 @@
    ]
   },
   "G": {
-   "clock": 83.7,
+   "clock": 85.5,
    "acts": [
     {
      "slide": "enter",
@@ -2469,6 +2713,33 @@
      "sec": 177,
      "start": 80.7,
      "end": 83.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 37,
+     "start": 83.7,
+     "end": 84.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 37,
+     "start": 84.3,
+     "end": 84.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 37,
+     "start": 84.9,
+     "end": 85.5,
      "who": "아이",
      "note": ""
     }
@@ -2675,13 +2946,27 @@
      "asked": 3,
      "why": "108% 성공 뒤 97% \"재미있다\"",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "교사 물음에 인정한 뒤 대충 맞힘",
+     "capBy": ""
     }
    ],
-   "kid": 22,
-   "parent": 0
+   "kid": 25,
+   "parent": 0,
+   "spill": [
+    {
+     "key": "ch2",
+     "over": 1.2
+    }
+   ]
   },
   "H": {
-   "clock": 83.7,
+   "clock": 85.9,
    "acts": [
     {
      "slide": "enter",
@@ -2869,6 +3154,24 @@
      "sec": 177,
      "start": 80.7,
      "end": 83.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 67,
+     "start": 83.7,
+     "end": 84.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 67,
+     "start": 84.8,
+     "end": 85.9,
      "who": "아이",
      "note": ""
     }
@@ -3075,10 +3378,24 @@
      "asked": 3,
      "why": "성공 뒤 더 가깝게",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 82.5,
+     "score": 2,
+     "asked": 2,
+     "why": "맞히고 점수 견줌",
+     "capBy": ""
     }
    ],
-   "kid": 21,
-   "parent": 0
+   "kid": 23,
+   "parent": 0,
+   "spill": [
+    {
+     "key": "ch2",
+     "over": 1.2
+    }
+   ]
   }
  },
  "look": {
