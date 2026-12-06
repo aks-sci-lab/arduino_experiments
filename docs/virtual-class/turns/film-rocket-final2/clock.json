@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "plan1",
-  "at": 16
+  "key": "do1",
+  "at": 21
  },
  "slides": [
   {
@@ -35,11 +35,15 @@
   {
    "key": "plan1",
    "at": 16
+  },
+  {
+   "key": "do1",
+   "at": 21
   }
  ],
  "team": {
   "A": {
-   "clock": 20,
+   "clock": 27.6,
    "acts": [
     {
      "slide": "enter",
@@ -101,6 +105,33 @@
      "sec": 178,
      "start": 17,
      "end": 20,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 76,
+     "start": 21,
+     "end": 22.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 161.2,
+     "start": 22.3,
+     "end": 25,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 154.4,
+     "start": 25,
+     "end": 27.6,
      "who": "아이",
      "note": ""
     }
@@ -197,13 +228,21 @@
      "asked": 2,
      "why": "아이가 그림 보고 고름",
      "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 3,
+     "asked": 3,
+     "why": "아이가 직접 초시계, 예측과 같음 확인",
+     "capBy": ""
     }
    ],
-   "kid": 6.5,
+   "kid": 9.5,
    "parent": 0.5
   },
   "B": {
-   "clock": 18.3,
+   "clock": 26.3,
    "acts": [
     {
      "slide": "enter",
@@ -267,6 +306,33 @@
      "end": 18.3,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 49,
+     "start": 21,
+     "end": 21.8,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 134.6,
+     "start": 21.8,
+     "end": 24,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 140.8,
+     "start": 24,
+     "end": 26.3,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -311,6 +377,12 @@
      "from": 15,
      "to": 16,
      "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 18.3,
+     "to": 20,
+     "min": 1.7
     }
    ],
    "mood": [
@@ -361,13 +433,21 @@
      "asked": 1,
      "why": "아빠가 정하고 까닭도 말함, 아들 딴짓",
      "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠와 아들이 같이 재고 예측 맞음",
+     "capBy": ""
     }
    ],
-   "kid": 1.5,
-   "parent": 5.5
+   "kid": 3,
+   "parent": 7
   },
   "C": {
-   "clock": 20,
+   "clock": 28.8,
    "acts": [
     {
      "slide": "accel",
@@ -420,6 +500,33 @@
      "sec": 172,
      "start": 17.1,
      "end": 20,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 72,
+     "start": 21,
+     "end": 22.2,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 173.4,
+     "start": 22.2,
+     "end": 25.1,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 219.6,
+     "start": 25.1,
+     "end": 28.8,
      "who": "둘",
      "note": ""
     }
@@ -482,13 +589,21 @@
      "asked": 1,
      "why": "엄마 단추 느림, 까닭 건너뜀",
      "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 2,
+     "asked": 2,
+     "why": "가루를 만드느라 시간, 예측 맞음에 기뻐함",
+     "capBy": ""
     }
    ],
-   "kid": 2,
-   "parent": 4
+   "kid": 3.5,
+   "parent": 5.5
   },
   "D": {
-   "clock": 19.9,
+   "clock": 26.3,
    "acts": [
     {
      "slide": "enter",
@@ -552,6 +667,33 @@
      "end": 19.9,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 52,
+     "start": 21,
+     "end": 21.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 132.8,
+     "start": 21.9,
+     "end": 24.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 134.5,
+     "start": 24.1,
+     "end": 26.3,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -578,6 +720,12 @@
      "from": 15,
      "to": 16,
      "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 19.9,
+     "to": 20,
+     "min": 0.1
     }
    ],
    "mood": [
@@ -628,13 +776,21 @@
      "asked": 2,
      "why": "엄마와 까닭 의논",
      "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 2,
+     "asked": 2,
+     "why": "예측 맞음, 엄마 설명",
+     "capBy": ""
     }
    ],
-   "kid": 6,
+   "kid": 9,
    "parent": 1
   },
   "E": {
-   "clock": 18.7,
+   "clock": 26.3,
    "acts": [
     {
      "slide": "enter",
@@ -698,6 +854,33 @@
      "end": 18.7,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 48,
+     "start": 21,
+     "end": 21.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 130.1,
+     "start": 21.8,
+     "end": 24,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 138.8,
+     "start": 24,
+     "end": 26.3,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -742,6 +925,12 @@
      "from": 15,
      "to": 16,
      "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 18.7,
+     "to": 20,
+     "min": 1.3
     }
    ],
    "mood": [
@@ -792,13 +981,21 @@
      "asked": 3,
      "why": "빠르게 정하고 까닭 직접",
      "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 3,
+     "asked": 3,
+     "why": "빠르게 재고 예측 맞음",
+     "capBy": ""
     }
    ],
-   "kid": 7,
+   "kid": 10,
    "parent": 0
   },
   "F": {
-   "clock": 19.6,
+   "clock": 26.8,
    "acts": [
     {
      "slide": "enter",
@@ -862,6 +1059,33 @@
      "end": 19.6,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 57,
+     "start": 21,
+     "end": 22,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 144,
+     "start": 22,
+     "end": 24.4,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 142.9,
+     "start": 24.4,
+     "end": 26.8,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -906,6 +1130,12 @@
      "from": 15,
      "to": 16,
      "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 19.6,
+     "to": 20,
+     "min": 0.4
     }
    ],
    "mood": [
@@ -956,13 +1186,21 @@
      "asked": 2,
      "why": "손자가 정하고 할머니 지켜봄",
      "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 ②를 직접, 예측 맞음",
+     "capBy": ""
     }
    ],
-   "kid": 4,
-   "parent": 3
+   "kid": 5,
+   "parent": 5
   },
   "G": {
-   "clock": 18.4,
+   "clock": 25.7,
    "acts": [
     {
      "slide": "enter",
@@ -1026,6 +1264,33 @@
      "end": 18.4,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 39,
+     "start": 21,
+     "end": 21.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 121,
+     "start": 21.7,
+     "end": 23.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 119,
+     "start": 23.7,
+     "end": 25.7,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1070,6 +1335,12 @@
      "from": 15,
      "to": 16,
      "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 18.4,
+     "to": 20,
+     "min": 1.6
     }
    ],
    "mood": [
@@ -1120,13 +1391,21 @@
      "asked": 1,
      "why": "\"시시해\" 까닭 건너뜀",
      "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 2,
+     "asked": 2,
+     "why": "예측과 달라서 \"어?\" 하고 관심",
+     "capBy": ""
     }
    ],
-   "kid": 7,
+   "kid": 10,
    "parent": 0
   },
   "H": {
-   "clock": 19.4,
+   "clock": 25.7,
    "acts": [
     {
      "slide": "enter",
@@ -1190,6 +1469,33 @@
      "end": 19.4,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "safe",
+     "sec": 39,
+     "start": 21,
+     "end": 21.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 122.8,
+     "start": 21.7,
+     "end": 23.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do1",
+     "kind": "trial1",
+     "sec": 118.9,
+     "start": 23.7,
+     "end": 25.7,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1234,6 +1540,12 @@
      "from": 15,
      "to": 16,
      "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 19.4,
+     "to": 20,
+     "min": 0.6
     }
    ],
    "mood": [
@@ -1284,9 +1596,17 @@
      "asked": 2,
      "why": "까닭 길게, 다른 팀과 견줌",
      "capBy": ""
+    },
+    {
+     "slide": "do1",
+     "at": 21,
+     "score": 3,
+     "asked": 3,
+     "why": "빠르게 재고 숫자 견줌",
+     "capBy": ""
     }
    ],
-   "kid": 7,
+   "kid": 10,
    "parent": 0
   }
  },
