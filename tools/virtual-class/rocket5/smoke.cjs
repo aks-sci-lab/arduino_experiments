@@ -57,9 +57,11 @@ const VC = require('./lib.cjs'), R = require('./team.cjs');
         // do-t1 → 안전 → 조건 → ⏱ 3초 한 번 (스모크라 짧게)
         res.do = await S.toSlide(T, /이제 폰으로 재요/);
         await A.waitForTimeout(4000);
-        res.run1 = await R.run1(S, A, [{ v: 0, s: 1.5 }, { v: 'same', s: 1.8 }, { v: 1, s: 2.2 }]);
+        const SHORT = !!process.env.VC_SHORT;   // 새 흐름(#225): ① 한 번 → ② 한 번 → 도전 (맞출 때까지)
+        res.run1 = await R.run1(S, A, SHORT ? [{ v: 0, s: 1.5 }, { v: 1, s: 2.2 }] : [{ v: 0, s: 1.5 }, { v: 'same', s: 1.8 }, { v: 1, s: 2.2 }]);
         await S.toSlide(T, /도전: 목표 시간/); await A.waitForTimeout(4000);
         res.ch1 = await R.challenge(S, A, 't1', { to: '10 mL', s: 2.0 });
+        if (SHORT) res.ch1b = await R.challenge(S, A, 't1', { to: '20 mL', s: 15.0 });   // 다시 도전
         res.ch1val = await A.evaluate(() => window.__filmRocket.state().t1.challenge.map(c => c.value + ':' + c.y));
         res.trials = await A.evaluate(() => window.__filmRocket.state().t1.trials.map(t => [t.value, t.y, t.method]));
         // 2차시 열기 (#209: 마지막 장 다음 = 열까요?)
@@ -78,7 +80,7 @@ const VC = require('./lib.cjs'), R = require('./team.cjs');
         await A.click('#ev-plan-send'); await S.waitScreen(A, 'sent');
         await S.toSlide(T, /이제 폰으로 쏘아요/); await A.waitForTimeout(4000);
         res.A_do2 = await S.scr(A, 300);
-        res.run2 = await R.run2(S, A, [{ v: 0, pct: 80 }, { v: 'same', pct: 84 }, { v: 1, hand: 'low' }]);
+        res.run2 = await R.run2(S, A, SHORT ? [{ v: 0, pct: 80 }, { v: 1, hand: 'low' }] : [{ v: 0, pct: 80 }, { v: 'same', pct: 84 }, { v: 1, hand: 'low' }]);
         res.trials2 = await A.evaluate(() => window.__filmRocket.state().t2.trials.map(t => [t.value, t.pct, t.method]));
         // 최종 판(2026-12-06): 2차시 도전 → 정리(처음·지금 생각 → 정리 문장) → 결과 카드 → ✅ 수업 마치기 (6차는 여기까지 못 감)
         await S.toSlide(T, /도전: 딱 아이 키/); await A.waitForTimeout(4000);
@@ -106,8 +108,9 @@ const VC = require('./lib.cjs'), R = require('./team.cjs');
         res.over = await S.overflow(T);
         res.out = S.out('smoke');
         res.log = S.log.filter(l => l.kind === 'pageerror');
-        assert.deepEqual(res.trials.map(t => t[1]), [1.5, 1.8, 2.2]);
-        assert.deepEqual(res.trials2.map(t => t[0]), [0, 0, 2], '같은 조건 반복 뒤 ②'); assert.equal(res.trials2[2][1], 70);
+        if (SHORT) { assert.deepEqual(res.trials.map(t => t[1]), [1.5, 2.2]); assert.deepEqual(res.trials2.map(t => t[0]), [0, 2]); }
+        else { assert.deepEqual(res.trials.map(t => t[1]), [1.5, 1.8, 2.2]);
+        assert.deepEqual(res.trials2.map(t => t[0]), [0, 0, 2], '같은 조건 반복 뒤 ②'); assert.equal(res.trials2[2][1], 70); }
         res.ok = true;
     } catch (e) { res.error = String(e && e.stack || e).slice(0, 1500); }
     finally { console.log(JSON.stringify(res, null, 1)); await S.close(); }

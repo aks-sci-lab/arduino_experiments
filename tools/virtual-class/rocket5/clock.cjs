@@ -67,9 +67,9 @@ function save(S, L) { fs.writeFileSync(file(S), JSON.stringify(L, null, 1)); }
 const r1 = x => Math.round(x * 10) / 10;
 
 // 교사가 그 장을 at 분에 띄움 → 일 없이 그 시각보다 앞선 팀은 그 틈이 '기다림'
-function slide(S, key, at, talk) {   // talk = 앞 장 끝에 교사가 풀이·이야기한 분 (모두 듣는 시간이라 기다림이 아님)
+function slide(S, key, at, talk, look) {   // look = 이 장은 선생님 말을 듣는 장(⑤ 핵심·⑦ 안전·⑫ 날개 등) — 이 장 동안 빈 시간은 '기다림'이 아니라 '듣기'   // talk = 앞 장 끝에 교사가 풀이·이야기한 분 (모두 듣는 시간이라 기다림이 아님)
     const L = load(S);
-    L.slide = { key, at }; L.slides.push({ key, at });
+    L.slide = { key, at }; L.slides.push({ key, at }); if (look) { L.look = L.look || {}; L.look[key] = true; }
     for (const k of Object.keys(L.team)) {
         const m = L.team[k];
         if (m.clock == null) continue;   // 아직 안 들어온 팀
@@ -98,7 +98,8 @@ function act(S, team, kind, o) {
 // 흥미 0~3 (시나리오 4장 규칙). 이 장에서 기다림이 2분 넘으면 1 넘게 못 줌, 4분 넘으면 0
 function mood(S, team, score, why) {
     const L = load(S), m = L.team[team], key = L.slide && L.slide.key;
-    const waited = m.idle.filter(x => x.key === (L.slides.length > 1 ? L.slides[L.slides.length - 2].key : '-')).reduce((a, x) => a + x.min, 0);
+    const prevKey = L.slides.length > 1 ? L.slides[L.slides.length - 2].key : '-';
+    const waited = (L.look || {})[prevKey] ? 0 : m.idle.filter(x => x.key === prevKey).reduce((a, x) => a + x.min, 0);
     let s = score; const cap = waited > 4 ? 0 : waited > 2 ? 1 : 3;
     if (s > cap) s = cap;
     m.mood.push({ slide: key, at: L.slide && L.slide.at, score: s, asked: score, why: why || '', capBy: s < score ? '기다림 ' + r1(waited) + '분' : '' });
@@ -134,7 +135,7 @@ function table(S) {
         const m = L.team[k], t = TEAMS[k], by = {};
         for (const a of m.acts) by[a.kind] = r1((by[a.kind] || 0) + a.sec / 60);
         const moods = m.mood.map(x => x.score);
-        out[k] = { 이름: t.name, 나이: t.age, 부모: t.parent, 끝: m.clock, 일별분: by, 기다림분: r1(m.idle.reduce((a, x) => a + x.min, 0)), 기다림: m.idle.filter(x => x.min >= 1), 넘침: m.spill || [],
+        out[k] = { 이름: t.name, 나이: t.age, 부모: t.parent, 끝: m.clock, 일별분: by, 기다림분: r1(m.idle.filter(x => !(L.look || {})[x.key]).reduce((a, x) => a + x.min, 0)), 듣기분: r1(m.idle.filter(x => (L.look || {})[x.key]).reduce((a, x) => a + x.min, 0)), 기다림: m.idle.filter(x => x.min >= 1 && !(L.look || {})[x.key]), 넘침: m.spill || [],
             흥미평균: moods.length ? r1(moods.reduce((a, b) => a + b, 0) / moods.length) : null, 흥미: m.mood.map(x => x.slide + ':' + x.score), 아이비율: (m.kid + m.parent) ? Math.round(m.kid / (m.kid + m.parent) * 100) + '%' : null };
     }
     return { 장시각: L.slides, 팀: out };
