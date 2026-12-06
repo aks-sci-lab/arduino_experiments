@@ -54,6 +54,7 @@
  T14     🏆 [14-결과판] → '정리를 열까요?' 예 → ⑱ 처음·지금
  T15     ⑱ 풀이 → ⑲ 정리 문장 → (학생 S15 뒤) 답 모음 [15-⑲답모음] → ⑳ 결과 카드(2분) → 📋 → ✅ 수업 마치기 [15-마침]. 마지막 메시지에 '수업 마침 시각 ○분'.
    (T15 는 학생 S15 를 받은 뒤 한 번 더 이어서 함: ⑲ 답 모음 → ⑳ → 마치기 → 마지막 묶음 T16.json, 학생은 S16 으로 결과 카드·마친 뒤 사진·table·learn)
+- 2차시 응답 장(⑬·⑮·⑱) 답 모음이 학생 묶음을 넣고 5초 뒤에도 '0 / 8' 이면 사진을 한 장 찍고 기록에(1회에 그랬음, G8).
 - 4K 넘침(G6): 답이 다 찬 ⑧·⑮·⑲ 에서 return await S.overflow(pg.T) 한 번씩.
 
 [차례 묶음] 1회와 같되 이름만: 브랜치 claude/virtual-class-teacher-rocket-final2 · 폴더 docs/virtual-class/turns/film-rocket-final2/T03.json · 사진 docs/virtual-class/screens/film-rocket-final2/teacher/
