@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "pressure",
-  "at": 8.6
+  "key": "gas",
+  "at": 12.8
  },
  "slides": [
   {
@@ -19,11 +19,19 @@
   {
    "key": "pressure",
    "at": 8.6
+  },
+  {
+   "key": "concept",
+   "at": 10.8
+  },
+  {
+   "key": "gas",
+   "at": 12.8
   }
  ],
  "team": {
   "A": {
-   "clock": 9.5,
+   "clock": 13.7,
    "acts": [
     {
      "slide": "enter",
@@ -60,6 +68,15 @@
      "end": 9.5,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 53,
+     "start": 12.8,
+     "end": 13.7,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -80,6 +97,18 @@
      "from": 6.2,
      "to": 7.6,
      "min": 1.4
+    },
+    {
+     "key": "pressure",
+     "from": 9.5,
+     "to": 9.8,
+     "min": 0.3
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -114,13 +143,21 @@
      "asked": 2,
      "why": "아이가 읽고 고름",
      "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 읽고 맞게 고름",
+     "capBy": ""
     }
    ],
-   "kid": 3.5,
+   "kid": 4.5,
    "parent": 0.5
   },
   "B": {
-   "clock": 9.1,
+   "clock": 13.3,
    "acts": [
     {
      "slide": "enter",
@@ -157,6 +194,15 @@
      "end": 9.1,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 30,
+     "start": 12.8,
+     "end": 13.3,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -177,6 +223,18 @@
      "from": 5.8,
      "to": 7.6,
      "min": 1.8
+    },
+    {
+     "key": "pressure",
+     "from": 9.1,
+     "to": 9.8,
+     "min": 0.7
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -211,13 +269,21 @@
      "asked": 1,
      "why": "아빠가 폰을 아들에게 넘겼으나 아들은 아빠를 쳐다봄",
      "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 고름, 아들 딴짓",
+     "capBy": ""
     }
    ],
-   "kid": 0.5,
-   "parent": 3.5
+   "kid": 1,
+   "parent": 4
   },
   "C": {
-   "clock": 9.6,
+   "clock": 13.8,
    "acts": [
     {
      "slide": "accel",
@@ -245,9 +311,31 @@
      "end": 9.6,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 61,
+     "start": 12.8,
+     "end": 13.8,
+     "who": "둘",
+     "note": ""
     }
    ],
-   "idle": [],
+   "idle": [
+    {
+     "key": "pressure",
+     "from": 9.6,
+     "to": 9.8,
+     "min": 0.2
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    }
+   ],
    "mood": [
     {
      "slide": "accel",
@@ -264,13 +352,21 @@
      "asked": 1,
      "why": "엄마 단추 찾기 느림",
      "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마와 \"물이 무거워지나?\" 틀린 답, 아이 호기심",
+     "capBy": ""
     }
    ],
-   "kid": 0.5,
-   "parent": 2.5
+   "kid": 1,
+   "parent": 3
   },
   "D": {
-   "clock": 9.8,
+   "clock": 14,
    "acts": [
     {
      "slide": "enter",
@@ -307,6 +403,15 @@
      "end": 9.8,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 72,
+     "start": 12.8,
+     "end": 14,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -321,6 +426,12 @@
      "from": 6.5,
      "to": 7.6,
      "min": 1.1
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -355,13 +466,21 @@
      "asked": 2,
      "why": "아이 고르고 엄마 \"압력 알아\"",
      "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 3,
+     "asked": 3,
+     "why": "아이 바로 맞힘, 점수에 신남",
+     "capBy": ""
     }
    ],
-   "kid": 3.5,
+   "kid": 4.5,
    "parent": 0.5
   },
   "E": {
-   "clock": 9.3,
+   "clock": 13.5,
    "acts": [
     {
      "slide": "enter",
@@ -398,6 +517,15 @@
      "end": 9.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 40,
+     "start": 12.8,
+     "end": 13.5,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -418,6 +546,18 @@
      "from": 6,
      "to": 7.6,
      "min": 1.6
+    },
+    {
+     "key": "pressure",
+     "from": 9.3,
+     "to": 9.8,
+     "min": 0.5
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -452,13 +592,21 @@
      "asked": 2,
      "why": "바로 고르고 기다림",
      "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 2,
+     "asked": 2,
+     "why": "바로 맞히고 기다림",
+     "capBy": ""
     }
    ],
-   "kid": 4,
+   "kid": 5,
    "parent": 0
   },
   "F": {
-   "clock": 9.5,
+   "clock": 13.7,
    "acts": [
     {
      "slide": "enter",
@@ -495,6 +643,15 @@
      "end": 9.5,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 55,
+     "start": 12.8,
+     "end": 13.7,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -515,6 +672,18 @@
      "from": 6.2,
      "to": 7.6,
      "min": 1.4
+    },
+    {
+     "key": "pressure",
+     "from": 9.5,
+     "to": 9.8,
+     "min": 0.3
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -549,13 +718,21 @@
      "asked": 2,
      "why": "손자가 고름",
      "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 맞게 고름",
+     "capBy": ""
     }
    ],
-   "kid": 1,
+   "kid": 2,
    "parent": 3
   },
   "G": {
-   "clock": 9.2,
+   "clock": 13.4,
    "acts": [
     {
      "slide": "enter",
@@ -592,6 +769,15 @@
      "end": 9.2,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 36,
+     "start": 12.8,
+     "end": 13.4,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -612,6 +798,18 @@
      "from": 5.9,
      "to": 7.6,
      "min": 1.7
+    },
+    {
+     "key": "pressure",
+     "from": 9.2,
+     "to": 9.8,
+     "min": 0.6
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -646,13 +844,21 @@
      "asked": 1,
      "why": "대충",
      "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 1,
+     "asked": 1,
+     "why": "대충 맞게",
+     "capBy": ""
     }
    ],
-   "kid": 4,
+   "kid": 5,
    "parent": 0
   },
   "H": {
-   "clock": 9.7,
+   "clock": 13.9,
    "acts": [
     {
      "slide": "enter",
@@ -689,6 +895,15 @@
      "end": 9.7,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "gas",
+     "kind": "answer",
+     "sec": 66,
+     "start": 12.8,
+     "end": 13.9,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -709,6 +924,18 @@
      "from": 6.4,
      "to": 7.6,
      "min": 1.2
+    },
+    {
+     "key": "pressure",
+     "from": 9.7,
+     "to": 9.8,
+     "min": 0.1
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -743,13 +970,22 @@
      "asked": 2,
      "why": "빠르게, 숫자 궁금",
      "capBy": ""
+    },
+    {
+     "slide": "gas",
+     "at": 12.8,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 맞히고 점수 궁금",
+     "capBy": ""
     }
    ],
-   "kid": 4,
+   "kid": 5,
    "parent": 0
   }
  },
  "look": {
-  "enter": true
+  "enter": true,
+  "concept": true
  }
 }
