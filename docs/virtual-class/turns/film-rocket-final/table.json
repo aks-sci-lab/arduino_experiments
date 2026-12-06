@@ -1,0 +1,970 @@
+{
+ "장시각": [
+  {
+   "key": "enter",
+   "at": 0
+  },
+  {
+   "key": "force",
+   "at": 3
+  },
+  {
+   "key": "accel",
+   "at": 5.3
+  },
+  {
+   "key": "pressure",
+   "at": 8.6
+  },
+  {
+   "key": "concept",
+   "at": 10.8
+  },
+  {
+   "key": "gas",
+   "at": 12.8
+  },
+  {
+   "key": "safe1",
+   "at": 15
+  },
+  {
+   "key": "plan1",
+   "at": 16
+  },
+  {
+   "key": "do1",
+   "at": 21
+  },
+  {
+   "key": "spread",
+   "at": 36.1
+  },
+  {
+   "key": "ch1",
+   "at": 39.1
+  },
+  {
+   "key": "build",
+   "at": 45
+  },
+  {
+   "key": "wings",
+   "at": 57.7
+  },
+  {
+   "key": "action",
+   "at": 59.7
+  },
+  {
+   "key": "safe2",
+   "at": 63.3
+  },
+  {
+   "key": "plan2",
+   "at": 64.3
+  },
+  {
+   "key": "do2",
+   "at": 67.8
+  },
+  {
+   "key": "ch2",
+   "at": 81.5
+  },
+  {
+   "key": "endthink",
+   "at": 84.5
+  },
+  {
+   "key": "endcause",
+   "at": 89.5
+  },
+  {
+   "key": "card",
+   "at": 94
+  }
+ ],
+ "팀": {
+  "A": {
+   "이름": "별빛가족",
+   "나이": "초3",
+   "부모": "맡김",
+   "끝": 94.8,
+   "일별분": {
+    "enter": 0.9,
+    "answer": 8.8,
+    "plan": 6,
+    "safe": 2.6,
+    "trial1": 18.6,
+    "build": 14.3,
+    "trial2": 16.8,
+    "concl": 3.5,
+    "card": 0.8
+   },
+   "기다림분": 13.1,
+   "기다림": [
+    {
+     "key": "enter",
+     "from": 0.9,
+     "to": 3,
+     "min": 2.1
+    },
+    {
+     "key": "accel",
+     "from": 6.2,
+     "to": 7.6,
+     "min": 1.4
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "ch1",
+     "from": 41.8,
+     "to": 45,
+     "min": 3.2
+    },
+    {
+     "key": "safe2",
+     "from": 63.3,
+     "to": 64.3,
+     "min": 1
+    }
+   ],
+   "넘침": [
+    {
+     "key": "build",
+     "over": 1.6
+    },
+    {
+     "key": "ch2",
+     "over": 1.8
+    }
+   ],
+   "흥미평균": 2.1,
+   "흥미": [
+    "enter:2",
+    "force:1",
+    "accel:2",
+    "pressure:2",
+    "gas:2",
+    "plan1:2",
+    "do1:2",
+    "ch1:2",
+    "build:1",
+    "action:2",
+    "plan2:2",
+    "do2:3",
+    "ch2:3",
+    "endthink:2",
+    "endcause:2",
+    "card:3"
+   ],
+   "아이비율": "98%"
+  },
+  "B": {
+   "이름": "꼬마 박사",
+   "나이": "초3",
+   "부모": "다해줌",
+   "끝": 94.7,
+   "일별분": {
+    "enter": 0.7,
+    "answer": 5.3,
+    "plan": 3.6,
+    "safe": 1.6,
+    "trial1": 16.2,
+    "build": 12.2,
+    "trial2": 15.5,
+    "concl": 2,
+    "card": 0.7
+   },
+   "기다림분": 27,
+   "기다림": [
+    {
+     "key": "enter",
+     "from": 0.7,
+     "to": 3,
+     "min": 2.3
+    },
+    {
+     "key": "accel",
+     "from": 5.8,
+     "to": 7.6,
+     "min": 1.8
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 18.3,
+     "to": 20,
+     "min": 1.7
+    },
+    {
+     "key": "spread",
+     "from": 36.1,
+     "to": 39.1,
+     "min": 3
+    },
+    {
+     "key": "ch1",
+     "from": 41.4,
+     "to": 45,
+     "min": 3.6
+    },
+    {
+     "key": "wings",
+     "from": 57.7,
+     "to": 59.7,
+     "min": 2
+    },
+    {
+     "key": "action",
+     "from": 60.9,
+     "to": 62.3,
+     "min": 1.4
+    },
+    {
+     "key": "safe2",
+     "from": 63.3,
+     "to": 64.3,
+     "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 66.1,
+     "to": 67.3,
+     "min": 1.2
+    },
+    {
+     "key": "endthink",
+     "from": 86.1,
+     "to": 88.5,
+     "min": 2.4
+    },
+    {
+     "key": "endcause",
+     "from": 91.5,
+     "to": 93,
+     "min": 1.5
+    }
+   ],
+   "넘침": [
+    {
+     "key": "ch2",
+     "over": 0.1
+    }
+   ],
+   "흥미평균": 1.2,
+   "흥미": [
+    "enter:1",
+    "force:1",
+    "accel:1",
+    "pressure:1",
+    "gas:1",
+    "plan1:1",
+    "do1:1",
+    "ch1:1",
+    "build:1",
+    "action:1",
+    "plan2:1",
+    "do2:2",
+    "ch2:2",
+    "endthink:1",
+    "endcause:1",
+    "card:2"
+   ],
+   "아이비율": "0%"
+  },
+  "C": {
+   "이름": "달님 탐험대",
+   "나이": "초4",
+   "부모": "서툼",
+   "끝": 95.2,
+   "일별분": {
+    "enter": 1.3,
+    "answer": 8.5,
+    "plan": 5.8,
+    "safe": 2.4,
+    "trial1": 19,
+    "build": 14.5,
+    "trial2": 12.9,
+    "concl": 3.3,
+    "card": 1.2
+   },
+   "기다림분": 12.5,
+   "기다림": [
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "do1",
+     "from": 34.6,
+     "to": 35.6,
+     "min": 1
+    },
+    {
+     "key": "ch1",
+     "from": 42.7,
+     "to": 45,
+     "min": 2.3
+    },
+    {
+     "key": "safe2",
+     "from": 63.3,
+     "to": 64.3,
+     "min": 1
+    },
+    {
+     "key": "do2",
+     "from": 77.6,
+     "to": 81,
+     "min": 3.4
+    }
+   ],
+   "넘침": [
+    {
+     "key": "spread",
+     "over": 0.7
+    },
+    {
+     "key": "build",
+     "over": 1.8
+    },
+    {
+     "key": "ch2",
+     "over": 1.3
+    }
+   ],
+   "흥미평균": 1.1,
+   "흥미": [
+    "accel:1",
+    "pressure:1",
+    "gas:2",
+    "plan1:1",
+    "do1:1",
+    "ch1:1",
+    "build:1",
+    "action:1",
+    "plan2:1",
+    "do2:1",
+    "ch2:1",
+    "endthink:1",
+    "endcause:1",
+    "card:1"
+   ],
+   "아이비율": "0%"
+  },
+  "D": {
+   "이름": "무지개",
+   "나이": "초5",
+   "부모": "과학",
+   "끝": 94.8,
+   "일별분": {
+    "enter": 0.8,
+    "answer": 12.3,
+    "plan": 5.4,
+    "safe": 1.8,
+    "trial1": 15.7,
+    "build": 12.1,
+    "trial2": 16,
+    "concl": 3,
+    "card": 0.8
+   },
+   "기다림분": 17.4,
+   "기다림": [
+    {
+     "key": "enter",
+     "from": 0.8,
+     "to": 3,
+     "min": 2.2
+    },
+    {
+     "key": "accel",
+     "from": 6.5,
+     "to": 7.6,
+     "min": 1.1
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "spread",
+     "from": 36.1,
+     "to": 39.1,
+     "min": 3
+    },
+    {
+     "key": "ch1",
+     "from": 41.4,
+     "to": 45,
+     "min": 3.6
+    },
+    {
+     "key": "wings",
+     "from": 57.7,
+     "to": 59.7,
+     "min": 2
+    },
+    {
+     "key": "safe2",
+     "from": 63.3,
+     "to": 64.3,
+     "min": 1
+    }
+   ],
+   "넘침": [
+    {
+     "key": "ch2",
+     "over": 0.2
+    }
+   ],
+   "흥미평균": 2,
+   "흥미": [
+    "enter:2",
+    "force:1",
+    "accel:2",
+    "pressure:2",
+    "gas:3",
+    "plan1:2",
+    "do1:2",
+    "ch1:1",
+    "build:1",
+    "action:2",
+    "plan2:2",
+    "do2:3",
+    "ch2:2",
+    "endthink:2",
+    "endcause:2",
+    "card:3"
+   ],
+   "아이비율": "70%"
+  },
+  "E": {
+   "이름": "번개팀",
+   "나이": "초6",
+   "부모": "맡김",
+   "끝": 94.8,
+   "일별분": {
+    "enter": 0.8,
+    "answer": 7.1,
+    "plan": 4,
+    "safe": 1.6,
+    "trial1": 15.7,
+    "build": 11.6,
+    "trial2": 15.5,
+    "concl": 2.3,
+    "card": 0.8
+   },
+   "기다림분": 25.4,
+   "기다림": [
+    {
+     "key": "enter",
+     "from": 0.8,
+     "to": 3,
+     "min": 2.2
+    },
+    {
+     "key": "accel",
+     "from": 6,
+     "to": 7.6,
+     "min": 1.6
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 18.7,
+     "to": 20,
+     "min": 1.3
+    },
+    {
+     "key": "spread",
+     "from": 36.1,
+     "to": 39.1,
+     "min": 3
+    },
+    {
+     "key": "ch1",
+     "from": 41.3,
+     "to": 45,
+     "min": 3.7
+    },
+    {
+     "key": "wings",
+     "from": 57.7,
+     "to": 59.7,
+     "min": 2
+    },
+    {
+     "key": "action",
+     "from": 61.2,
+     "to": 62.3,
+     "min": 1.1
+    },
+    {
+     "key": "safe2",
+     "from": 63.3,
+     "to": 64.3,
+     "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 66.3,
+     "to": 67.3,
+     "min": 1
+    },
+    {
+     "key": "endthink",
+     "from": 86.7,
+     "to": 88.5,
+     "min": 1.8
+    },
+    {
+     "key": "endcause",
+     "from": 91.8,
+     "to": 93,
+     "min": 1.2
+    }
+   ],
+   "넘침": [
+    {
+     "key": "ch2",
+     "over": 0.1
+    }
+   ],
+   "흥미평균": 2.1,
+   "흥미": [
+    "enter:2",
+    "force:1",
+    "accel:2",
+    "pressure:2",
+    "gas:2",
+    "plan1:3",
+    "do1:3",
+    "ch1:1",
+    "build:1",
+    "action:2",
+    "plan2:2",
+    "do2:3",
+    "ch2:2",
+    "endthink:2",
+    "endcause:2",
+    "card:3"
+   ],
+   "아이비율": "98%"
+  },
+  "F": {
+   "이름": "할머니와 나",
+   "나이": "중1",
+   "부모": "서툼",
+   "끝": 95.1,
+   "일별분": {
+    "enter": 1.2,
+    "answer": 9.7,
+    "plan": 5.2,
+    "safe": 2,
+    "trial1": 16.8,
+    "redo": 4,
+    "trial2": 11.1,
+    "card": 1.1
+   },
+   "기다림분": 34.5,
+   "기다림": [
+    {
+     "key": "enter",
+     "from": 1.2,
+     "to": 3,
+     "min": 1.8
+    },
+    {
+     "key": "accel",
+     "from": 6.2,
+     "to": 7.6,
+     "min": 1.4
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "spread",
+     "from": 36.4,
+     "to": 39.1,
+     "min": 2.7
+    },
+    {
+     "key": "ch1",
+     "from": 41.5,
+     "to": 45,
+     "min": 3.5
+    },
+    {
+     "key": "build",
+     "from": 45,
+     "to": 57.2,
+     "min": 12.2
+    },
+    {
+     "key": "wings",
+     "from": 57.7,
+     "to": 59.7,
+     "min": 2
+    },
+    {
+     "key": "safe2",
+     "from": 63.3,
+     "to": 64.3,
+     "min": 1
+    },
+    {
+     "key": "endcause",
+     "from": 89.5,
+     "to": 93,
+     "min": 3.5
+    }
+   ],
+   "넘침": [
+    {
+     "key": "do1",
+     "over": 0.3
+    },
+    {
+     "key": "ch2",
+     "over": 0.7
+    }
+   ],
+   "흥미평균": 1.4,
+   "흥미": [
+    "enter:1",
+    "force:1",
+    "accel:1",
+    "pressure:2",
+    "gas:2",
+    "plan1:2",
+    "do1:2",
+    "ch1:1",
+    "build:1",
+    "action:2",
+    "plan2:1",
+    "do2:1",
+    "ch2:1",
+    "endthink:1",
+    "endcause:2",
+    "card:1"
+   ],
+   "아이비율": "78%"
+  },
+  "G": {
+   "이름": "하늘 탐험대",
+   "나이": "중2",
+   "부모": "맡김",
+   "끝": 94.7,
+   "일별분": {
+    "enter": 0.8,
+    "answer": 6.1,
+    "plan": 3.6,
+    "safe": 1.4,
+    "trial1": 14,
+    "build": 11,
+    "trial2": 9,
+    "concl": 2,
+    "card": 0.7
+   },
+   "기다림분": 36.1,
+   "기다림": [
+    {
+     "key": "enter",
+     "from": 0.8,
+     "to": 3,
+     "min": 2.2
+    },
+    {
+     "key": "accel",
+     "from": 5.9,
+     "to": 7.6,
+     "min": 1.7
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "plan1",
+     "from": 18.4,
+     "to": 20,
+     "min": 1.6
+    },
+    {
+     "key": "do1",
+     "from": 33.7,
+     "to": 35.6,
+     "min": 1.9
+    },
+    {
+     "key": "spread",
+     "from": 36.1,
+     "to": 39.1,
+     "min": 3
+    },
+    {
+     "key": "ch1",
+     "from": 41.1,
+     "to": 45,
+     "min": 3.9
+    },
+    {
+     "key": "build",
+     "from": 56,
+     "to": 57.2,
+     "min": 1.2
+    },
+    {
+     "key": "wings",
+     "from": 57.7,
+     "to": 59.7,
+     "min": 2
+    },
+    {
+     "key": "action",
+     "from": 61,
+     "to": 62.3,
+     "min": 1.3
+    },
+    {
+     "key": "safe2",
+     "from": 63.3,
+     "to": 64.3,
+     "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 66.1,
+     "to": 67.3,
+     "min": 1.2
+    },
+    {
+     "key": "do2",
+     "from": 74.5,
+     "to": 81,
+     "min": 6.5
+    },
+    {
+     "key": "endthink",
+     "from": 86.3,
+     "to": 88.5,
+     "min": 2.2
+    },
+    {
+     "key": "endcause",
+     "from": 91.5,
+     "to": 93,
+     "min": 1.5
+    }
+   ],
+   "넘침": [],
+   "흥미평균": 1.1,
+   "흥미": [
+    "enter:1",
+    "force:1",
+    "accel:1",
+    "pressure:1",
+    "gas:1",
+    "plan1:1",
+    "do1:1",
+    "ch1:1",
+    "build:1",
+    "action:1",
+    "plan2:1",
+    "do2:2",
+    "ch2:0",
+    "endthink:2",
+    "endcause:1",
+    "card:2"
+   ],
+   "아이비율": "98%"
+  },
+  "H": {
+   "이름": "별똥별",
+   "나이": "중2",
+   "부모": "과학",
+   "끝": 94.7,
+   "일별분": {
+    "enter": 0.8,
+    "answer": 7.8,
+    "plan": 4.6,
+    "safe": 1.4,
+    "trial1": 14.2,
+    "build": 11,
+    "trial2": 18,
+    "concl": 2.5,
+    "card": 0.7
+   },
+   "기다림분": 23.7,
+   "기다림": [
+    {
+     "key": "enter",
+     "from": 0.8,
+     "to": 3,
+     "min": 2.2
+    },
+    {
+     "key": "accel",
+     "from": 6.4,
+     "to": 7.6,
+     "min": 1.2
+    },
+    {
+     "key": "concept",
+     "from": 10.8,
+     "to": 12.8,
+     "min": 2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
+    },
+    {
+     "key": "do1",
+     "from": 33.8,
+     "to": 35.6,
+     "min": 1.8
+    },
+    {
+     "key": "spread",
+     "from": 36.1,
+     "to": 39.1,
+     "min": 3
+    },
+    {
+     "key": "ch1",
+     "from": 41.2,
+     "to": 45,
+     "min": 3.8
+    },
+    {
+     "key": "build",
+     "from": 56,
+     "to": 57.2,
+     "min": 1.2
+    },
+    {
+     "key": "wings",
+     "from": 57.7,
+     "to": 59.7,
+     "min": 2
+    },
+    {
+     "key": "safe2",
+     "from": 63.3,
+     "to": 64.3,
+     "min": 1
+    },
+    {
+     "key": "endthink",
+     "from": 87.5,
+     "to": 88.5,
+     "min": 1
+    },
+    {
+     "key": "endcause",
+     "from": 92,
+     "to": 93,
+     "min": 1
+    }
+   ],
+   "넘침": [
+    {
+     "key": "ch2",
+     "over": 3
+    }
+   ],
+   "흥미평균": 1.9,
+   "흥미": [
+    "enter:2",
+    "force:1",
+    "accel:2",
+    "pressure:2",
+    "gas:2",
+    "plan1:2",
+    "do1:3",
+    "ch1:1",
+    "build:1",
+    "action:2",
+    "plan2:2",
+    "do2:3",
+    "ch2:2",
+    "endthink:1",
+    "endcause:2",
+    "card:3"
+   ],
+   "아이비율": "98%"
+  }
+ }
+}
