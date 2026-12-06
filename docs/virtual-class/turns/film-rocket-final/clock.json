@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "ch2",
-  "at": 81.5
+  "key": "endthink",
+  "at": 84.5
  },
  "slides": [
   {
@@ -75,11 +75,15 @@
   {
    "key": "ch2",
    "at": 81.5
+  },
+  {
+   "key": "endthink",
+   "at": 84.5
   }
  ],
  "team": {
   "A": {
-   "clock": 86.3,
+   "clock": 88.3,
    "acts": [
     {
      "slide": "enter",
@@ -323,6 +327,24 @@
      "end": 86.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 57,
+     "start": 86.3,
+     "end": 87.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 57,
+     "start": 87.3,
+     "end": 88.3,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -503,19 +525,31 @@
      "asked": 3,
      "why": "눈으로 고르기로 도전 성공(100%), 아이가 직접 눌러 신남",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 84.5,
+     "score": 2,
+     "asked": 2,
+     "why": "다시 풀기 3문제 중 2개, 세 번째는 한계",
+     "capBy": ""
     }
    ],
-   "kid": 26.5,
+   "kid": 28.5,
    "parent": 0.5,
    "spill": [
     {
      "key": "build",
      "over": 1.6
+    },
+    {
+     "key": "ch2",
+     "over": 1.8
     }
    ]
   },
   "B": {
-   "clock": 84.6,
+   "clock": 86.1,
    "acts": [
     {
      "slide": "enter",
@@ -741,6 +775,33 @@
      "end": 84.6,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 32,
+     "start": 84.6,
+     "end": 85.1,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 32,
+     "start": 85.1,
+     "end": 85.6,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 32,
+     "start": 85.6,
+     "end": 86.1,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -933,13 +994,27 @@
      "asked": 2,
      "why": "아빠가 쏘고 4→5발, 도전 못 함(한계)",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 84.5,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 3문제 다 풂, 아들은 구경",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 25
+   "parent": 28,
+   "spill": [
+    {
+     "key": "ch2",
+     "over": 0.1
+    }
+   ]
   },
   "C": {
-   "clock": 85.8,
+   "clock": 88,
    "acts": [
     {
      "slide": "accel",
@@ -1129,6 +1204,24 @@
      "end": 85.8,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 64,
+     "start": 85.8,
+     "end": 86.9,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 64,
+     "start": 86.9,
+     "end": 88,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -1287,10 +1380,18 @@
      "asked": 1,
      "why": "② 한 발만 쏘고 도전 화면으로 넘어와 멈춤, 엄마 헤맴",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 84.5,
+     "score": 1,
+     "asked": 1,
+     "why": "도전·쏘기 못 마치고 다시 풀기로 넘어옴, 3번째는 한계",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 21,
+   "parent": 23,
    "spill": [
     {
      "key": "spread",
@@ -1299,11 +1400,15 @@
     {
      "key": "build",
      "over": 1.8
+    },
+    {
+     "key": "ch2",
+     "over": 1.3
     }
    ]
   },
   "D": {
-   "clock": 84.7,
+   "clock": 88.3,
    "acts": [
     {
      "slide": "enter",
@@ -1529,6 +1634,33 @@
      "end": 84.7,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 74,
+     "start": 84.7,
+     "end": 85.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 74,
+     "start": 85.9,
+     "end": 87.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 74,
+     "start": 87.1,
+     "end": 88.3,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1709,13 +1841,27 @@
      "asked": 2,
      "why": "엄마와 같이 쏘고 5발, 도전 못 함(한계)",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 84.5,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 3문제 풀고 엄마 덧붙임",
+     "capBy": ""
     }
    ],
-   "kid": 16,
-   "parent": 9
+   "kid": 19,
+   "parent": 9,
+   "spill": [
+    {
+     "key": "ch2",
+     "over": 0.2
+    }
+   ]
   },
   "E": {
-   "clock": 84.6,
+   "clock": 86.7,
    "acts": [
     {
      "slide": "enter",
@@ -1941,6 +2087,33 @@
      "end": 84.6,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 42,
+     "start": 84.6,
+     "end": 85.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 42,
+     "start": 85.3,
+     "end": 86,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 42,
+     "start": 86,
+     "end": 86.7,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -2145,13 +2318,27 @@
      "asked": 2,
      "why": "빠르게 5발, 도전 못 함(한계)",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 84.5,
+     "score": 2,
+     "asked": 2,
+     "why": "바로 3문제 다 맞힘, 기다림",
+     "capBy": ""
     }
    ],
-   "kid": 24.5,
-   "parent": 0.5
+   "kid": 27.5,
+   "parent": 0.5,
+   "spill": [
+    {
+     "key": "ch2",
+     "over": 0.1
+    }
+   ]
   },
   "F": {
-   "clock": 85.2,
+   "clock": 88.2,
    "acts": [
     {
      "slide": "enter",
@@ -2359,6 +2546,33 @@
      "end": 85.2,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 58,
+     "start": 85.2,
+     "end": 86.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 58,
+     "start": 86.2,
+     "end": 87.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 58,
+     "start": 87.2,
+     "end": 88.2,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -2563,19 +2777,31 @@
      "asked": 1,
      "why": "② 를 고르라는 안내(\"값을 하나 바꿔요\")에 막힘, 앞코 변인 없음",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 84.5,
+     "score": 1,
+     "asked": 1,
+     "why": "손자가 풀지만 앞 쏘기 못 마친 채 넘어옴",
+     "capBy": ""
     }
    ],
-   "kid": 17,
+   "kid": 20,
    "parent": 6,
    "spill": [
     {
      "key": "do1",
      "over": 0.3
+    },
+    {
+     "key": "ch2",
+     "over": 0.7
     }
    ]
   },
   "G": {
-   "clock": 84.5,
+   "clock": 86.3,
    "acts": [
     {
      "slide": "enter",
@@ -2781,6 +3007,33 @@
      "sec": 177,
      "start": 81.5,
      "end": 84.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 37,
+     "start": 84.5,
+     "end": 85.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 37,
+     "start": 85.1,
+     "end": 85.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "endthink",
+     "kind": "answer",
+     "sec": 37,
+     "start": 85.7,
+     "end": 86.3,
      "who": "아이",
      "note": ""
     }
@@ -2993,9 +3246,17 @@
      "asked": 3,
      "why": "한 발씩 쏘고 도전 107%로 성공해서 흥미가 오름",
      "capBy": "기다림 6.5분"
+    },
+    {
+     "slide": "endthink",
+     "at": 84.5,
+     "score": 2,
+     "asked": 2,
+     "why": "교사 물음에 인정한 뒤 다시 풀기는 대충 맞힘",
+     "capBy": ""
     }
    ],
-   "kid": 22.5,
+   "kid": 25.5,
    "parent": 0.5
   },
   "H": {
@@ -3444,10 +3705,24 @@
      "asked": 2,
      "why": "6발째까지 쏘고 도전 못 함(한계)",
      "capBy": ""
+    },
+    {
+     "slide": "endthink",
+     "at": 84.5,
+     "score": 1,
+     "asked": 1,
+     "why": "앞 쏘기·도전이 안 끝난 채 넘어와 시작 못 함(한계)",
+     "capBy": ""
     }
    ],
    "kid": 25.5,
-   "parent": 0.5
+   "parent": 0.5,
+   "spill": [
+    {
+     "key": "ch2",
+     "over": 3
+    }
+   ]
   }
  }
 }
