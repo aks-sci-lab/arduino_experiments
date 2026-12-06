@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "plan2",
-  "at": 64.3
+  "key": "do2",
+  "at": 67.8
  },
  "slides": [
   {
@@ -67,11 +67,15 @@
   {
    "key": "plan2",
    "at": 64.3
+  },
+  {
+   "key": "do2",
+   "at": 67.8
   }
  ],
  "team": {
   "A": {
-   "clock": 67.3,
+   "clock": 81.1,
    "acts": [
     {
      "slide": "enter",
@@ -243,6 +247,60 @@
      "end": 67.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 76,
+     "start": 67.8,
+     "end": 69.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 142,
+     "start": 69.1,
+     "end": 71.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 142,
+     "start": 71.5,
+     "end": 73.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 142,
+     "start": 73.9,
+     "end": 76.3,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 142,
+     "start": 76.3,
+     "end": 78.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 142,
+     "start": 78.7,
+     "end": 81.1,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -407,9 +465,17 @@
      "asked": 2,
      "why": "아이가 그림 고르고 엄마 기다림",
      "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 67.8,
+     "score": 3,
+     "asked": 3,
+     "why": "👀 눈으로 5발, 아이가 직접 보고 고름, 신남",
+     "capBy": ""
     }
    ],
-   "kid": 18.5,
+   "kid": 24.5,
    "parent": 0.5,
    "spill": [
     {
@@ -419,7 +485,7 @@
    ]
   },
   "B": {
-   "clock": 66.1,
+   "clock": 81,
    "acts": [
     {
      "slide": "enter",
@@ -591,6 +657,51 @@
      "end": 66.1,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 49,
+     "start": 67.8,
+     "end": 68.6,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 186,
+     "start": 68.6,
+     "end": 71.7,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 186,
+     "start": 71.7,
+     "end": 74.8,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 186,
+     "start": 74.8,
+     "end": 77.9,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 186,
+     "start": 77.9,
+     "end": 81,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -671,6 +782,12 @@
      "from": 63.3,
      "to": 64.3,
      "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 66.1,
+     "to": 67.3,
+     "min": 1.2
     }
    ],
    "mood": [
@@ -761,13 +878,21 @@
      "asked": 1,
      "why": "아빠가 정하고 아들은 딴짓",
      "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 67.8,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠가 세 곳 누르기, 아들은 발사 때만 신남, 4발",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 19
+   "parent": 24
   },
   "C": {
-   "clock": 67.2,
+   "clock": 77.6,
    "acts": [
     {
      "slide": "accel",
@@ -921,6 +1046,33 @@
      "end": 67.2,
      "who": "부모",
      "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 72,
+     "start": 67.8,
+     "end": 69,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 260,
+     "start": 69,
+     "end": 73.3,
+     "who": "부모",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 260,
+     "start": 73.3,
+     "end": 77.6,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -977,6 +1129,12 @@
      "from": 63.3,
      "to": 64.3,
      "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 67.2,
+     "to": 67.3,
+     "min": 0.1
     }
    ],
    "mood": [
@@ -1051,10 +1209,18 @@
      "asked": 1,
      "why": "엄마가 단추 찾기 느림, 까닭 건너뜀",
      "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 67.8,
+     "score": 1,
+     "asked": 1,
+     "why": "엄마 서툴러 2발만, ② 못 쏨",
+     "capBy": ""
     }
    ],
    "kid": 0,
-   "parent": 17,
+   "parent": 20,
    "spill": [
     {
      "key": "spread",
@@ -1067,7 +1233,7 @@
    ]
   },
   "D": {
-   "clock": 67,
+   "clock": 81.5,
    "acts": [
     {
      "slide": "enter",
@@ -1239,6 +1405,51 @@
      "end": 67,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 52,
+     "start": 67.8,
+     "end": 68.7,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 192,
+     "start": 68.7,
+     "end": 71.9,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 192,
+     "start": 71.9,
+     "end": 75.1,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 192,
+     "start": 75.1,
+     "end": 78.3,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 192,
+     "start": 78.3,
+     "end": 81.5,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -1307,6 +1518,12 @@
      "from": 63.3,
      "to": 64.3,
      "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 67,
+     "to": 67.3,
+     "min": 0.3
     }
    ],
    "mood": [
@@ -1397,13 +1614,21 @@
      "asked": 2,
      "why": "엄마와 까닭 의논",
      "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 67.8,
+     "score": 3,
+     "asked": 3,
+     "why": "엄마와 함께 쏘며 신남 4발",
+     "capBy": ""
     }
    ],
-   "kid": 13,
-   "parent": 6
+   "kid": 15.5,
+   "parent": 8.5
   },
   "E": {
-   "clock": 66.3,
+   "clock": 81,
    "acts": [
     {
      "slide": "enter",
@@ -1575,6 +1800,51 @@
      "end": 66.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 48,
+     "start": 67.8,
+     "end": 68.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 188,
+     "start": 68.6,
+     "end": 71.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 188,
+     "start": 71.7,
+     "end": 74.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 188,
+     "start": 74.8,
+     "end": 77.9,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 188,
+     "start": 77.9,
+     "end": 81,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1667,6 +1937,12 @@
      "from": 63.3,
      "to": 64.3,
      "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 66.3,
+     "to": 67.3,
+     "min": 1
     }
    ],
    "mood": [
@@ -1757,13 +2033,21 @@
      "asked": 2,
      "why": "빠르게 정하고 까닭 직접",
      "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 67.8,
+     "score": 3,
+     "asked": 3,
+     "why": "빠르게 4발, 발사에 신남",
+     "capBy": ""
     }
    ],
-   "kid": 18.5,
+   "kid": 23.5,
    "parent": 0.5
   },
   "F": {
-   "clock": 66.9,
+   "clock": 80.2,
    "acts": [
     {
      "slide": "enter",
@@ -1926,6 +2210,42 @@
      "end": 66.9,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "redo",
+     "sec": 240,
+     "start": 67.8,
+     "end": 71.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 57,
+     "start": 71.8,
+     "end": 72.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 222,
+     "start": 72.8,
+     "end": 76.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 222,
+     "start": 76.5,
+     "end": 80.2,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -2012,6 +2332,12 @@
      "from": 63.3,
      "to": 64.3,
      "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 66.9,
+     "to": 67.3,
+     "min": 0.4
     }
    ],
    "mood": [
@@ -2102,9 +2428,17 @@
      "asked": 1,
      "why": "앞코 변인이 없어 날개로 바꿈, 보내자 다시 만들기 화면으로 돌아와 멈춤",
      "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 67.8,
+     "score": 1,
+     "asked": 1,
+     "why": "만들기 마저 하느라 2발만",
+     "capBy": ""
     }
    ],
-   "kid": 12,
+   "kid": 16,
    "parent": 6,
    "spill": [
     {
@@ -2114,7 +2448,7 @@
    ]
   },
   "G": {
-   "clock": 66.1,
+   "clock": 74.5,
    "acts": [
     {
      "slide": "enter",
@@ -2286,6 +2620,33 @@
      "end": 66.1,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 39,
+     "start": 67.8,
+     "end": 68.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 68.5,
+     "end": 71.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 71.5,
+     "end": 74.5,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -2378,6 +2739,12 @@
      "from": 63.3,
      "to": 64.3,
      "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 66.1,
+     "to": 67.3,
+     "min": 1.2
     }
    ],
    "mood": [
@@ -2468,13 +2835,21 @@
      "asked": 1,
      "why": "\"시시해\" 대충, 까닭 건너뜀",
      "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 67.8,
+     "score": 2,
+     "asked": 2,
+     "why": "한 발씩 쏘고 끝 \"한 번이면 됐지\"",
+     "capBy": ""
     }
    ],
-   "kid": 18.5,
+   "kid": 21.5,
    "parent": 0.5
   },
   "H": {
-   "clock": 66.6,
+   "clock": 80.5,
    "acts": [
     {
      "slide": "enter",
@@ -2646,6 +3021,51 @@
      "end": 66.6,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "safe",
+     "sec": 39,
+     "start": 67.8,
+     "end": 68.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 68.5,
+     "end": 71.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 71.5,
+     "end": 74.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 74.5,
+     "end": 77.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "do2",
+     "kind": "trial2",
+     "sec": 177,
+     "start": 77.5,
+     "end": 80.5,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -2738,6 +3158,12 @@
      "from": 63.3,
      "to": 64.3,
      "min": 1
+    },
+    {
+     "key": "plan2",
+     "from": 66.6,
+     "to": 67.3,
+     "min": 0.7
     }
    ],
    "mood": [
@@ -2828,9 +3254,17 @@
      "asked": 2,
      "why": "까닭을 길게 씀, 다른 팀과 견줌",
      "capBy": ""
+    },
+    {
+     "slide": "do2",
+     "at": 67.8,
+     "score": 3,
+     "asked": 3,
+     "why": "경쟁하듯 4발, 신남",
+     "capBy": ""
     }
    ],
-   "kid": 18.5,
+   "kid": 23.5,
    "parent": 0.5
   }
  }
