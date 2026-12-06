@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "build",
-  "at": 45
+  "key": "action",
+  "at": 61.8
  },
  "slides": [
   {
@@ -47,11 +47,19 @@
   {
    "key": "build",
    "at": 45
+  },
+  {
+   "key": "wings",
+   "at": 59.8
+  },
+  {
+   "key": "action",
+   "at": 61.8
   }
  ],
  "team": {
   "A": {
-   "clock": 59.3,
+   "clock": 63.8,
    "acts": [
     {
      "slide": "enter",
@@ -160,6 +168,24 @@
      "end": 59.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 61,
+     "start": 61.8,
+     "end": 62.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 61,
+     "start": 62.8,
+     "end": 63.8,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -210,6 +236,12 @@
      "from": 30.3,
      "to": 45,
      "min": 14.7
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -284,9 +316,17 @@
      "asked": 2,
      "why": "아이가 그림 보며 천천히 만듦, 엄마 도움",
      "capBy": "기다림 14.7분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 읽고 작용반작용 틀림",
+     "capBy": ""
     }
    ],
-   "kid": 11.5,
+   "kid": 13.5,
    "parent": 0.5,
    "spill": [
     {
@@ -296,7 +336,7 @@
    ]
   },
   "B": {
-   "clock": 57.2,
+   "clock": 63,
    "acts": [
     {
      "slide": "enter",
@@ -414,6 +454,24 @@
      "end": 57.2,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 33,
+     "start": 61.8,
+     "end": 62.4,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 33,
+     "start": 62.4,
+     "end": 63,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -476,6 +534,18 @@
      "from": 31.9,
      "to": 45,
      "min": 13.1
+    },
+    {
+     "key": "build",
+     "from": 57.2,
+     "to": 59.3,
+     "min": 2.1
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -550,13 +620,21 @@
      "asked": 2,
      "why": "아빠와 아들이 같이 만듦(아들이 직접 붙임)",
      "capBy": "기다림 13.1분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠와 아들이 같이 고름",
+     "capBy": ""
     }
    ],
-   "kid": 4.5,
-   "parent": 8.5
+   "kid": 5.5,
+   "parent": 9.5
   },
   "C": {
-   "clock": 59.5,
+   "clock": 64,
    "acts": [
     {
      "slide": "accel",
@@ -656,6 +734,24 @@
      "end": 59.5,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 67,
+     "start": 61.8,
+     "end": 62.9,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 67,
+     "start": 62.9,
+     "end": 64,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -688,6 +784,12 @@
      "from": 31.7,
      "to": 45,
      "min": 13.3
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -746,10 +848,18 @@
      "asked": 1,
      "why": "엄마가 서툴러 오래, 아이가 도움",
      "capBy": "기다림 13.3분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 1,
+     "asked": 1,
+     "why": "엄마가 읽어 주고 둘 다 틀림",
+     "capBy": ""
     }
    ],
-   "kid": 4.5,
-   "parent": 6.5,
+   "kid": 5.5,
+   "parent": 7.5,
    "spill": [
     {
      "key": "do1",
@@ -758,7 +868,7 @@
    ]
   },
   "D": {
-   "clock": 57.1,
+   "clock": 64.4,
    "acts": [
     {
      "slide": "enter",
@@ -867,6 +977,24 @@
      "end": 57.1,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 77,
+     "start": 61.8,
+     "end": 63.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 77,
+     "start": 63.1,
+     "end": 64.4,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -911,6 +1039,18 @@
      "from": 29.6,
      "to": 45,
      "min": 15.4
+    },
+    {
+     "key": "build",
+     "from": 57.1,
+     "to": 59.3,
+     "min": 2.2
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -985,13 +1125,21 @@
      "asked": 3,
      "why": "엄마와 같이 만들며 신남",
      "capBy": "기다림 15.4분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "아이 풀고 엄마 덧붙임",
+     "capBy": ""
     }
    ],
-   "kid": 10.5,
+   "kid": 12.5,
    "parent": 1.5
   },
   "E": {
-   "clock": 56.6,
+   "clock": 63.2,
    "acts": [
     {
      "slide": "enter",
@@ -1109,6 +1257,24 @@
      "end": 56.6,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 44,
+     "start": 61.8,
+     "end": 62.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 44,
+     "start": 62.5,
+     "end": 63.2,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1171,6 +1337,18 @@
      "from": 31.7,
      "to": 45,
      "min": 13.3
+    },
+    {
+     "key": "build",
+     "from": 56.6,
+     "to": 59.3,
+     "min": 2.7
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -1245,13 +1423,21 @@
      "asked": 3,
      "why": "빠르게 만들고 기다림",
      "capBy": "기다림 13.3분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 맞힘",
+     "capBy": ""
     }
    ],
-   "kid": 13,
+   "kid": 15,
    "parent": 0
   },
   "F": {
-   "clock": 60.1,
+   "clock": 63.8,
    "acts": [
     {
      "slide": "enter",
@@ -1369,6 +1555,24 @@
      "end": 60.1,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 61,
+     "start": 61.8,
+     "end": 62.8,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 61,
+     "start": 62.8,
+     "end": 63.8,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1425,6 +1629,12 @@
      "from": 32.1,
      "to": 45,
      "min": 12.9
+    },
+    {
+     "key": "wings",
+     "from": 60.1,
+     "to": 61.8,
+     "min": 1.7
     }
    ],
    "mood": [
@@ -1499,13 +1709,27 @@
      "asked": 1,
      "why": "꼼꼼히 만드느라 한계에 걸림",
      "capBy": "기다림 12.9분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 질량 문제 틀림",
+     "capBy": ""
     }
    ],
-   "kid": 8,
-   "parent": 5
+   "kid": 10,
+   "parent": 5,
+   "spill": [
+    {
+     "key": "build",
+     "over": 0.3
+    }
+   ]
   },
   "G": {
-   "clock": 56,
+   "clock": 63.2,
    "acts": [
     {
      "slide": "enter",
@@ -1632,6 +1856,24 @@
      "end": 56,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 39,
+     "start": 61.8,
+     "end": 62.5,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 39,
+     "start": 62.5,
+     "end": 63.2,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1694,6 +1936,18 @@
      "from": 33.3,
      "to": 45,
      "min": 11.7
+    },
+    {
+     "key": "build",
+     "from": 56,
+     "to": 59.3,
+     "min": 3.3
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -1768,13 +2022,21 @@
      "asked": 2,
      "why": "만지는 활동이라 참여",
      "capBy": "기다림 11.7분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 1,
+     "asked": 1,
+     "why": "대충 맞힘",
+     "capBy": ""
     }
    ],
-   "kid": 14,
+   "kid": 16,
    "parent": 0
   },
   "H": {
-   "clock": 56,
+   "clock": 64.2,
    "acts": [
     {
      "slide": "enter",
@@ -1892,6 +2154,24 @@
      "end": 56,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 69,
+     "start": 61.8,
+     "end": 63,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "action",
+     "kind": "answer",
+     "sec": 69,
+     "start": 63,
+     "end": 64.2,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1954,6 +2234,18 @@
      "from": 31.4,
      "to": 45,
      "min": 13.6
+    },
+    {
+     "key": "build",
+     "from": 56,
+     "to": 59.3,
+     "min": 3.3
+    },
+    {
+     "key": "wings",
+     "from": 59.8,
+     "to": 61.8,
+     "min": 2
     }
    ],
    "mood": [
@@ -2028,15 +2320,24 @@
      "asked": 2,
      "why": "빠르게 만들고 견줌",
      "capBy": "기다림 13.6분"
+    },
+    {
+     "slide": "action",
+     "at": 61.8,
+     "score": 2,
+     "asked": 2,
+     "why": "맞히고 점수 궁금",
+     "capBy": ""
     }
    ],
-   "kid": 13,
+   "kid": 15,
    "parent": 0
   }
  },
  "look": {
   "enter": true,
   "concept": true,
-  "safe1": true
+  "safe1": true,
+  "wings": true
  }
 }
