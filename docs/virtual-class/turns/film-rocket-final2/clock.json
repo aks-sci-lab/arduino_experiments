@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "gas",
-  "at": 12.8
+  "key": "plan1",
+  "at": 16
  },
  "slides": [
   {
@@ -27,11 +27,19 @@
   {
    "key": "gas",
    "at": 12.8
+  },
+  {
+   "key": "safe1",
+   "at": 15
+  },
+  {
+   "key": "plan1",
+   "at": 16
   }
  ],
  "team": {
   "A": {
-   "clock": 13.7,
+   "clock": 20,
    "acts": [
     {
      "slide": "enter",
@@ -77,6 +85,24 @@
      "end": 13.7,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 57,
+     "start": 16,
+     "end": 17,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 178,
+     "start": 17,
+     "end": 20,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -109,6 +135,18 @@
      "from": 10.8,
      "to": 12.8,
      "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.7,
+     "to": 14,
+     "min": 0.3
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
     }
    ],
    "mood": [
@@ -151,13 +189,21 @@
      "asked": 2,
      "why": "아이가 읽고 맞게 고름",
      "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 2,
+     "asked": 2,
+     "why": "아이가 그림 보고 고름",
+     "capBy": ""
     }
    ],
-   "kid": 4.5,
+   "kid": 6.5,
    "parent": 0.5
   },
   "B": {
-   "clock": 13.3,
+   "clock": 18.3,
    "acts": [
     {
      "slide": "enter",
@@ -203,6 +249,24 @@
      "end": 13.3,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 32,
+     "start": 16,
+     "end": 16.5,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 109,
+     "start": 16.5,
+     "end": 18.3,
+     "who": "부모",
+     "note": ""
     }
    ],
    "idle": [
@@ -235,6 +299,18 @@
      "from": 10.8,
      "to": 12.8,
      "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.3,
+     "to": 14,
+     "min": 0.7
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
     }
    ],
    "mood": [
@@ -277,13 +353,21 @@
      "asked": 1,
      "why": "아빠가 고름, 아들 딴짓",
      "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 정하고 까닭도 말함, 아들 딴짓",
+     "capBy": ""
     }
    ],
-   "kid": 1,
-   "parent": 4
+   "kid": 1.5,
+   "parent": 5.5
   },
   "C": {
-   "clock": 13.8,
+   "clock": 20,
    "acts": [
     {
      "slide": "accel",
@@ -320,6 +404,24 @@
      "end": 13.8,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 64,
+     "start": 16,
+     "end": 17.1,
+     "who": "둘",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 172,
+     "start": 17.1,
+     "end": 20,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -334,6 +436,18 @@
      "from": 10.8,
      "to": 12.8,
      "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.8,
+     "to": 14,
+     "min": 0.2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
     }
    ],
    "mood": [
@@ -360,13 +474,21 @@
      "asked": 2,
      "why": "엄마와 \"물이 무거워지나?\" 틀린 답, 아이 호기심",
      "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 1,
+     "asked": 1,
+     "why": "엄마 단추 느림, 까닭 건너뜀",
+     "capBy": ""
     }
    ],
-   "kid": 1,
-   "parent": 3
+   "kid": 2,
+   "parent": 4
   },
   "D": {
-   "clock": 14,
+   "clock": 19.9,
    "acts": [
     {
      "slide": "enter",
@@ -412,6 +534,24 @@
      "end": 14,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 74,
+     "start": 16,
+     "end": 17.2,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 161,
+     "start": 17.2,
+     "end": 19.9,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -432,6 +572,12 @@
      "from": 10.8,
      "to": 12.8,
      "min": 2
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
     }
    ],
    "mood": [
@@ -474,13 +620,21 @@
      "asked": 3,
      "why": "아이 바로 맞힘, 점수에 신남",
      "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마와 까닭 의논",
+     "capBy": ""
     }
    ],
-   "kid": 4.5,
-   "parent": 0.5
+   "kid": 6,
+   "parent": 1
   },
   "E": {
-   "clock": 13.5,
+   "clock": 18.7,
    "acts": [
     {
      "slide": "enter",
@@ -526,6 +680,24 @@
      "end": 13.5,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 42,
+     "start": 16,
+     "end": 16.7,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 122,
+     "start": 16.7,
+     "end": 18.7,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -558,6 +730,18 @@
      "from": 10.8,
      "to": 12.8,
      "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.5,
+     "to": 14,
+     "min": 0.5
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
     }
    ],
    "mood": [
@@ -600,13 +784,21 @@
      "asked": 2,
      "why": "바로 맞히고 기다림",
      "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 3,
+     "asked": 3,
+     "why": "빠르게 정하고 까닭 직접",
+     "capBy": ""
     }
    ],
-   "kid": 5,
+   "kid": 7,
    "parent": 0
   },
   "F": {
-   "clock": 13.7,
+   "clock": 19.6,
    "acts": [
     {
      "slide": "enter",
@@ -652,6 +844,24 @@
      "end": 13.7,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 58,
+     "start": 16,
+     "end": 17,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 154,
+     "start": 17,
+     "end": 19.6,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -684,6 +894,18 @@
      "from": 10.8,
      "to": 12.8,
      "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.7,
+     "to": 14,
+     "min": 0.3
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
     }
    ],
    "mood": [
@@ -726,13 +948,21 @@
      "asked": 2,
      "why": "손자가 맞게 고름",
      "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 2,
+     "asked": 2,
+     "why": "손자가 정하고 할머니 지켜봄",
+     "capBy": ""
     }
    ],
-   "kid": 2,
+   "kid": 4,
    "parent": 3
   },
   "G": {
-   "clock": 13.4,
+   "clock": 18.4,
    "acts": [
     {
      "slide": "enter",
@@ -778,6 +1008,24 @@
      "end": 13.4,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 37,
+     "start": 16,
+     "end": 16.6,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 105,
+     "start": 16.6,
+     "end": 18.4,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -810,6 +1058,18 @@
      "from": 10.8,
      "to": 12.8,
      "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.4,
+     "to": 14,
+     "min": 0.6
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
     }
    ],
    "mood": [
@@ -852,13 +1112,21 @@
      "asked": 1,
      "why": "대충 맞게",
      "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 1,
+     "asked": 1,
+     "why": "\"시시해\" 까닭 건너뜀",
+     "capBy": ""
     }
    ],
-   "kid": 5,
+   "kid": 7,
    "parent": 0
   },
   "H": {
-   "clock": 13.9,
+   "clock": 19.4,
    "acts": [
     {
      "slide": "enter",
@@ -904,6 +1172,24 @@
      "end": 13.9,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "answer",
+     "sec": 67,
+     "start": 16,
+     "end": 17.1,
+     "who": "아이",
+     "note": ""
+    },
+    {
+     "slide": "plan1",
+     "kind": "plan",
+     "sec": 135,
+     "start": 17.1,
+     "end": 19.4,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -936,6 +1222,18 @@
      "from": 10.8,
      "to": 12.8,
      "min": 2
+    },
+    {
+     "key": "gas",
+     "from": 13.9,
+     "to": 14,
+     "min": 0.1
+    },
+    {
+     "key": "safe1",
+     "from": 15,
+     "to": 16,
+     "min": 1
     }
    ],
    "mood": [
@@ -978,14 +1276,23 @@
      "asked": 2,
      "why": "빠르게 맞히고 점수 궁금",
      "capBy": ""
+    },
+    {
+     "slide": "plan1",
+     "at": 16,
+     "score": 2,
+     "asked": 2,
+     "why": "까닭 길게, 다른 팀과 견줌",
+     "capBy": ""
     }
    ],
-   "kid": 5,
+   "kid": 7,
    "parent": 0
   }
  },
  "look": {
   "enter": true,
-  "concept": true
+  "concept": true,
+  "safe1": true
  }
 }
