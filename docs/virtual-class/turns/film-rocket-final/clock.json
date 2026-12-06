@@ -1,0 +1,211 @@
+{
+ "slide": {
+  "key": "enter",
+  "at": 0
+ },
+ "slides": [
+  {
+   "key": "enter",
+   "at": 0
+  }
+ ],
+ "team": {
+  "A": {
+   "clock": 0.9,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 55,
+     "start": 0,
+     "end": 0.9,
+     "who": "둘",
+     "note": ""
+    }
+   ],
+   "idle": [],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 2,
+     "asked": 2,
+     "why": "엄마가 기다려 주며 딸이 팀 이름 입력",
+     "capBy": ""
+    }
+   ],
+   "kid": 0.5,
+   "parent": 0.5
+  },
+  "B": {
+   "clock": 0.7,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 44,
+     "start": 0,
+     "end": 0.7,
+     "who": "부모",
+     "note": ""
+    }
+   ],
+   "idle": [],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 1,
+     "asked": 1,
+     "why": "아빠가 폰을 쥐고 이름 입력, 아들은 옆에서 구경",
+     "capBy": ""
+    }
+   ],
+   "kid": 0,
+   "parent": 1
+  },
+  "C": {
+   "clock": null,
+   "acts": [],
+   "idle": [],
+   "mood": [],
+   "kid": 0,
+   "parent": 0
+  },
+  "D": {
+   "clock": 0.8,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 49,
+     "start": 0,
+     "end": 0.8,
+     "who": "둘",
+     "note": ""
+    }
+   ],
+   "idle": [],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 2,
+     "asked": 2,
+     "why": "아들이 이름 입력, 엄마가 설명 덧붙임",
+     "capBy": ""
+    }
+   ],
+   "kid": 0.5,
+   "parent": 0.5
+  },
+  "E": {
+   "clock": 0.8,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 49,
+     "start": 0,
+     "end": 0.8,
+     "who": "둘",
+     "note": ""
+    }
+   ],
+   "idle": [],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 2,
+     "asked": 2,
+     "why": "빠르게 입장하고 대기",
+     "capBy": ""
+    }
+   ],
+   "kid": 0.5,
+   "parent": 0.5
+  },
+  "F": {
+   "clock": 1.2,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 69,
+     "start": 0,
+     "end": 1.2,
+     "who": "부모",
+     "note": ""
+    }
+   ],
+   "idle": [],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 1,
+     "asked": 1,
+     "why": "할머니가 폰을 쥐고 천천히 입력",
+     "capBy": ""
+    }
+   ],
+   "kid": 0,
+   "parent": 1
+  },
+  "G": {
+   "clock": 0.8,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 46,
+     "start": 0,
+     "end": 0.8,
+     "who": "둘",
+     "note": ""
+    }
+   ],
+   "idle": [],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 1,
+     "asked": 1,
+     "why": "\"시시해\" 하며 이름만 대충 입력",
+     "capBy": ""
+    }
+   ],
+   "kid": 0.5,
+   "parent": 0.5
+  },
+  "H": {
+   "clock": 0.8,
+   "acts": [
+    {
+     "slide": "enter",
+     "kind": "enter",
+     "sec": 46,
+     "start": 0,
+     "end": 0.8,
+     "who": "둘",
+     "note": ""
+    }
+   ],
+   "idle": [],
+   "mood": [
+    {
+     "slide": "enter",
+     "at": 0,
+     "score": 2,
+     "asked": 2,
+     "why": "아빠와 경쟁하듯 빠르게 입장",
+     "capBy": ""
+    }
+   ],
+   "kid": 0.5,
+   "parent": 0.5
+  }
+ }
+}
