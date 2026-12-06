@@ -1,7 +1,7 @@
 {
  "slide": {
-  "key": "ch1",
-  "at": 27.3
+  "key": "build",
+  "at": 45
  },
  "slides": [
   {
@@ -43,11 +43,15 @@
   {
    "key": "ch1",
    "at": 27.3
+  },
+  {
+   "key": "build",
+   "at": 45
   }
  ],
  "team": {
   "A": {
-   "clock": 30.3,
+   "clock": 59.3,
    "acts": [
     {
      "slide": "enter",
@@ -147,6 +151,15 @@
      "end": 30.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 858,
+     "start": 45,
+     "end": 59.3,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -191,6 +204,12 @@
      "from": 15,
      "to": 16,
      "min": 1
+    },
+    {
+     "key": "ch1",
+     "from": 30.3,
+     "to": 45,
+     "min": 14.7
     }
    ],
    "mood": [
@@ -257,9 +276,17 @@
      "asked": 3,
      "why": "한 번에 도전 성공, 아이가 환호",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 2,
+     "why": "아이가 그림 보며 천천히 만듦, 엄마 도움",
+     "capBy": "기다림 14.7분"
     }
    ],
-   "kid": 10.5,
+   "kid": 11.5,
    "parent": 0.5,
    "spill": [
     {
@@ -269,7 +296,7 @@
    ]
   },
   "B": {
-   "clock": 31.9,
+   "clock": 57.2,
    "acts": [
     {
      "slide": "enter",
@@ -378,6 +405,15 @@
      "end": 31.9,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 729,
+     "start": 45,
+     "end": 57.2,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -434,6 +470,12 @@
      "from": 26.3,
      "to": 26.8,
      "min": 0.5
+    },
+    {
+     "key": "ch1",
+     "from": 31.9,
+     "to": 45,
+     "min": 13.1
     }
    ],
    "mood": [
@@ -500,13 +542,21 @@
      "asked": 2,
      "why": "실패 뒤 10 mL 로 바꿔 성공, 아들이 처음으로 직접 말함",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 2,
+     "why": "아빠와 아들이 같이 만듦(아들이 직접 붙임)",
+     "capBy": "기다림 13.1분"
     }
    ],
-   "kid": 4,
-   "parent": 8
+   "kid": 4.5,
+   "parent": 8.5
   },
   "C": {
-   "clock": 31.7,
+   "clock": 59.5,
    "acts": [
     {
      "slide": "accel",
@@ -597,6 +647,15 @@
      "end": 31.7,
      "who": "둘",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 871,
+     "start": 45,
+     "end": 59.5,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -623,6 +682,12 @@
      "from": 15,
      "to": 16,
      "min": 1
+    },
+    {
+     "key": "ch1",
+     "from": 31.7,
+     "to": 45,
+     "min": 13.3
     }
    ],
    "mood": [
@@ -673,10 +738,18 @@
      "asked": 2,
      "why": "도전 한 번에 성공",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 1,
+     "why": "엄마가 서툴러 오래, 아이가 도움",
+     "capBy": "기다림 13.3분"
     }
    ],
-   "kid": 4,
-   "parent": 6,
+   "kid": 4.5,
+   "parent": 6.5,
    "spill": [
     {
      "key": "do1",
@@ -685,7 +758,7 @@
    ]
   },
   "D": {
-   "clock": 29.6,
+   "clock": 57.1,
    "acts": [
     {
      "slide": "enter",
@@ -785,6 +858,15 @@
      "end": 29.6,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 726,
+     "start": 45,
+     "end": 57.1,
+     "who": "둘",
+     "note": ""
     }
    ],
    "idle": [
@@ -823,6 +905,12 @@
      "from": 26.3,
      "to": 26.8,
      "min": 0.5
+    },
+    {
+     "key": "ch1",
+     "from": 29.6,
+     "to": 45,
+     "min": 15.4
     }
    ],
    "mood": [
@@ -889,13 +977,21 @@
      "asked": 2,
      "why": "한 번에 성공(1.2초 차이도 성공)",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 3,
+     "why": "엄마와 같이 만들며 신남",
+     "capBy": "기다림 15.4분"
     }
    ],
-   "kid": 10,
-   "parent": 1
+   "kid": 10.5,
+   "parent": 1.5
   },
   "E": {
-   "clock": 31.7,
+   "clock": 56.6,
    "acts": [
     {
      "slide": "enter",
@@ -1004,6 +1100,15 @@
      "end": 31.7,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 693,
+     "start": 45,
+     "end": 56.6,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1060,6 +1165,12 @@
      "from": 26.3,
      "to": 26.8,
      "min": 0.5
+    },
+    {
+     "key": "ch1",
+     "from": 31.7,
+     "to": 45,
+     "min": 13.3
     }
    ],
    "mood": [
@@ -1126,13 +1237,21 @@
      "asked": 3,
      "why": "성공 뒤 더 가깝게 한 번 더",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 3,
+     "why": "빠르게 만들고 기다림",
+     "capBy": "기다림 13.3분"
     }
    ],
-   "kid": 12,
+   "kid": 13,
    "parent": 0
   },
   "F": {
-   "clock": 32.1,
+   "clock": 60.1,
    "acts": [
     {
      "slide": "enter",
@@ -1241,6 +1360,15 @@
      "end": 32.1,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 906,
+     "start": 45,
+     "end": 60.1,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1291,6 +1419,12 @@
      "from": 19.6,
      "to": 20,
      "min": 0.4
+    },
+    {
+     "key": "ch1",
+     "from": 32.1,
+     "to": 45,
+     "min": 12.9
     }
    ],
    "mood": [
@@ -1357,13 +1491,21 @@
      "asked": 3,
      "why": "실패 뒤 2조각으로 바꿔 성공, 손자가 신남",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 1,
+     "why": "꼼꼼히 만드느라 한계에 걸림",
+     "capBy": "기다림 12.9분"
     }
    ],
-   "kid": 7,
+   "kid": 8,
    "parent": 5
   },
   "G": {
-   "clock": 33.3,
+   "clock": 56,
    "acts": [
     {
      "slide": "enter",
@@ -1481,6 +1623,15 @@
      "end": 33.3,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 660,
+     "start": 45,
+     "end": 56,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1537,6 +1688,12 @@
      "from": 25.7,
      "to": 26.8,
      "min": 1.1
+    },
+    {
+     "key": "ch1",
+     "from": 33.3,
+     "to": 45,
+     "min": 11.7
     }
    ],
    "mood": [
@@ -1603,13 +1760,21 @@
      "asked": 2,
      "why": "실패 둘 뒤 성공, 조금 흥미 오름",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 2,
+     "why": "만지는 활동이라 참여",
+     "capBy": "기다림 11.7분"
     }
    ],
-   "kid": 13,
+   "kid": 14,
    "parent": 0
   },
   "H": {
-   "clock": 31.4,
+   "clock": 56,
    "acts": [
     {
      "slide": "enter",
@@ -1718,6 +1883,15 @@
      "end": 31.4,
      "who": "아이",
      "note": ""
+    },
+    {
+     "slide": "build",
+     "kind": "build",
+     "sec": 660,
+     "start": 45,
+     "end": 56,
+     "who": "아이",
+     "note": ""
     }
    ],
    "idle": [
@@ -1774,6 +1948,12 @@
      "from": 25.7,
      "to": 26.8,
      "min": 1.1
+    },
+    {
+     "key": "ch1",
+     "from": 31.4,
+     "to": 45,
+     "min": 13.6
     }
    ],
    "mood": [
@@ -1840,9 +2020,17 @@
      "asked": 3,
      "why": "성공 뒤 더 가깝게 한 번 더, 환호",
      "capBy": ""
+    },
+    {
+     "slide": "build",
+     "at": 45,
+     "score": 0,
+     "asked": 2,
+     "why": "빠르게 만들고 견줌",
+     "capBy": "기다림 13.6분"
     }
    ],
-   "kid": 12,
+   "kid": 13,
    "parent": 0
   }
  },
