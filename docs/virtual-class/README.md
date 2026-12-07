@@ -52,6 +52,7 @@
 | 폴더 | 무엇 | 바탕 |
 |---|---|---|
 | `rocket5/` | 필름통 로켓(행사형, 가족 팀). `lib.cjs` 공통 도우미(가짜 저장소 + 파일 서버 + Playwright, 교사 4K·팀 폰·입장·고르기·⏱·🎥·발표 보기·답 모음·4K 넘침·차례 묶음 `S.out`/`S.in`), `team.cjs` 사람처럼 재기, `live.cjs` 켜 두는 서버, `smoke.cjs` 끝까지 점검, `check-4k.cjs` 설명 장 4K 넘침·글자 크기, **`clock.cjs` 시간 모형**, `timing.cjs` 장마다 읽는 시간, `slides.cjs` 장 목록. 사용법은 `rocket5/README.md` | 최종 2회(2026-12-06) 판 |
+| `mcp/` | **MCP 가상 학생**: 팀마다 AI 하나가 Playwright MCP 로 그 팀 아이폰 화면만 보고 인물대로 반응(교사는 `rocket5` 도구가 장을 넘김). `start.sh`·`loop.sh`·`turn.sh`·`personas/`·`rules.txt`, 사용법 `mcp/README.md` | 2026-12-07 시범(로켓 1차시 2팀) |
 | `thermal/` | 열평형(보고서 실험 7단계·가설연역). `make-data.cjs` 짠 온도 곡선 CSV(`data/`), `lib.cjs`·`live.cjs`·`smoke.cjs` | 열평형 1·2차(2026-11-27) |
 
 - 실행 예: `node tools/virtual-class/rocket5/smoke.cjs /tmp/vc-smoke` (다른 폴더 판을 볼 때 `VC_REPO=<폴더>`), 켜 두기 `node tools/virtual-class/rocket5/live.cjs <작업 폴더> teacher 8787`.
@@ -61,6 +62,15 @@
 ### 5-1. 시간 모형 (`clock.cjs`) — 꼭 쓰기
 
 가상 폰은 '펑'·발사·만들기를 몇 초 만에 끝내서, 시간 판정이 늘 '계획대로'로 나왔다. 최종 수업부터 **팀마다 나이·부모 성향·한 일로 실제 걸릴 분을 셈해 팀 시계를 굴린다**(`answer`·`plan`·`trial`·`build`·`concl` …). 교사는 그 시각을 보고 넘기는 규칙대로 장을 넘긴다 → 넘침·기다림·놓친 장이 저절로 드러난다. 흥미(0~3)는 기다림 2분 넘으면 깎인다. 수치는 가정이라, 실제 행사에서 두세 팀의 ⏱ 한 번·발사 한 발·만들기 시간을 재서 고친다.
+
+### 5-2. 학생을 AI 가 직접 보게 하기 (`mcp/`)
+
+짜인 순서로 누르는 도구는 '어디서 막히나'를 사람 말로 알려 주지 못한다. `mcp/` 는 학생 팀마다 `claude -p` 하나가 Playwright MCP 로 그 팀 폰 화면만 보고 누르고, 차례마다 '본 화면·한 일·말·막힘·기분(0~3)'을 남긴다.
+
+- **쓸 때**: 헷갈림·흥미가 떨어지는 장면을 찾을 때. 어려운 인물 한두 팀이면 충분하다.
+- **쓰지 않을 때**: 시간 판정. 시간은 `clock.cjs` 로 본다.
+- **비용**: 2팀 × 15차례에 약 9달러 상당이 들었다.
+- 폰은 harness 가 켜 두고 MCP 는 CDP 로 붙기만 한다. 그렇게 하지 않으면 차례마다 폰이 꺼진다.
 
 ## 6. 성공 기준 · 지표 (최종 수업 표를 틀로)
 
@@ -85,6 +95,7 @@
 | 필름통 로켓 | 최종 1회(시간·흥미·학습) | `scenario/film-rocket-final*.md` (#223) | `…-teacher-rocket-final` (#226) | `…-student-rocket-final` (#224) | 96분, 기다림 평균 16분, 흥미 1.6/3, 개념 7/8 |
 | 필름통 로켓 | 최종 2회(평균 빼고 ①·② 한 번씩 + 도전) | `scenario/film-rocket-final2*.md` | `…-teacher-rocket-final2` (#227) | `…-student-rocket-final2` (#228) | 94분, 기다림 10.7분, 흥미 2.0, 아이가 누른 비율 80 %, 학습 그대로 |
 | 열평형 | 1차(중3·7단계) · 2차(고2·가설연역) | `scenario/thermal*.md` (#206) | `…-teacher-thermal` (#211) | `…-student-thermal` (#210) | 1차 풀림 12·절반 5·그대로 7 / 2차 12·2·4 → 답 가림·회차 보내기·반복 범위 |
+| 필름통 로켓 | MCP 학생 시범(1차시, 2팀: 초3+엄마·중2+아빠) | — (통합 관리 세션이 바로 돌림) | 도구 | AI 학생 2 (`tools/virtual-class/mcp/`) | 막힘 없이 도전까지, 폰에 내 답 맞음 표시 없음·계획 장 앞/폰 물음 다름·정리·안전 장 흥미↓·목표 시간 확인 |
 | 탄소 양자점 | 1~3차 | — | #143 안 | #145 안 | 두 가지 바꾼 시료 표시·설명 장 나누기 |
 | (방법) | 교수 세션 연구 | `professor/common.md`·`film-rocket.md`·`quantum-dot.md`, `method.md` (#164) | | | 공통 원칙 10가지·가상 수업 방법 보완 8가지 |
 
