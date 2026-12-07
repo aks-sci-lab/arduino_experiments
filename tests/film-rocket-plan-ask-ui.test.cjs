@@ -38,6 +38,7 @@ test('로켓 설명 장 분량: 20장 안팎, 한 장 글 80자 안(쉬운 말·
     }
     // 같은 것을 두 번 묻지 않기: 🔮 예측은 계획 장에서만, 측정 장에는 예측 글 없음
     assert.ok(!/예측/.test(all.find(x => x.key === 'do-t1').body + (all.find(x => x.key === 'do-t1').ask || '')));
+    assert.match(all.find(x => x.key === 'plan-t1').body, /① 퀴즈 → ② 우리 계획·예측/, '계획 장에 폰 순서');
     assert.equal(JSON.stringify(all.filter(x => x.opens).map(x => [x.key, x.opens])), JSON.stringify([['plan-t1', ['control']], ['action', ['mass']]]));
 });
 
@@ -81,8 +82,14 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         // (가상 수업 5차 중 3: 풀이가 열린 채 넘어간 gas 퀴즈를 먼저 한 번)
         for (const P of [A, B]) { await go(P, 'q-gas'); await P.click('.ev-choice[data-k="ok"]'); }
         for (const P of [A, B]) await go(P, 'q-control');
+        // 2026-12-07 MCP 가상 학생 시범: 프로젝터 물음과 폰 화면을 잇는 한 줄 (퀴즈 먼저 → 그다음 계획·예측)
+        assert.match(await A.textContent('.ev-seqline'), /먼저 이 퀴즈부터 → 그다음 우리 계획\(① → ②\)과 예측을 정해요/);
+        assert.equal(await A.isVisible('.ev-seqline'), true, '답 칸만 보이는 화면에서도 보임');
+        if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-plan-t1-quiz-line.png') });
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px');
         await A.click('.ev-choice[data-k="ok"]'); await go(A, 't1-var');
+        assert.match(await A.textContent('.ev-seqline'), /이제 앞 화면 물음: ① → ② 로 바꾸면 시간이 길어질까요, 짧아질까요\?/);
+        if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-plan-t1-var-line.png') });
         assert.equal(await A.isVisible('.ev-ok'), false, '풀이 전에는 ⭕ 안 보임');
         await A.click('.ev-choice[data-k="tablet"]');   // (2026-11-29 물의 온도는 바꿀 것에서 뺌)
         await A.waitForSelector('[data-guess]');
@@ -156,6 +163,7 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         // ---- 2차시 계획 🔮 ----
         await toSlide(T, /우리 팀 실험 계획/);
         await go(A, 't2-var');
+        assert.match(await A.textContent('.ev-seqline'), /앞 화면 물음: ① → ② 로 바꾸면 로켓이 높아질까요, 낮아질까요\?/);
         await A.click('.ev-choice[data-k="mass"]'); await A.waitForSelector('[data-guess]');
         await A.click('[data-guess] [data-dir="down"]'); await A.click('#ev-plan-send'); await go(A, 'sent');
         await A.evaluate(() => window.__filmRocket.sendNow());

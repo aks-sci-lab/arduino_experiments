@@ -247,3 +247,6 @@ html.ev-answering .ev-screen .ev-kid-ans { display: block; }
 .ev-retry { font-weight: 700; color: var(--c-success, #2e7d32); margin: var(--sp-2) 0; }
 .ev-homework { font-weight: 700; color: var(--c-primary); margin: var(--sp-2) 0; }
 .ev-small-diff { font-size: .95rem; color: #6d4c41; background: #fff8e1; border-radius: 10px; padding: var(--sp-1) var(--sp-2); margin: var(--sp-2) 0; }
+
+/* 계획 장: 프로젝터 물음과 폰 화면을 잇는 한 줄 (2026-12-07) */
+.ev-seqline { font-weight: 700; color: var(--c-primary); background: #e3f2fd; border-radius: 10px; padding: var(--sp-2); margin: 0 0 var(--sp-2); }

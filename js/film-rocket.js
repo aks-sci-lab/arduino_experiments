@@ -377,7 +377,7 @@
         st.screen = id; st.stage = stage; save();
         app.innerHTML = '';
         var view = SCREENS[id]();
-        app.innerHTML = '<section class="ev-screen" data-screen="' + id + '">' + teamQ(id) + view.html + (/^(wait|sent|enter|end-card)$/.test(id) ? '' : '<p class="ev-kid ev-kid-ans ev-keep">' + KID_TXT + '</p>') + '</section>';   // (답 칸 아래 한 줄, 응답 장에서만 보임)
+        app.innerHTML = '<section class="ev-screen" data-screen="' + id + '">' + seqLine(id) + teamQ(id) + view.html + (/^(wait|sent|enter|end-card)$/.test(id) ? '' : '<p class="ev-kid ev-kid-ans ev-keep">' + KID_TXT + '</p>') + '</section>';   // (답 칸 아래 한 줄, 응답 장에서만 보임)
         app.setAttribute('data-screen', id);
         if (view.mount) view.mount(app.firstChild);
         renderTop();
@@ -634,6 +634,19 @@
     var KID_TXT = '🧒 폰은 아이가 눌러요 — 어른은 옆에서 도와요';
     // 🔁 도전은 맞출 때까지 여러 번 (빨리 끝낸 팀의 기다림 채우기)
     var RETRY_TXT = '<p class="ev-retry">🔁 목표에 맞출 때까지 다시 해도 돼요</p>';
+
+    // 계획 장(🔮)에서 프로젝터 물음과 폰 화면을 잇는 한 줄 (2026-12-07 MCP 가상 학생 시범: 앞 화면은 '①→② 로 바꾸면?' 인데 폰은 변인 통제 퀴즈부터라 헷갈림)
+    //  점수·SEQ 순서·흐름은 그대로, 선생님이 계획 장을 띄운 동안만
+    var SEQ_LINE = {
+        'plan-t1': { 'q-control': '📱 먼저 이 퀴즈부터 → 그다음 우리 계획(① → ②)과 예측을 정해요',
+                     't1-var': '🔮 이제 앞 화면 물음: ① → ② 로 바꾸면 시간이 길어질까요, 짧아질까요?' },
+        'plan-t2': { 't2-var': '🔮 앞 화면 물음: ① → ② 로 바꾸면 로켓이 높아질까요, 낮아질까요?' }
+    };
+    function seqLine(id) {
+        if (!following()) return '';
+        var t = (SEQ_LINE[lessonNow().key || ''] || {})[id];
+        return t ? '<p class="ev-seqline ev-keep" role="note">' + esc(t) + '</p>' : '';
+    }
 
     var SCREENS = {};
     // 수업 중 팀 폰 대기 화면 (2026-11-23 선생님 '응답한 답과 화면을 보세요만'): 👀 앞 화면을 봐요 · 팀 이름 · 우리가 낸 답(이 차시, 최근 3줄)
