@@ -1617,7 +1617,7 @@
     // 2차시 결과 안내 (2026-11-21 비계 4): 지금 바꾸는 조건 안에서만 권함 — 잠긴 조건은 권하지 않음
     function t2Hint(high) {
         var p = st.t2, d = ensureBase('t2')[p.changed], name = d ? d.short || d.name : '바꿀 조건';
-        if (p.changed === 'mass') return high ? '점토·클립을 하나 더 붙여 볼까요?' : massNow() > 0 ? '점토·클립을 하나 떼어 볼까요?' : '점토를 다 뗀 가장 가벼운 로켓이에요. 이 높이도 좋은 결과예요!';
+        if (p.changed === 'mass') return high ? '두 컵 사이에 완두콩 크기 점토를 하나 더 넣어 볼까요?' : massNow() > 0 ? '두 컵 사이 점토를 하나 빼 볼까요?' : '점토를 다 뺀 가장 가벼운 로켓이에요. 이 높이도 좋은 결과예요!';
         return esc(name) + ' 값을 바꿔서 다시 쏘아 볼까요?';
     }
     function massNow() { var p = st.t2; return Number(p.changed === 'mass' ? p.value : p.base && p.base.mass) || 0; }
@@ -1669,7 +1669,7 @@
     // ===== 3 2차시: 아이 키만큼 오르는 로켓 =====
     /* 🛠 로켓 만들기 (2026-11-27 선생님 '학생이 로켓을 만드는 과정도 있어야해'): 네 단계를 하나씩 체크 → '다 만들었어요'.
        설명 장 'build' 를 띄운 동안 이 화면(응답 장), 다 만들면 ✅ 보냈어요 → 프로젝터 '다 만든 팀 N / M'. 수업 없이는 2차시 첫 화면 다음 */
-    var BUILD_STEPS = [['body', '📜 색지를 말아 필름통에 붙여 <b>몸통</b> (뚜껑이 아래로)'], ['fins', '🪽 <b>날개 3장</b>을 아래쪽에 붙여요'], ['nose', '🔺 <b>뾰족한 앞코</b>를 씌워요'], ['clay', '⚖️ <b>점토</b>는 처음엔 0개 (무게는 나중에 바꿔요)']];
+    var BUILD_STEPS = [['body', '🥤 일회용 <b>소주컵 2개</b>를 겹쳐 로켓 몸체를 만들어요'], ['fins', '🪽 바깥 컵 아래쪽에 <b>날개 3장</b>을 붙여요'], ['nose', '🔺 바깥 컵 위에 <b>뾰족한 앞코</b>를 씌워요'], ['clay', '⚖️ 두 컵 사이 정중앙에 <b>점토</b>는 처음엔 0개 (테이프 2조각으로 고정)']];
     SCREENS['t2-build'] = function () {
         var b = st.build = st.build || { steps: {} }, all = BUILD_STEPS.every(function (x) { return b.steps[x[0]]; });
         var html = '<p class="ev-kicker">2차시 · 🛠 만들기</p><h2>로켓을 만들어요</h2>' +
@@ -1678,7 +1678,7 @@
             '<div class="ev-choices ev-build">' + BUILD_STEPS.map(function (x, i) {
                 return '<button type="button" class="ev-choice' + (b.steps[x[0]] ? ' on' : '') + '" data-build="' + x[0] + '" aria-pressed="' + !!b.steps[x[0]] + '">' + (b.steps[x[0]] ? '✅ ' : (i + 1) + '. ') + x[1] + '</button>';
             }).join('') + '</div>' +
-            '<p class="ev-small">🧰 필름통 · 색지 · 가위 · 투명테이프 · 점토·클립</p>' +
+            '<p class="ev-small">🧰 필름통(뚜껑 위로 · 쟁반 고정) · 소주컵 2개 · 색지 · 가위 · 마스킹테이프 · 점토</p>' +
             '<p class="ev-small ev-keep ev-decor">🎨 꾸미기는 집에 가서 해요 — 오늘은 날게 하는 것만!</p>' +
             // 응답 장을 띄운 동안은 네 단계를 다 체크해야 보냄, 혼자 하는 화면은 언제든 다음으로
             '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next good" id="ev-build-done"' + (all || !following() ? '' : ' disabled') + '>✅ 다 만들었어요</button></div>';
@@ -1697,8 +1697,8 @@
     };
     SCREENS['t2-intro'] = function () {
         return { html: '<p class="ev-kicker">2차시</p><h2>🚀 아이 키만큼 오르는 로켓</h2>' +
-            card('<p>필름통을 <b>뒤집어 세우면</b> 로켓이 돼요. 목표는 <b>아이 키만큼</b> 올리기!</p><p>천장까지 날아가지 않게, 몸체 무게·물·발포비타민 양을 조절해서 딱 맞춰 봐요.</p>') +
-            '<details class="ev-more"><summary>🧰 준비물</summary><p>필름통 · 발포비타민 · 물 · 계량스푼 · 스포이트 · 보안경 · 색지 · 가위 · 투명테이프 · 줄자 · 점토·클립 · 쟁반 · 걸레</p></details>' +
+            card('<p>뚜껑이 위로 가게 세운 필름통 위에 <b>뒤집은 소주컵 로켓</b>을 씌워 쏘아 올려요! 목표는 <b>아이 키만큼</b> 올리기!</p><p>천장까지 날아가지 않게, 두 컵 사이 점토 무게와 물의 양을 조절해서 딱 맞춰 봐요.</p>') +
+            '<details class="ev-more"><summary>🧰 준비물</summary><p>필름통 · 일회용 소주컵 2개 · 발포비타민 · 물 · 계량스푼 · 스포이트 · 보안경 · 색지 · 가위 · 마스킹테이프 · 줄자 · 점토 · 쟁반 · 걸레</p></details>' +
             nav('t2-build', '다음 →') };
     };
     // 2026-11-23 가상 수업 4차: '✏️ 로켓 설계 기록' 은 바꿀 것 고르기와 겹쳐 흐름에서 뺌 (예전 주소 t2-base 는 show() 가 다음 화면 q-mass 로)

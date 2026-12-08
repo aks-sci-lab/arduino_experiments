@@ -12,7 +12,7 @@ test('같은 조건 반복 → 조건마다 평균·표준편차 (값 순서대�
     assert.equal(rows[1].mean, 10); assert.equal(rows[1].n, 3);
     assert.ok(Math.abs(rows[1].sd - 1) < 1e-12);
     // 고르기형(조각 크기)은 순서 번호로
-    const p = M.vars1().piece;
+    const p = M.vars1({ pieces: 'whole,half,quarter,powder' }).piece;
     assert.deepEqual(M.byValue([{ value: 'powder', y: 3 }, { value: 'whole', y: 9 }], p).map(r => r.value), ['whole', 'powder']);
     assert.equal(M.axisValue(p, 'powder'), 3);
 });
@@ -72,7 +72,7 @@ test('운영계획서 문구 그대로 (이산화 탄소·작용 반작용 띄�
     assert.equal(M.DEF.pressure, '압력 = 일정한 넓이에 작용하는 힘');
     assert.match(M.DEF.gas, /이산화 탄소가 닫힌 필름통 안에 쌓여 압력이 커지고/);
     assert.match(M.DEF.control, /한 가지만 바꾸고 나머지는 같게 한다/);
-    assert.match(M.DEF.action, /그 반작용으로 몸통이 위로 솟는다/);
+    assert.match(M.DEF.action, /소주컵을 위로 밀어 올리고, 그 반작용으로 필름통은 바닥 쪽으로 눌린다/);
     assert.match(M.DEF.design, /질량이 작을수록 가속도가 커지는/);
     const all = JSON.stringify([M.DEF, M.QUIZ, M.CONCEPTS, M.WHY]);
     assert.equal(/이산화탄소|작용반작용/.test(all), false);
