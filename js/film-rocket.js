@@ -551,11 +551,11 @@
             return svg(44, 72, '<rect x="6" y="2" width="32" height="8" rx="3" fill="#ffb74d"/><rect x="8" y="10" width="28" height="56" rx="4" fill="#f5f5f5" stroke="#455a64" stroke-width="2.5"/>' +
                 '<rect x="10" y="' + (64 - fh) + '" width="24" height="' + fh + '" fill="#42a5f5"/><path d="M10 ' + (64 - fh) + ' q6 -3 12 0 t12 0" stroke="#1e88e5" stroke-width="1.5" fill="none"/>', '물 ' + lbl);
         }
-        if (key === 'mass') {     // 점토·클립 공
+        if (key === 'mass') {     // 컵 사이 점토 공
             var m = Math.max(0, Math.round(Number(v))), b = '';
             if (!m) b = '<circle cx="22" cy="22" r="14" fill="none" stroke="#8d6e63" stroke-width="2" stroke-dasharray="4 3"/><text x="22" y="27" text-anchor="middle" font-size="13" fill="#6d4c41">0</text>';
             for (var j = 0; j < m; j++) b += '<circle cx="' + (11 + (j % 5) * 18) + '" cy="' + (12 + Math.floor(j / 5) * 20) + '" r="8" fill="#a1887f" stroke="#6d4c41" stroke-width="1.5"/>';
-            return svg(m > 1 ? Math.min(5, m) * 18 + 4 : 44, m > 5 ? 44 : 30 + (m ? 0 : 14), b, '점토·클립 ' + lbl);
+            return svg(m > 1 ? Math.min(5, m) * 18 + 4 : 44, m > 5 ? 44 : 30 + (m ? 0 : 14), b, '점토 ' + lbl);
         }
         if (key === 'fins' || key === 'nose') {   // 로켓 몸통 + 날개 수 / 앞코 모양
             var body = '<rect x="20" y="16" width="20" height="42" rx="3" fill="#ef6c00"/>';
@@ -1562,7 +1562,7 @@
             '<p><b>힘</b>: ' + esc(M.DEF.force) + '</p>' +
             '<p><b>가속도</b>: ' + esc(M.DEF.accel) + '</p>' +
             '<p class="ev-easy">🧒 쉬운 말 · ' + esc(M.easyLine(['가속도', '반작용', '질량'])) + '</p>' +
-            '<p class="ev-small">물과 기체를 아래로 밀어내는 <b>반작용(힘)</b>으로 로켓이 위로 솟고, 같은 힘이라도 무거울수록 <b>가속도</b>가 작아 덜 높이 올라요.</p></div>';
+            '<p class="ev-small">기체가 뚜껑과 소주컵을 위로 밀어(<b>힘</b>) 솟고, 필름통은 아래로 밀려요(<b>반작용</b>). 같은 힘이라도 무거울수록 <b>가속도</b>가 작아 덜 높이 올라요.</p></div>';
     }
     function compareScreen(part, next, nextLabel) {
         return function () {

@@ -72,7 +72,7 @@ test('운영계획서 문구 그대로 (이산화 탄소·작용 반작용 띄�
     assert.equal(M.DEF.pressure, '압력 = 일정한 넓이에 작용하는 힘');
     assert.match(M.DEF.gas, /이산화 탄소가 닫힌 필름통 안에 쌓여 압력이 커지고/);
     assert.match(M.DEF.control, /한 가지만 바꾸고 나머지는 같게 한다/);
-    assert.match(M.DEF.action, /소주컵을 위로 밀어 올리고, 그 반작용으로 필름통은 바닥 쪽으로 눌린다/);
+    assert.match(M.DEF.action, /기체가 뚜껑과 소주컵을 위로 밀면\(작용\), 필름통은 같은 크기의 힘으로 바닥 쪽으로 밀린다\(반작용\)/);
     assert.match(M.DEF.design, /질량이 작을수록 가속도가 커지는/);
     const all = JSON.stringify([M.DEF, M.QUIZ, M.CONCEPTS, M.WHY]);
     assert.equal(/이산화탄소|작용반작용/.test(all), false);
