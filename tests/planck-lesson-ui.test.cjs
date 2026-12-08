@@ -115,8 +115,20 @@ test('플랑크 수업: 발표 보기 설명 장 → 폰 응답 모음 → 풀�
         await T.page.keyboard.press('ArrowRight');
         await T.page.waitForSelector('#pSlides .ls-choices li.ok');
         assert.match(await T.page.textContent('#pSlides .ls-choices li.ok'), /빨강 ✅/);
-        // 오늘 알아낼 것 → 풀이 → 학생 화면 1 목적 목록 열림
-        await T.page.keyboard.press('ArrowRight');
+        // 오늘 알아낼 것 → 풀이 → 학생 화면 1 목적 목록 열림 (전자칠판: 손가락으로 왼쪽으로 밀어 넘김)
+        const swipe = (dx) => T.page.evaluate(dx => {
+            const d = document.getElementById('pSlides'), r = d.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 3;
+            const ev = (t, cx) => d.dispatchEvent(new PointerEvent(t, { pointerId: 7, pointerType: 'touch', clientX: cx, clientY: y, bubbles: true }));
+            ev('pointerdown', x); ev('pointerup', x + dx);
+        }, dx);
+        await swipe(-200);
+        await T.page.waitForFunction(() => /오늘 알아낼 것/.test(document.querySelector('#pSlides .ls-title').textContent));
+        await swipe(200);
+        await T.page.waitForFunction(() => /먼저 켜질까/.test(document.querySelector('#pSlides .ls-title').textContent));
+        await swipe(-40);   // 짧게 밀면 그대로
+        await T.page.waitForTimeout(200);
+        assert.match(await title(T.page), /먼저 켜질까/);
+        await swipe(-200);
         assert.match(await title(T.page), /오늘 알아낼 것/);
         await T.page.keyboard.press('ArrowRight');
         for (const P of [L, F]) await waitHidden(P.page, KEYS.filter(k => k !== 'pk-purpose'));
