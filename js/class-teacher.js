@@ -173,6 +173,7 @@
         var b = e.target.closest('[data-rptab]'); if (!b) return;
         var pane = $('runPane'), k = pane.getAttribute('data-rptab') === b.dataset.rptab ? '' : b.dataset.rptab;   // 다시 누르면 접음
         pane.setAttribute('data-rptab', k); renderPop();
+        if (k === 'planck' && $('ctpReload')) $('ctpReload').click();   // 열 때마다 새로 (처음 불러온 'LED 0줄' 그대로 보이던 것, 2026-12-09)
     });
     // 조 칸을 누르면 📤 제출 탭(조별 카드)에서 그 조
     $('rpCells').addEventListener('click', function (e) {
@@ -1331,6 +1332,24 @@
         d.addEventListener('keydown', presentKey, true);   // iframe 안을 누른 뒤에도 같은 키로
         setTimeout(framePush, 0);   // 새로 연 학생 화면도 지금 장에 맞춤
     });
+    // 전자칠판 손가락 넘기기 (2026-12-08 선생님 '대부분 실험은 전자칠판으로 교사 설명'): 설명 장을 왼쪽으로 밀면 → , 오른쪽으로 밀면 ←
+    //  (단추·선생님용 접기·답 모음 막대 위에서는 넘기지 않음, 마우스는 그대로 — 키·띠 단추로)
+    (function () {
+        var sw = null, deck = $('pSlides');
+        deck.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'mouse' || (e.target.closest && e.target.closest('button, a, details, summary, input, textarea, select'))) { sw = null; return; }
+            sw = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        });
+        deck.addEventListener('pointerup', function (e) {
+            var s = sw; sw = null;
+            if (!s || s.id !== e.pointerId || state.sub !== 'present' || !$('runPop').hidden) return;
+            var dx = e.clientX - s.x, dy = e.clientY - s.y;
+            if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) / 2) return;
+            presentMove(dx < 0 ? 1 : -1);
+        });
+        deck.addEventListener('pointercancel', function () { sw = null; });
+        deck.style.touchAction = 'pan-y';
+    })();
     $('btnPNext').addEventListener('click', function () { presentMove(1); });
     $('btnPPrev').addEventListener('click', function () { presentMove(-1); });
     $('btnPOpen').addEventListener('click', function () { askOpen(true); });

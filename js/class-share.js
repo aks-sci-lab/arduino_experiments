@@ -460,6 +460,8 @@
             var g = CC.groupFor(cls.info, cls.me.jo);
             if (!g) return;
             if (!PHONE) st.auto = true;
+            // 태블릿: 수업으로 들어오면 조 코드는 저절로 — 조 공유 칸은 접어 측정 칸을 첫 화면에 (2026-12-09 플랑크 가상 수업)
+            if (els.share && window.LabUI && LabUI.device && (LabUI.device() || {}).kind === 'tablet') els.share.open = false;
             if (st.group !== g.code) setGroup(g.code, true);
             else { saveSt(); if (typeof opts.onGroup === 'function') opts.onGroup(g.code); render(); if (mount) pull(true); }
             beat(true);
