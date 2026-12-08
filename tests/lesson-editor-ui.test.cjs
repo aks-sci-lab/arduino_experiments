@@ -49,7 +49,7 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
         await T.goto(ROOT + 'projects/lesson-editor.html');
         await T.waitForSelector('#viewPick:not([hidden]) .le-pick[data-exp="rocket"]');
         const picks = await T.$$eval('.le-pick', els => els.map(e => e.dataset.exp));
-        assert.ok(picks.includes('rocket') && picks.includes('qdot') && picks.includes('planck'), '단계 여는 실험: ' + picks);
+        assert.ok(picks.includes('rocket') && picks.includes('qdot') && picks.includes('planck') && picks.includes('idealgas'), '단계 여는 실험: ' + picks);
         assert.ok(!picks.includes('env'), '한 화면 실험은 없음');
         await layout(T, '고르기 1280');
 
@@ -157,7 +157,7 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
 
         // 설명 장이 없는 단계에 새 장 (양자점 3 준비물 등) — 장이 없어도 더할 수 있음
         await T.click('#btnBack');
-        await T.click('.le-pick[data-exp="planck"]');
+        await T.click('.le-pick[data-exp="idealgas"]');
         await T.waitForSelector('#slideList .le-empty');
         await T.click('#btnAdd');
         assert.equal((await titles(T)).length, 1);
