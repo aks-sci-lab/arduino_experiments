@@ -1217,6 +1217,7 @@
     }
     // 지금 사용자 (없으면 화면에 안 보이는 익명 로그인)
     async function ensureUser() {
+        if (DEMO_ON) return Object.assign({}, DEMO_TEACHER);
         if (fakeUrl()) {
             // 시험: 익명 로그인이 꺼진 Firebase 흉내 (window.LAB_STORE_FAKE_AUTH_ERROR = 'auth/admin-restricted-operation')
             if (window.LAB_STORE_FAKE_AUTH_ERROR) { var ae = new Error('Firebase: Error (' + window.LAB_STORE_FAKE_AUTH_ERROR + ').'); ae.code = String(window.LAB_STORE_FAKE_AUTH_ERROR); throw ae; }
@@ -1228,6 +1229,7 @@
         return userInfo(fb, u);
     }
     async function signInGoogle() {
+        if (DEMO_ON) return Object.assign({}, DEMO_TEACHER);
         if (fakeUrl()) { var t = { uid: 'teacher-1', google: true, email: 'teacher@example.com', name: '시험 선생님', teacher: true }; setFakeUser(t); notify(t); return t; }
         var fb = await firebaseReady();
         var p = new fb.raw.auth.GoogleAuthProvider();
@@ -1235,16 +1237,19 @@
         var info = userInfo(fb, fb.auth().currentUser); notify(info); return info;
     }
     async function signOut() {
+        if (DEMO_ON) return;
         if (fakeUrl()) { setFakeUser(null); notify(null); return; }
         var fb = await firebaseReady(); await fb.auth().signOut(); notify(null);
     }
     async function currentUser() {
+        if (DEMO_ON) return Object.assign({}, DEMO_TEACHER);
         if (fakeUrl()) { var f = readFakeUser(); return f && f.google ? f : f; }
         var fb = await firebaseReady();
         return userInfo(fb, fb.auth().currentUser || await waitUser(fb));
     }
     // 사이트 관리 교사인지 — 개발 데이터 수집에 씀
     async function isTeacher() {
+        if (DEMO_ON) return false;   // 개발 메뉴(사이트 관리)는 진짜 로그인에서만
         var u = await currentUser();
         if (!u || !u.google) return false;
         if (fakeUrl()) return !!u.teacher;
@@ -1257,6 +1262,7 @@
     var userListeners = [];
     function onUser(cb) {
         userListeners.push(cb);
+        if (DEMO_ON) { setTimeout(function () { cb(Object.assign({}, DEMO_TEACHER)); }, 0); return; }
         if (fakeUrl()) { setTimeout(function () { cb(readFakeUser()); }, 0); return; }
         firebaseReady().then(function (fb) { fb.auth().onAuthStateChanged(function (u) { cb(userInfo(fb, u)); }); }, function () { cb(null); });
     }
@@ -1335,6 +1341,90 @@
         return browserCore;
     }
 
+    // ---------- 🧪 개발자 모드 (2026-12-09 선생님 "개발자모드 만들어서 선생님 발표보기 볼수있게해") ----------
+    /* 교사 화면을 class-teacher.html?demo=1 로 열면: 구글 로그인 없이 '예시 선생님'으로, 예시 수업(플랑크·양자점·열평형·로켓)만 보임.
+       모든 자료는 이 브라우저 탭의 메모리에만 (Firebase 를 아예 불러오지 않음 → 진짜 수업·학생 자료를 읽거나 쓸 수 없음, 새로고침하면 처음으로).
+       발표 보기 안 학생 화면(iframe)은 부모 창이 개발자 모드면 같은 메모리 저장소를 씀. 응답 물음을 띄우면 예시 학생 답이 몇 초에 걸쳐 들어옴 */
+    var DEMO_TEACHER = { uid: 'demo-teacher', google: true, anonymous: false, email: '', name: '예시 선생님 (개발자 모드)' };
+    function demoParent() {
+        try { var P = typeof window !== 'undefined' && window.parent && window.parent !== window ? window.parent.LabStore : null; return P && P.demo && P.demo.on ? P : null; }
+        catch (e) { return null; }   // 다른 사이트 틀 안
+    }
+    var DEMO_ON = (function () {
+        if (typeof window === 'undefined' || typeof location === 'undefined') return false;
+        if (window.LAB_STORE_DEMO === true) return true;
+        // 주소의 ?demo=1 은 교사 화면에서만 (실험 페이지는 개발자 모드 교사 화면의 틀 안일 때만)
+        try { if (/class-teacher\.html$/.test(location.pathname) && /(?:^|[?&])demo=1(?:&|$)/.test(String(location.search || '').slice(1))) return true; } catch (e) { /* 무시 */ }
+        return !!demoParent();
+    })();
+    function demoOn() { return DEMO_ON; }
+    var demoState = null;
+    function demoPad(s) { return ('cdemo' + s + '000000000000000000000000').slice(0, 24); }
+    var DEMO_CLASSES = [
+        { exp: 'planck', ban: 2, n: 24, size: 3, code: '2-0001' },
+        { exp: 'qdot', ban: 3, n: 18, size: 3, code: '3-0002' },
+        { exp: 'thermal', ban: 1, n: 18, size: 3, code: '1-0003' },
+        { exp: 'rocket', ban: 1, n: 6, size: 1, code: '1-0004', team: true }
+    ];
+    var DEMO_TEAMS = ['번개', '별똥별', '우주선', '해바라기', '돌고래', '무지개'];
+    var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜져요', '파장이 짧을수록 커요', '잘 모르겠어요', '측정할 때 손이 흔들림', '온도 때문에', '그래프가 직선이라서'];
+    function demoSeed(db) {
+        var now = db.now(), until = new Date(now.getTime() + TTL_DAYS * 86400000), CCl = typeof window !== 'undefined' ? window.ClassCloud : null;
+        DEMO_CLASSES.forEach(function (d, k) {
+            var space = demoPad(d.exp), four = d.code.split('-')[1];
+            var groups = splitGroups(d.n, d.size).map(function (m, i) { return { jo: i + 1, code: d.ban + '-' + (i + 1) + '-' + four, size: m }; });
+            var rec = { owner: DEMO_TEACHER.uid, classCode: d.code, ban: d.ban, nStudents: d.n, groupSize: d.size, exp: d.exp, groups: groups, aiLimit: AI.LIMIT_DEFAULT,
+                createdAt: new Date(now.getTime() - (k + 1) * 60000), expireAt: until, stage: 1 };
+            if (d.team) rec.mode = 'team';
+            db.docs.set('labClasses/' + space, rec);
+            db.docs.set('labClassCodes/' + d.code, { space: space, owner: DEMO_TEACHER.uid, joinUntil: until, expireAt: until });
+            var gate = CCl && CCl.gateSteps ? CCl.gateSteps(d.exp) : null, first = gate && gate[0] ? gate[0] : '';
+            groups.forEach(function (g) {
+                if (d.team) {
+                    db.docs.set('labClasses/' + space + '/teams/' + g.jo, { name: DEMO_TEAMS[(g.jo - 1) % DEMO_TEAMS.length], key: teamKey(DEMO_TEAMS[(g.jo - 1) % DEMO_TEAMS.length]), uid: 'demo-team-' + g.jo, device: 'demo' + g.jo, createdAt: now, expireAt: until });
+                }
+                for (var num = 1; num <= g.size; num++) {
+                    db.docs.set('labClasses/' + space + '/progress/' + g.jo + '-' + num, { jo: g.jo, num: num, group: g.code, step: d.team ? 'enter' : first, points: 0, submitted: false,
+                        device: 'demo' + g.jo + num, lastSeen: now, expireAt: until, uid: 'demo-st-' + g.jo + '-' + num });
+                }
+            });
+        });
+    }
+    // 응답 물음을 띄우면 예시 학생 답이 조금씩 들어옴 (자리마다 하나, 이미 답한 자리는 건너뜀)
+    function demoAnswers(db, space, lesson) {
+        var c = db.docs.get('labClasses/' + space), q = lesson && lesson.q;
+        if (!c || !q || !lesson.on) return;
+        var seats = [];
+        (c.groups || []).forEach(function (g) { for (var n = 1; n <= Number(g.size || 1); n++) seats.push({ jo: g.jo, num: n }); });
+        seats = seats.filter(function (s) { return Math.random() < 0.85; });
+        seats.forEach(function (s, i) {
+            setTimeout(function () {
+                var cur = (db.docs.get('labClasses/' + space) || {}).lesson || {};
+                if (!cur.on || cur.key !== lesson.key) return;   // 선생님이 다른 장으로 넘어감
+                var path = 'labClasses/' + space + '/answers/' + lesson.key + '~' + s.jo + '-' + s.num;
+                if (db.docs.has(path)) return;
+                var doc = { key: lesson.key, jo: s.jo, num: s.num, uid: 'demo-st-' + s.jo + '-' + s.num, at: db.stamp(), expireAt: c.expireAt };
+                if (q.type === 'pick') { var k = q.choices.length, r = Math.random(); doc.choice = r < 0.5 ? 0 : Math.floor(Math.random() * k); }
+                else doc.text = DEMO_TEXTS[Math.floor(Math.random() * DEMO_TEXTS.length)];
+                db.docs.set(path, doc);
+            }, 600 + i * 350);
+        });
+    }
+    function demoHandle(body, auth) {
+        var P = demoParent();
+        if (P) return P.demo.handle(body, auth);
+        if (!demoState) { var db = memoryDb(); demoSeed(db); demoState = { db: db, core: core(db) }; }
+        var st = demoState;
+        // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
+        var a = String(body && body.action || '');
+        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave)$/.test(a))
+            return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있어요 (만들기·저장·지우기는 진짜 화면에서).' });
+        return st.core.handle(body, auth).then(function (r) {
+            if (a === 'classLesson' && r && r.ok && r.lesson && r.lesson.q) demoAnswers(st.db, body.space || '', r.lesson);
+            return r;
+        });
+    }
+
     // ---------- 시험용 가짜 서버로 보내기 ----------
     function fakeUrl() { return typeof window !== 'undefined' && window.LAB_STORE_FAKE_URL ? String(window.LAB_STORE_FAKE_URL) : ''; }
     var FAKE_USER_KEY = 'lab-store:fake-user';
@@ -1353,6 +1443,7 @@
         delete b._;
         var run = (async function () {
             var auth = await ensureUser();
+            if (DEMO_ON) return demoHandle(b, auth);
             if (fakeUrl()) {
                 var res = await fetch(fakeUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ body: b, auth: auth }) });
                 return res.json();
@@ -1369,6 +1460,7 @@
     }
     /* 실시간: 같은 조의 새 측정이 들어오면 cb() (Firestore 일 때만. 가짜 서버면 null → 몇 초마다 불러오기가 대신함) */
     async function watch(url, exp, group, cb) {
+        if (DEMO_ON) return null;
         if (fakeUrl() || !GROUP_RE.test(String(group || ''))) return null;
         try {
             var space = spaceOf(url) || groupSpace(group);
@@ -1378,6 +1470,7 @@
     }
     /* 수업 문서(열린 단계·행사 설정·설명 장·응답 물음)를 실시간으로: cb({ stage, setup, lesson, lessonOpen }) — 가짜 서버면 null */
     async function watchClassDoc(url, cb) {
+        if (DEMO_ON) return null;
         if (fakeUrl()) return null;
         try {
             var space = spaceOf(url); if (!space) return null;
@@ -1390,6 +1483,7 @@
         } catch (e) { return null; }
     }
     async function watchClass(url, classCode, cb) {
+        if (DEMO_ON) return null;
         if (fakeUrl()) return null;
         try {
             var space = spaceOf(url); if (!space) return null;
@@ -1483,6 +1577,7 @@
     return {
         AI: AI, aiCsv: aiCsv, reportCsv: reportCsv,
         VERSION: VERSION, TTL_DAYS: TTL_DAYS, SPACE_RE: SPACE_RE, JOIN_DAYS: JOIN_DAYS,
+        demo: { on: DEMO_ON, handle: demoHandle, user: DEMO_TEACHER },
         core: core, memoryDb: memoryDb, firestoreDb: firestoreDb, lessonOut: lessonOut, call: call, watch: watch, watchClass: watchClass, watchClassDoc: watchClassDoc, STAGE_ALL: STAGE_ALL,
         newSpace: newSpace, isSpace: isSpace, isLabUrl: isLabUrl, urlOf: urlOf, spaceOf: spaceOf, groupSpace: groupSpace, parseUrl: parseUrl, docKey: docKey,
         ensureUser: ensureUser, currentUser: currentUser, signInGoogle: signInGoogle, signOut: signOut, onUser: onUser, isTeacher: isTeacher,

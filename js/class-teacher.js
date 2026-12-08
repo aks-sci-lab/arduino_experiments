@@ -1454,5 +1454,11 @@
     $('btnCloseDetail').addEventListener('click', function () { state.detail = null; $('detail').hidden = true; });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && state.view === 'main' && isLive()) refresh(); });
     renderPreview(); renderList();
+    // 🧪 개발자 모드 (?demo=1, js/lab-store.js): 예시 수업만, 이 탭 메모리에만 — 표시만 붙임
+    if (LS.demo && LS.demo.on) {
+        $('demoBadge').hidden = false; $('demoLink').hidden = true;
+        document.documentElement.classList.add('ct-demo-on');
+        document.title = '🧪 ' + document.title;
+    }
     LS.onUser(function (u) { state.user = u && u.google ? u : null; renderLogin(); loadClasses(); });
 })();
