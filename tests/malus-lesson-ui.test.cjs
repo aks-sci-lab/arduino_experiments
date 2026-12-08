@@ -79,6 +79,8 @@ test('말루스 설명 장: 4차시 분량 · 80자 · 응답 물음 · 학생 �
     const page = fs.readFileSync(path.join(ROOT, 'projects', 'malus-law.html'), 'utf8');
     const keys = new Set(all.map(s => s.key).filter(k => k && !/^my-/.test(k)));
     for (const k of KEYS) { assert.ok(keys.has(k), k + ' 장'); assert.match(page, new RegExp('data-lesson-answer="' + k + '" data-lesson-stage="')); }
+    // 응답 물음 '레이저 빛은?' 의 답이 학생 화면 2-1 글에 그대로 있어 그 문단도 풀이까지 가림 (가상 수업 2026-12-09)
+    assert.match(page, /data-lesson-answer="my-ml-laser"[^>]*>레이저 포인터의 빛은 대부분/);
     // 학생 화면 1. 목적이 말루스 법칙 식을 미리 알려 주지 않음
     assert.doesNotMatch(page.slice(page.indexOf('data-lesson-answer="ml-purpose"'), page.indexOf('이 실험에서 하는 일')), /I₀ cos²/);
 });
@@ -134,6 +136,7 @@ test('말루스 수업: 발표 보기 설명 장 → 응답 모음 → 1차시 �
         }
         assert.ok(['ml-purpose', 'ml-wave', 'ml-amp', 'ml-bright'].every(k => open().includes(k)), '1차시 풀이 ' + open());
         for (const P of [L, B]) await waitHidden(P.page, ['ml-law', 'ml-camera', 'ml-norm', 'ml-resid']);
+        await B.page.waitForFunction(() => !document.querySelector('[data-lesson-answer="my-ml-laser"]').classList.contains('cs-ans-hide'), null, { timeout: 15000 });   // 레이저 풀이 뒤 열림
         assert.equal(await B.page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '태블릿 가로 스크롤 없음');
         assert.deepEqual(L.errors, []); assert.deepEqual(B.errors, []); assert.deepEqual(T.errors, []);
     } finally {
