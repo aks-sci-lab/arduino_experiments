@@ -8,10 +8,10 @@
 
     // ---------- 선생님 예비 실험 값 (교사 화면에서 정함, 없으면 이 기본값) ----------
     var DEFAULT_SETUP = {
-        waterMin: 5, waterMax: 20, waterStep: 5, waterBase: 10,       // 물의 양 (mL)
+        waterMin: 5, waterMax: 15, waterStep: 5, waterBase: 10,       // 물의 양 (mL — ⅓ 이하로 물 튐 방지)
         tabletMin: 1, tabletMax: 4, tabletBase: 2,                    // 발포비타민 양 (¼ 알 단위: 2 = ½ 알)
         tempMin: 10, tempMax: 40, tempStep: 10, tempBase: 20,         // 물의 온도 (°C) — 2026-11-29 바꿀 것에서 뺌, 예전 기록 보기·'같게 할 것' 용으로만 남김
-        pieces: 'whole,half,quarter,powder', pieceBase: 'whole',      // 조각 크기
+        pieces: 'whole,half,quarter', pieceBase: 'whole',             // 조각 크기 (가루는 뚜껑 닫기 전 터질 위험이 있어 기본값에서 뺌)
         targetTime: 15, tolTime: 2, repeats: 3,                       // 1차시 도전 목표(초)·'맞췄다' 허용 오차(초)·같은 조건 반복 횟수
         targetPct: 100, tolPct: 10                                    // 2차시 목표(아이 키의 %)·허용 오차(%)
     };
@@ -49,16 +49,16 @@
     function vars1(setup) {
         var s = mergeSetup(setup);
         return {
-            water: { name: '물의 양', unit: 'mL', values: range(s.waterMin, s.waterMax, s.waterStep), base: s.waterBase, label: function (v) { return v + ' mL'; } },
-            temp: { name: '물의 온도', retired: true, unit: '°C', values: range(s.tempMin, s.tempMax, s.tempStep), base: s.tempBase, label: function (v) { return v + ' °C'; } },
             tablet: { name: '발포비타민 양', unit: '알', values: range(s.tabletMin, s.tabletMax, 1), base: s.tabletBase, label: tabletLabel },
-            piece: { name: '조각 크기', unit: '', cat: true, values: PIECE_ORDER.filter(function (k) { return s.pieces.split(',').indexOf(k) >= 0; }), base: s.pieceBase, label: function (v) { return PIECES[v] || v; } }
+            water: { name: '물의 양', unit: 'mL', values: range(s.waterMin, s.waterMax, s.waterStep), base: s.waterBase, label: function (v) { return v + ' mL'; } },
+            piece: { name: '조각 크기', unit: '', cat: true, values: PIECE_ORDER.filter(function (k) { return s.pieces.split(',').indexOf(k) >= 0; }), base: s.pieceBase, label: function (v) { return PIECES[v] || v; } },
+            temp: { name: '물의 온도', retired: true, unit: '°C', values: range(s.tempMin, s.tempMax, s.tempStep), base: s.tempBase, label: function (v) { return v + ' °C'; } }
         };
     }
     function vars2(setup) {
         var s = mergeSetup(setup), v1 = vars1(s);
         return {
-            mass: { name: '몸체 무게 (점토·클립 개수)', short: '몸체 무게', unit: '개', values: range(0, 10, 1), base: 0, label: function (v) { return v + '개'; } },
+            mass: { name: '몸체 무게 (컵 사이 점토)', short: '몸체 무게', unit: '개', values: range(0, 10, 1), base: 0, label: function (v) { return v + '개'; } },
             water: v1.water, tablet: v1.tablet,
             fins: { name: '날개 수', unit: '장', values: [0, 2, 3, 4], base: 3, label: function (v) { return v + '장'; } },
             nose: { name: '앞코 모양', unit: '', cat: true, values: NOSE_ORDER.slice(), base: 'point', label: function (v) { return NOSES[v] || v; } }
@@ -133,9 +133,9 @@
         accel: '가속도 = 속도가 변하는 정도',
         pressure: '압력 = 일정한 넓이에 작용하는 힘',
         gas: '발포비타민이 물과 반응해 생긴 이산화 탄소가 닫힌 필름통 안에 쌓여 압력이 커지고, 뚜껑을 미는 힘이 충분히 커지면 뚜껑이 열린다',
-        control: '물의 양, 물의 온도, 발포비타민의 양, 조각 크기 중 한 가지만 바꾸고 나머지는 같게 한다',
-        action: '뒤집어 세운 필름통의 뚜껑이 열리며 물과 기체를 아래로 밀어내면, 그 반작용으로 몸통이 위로 솟는다',
-        design: '질량이 작을수록 가속도가 커지는 점을 이용해 물과 발포비타민의 양, 몸체 무게, 날개 모양을 조절한다'
+        control: '물의 양, 발포비타민의 양, 조각 크기 중 한 가지만 바꾸고 나머지는 같게 한다',
+        action: '기체가 뚜껑과 소주컵을 위로 밀면(작용), 필름통은 같은 크기의 힘으로 바닥 쪽으로 밀린다(반작용)',
+        design: '질량이 작을수록 가속도가 커지는 점을 이용해 두 컵 사이의 점토 무게로 질량을, 물의 양으로 미는 힘을 조절한다'
     };
     // 생각 열기 (처음 생각 = 점수 없음, 정리 때 다시 풀면 퀴즈 점수). common: 흔한 생각
     var CONCEPTS = [
@@ -143,7 +143,7 @@
           ex: '멈춰 있던 공을 차면 움직이고(운동 상태), 찰흙을 누르면 모양이 바뀌어요. 이렇게 바꾸는 원인이 힘이에요.',
           opts: [{ k: 'have', t: '물체가 가지고 있는 것 (힘이 세다, 힘이 빠졌다)', common: true }, { k: 'fast', t: '세게 움직이는 것', common: true }, { k: 'ok', t: '물체의 모양이나 움직임을 바꾸는 원인' }] },
         { key: 'accel', word: '가속도', q: '‘가속도’는 무엇일까요?', def: DEF.accel,
-          ex: '아주 빨라도 같은 빠르기로 달리면 가속도는 0이에요. 출발하거나 멈출 때처럼 빠르기가 바뀔 때 가속도가 있어요.',
+          ex: '아주 빨라도 곧장 같은 빠르기로 달리면 가속도는 0이에요. 출발하거나 멈출 때처럼 빠르기가 바뀔 때 가속도가 있어요.',
           opts: [{ k: 'fast', t: '빠른 정도 (빠를수록 가속도가 크다)', common: true }, { k: 'ok', t: '속도가 변하는 정도' }, { k: 'dist', t: '움직인 거리' }] },
         { key: 'pressure', word: '압력', q: '‘압력’은 무엇일까요?', def: DEF.pressure,
           ex: '같은 힘으로 눌러도 넓이가 좁은 바늘 끝이 손바닥보다 더 잘 들어가요. 힘을 넓이로 나누어 생각해요.',
@@ -157,8 +157,8 @@
                opts: [{ k: 'push', t: '누르는 힘의 크기' }, { k: 'ok', t: '일정한 넓이에 작용하는 힘' }, { k: 'air', t: '공기의 무게' }] },
         control: { q: '한 가지만 바꾸고 나머지는 같게 하는(변인 통제) 까닭은?', def: DEF.control, word: '변인 통제',
                opts: [{ k: 'fast', t: '실험을 빨리 끝내려고' }, { k: 'ok', t: '무엇 때문에 결과가 달라졌는지 알려고' }, { k: 'many', t: '여러 가지를 한꺼번에 바꿔야 더 정확해서' }] },
-        action: { q: '로켓(필름통)이 위로 솟는 까닭은?', def: DEF.action, word: '작용 반작용',
-               opts: [{ k: 'suck', t: '공기가 로켓을 위로 빨아올려서' }, { k: 'ok', t: '물과 기체를 아래로 밀어내고, 그 반작용으로 몸통이 위로 솟아서' }, { k: 'light', t: '발포비타민이 가벼워서' }] },
+        action: { q: '기체가 소주컵을 위로 밀 때, 필름통은 어떻게 될까요?', def: DEF.action, word: '작용 반작용',
+               opts: [{ k: 'stay', t: '아무 힘도 받지 않고 그대로 있어요' }, { k: 'ok', t: '바닥 쪽으로 눌려요 — 위로 미는 만큼 아래로도 밀려요(반작용)' }, { k: 'up', t: '소주컵과 같이 위로 떠올라요' }] },
         mass: { q: '같은 힘으로 밀 때, 로켓을 더 무겁게 하면?', def: DEF.design, word: '질량과 가속도',
                opts: [{ k: 'ok', t: '가속도가 작아져서 덜 높이 올라요' }, { k: 'more', t: '가속도가 커져서 더 높이 올라요' }, { k: 'same', t: '아무 차이가 없어요' }] }
     };
@@ -223,7 +223,7 @@
         t2: {
             _: ['무거워서 덜 빨라져서(질량)', '아래로 미는 힘이 세져서', '공기에 덜 막혀서', '잘 모르겠어요'],
             mass: ['무거우면 덜 빨라져서(질량)', '가벼우면 같은 힘으로 더 빨라져서', '무게가 달라도 미는 힘은 같아서', '잘 모르겠어요'],
-            water: ['통 안 빈 공간(기체가 모일 자리)이 달라져서', '물이 많아 아래로 뿜는 양이 달라져서', '물이 많아 로켓이 무거워져서(질량)', '잘 모르겠어요'],
+            water: ['물이 많아 기체가 모일 빈 공간이 좁아져서', '물이 적어 반응이 덜 일어나 기체가 부족해서', '빈 공간이 넉넉해 기체가 세게 밀어 올려서', '잘 모르겠어요'],
             tablet: ['기체가 더 많이 생겨 세게 밀어서', '기체가 빨리 쌓여 압력이 커져서', '물에 다 녹지 않아서', '잘 모르겠어요'],
             fins: ['날개가 공기에 막혀서(공기 저항)', '날개가 있어 똑바로 날아가서', '날개 무게가 달라져서(질량)', '잘 모르겠어요'],
             nose: ['공기에 덜 막혀서(공기 저항)', '똑바로 날아가서', '앞코 무게가 달라져서(질량)', '잘 모르겠어요']
@@ -232,8 +232,8 @@
     function becauseFor(part, k) { var b = BECAUSE[part] || BECAUSE.t1; return (b[k] || b._).slice(); }
     // 🔮 예측 까닭 칸의 보기 글 (차시·변인에 맞게)
     var WHY_EG = {
-        t1: { _: '예: 따뜻하면 거품이 빨리 나서', water: '예: 물이 많으면 기체 자리가 좁아서', temp: '예: 따뜻하면 거품이 빨리 나서', tablet: '예: 많이 넣으면 기체가 많이 생겨서', piece: '예: 작은 조각이 빨리 녹아서' },
-        t2: { _: '예: 무거우면 덜 올라가서', mass: '예: 무거우면 덜 올라가서', water: '예: 물이 많으면 세게 뿜어서', tablet: '예: 기체가 많으면 세게 밀어서', fins: '예: 날개가 많으면 공기에 막혀서', nose: '예: 뾰족하면 공기에 덜 막혀서' }
+        t1: { _: '예: 많이 넣으면 거품이 빨리 나서', water: '예: 물이 많으면 기체 자리가 좁아서', temp: '예: 따뜻하면 거품이 빨리 나서', tablet: '예: 많이 넣으면 기체가 많이 생겨서', piece: '예: 작은 조각이 빨리 녹아서' },
+        t2: { _: '예: 무거우면 덜 올라가서', mass: '예: 무거우면 덜 올라가서', water: '예: 물이 많으면 기체 빈 공간이 좁아져서', tablet: '예: 기체가 많으면 세게 밀어서', fins: '예: 날개가 많으면 공기에 막혀서', nose: '예: 뾰족하면 공기에 덜 막혀서' }
     };
     function whyExample(part, k) { var w = WHY_EG[part] || WHY_EG.t1; return w[k] || w._; }
     // 🔎 우리 팀 물음 (바꿀 것을 고르면 측정·결과·정리 화면 위에)
@@ -317,7 +317,7 @@
 
     // 예측과 왜 달랐을까? (고르기형)
     var WHY = [
-        { k: 'speed', t: '기체가 생각보다 빨리(또는 늦게) 생겼어요', fb: '물의 온도·조각 크기가 반응 빠르기를 바꿔요. 따뜻할수록, 조각이 작을수록 기체가 빨리 생겨요.' },
+        { k: 'speed', t: '기체가 생각보다 빨리(또는 늦게) 생겼어요', fb: '발포비타민 양·조각 크기가 기체가 쌓이는 빠르기를 바꿔요. 양이 많을수록, 조각이 작을수록 기체가 빨리 쌓여요.' },
         { k: 'lid', t: '뚜껑이 꽉(또는 헐겁게) 닫혔어요', fb: '뚜껑을 미는 힘이 얼마나 커져야 열리는지가 달라져요. 닫는 방법도 같게 하면 좋아요.' },
         { k: 'amount', t: '물이나 발포비타민 양이 조금 달랐어요', fb: '계량스푼·스포이트로 같은 양을 맞추면 결과가 더 고르게 나와요.' },
         { k: 'hand', t: '시간을 재는 손이 늦었어요', fb: '녹화로 재고 영상에서 ‘펑’ 장면을 고르면 손보다 정확해요.' },
