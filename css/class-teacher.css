@@ -504,3 +504,7 @@ button.ct-rp-cell { cursor: pointer; }
 .ls-answers .ls-ans-list.two { columns: 2; column-gap: 1.2em; }
 .ls-answers .ls-ans-list li { break-inside: avoid; }
 .ls-answers .ls-bar-t { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+
+/* 🧪 개발자 모드 (?demo=1): 예시 수업 표시 — 누르면 진짜 화면으로 */
+.ct-demo { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3); border-radius: 999px; background: #fff3cd; color: #5c4400; border: 1px solid #e0b100; font-weight: 700; text-decoration: none; }
+.ct-demo:hover { background: #ffe8a1; }
