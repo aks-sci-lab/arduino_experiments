@@ -1364,6 +1364,7 @@
         { exp: 'planck', ban: 2, n: 24, size: 3, code: '2-0001' },
         { exp: 'qdot', ban: 3, n: 18, size: 3, code: '3-0002' },
         { exp: 'thermal', ban: 1, n: 18, size: 3, code: '1-0003' },
+        { exp: 'malus', ban: 2, n: 18, size: 2, code: '2-0005' },
         { exp: 'rocket', ban: 1, n: 6, size: 1, code: '1-0004', team: true }
     ];
     var DEMO_TEAMS = ['번개', '별똥별', '우주선', '해바라기', '돌고래', '무지개'];
