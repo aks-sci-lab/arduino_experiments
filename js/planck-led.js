@@ -83,6 +83,16 @@
     const view = led => PCL.merged(led);
     const thr = (led, m) => P.thresholdOf(view(led), methodKey(m), { iMin: state.iMin, iRef: state.iRef });
     const color = led => P.wavelengthColor(led.lambda);
+    // V₀ 를 못 구한 까닭 한 줄 (전류 기준, 가상 수업 2026-12-09: 단위 실수·직선 부분 모자람이 '–' 로만 보였음)
+    const whyNo = (led, t) => {
+        if (state.method === 'glow' || !t || !t.error) return '';
+        const iv = view(led).iv;
+        if (!iv.length) return '아직 안 잼';
+        const imax = Math.max.apply(null, iv.map(p => p.i));
+        if (imax < 0.1) return '⚠ 전류가 아주 작아요 — V_R 단위(mV · V)를 확인해요';
+        if (state.curMode === 'extrapolate') return state.iMin + ' mA 넘는 점이 ' + iv.filter(p => p.i >= state.iMin).length + '개 — 전압을 더 올려 재요';
+        return '전류가 ' + state.iRef + ' mA 까지 안 올라갔어요 — 전압을 더 올려 재요';
+    };
     const methodName = m => m === 'glow' ? '빛 기준' : (state.curMode === 'current' ? '전류 기준(기준 전류)' : '전류 기준');
 
     // 순방향 전압 추정 (가변저항 안전 한계 계산용): 미리 넣은 LED 는 표의 값, 직접 추가한 LED 는 파장으로 짐작
@@ -258,7 +268,7 @@
         }
 
         const t = thr(led);
-        if (t.error) $('thr-out').innerHTML = '<b>' + esc(led.name) + '</b> 문턱 전압: <span class="note">' + esc(t.error) + '</span>';
+        if (t.error) { const w = whyNo(led, t); $('thr-out').innerHTML = '<b>' + esc(led.name) + '</b> 문턱 전압: <span class="note">' + esc(t.error) + '</span>' + (/^⚠/.test(w) ? ' <b class="pk-why">' + esc(w) + '</b>' : ''); }
         else {
             let extra = '';
             if (glow) extra = ' (평균, ' + t.n + '회' + (t.n > 1 ? ', 표준편차 ' + t.sd.toFixed(3) + ' V' : '') + ')';
@@ -486,7 +496,7 @@
         $('sum-body').innerHTML = rows.length ? rows.map(({ led, t, other }) =>
             '<tr data-id="' + esc(led.id) + '"><td><span class="dot" style="background:' + color(led) + '"></span>' + esc(led.name) + '</td>' +
             '<td>' + led.lambda + '</td><td>' + (P.freqOf(led.lambda) / 1e14).toFixed(3) + '</td>' +
-            '<td><b>' + (t.error ? '–' : t.v0.toFixed(3)) + '</b></td><td>' + (other.error ? '–' : other.v0.toFixed(3)) + '</td>' +
+            '<td><b>' + (t.error ? '–' : t.v0.toFixed(3)) + '</b>' + (t.error && whyNo(led, t) ? '<br><small class="pk-why">' + esc(whyNo(led, t)) + '</small>' : '') + '</td><td>' + (other.error ? '–' : other.v0.toFixed(3)) + '</td>' +
             '<td>' + P.photonVolt(led.lambda).toFixed(3) + '</td>' +
             '<td><input type="checkbox" data-fit="1"' + (led.fit ? ' checked' : '') + (t.error ? ' disabled' : '') + '></td></tr>').join('')
             : '<tr><td colspan="7" class="note">사용할 LED 가 없습니다.</td></tr>';
@@ -514,6 +524,8 @@
         verdict.className = err <= 10 ? 'ok' : 'warn';
         verdict.innerHTML = '기준: <b>' + methodName(state.method) + '</b>. 참값 h = 6.626 × 10<sup>−34</sup> J·s 와 ' +
             (err <= 10 ? '잘 맞습니다 (차이 ' + err.toFixed(1) + ' %).' : err <= 25 ? '조금 차이가 납니다 (차이 ' + err.toFixed(1) + ' %). 아래 \'결과가 참값과 다른 까닭\'을 살펴보세요.' : '차이가 큽니다 (차이 ' + err.toFixed(1) + ' %). 파장 값, LED 극성, 전압계 연결 위치(LED 다리에 바로), 단위(mA)를 확인하세요.');
+        const miss = rows.filter(r => r.t.error && view(r.led).iv.length && state.method !== 'glow').map(r => r.led.name);
+        if (miss.length) verdict.innerHTML += '<br>⚠ V₀ 를 못 구한 LED(' + esc(miss.join(', ')) + ')는 빠지고 ' + f.n + '개로 계산했어요 — 위 표의 까닭을 보고 다시 재요.';
         $('calc').innerHTML = calcHtml(res);
         drawPlanck(res, items);
     }

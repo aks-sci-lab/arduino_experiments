@@ -149,3 +149,60 @@ test('플랑크 수업: 발표 보기 설명 장 → 폰 응답 모음 → 풀�
         await browser.close();
     }
 });
+
+// 가상 수업(2026-12-09) 뒤 고침: 태블릿은 조 공유 칸 접힘 → 넣는 줄이 첫 화면, 단위 실수·점 모자람 까닭, 교사 🔬 결과 탭을 열면 새로 불러옴
+test('플랑크 가상 수업 뒤: 태블릿 첫 화면 넣는 줄 · V₀ 못 구한 까닭 · 교사 결과 새로', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
+    const app = loadLabStore();
+    const browser = await chromium.launch();
+    try {
+        const cls = await app.post({ action: 'createClass', ban: 2, nStudents: 4, groupSize: 2, exp: 'planck', stage: 99 });
+        const T = await newPage(browser, app, { viewport: { width: 1920, height: 1080 } }, true);
+        await T.page.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
+        await T.page.waitForSelector('#presentPane.ls-on #pSlides .ls-slide', { timeout: 20000 });
+
+        const S = await newPage(browser, app, devices['Galaxy Tab S4']);
+        const p = S.page;
+        await p.goto(ORIGIN + '/projects/planck-led.html?c=' + cls.classCode + '&s=' + cls.space);
+        await p.waitForSelector('#cs-cpick:not([hidden])');
+        await p.selectOption('#cs-cjo', '1'); await p.selectOption('#cs-cnum', '1'); await p.click('#cs-cjoin');
+        await p.waitForSelector('#cs-cjoined:not([hidden])');
+        await p.click('nav.steps button[data-step="procedure"]');
+        const vc = p.locator('.rai-inline.rai-vc:not([hidden])').first();
+        await vc.locator('input[data-vc="change"]').first().check();
+        await vc.locator('input[data-vc="val1"]').fill('빨강'); await vc.locator('input[data-vc="val2"]').fill('파랑');
+        await vc.locator('input[data-vc="predict"]').first().check();
+        await p.click('nav.steps button[data-step="data"]');
+        assert.equal(await p.$eval('#cs-share', d => d.open), false, '수업으로 들어오면 조 공유 칸은 접힘');
+        await p.evaluate(() => scrollTo(0, 0));
+        await p.click('nav.steps button[data-step="data"]');
+        const y = await p.$eval('#btn-add-iv', b => b.getBoundingClientRect().bottom);
+        assert.ok(y < await p.evaluate(() => innerHeight), '기록 단추가 첫 화면 안 (' + y + ')');
+
+        await p.fill('#r-meas', '327'); await p.selectOption('#sel-vr-unit', 'mV');
+        const add = async (led, pts) => {
+            const v = await p.$$eval('#sel-led option', (os, nm) => os.find(o => o.textContent.startsWith(nm)).value, led);
+            await p.selectOption('#sel-led', v);
+            for (const [a, b] of pts) { await p.fill('#in-v', String(a)); await p.fill('#in-vr', String(b)); await p.click('#btn-add-iv'); }
+        };
+        await add('빨강', [[1.7, 5], [1.8, 60], [1.9, 400], [2.0, 900], [2.1, 1500]]);
+        await add('초록', [[2.2, 5], [2.3, 60], [2.4, 400], [2.5, 900], [2.6, 1500]]);
+        await add('파랑', [[2.5, 0.005], [2.6, 0.06], [2.7, 0.4], [2.8, 0.9]]);   // V 로 적음 (칸은 mV)
+        assert.match(await p.textContent('#thr-out'), /전류가 아주 작아요 — V_R 단위/);
+        await add('노랑', [[1.8, 2], [1.85, 30], [1.9, 200]]);                  // 1 mA 넘는 점 0개
+        await p.click('nav.steps button[data-step="result"]');
+        const sum = await p.textContent('#sum-body');
+        assert.match(sum, /V_R 단위/); assert.match(sum, /1 mA 넘는 점이 0개 — 전압을 더 올려 재요/);
+        assert.match(await p.textContent('#verdict'), /V₀ 를 못 구한 LED\(노랑, 파랑\)는 빠지고 2개로/);
+        assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+        await p.click('#btn-send2');
+        await p.waitForFunction(() => /보냈습니다/.test(document.getElementById('send2-status').textContent));
+
+        // 교사: 📋 진행 상황 → 🔬 결과 탭을 열면 새로 불러옴 (처음 불러올 때는 0줄)
+        await T.page.click('#btnPExit');
+        await T.page.click('#rpTabs [data-rptab="planck"]');
+        await T.page.waitForFunction(() => /LED [1-9]\d*줄/.test(document.getElementById('ctpMsg').textContent), null, { timeout: 15000 });
+        assert.deepEqual(S.errors, []); assert.deepEqual(T.errors, []);
+    } finally {
+        await browser.close();
+    }
+});

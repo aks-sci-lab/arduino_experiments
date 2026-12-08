@@ -95,7 +95,7 @@
         } else if (answers) {
             h += n ? '<ul class="ls-texts">' + list.slice(-30).map(function (a) { return '<li>' + esc(a.text) + '</li>'; }).join('') + '</ul>' : '';
         }
-        h += '<p class="ls-rnote">📱 폰·노트북에서 답해요' + (answers ? ' · 답한 기기 <b>' + n + '</b>' : '') + '</p>';
+        h += '<p class="ls-rnote">📱 노트북·태블릿·폰에서 답해요' + (answers ? ' · 답한 기기 <b>' + n + '</b>' : '') + '</p>';
         if (answers && n) {
             h += '<details class="ct-teach ls-who"><summary>🔧 선생님용: 조별 답</summary><div>' + list.map(function (a) {
                 return '<span>' + a.jo + '조 ' + a.num + '번' + (/-p$/.test(a.seat || '') ? '📱' : '') + ': ' + (r.type === 'pick' ? (ABC[a.choice] || '?') : esc(a.text)) + '</span>';

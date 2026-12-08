@@ -173,6 +173,7 @@
         var b = e.target.closest('[data-rptab]'); if (!b) return;
         var pane = $('runPane'), k = pane.getAttribute('data-rptab') === b.dataset.rptab ? '' : b.dataset.rptab;   // 다시 누르면 접음
         pane.setAttribute('data-rptab', k); renderPop();
+        if (k === 'planck' && $('ctpReload')) $('ctpReload').click();   // 열 때마다 새로 (처음 불러온 'LED 0줄' 그대로 보이던 것, 2026-12-09)
     });
     // 조 칸을 누르면 📤 제출 탭(조별 카드)에서 그 조
     $('rpCells').addEventListener('click', function (e) {
