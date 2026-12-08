@@ -86,8 +86,11 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         await P.click('.ev-choice[data-k="water"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
         const h0 = await waterH(P, '[data-plan-slot="0"]'), h1 = await waterH(P, '[data-plan-slot="1"]');
         assert.ok(h1 > h0, '② 물이 더 높게: ' + h0 + ' → ' + h1);
-        await P.click('[data-plan-slot="1"] [data-pm="1"]');
-        assert.ok(await waterH(P, '[data-plan-slot="1"]') > h1, '+ 하면 물이 더 차오름');
+        await P.click('[data-plan-slot="0"] [data-pm="-1"]');
+        const h0Low = await waterH(P, '[data-plan-slot="0"]');
+        assert.ok(h0Low < h0, '− 하면 물이 줄어듦');
+        await P.click('[data-plan-slot="0"] [data-pm="1"]');
+        assert.ok(await waterH(P, '[data-plan-slot="0"]') > h0Low, '+ 하면 물이 더 차오름');
         await P.locator('.ev-pics').scrollIntoViewIfNeeded();
         await shot(P, 'phone-plan-water.png');
         // 조건 화면 (2026-11-29 '①·② 고르기'): 계획한 ① · ② 큰 그림 카드 둘 중 하나만 — +/− 없음, 덜 잰 쪽이 골라져 있음
