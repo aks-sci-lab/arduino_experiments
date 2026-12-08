@@ -7,14 +7,26 @@ const path = require('node:path');
 const STEPS = ['purpose', 'theory', 'materials', 'procedure', 'data', 'result', 'conclusion'];
 const plain = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
-test('양자점 설명 장: 7단계 4~8장 · 물음 먼저 · 변인 통제 · 개념 풀이 · 하는 방법', () => {
+test('양자점 설명 장: 4차시 분량(차시마다 8장 안팎·80자·시간) · 물음 먼저 · 변인 통제 · 개념 풀이 · 하는 방법', () => {
     const { key, lesson } = require('../js/lesson-content/qdot.js');
     assert.equal(key, 'qdot');
     assert.deepEqual(Object.keys(lesson.stages), STEPS, '7단계 키 그대로(가설연역은 같은 키를 묶어 씀)');
+    // 분량 기준(2026-11-27): 프로젝터 글 80자 안('🔧 선생님용' note 빼고) · 차시마다 8장 안팎 · 장마다 분(min)
+    const text = h => String(h || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').length;
+    const all = Object.values(lesson.stages).flat();
+    assert.deepEqual(all.map(s => [s.title, text(s.body) + text(s.ask), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80), [], '80자 넘는 장');
+    all.forEach(s => assert.ok(s.min > 0, s.title + ' 분'));
+    [['purpose', 'theory'], ['materials', 'procedure'], ['data', 'result'], ['conclusion']].forEach((ks, i) => {
+        const list = ks.flatMap(k => lesson.stages[k]);
+        assert.ok(list.length >= 4 && list.length <= 9, (i + 1) + '차시 장 수 ' + list.length);
+        const min = list.reduce((a, s) => a + s.min, 0);
+        assert.ok(min <= 32, (i + 1) + '차시 설명 ' + min + '분');
+    });
+    assert.ok(all.length <= 32, '모두 ' + all.length + '장');
     const kinds = new Set();
     for (const st of STEPS) {
         const cards = lesson.stages[st];
-        assert.ok(cards.length >= 4 && cards.length <= 8, st + ' 장 수 ' + cards.length);
+        assert.ok(cards.length >= 1, st + ' 장 수 ' + cards.length);
         cards.forEach((c, i) => {
             kinds.add(c.kind);
             // 4K 한 장에 한 가지: 본문은 짧게
@@ -103,7 +115,7 @@ test('양자점 설명 장: 답 가리기 key ↔ 학생 화면 data-lesson-answ
     assert.ok(lesson.stages.conclusion.some(c => /반대/.test(c.title) && c.ask && /증거/.test(plain(c.reveal))));
 });
 
-// 🎬 발표 보기(교사 화면)에서 40장을 풀이까지 모두 그려 4K 배율 100·150·200% 에서 넘치지 않고 글자가 너무 작아지지 않는지
+// 🎬 발표 보기(교사 화면)에서 30장을 풀이까지 모두 그려 4K 배율 100·150·200% 에서 넘치지 않고 글자가 너무 작아지지 않는지
 let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
 test('양자점 설명 장: 4K(3840×2160 배율 100·150·200%) 넘침 없음 · 글자 줄임 없음에 가까움', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
     const http = require('node:http');
@@ -149,7 +161,7 @@ test('양자점 설명 장: 4K(3840×2160 배율 100·150·200%) 넘침 없음 �
                 })));
                 return { n, min, bad };
             });
-            assert.equal(r.n, 62, '40장 + 풀이 22장');
+            assert.equal(r.n, 49, '30장 + 풀이 19장');
             assert.deepEqual(r.bad, [], w + '×' + h + ' (가장 작은 배율 ' + r.min + ')');
         }
         assert.deepEqual(errors, []);
