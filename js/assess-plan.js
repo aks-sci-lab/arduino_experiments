@@ -1,0 +1,119 @@
+/* 📝 실험 보고서 평가 계획서 · 채점 기준표 — 계산만 (브라우저·Node 공용, 화면은 js/assess.js)
+   2026-12-09 선생님 "실험 웹앱으로 할 수 있는 학생 평가 계획서 작성 및 실험 보고서 AI 채점, 세부능력 특기사항 작성"
+   - 계획서 하나 = 선생님 한 명 × 실험 하나 (Firestore assessPlans/{uid}/plans/{exp}, 본인만)
+   - 채점 기준표: 평가 요소(보고서 항목·AI 활용(프롬프트)·직접 넣는 요소)마다 배점과 상·중·하 기준
+   - 감점: 붙여넣기 기록(js/report-ai.js 가 센 report.paste)을 코드가 셈 — AI 가 정하지 않음
+   - teacher-desk 의 과목별 평가계획서(영역 줄: 비율·시기·방법)와 같은 틀을 실험 하나에 맞춤 */
+(function (root, factory) {
+    if (typeof module === 'object' && module.exports) module.exports = factory();
+    else root.AssessPlan = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    var LIMITS = { items: 12, levels: 5, name: 40, desc: 300, standard: 300, standards: 8, field: 120, max: 20, points: 6 };
+    var KINDS = { report: '보고서 항목', prompt: 'AI 활용 (프롬프트)', other: '그 밖 (선생님이 직접)' };
+    // AI 활용(프롬프트) 평가 기준 — 질문마다 몇 가지를 갖췄는지로 셈 (채점 PR 에서 AI 가 질문마다 표시, 선생님이 확인)
+    var PROMPT_POINTS = [
+        '구체성: 무엇을 모르는지·무엇을 봐 달라는지 분명히 밝힘',
+        '근거 제공: 내 초안·데이터(계산 결과)를 근거로 함께 냄',
+        '생각을 묻기: 답을 대신 써 달라 하지 않고 확인·반례·개념을 물음',
+        '검증: 받은 답을 검증·수정 메모로 확인하거나 고침'
+    ];
+    // 보고서 항목별 기본 상·중·하 기준 (선생님이 고침)
+    var BASE = {
+        purpose: ['목적', 2, '무엇을 재고 무엇과 무엇의 관계를 알아보는지 분명함', '목적은 있으나 재는 양이 모호함', '목적이 없거나 실험과 맞지 않음'],
+        theory: ['이론', 3, '개념·식을 자기 말로 정확히 쓰고 이 실험과 연결함', '개념은 맞으나 실험과의 연결이 약함', '개념이 빠지거나 틀림'],
+        design: ['탐구 설계 · 변인', 3, '바꿀 것 하나·재는 것·같게 할 것이 분명하고 예상과 까닭이 있음', '변인은 있으나 통제 변인이나 까닭이 빠짐', '변인 구분이 없거나 두 가지 이상을 함께 바꿈'],
+        method: ['방법', 2, '실험 순서가 다시 따라 할 수 있을 만큼 구체적임', '순서는 있으나 중요한 단계가 빠짐', '순서가 없거나 실제와 다름'],
+        analysis: ['데이터 분석', 4, '표·그래프의 값을 숫자로 인용해 경향을 해석하고 흔들림(오차 범위)을 말함', '경향은 말하나 숫자 근거가 약함', '데이터를 인용하지 않거나 해석이 틀림'],
+        conclusion: ['결론 및 검토', 4, '목적에 답하고 오차 원인을 데이터 근거로 들며 개선 방법이 구체적임', '결론은 있으나 오차 원인이 일반론(공기저항 등)에 그침', '결론이 목적과 맞지 않거나 근거가 없음'],
+        problem: ['탐구 문제', 2, '실험으로 답할 수 있는 질문이고 무엇과 무엇의 관계인지 분명함', '질문은 있으나 재는 양이 모호함', '질문이 없거나 실험으로 답할 수 없음'],
+        hypothesis: ['가설', 3, '"~하면 ~할 것이다, 왜냐하면" 꼴로 이론 근거가 있음', '가설은 있으나 근거가 약하거나 확인하기 어려운 꼴', '가설이 없거나 실험과 관계없음'],
+        verdict: ['결론 · 가설 판정', 4, '판정(지지·기각)을 데이터 숫자로 뒷받침하고 오차·개선을 말함', '판정은 있으나 데이터 근거가 약함', '판정이 없거나 근거 없이 판정함']
+    };
+    var FLOW_SECS = { report: ['theory', 'design', 'analysis', 'conclusion'], hd: ['problem', 'hypothesis', 'design', 'analysis', 'verdict'] };
+
+    function str(v, n) { v = v == null ? '' : String(v); return v.length > n ? v.slice(0, n) : v; }
+    function int(v, lo, hi, d) { var n = Math.round(Number(v)); return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; }
+    function levelScores(max) { return [max, Math.round(max * 0.6), Math.round(max * 0.3)]; }
+    function makeLevels(max, descs) { var s = levelScores(max); return ['상', '중', '하'].map(function (l, i) { return { label: l, score: s[i], desc: descs[i] || '' }; }); }
+    function sectionItem(sec) {
+        var b = BASE[sec]; if (!b) return null;
+        return { key: sec, name: b[0], kind: 'report', secs: [sec], max: b[1], levels: makeLevels(b[1], b.slice(2)) };
+    }
+    function promptItem() {
+        return { key: 'prompt', name: 'AI 활용 (프롬프트)', kind: 'prompt', secs: [], max: 4, points: PROMPT_POINTS.slice(),
+            levels: [{ label: '상', score: 4, desc: '질문 대부분이 네 가지를 거의 갖춤' }, { label: '중', score: 2, desc: '두 가지 정도를 갖춤 (근거·검증이 자주 빠짐)' }, { label: '하', score: 0, desc: '답을 대신 써 달라고 하거나 질문이 막연함' }] };
+    }
+    // 새 계획서 기본 틀. flow: 'report'(7단계) | 'hd'(가설연역)
+    function defaultPlan(exp, opts) {
+        opts = opts || {};
+        var flow = opts.flow === 'hd' ? 'hd' : 'report';
+        var items = FLOW_SECS[flow].map(sectionItem).filter(Boolean);
+        items.push(promptItem());
+        return { v: 1, exp: String(exp || ''), flow: flow, title: (opts.expName ? opts.expName + ' ' : '') + '실험 보고서', grade: '', subject: '', area: '수행평가 · 실험 보고서',
+            weight: 20, when: '', method: '실험 뒤 웹앱 보고서 쓰기(AI 피드백 포함) → 최종 제출 → 채점 기준표로 채점(AI 초안 + 교사 확정)',
+            standards: [], items: items, deduct: { per: 1, max: 3, big: true } };
+    }
+    // 받은 계획서를 모양에 맞게 (저장 전·불러온 뒤 늘 거침)
+    function normalize(p) {
+        p = p && typeof p === 'object' ? p : {};
+        var out = { v: 1, exp: str(p.exp, 40), flow: p.flow === 'hd' ? 'hd' : 'report', title: str(p.title, LIMITS.field), grade: str(p.grade, 40), subject: str(p.subject, 40),
+            area: str(p.area, LIMITS.field), weight: int(p.weight, 0, 100, 0), when: str(p.when, LIMITS.field), method: str(p.method, LIMITS.desc),
+            standards: (Array.isArray(p.standards) ? p.standards : []).map(function (s) { return str(s, LIMITS.standard).trim(); }).filter(Boolean).slice(0, LIMITS.standards),
+            items: [], deduct: { per: 0, max: 0, big: true } };
+        var seen = {};
+        (Array.isArray(p.items) ? p.items : []).slice(0, LIMITS.items).forEach(function (it, i) {
+            if (!it || typeof it !== 'object') return;
+            var key = /^[a-z0-9_-]{1,20}$/.test(String(it.key || '')) && !seen[it.key] ? String(it.key) : 'i' + (i + 1) + (seen['i' + (i + 1)] ? 'x' : '');
+            seen[key] = true;
+            var kind = KINDS[it.kind] ? it.kind : 'other', max = int(it.max, 0, LIMITS.max, 0);
+            var o = { key: key, name: str(it.name, LIMITS.name) || '평가 요소', kind: kind,
+                secs: (Array.isArray(it.secs) ? it.secs : []).filter(function (s) { return /^[a-z0-9_-]{1,20}$/.test(String(s)); }).slice(0, 4).map(String), max: max,
+                levels: (Array.isArray(it.levels) ? it.levels : []).slice(0, LIMITS.levels).map(function (l) { l = l || {}; return { label: str(l.label, 10) || '-', score: int(l.score, 0, max, 0), desc: str(l.desc, LIMITS.desc) }; }) };
+            if (kind === 'prompt') o.points = (Array.isArray(it.points) && it.points.length ? it.points : PROMPT_POINTS).map(function (s) { return str(s, LIMITS.desc); }).slice(0, LIMITS.points);
+            if (!o.levels.length) o.levels = makeLevels(max, []);
+            out.items.push(o);
+        });
+        var d = p.deduct && typeof p.deduct === 'object' ? p.deduct : {};
+        out.deduct = { per: int(d.per, 0, 10, 1), max: int(d.max, 0, 20, 3), big: d.big !== false };
+        return out;
+    }
+    function total(p) { return (p.items || []).reduce(function (s, it) { return s + (Number(it.max) || 0); }, 0); }
+    // 붙여넣기 감점: 시도 횟수(+ 켜 두면 '한꺼번에 많이 입력') × 1회 감점, 최대 감점까지. 선생님이 회수를 뺄 수 있게 cancel 을 받음
+    function pasteDeduct(paste, deduct, cancel) {
+        paste = paste || {}; deduct = deduct || {};
+        var times = (Number(paste.n) || 0) + (deduct.big !== false ? Number(paste.big) || 0 : 0) - (Number(cancel) || 0);
+        times = Math.max(0, times);
+        return { times: times, points: Math.min(Number(deduct.max) || 0, times * (Number(deduct.per) || 0)) };
+    }
+    // 기본 틀에서 항목 하나 새로 (화면 ➕)
+    function newItem(n) { return { key: 'my' + n, name: '새 평가 요소', kind: 'other', secs: [], max: 2, levels: makeLevels(2, ['', '', '']) }; }
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    // 인쇄용 한 장 (평가 계획서 + 채점 기준표)
+    function planHtml(p, expName) {
+        p = normalize(p);
+        var row = function (k, v) { return '<tr><th>' + esc(k) + '</th><td>' + esc(v) + '</td></tr>'; };
+        var nLv = Math.max.apply(null, p.items.map(function (it) { return it.levels.length; }).concat([3]));
+        return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>' + esc(p.title || '평가 계획서') + '</title><style>' +
+            'body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;margin:16mm;color:#111;font-size:10.5pt}h1{font-size:16pt;margin:0 0 8px}h2{font-size:12pt;margin:16px 0 6px}' +
+            'table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:4px 6px;vertical-align:top;text-align:left}th{background:#eef2f7;white-space:nowrap}.c{text-align:center}' +
+            '@page{size:A4;margin:12mm}</style></head><body><h1>' + esc(p.title || '실험 보고서 평가 계획서') + '</h1>' +
+            '<table>' + row('실험', expName || p.exp) + row('학년 · 과목', [p.grade, p.subject].filter(Boolean).join(' · ')) + row('평가 영역', p.area) + row('반영 비율', p.weight + ' %') +
+            row('시기', p.when) + row('방법', p.method) + row('진행 방법', p.flow === 'hd' ? '가설연역 6단계' : '보고서 7단계') + '</table>' +
+            '<h2>성취기준</h2>' + (p.standards.length ? '<ul>' + p.standards.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '<p>(적지 않음)</p>') +
+            '<h2>채점 기준표 (총 ' + total(p) + '점)</h2><table><thead><tr><th>평가 요소</th><th class="c">배점</th>' +
+            Array.apply(null, Array(nLv)).map(function (_, i) { return '<th>' + esc((p.items[0] && p.items[0].levels[i] && p.items[0].levels[i].label) || ['상', '중', '하', '-', '-'][i]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            p.items.map(function (it) {
+                return '<tr><th>' + esc(it.name) + (it.points ? '<br><small style="font-weight:400">' + it.points.map(esc).join('<br>') + '</small>' : '') + '</th><td class="c">' + it.max + '</td>' +
+                    Array.apply(null, Array(nLv)).map(function (_, i) { var l = it.levels[i]; return '<td>' + (l ? '<b>' + l.score + '점</b> ' + esc(l.desc) : '') + '</td>'; }).join('') + '</tr>';
+            }).join('') + '</tbody></table>' +
+            '<h2>감점</h2><p>붙여넣기 시도' + (p.deduct.big ? '·한꺼번에 많이 입력한 것' : '') + ' 1회마다 ' + p.deduct.per + '점, 최대 ' + p.deduct.max + '점 (웹앱이 기록, 교사가 확인 후 확정)</p>' +
+            '<h2>AI 사용 규칙</h2><ul><li>모든 학생이 같은 AI(선생님이 정한 회사·모델)를 웹앱 안에서만 씀</li><li>질문 횟수는 수업마다 정한 한도 안에서</li>' +
+            '<li>AI 는 대신 써 주지 않고 피드백·질문만 줌. 프롬프트(질문)와 검증 메모도 평가함</li><li>붙여넣기는 막히고 시도는 기록되어 감점</li></ul></body></html>';
+    }
+
+    return { LIMITS: LIMITS, KINDS: KINDS, PROMPT_POINTS: PROMPT_POINTS, BASE: BASE, FLOW_SECS: FLOW_SECS,
+        defaultPlan: defaultPlan, normalize: normalize, total: total, pasteDeduct: pasteDeduct, newItem: newItem, makeLevels: makeLevels, planHtml: planHtml, esc: esc };
+});
