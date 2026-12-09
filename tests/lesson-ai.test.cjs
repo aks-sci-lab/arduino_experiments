@@ -79,3 +79,12 @@ test('check: 80자·풀이 80자·같은 물음·물음 둘·묶인 장 물음 �
     if (q) { const r = A.applyPlan([tl[0]], [{ from: 1 }, { from: null, kind: 'ask', title: '또', ask: L.plain(q.base.ask) }]); assert.ok(A.check(r.list, [{ where: '1차시 n번 장', e: q }], r.touched).some(m => /같아요/.test(m.msg))); }
     assert.match(A.fixRequest('짧게', [{ at: 2, msg: '풀이가 90자예요' }]), /2번 장: 풀이가 90자예요/);
 });
+
+test('용어 점검: 고친 글에 ‘흔들림’이 있으면 ‘오차’로 알림, 프롬프트에 용어 규칙', () => {
+    const LA = require('../js/lesson-ai.js');
+    assert.match(LA.SYSTEM, /오차/); assert.match(LA.SYSTEM, /조작 변인·종속 변인·통제 변인/); assert.match(LA.SYSTEM, /질량/); assert.match(LA.SYSTEM, /지지된다·기각된다/);
+    assert.deepEqual(LA.termIssues('차이가 흔들림보다 커요'), ['‘흔들림’ 대신 ‘오차’라고 써요']);
+    assert.deepEqual(LA.termIssues('차이가 오차보다 커요'), []);
+    const list = [{ add: 'my-t1', kind: 'how', title: '반복', body: '<p>흔들림을 봐요</p>' }];
+    assert.ok(LA.check(list, [], list).some(p => /오차/.test(p.msg)));
+});

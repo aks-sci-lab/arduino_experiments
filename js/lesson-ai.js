@@ -66,7 +66,8 @@
         '6. 학생에게 말을 거는 짧은 문장(~해요, ~일까요?). 선생님에게 하는 말은 note 에.',
         '7. 부탁받지 않은 장은 글을 바꾸지 말고 그대로(같은 from, 같은 글) 둔다.',
         '8. linked: true 인 장은 학생 화면의 답과 묶여 있으니 물음(ask)을 없애지 않는다.',
-        '9. 글에는 <p> <b> <ul> <ol> <li> <br> <small> <sub> <sup> 태그만 쓴다. 다른 태그·속성·그림은 쓰지 않는다.',
+        '9. 용어는 교과서 용어로 정확히: 측정값이 퍼진 정도는 "흔들림"이 아니라 "오차"(반복 측정의 범위·차이), 변인은 "조작 변인·종속 변인·통제 변인", 물리에서 물체의 양은 "질량"(무게는 중력의 크기일 때만), 가설은 "지지된다·기각된다".',
+        '10. 글에는 <p> <b> <ul> <ol> <li> <br> <small> <sub> <sup> 태그만 쓴다. 다른 태그·속성·그림은 쓰지 않는다.',
         '',
         '답 모양:',
         '{"summary":"무엇을 바꿨는지 한두 문장","slides":[',
@@ -180,6 +181,9 @@
     // 고친 뒤 단계 목록 점검 → [{ at(보이는 장 번호), msg }]. others = 다른 단계의 보이는 항목 [{ where, e }]
     // only = 이번에 AI 가 고치거나 더한 항목 (주면 그 장만 점검 — 손대지 않은 장의 예전 글로 선생님을 헷갈리게 하지 않게)
     function norm(s) { return LS.plain(s).replace(/[\s.,!?·~…"'()\[\]]/g, '').toLowerCase(); }
+    // 용어 점검 (2026-12-09 사용자 '흔들림 대신 오차라고 표현해, 용어는 정확한 용어를'): 고친 글에 남으면 알림
+    var TERMS = [[/흔들림/, '‘흔들림’ 대신 ‘오차’라고 써요']];
+    function termIssues(text) { return TERMS.filter(function (t) { return t[0].test(text); }).map(function (t) { return t[1]; }); }
     function check(list, others, only) {
         var out = [], seen = {};
         (others || []).forEach(function (o) { var k = norm(val(o.e, 'ask')); if (k.length >= 6 && !seen[k]) seen[k] = o.where; });
@@ -199,6 +203,8 @@
             var q = LS.plain(sl.ask);
             if (e.base && e.base.key && LS.plain(e.base.ask) && !q) out.push({ at: at, msg: '🔗 학생 화면 답과 묶인 장인데 물음이 없어졌어요.' });
             if (sl.resp && sl.resp.type === 'pick' && (sl.resp.choices || []).filter(Boolean).length < 2) out.push({ at: at, msg: '📱 고를 답이 2개보다 적어요.' });
+            var changed = setOf ? Object.keys(setOf) : ['title', 'body', 'ask', 'reveal', 'note'];
+            termIssues(changed.map(function (f) { return f === 'vars' ? '' : LS.plain(sl[f] || ''); }).join(' ')).forEach(function (m) { out.push({ at: at, msg: m }); });
             if (k.length >= 6) { if (seen[k]) out.push({ at: at, msg: '물음이 ' + seen[k] + ' 과 같아요 — 같은 것을 두 번 묻지 않아요.' }); else seen[k] = at + '번 장'; }
         });
         return out;
@@ -210,5 +216,5 @@
     }
 
     return { SYSTEM: SYSTEM, CHIPS: CHIPS, NAMES: NAMES, MAX_TEXT: MAX_TEXT, MAX_TOKENS: MAX_TOKENS, view: view, buildPrompt: buildPrompt, parseReply: parseReply,
-        applyPlan: applyPlan, check: check, fixRequest: fixRequest, cloneList: cloneList, len: len };
+        applyPlan: applyPlan, check: check, termIssues: termIssues, fixRequest: fixRequest, cloneList: cloneList, len: len };
 });
