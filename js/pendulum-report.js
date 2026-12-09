@@ -331,7 +331,7 @@
 
     // ---------- 시작 ----------
     var classShare = null;
-    // ---------- 폰 측정 · 노트북 분석 이원화 (AGENTS.md UI 규칙) ----------
+    // ---------- 폰 측정 · 노트북 분석 이원화 (docs/ui-rules.md) ----------
     /* 폰: '📱 측정 화면으로' 안내만 (css: html.device-phone main.pd-steps-page 의 .pd-keep 만 보임),
        '그래도 여기서 보기'를 누르면 이 탭(세션) 동안 전부 보임. 노트북·태블릿은 그대로 */
     var FORCE_KEY = 'pendulum-report:force';

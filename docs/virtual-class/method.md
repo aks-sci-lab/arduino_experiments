@@ -2,7 +2,7 @@
 
 - 만든 세션: 가상 수업 · 과학교육학 교수 (2026-11-22, 통합 관리 세션 부탁)
 - 쓰는 곳: 교사 세션 `docs/virtual-class/teacher/<실험>.md`, 학생 세션 `docs/virtual-class/student/<실험>.md` 의 **차수마다 한 절**. 11월 27일 다시 시작하는 수업부터 이 틀을 쓴다.
-- 바탕: `AGENTS.md` '가상 수업' 의 '가상 수업 방법 보완' ①~⑧, 교수 세션 `docs/virtual-class/professor/common.md` 4장.
+- 바탕: `docs/virtual-class/README.md` '가상 수업 규칙' 의 '가상 수업 방법 보완' ①~⑧, 교수 세션 `docs/virtual-class/professor/common.md` 4장.
 - 아래 틀을 복사해 `{ }` 를 채운다. 칸을 비울 때는 '해당 없음'이나 '기록 못 함'과 까닭을 적는다(빈칸으로 두지 않기).
 
 ---

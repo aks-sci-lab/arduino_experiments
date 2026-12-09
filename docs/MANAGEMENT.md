@@ -200,7 +200,7 @@ PR #49·#54 는 2026-11-03 머지되었다.
 3. 플랑크 블루투스 전류·전압 센서(INA219/INA226) 실물 확인 (PR #61 — 보드에 새 펌웨어, 회로: 가변저항 → 330 Ω → VIN+ → VIN− → LED → −)
 3. Nano 33 BLE Sense Rev2 보드에 펌웨어 올리고 확인 (PR #59 — 아두이노 IDE 컴파일, 시리얼 모니터 `+/-16 g VERIFIED`, 100 Hz 끊김, `firmware/nano33-ble-sense-rev2/README.md`)
 4. 브랜치 삭제: 위 C 의 브랜치들 (이슈 #55), `claude/nano33-ble-sense-lab` 은 지워도 되는지 승인. Settings → General 의 "Automatically delete head branches" 켜기 권장
-5. GitHub 저장소 이름을 `sensor-lab` 으로 바꾸기 (저장소 설정은 사람만 바꿀 수 있음, `AGENTS.md` "저장소 이름 바꾸기" 참고)
+5. GitHub 저장소 이름을 `sensor-lab` 으로 바꾸기 (저장소 설정은 사람만 바꿀 수 있음, `docs/HISTORY.md` 의 예전 안내 "저장소 이름 바꾸기" 참고)
 
 ## 관리 방법
 
