@@ -143,3 +143,8 @@ html.device-laptop main.pendulum.dash.pd-practice #btnSend,
 html.device-laptop main.pendulum.dash.pd-practice #laptopNotice { display: none !important; }
 html.device-phone main.pd-steps-page:not(.pd-force) > :not(.pd-keep) { display: none !important; }
 html.device-phone main.pd-steps-page.pd-force #phoneNotice { display: none !important; }
+/* 튀는 측정 ⚠ (2026-12-09 가상 수업: 표준편차 큰 줄 · 직선에서 가장 먼 점) */
+.pd-table tr.warn td { background: var(--c-warn-bg); }
+.pd-warn { color: var(--c-danger); font-weight: 600; }
+.pd-result .pd-warn { margin: .5em 0 0; }
+.pd-cmp { margin: .5em 0; }

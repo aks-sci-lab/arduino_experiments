@@ -157,7 +157,17 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
 
         // 설명 장이 없는 단계에 새 장 (양자점 3 준비물 등) — 장이 없어도 더할 수 있음
         await T.click('#btnBack');
-        await T.click('.le-pick[data-exp="idealgas"]');
+        // 내용 파일이 아직 없는 실험 하나 (여러 실험에 설명 장이 생겨도 이 시험이 따라감)
+        const have = new Set(require('node:fs').readdirSync(require('node:path').join(__dirname, '..', 'js', 'lesson-content')).map(f => f.replace(/\.js$/, '')));
+        const picks2 = await T.$$eval('.le-pick', bs => bs.map(b => b.dataset.exp));
+        let bare = picks2.find(k => !have.has(k));
+        if (!bare) {
+            // 모든 실험에 내용 파일이 생기면, 아직 안 불러온 실험 하나의 내용 파일을 없는 것처럼(404) 흉내
+            bare = picks2.filter(k => k !== 'qdot' && k !== 'rocket').pop();  // 앞에서 연 실험은 이미 불러와 있음
+            await T.route('**/js/lesson-content/' + bare + '.js*', r => r.fulfill({ status: 404, body: '' }));
+        }
+        assert.ok(bare, '설명 장이 없는 실험');
+        await T.click('.le-pick[data-exp="' + bare + '"]');
         await T.waitForSelector('#slideList .le-empty');
         await T.click('#btnAdd');
         assert.equal((await titles(T)).length, 1);

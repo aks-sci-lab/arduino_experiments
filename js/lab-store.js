@@ -1342,7 +1342,7 @@
     }
 
     // ---------- 🧪 개발자 모드 (2026-12-09 선생님 "개발자모드 만들어서 선생님 발표보기 볼수있게해") ----------
-    /* 교사 화면을 class-teacher.html?demo=1 로 열면: 구글 로그인 없이 '예시 선생님'으로, 예시 수업(플랑크·양자점·열평형·로켓)만 보임.
+    /* 교사 화면을 class-teacher.html?demo=1 로 열면: 구글 로그인 없이 '예시 선생님'으로, 예시 수업(플랑크·양자점·열평형·로켓·진자)만 보임.
        모든 자료는 이 브라우저 탭의 메모리에만 (Firebase 를 아예 불러오지 않음 → 진짜 수업·학생 자료를 읽거나 쓸 수 없음, 새로고침하면 처음으로).
        발표 보기 안 학생 화면(iframe)은 부모 창이 개발자 모드면 같은 메모리 저장소를 씀. 응답 물음을 띄우면 예시 학생 답이 몇 초에 걸쳐 들어옴 */
     var DEMO_TEACHER = { uid: 'demo-teacher', google: true, anonymous: false, email: '', name: '예시 선생님 (개발자 모드)' };
@@ -1364,9 +1364,12 @@
         { exp: 'planck', ban: 2, n: 24, size: 3, code: '2-0001' },
         { exp: 'qdot', ban: 3, n: 18, size: 3, code: '3-0002' },
         { exp: 'thermal', ban: 1, n: 18, size: 3, code: '1-0003' },
+        { exp: 'malus', ban: 2, n: 18, size: 2, code: '2-0005' },
         { exp: 'rocket', ban: 1, n: 6, size: 1, code: '1-0004', team: true },
         { exp: 'eminduction', ban: 2, n: 18, size: 3, code: '2-0016' },
-        { exp: 'freefall', ban: 1, n: 18, size: 3, code: '1-0005' }
+        { exp: 'freefall', ban: 1, n: 18, size: 3, code: '1-0005' },
+        { exp: 'idealgas', ban: 2, n: 16, size: 2, code: '2-0006' },
+        { exp: 'pendulum', ban: 2, n: 18, size: 3, code: '2-0007' }
     ];
     var DEMO_TEAMS = ['번개', '별똥별', '우주선', '해바라기', '돌고래', '무지개'];
     var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜져요', '파장이 짧을수록 커요', '잘 모르겠어요', '측정할 때 손이 흔들림', '온도 때문에', '그래프가 직선이라서'];

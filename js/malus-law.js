@@ -423,7 +423,8 @@
     }
     function criteria() {
         const t = tut();
-        return t && t.startedAt ? t.crit : { move: true, sat: false, repeat: false, repeatPct: 10, note: '' };
+        // 포화는 기본으로 ⚠ (가상 수업: 포화 값이 표에 표시 없이 섞임) — 학생이 끈 경우만 뺌
+        return t && t.startedAt ? t.crit : { move: true, sat: true, repeat: false, repeatPct: 10, note: '' };
     }
     // 계획에서 배경을 빼기로 했고, 같은 채널·감마로 잰 배경이 있을 때만 뺀다
     function darkFor(ch, gamma) {
@@ -1021,7 +1022,8 @@
     $('norm-answer').value = notes.normAnswer;
     $('norm-answer').oninput = e => { notes.normAnswer = e.target.value; saveNotes(); };
     $('btn-norm-open').onclick = () => {
-        if (notes.normAnswer.trim().length < 5) { $('norm-gate-msg').textContent = '생각을 조금 더 적어 주세요.'; return; }
+        // 한 줄이라도 적으면 열림 ('모르겠음' 도 됨 — 가상 수업에서 막다른 곳이었음)
+        if (!notes.normAnswer.trim()) { $('norm-gate-msg').textContent = '한 줄이라도 적어 주세요. 잘 모르겠으면 "모르겠어요" 라고 적어도 열려요.'; return; }
         notes.normOpen = true; saveNotes(); renderAnalysis();
     };
     [['cer-claim', 'claim'], ['cer-evidence', 'evidence'], ['cer-reasoning', 'reasoning']].forEach(([id, key]) => {
@@ -1120,6 +1122,8 @@
     $('btn-send2').onclick = () => {
         if (!share) { $('send2-status').textContent = '조 공유를 불러오지 못했습니다. 6. 결과의 CSV 다운로드를 쓰세요.'; return; }
         if (!share.group()) { $('send2-status').textContent = '먼저 5. 데이터 맨 위 \'👥 조 공유\'에서 조 코드를 정하세요.'; return; }
+        // 이 노트북이 직접 잰 값은 없고 태블릿·폰에서 받은 값만 있으면: 그 기기가 이미 선생님께 보냈음
+        if (!state.points.length && MS.extCount(allExt()) > 0) { $('send2-status').textContent = '✅ 측정값은 태블릿·폰에서 이미 선생님께 갔어요. 이 노트북에서 더 보낼 것은 없어요.'; return; }
         share.send('#send2-status');
     };
     setZoom(state.zoom);
