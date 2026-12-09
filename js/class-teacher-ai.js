@@ -133,6 +133,8 @@
         if (used >= limit) return { status: 'limit', used: used, error: '이 조는 이 수업에서 AI 질문을 ' + limit + '번까지 쓸 수 있는데 다 썼어요. 이제는 스스로 검토하거나 선생님께 물어보세요.' };
         var all = done(function () { return true; });
         if (all >= limit * groups.length) return { status: 'limit', used: used, error: '이 수업 전체의 AI 질문 한도(' + limit * groups.length + '번)를 다 썼어요.' };
+        var seat = Number(x.r.seat) || 0;
+        if (q.uid && seat > 0 && done(function (a) { return a.uid === q.uid; }) >= seat) return { status: 'limit', used: used, error: '학생 한 명이 쓸 수 있는 AI 질문(' + seat + '번)을 다 썼어요. 이제는 스스로 검토하거나 선생님께 물어보세요.' };
         if (q.uid && done(function (a) { return a.uid === q.uid; }) >= limit) return { status: 'limit', used: used, error: '이 기기에서 쓸 수 있는 AI 질문(' + limit + '번)을 다 썼어요.' };
         return { ok: true, used: used };
     }
@@ -207,10 +209,17 @@
                 var ga = asks.filter(function (q) { return q.group === g.code; }), gr = reps.filter(function (x) { return x.group === g.code; });
                 var used = usedOf(ga, g.code), wait = ga.filter(function (q) { return q.status === 'wait' || q.status === 'busy'; }).length;
                 return '<tr><td>' + esc(g.jo) + '조</td><td>' + used + ' / ' + esc(lim) + (wait ? ' · ⏳ ' + wait : '') + '</td><td>' +
-                    (gr.length ? gr.map(function (x) { return x.submitted ? '✅ 제출' : '✏️ 쓰는 중'; }).join(', ') : '–') + '</td>' +
+                    (gr.length ? gr.map(function (x) { var pn = (Number((x.paste || {}).n) || 0) + (Number((x.paste || {}).big) || 0); return (x.submitted ? '✅ 제출' : '✏️ 쓰는 중') + (pn ? ' · ⚠️📋' + pn : ''); }).join(', ') : '–') + '</td>' +
                     '<td><button class="secondary" data-aig="' + esc(g.code) + '">보기</button></td></tr>';
             }).join('') + '</tbody></table>';
         renderGroup();
+    }
+    // 붙여넣기 기록 한 줄 (학생 화면이 막고 센 것). 감점은 채점 기준표(평가)에서 셈 — 여기서는 보여 주기만
+    function pasteLine(r) {
+        var p = r.paste || {}, n = Number(p.n) || 0, big = Number(p.big) || 0;
+        if (!n && !big) return '<p class="note">📋 붙여넣기 없음</p>';
+        var where = {}; (p.log || []).forEach(function (x) { var w = String(x.w || '').replace(/^prompt:/, '프롬프트 · ').replace(/^external:.*/, '외부 AI 기록'); w = w.replace(/^([a-z0-9_-]+)$/, function (m) { return secName(m); }); where[w] = (where[w] || 0) + 1; });
+        return '<p class="ct-ai-paste">⚠️ <b>붙여넣기 시도 ' + n + '번 · 한꺼번에 많이 입력 ' + big + '번</b> <span class="note">(' + esc(Object.keys(where).map(function (w) { return w + ' ' + where[w]; }).join(', ')) + ')</span></p>';
     }
     function renderGroup() {
         var g = state.viewGroup, el = $('aiGroupDetail');
@@ -224,7 +233,7 @@
                 var ex = r.external || {};
                 return '<div class="ct-ai-rep"><h3>📝 보고서 — 기기 ' + esc(String(r.device || '').slice(-4).toUpperCase() || '?') + ' · ' + (r.submitted ? '✅ 최종 제출 ' + esc(r.submittedAt ? new Date(r.submittedAt).toLocaleString('ko-KR') : '') +
                         ' <button class="secondary" data-reopen-rep="' + esc(r.id) + '">🔓 다시 열기</button>' : '✏️ 쓰는 중 (마지막 저장 ' + esc(r.updatedAt ? new Date(r.updatedAt).toLocaleTimeString('ko-KR') : '') + ')') + '</h3>' +
-                    Object.keys(r.sections).map(function (k) { return '<p><b>' + esc(secName(k)) + '</b><br>' + (esc(r.sections[k]).replace(/\n/g, '<br>') || '<span class="note">(비어 있음)</span>') + '</p>'; }).join('') +
+                    pasteLine(r) + Object.keys(r.sections).map(function (k) { return '<p><b>' + esc(secName(k)) + '</b><br>' + (esc(r.sections[k]).replace(/\n/g, '<br>') || '<span class="note">(비어 있음)</span>') + '</p>'; }).join('') +
                     (ex.prompt || ex.adopted || ex.verify ? '<p><b>외부 AI 기록</b><br>프롬프트: ' + esc(ex.prompt) + '<br>채택: ' + esc(ex.adopted) + '<br>검증·고친 점: ' + esc(ex.verify) + '</p>' : '') + '</div>';
             }).join('') : '<p class="note">아직 보고서를 저장한 기기가 없어요.</p>') +
             '<h3>🤖 AI 기록 (' + asks.length + '개)</h3>' +

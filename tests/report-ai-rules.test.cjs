@@ -37,6 +37,10 @@ test('규칙: 보고서 AI — 학생은 답을 못 위조, 다른 기기·다�
         assert.equal(c.ok, true, c.error); assert.equal(c.aiLimit, 2);
         const sp = c.space, g1 = c.groups[0].code, g2 = c.groups[1].code, base = 'labClasses/' + sp;
         // 한도 칸 범위는 규칙도 막음
+        await RUT.assertFails(f('t1').doc('labClasses/c' + 'y'.repeat(23)).set({ owner: 't1', classCode: '2-1112', ban: 2, nStudents: 1, groupSize: 1, exp: 'malus', groups: [], aiLimit: 5, aiSeat: 999, createdAt: new Date(), expireAt: later() }), '학생 한 명 한도 범위');
+        const cs = await T1({ action: 'createClass', ban: 3, nStudents: 2, groupSize: 2, exp: 'malus', aiLimit: 5, aiSeat: 2 });
+        assert.equal(cs.ok, true, cs.error); assert.equal(cs.aiSeat, 2);
+        assert.equal((await T1({ action: 'deleteClass', space: cs.space })).ok, true);
         await RUT.assertFails(f('t1').doc('labClasses/c' + 'z'.repeat(23)).set({ owner: 't1', classCode: '2-1111', ban: 2, nStudents: 1, groupSize: 1, exp: 'malus', groups: [], aiLimit: 999, createdAt: new Date(), expireAt: later() }));
 
         // 학생 1(1조)이 질문 → core 로
@@ -93,6 +97,11 @@ test('규칙: 보고서 AI — 학생은 답을 못 위조, 다른 기기·다�
         // 보고서: 본인만 읽기·쓰기, 제출 뒤 잠김, 교사만 다시 열기
         assert.equal((await S1({ action: 'reportSave', space: sp, group: g1, device: 'nabc123', sections: { conclusion: '내 결론' }, external: { prompt: '외부' } })).ok, true);
         assert.equal((await S3({ action: 'reportSave', space: sp, group: g2, sections: { conclusion: '2조 결론' } })).ok, true);
+        // 붙여넣기 기록(paste): 모양이 맞으면 저장, 다른 칸·너무 긴 기록은 규칙이 막음
+        assert.equal((await S3({ action: 'reportSave', space: sp, group: g2, sections: { conclusion: '2조 결론' }, paste: { n: 1, big: 0, log: [{ t: 'x', w: 'conclusion', k: 'paste', n: 5 }] } })).ok, true);
+        const rid3 = g2 + '~s3';
+        await RUT.assertFails(f('s3').doc(base + '/reports/' + rid3).set({ uid: 's3', group: g2, jo: 2, exp: 'malus', device: '', sections: {}, external: {}, paste: { n: 0, big: 0, log: [], score: 100 }, submitted: false, updatedAt: ts(), expireAt: later() }), '붙여넣기 기록에 다른 칸');
+        await RUT.assertFails(f('s3').doc(base + '/reports/' + rid3).set({ uid: 's3', group: g2, jo: 2, exp: 'malus', device: '', sections: {}, external: {}, paste: { n: 0, big: 0, log: new Array(41).fill({}) }, submitted: false, updatedAt: ts(), expireAt: later() }), '붙여넣기 기록 41개');
         const rid = g1 + '~s1';
         await RUT.assertFails(f('s3').doc(base + '/reports/' + rid).get(), '다른 조 보고서 못 읽음');
         await RUT.assertFails(f('s2').doc(base + '/reports/' + rid).get(), '같은 조 다른 기기도 못 읽음');

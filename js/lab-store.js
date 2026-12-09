@@ -50,7 +50,7 @@
     var CUSTOM_EXP_RE = /^custom:[A-Za-z0-9_-]{1,40}$/;
     var DEV_EXPS = { heartrate: 1, facehr: 1 };
     // 보고서 AI (js/report-ai.js). 한도는 교사 화면이 셈 (규칙은 크기·필드만)
-    var AI = { LIMIT_DEFAULT: 20, LIMIT_MAX: 200, PROMPT: 1500, DRAFT: 6000, CALC: 4000, ANSWER: 8000, VERIFY: 2000, TEXT: 8000, EXTERNAL: 3000, SECTIONS: 12, STALE_MS: 3 * 60000, DESK_MS: 150000 };
+    var AI = { LIMIT_DEFAULT: 20, LIMIT_MAX: 200, PROMPT: 1500, DRAFT: 6000, CALC: 4000, ANSWER: 8000, VERIFY: 2000, TEXT: 8000, EXTERNAL: 3000, SECTIONS: 12, PASTE_LOG: 40, STALE_MS: 3 * 60000, DESK_MS: 150000 };
     var SECTION_RE = /^[a-z0-9_-]{1,20}$/;
     var ASK_ID_RE = /^a[a-z0-9]{19}$/;
     // '팀 이름으로 입장' (가족 행사): 팀 이름 1~12글자, 같은 수업에서 겹치지 않게. 이 실험의 줄은 그 팀 폰만 쓴다
@@ -337,9 +337,10 @@
             return Object.assign({ space: space }, c);
         }
         function aiLimitOf(c) { var n = Number(c && c.aiLimit); return c && c.aiLimit != null && isFinite(n) ? n : AI.LIMIT_DEFAULT; }   // 예전 수업(칸 없음)은 기본 20
+        function aiSeatOf(c) { var n = Number(c && c.aiSeat); return c && c.aiSeat != null && isFinite(n) && n > 0 ? n : 0; }   // 학생(기기) 한 명 한도, 0 = 따로 없음(조 한도만)
         function publicClass(c) {
             return { ok: true, classCode: c.classCode, space: c.space, ban: c.ban, nStudents: c.nStudents, groupSize: c.groupSize, exp: c.exp,
-                groups: c.groups || [], aiLimit: aiLimitOf(c), created: iso(c.createdAt), expireAt: iso(c.expireAt), mode: c.mode === 'team' ? 'team' : '', setup: c.setup || null,
+                groups: c.groups || [], aiLimit: aiLimitOf(c), aiSeat: aiSeatOf(c), created: iso(c.createdAt), expireAt: iso(c.expireAt), mode: c.mode === 'team' ? 'team' : '', setup: c.setup || null,
                 flow: c.flow === 'hd' ? 'hd' : '',   // 진행 방법: 'hd' = 가설연역 6단계, '' = 7단계(예전 수업 포함)
                 stage: c.stage == null || !isFinite(Number(c.stage)) ? null : Number(c.stage),
                 done: c.done === true, doneAt: c.done === true && c.doneAt ? iso(c.doneAt) : '',
@@ -648,6 +649,8 @@
             var setup = cleanSetup(b.setup);
             var aiLimit = b.aiLimit === '' || b.aiLimit == null ? AI.LIMIT_DEFAULT : numIn(b.aiLimit, 0, AI.LIMIT_MAX, 'AI 질문 한도');
             if (aiLimit % 1) fail('AI 질문 한도는 정수로 넣어 주세요.');
+            var aiSeat = b.aiSeat === '' || b.aiSeat == null ? 0 : numIn(b.aiSeat, 0, AI.LIMIT_MAX, '학생 한 명 AI 질문 한도');
+            if (aiSeat % 1) fail('학생 한 명 AI 질문 한도는 정수로 넣어 주세요.');
             // 아직 쓰이는(찾기 기간이 남은) 코드와 겹치지 않는 4자리
             var code = '';
             for (var t = 0; t < 30 && !code; t++) {
@@ -660,6 +663,7 @@
             var four = code.split('-')[1], space = newSpace('c'), now = db.now(), exp2 = expireAt();
             var groups = splitGroups(n, size).map(function (k, i) { return { jo: i + 1, code: ban + '-' + (i + 1) + '-' + four, size: k }; });
             var rec = { owner: auth.uid, classCode: code, ban: ban, nStudents: n, groupSize: size, exp: exp, groups: groups, aiLimit: aiLimit, createdAt: now, expireAt: exp2 };
+            if (aiSeat > 0 && !team) rec.aiSeat = aiSeat;
             if (team) rec.mode = 'team';
             if (setup) rec.setup = setup;
             if (b.flow != null && b.flow !== '' && b.flow !== 'report' && b.flow !== 'hd') fail('진행 방법은 7단계 또는 가설연역만 고를 수 있어요.');
@@ -897,7 +901,7 @@
             var c = await joinedClass(b);
             var rows = await db.query(classPath(c, 'aiAsk'), [['uid', auth.uid]], { live: true });
             var desk = await getOrNull(classPath(c, 'aiDesk') + '/status', { live: true });
-            return { ok: true, limit: aiLimitOf(c), now: db.now().toISOString(), desk: deskInfo(desk),
+            return { ok: true, limit: aiLimitOf(c), seat: aiSeatOf(c), now: db.now().toISOString(), desk: deskInfo(desk),
                 asks: rows.map(function (r) { return publicAsk(r.id, r.data, false); }).sort(byTime) };
         }
         function deskInfo(d) {
@@ -918,7 +922,7 @@
         async function aiList(b, auth) {
             var c = await ownedClass(b, auth);
             var rows = await db.query(classPath(c, 'aiAsk'), [], { live: true });
-            return { ok: true, space: c.space, classCode: c.classCode, limit: aiLimitOf(c), groups: c.groups || [], asks: rows.map(function (r) { return publicAsk(r.id, r.data, true); }).sort(byTime) };
+            return { ok: true, space: c.space, classCode: c.classCode, limit: aiLimitOf(c), seat: aiSeatOf(c), groups: c.groups || [], asks: rows.map(function (r) { return publicAsk(r.id, r.data, true); }).sort(byTime) };
         }
         // 교사: 답하기 전에 '답하는 중'으로 잡기 (교사 화면 두 개가 같은 질문을 두 번 부르지 않게)
         async function aiClaim(b, auth) {
@@ -961,6 +965,16 @@
             keys.forEach(function (k) { if (!SECTION_RE.test(k)) fail('보고서 항목 이름이 올바르지 않습니다.'); out[k] = block(v[k], AI.TEXT); });
             return out;
         }
+        // 붙여넣기 기록 (학생 화면 js/report-ai.js 가 셈): { n: 붙여넣기 시도, big: 한꺼번에 많이 들어온 입력, log: [{ t, w: 칸, k: 'paste'|'big', n: 글자 수 }] }
+        function cleanPaste(v) {
+            var o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+            var log = (Array.isArray(o.log) ? o.log : []).slice(-AI.PASTE_LOG).map(function (x) {
+                x = x && typeof x === 'object' ? x : {};
+                return { t: text(x.t, 30), w: text(x.w, 40), k: x.k === 'big' ? 'big' : 'paste', n: Math.max(0, Math.min(100000, Math.floor(Number(x.n) || 0))) };
+            });
+            var cnt = function (k) { var n = Math.floor(Number(o[k]) || 0); return Math.max(0, Math.min(10000, n)); };
+            return { n: cnt('n'), big: cnt('big'), log: log };
+        }
         async function reportSave(b, auth) {
             needUid(auth);
             var c = await joinedClass(b), group = cleanGroup(b.group), g = groupIn(c, group);
@@ -969,7 +983,7 @@
             var ex = b.external && typeof b.external === 'object' ? b.external : {}, device = String(b.device || '');
             var rec = { uid: auth.uid, group: group, jo: Number(g.jo), exp: text(c.exp, 60), device: DEVICE_RE.test(device) ? device : '', sections: cleanSections(b.sections),
                 external: { prompt: block(ex.prompt, AI.EXTERNAL), adopted: block(ex.adopted, AI.EXTERNAL), verify: block(ex.verify, AI.EXTERNAL) },
-                submitted: !!b.submit, updatedAt: db.stamp(), expireAt: classExpire(c) };
+                paste: cleanPaste(b.paste), submitted: !!b.submit, updatedAt: db.stamp(), expireAt: classExpire(c) };
             if (b.submit) rec.submittedAt = db.stamp();
             await db.set(path, rec);
             return { ok: true, submitted: rec.submitted, updated: !!old };
@@ -977,6 +991,7 @@
         function publicReport(id, d) {
             return { id: id, group: String(d.group || ''), jo: Number(d.jo) || 0, exp: String(d.exp || ''), device: String(d.device || ''),
                 sections: d.sections && typeof d.sections === 'object' ? d.sections : {}, external: d.external && typeof d.external === 'object' ? d.external : {},
+                paste: d.paste && typeof d.paste === 'object' ? { n: Number(d.paste.n) || 0, big: Number(d.paste.big) || 0, log: Array.isArray(d.paste.log) ? d.paste.log : [] } : { n: 0, big: 0, log: [] },
                 submitted: !!d.submitted, submittedAt: iso(d.submittedAt || ''), updatedAt: iso(d.updatedAt) };
         }
         async function reportGet(b, auth) {
@@ -1568,12 +1583,12 @@
         var joOf = {}; (groups || []).forEach(function (g) { joOf[g.code] = g.jo; });
         var secs = (sections || []).slice();
         (reports || []).forEach(function (r) { Object.keys(r.sections || {}).forEach(function (k) { if (!secs.some(function (x) { return x.key === k; })) secs.push({ key: k, name: k }); }); });
-        var head = ['조', '조 코드', '기기', '최종 제출', '제출 시각', '마지막 저장'].concat(secs.map(function (x) { return x.name; }), ['외부 AI: 내가 쓴 프롬프트', '외부 AI: 채택한 부분', '외부 AI: 검증·고친 점']);
+        var head = ['조', '조 코드', '기기', '최종 제출', '제출 시각', '마지막 저장', '붙여넣기 시도', '한꺼번에 많이 입력'].concat(secs.map(function (x) { return x.name; }), ['외부 AI: 내가 쓴 프롬프트', '외부 AI: 채택한 부분', '외부 AI: 검증·고친 점']);
         var sorted = (reports || []).slice().sort(function (a, b) { return (joOf[a.group] || a.jo || 0) - (joOf[b.group] || b.jo || 0); });
         var lines = [head.map(csvCell).join(',')];
         sorted.forEach(function (r) {
             var e = r.external || {};
-            lines.push([joOf[r.group] || r.jo || '', r.group, r.device, r.submitted ? '제출' : '쓰는 중', r.submittedAt, r.updatedAt].concat(
+            lines.push([joOf[r.group] || r.jo || '', r.group, r.device, r.submitted ? '제출' : '쓰는 중', r.submittedAt, r.updatedAt, (r.paste || {}).n || 0, (r.paste || {}).big || 0].concat(
                 secs.map(function (x) { return (r.sections || {})[x.key] || ''; }), [e.prompt || '', e.adopted || '', e.verify || '']).map(csvCell).join(','));
         });
         return { csv: '\ufeff' + lines.join('\r\n') + '\r\n', rows: sorted.length };

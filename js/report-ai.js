@@ -192,6 +192,7 @@
         qdot: '탄소 양자점 실험 주의: 학생은 알갱이 크기를 직접 재지 않았으므로 "가열이 길어져 크기가 커졌다"를 측정 사실이 아니라 가설로 구분하게 질문한다. 탄소 양자점은 표면 작용기·형광 분자의 영향도 크고, 색상 파장(≈)은 추정치이며, 보정 밝기는 사람 눈 기준(초록 가중치 큼)이라는 한계도 필요할 때 질문으로 짚는다.',
         thermal: '열평형 실험 안내(중3 기본·고2 심화): 학생이 쓴 수준에 맞춰 질문한다. 중3 기본에서는 열의 이동 방향(고온→저온), 열평형 온도, 질량·비열과 Q=cmΔT, 실측값과 이론값 차이(주변 공기·비커 흡수·증발 열손실)를 데이터 숫자로 설명하도록 유도한다. 고2 심화 내용(열용량 보정, 초기 온도 변화율 dT/dt, 지수 감쇠 시상수 τ·반감기·R²)이 초안에 있으면 그 물리적 의미와 한계를 질문으로 짚는다.'
     };
+    var PASTE_TYPES = /^insertFrom(Paste|PasteAsQuotation|Drop)$/, BIG_INPUT = 30, PASTE_LOG = 40;
     function clip(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + '…(뒤는 줄임)' : s; }
     // 질문 문서 하나 → { system, user }
     function buildPrompt(ask, expName) {
@@ -352,6 +353,7 @@
         function load() {
             var o = null; try { o = JSON.parse((store && store.getItem(KEY)) || 'null'); } catch (e) { o = null; }
             o = Object.assign({ sections: {}, prompts: {}, attach: {}, external: {}, submitted: false, savedAt: '' }, o || {});
+            if (!o.paste || typeof o.paste !== 'object' || !Array.isArray(o.paste.log)) o.paste = { n: 0, big: 0, log: [] };
             ['sections', 'prompts', 'attach', 'external'].forEach(function (k) { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; });
             return o;
         }
@@ -367,7 +369,7 @@
             if (!sv || !/^c[a-z0-9]{23}$/.test(String(sv.id || ''))) return { why: 'nospace' };
             return { space: sv.id, classCode: code, group: group, jo: me.jo, device: sh.device ? sh.device() : '' };
         }
-        var run = { asks: [], desk: null, limit: null, now: null, busy: {}, timer: null, saveTimer: null, lastSync: null, syncErr: '', loadedServer: false, tab: all[0] ? all[0].key : 'external' };
+        var run = { asks: [], desk: null, limit: null, seat: 0, now: null, busy: {}, timer: null, saveTimer: null, lastSync: null, syncErr: '', loadedServer: false, tab: all[0] ? all[0].key : 'external' };
 
         // --- 화면 만들기 ---
         mount.classList.add('rai');
@@ -375,6 +377,8 @@
             '<div class="rai-card"><h2>📝 보고서 쓰기 · AI 피드백</h2>' +
             '<ul class="rai-rules"><li>📊 <b>AI 사용 기록은 평가에 반영됩니다.</b> 프롬프트·AI 답·검증 메모가 선생님께 저장돼요.</li>' +
             '<li>🔒 이름·학번·연락처 같은 <b>개인정보는 넣지 마세요.</b></li>' +
+            '<li class="rai-class-only">📋 수업에서는 <b>붙여넣기가 막혀 있어요.</b> 붙여넣으려 하면 선생님께 기록되고 <b>감점</b>될 수 있어요. 직접 쓰세요.</li>' +
+            '<li class="rai-class-only">🙋 <b>프롬프트(AI 에게 쓴 질문)도 평가돼요.</b> 무엇을 모르는지 밝히고, 내 초안·데이터를 근거로, 답 대신 확인·반례를 묻고, 받은 답을 검증 메모로 확인하면 좋아요.</li>' +
             '<li>🤖 AI 는 대신 써 주지 않고 <b>피드백과 질문</b>만 줘요. 먼저 내가 쓰고, 묻고 싶은 것을 프롬프트 칸에 쓰세요. <b>계산은 이 페이지가 한 값</b>을 쓰세요(AI 에게 계산을 맡기지 않아요).</li></ul>' +
             '<p class="rai-status" id="rai-status" role="status" aria-live="polite"></p></div>' +
             '<nav class="subtabs wrap rai-tabs" id="rai-tabs" aria-label="보고서 항목">' +
@@ -420,6 +424,56 @@
             clearTimeout(run.saveTimer); run.saveTimer = setTimeout(function () { sync(false); }, SAVE_MS);
             renderSave();
         }
+        // --- 붙여넣기 막기·기록 (수업(?c=)에서만). 보고서 칸·프롬프트 칸·외부 AI 기록·검증 메모·단계 안 쓰기 칸 모두.
+        //     paste·drop·beforeinput(insertFromPaste·insertFromDrop)은 막고 셈. 키보드 클립보드처럼 paste 이벤트 없이 한꺼번에
+        //     BIG_INPUT 자 넘게 들어온 것(한글 조합 중이 아닐 때)은 막지 못해 '한꺼번에 많이 입력'으로만 셈 (teacher-desk guard.js 와 같은 방식).
+        //     감점은 선생님 채점 기준표에서 — 여기서는 기록만.
+        var guardPrev = new WeakMap(), guardBusy = false, toastEl = null, toastTimer = 0;
+        function guardOn() { return !!classCode(); }
+        function guardTarget(t) {
+            if (!t || t.tagName !== 'TEXTAREA' || t.readOnly) return false;
+            if (mount.contains(t)) return true;
+            var box = t.closest && t.closest('.rai-inline'); return !!(box && box.dataset.for === exp);
+        }
+        function guardWhere(t) {
+            if (t.classList.contains('rai-prompt')) return 'prompt:' + t.dataset.sec;
+            if (t.classList.contains('rai-text')) return t.dataset.sec;
+            if (t.classList.contains('rai-ext')) return 'external:' + t.dataset.ext;
+            if (t.dataset.vid) return 'verify';
+            var box = t.closest && t.closest('.rai-inline'); return box && box.dataset.sec ? box.dataset.sec : 'etc';
+        }
+        function toast(msg) {
+            if (!toastEl) { toastEl = document.createElement('p'); toastEl.className = 'rai-toast'; toastEl.setAttribute('role', 'alert'); document.body.appendChild(toastEl); }
+            toastEl.textContent = msg; toastEl.hidden = false;
+            clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.hidden = true; }, 4000);
+        }
+        function logPaste(kind, t, n) {
+            var p = st.paste; if (kind === 'big') p.big++; else p.n++;
+            p.log.push({ t: new Date().toISOString(), w: guardWhere(t), k: kind, n: n || 0 });
+            if (p.log.length > PASTE_LOG) p.log = p.log.slice(-PASTE_LOG);
+            changed();
+            toast(kind === 'big' ? '⚠️ 한꺼번에 많은 글이 들어왔어요. 직접 쓴 글이 아니면 감점될 수 있어요 (선생님께 기록됨).' : '🚫 붙여넣기는 막혀 있어요. 직접 써 주세요 — 시도한 것도 선생님께 기록돼 감점될 수 있어요.');
+        }
+        function onPasteTry(e) {
+            if (!guardOn() || !guardTarget(e.target) || st.submitted) return;
+            if (e.type === 'beforeinput' && !PASTE_TYPES.test(e.inputType || '')) return;
+            e.preventDefault();
+            if (guardBusy) return;   // paste 와 beforeinput 이 연달아 와도 한 번
+            guardBusy = true; setTimeout(function () { guardBusy = false; }, 0);
+            var n = 0; try { n = String((e.clipboardData || e.dataTransfer || { getData: function () { return ''; } }).getData('text') || '').length; } catch (x) { n = 0; }
+            logPaste('paste', e.target, n);
+        }
+        ['paste', 'drop', 'beforeinput'].forEach(function (ev) { document.addEventListener(ev, onPasteTry, true); });
+        document.addEventListener('focusin', function (e) { if (guardTarget(e.target)) guardPrev.set(e.target, e.target.value.length); }, true);
+        document.addEventListener('compositionend', function (e) { if (guardTarget(e.target)) guardPrev.set(e.target, e.target.value.length); }, true);
+        document.addEventListener('input', function (e) {
+            var t = e.target; if (!guardTarget(t)) return;
+            var prev = guardPrev.has(t) ? guardPrev.get(t) : t.value.length, d = t.value.length - prev;
+            guardPrev.set(t, t.value.length);
+            var type = e.inputType || '';
+            if (guardOn() && !st.submitted && !e.isComposing && type.indexOf('insertComposition') !== 0 && !PASTE_TYPES.test(type) && d > BIG_INPUT) logPaste('big', t, d);
+        }, true);
+
         mount.addEventListener('input', function (e) {
             var t = e.target;
             if (t.classList.contains('rai-text')) { st.sections[t.dataset.sec] = t.value; syncInline(t.dataset.sec); changed(); varsChanged(t.dataset.sec); }
@@ -455,6 +509,7 @@
             else {
                 var ul = usedLimit(), lim = run.limit;
                 var left = ul ? ' · 이 조 AI 질문 <b>' + ul.used + ' / ' + ul.limit + '</b>번 씀' : lim != null ? ' · AI 질문은 조마다 수업 하나에 <b>' + lim + '</b>번' : '';
+                if (run.seat > 0) left += ' · 나는 <b>' + run.asks.filter(function (q) { return q.status === 'done'; }).length + ' / ' + run.seat + '</b>번';
                 if (lim === 0) { html = '🚫 이 수업은 선생님이 AI 질문을 끄셨어요. 글쓰기·제출은 그대로 돼요.'; }
                 else if (deskFresh()) { cls = 'ok'; html = '🟢 선생님 화면이 켜져 있어요 — AI 답이 곧 와요' + left; }
                 else html = '⚠️ <b>선생님 화면이 켜져 있어야 AI 답이 와요.</b> 지금은 꺼져 있어요. 질문은 보낼 수 있고, 선생님 화면이 켜지면 저절로 답이 와요' + left;
@@ -535,7 +590,7 @@
             var c = ctx();
             if (!c.why && (force || !document.hidden)) {
                 var r = await call(c, { action: 'aiMine' });
-                if (r.ok) { run.asks = r.asks || []; run.desk = r.desk; run.limit = r.limit; run.now = r.now; }
+                if (r.ok) { run.asks = r.asks || []; run.desk = r.desk; run.limit = r.limit; run.seat = Number(r.seat) || 0; run.now = r.now; }
                 if (!run.loadedServer) await loadServer(c);
                 else if (st.submitted && Date.now() - (run.repCheck || 0) > 20000) await loadServer(c);
                 render();
@@ -561,7 +616,7 @@
         async function sync(submitFlag) {
             var c = ctx(); if (c.why) { renderSave(); return { ok: false, error: 'not in class' }; }
             if (st.submitted && !submitFlag) return { ok: true };
-            var r = await call(c, { action: 'reportSave', group: c.group, device: c.device, sections: st.sections, external: st.external, submit: !!submitFlag });
+            var r = await call(c, { action: 'reportSave', group: c.group, device: c.device, sections: st.sections, external: st.external, paste: st.paste, submit: !!submitFlag });
             if (!r.ok) run.syncErr = r.error; else { run.syncErr = ''; run.lastSync = new Date(); if (r.submitted) st.submitted = true; saveLocal(); }
             render();
             return r;
