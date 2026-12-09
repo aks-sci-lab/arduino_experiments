@@ -44,7 +44,7 @@
     var CELL_MAX = 45000;
     var SUMMARY_KEYS = 20, PLANCK_POINTS = 500;
     var JOIN_DAYS = 2;               // 수업 코드만으로 찾을 수 있는 기간 (규칙도 이 기간 뒤 읽기를 막음 — 코드는 99만 개라 훑기 쉬움). QR·링크는 수업이 지워질 때까지
-    var GENERIC_EXPS = { idealgas: 1, accel: 1, env: 1, light: 1, uv: 1, phoneaccel: 1, malus: 1, eminduction: 1, freefall: 1, nano: 1, heartrate: 1, qdot: 1, rocket: 1, thermal: 1 };   // qdot: 퀀텀닷 용액(PR #120), rocket: 필름통 로켓(가족 행사), thermal: 열평형 실험(큰 비커·작은 비커)
+    var GENERIC_EXPS = { idealgas: 1, accel: 1, env: 1, light: 1, uv: 1, phoneaccel: 1, malus: 1, eminduction: 1, freefall: 1, nano: 1, heartrate: 1, qdot: 1, rocket: 1, thermal: 1, vrocket: 1 };   // qdot: 퀀텀닷 용액(PR #120), rocket: 필름통 로켓(가족 행사), thermal: 열평형 실험(큰 비커·작은 비커), vrocket: 발포 비타민 로켓(고등, 가설 검증)
     var CLASS_EXPS = { planck: 1, pendulum: 1, training: 1 };   // training: 교사 연수(설명 장·응답만, 측정 자료 없음)
     Object.keys(GENERIC_EXPS).forEach(function (k) { CLASS_EXPS[k] = 1; });
     var CUSTOM_EXP_RE = /^custom:[A-Za-z0-9_-]{1,40}$/;
@@ -1471,7 +1471,8 @@
         { exp: 'freefall', ban: 1, n: 18, size: 3, code: '1-0005' },
         { exp: 'idealgas', ban: 2, n: 16, size: 2, code: '2-0006' },
         { exp: 'pendulum', ban: 2, n: 18, size: 3, code: '2-0007' },
-        { exp: 'training', ban: 1, n: 24, size: 4, code: '1-0009' }
+        { exp: 'training', ban: 1, n: 24, size: 4, code: '1-0009' },
+        { exp: 'vrocket', ban: 3, n: 18, size: 3, code: '3-0008' }
     ];
     var DEMO_TEAMS = ['번개', '별똥별', '우주선', '해바라기', '돌고래', '무지개'];
     var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜져요', '파장이 짧을수록 커요', '잘 모르겠어요', '측정할 때 손이 흔들림', '온도 때문에', '그래프가 직선이라서'];

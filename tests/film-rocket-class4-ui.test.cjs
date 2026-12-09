@@ -1,5 +1,5 @@
 // 필름통 로켓 가상 수업 4차 뒤 고침 (2026-11-23 선생님 "개선해") — Playwright, 가짜 저장소, iPhone 13 + 교사 4K·1280×720
-//  ① 2차시 같은 조건 반복: 결과 화면 '🔁 같은 조건으로 한 번 더'(예측·방법 다시 안 물음) → 반복 범위·'차이가 흔들림보다 큰가요?'
+//  ① 2차시 같은 조건 반복: 결과 화면 '🔁 같은 조건으로 한 번 더'(예측·방법 다시 안 물음) → 반복 범위·'차이가 오차보다 큰가요?'
 //     반복이 하나도 없으면 정리 문장 '아직 말할 수 없어요'(같은 조건으로 한 번 더), 요약 '아직 말할 수 없음'
 //  ② 수업 중 팀 폰: 대기 화면은 👀·팀 이름·우리가 낸 답만, 응답 장은 물음과 답 칸만 (선생님 결정, 처음 넣은 '📊 우리 팀 결과 보기'는 뺌)
 //     연결이 끊겼을 때만 '📶 연결이 끊겼어요' 안내(수업 코드), 다시 연결되면 사라짐
@@ -91,11 +91,11 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         assert.equal(await P.getAttribute('.ev-pair', 'data-dir'), 'down');
         assert.match(await P.textContent('.ev-pair'), /① 이 더 높이 올랐어요[\s\S]*예측과 같았어요/);
         assert.equal(await P.isVisible('[data-go="t2-challenge"]'), true, '② 뒤 바로 도전');
-        // 예전 자료(같은 값 여러 발) → 그래프 표에 ↕ 범위·흔들림 판정 그대로
+        // 예전 자료(같은 값 여러 발) → 그래프 표에 ↕ 범위·오차 판정 그대로
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t2.trials = [{ value: 0, pct: 110, method: 'hand' }, { value: 0, pct: 100, method: 'hand' }, { value: 2, pct: 70, method: 'hand' }, { value: 2, pct: 72, method: 'hand' }]; window.__filmRocket.show('t2-graph'); });
         await go(P, 't2-graph');
         assert.match(await P.textContent('#ev-mini'), /↕ 범위[\s\S]*100%~110%/);
-        assert.match(await P.textContent('#ev-mini'), /차이가 흔들림보다 큰가요\?[\s\S]*겹치지 않아요/);
+        assert.match(await P.textContent('#ev-mini'), /차이가 오차보다 큰가요\?[\s\S]*겹치지 않아요/);
         // 정리 문장: 값마다 한 번씩만 재도 결과를 고름 (2026-12-06 '아직 말할 수 없어요' 뺌)
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = [{ value: 10, y: 12, method: 'stopwatch' }, { value: 15, y: 16, method: 'stopwatch' }]; window.__filmRocket.show('end-sentence'); });
         await go(P, 'end-sentence');
@@ -184,7 +184,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await T.keyboard.press('ArrowLeft'); await A.waitForTimeout(1500);
         assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 't1-ch-measure', '측정 화면은 장이 바뀌어도 그대로');
         await A.click('#ev-m-sw'); await A.click('#ev-sw1'); await A.waitForTimeout(300); await A.click('#ev-sw2'); await A.click('#ev-sw3');
-        await go(A, 't1-ch-result');   // (흔들림 장을 뺀 뒤 앞 장은 측정 장 → 결과 그대로)
+        await go(A, 't1-ch-result');   // (오차 장을 뺀 뒤 앞 장은 측정 장 → 결과 그대로)
         for (let k = 0; k < 6 && !/시작하기 전에/.test(await T.textContent('#pSlides .ls-title')); k++) { await T.click('#btnPPrev'); await T.waitForTimeout(300); }   // (풀이를 연 장은 ← 한 번에 풀이부터 닫힘)
         await go(A, 'wait');   // 안전 장(보기) → 대기
         assert.equal((await A.evaluate(() => window.__filmRocket.state().t1.challenge.length)), 1, '도전 기록은 저장');

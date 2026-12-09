@@ -2,7 +2,7 @@
 //  ① 결과 없는 결론 막기: 한 가지 값만 잰 차시는 정리 문장에서 '아직 말할 수 없어요', 결과판에도 '아직 말할 수 없음'
 //     '왜냐하면' 보기·2차시 결과 안내·예측 까닭 보기 글이 팀이 고른 변인에 맞음 (잠긴 변인을 권하지 않음)
 //  ② 정리 문장에 우리 숫자(저절로), 교사 결과판 💬 에 바꾼 것·숫자·예측 까닭, 크게 보기(프로젝터)에도 💬
-//  ③ 반복 범위 막대(그래프)·'차이가 흔들림보다 큰가요?'   ④ 🔎 우리 팀 물음   ⑤ 새 설명 장 '펑' (풀이 그림은 풀이 뒤)
+//  ③ 반복 범위 막대(그래프)·'차이가 오차보다 큰가요?'   ④ 🔎 우리 팀 물음   ⑤ 새 설명 장 '펑' (풀이 그림은 풀이 뒤)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
@@ -14,7 +14,7 @@ const REPO = path.join(__dirname, '..');
 const CHART_STUB = 'window.__charts = []; window.Chart = class Chart { constructor(c, cfg) { window.__charts.push(cfg); this.data = (cfg && cfg.data) || { datasets: [] }; this.options = {}; } update() {} destroy() {} resize() {} };';
 const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){return "<svg data-fake=1 viewBox=\\"0 0 10 10\\"><rect width=10 height=10 /></svg>"}}};';
 
-test('로켓 계산: 변인별 까닭 보기·우리 숫자·흔들림·요약 20칸', () => {
+test('로켓 계산: 변인별 까닭 보기·우리 숫자·오차·요약 20칸', () => {
     // 변인별 보기: 물의 양 팀은 '빈 공간', 잠긴 다른 변인(온도) 이야기는 없음
     assert.ok(M.becauseFor('t1', 'water').some(t => /빈 공간/.test(t)));
     assert.ok(!M.becauseFor('t1', 'water').some(t => /따뜻/.test(t)));
@@ -29,7 +29,7 @@ test('로켓 계산: 변인별 까닭 보기·우리 숫자·흔들림·요약 2
     assert.equal(ev.text, '물의 온도를 20 °C → 40 °C 로 바꿨더니 평균 14.2초 → 9.8초');
     assert.equal(ev.short, '물의 온도 20 °C→40 °C: 14.2초→9.8초');
     assert.equal(M.evidence('t1', { changed: 'temp', trials: [{ value: 20, y: 14 }] }).one, true);
-    // 흔들림: 겹침 / 안 겹침 / 반복 없음
+    // 오차: 겹침 / 안 겹침 / 반복 없음
     assert.equal(M.spread(M.byValue([{ value: 10, y: 10 }, { value: 10, y: 14 }, { value: 20, y: 12 }, { value: 20, y: 13 }])).verdict, 'overlap');
     assert.equal(M.spread(M.byValue([{ value: 10, y: 10 }, { value: 10, y: 11 }, { value: 20, y: 15 }, { value: 20, y: 16 }])).verdict, 'clear');
     assert.equal(M.spread(M.byValue([{ value: 10, y: 10 }, { value: 20, y: 15 }])).verdict, '');
@@ -45,7 +45,7 @@ test('로켓 계산: 변인별 까닭 보기·우리 숫자·흔들림·요약 2
     const sm = M.summary(st, {});
     assert.ok(Object.keys(sm).length <= 20, '요약 ' + Object.keys(sm).length + '칸');
     assert.equal(sm['1차시 증거'], '물의 온도 20 °C→40 °C: 14.2초→9.8초');
-    assert.equal(sm['2차시 증거'], '몸체 무게 0개→2개: 120%→90%');
+    assert.equal(sm['2차시 증거'], '몸체 질량 0개→2개: 120%→90%');
     assert.equal(sm['1차시 예측'], '짧아짐(따뜻하면 거품이 빨리 나서)');
     assert.equal(sm['1차시 결과'], '짧아짐');
     for (const v of Object.values(sm)) if (typeof v === 'string') assert.ok(v.length <= 40, v);
@@ -117,13 +117,13 @@ test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫
         assert.match(await box1.locator('.ev-evidence').textContent(), /물의 양을 10 mL 로 했더니 평균 12초/);
         assert.equal(await box1.locator('[data-go="t1-again"]').count(), 1, '바꿔서 재러 가기');
 
-        // ③ 값을 바꿔 재기(15 mL 3번, 겹침 없음) → 가족 체험형은 그래프 없이 결과 비교 표·'흔들림보다 큰가요?'·핵심 개념 연결
+        // ③ 값을 바꿔 재기(15 mL 3번, 겹침 없음) → 가족 체험형은 그래프 없이 결과 비교 표·'오차보다 큰가요?'·핵심 개념 연결
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = s.t1.trials.concat([15, 16, 17].map(y => ({ value: 15, y, predict: 12, method: 'stopwatch' }))); });
         await show(A, 't1-graph');
         assert.match(await A.textContent('.ev-teamq'), /우리 팀 물음/, '결과 비교 화면에도 물음 줄');
         assert.equal(await A.locator('#ev-chart').count(), 0, '가족 체험형은 그래프 캔버스 없음');
         assert.match(await A.textContent('.ev-concept-link'), /압력[\s\S]*일정한 넓이에 작용하는 힘/);
-        assert.match(await A.textContent('.ev-spread'), /차이가 흔들림보다 큰가요\?.*겹치지 않아요/);
+        assert.match(await A.textContent('.ev-spread'), /차이가 오차보다 큰가요\?.*겹치지 않아요/);
         assert.match(await A.textContent('#ev-mini'), /11\.0초~13\.0초|11초~13초/);
         assert.match(await A.textContent('#ev-mini'), /15\.0초~17\.0초|15초~17초/);
         // 겹치면 '말하기 어려워요'

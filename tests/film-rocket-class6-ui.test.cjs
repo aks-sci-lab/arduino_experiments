@@ -13,7 +13,7 @@ const REPO = path.join(__dirname, '..');
 const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){return "<svg data-fake=1 viewBox=\\"0 0 10 10\\"><rect width=10 height=10 /></svg>"}}};';
 const SHOTS = process.env.ROCKET6_SHOTS ? path.resolve(process.env.ROCKET6_SHOTS) : '';
 
-test('6차 계산: 흔들림은 두 값 모두 2번 이상 · 요약에 한 번만 잰 표시 없음 (2026-12-06)', () => {
+test('6차 계산: 오차은 두 값 모두 2번 이상 · 요약에 한 번만 잰 표시 없음 (2026-12-06)', () => {
     const d = M.vars1().temp;
     const rows = M.byValue([{ value: 30, y: 9 }, { value: 30, y: 9.4 }, { value: 30, y: 9.1 }, { value: 10, y: 4.2 }], d, [30, 10]);
     const sp = M.spread(rows, [30, 10]);
@@ -67,7 +67,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         assert.equal(await screen(A2), 'enter');
         await shot(A2, 'phone-same-name.png');
         const T = await ctx({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1.5 }, 'T', true);
-        await lesson('t1', 4, '', []);   // 흔들림 물음 장 (look)
+        await lesson('t1', 4, '', []);   // 오차 물음 장 (look)
         await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present');
         await T.waitForSelector('#presentPane:not([hidden])');
         await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #rpSum:not([hidden])');
@@ -89,11 +89,11 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         // (예전 폰이 더 쓰지 못하는 것은 규칙 시험 tests/firestore-rules-team-handover.test.cjs)
         await A.close();
 
-        // ===== 중 3: ① → ② 결과 비교 (흔들림 '한 번만 쟀어요' 없음, 2026-12-06) · 측정 장이 지나간 뒤 '⏱ 남은 측정 마저 하기' =====
+        // ===== 중 3: ① → ② 결과 비교 (오차 '한 번만 쟀어요' 없음, 2026-12-06) · 측정 장이 지나간 뒤 '⏱ 남은 측정 마저 하기' =====
         await lesson('t1', 3, 'do-t1', []);
         await A2.waitForFunction(() => /^t1-/.test(document.getElementById('ev-app').dataset.screen), null, { timeout: 10000 });
         await A2.evaluate(() => window.__filmRocket.show('t1-graph')); await go(A2, 't1-graph');
-        assert.equal(await A2.locator('.ev-spread').count(), 0, '한 번 더 재라는 흔들림 안내 없음');
+        assert.equal(await A2.locator('.ev-spread').count(), 0, '한 번 더 재라는 오차 안내 없음');
         assert.match(await A2.textContent('.ev-pair'), /② 가 더 빨리 열렸어요/);
         await shot(A2, 'phone-pair-graph.png');
         await A2.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = s.t1.trials.filter(t => t.value === 30); });   // ② 를 아직 못 잰 팀

@@ -36,8 +36,8 @@
             guide: '실험 목적: 학생이 쓴 목적이 실제로 재고 비교하는 양과 맞는지, 무엇을 확인하려는지 분명한지 질문으로 짚는다.' },
         theory: { name: '이론', hint: '실험에 쓰이는 개념·식을 내 말로 정리하세요.', placeholder: '예: 내 이론 정리에서 빠진 개념이 있는지 질문으로 알려 줘.',
             guide: '이론: 학생 초안에서 빠졌거나 헷갈린 개념을 정답을 써 주지 말고 질문 2~3개로 안내한다. 교과서(고등학교) 개념 범위에서. 식을 유도해 주거나 단락을 완성해 주지 않는다.' },
-        method: { name: '방법', hint: '실험 순서와 변인(독립·종속·통제)을 적으세요.', placeholder: '예: 내가 정한 통제 변인이 충분한지 검토해 줘. 독립 변인은 ~, 종속 변인은 ~야.',
-            guide: '방법: 실험 단계가 실제로 할 수 있는지, 독립·종속·통제 변인이 분명한지 검토한다. 학생이 변인을 아직 안 적었으면 먼저 변인을 적어 보라고 한다. 새 실험 절차를 대신 짜 주지 않는다.' },
+        method: { name: '방법', hint: '실험 순서와 변인(조작·종속·통제)을 적으세요.', placeholder: '예: 내가 정한 통제 변인이 충분한지 검토해 줘. 조작 변인은 ~, 종속 변인은 ~야.',
+            guide: '방법: 실험 단계가 실제로 할 수 있는지, 조작·종속·통제 변인이 분명한지 검토한다. 학생이 변인을 아직 안 적었으면 먼저 변인을 적어 보라고 한다. 새 실험 절차를 대신 짜 주지 않는다.' },
         analysis: { name: '데이터 분석', hint: '표·그래프에서 무엇을 읽었는지, 숫자를 들어 쓰세요.', placeholder: '예: 그래프에서 내가 읽은 경향이 맞는지 해석 질문을 해 줘.',
             guide: '데이터 분석: 계산은 하지 않는다. 페이지가 코드로 계산한 결과(있으면)를 그대로 인용만 하고, 그래프 모양·기울기·절편·오차가 무엇을 뜻하는지 학생이 해석하도록 질문한다.' },
         conclusion: { name: '결론 및 검토', hint: '목적에 대한 답, 오차의 원인과 근거(데이터), 개선 방법.', placeholder: '예: 내가 쓴 오차 원인이 측정 데이터와 맞는지 검토해 줘. 내 생각은 ~이야.',
@@ -49,8 +49,8 @@
             guide: '탐구 문제: 학생이 쓴 질문이 이 실험에서 실제로 재는 양으로 답할 수 있는지, 무엇과 무엇의 관계를 묻는지 분명한지 질문으로 짚는다. 질문을 대신 고쳐 써 주지 않는다.', step: 'purpose' },
         hypothesis: { name: '가설', hint: '"만약 ~하면 ~할 것이다. 왜냐하면 ~" 꼴로, 이론을 근거로 쓰세요.', placeholder: '예: 내 가설이 실험으로 확인할 수 있는 모양인지 검토해 줘.',
             guide: '가설: 가설이 측정으로 맞고 틀림을 가릴 수 있는 꼴인지(무엇을 바꾸면 무엇이 어떻게 변하는지), 근거가 이론과 이어지는지 질문으로 짚는다. 가설을 대신 써 주거나 맞다·틀리다를 미리 알려 주지 않는다.', step: 'theory' },
-        design: { name: '탐구 설계', hint: '바꾸는 것(독립 변인)·재는 것(종속 변인)·같게 할 것(통제 변인)과 실험 순서.', placeholder: '예: 내가 정한 통제 변인이 충분한지 검토해 줘.',
-            guide: '탐구 설계: 독립·종속·통제 변인이 분명한지, 그 순서로 가설을 확인할 수 있는지 검토한다. 변인을 아직 안 적었으면 먼저 적어 보라고 한다. 실험 절차를 대신 짜 주지 않는다.', step: 'procedure' },
+        design: { name: '탐구 설계', hint: '바꾸는 것(조작 변인)·재는 것(종속 변인)·같게 할 것(통제 변인)과 실험 순서.', placeholder: '예: 내가 정한 통제 변인이 충분한지 검토해 줘.',
+            guide: '탐구 설계: 조작·종속·통제 변인이 분명한지, 그 순서로 가설을 확인할 수 있는지 검토한다. 변인을 아직 안 적었으면 먼저 적어 보라고 한다. 실험 절차를 대신 짜 주지 않는다.', step: 'procedure' },
         verdict: { name: '결론·가설 판정', hint: '가설이 지지되었는지 기각되었는지, 근거가 되는 데이터(숫자), 오차의 원인과 개선 방법.', placeholder: '예: 내 판정의 근거가 데이터와 맞는지 검토해 줘.',
             guide: '결론·가설 판정: 학생의 판정(지지·기각)이 표·그래프의 어느 값에 근거하는지 묻고, 근거 없이 판정했으면 데이터를 들라고 한다. 오차 원인이 일반론이면 데이터 근거를 요구한다. 판정이나 결론 문장을 대신 써 주지 않는다.', step: 'conclusion' }
     });
@@ -656,7 +656,7 @@
         }
         function varCardHtml(s, k) {
             var cfg = s.vars, nm = 'rai-vc-' + esc(exp) + '-' + k;
-            return '<fieldset class="rai-vc-f"><legend>🔀 바꿀 것 <span class="rai-note">하나만 골라요</span></legend><div class="rai-row">' +
+            return '<fieldset class="rai-vc-f"><legend>🔀 바꿀 것 (조작 변인) <span class="rai-note">하나만 골라요</span></legend><div class="rai-row">' +
                 (cfg.choose || []).map(function (key) { return '<label class="rai-pill"><input type="radio" name="' + nm + '-c" value="' + esc(key) + '" data-vc="change"> ' + esc(varName(cfg, key)) + '</label>'; }).join('') + '</div></fieldset>' +
                 '<div class="rai-vc-plan" data-vc-plan><p class="rai-vc-plan-h"><b>🎯 어떻게 바꿔서 비교할까요?</b> <span class="rai-note">①과 ②에 서로 다른 값을 적어요</span></p>' +
                 '<div class="rai-vc-plan-row">' +
@@ -664,8 +664,8 @@
                 '<span class="rai-vc-arr" aria-hidden="true">→</span>' +
                 '<label class="rai-vc-plan-box"><span>② 바꿀 값</span><input type="text" class="rai-vc-in" data-vc="val2" maxlength="40" autocomplete="off" placeholder="예: 바꿀 값" aria-label="바꿀 값 ② 바꿀 값"></label>' +
                 '</div><p class="rai-vc-same" data-vc-same role="alert" hidden>✋ ①과 ②는 서로 다른 값으로 적어요.</p></div>' +
-                '<p class="rai-vc-line">📏 재는 것: <b data-vc-measure>' + esc(measureOf(cfg, '')) + '</b></p>' +
-                '<div class="rai-vc-line">🔒 같게 둘 것 <span class="rai-note">(①·② 둘 다 똑같이)</span>: <span class="rai-vc-keep" data-vc-keep></span>' +
+                '<p class="rai-vc-line">📏 재는 것 (종속 변인): <b data-vc-measure>' + esc(measureOf(cfg, '')) + '</b></p>' +
+                '<div class="rai-vc-line">🔒 같게 둘 것 (통제 변인) <span class="rai-note">(①·② 둘 다 똑같이)</span>: <span class="rai-vc-keep" data-vc-keep></span>' +
                 '<input type="text" class="rai-vc-in" data-vc="extra" maxlength="80" placeholder="그 밖에 같게 둘 것 (예: 같은 컵, 같은 거리)" aria-label="그 밖에 같게 둘 것"></div>' +
                 '<fieldset class="rai-vc-f"><legend>🔮 예상 <span class="rai-note" data-vc-q></span></legend><div class="rai-row">' +
                 (cfg.predict || []).map(function (p) { return '<label class="rai-pill"><input type="radio" name="' + nm + '-p" value="' + esc(p.key) + '" data-vc="predict"> ' + esc(p.label) + '</label>'; }).join('') + '</div>' +

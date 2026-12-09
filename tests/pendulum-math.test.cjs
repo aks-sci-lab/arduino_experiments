@@ -71,7 +71,7 @@ test('처음 가만히 둔 구간·건너뛰기가 있어도 주기는 그대로
     assert.ok(r.periods[0].t0 >= 2);
 });
 
-test('잡음만 있고 흔들림이 없으면 오류 문구', () => {
+test('잡음만 있고 진동이 없으면 오류 문구', () => {
     const s = P.simulate({ L: 1, ampDeg: 0, duration: 10, noise: 0, seed: 1 });
     const r = P.analyze(s, { nPeriods: 10 });
     assert.ok(r.error);

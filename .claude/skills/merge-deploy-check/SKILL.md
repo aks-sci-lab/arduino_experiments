@@ -5,7 +5,7 @@ description: 사용자가 승인한 PR 을 머지하고 사이트 배포·Firest
 
 # 머지 · 배포 확인
 
-**머지 = 배포**다. 사용자가 선택 목록에서 승인한 PR 만 머지한다(`AGENTS.md` 역할 분담·'작업 과정' 7~9번). 머지 전에는 `pr-verify` 스킬로 확인을 끝낸다.
+**머지 = 배포**다. 사용자가 선택 목록에서 승인한 PR 만 머지한다(`AGENTS.md` '꼭 지킬 것' 1·'작업 순서' 6~7번). 머지 전에는 `pr-verify` 스킬로 확인을 끝낸다.
 
 ## 1. 머지
 
@@ -16,7 +16,7 @@ description: 사용자가 승인한 PR 을 머지하고 사이트 배포·Firest
 
 ## 2. 여러 PR 을 한 PR 로 합칠 때 (같은 파일만 겹칠 때)
 
-- 각 PR 브랜치에 AGENTS.md 진행 기록만 겹치면 통합 관리 세션 브랜치에서 합친다:
+- 각 PR 브랜치에 진행 기록(`docs/HISTORY.md`, 2026-12 전 PR 은 `AGENTS.md`)만 겹치면 통합 관리 세션 브랜치에서 합친다:
 
 ```bash
 # 충돌 표시 <<<<<<< … ======= … >>>>>>> 사이의 위·아래를 차례로 이어 붙이는 작은 도구 (진행 기록 줄 두 개 다 남김)
@@ -32,10 +32,10 @@ for b in <브랜치1> <브랜치2>; do
     for f in $(git diff --name-only --diff-filter=U); do python3 <scratchpad>/union.py $f; git add $f; done
     git commit -q --no-edit; }
 done
-sort AGENTS.md | uniq -d | grep -v '^\s*$'   # 똑같은 줄이 두 번 들어갔는지
+sort docs/HISTORY.md | uniq -d | grep -v '^\s*$'   # 똑같은 줄이 두 번 들어갔는지
 ```
 
-  AGENTS.md(진행 기록) 외 파일이 충돌하면 이 도구를 쓰지 말고 손으로 보거나 PR 세션에 돌려보낸다. 합친 결과에서 서로 다른 PR 이 같은 설정을 다르게 넣었는지(예: `firestore.indexes.json` 의 `ttl`) 꼭 다시 본다.
+  진행 기록(`docs/HISTORY.md`) 외 파일이 충돌하면 이 도구를 쓰지 말고 손으로 보거나 PR 세션에 돌려보낸다. 합친 결과에서 서로 다른 PR 이 같은 설정을 다르게 넣었는지(예: `firestore.indexes.json` 의 `ttl`) 꼭 다시 본다.
 - 커밋 작성자는 저장소 기본값(`Claude <noreply@anthropic.com>`) 그대로 — `-c user.name=t` 같은 임시 이름을 쓰지 않는다.
 - 합친 뒤 전체 시험을 다시 돌리고 PR 을 만든다(설명에 원래 PR 번호들을 `aks-sci-lab/arduino_experiments#번호` 로).
 - 머지 뒤 원래 PR 들은 머지됨으로 바뀌지 않을 수 있다 → 커밋이 main 에 들어간 것을 `git merge-base --is-ancestor <sha> origin/main` 로 확인하고, **댓글(끝에 Claude Code 꼬리말) 달고 닫는다**.
@@ -68,4 +68,4 @@ for i in $(seq 1 50); do s=$(gh run list --repo aks-sci-lab/arduino_experiments 
 
 - 사용자에게 한국어로: 머지·배포 결과, 바뀐 것(쉬운 말), 선생님이 실제 기기로 확인할 것.
 - 관련 세션에 send_message: "머지됨·main 커밋 7자·다음 할 일" 또는 "끝, 쉬어도 됨". 같은 파일을 고치는 다른 세션에는 "시작 전에 최신 main 받기".
-- `AGENTS.md` 진행 기록 한 줄(통합 관리 세션이 직접 한 일이면).
+- `docs/HISTORY.md` 맨 아래 진행 기록 한 줄(통합 관리 세션이 직접 한 일이면).

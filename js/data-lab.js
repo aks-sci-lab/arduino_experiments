@@ -263,7 +263,7 @@
             <li>실제 폰 사진 한 장(1920×1080) = 화소 <b>${fmt(d.phonePixels, 0)}</b>개 × 3색 = 숫자 <b>${fmt(d.phoneNumbers, 0)}</b>개 → 평균 <b>3</b>개. 1초에 30장이면 숫자 약 ${fmt(d.phoneNumbers * 30 / 1e6, 0)}백만 개가 1초에 90개로 줄어요.</li>
             <li>영역 ${settings.roi}% = 폰 사진에서 화소 약 <b>${fmt(d.roiPixelsPhone, 0)}</b>개 (그림은 ${d.W}×${d.H} 로 줄여 흉내, 영역 안 ${fmt(d.avg.n, 0)}칸)</li>
             <li>첫 사진의 평균: 빨강 <b>${fmt(d.avg.r)}</b> · 초록 <b>${fmt(d.avg.g)}</b> · 밝기 <b>${fmt(d.avg.y)}</b></li>
-            <li>평균에 남은 흔들림: 맥파 크기 <b>${fmt(d.pulseAmp, 2)}</b> ÷ 잡음 <b>${fmt(d.noise, 2)}</b> = <b>${fmt(d.snr)}</b>배 (클수록 맥파가 잘 보임)</li>
+            <li>평균에 남은 변동(잡음): 맥파 크기 <b>${fmt(d.pulseAmp, 2)}</b> ÷ 잡음 <b>${fmt(d.noise, 2)}</b> = <b>${fmt(d.snr)}</b>배 (클수록 맥파가 잘 보임)</li>
             <li>지금 고른 자료의 첫 줄: 빨강 ${fmt(f.r, 2)} · 초록 ${fmt(f.g, 2)} · 밝기 ${fmt(f.y, 2)} — 이 세 숫자가 사진 한 장의 전부예요.</li></ul>`;
     }
     function r1() {
@@ -315,7 +315,7 @@
         plot($('c4b'), [{ pts: thin(s.after, 1500), color: C.r }], { xlabel: '초' });
         $('f4').innerHTML = `<ul><li>느린 흐름: ${s.win ? `<b>${s.win}</b>초 동안의 평균(이동평균)을 빼요 — 이보다 느린 오르내림이 사라짐` : '빼지 않음 (평균만 뺌)'}</li>
             <li>남긴 범위: 분당 <b>${s.bandBpm[0]}~${s.bandBpm[1]}</b>회 (1초에 ${fmt(s.band[0], 2)}~${fmt(s.band[1], 2)}번 오르내림)</li>
-            <li>남은 흔들림 크기: 거르기 전의 <b>${s.keepPct}%</b></li></ul>`;
+            <li>남은 변동 크기: 거르기 전의 <b>${s.keepPct}%</b></li></ul>`;
     }
     function r5() {
         if (!res.s5) { r3(); return; }

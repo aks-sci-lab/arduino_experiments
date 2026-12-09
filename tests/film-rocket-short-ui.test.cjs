@@ -28,7 +28,7 @@ test('줄인 수업: 장마다 분 · 차시 45분 안 · 합 85분 안 · 평�
     assert.ok(c1 + c2 <= 85, '두 차시 합 ' + (c1 + c2) + '분 (90분 − 5분 여유)');
     const all = Object.values(st).flat();
     const txt = s => [s.title, s.body, s.ask, s.reveal, (s.flow || []).map(f => f.t + f.img).join(' ')].join(' ');
-    assert.deepEqual(all.filter(s => /평균|3번|흔들림|같은 조건으로 한 번 더/.test(txt(s))).map(s => s.title), [], '평균·반복 장 없음');
+    assert.deepEqual(all.filter(s => /평균|3번|흔들림|오차|같은 조건으로 한 번 더/.test(txt(s))).map(s => s.title), [], '평균·반복 장 없음');
     assert.ok(!all.some(s => /같은 조건인데 시간이 달라요/.test(s.title)), '흔들림 장 뺌');
     assert.match(fs.readFileSync(path.join(REPO, 'js', 'lesson-content', 'rocket.js'), 'utf8'), /시간표/, '내용 파일에 차시별 시간표');
     for (const k of ['ch-t1', 'ch-t2']) assert.match(all.find(x => x.key === k).body, /맞출 때까지 여러 번/, k + ' 도전은 여러 번');
@@ -89,7 +89,7 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
     const next = pg => pg.locator('.ev-screen .ev-next:not([disabled])[data-go]').last().click();
     const shot = (pg, name) => SHOTS ? pg.screenshot({ path: path.join(SHOTS, name) }) : null;
     const noScroll = pg => pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    const noRepeat = async (pg, where) => assert.doesNotMatch(await pg.textContent('.ev-screen'), /평균|같은 조건으로 한 번 더|아직 말할 수 없어요|흔들림/, where + ': 평균·반복 글 없음');
+    const noRepeat = async (pg, where) => assert.doesNotMatch(await pg.textContent('.ev-screen'), /평균|같은 조건으로 한 번 더|아직 말할 수 없어요|흔들림|오차보다/, where + ': 평균·반복 글 없음');
     const sw = async pg => { await pg.click('#ev-m-sw'); await pg.click('#ev-sw1'); await pg.waitForTimeout(300); await pg.click('#ev-sw2'); await pg.click('#ev-sw3'); };
     try {
         // ===== 수업 없이 이 폰만: 1차시 ① 한 번 → ② 한 번 → 견주기 → 🎯 도전 =====

@@ -1,21 +1,105 @@
-# 작업 안내 (AI 코딩 도구 공용)
+# 작업 안내 (모든 AI 대화가 먼저 읽는 파일)
 
-이 파일은 이 저장소에서 일하는 모든 AI 대화가 먼저 읽는 공통 안내입니다. **2026-11-11 부터 Claude Code 로만 작업합니다** (사용자 결정, GitHub Copilot 은 쓰지 않음).
-여러 대화가 번갈아 작업하므로, 중요한 결정은 여기에 적어 다음 작업자가 이어받을 수 있게 합니다.
+**센서 기반 실험실** — 중·고등학교 과학 수업용 웹 실험실(학생 폰·노트북·태블릿 브라우저, 교사 전자칠판·4K 프로젝터).
+사용자(교사)는 코딩 초보다. **사용자에게 쓰는 글은 쉬운 한국어로만**, 용어는 풀어 쓴다. 코드·파일 이름만 그대로.
 
-## 프로젝트
+- 사이트 https://aks-sci-lab.web.app (Firebase Hosting `aks-sci-lab`), Firebase 프로젝트 `web-experiment-f9b24`
+- 저장소 `aks-sci-lab/sensor-lab`(예전 이름 `arduino_experiments`, 자동으로 넘겨 줌)
 
-**센서 기반 실험실** — 중·고등학교 과학 수업용 웹 실험실. 학생이 스마트폰/PC 브라우저로 접속해 센서·카메라로 실험하고 결과를 분석·제출한다.
-사용자(교사)는 코딩 초보이므로, 설명은 쉬운 한국어로 하고 용어는 풀어서 쓴다.
+## 꼭 지킬 것
 
-- 서비스 주소: https://aks-sci-lab.web.app (Firebase Hosting)
-- GitHub 저장소: `aks-sci-lab/sensor-lab` (2026-11-03 사용자 지정, 예전 이름 `arduino_experiments`. GitHub 은 예전 주소를 새 주소로 자동으로 넘겨 준다)
-- Firebase 프로젝트(로그인·DB): `web-experiment-f9b24`
+1. **머지 = 배포.** `main` 에 머지되면 사이트·Firestore 규칙이 자동 게시된다. 사용자가 그 PR 을 "머지해" 라고 하기 전에는 머지하지 않는다.
+2. `main` 에 직접 커밋하지 않는다. PC 에서 `firebase deploy` 하지 않는다.
+3. 비밀값(`key.txt`, 서비스 계정 JSON, API 키)은 커밋하지 않는다. 학생 이름은 저장해도 된다(2026-12-09 사용자 결정) — 그 수업 주인 교사만 읽게 규칙으로 막는다. 학번·성별은 받지 않는다.
+4. 한 대화는 한 저장소만 다룬다(`teacher-desk`·`figure-maker` 는 다른 저장소). 모든 세션은 통합 관리 세션의 하위 세션이다(태그·세션 표는 `docs/MANAGEMENT.md`).
+5. 사용자에게 정할 것을 물을 때는 고를 수 있는 목록으로(1~4개, 추천은 맨 앞). **하위 세션은 사용자에게 직접 묻지 않고** 통합 관리 세션에 '정할 것과 후보(추천)'를 넘긴다.
+6. 여러 세션이 함께 고치는 파일(`AGENTS.md`·`js/class-cloud.js`·`js/lab-store.js`·`js/class-share.js`·`firestore.rules`·`firestore.indexes.json`)은 바꾸기 전에 통합 관리 세션에 알린다.
 
-## 구조
+## 작업 순서
 
-| 경로 | 내용 |
+1. 최신 `main` 에서 새 브랜치.
+2. 만들기 — 아래 '코드 규칙'과 점검표(스킬 `new-experiment-page`).
+3. 시험 — 아래 명령 모두. 규칙을 바꿨으면 에뮬레이터 시험도.
+4. PR — 설명에 원래 요구사항·바꾼 내용·실행한 시험·확인 못 한 것. 규칙을 바꿨으면 제목에 "(규칙 바뀜)", 선생님이 콘솔에서 할 일은 맨 위에. 머지하지 않고 통합 관리 세션에 번호를 알린다.
+5. 확인(통합 관리 세션, 스킬 `pr-verify`) — PR 설명을 믿지 않고 최신 `main` 과 합쳐 직접. 새 수업·크게 고친 수업은 머지를 묻기 전에 **가상 수업**(`docs/virtual-class/README.md`).
+6. 승인·머지·배포 확인(스킬 `merge-deploy-check`).
+7. 기록 — 큰 작업을 마치면 **`docs/HISTORY.md` 맨 아래에 한 줄**(AGENTS.md 에는 적지 않는다). 새 파일이 생기면 위 '파일 목록' 한 줄 + `docs/STRUCTURE.md` 의 그 줄. 왜 이렇게 했는지 궁금하면 `docs/HISTORY.md` 를 찾아본다.
+
+## 시험
+
+```
+node --test tests/*.test.cjs
+python3 -I -m unittest discover -s tests -p 'test_*.py'
+# 규칙을 바꿨을 때: Firestore 에뮬레이터로 tests/firestore-rules*.test.cjs
+```
+- 화면 시험은 가짜 저장소 `tests/fake-lab-store.cjs`, 기기는 Playwright `devices['iPhone 13']`·`['Galaxy Tab S4']` 또는 주소 `?device=`.
+- 한꺼번에 돌릴 때만 시간 초과가 나는 시험(얼굴 심박·심박수 폰 등)은 따로 돌려 확인하고 그렇게 적는다.
+
+## 코드 규칙
+
+- 빌드 도구 없음: 순수 HTML/CSS/JS. 외부 라이브러리는 CDN(jsdelivr, gstatic)만. Firebase 설정값은 기존 파일(`js/phone-accel-cloud.js` 등) 것을 그대로.
+- 모든 페이지는 `<meta name="viewport">` 바로 다음에 `css/lab-base.css`·`js/lab-ui.js`(defer 없이). 색·글꼴·간격은 그 변수만(`--c-primary` 등).
+- 375px 에서 가로 스크롤 없음, 단추 44px 이상(행사형 56px). 길게 스크롤하지 말고 작은 탭(`.subtabs`·`data-subtab`).
+- 조 공유·저장은 `ClassShare.init` 만 쓴다(저장소를 직접 부르지 않음). 새 실험 이름은 `js/class-cloud.js` `EXPS` 와 `js/lab-store.js` `GENERIC_EXPS` 를 함께.
+- 새 Firestore 칸: `expireAt`(+183일), 규칙, `firestore.indexes.json`(무료 요금제라 `ttl: false`), `tools/firestore-cleanup.cjs` 목록.
+- 화면 문구·주석은 한국어.
+- **과학 용어는 교과서 용어로** (2026-12-09 사용자 결정 '고등학교든 어디든 흔들림 대신 오차라고 표현해', '용어는 정확한 용어를 사용'): 같은 조건 반복값이 퍼진 정도는 '흔들림'이 아니라 **오차**(숫자를 말할 때는 '오차 범위', 표준편차면 '표준편차'), 변인은 **조작 변인·종속 변인·통제 변인**(쉬운 말 '바꿀 것·재는 것·같게 둘 것' 뒤에 괄호로, '독립 변인 = 바꾸는 것'으로 쓰지 않음 — 교과서에서 독립 변인은 조작+통제), 변인은 무게가 아니라 **질량**(가족 체험 로켓도 '몸체 질량', 사용자 '질량으로 해'), 가설은 **지지·기각**. 신호의 잡음·변동은 '변동(잡음)', 몸·기기가 실제로 흔들리는 것만 '흔들리다'.
+
+## 화면 방식 (자세한 것은 `docs/ui-rules.md`)
+
+- **단계형**: 보고서 실험은 7단계 탭(`.steps` + `LabUI.initSteps`), 가설연역 6단계도 함께(`flows: true`), 7. 결론에 `ReportAI.init`.
+- **한 화면형**: 센서 값만 보는 페이지(`main.dash`).
+- **행사형**: 가족 체험(필름통 로켓 기준) — 한 화면에 한 가지 일 + 큰 '다음'.
+- **폰 측정 · 노트북 분석**: 폰 센서·카메라 실험은 노트북에서 측정하지 않고 QR(`share.phoneCard`), 태블릿은 둘 다(`LabUI.device()`).
+- **넓은 가로 화면**: 두 칸 `.lab-split` > `.lab-main` + `.lab-side`, 폭은 `var(--w-step)`.
+- **수업 내용은 프로젝터, 학생 폰은 응답만**: 설명은 `js/lesson-content/<exp>.js` 설명 장. 한 장에 일 하나·글 80자 안·같은 것을 두 번 묻지 않기.
+- **분량**: 1차시 45분. 가족 체험 2차시, 보고서 실험은 실험 3차시 + 보고서 1차시.
+- **수업 없이 연 화면**(`?c=` 없음)에는 조별 활동을 보이지 않는다.
+
+## 파일 목록 (자세한 설명은 `docs/STRUCTURE.md`)
+
+- `index.html` — 메인 페이지
+- `projects/*.html` — 실험 페이지
+- `projects/custom-lab.html` — 선생님이 만든 실험 한 페이지로 세 가지 화면
+- `projects/pendulum-report.html` — 스마트폰 진자 2·3단계
+- `projects/lesson-editor.html` — 📖 수업 자료 편집
+- `js/report-ai.js`, `css/report-ai.css`, `js/class-teacher-ai.js` — 보고서 쓰기 · AI 피드백
+- `projects/class-teacher.html` — 수업 연결
+- `js/lab-store.js` — 수업 연결·조 공유·폰→노트북 저장소
+- `js/class-share.js` — 수업 참여 · 조 공유 공통 부품
+- `projects/pendulum-measure.html` — 스마트폰 진자 1단계
+- `projects/heart-rate.html` — 스마트폰 카메라 심박수 한 화면 측정 페이지
+- `projects/data-lab.html` — 데이터 가공 실험실
+- `projects/face-hr-lab.html` — 🛠 얼굴 심박
+- `projects/film-rocket.html` — 발포비타민 필름통 로켓
+- `projects/quantum-dot.html` — 탄소 양자점 형광 실험
+- `projects/figure-maker.html` — 문항 그림 도구 넘김 페이지만 남김
+- `js/`, `css/` — 실험 페이지용 스크립트·스타일
+- `projects/ble-explorer.html` — 시판 블루투스 센서 해석 도구
+- `projects/thermal-equilibrium.html` — 열평형 실험
+- `projects/vitamin-rocket.html` — 발포 비타민 로켓
+- `projects/vernier-temp-lab.html` — 🛠 버니어 Go Direct 무선 온도 센서 시험 페이지
+- `js/ble-help.js`, `js/vernier-godirect.js`, `vendor/godirect/` — 블루투스 공통 도우미
+- `firmware/em-induction/` — 전자기 유도 실험용 아두이노 펌웨어
+- `firmware/pico2w-environment/` — Pico 센서 보드용 MicroPython 펌웨어와 Thonny 설치 안
+- `firmware/nano33-ble-sense-rev2/` — 아두이노 Nano 33 BLE Sense Rev2 펌웨어
+- `tests/`, `tools/`, `vendor/sensirion/` — 센서 테스트, VOC 알고리즘 재빌드 도구, 제조사 원본·라이선스·Web
+- `walk-run-detector/` — 걷기·뛰기 판정 머신러닝 수업 앱
+- `pass/` — 예전 조퇴증·외출증 공유 링크를 새 주소
+- `firestore.rules` — Firestore 보안 규칙
+- `.claude/skills/` — Claude Code 대화가 이 저장소에서 쓰는 작업 방법
+
+## 더 읽을 곳 (필요할 때만)
+
+| 파일 | 내용 |
 |---|---|
+| `docs/STRUCTURE.md` | 페이지·파일별 설명(예전 '구조' 표) |
+| `docs/ui-rules.md` | UI 규칙 전문과 사용자 결정 날짜 |
+| `docs/virtual-class/README.md` | 가상 수업 방법·인물·모델 나누기 |
+| `docs/MANAGEMENT.md` | 세션·브랜치·PR 관리, 태그 |
+| `docs/DEPLOY.md` | 배포·규칙 게시·정리 작업 |
+| `docs/HISTORY.md` | 진행 기록(날짜순, 새 줄은 맨 아래) |
+| `.claude/skills/` | `new-experiment-page`·`pr-verify`·`merge-deploy-check`·`session-brief`·`phone-sensor-to-laptop` |
 | `index.html` | 메인 페이지 (2026-11-20 역할별): 첫 화면은 교사/학생 고르기 카드만(이 브라우저에 기억, `?role=`, 🔄 역할 바꾸기). 학생 = 수업 코드 넣기 + '수업 없이 실험해 보기'(실험 목록), 교사 = 맨 위 줄에 🔐 구글 로그인·로그아웃(2026-11-23), 수업 진행 화면·QR 열기·🛠 사이트 관리(교사용/학생용 모드, 🛠 개발 도구 링크는 사이트 관리 교사 계정일 때만)를 한 줄 낮은 카드로, 넓은 화면(1700px 이상, 24인치)은 폭 1840px·보고서 실험 9칸 한 줄·행사·센서·도구 7칸 한 줄(노트북 5칸)·실험 목록·🧰 보드별 준비 안내(탭)·예전 기록. 카드마다 필요 기기 표시(`data-needs`: pico·nano·serial·camera·phone·pc)와 이 브라우저에서 안 되는 것 ⚠(블루투스·시리얼·카메라 확인, 막지는 않음), header·main·footer. 시험 `tests/home-roles-ui.test.cjs` |
 | `projects/*.html` | 실험 페이지 (가속도계, 환경 센서, 자유낙하, 스마트폰 가속도, 말루스 법칙, LED 플랑크 상수, 이상기체 상태 방정식, 전자기 유도) |
 | `projects/custom-lab.html` | 선생님이 만든 실험 한 페이지로 세 가지 화면: `?id=` 학생 화면(안내·측정값 표·그래프·질문·제출), `?edit=new\|id` 선생님 만들기·고치기, `?record=` 제출 내용 보기. `js/custom-lab.js` 화면, `js/custom-lab-math.js` 계산·검사·센서 기능 목록(시험 있음), `js/custom-lab-sensor.js` Pico 센서 보드 블루투스 연결(기존 `pico-ble.js`·`environment-protocol.js`·`sensor-definitions.js`·`accelerometer-protocol.js`·`voc-index.js` 를 그대로 씀). 설정은 Firestore `customExperiments`, 제출은 `experiments`(`tab: 'custom-lab'`) |

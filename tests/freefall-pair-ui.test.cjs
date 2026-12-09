@@ -1,4 +1,4 @@
-// 자유낙하 가상 수업(2026-12-09) 뒤 고침: 회차 ① / ② · 값마다 평균·↕ 범위·차이 ↔ 흔들림, 수업 태블릿은 ✓ 합성 실행마다 저절로 선생님께,
+// 자유낙하 가상 수업(2026-12-09) 뒤 고침: 회차 ① / ② · 값마다 평균·↕ 범위·차이 ↔ 오차, 수업 태블릿은 ✓ 합성 실행마다 저절로 선생님께,
 // 기준 길이를 안 재고 점 찍기 → 안내, g 가 크게 다르면 결과 맨 위 경고
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -107,7 +107,7 @@ test('자유낙하 수업 태블릿: 회차 ①·② · 값마다 평균·범위
         const pair = await P.textContent('#group-pair');
         assert.match(pair, /① 골프공 g 평균 [\d.]+ m\/s² · ↕ 범위 [\d.]+ · 2번/);
         assert.match(pair, /② 탁구공 g 평균 [\d.]+ m\/s² · ↕ 범위 [\d.]+ · 2번/);
-        assert.match(pair, /흔들림/);
+        assert.match(pair, /오차/);
         assert.equal(await P.textContent('#group-mean'), '', '①·② 섞은 평균 없음');
         await P.waitForFunction(() => /✅ 선생님께 보냄.*내 회차 4개/.test(document.getElementById('ff-sent').textContent), null, { timeout: 15000 });
         const rows = (await app.get({ action: 'list', exp: 'freefall', group: '1-1-' + cls.classCode.split('-')[1] })).items.filter(r => Number(r.n) > 0);   // 지운 회차는 빈 줄로 비움
