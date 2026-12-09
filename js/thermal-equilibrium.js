@@ -486,7 +486,7 @@
         }).join('') + (unsent ? '<div class="th-bar"><button type="button" id="btnResend">📤 선생님께 다시 보내기</button></div>' : '');
     }
 
-    // ---------- 같은 조건 반복 · '차이가 흔들림보다 큰가요?' (6-1 열평형 온도, 6-3 심화 τ) ----------
+    // ---------- 같은 조건 반복 · '차이가 오차보다 큰가요?' (6-1 열평형 온도, 6-3 심화 τ) ----------
     const MAT_NAME = { glass: '유리', steel: '스테인리스', aluminum: '알루미늄', styrofoam: '스티로폼' };
     function memoOf(m) {
         m = m || {};
@@ -515,21 +515,21 @@
             const j = p[field];
             const head = gName(p.a) + ' ↔ ' + gName(p.b) + (p.changed.length ? ' (바뀐 것: ' + p.changed.join(', ') + ')' : '') + ': ';
             let out = '';
-            if (j.verdict === 'clear') out = '<div class="th-rep-line clear" data-verdict="clear">' + esc(head) + '<b>✅ 차이가 흔들림보다 커요</b> — 평균 차이 ' + fmt(j.diff, d) + ' ' + unit + ' &gt; 반복 흔들림 ' + fmt(j.jitter, d) + ' ' + unit + '</div>';
-            else if (j.verdict === 'unclear') out = '<div class="th-rep-line unclear" data-verdict="unclear">' + esc(head) + '<b>🤔 아직 말하기 어려워요</b> — 평균 차이 ' + fmt(j.diff, d) + ' ' + unit + ' ≤ 반복 흔들림 ' + fmt(j.jitter, d) + ' ' + unit + '</div>';
+            if (j.verdict === 'clear') out = '<div class="th-rep-line clear" data-verdict="clear">' + esc(head) + '<b>✅ 차이가 오차보다 커요</b> — 평균 차이 ' + fmt(j.diff, d) + ' ' + unit + ' &gt; 반복 측정 오차 범위 ' + fmt(j.jitter, d) + ' ' + unit + '</div>';
+            else if (j.verdict === 'unclear') out = '<div class="th-rep-line unclear" data-verdict="unclear">' + esc(head) + '<b>🤔 아직 말하기 어려워요</b> — 평균 차이 ' + fmt(j.diff, d) + ' ' + unit + ' ≤ 반복 측정 오차 범위 ' + fmt(j.jitter, d) + ' ' + unit + '</div>';
             else {
                 // 어느 쪽이 한 번만인지 말함 (2026-12-09 가상 수업: ① 은 2번 쟀는데 '반복이 없어요' 로 보임)
                 const k = j.once === 'a' ? p.a : j.once === 'b' ? p.b : 0;
                 const who = k ? gName(k) + eunNeun(k) + ' 한 번만 재서' : '두 조건 모두 한 번만 재서';
                 const again = k ? gName(k) + euro(k) : '같은 조건으로';
-                out = '<div class="th-rep-line norep" data-verdict="norep" data-once="' + esc(j.once || '') + '">' + esc(head) + '<b>🤔 아직 말하기 어려워요</b> — ' + esc(who) + ' 흔들림을 몰라요. <span class="th-rep-hint">' + esc(again) + ' 한 번 더 재 보세요.</span></div>';
+                out = '<div class="th-rep-line norep" data-verdict="norep" data-once="' + esc(j.once || '') + '">' + esc(head) + '<b>🤔 아직 말하기 어려워요</b> — ' + esc(who) + ' 오차를 몰라요. <span class="th-rep-hint">' + esc(again) + ' 한 번 더 재 보세요.</span></div>';
             }
             if (p.mix) out += '<div class="th-rep-line mix" data-mix="1">⚠ ' + esc(gName(p.a) + ' ↔ ' + gName(p.b)) + ': 두 가지 조건이 함께 바뀌었어요 (' + esc(p.changed.join(', ')) + '). 어느 것 때문인지 가르기 어려워요.</div>';
             else if (p.memoAlso) out += '<div class="th-rep-line memo" data-memo="1">📝 비커·단열 메모도 달라요 — 메모에 적은 것이 바꾼 것(' + esc(p.changed.join(', ')) + ') 말고 다른 것이면 두 가지가 바뀐 거예요.</div>';
             return out;
         }).join('');
         // 조건이 하나뿐: 견줄 ② 가 없음 (2026-12-09 가상 수업: ① 만 2번 잰 조가 '뭘 비교하지?')
-        const one = groups.length === 1 ? '<p class="th-rep-hint th-rep-one" data-rep-one="1">🔎 아직 조건 한 가지만 쟀어요. 4. 과정 변인 카드의 <b>② 조건</b>으로도 재야 견줄 수 있어요.' + (groups[0][field].n < 2 ? ' 같은 조건으로 한 번 더 재면 흔들림도 볼 수 있어요.' : '') + '</p>' : '';
+        const one = groups.length === 1 ? '<p class="th-rep-hint th-rep-one" data-rep-one="1">🔎 아직 조건 한 가지만 쟀어요. 4. 과정 변인 카드의 <b>② 조건</b>으로도 재야 견줄 수 있어요.' + (groups[0][field].n < 2 ? ' 같은 조건으로 한 번 더 재면 오차도 볼 수 있어요.' : '') + '</p>' : '';
         const hint = !rep.rep && !lines && !one ? '<p class="th-rep-hint" data-rep-hint="1">🔁 아직 같은 조건 반복이 없어요. 같은 조건으로 한 번 더 재 보세요.</p>' : '';
         return table + lines + one + hint;
     }

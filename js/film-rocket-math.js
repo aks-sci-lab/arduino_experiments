@@ -262,7 +262,7 @@
         var dir = one ? '' : last.mean > first.mean ? 'up' : last.mean < first.mean ? 'down' : 'same';
         // 선생님 결과판용 (40자 안): 계획한 ① → ② (또는 처음·끝) 값만
         var short = one ? name + ' ' + labels[0] + ': ' + means[0] : name + ' ' + d.label(first.value) + '→' + d.label(last.value) + ': ' + unit(first.mean) + '→' + unit(last.mean);
-        // 값은 두 가지 넘는데 같은 조건 반복이 하나도 없으면 흔들림을 몰라 아직 말할 수 없음 (2026-11-23 가상 수업 4차: 2차시를 값마다 1발씩만 쏴도 결론이 열림)
+        // 값은 두 가지 넘는데 같은 조건 반복이 하나도 없으면 오차을 몰라 아직 말할 수 없음 (2026-11-23 가상 수업 4차: 2차시를 값마다 1발씩만 쏴도 결론이 열림)
         // 같은 조건 반복은 빼서(2026-12-06) '반복이 없어 아직 말할 수 없음' 도 없음 — ① · ② 한 번씩이면 결과를 말함
         var norep = false;
         return { one: one, norep: norep, labels: labels, means: means, text: text, short: cleanShort(short), rows: rows, dir: dir };
@@ -303,13 +303,13 @@
         var a = axisValue(def, plan[0]), b = axisValue(def, plan[1]);
         return b > a ? '늘렸더니' : b < a ? '줄였더니' : '바꿨더니';
     }
-    /* 반복 흔들림: 같은 조건 반복의 가장 작은 값~가장 큰 값. 계획한 ① · ② (없으면 처음·끝) 값의 범위가 겹치면 '흔들림 안' */
+    /* 반복 오차: 같은 조건 반복의 가장 작은 값~가장 큰 값. 계획한 ① · ② (없으면 처음·끝) 값의 범위가 겹치면 '오차 안' */
     function spread(rows, plan) {
         rows = (rows || []).map(function (r) { var ys = r.ys || []; return { value: r.value, n: ys.length, lo: Math.min.apply(null, ys), hi: Math.max.apply(null, ys) }; });
         var rep = rows.some(function (r) { return r.n >= 2; });
         if (rows.length < 2 || !rep) return { rows: rows, rep: rep, verdict: '' };
         var ab = pairRows(rows, plan), a = ab[0], b = ab[1];
-        // 견주는 두 값 모두 2번 이상 재야 흔들림을 앎 — 한 번만 잰 값이 있으면 '더 재야 해요' (6차 상 3)
+        // 견주는 두 값 모두 2번 이상 재야 오차을 앎 — 한 번만 잰 값이 있으면 '더 재야 해요' (6차 상 3)
         if (a.n < 2 || b.n < 2) return { rows: rows, rep: rep, pair: [a.value, b.value], verdict: 'more', need: (a.n < 2 ? [a.value] : []).concat(b.n < 2 ? [b.value] : []) };
         return { rows: rows, rep: rep, pair: [a.value, b.value], verdict: a.lo <= b.hi && b.lo <= a.hi ? 'overlap' : 'clear' };
     }

@@ -151,7 +151,7 @@
                 return '<tr class="' + (off ? 'off' : '') + (fresh ? ' fresh' : '') + (shk ? ' warn' : '') + '" data-id="' + esc(it.id) + '">' +
                     '<td><input type="checkbox" data-act="use" aria-label="' + (i + 1) + '번 계산에 쓰기"' + (off ? '' : ' checked') + '></td>' +
                     '<td>' + (i + 1) + '</td><td>' + fmt(it.L, 3) + '</td><td>' + (it.amplitude == null || it.amplitude === '' ? '-' : esc(it.amplitude)) + '</td><td>' + fmt(it.T, 4) + '</td>' +
-                    '<td>' + (it.Tstd == null ? '-' : (shk ? '<span class="pd-warn" title="다른 측정보다 많이 흔들렸어요">⚠ ' + fmt(it.Tstd, 4) + '</span>' : fmt(it.Tstd, 4))) + '</td><td>' + fmt(it.T * it.T, 4) + '</td>' +
+                    '<td>' + (it.Tstd == null ? '-' : (shk ? '<span class="pd-warn" title="다른 측정보다 오차(표준편차)가 커요">⚠ ' + fmt(it.Tstd, 4) + '</span>' : fmt(it.Tstd, 4))) + '</td><td>' + fmt(it.T * it.T, 4) + '</td>' +
                     '<td>' + (it.n == null ? '-' : it.n) + '</td><td title="' + esc(it.note || '') + '">' + sourceLabel(it) + '</td>' +
                     '<td>' + (it.from === 'server' ? (it.hasRaw ? '<button data-act="raw" title="원본 데이터를 CSV 로 저장">원본</button>' : '') : '<button data-act="del" title="이 줄 지우기">지우기</button>') + '</td></tr>';
             }).join('');
@@ -269,10 +269,10 @@
             if (cmp && cmp.rows.length >= 2) {
                 var nm = cmp.by === 'amp' ? '진폭 (°)' : '메모';
                 box.innerHTML = '<p><b>줄 길이가 ' + fmt(cmp.L, 2) + ' m 하나뿐이라 T²–L 직선은 그리지 않아요.</b> 대신 바꾼 값마다 주기를 견줘요.</p>' +
-                    '<table class="pd-table pd-cmp"><thead><tr><th>' + nm + '</th><th>측정 수</th><th>T 평균 (s)</th><th>흔들림 (s)</th></tr></thead><tbody>' +
+                    '<table class="pd-table pd-cmp"><thead><tr><th>' + nm + '</th><th>측정 수</th><th>T 평균 (s)</th><th>오차 범위 (s)</th></tr></thead><tbody>' +
                     cmp.rows.map(function (r) { return '<tr><td>' + esc(r.value) + '</td><td>' + r.n + '</td><td>' + fmt(r.T, 4) + '</td><td>' + fmt(Math.max(r.range, r.sd || 0), 4) + '</td></tr>'; }).join('') + '</tbody></table>' +
-                    '<p>가장 큰 T 차이 <b>' + fmt(cmp.diff, 4) + ' s</b> · 흔들림 ' + fmt(cmp.shake, 4) + ' s → ' +
-                    (cmp.differ ? '<b>✅ 차이가 흔들림보다 커요</b> — ' + esc(cmp.first.value) + ' → ' + esc(cmp.last.value) + ' 에서 주기가 ' + (cmp.last.T > cmp.first.T ? '길어졌어요' : '짧아졌어요') + '.' : '<b>🤔 차이가 흔들림 안이에요</b> — 주기가 거의 같다고 볼 수 있어요.') + '</p>' + warnShaky +
+                    '<p>가장 큰 T 차이 <b>' + fmt(cmp.diff, 4) + ' s</b> · 오차 범위 ' + fmt(cmp.shake, 4) + ' s → ' +
+                    (cmp.differ ? '<b>✅ 차이가 오차보다 커요</b> — ' + esc(cmp.first.value) + ' → ' + esc(cmp.last.value) + ' 에서 주기가 ' + (cmp.last.T > cmp.first.T ? '길어졌어요' : '짧아졌어요') + '.' : '<b>🤔 차이가 오차 범위 안이에요</b> — 주기가 거의 같다고 볼 수 있어요.') + '</p>' + warnShaky +
                     '<p class="note">g 를 구하려면 같은 진폭으로 줄 길이를 바꿔 재요.</p>';
                 $('fitBrief').textContent = cnt + ' — 길이 하나로 ' + (cmp.by === 'amp' ? '진폭' : '조건') + '만 바꿨어요. 6. 결과에서 주기를 견줘요.';
                 return;

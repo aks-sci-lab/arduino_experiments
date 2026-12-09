@@ -668,12 +668,12 @@
         result: v => resultFor(v)
     };
     const varVals = s => s ? { heat: s.heatS, ratio: Q.ratioLabel(s) || null, water: s.water, dilution: s.dilution, light: s.light } : null;
-    // ↕ 차이 vs 흔들림 한 줄 (6-2 그래프 아래·예상 ↔ 결과)
+    // ↕ 차이 vs 오차 한 줄 (6-2 그래프 아래·예상 ↔ 결과)
     function spreadLine(sc) {
         if (!sc) return '';
-        const why = sc.rep ? (sc.spread < sc.base ? '반복 흔들림 ↕ ' + fmt(sc.spread, 1) + ' nm 보다 측정 오차 ±' + sc.base + ' nm 가 커서 그것으로 견줌' : '같은 조건 반복의 흔들림 ↕ ' + fmt(sc.spread, 1) + ' nm') : '반복이 없어 측정 오차 ±' + sc.base + ' nm 로 견줌';
-        return sc.big ? '<span class="qd-spread ok">✅ 차이 ' + fmt(Math.abs(sc.diff), 1) + ' nm 가 흔들림보다 커요 (' + why + ').</span>'
-            : '<span class="qd-spread no">🤔 차이 ' + fmt(Math.abs(sc.diff), 1) + ' nm 가 흔들림보다 작아 <b>"달라졌다"고 말하기 어려워요</b> (' + why + '). ' + (sc.rep ? '값 차이를 더 크게 해서' : '같은 조건으로 한 번 더') + ' 재 봐요.</span>';
+        const why = sc.rep ? (sc.spread < sc.base ? '반복 측정 오차 범위 ↕ ' + fmt(sc.spread, 1) + ' nm 보다 측정 오차 ±' + sc.base + ' nm 가 커서 그것으로 견줌' : '같은 조건 반복의 오차 범위 ↕ ' + fmt(sc.spread, 1) + ' nm') : '반복이 없어 측정 오차 ±' + sc.base + ' nm 로 견줌';
+        return sc.big ? '<span class="qd-spread ok">✅ 차이 ' + fmt(Math.abs(sc.diff), 1) + ' nm 가 오차보다 커요 (' + why + ').</span>'
+            : '<span class="qd-spread no">🤔 차이 ' + fmt(Math.abs(sc.diff), 1) + ' nm 가 오차보다 작아 <b>"달라졌다"고 말하기 어려워요</b> (' + why + '). ' + (sc.rep ? '값 차이를 더 크게 해서' : '같은 조건으로 한 번 더') + ' 재 봐요.</span>';
     }
     // 바꿀 것에 따라 봉우리 파장이 어느 쪽으로 움직였나 (이 기기 + 같은 조에서 받은 시료 모두, 최소제곱 직선)
     function resultFor(v) {
@@ -687,7 +687,7 @@
         const f = Q.linFit(pts.map(p => p.x), pts.map(p => p.y));
         if (!f) return { text: '직선을 맞추지 못했어요.' };
         const lo = Math.min(...xs), hi = Math.max(...xs), d = f.b * (hi - lo), sc = Q.spreadCheck(pts);
-        // 차이가 흔들림(반복 범위, 없으면 측정 오차)보다 작으면 방향을 말하지 않음 → '거의 그대로'
+        // 차이가 오차(반복 범위, 없으면 측정 오차)보다 작으면 방향을 말하지 않음 → '거의 그대로'
         const dir = !sc.big ? 'same' : d > 0 ? 'up' : 'down';
         const xTxt = x => v.change === 'heat' ? fmt(x, 0) + '초' : Q.ratioLabel({ citric: 1, urea: x });
         return { dir, text: ReportAI.josa(name, '을', '를') + ' ' + xTxt(lo) + ' → ' + xTxt(hi) + '로 늘렸을 때 봉우리 파장이 <b>' + (dir === 'same' ? '거의 그대로' : dir === 'up' ? '길어졌어요' : '짧아졌어요') + '</b> (약 ' + (Math.round(d) > 0 ? '+' : '') + Math.round(d) + ' nm, 점 ' + f.n + '개). ' + spreadLine(sc) + ' 6-2 그래프로 확인해요.' + mixTxt };

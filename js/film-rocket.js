@@ -1349,7 +1349,7 @@
     }
     function miniTable(box, part) {
         var defs = ensureBase(part), p = st[part], d = defs[p.changed];
-        // 계획한 ① → ② 차례로 (줄인 팀도), 흔들림은 ① · ② 끼리 견줌 (가상 수업 5차 중 1·2)
+        // 계획한 ① → ② 차례로 (줄인 팀도), 오차는 ① · ② 끼리 견줌 (가상 수업 5차 중 1·2)
         var plan = M.planOf(p), rows = M.byValue(p.trials.map(function (t) { return { value: t.value, y: part === 't1' ? t.y : t.pct }; }), d, plan);
         var f = function (v) { return part === 't1' ? fmtS(v) : Math.round(v) + '%'; }, sp = M.spread(rows, plan);
         var pairTxt = sp.pair ? esc(M.josa(d.label(sp.pair[0]), '과와')) + ' ' + esc(d.label(sp.pair[1])) : '처음 값과 끝 값';
@@ -1365,12 +1365,12 @@
             var lo = Math.min.apply(null, r.ys), hi = Math.max.apply(null, r.ys);
             return '<tr><td>' + esc(d.label(r.value)) + '</td><td>' + f(r.mean) + '</td><td>' + (r.n > 1 ? f(lo) + '~' + f(hi) : '–') + '</td><td>' + r.n + '</td></tr>';
         }).join('') + '</tbody></table>' +
-            // 차이가 흔들림보다 큰가요? (예전 자료: 같은 조건 반복이 있을 때만)
+            // 차이가 오차보다 큰가요? (예전 자료: 같은 조건 반복이 있을 때만)
             // (2026-12-06 반복을 뺀 흐름: '한 번만 쟀어요 · 한 번 더' 는 띄우지 않음, 예전 자료에 두 값 모두 반복이 있을 때만 판정)
-            (sp.verdict && sp.verdict !== 'more' ? '<div class="ev-def ev-spread" data-spread="' + sp.verdict + '"><p>↕ <b>차이가 흔들림보다 큰가요?</b></p><p>' +
-                (sp.verdict === 'more' ? '🤔 ' + sp.need.map(function (v) { return esc(d.label(v)); }).join('·') + ' 은(는) 한 번만 쟀어요. 같은 조건으로 한 번 더 ' + (part === 't1' ? '재면' : '쏘면') + ' 차이가 흔들림보다 큰지 알 수 있어요.'
+            (sp.verdict && sp.verdict !== 'more' ? '<div class="ev-def ev-spread" data-spread="' + sp.verdict + '"><p>↕ <b>차이가 오차보다 큰가요?</b></p><p>' +
+                (sp.verdict === 'more' ? '🤔 ' + sp.need.map(function (v) { return esc(d.label(v)); }).join('·') + ' 은(는) 한 번만 쟀어요. 같은 조건으로 한 번 더 ' + (part === 't1' ? '재면' : '쏘면') + ' 차이가 오차보다 큰지 알 수 있어요.'
                     : sp.verdict === 'clear' ? '✅ ' + pairTxt + '의 범위가 겹치지 않아요. 바꾼 조건 때문에 달라졌다고 말할 수 있어요.'
-                    : '🤔 ' + pairTxt + '의 범위가 겹쳐요. 같은 조건에서도 이만큼 흔들려서, 차이가 있다고 말하기 어려워요. 값을 더 크게 바꿔 볼까요?') + '</p></div>' : '')
+                    : '🤔 ' + pairTxt + '의 범위가 겹쳐요. 같은 조건에서도 이만큼 오차가 있어서, 차이가 있다고 말하기 어려워요. 값을 더 크게 바꿔 볼까요?') + '</p></div>' : '')
             : '<p class="ev-small">아직 잰 값이 없어요.</p>';
     }
     // 2026-11-23 가상 수업 4차 '필요 없는 기능': '몇 초?' 예측은 빼고 🔮 방향 예측만 (예전 화면 주소 t1-predict 는 show() 가 측정으로 넘김)
