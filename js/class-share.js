@@ -925,7 +925,7 @@
             render(); pull(true);
         }
         if (els.phone) els.phone.addEventListener('click', function () { openPhone(); });
-        // 📱 노트북 화면의 '폰으로 측정해 보내기' 카드 (폰 측정 · 노트북 분석 이원화, AGENTS.md UI 규칙)
+        // 📱 노트북 화면의 '폰으로 측정해 보내기' 카드 (폰 측정 · 노트북 분석 이원화, docs/ui-rules.md)
         //  share.phoneCard(자리): QR 을 대화창 없이 그 자리에 크게. 조 코드가 없으면 이 노트북용 조 코드를 저절로 만든다
         //  (반·조를 넣어 두었으면 그 반·조로, 없으면 99반 아무 조). 수업(?c=)이면 수업 참여 뒤에 나온다.
         var cardEl = null, cardBusy = false;

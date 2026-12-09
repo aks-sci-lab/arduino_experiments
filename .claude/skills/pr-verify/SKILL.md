@@ -5,7 +5,7 @@ description: 하위 세션이 올린 PR 을 머지 전에 통합 관리 세션�
 
 # PR 검증
 
-`AGENTS.md` '작업 과정' 6번(확인)의 실제 순서다. 결과는 사용자에게 **한국어로**, 머지 여부는 **선택 목록으로** 묻는다.
+`AGENTS.md` '작업 순서' 5번(확인)의 실제 순서다. 결과는 사용자에게 **한국어로**, 머지 여부는 **선택 목록으로** 묻는다.
 
 ## 1. 가져오기 (작업 폴더를 따로)
 
@@ -17,7 +17,7 @@ rm -rf ../wt-pr && git worktree add -q ../wt-pr origin/$B
 git diff --stat origin/main...origin/$B | tail -30
 ```
 
-- main 을 포함하지 않으면 작업 폴더에서 `git merge --no-edit origin/main` 해 본다. `AGENTS.md` 진행 기록 충돌은 두 줄 다 남기면 된다(충돌 표시 사이를 위·아래 순서로 이어 붙이기). 다른 파일 충돌은 PR 세션에 돌려보낸다.
+- main 을 포함하지 않으면 작업 폴더에서 `git merge --no-edit origin/main` 해 본다. 진행 기록(`docs/HISTORY.md`) 충돌은 두 줄 다 남기면 된다(충돌 표시 사이를 위·아래 순서로 이어 붙이기). 다른 파일 충돌은 PR 세션에 돌려보낸다.
 - 끝나면 `git worktree remove --force ../wt-pr; git worktree prune`.
 
 ## 2. 시험

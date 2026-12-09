@@ -493,7 +493,7 @@
 
     // ---------- 시작 ----------
     var classShare = null;
-    // ---------- 폰 측정 · 노트북 분석 이원화 (AGENTS.md UI 규칙) ----------
+    // ---------- 폰 측정 · 노트북 분석 이원화 (docs/ui-rules.md) ----------
     /* 노트북·PC: 측정 대신 '📊 분석 화면' 안내만 (css: html.device-laptop main.pendulum 의 .pd-keep 만 보임)
        '🧪 연습용 시뮬레이션'을 누르면 화면을 펼치되 측정 시작·보내기 단추는 계속 숨김. 폰·태블릿은 그대로 */
     function setupDevice() {
