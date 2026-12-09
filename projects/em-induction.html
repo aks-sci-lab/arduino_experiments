@@ -220,6 +220,8 @@
     <section class="step-panel" data-step="data" hidden>
         <!-- 👥 조 공유: js/class-share.js 가 채움 -->
         <div id="share-mount"></div>
+        <div class="lab-split">
+        <div class="lab-main">
         <div class="card">
             <h2>5. 데이터 측정</h2>
             <div class="row">
@@ -271,6 +273,8 @@
                 <div class="readout"><div class="k">샘플링</div><div class="v" id="rHz">—</div><div class="u">Hz</div></div>
             </div>
         </div>
+        </div>
+        <div class="lab-side">
 
         <div class="card">
             <div class="row" style="margin-bottom:10px;">
@@ -292,6 +296,8 @@
                 <button data-go="result">다음: 6. 결과 →</button>
             </div>
         </div>
+        </div>
+        </div>
     </section>
 
     <!-- ================= 6. 결과 ================= -->
@@ -299,6 +305,8 @@
     <div data-rai-compare="design"></div>
         <div class="card">
             <h2>6. 실험 결과</h2>
+            <div class="lab-split main-wide">
+            <div class="lab-main">
             <h3 id="viewTitle">마지막 측정 그래프</h3>
             <p class="muted" id="viewNote" hidden></p>
             <canvas id="chartResult" width="1100" height="320" aria-label="마지막 측정의 전압·전류 그래프와 봉우리"></canvas>
@@ -307,8 +315,12 @@
                 <span style="color:var(--c-primary)">━ 전류</span> &nbsp;
                 ● 최대 양(+) 전압 / 최대 음(−) 전압, 옅은 색 넓이 = ∫V dt (들어갈 때·나올 때 반파 넓이를 아래에서 따로 확인)
             </div>
+            </div>
+            <div class="lab-side">
             <h3>분석 결과</h3>
             <div class="result-grid" id="results"><div>측정을 완료하면 결과가 표시됩니다.</div></div>
+            </div>
+            </div>
         </div>
 
         <div class="card">

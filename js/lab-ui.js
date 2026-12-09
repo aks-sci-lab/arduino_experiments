@@ -236,7 +236,7 @@
                 return true;
             }
         };
-        build(); renderPick();
+        build(); renderPick(); tidyHead();
         var fromHash = /^#step-(\d)$/.exec(location.hash);
         show(fromHash && order[Number(fromHash[1]) - 1] ? order[Number(fromHash[1]) - 1] : (opts.start || saved.step || order[0]));
         activeSteps = api;
@@ -508,8 +508,40 @@
         el.appendChild(box);
         return sel;
     }
+    /* 넓은 가로 화면에서 머리를 한 줄로 (2026-12-09 '화면은 비율에 맞춰서 표시하게해'):
+       단계형 페이지의 ← 메인 · 제목 · 이 기기 · 진행 방법을 <div class="lab-head"> 한 묶음으로.
+       좁은 화면·세로 화면에서는 .lab-head 가 그냥 블록이라 예전처럼 위아래로 놓인다 (css/lab-base.css) */
+    function tidyHead() {
+        if (PRESENT) return;
+        var nav = document.querySelector('nav.steps');
+        if (!nav || !nav.parentNode) return;
+        var parent = nav.parentNode, h1 = null;
+        var head = parent.querySelector(':scope > .lab-head');
+        if (!head) {
+            for (var c = parent.firstElementChild; c && c !== nav; c = c.nextElementSibling) if (c.tagName === 'H1') { h1 = c; break; }
+            if (!h1) return;
+            head = document.createElement('div'); head.className = 'lab-head';
+            var back = h1.previousElementSibling && h1.previousElementSibling.matches('a.back') ? h1.previousElementSibling : null;
+            parent.insertBefore(head, back || h1);
+            if (back) head.appendChild(back);
+            head.appendChild(h1);
+        }
+        // 제목과 단계 탭 사이에 있는 '이 기기' 고르기와 진행 방법 고르기만 옮김 (단계 안에 있는 것은 그대로)
+        var movable = [];
+        for (var e = head.nextElementSibling; e && e !== nav; e = e.nextElementSibling) {
+            if (e.matches('.flow-pick')) { movable.push(e); continue; }
+            var sw = e.matches('.device-switch') ? [e] : Array.prototype.slice.call(e.querySelectorAll('.device-switch'));
+            // 고르기만 담은 자리(#device-switch 등)는 자리째 옮김 — 다른 글·단추가 함께 있으면 고르기만
+            if (sw.length === 1 && sw[0] !== e && e.textContent.trim() === sw[0].textContent.trim() && e.querySelectorAll('select,input,button').length === 1) movable.push(e);
+            else sw.forEach(function (x) { movable.push(x); });
+        }
+        movable.forEach(function (x) {
+            if (x.matches('.flow-pick')) head.appendChild(x); else head.insertBefore(x, head.querySelector(':scope > .flow-pick'));
+        });
+    }
+    function deviceSwitchTidy(mount) { var r = deviceSwitch(mount); tidyHead(); return r; }
     applyDevice();
 
     window.LabUI = { toggleBigView: toggle, initSteps: initSteps, FLOWS: FLOWS, setFlow: setFlow, flowPref: flowPref, steps: function () { return activeSteps; }, initTabs: initTabs, autoSubtabs: autoSubtabs,
-        device: device, setDevice: setDevice, deviceSwitch: deviceSwitch, DEVICE_NAME: DEV_NAME, present: PRESENT };
+        device: device, setDevice: setDevice, deviceSwitch: deviceSwitchTidy, tidyHead: tidyHead, DEVICE_NAME: DEV_NAME, present: PRESENT };
 })();
