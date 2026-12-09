@@ -119,6 +119,13 @@ test('평가 계획서 만들기·저장·되돌리기', { skip: !chromium && 'p
         assert.equal(await T.inputValue('#fGrade'), '');
         assert.equal((await app.handle({ action: 'assessPlanGet', id: 'planck' }, { uid: 'teacher-1', google: true })).plan, null);
 
+        // 비타민 로켓: 학생 결론 화면의 평가 기준(가설 설정 20 %·변인 통제 25 % …)과 같은 요소
+        await T.click('#btnBack');
+        await T.click('.pick-card[data-exp="vrocket"]');
+        await T.waitForFunction(() => document.querySelectorAll('#itemList .as-item').length === 6);
+        assert.deepEqual(await keys(T), ['가설 설정', '변인 통제', '반복 측정', '가설 검증 (판정)', '한계와 개선', 'AI 활용 (프롬프트)']);
+        assert.equal(await T.textContent('#totalPts'), '24');
+
         // 휴대폰 폭
         const P = await ctx({ viewport: { width: 375, height: 800 } }, 'P', { uid: 'teacher-1', google: true, teacher: true });
         await P.goto(ROOT + 'projects/assess.html#plan=qdot');

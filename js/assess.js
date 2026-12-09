@@ -6,6 +6,8 @@
     'use strict';
     var $ = function (id) { return document.getElementById(id); };
     var AP = window.AssessPlan, CC = window.ClassCloud, Store = window.LabStore, LabUI = window.LabUI;
+    // 실험 페이지가 학생에게 보이는 평가 기준을 그대로 기본 틀로 (학생 화면과 같은 요소·비중)
+    if (window.VRocketMath && window.VRocketMath.RUBRIC) AP.registerRubric(window.VRocketMath.RUBRIC);
     var SEC_NAMES = Object.keys(AP.BASE).map(function (k) { return { key: k, name: AP.BASE[k][0] }; });
     var st = { user: null, flow: 'report', exp: '', plan: null, saved: {}, dirty: false, edit: -1, tabs: null };
 

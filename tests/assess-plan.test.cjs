@@ -49,3 +49,20 @@ test('인쇄 글: 받은 글은 HTML 로 실행하지 않음, 총점·감점 문
     assert.match(h, new RegExp('총 ' + AP.total(p) + '점'));
     assert.match(h, /1회마다 1점, 최대 3점/);
 });
+
+test('비타민 로켓: 학생 결론 화면의 평가 기준과 같은 요소·비중', () => {
+    const VR = require('../js/vitamin-rocket-math.js');
+    AP.registerRubric(VR.RUBRIC);
+    for (const flow of ['report', 'hd']) {
+        const p = AP.normalize(AP.defaultPlan('vrocket', { flow }));
+        const rub = p.items.filter(it => it.kind !== 'prompt');
+        assert.deepEqual(rub.map(it => it.name), VR.RUBRIC.criteria.map(c => c.name));
+        const sum = rub.reduce((s, it) => s + it.max, 0);
+        // 비중(%) 그대로: 각 요소 점수 / 합 = 학생 화면의 %
+        VR.RUBRIC.criteria.forEach((c, i) => assert.equal(Math.round(rub[i].max / sum * 100), c.weight));
+        rub.forEach((it, i) => assert.equal(it.levels[0].desc, VR.RUBRIC.criteria[i].desc['상']));
+        assert.ok(p.items.some(it => it.kind === 'prompt'), '프롬프트 평가는 따로 남음');
+    }
+    // 다른 실험은 보고서 공통 요소 그대로
+    assert.equal(AP.defaultPlan('planck').items[0].key, 'theory');
+});

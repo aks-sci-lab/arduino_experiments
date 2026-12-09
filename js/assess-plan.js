@@ -29,7 +29,7 @@
         conclusion: ['결론 및 검토', 4, '목적에 답하고 오차 원인을 데이터 근거로 들며 개선 방법이 구체적임', '결론은 있으나 오차 원인이 일반론(공기저항 등)에 그침', '결론이 목적과 맞지 않거나 근거가 없음'],
         problem: ['탐구 문제', 2, '실험으로 답할 수 있는 질문이고 무엇과 무엇의 관계인지 분명함', '질문은 있으나 재는 양이 모호함', '질문이 없거나 실험으로 답할 수 없음'],
         hypothesis: ['가설', 3, '"~하면 ~할 것이다, 왜냐하면" 꼴로 이론 근거가 있음', '가설은 있으나 근거가 약하거나 확인하기 어려운 꼴', '가설이 없거나 실험과 관계없음'],
-        verdict: ['결론 · 가설 판정', 4, '판정(지지·기각)을 데이터 숫자로 뒷받침하고 오차·개선을 말함', '판정은 있으나 데이터 근거가 약함', '판정이 없거나 근거 없이 판정함']
+        verdict: ['결론 · 가설 판정', 4, '판정(지지·기각·판단하기 어려움)을 데이터 숫자로 뒷받침하고 오차·개선을 말함', '판정은 있으나 데이터 근거가 약함', '판정이 없거나 근거 없이 판정함']
     };
     var FLOW_SECS = { report: ['theory', 'design', 'analysis', 'conclusion'], hd: ['problem', 'hypothesis', 'design', 'analysis', 'verdict'] };
 
@@ -45,11 +45,31 @@
         return { key: 'prompt', name: 'AI 활용 (프롬프트)', kind: 'prompt', secs: [], max: 4, points: PROMPT_POINTS.slice(),
             levels: [{ label: '상', score: 4, desc: '질문 대부분이 네 가지를 거의 갖춤' }, { label: '중', score: 2, desc: '두 가지 정도를 갖춤 (근거·검증이 자주 빠짐)' }, { label: '하', score: 0, desc: '답을 대신 써 달라고 하거나 질문이 막연함' }] };
     }
+    // 실험 페이지가 학생에게 보여 주는 평가 기준이 따로 있으면(예: 비타민 로켓 VRocketMath.RUBRIC) 그 기준을 그대로 기본 틀로 —
+    // 학생 결론 화면과 선생님 채점 기준표가 같은 요소·같은 비중이 되게. 비중(%)은 20점 만점으로 바꿈(20% → 4점).
+    var PRESETS = {};
+    var FLOW_KEYS = { report: ['purpose', 'problem', 'theory', 'design', 'method', 'analysis', 'conclusion'], hd: ['problem', 'hypothesis', 'design', 'analysis', 'verdict'] };
+    function registerRubric(r) {
+        if (!r || !r.exp || !Array.isArray(r.criteria)) return;
+        PRESETS[String(r.exp)] = r;
+    }
+    function rubricItems(r, flow) {
+        var keys = FLOW_KEYS[flow];
+        return r.criteria.slice(0, LIMITS.items - 1).map(function (c) {
+            var max = int((Number(c.weight) || 0) / 5, 0, LIMITS.max, 0);
+            var secs = (c.from || []).filter(function (k) { return keys.indexOf(k) >= 0; }).slice(0, 4);
+            var lv = Array.isArray(r.levels) && r.levels.length ? r.levels : ['상', '중', '하'];
+            var sc = levelScores(max);
+            return { key: str(c.key, 20), name: str(c.name, LIMITS.name), kind: secs.length ? 'report' : 'other', secs: secs, max: max,
+                levels: lv.slice(0, LIMITS.levels).map(function (l, i) { return { label: str(l, 10), score: sc[i] != null ? sc[i] : 0, desc: str(c.desc && c.desc[l], LIMITS.desc) }; }) };
+        });
+    }
     // 새 계획서 기본 틀. flow: 'report'(7단계) | 'hd'(가설연역)
     function defaultPlan(exp, opts) {
         opts = opts || {};
         var flow = opts.flow === 'hd' ? 'hd' : 'report';
-        var items = FLOW_SECS[flow].map(sectionItem).filter(Boolean);
+        var preset = PRESETS[String(exp || '')];
+        var items = preset ? rubricItems(preset, flow) : FLOW_SECS[flow].map(sectionItem).filter(Boolean);
         items.push(promptItem());
         return { v: 1, exp: String(exp || ''), flow: flow, title: (opts.expName ? opts.expName + ' ' : '') + '실험 보고서', grade: '', subject: '', area: '수행평가 · 실험 보고서',
             weight: 20, when: '', method: '실험 뒤 웹앱 보고서 쓰기(AI 피드백 포함) → 최종 제출 → 채점 기준표로 채점(AI 초안 + 교사 확정)',
@@ -115,5 +135,5 @@
     }
 
     return { LIMITS: LIMITS, KINDS: KINDS, PROMPT_POINTS: PROMPT_POINTS, BASE: BASE, FLOW_SECS: FLOW_SECS,
-        defaultPlan: defaultPlan, normalize: normalize, total: total, pasteDeduct: pasteDeduct, newItem: newItem, makeLevels: makeLevels, planHtml: planHtml, esc: esc };
+        defaultPlan: defaultPlan, registerRubric: registerRubric, hasPreset: function (e) { return !!PRESETS[String(e || '')]; }, normalize: normalize, total: total, pasteDeduct: pasteDeduct, newItem: newItem, makeLevels: makeLevels, planHtml: planHtml, esc: esc };
 });
