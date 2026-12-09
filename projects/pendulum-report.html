@@ -21,7 +21,7 @@
 <body>
 <main class="pendulum pd-steps-page">
     <a href="../index.html" class="pd-keep">&laquo; 메인 페이지로 돌아가기</a>
-    <div class="pd-titlebar pd-keep"><h1>스마트폰 진자 – 분석 (노트북)</h1><span id="pdDevice"></span></div>
+    <div class="pd-titlebar pd-keep lab-head"><h1>스마트폰 진자 – 분석 (노트북)</h1><span id="pdDevice"></span></div>
     <!-- 폰 측정 · 노트북 분석 이원화: 폰으로 열면 측정 화면으로 안내, 그래도 볼 수 있게 (태블릿은 둘 다 됨) -->
     <section id="phoneNotice" class="pd-device-note show-on-phone pd-keep" aria-labelledby="phoneNoticeTitle">
         <h2 id="phoneNoticeTitle">📱 이 화면은 노트북용이에요</h2>
@@ -111,6 +111,8 @@
 
         <p id="serverInfo" class="note pd-server" hidden></p>
 
+        <div class="lab-split main-wide">
+        <div class="lab-side">
         <section class="pd-card" id="groupCard">
             <h2>① 조 코드 만들기</h2>
             <div class="pd-form">
@@ -146,6 +148,8 @@
             </div>
             <div id="conn" class="pd-conn" role="status" aria-live="polite"></div>
         </section>
+        </div>
+        <div class="lab-main">
 
         <section class="pd-card">
             <h2>③ 측정값 표</h2>
@@ -178,6 +182,8 @@
             </div>
             <p id="importMsg" class="note" role="status"></p>
         </section>
+        </div>
+        </div>
         <div class="step-next"><button data-go="procedure">← 4. 과정</button><button data-go="result">다음: 6. 결과 →</button></div>
     </section>
 
@@ -186,8 +192,12 @@
     <div data-rai-compare="design"></div>
         <section class="pd-card">
             <h2>6. 결과: T²–L 그래프</h2>
+            <div class="lab-split main-wide">
+            <div class="lab-main">
             <div class="dash-chart pd-fit-chart"><canvas id="fitChart" aria-label="T²–L 그래프"></canvas></div>
             <p class="note">점에 마우스를 올리면 값이 보여요. 청록색 선 = 최소제곱 직선(모든 점에서 가장 가까운 직선).</p>
+            </div>
+            <div class="lab-side">
             <div class="pd-form">
                 <label>g 기준값 (m/s²) <input id="gRef" type="number" step="0.001" min="9" max="10.5" value="9.80"></label>
             </div>
@@ -196,6 +206,8 @@
                 <summary>계산 과정 보기</summary>
                 <div id="fitSteps"></div>
             </details>
+            </div>
+            </div>
         </section>
         <div class="step-next"><button data-go="data">← 5. 데이터</button><button data-go="conclusion">다음: 7. 결론 →</button></div>
     </section>

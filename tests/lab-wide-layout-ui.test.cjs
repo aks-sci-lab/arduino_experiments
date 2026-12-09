@@ -95,3 +95,44 @@ test('말루스·양자점·자유낙하: 가로 태블릿 두 칸, 양자점 6.
         await ctx.close();
     } finally { await browser.close(); }
 });
+
+test('이상기체·전자기 유도·진자 분석·열평형: 노트북 가로 두 칸, 세로 화면 한 칸·폭 그대로', { skip: !chromium }, async () => {
+    const browser = await chromium.launch();
+    const pages = [
+        ['/projects/ideal-gas.html', 5, 'data'], ['/projects/ideal-gas.html', 6, 'result'],
+        ['/projects/em-induction.html', 5, 'data'], ['/projects/em-induction.html', 6, 'result'],
+        ['/projects/pendulum-report.html', 5, 'data'], ['/projects/pendulum-report.html', 6, 'result'],
+        ['/projects/thermal-equilibrium.html', 5, 'data'], ['/projects/thermal-equilibrium.html', 6, 'result'],
+    ];
+    try {
+        for (const [p, n, step] of pages) {
+            const url = p + '?device=laptop#step-' + n;
+            const { ctx, page, errors } = await open(browser, url, { width: 1366, height: 768 });
+            const r = await page.evaluate(s => {
+                const sp = document.querySelector('.step-panel[data-step="' + s + '"] .lab-split');
+                if (!sp) return null;
+                const a = sp.querySelector(':scope > .lab-main').getBoundingClientRect(), b = sp.querySelector(':scope > .lab-side').getBoundingClientRect();
+                return { a: { x: a.left, w: a.width }, b: { x: b.left, w: b.width }, top: Math.abs(a.top - b.top), cols: getComputedStyle(sp).display };
+            }, step);
+            assert.ok(r, url + ' 에 .lab-split');
+            assert.equal(r.cols, 'grid', url);
+            assert.ok(r.top < 2, url + ' 두 칸이 같은 높이에서 시작');
+            assert.ok(r.b.x > r.a.x + r.a.w - 1, url + ' 오른쪽 칸');
+            assert.ok(await page.$('.lab-head > h1'), url + ' 머리 묶음');
+            assert.deepEqual(errors, [], url);
+            await ctx.close();
+        }
+        for (const p of ['/projects/ideal-gas.html', '/projects/em-induction.html', '/projects/pendulum-report.html', '/projects/thermal-equilibrium.html']) {
+            const { ctx, page } = await open(browser, p + '?device=tablet#step-5', { width: 820, height: 1180 }, true);
+            const r = await page.evaluate(() => {
+                const sp = document.querySelector('.step-panel[data-step="data"] .lab-split');
+                const w = (document.querySelector('body > .wrap, body > main')).getBoundingClientRect().width;
+                return { d: getComputedStyle(sp).display, w, over: document.documentElement.scrollWidth > innerWidth + 1 };
+            });
+            assert.equal(r.d, 'block', p + ' 세로 화면은 한 칸');
+            assert.ok(r.w <= 860, p + ' 세로 화면 폭 그대로: ' + r.w);
+            assert.ok(!r.over, p + ' 가로 스크롤 없음');
+            await ctx.close();
+        }
+    } finally { await browser.close(); }
+});
