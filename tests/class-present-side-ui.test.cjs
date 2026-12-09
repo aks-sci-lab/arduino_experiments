@@ -86,8 +86,8 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
         await A.waitForSelector('#ev-app[data-screen="wait"]');
         // → 안내 장 → 응답 장 '힘' → 학생 화면도 답 칸 (폰과 같음)
         await T.keyboard.press('ArrowRight');   // 2026-11-27: 들어가기 첫 장 다음이 바로 '힘'
-        await waitFrame(T, 'think-force');
-        await A.waitForSelector('#ev-app[data-screen="think-force"]');
+        await waitFrame(T, 'think-all');
+        await A.waitForSelector('#ev-app[data-screen="think-all"]');
         assert.equal(await T.isVisible('#btnPReveal'), true, '풀이가 있는 장이면 🔓 풀이');
         if (SHOTS) for (const [w, h] of SIZES) { await T.setViewportSize({ width: w, height: h }); await T.waitForTimeout(250); await T.screenshot({ path: path.join(SHOTS, 'rocket-side-' + w + 'x' + h + '.png') }); }
         for (const [w, h] of SIZES) { await T.setViewportSize({ width: w, height: h }); await T.waitForTimeout(150); await barOneLine(T, '로켓 ' + w + '×' + h);

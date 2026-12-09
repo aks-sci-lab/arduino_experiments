@@ -112,7 +112,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await T.waitForSelector('#pSlides .ls-slide');
         await go(A, 'wait');
         // ⑧ 응답 장('힘')을 보는 중에 교사 화면 새로고침 · 두 번째 창(다른 배율) → 같은 장에서 이어 보임, 폰 답 칸 그대로 (문서를 되돌려 쓰지 않음)
-        await T.keyboard.press('ArrowRight'); await go(A, 'think-force');   // 첫 장 → '힘' (2026-11-27 '폰에서 이렇게 해요'는 첫 장에 합침)
+        await T.keyboard.press('ArrowRight'); await go(A, 'think-all');   // 첫 장 → '힘' (2026-11-27 '폰에서 이렇게 해요'는 첫 장에 합침)
         await T.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''));
         await T.waitForTimeout(800);
         const L0 = JSON.stringify(app.db.docs.get('labClasses/' + c.space).lesson);
@@ -122,14 +122,15 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await T2.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present');
         await T2.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         await A.waitForTimeout(2000);
-        assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 'think-force', '새로고침·두 번째 창에도 폰 답 칸 그대로');
+        assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 'think-all', '새로고침·두 번째 창에도 폰 답 칸 그대로');
         const L1 = app.db.docs.get('labClasses/' + c.space).lesson;
         assert.equal(JSON.stringify(Object.assign({}, L1, { at: null })), JSON.stringify(Object.assign({}, JSON.parse(L0), { at: null })), '지금 장을 다시 쓰지 않음');
         await T2.close();
         // ② 수업 중 폰: 응답 장은 물음과 답 칸만 → 고르면 '✅ 보냈어요' + 낸 답, 대기 화면은 👀·팀 이름·우리가 낸 답만
         assert.equal(await A.isVisible('#ev-score'), false, '응답 장에 점수 없음');
         assert.equal(await A.isVisible('.ev-foot'), false, '선생님 연결·도움말 없음');
-        await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');
+        for (const cc of ['force', 'accel', 'pressure']) await A.click('.ev-think1[data-c="' + cc + '"] .ev-choice[data-k="ok"]');   // 2026-12-09 한 화면에서 차례로
+        await go(A, 'sent');
         assert.match(await A.textContent('.ev-sentlist'), /✅ 보냈어요: 힘 · /);
         await T.keyboard.press('ArrowLeft'); await go(A, 'wait');   // 장을 넘기면 그때부터 씀
         const waitShown = await A.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));

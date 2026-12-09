@@ -46,7 +46,14 @@
         var list = withP.map(function (x) { return x.p || {}; });
         var total = teams.length;
         var c = (M.CONCEPTS || []).filter(function (x) { return x.key === key; })[0];
-        if (c) {   // 생각 열기: 처음 생각 (점수 없음)
+        if (c && key === 'force') {   // 들어가기: 처음 생각 세 가지 한 장 (2026-12-09) — 세 칸, 셋 다 고른 팀 수
+            var g3 = (M.CONCEPTS || []).map(function (cc) {
+                return choiceGroup(cc.word, cc.opts, function (p) { return p.think && p.think.first && p.think.first[cc.key]; }, list);
+            });
+            var a3 = list.filter(function (p) { return (M.CONCEPTS || []).every(function (cc) { return p.think && p.think.first && p.think.first[cc.key]; }); }).length;
+            return { kind: 'choice', groups: g3, answered: a3, total: total };
+        }
+        if (c) {   // (예전에 고친 수업 자료의 따로 장) 처음 생각 하나
             var g = choiceGroup('', c.opts, function (p) { return p.think && p.think.first && p.think.first[key]; }, list);
             return { kind: 'choice', groups: [g], answered: g.answered, total: total };
         }
@@ -93,7 +100,12 @@
                 return choiceGroup(cc.word, cc.opts, function (p) { var z = p.quiz && p.quiz['end_' + cc.key]; return z && z.picks && z.picks[0]; }, list);
             });
             var a = list.filter(function (p) { return (M.CONCEPTS || []).every(function (cc) { var z = p.quiz && p.quiz['end_' + cc.key]; return z && z.picks && z.picks.length; }); }).length;
-            return { kind: 'choice', groups: gs, answered: a, total: total };
+            // 🤔 아직 헷갈리는 말 (2026-12-09 행사 뒤로 미룬 것: 오개념 팀 짚기) — 다시 풀기 첫 답이 틀린 팀. 프로젝터는 말·팀 수만, 팀 이름은 선생님용 접기
+            var miss = (M.CONCEPTS || []).map(function (cc) {
+                var names = withP.filter(function (x) { var z = x.p && x.p.quiz && x.p.quiz['end_' + cc.key]; return z && z.picks && z.picks.length && z.picks[0] !== 'ok'; }).map(function (x) { return x.name; });
+                return { word: cc.word, n: names.length, names: names };
+            }).filter(function (m) { return m.n; });
+            return { kind: 'choice', groups: gs, answered: a, total: total, miss: miss };
         }
         if (key === 'end-cause') {   // 정리 문장: 팀 이름과 함께
             var out = [];
@@ -132,6 +144,11 @@
                     }).join('') + '</div>';
             }).join('');
             if (t.groups.length > 1) body = '<div class="ls-ans-cols n' + t.groups.length + '">' + body + '</div>';
+            // 다시 풀기 풀이 뒤: 아직 헷갈리는 말과 팀 수 (팀 이름은 '🔧 선생님용' 접기)
+            if (revealed && t.miss && t.miss.length) {
+                body += '<p class="ls-ans-miss">🤔 <b>아직 헷갈리는 말</b> · ' + t.miss.map(function (m) { return esc(m.word) + ' ' + m.n + '팀'; }).join(' · ') + ' — 한 번 더 볼까요?</p>' +
+                    '<details class="ct-teach ls-who"><summary>🔧 선생님용: 어느 팀?</summary><div>' + t.miss.map(function (m) { return '<p><b>' + esc(m.word) + '</b> ' + m.names.map(esc).join(', ') + '</p>'; }).join('') + '</div></details>';
+            }
             // 계획 장: 막대 아래 팀마다 바꾼 것 · 예측 · 까닭
             if (t.list && t.list.length) body += '<ul class="ls-ans-list' + (t.list.length > 3 ? ' two' : '') + '">' + t.list.map(function (x) { return '<li><b>' + esc(x.name) + '</b> ' + esc(x.text) + '</li>'; }).join('') + '</ul>';
         } else {

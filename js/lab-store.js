@@ -1481,7 +1481,7 @@
             var space = spaceOf(url); if (!space) return null;
             await getCore();
             return browserDb.subscribeDoc ? browserDb.subscribeDoc('labClasses/' + space, function (d) {
-                if (d) cb({ stage: d.stage == null ? null : Number(d.stage), setup: d.setup || null,
+                if (d) cb({ stage: d.stage == null ? null : Number(d.stage), setup: d.setup || null, done: d.done === true,
                     lesson: lessonOut(d.lesson),
                     lessonOpen: Array.isArray(d.lessonOpen) ? d.lessonOpen.slice(0, LESSON_OPEN_MAX) : [] });
             }) : null;

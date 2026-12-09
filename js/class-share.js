@@ -673,6 +673,8 @@
         function stageChanged(stage, setup, doc) {
             if (!cls.info) return;
             applyLesson(doc);
+            // ✅ 수업 마치기(수업 문서 done)를 실시간으로 — 예전에는 새로고침해야 알았음 (로켓 가상 수업 G5, 세 번 재현)
+            if (doc && typeof doc.done === 'boolean' && !!cls.info.done !== doc.done) { cls.info.done = doc.done; tellClass(); }
             if (!gateSt.gate) { cls.info.stage = stage; if (setup && JSON.stringify(setup) !== JSON.stringify(cls.info.setup || null)) { cls.info.setup = setup; tellClass(); } return; }
             if (setup && JSON.stringify(setup) !== JSON.stringify(cls.info.setup || null)) { cls.info.setup = setup; tellClass(); }
             var before = gateSt.prev;

@@ -38,9 +38,8 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
     const screen = pg => pg.getAttribute('#ev-app', 'data-screen');
     const notice = pg => pg.evaluate(() => { const n = document.getElementById('ev-notice'); return n && !n.hidden ? n.textContent : ''; });
     const thinkAll = async pg => {   // 생각 열기 세 문제 → 마지막 '다음'
-        await next(pg); await go(pg, 'think-force'); await pg.click('.ev-choice[data-k="have"]');
-        await next(pg); await go(pg, 'think-accel'); await pg.click('.ev-choice[data-k="fast"]');
-        await next(pg); await go(pg, 'think-pressure'); await pg.click('.ev-choice[data-k="ok"]');
+        await next(pg); await go(pg, 'think-all');   // 2026-12-09 처음 생각 세 가지 한 화면
+        for (const [c, k] of [['force', 'have'], ['accel', 'fast'], ['pressure', 'ok']]) await pg.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
         await next(pg);
     };
     try {
@@ -68,20 +67,20 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         // A: 생각 열기를 끝냄 → '1차시는 잠겨 있어요' (기다림), B: 하는 중
         await thinkAll(A); await go(A, 'locked');
         assert.match(await A.textContent('.ev-screen'), /‘1차시’ 은 아직 잠겨 있어요/);
-        await next(B); await go(B, 'think-force');
+        await next(B); await go(B, 'think-all');
         // ⑤ 교사: 기다리는 팀 1 / 2, 결과판 '들어가기 ✓ 기다림'
         await T.waitForFunction(() => /기다리는 팀\s*1\s*\/\s*들어온 팀\s*2/.test(document.getElementById('stageWait').textContent), null, { timeout: 20000 });
         assert.match(await T.textContent('#board'), /별빛가족[\s\S]*들어가기 ✓ 기다림/);
         assert.doesNotMatch(await T.textContent('#board'), /달님 탐험대[\s\S]*✓ 기다림/);
         // ② 끝낸 팀이 잠김 화면을 떠나 앞 화면을 다시 봐도 '끝냄'으로 셈 ('✓ 끝냄 · 더 재는 중')
-        await A.locator('.ev-screen [data-go]').last().click(); await go(A, 'think-pressure');
+        await A.locator('.ev-screen [data-go]').last().click(); await go(A, 'think-all');
         await T.waitForFunction(() => /더 재는 중/.test(document.getElementById('board').textContent), null, { timeout: 20000 });
         assert.match(await T.textContent('#stageWait'), /기다리는 팀\s*1\s*\/\s*들어온 팀\s*2/, '결과를 다시 보는 팀도 기다림으로');
         assert.match(await T.textContent('#board'), /별빛가족[\s\S]*들어가기 ✓ 끝냄 · 더 재는 중/);
         await next(A); await go(A, 'locked');
         // B 도 끝내면 '모든 팀이 기다려요'
-        await B.click('.ev-choice[data-k="have"]'); await next(B); await go(B, 'think-accel'); await B.click('.ev-choice[data-k="fast"]');
-        await next(B); await go(B, 'think-pressure'); await B.click('.ev-choice[data-k="ok"]'); await next(B); await go(B, 'locked');
+        await B.click('.ev-think1[data-c="force"] .ev-choice[data-k="have"]'); await B.click('.ev-think1[data-c="accel"] .ev-choice[data-k="fast"]');
+        await B.click('.ev-think1[data-c="pressure"] .ev-choice[data-k="ok"]'); await next(B); await go(B, 'locked');
         await T.waitForFunction(() => /모든 팀이 기다려요/.test(document.getElementById('stageWait').textContent), null, { timeout: 20000 });
         assert.equal(await T.evaluate(() => document.getElementById('stageWait').classList.contains('all')), true);
         // 결과판 크게 보기에도 같은 줄 (4K 프로젝터: 글자가 결과판과 함께 커짐)
