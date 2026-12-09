@@ -30,6 +30,8 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
     const browser = await chromium.launch(), errors = [];
     const ctx = async (opt, name, teacher) => {
         const c = await browser.newContext(opt);
+        // 말루스는 '설명 장이 없는 실험' 예로 씀 — 2026-12-09 부터 말루스에도 설명 장이 생겨 그 내용 파일만 막음
+        await c.route('**/js/lesson-content/malus.js', r => r.fulfill({ status: 404, body: '' }));
         await c.route('**/js/pendulum-config.js', r => r.fulfill({ contentType: 'text/javascript', body: configJs(API, { pollSeconds: 3 }) }));
         await c.route(/cdn\.jsdelivr|cdnjs/, r => { const u = r.request().url(); r.fulfill({ contentType: 'text/javascript', body: /qrcode/.test(u) ? QR : /chart/i.test(u) ? CHART_STUB : '' }); });
         await c.route(/gstatic/, r => r.abort());

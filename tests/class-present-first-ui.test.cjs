@@ -27,6 +27,8 @@ test('발표 보기가 수업 첫 화면: QR → 다음 = 설명 첫 장, 단계
     const browser = await chromium.launch(), errors = [];
     const ctx = async (opt, name) => {
         const c = await browser.newContext(opt);
+        // 말루스는 '설명 장이 없는 실험' 예로 씀 — 2026-12-09 부터 말루스에도 설명 장이 생겨 그 내용 파일만 막음
+        await c.route('**/js/lesson-content/malus.js', r => r.fulfill({ status: 404, body: '' }));
         await c.route('**/js/pendulum-config.js', r => r.fulfill({ contentType: 'text/javascript', body: configJs(API) }));
         await c.route(/cdn\.jsdelivr|cdnjs/, r => { const u = r.request().url(); r.fulfill({ contentType: 'text/javascript', body: /qrcode/.test(u) ? QR : /chart/i.test(u) ? CHART_STUB : '' }); });
         await c.route(/gstatic/, r => r.abort());
