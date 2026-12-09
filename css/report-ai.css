@@ -72,3 +72,7 @@
 .rai-vc.rai-vc-need { outline: 3px solid var(--c-warn-text); outline-offset: 2px; }
 .rai-gate-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2000; max-width: calc(100vw - 32px); background: var(--c-text); color: #fff; padding: var(--sp-2) var(--sp-4); border-radius: 18px; box-shadow: var(--shadow); font-size: var(--fs-sm); text-align: center; }
 .rai-gate-toast[hidden] { display: none; }
+/* 붙여넣기 막힘 알림 (화면 아래 가운데, 4초) */
+.rai-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2000; max-width: min(92vw, 560px); margin: 0;
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--r-ctl); background: var(--c-danger); color: #fff; font-size: var(--fs-sm); box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+html.cs-solo .rai .rai-class-only { display: none; }
