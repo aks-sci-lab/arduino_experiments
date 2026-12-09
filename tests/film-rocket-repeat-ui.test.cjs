@@ -48,9 +48,8 @@ test('로켓: 다시 재기 바로 가기·반복 측정·끊긴 채 새로고�
         const famUrl = ROOT + 'projects/film-rocket.html?c=' + cls.classCode + '&s=' + cls.space;
         await A.goto(famUrl); await go('enter');
         await A.fill('#ev-name', '무지개 팀'); await A.click('#ev-start'); await go('think-intro');
-        await next(); await go('think-force'); await A.click('.ev-choice[data-k="have"]');
-        await next(); await go('think-accel'); await A.click('.ev-choice[data-k="fast"]');
-        await next(); await go('think-pressure'); await A.click('.ev-choice[data-k="ok"]');
+        await next(); await go('think-all');   // 2026-12-09 처음 생각 세 가지 한 화면
+        for (const [c, k] of [['force', 'have'], ['accel', 'fast'], ['pressure', 'ok']]) await A.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
         await next(); await go('t1-intro');
         await next(); await go('q-gas'); await A.click('.ev-choice[data-k="ok"]'); await A.waitForSelector('.ev-ok'); await next();
         await go('t1-safe');
@@ -98,7 +97,7 @@ test('로켓: 다시 재기 바로 가기·반복 측정·끊긴 채 새로고�
         assert.equal(await A.isVisible('[data-go="t1-challenge"]'), true, '② 뒤 바로 도전');
 
         // ① 위 탭으로 다시 1차시: 소개·안전·퀴즈 없이 '이어서 하기' → 조건 → 측정 (3화면)
-        await A.evaluate(() => window.__filmRocket.show('think-pressure')); await go('think-pressure');
+        await A.evaluate(() => window.__filmRocket.show('think-all')); await go('think-all');
         const b0 = (await trail()).length;
         await A.click('.ev-stage[data-stage="t1"]'); await go('t1-again');
         assert.match(await A.textContent('.ev-screen'), /이어서 해요[\s\S]*2번[\s\S]*안전 다시 확인[\s\S]*보안경/);

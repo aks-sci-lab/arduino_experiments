@@ -178,7 +178,7 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
         await go(A, 'enter'); await A.fill('#ev-name', '별빛가족'); await A.click('#ev-start');
         await A.waitForFunction(() => !/^(enter)?$/.test(document.getElementById('ev-app').dataset.screen || ''));
         await lesson('think', 1, 'force');
-        await go(A, 'think-force');
+        await go(A, 'think-all');
         await A.waitForSelector('.ev-kid-ans', { state: 'visible' });
         assert.match(await A.textContent('.ev-kid-ans'), /폰은 아이가 눌러요/);
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);

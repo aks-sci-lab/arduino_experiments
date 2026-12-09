@@ -300,6 +300,7 @@ details.ct-phint:not([open]) > summary { min-height: 0; padding: 2px 0; }
 .ls-answers { margin-top: .5em; padding: .4em .6em; border: 2px dashed var(--c-primary); border-radius: .4em; }
 .ls-ans-head { margin: 0 0 .3em; font-size: .8em; }
 .ls-ans-left { color: var(--c-muted); }
+.ls-ans-miss { margin: .4em 0 0; padding: .2em .5em; border-left: 6px solid var(--c-danger); font-size: .8em; }
 .ls-ans-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em; }
 .ls-ans-title { margin: 0 0 .15em; font-weight: 700; font-size: .75em; }
 .ls-bar { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: center; gap: .4em; font-size: .7em; margin: .12em 0; }
@@ -498,6 +499,7 @@ button.ct-rp-cell { cursor: pointer; }
 .ct-pb-ch.no { color: var(--c-danger); }
 /* 4K 답 모음 글자는 화면 높이의 2 % 아래로 내려가지 않게, 보기 글은 줄임표 대신 줄바꿈 (가상 수업 5차 상 3) */
 .ls-answers .ls-ans-head { font-size: max(2.4vh, .8em); }
+.ls-answers .ls-ans-miss { font-size: max(2.4vh, .8em); }
 .ls-answers .ls-ans-title { font-size: max(2.2vh, .75em); }
 .ls-answers .ls-bar, .ls-answers .ls-ans-cols .ls-bar { font-size: max(2.1vh, .7em); }
 .ls-answers .ls-ans-list { font-size: max(2.1vh, .7em); }

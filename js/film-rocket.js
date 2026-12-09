@@ -401,7 +401,8 @@
     var DO_PART = { 'do-t1': 't1', 'do-t2': 't2' };
     // 🎯 도전 장 (2026-11-23 가상 수업 4차): 이 장을 띄우면 폰이 그 차시 도전 화면
     var CH_PART = { 'ch-t1': 't1', 'ch-t2': 't2' };
-    var GONE = { 't1-predict': 't1-measure', 't1-ch-predict': 't1-ch-measure', 't2-base': 'q-mass' };
+    var GONE = { 't1-predict': 't1-measure', 't1-ch-predict': 't1-ch-measure', 't2-base': 'q-mass',
+        'think-force': 'think-all', 'think-accel': 'think-all', 'think-pressure': 'think-all' };   // 처음 생각 세 화면 → 한 화면 (2026-12-09)
     // 응답 장 하나가 맡는 폰 화면 차례 (퀴즈 key 또는 화면 id) — 2026-11-27 분량 조절로 두 장을 합친 장
     var SEQ = { 'plan-t1': ['control', 't1-var'], 'plan-t2': ['t2-var'], action: ['action', 'mass'], build: ['t2-build'] };
     function sentKey(k) { return !!(st.sentKeys && st.sentKeys[k]); }
@@ -443,7 +444,7 @@
         var k = lessonNow().key || '';
         if (DO_PART[k]) { if (!(st.seenDo && st.seenDo[DO_PART[k]])) { st.seenDo = st.seenDo || {}; st.seenDo[DO_PART[k]] = 1; } return { free: DO_PART[k] }; }
         if (CH_PART[k]) { if (!(st.seenCh && st.seenCh[CH_PART[k]])) { st.seenCh = st.seenCh || {}; st.seenCh[CH_PART[k]] = 1; } return { free: CH_PART[k], ch: true }; }
-        if (conceptOf(k)) return st.think.first[k] ? 'sent' : 'think-' + k;
+        if (conceptOf(k)) return thinkAllDone() ? 'sent' : 'think-all';   // 처음 생각 세 가지는 한 화면 (예전 따로 장 key 도 같은 화면)
         if (SEQ[k]) return seqTarget(k);
         if (M.QUIZ[k] && SCREENS['q-' + k]) return st.quiz[k] && st.quiz[k].tries ? 'sent' : 'q-' + k;   // 고르면 바로 ✅ 보냈어요 (점수 계산은 그대로)
         if (k === 'end-think') {
@@ -482,7 +483,7 @@
     function followRedirect(id, opt) {
         if (!following() || id === 'enter' || id === 'locked') return id;
         if (st.extra && st.extra.key === (lessonNow().key || '') && stageOf(id) === st.extra.part) return id;   // ⏱ 남은 측정 마저 하기 (선생님이 장을 넘기기 전까지)
-        if (st.changing && (id === 'q-' + st.changing || id === 'think-' + st.changing) && changingNow(st.changing)) return id;   // ✏️ 풀이 전 답 바꾸기
+        if (st.changing && (id === 'q-' + st.changing || (id === 'think-all' && conceptOf(st.changing))) && changingNow(st.changing)) return id;   // ✏️ 풀이 전 답 바꾸기
         if (id === 't2-build' && !(st.build && st.build.done)) return id;   // 마저 만들기 (상 1)
         if (busy() && /measure$|^t2-hand$/.test(id) && !(opt && opt.follow)) return id;   // 측정 화면을 다시 그리는 것은 그대로 (측정을 마치고 결과로 가면 띄운 장에 맞춤)
         var t = followTarget();
@@ -688,11 +689,13 @@
         var L = lessonNow(), k = L && L.key;
         if (!k || !(L.reveal || !held(k))) return '';
         var c = conceptOf(k);
-        if (c) {
-            var easy = M.KEY_WORDS[k] ? M.easyLine(M.KEY_WORDS[k]) : '';
-            return '<div class="ev-sent-def"><div class="ev-def ev-keep"><span class="ev-def-w">📘 ' + esc(c.word) + '의 과학적 정의</span><p>' + esc(c.def) + '</p>' +
-                (easy ? '<p class="ev-easy ev-keep">🧒 쉬운 말 · ' + esc(easy) + '</p>' : '') + '</div>' +
-                (c.ex ? '<p class="ev-ex ev-keep">💡 ' + esc(c.ex) + '</p>' : '') + '</div>';
+        if (c) {   // 처음 생각 세 가지 한 장(key force)이면 세 정의 모두 (2026-12-09)
+            return (k === 'force' ? M.CONCEPTS : [c]).map(function (cc) {
+                var easy = M.KEY_WORDS[cc.key] ? M.easyLine(M.KEY_WORDS[cc.key]) : '';
+                return '<div class="ev-sent-def"><div class="ev-def ev-keep"><span class="ev-def-w">📘 ' + esc(cc.word) + '의 과학적 정의</span><p>' + esc(cc.def) + '</p>' +
+                    (easy ? '<p class="ev-easy ev-keep">🧒 쉬운 말 · ' + esc(easy) + '</p>' : '') + '</div>' +
+                    (cc.ex ? '<p class="ev-ex ev-keep">💡 ' + esc(cc.ex) + '</p>' : '') + '</div>';
+            }).join('');
         }
         var Q = M.QUIZ[k];
         if (Q && Q.def) {
@@ -714,7 +717,7 @@
     // ✏️ 풀이 전 답 바꾸기 (6차 중 2): 응답 장에서 고른 답은 앞 화면에서 풀이를 열기 전까지 다시 고를 수 있음 (점수는 한 번 고른 것으로)
     function changeKey() {
         if (!following() || PRESENT) return '';
-        var k = lessonNow().key || '', cand = [k].concat((SEQ[k] || []).filter(function (x) { return M.QUIZ[x]; })).reverse();
+        var k = lessonNow().key || '', cand = conceptOf(k) ? M.CONCEPTS.map(function (c) { return c.key; }).reverse() : [k].concat((SEQ[k] || []).filter(function (x) { return M.QUIZ[x]; })).reverse();
         for (var i = 0; i < cand.length; i++) {
             var x = cand[i];
             if (conceptOf(x) && st.think.first[x] && held(x)) return x;
@@ -728,7 +731,7 @@
     }
     function mountChange(el) {
         var b = el && el.querySelector('#ev-change-ans');
-        if (b) b.addEventListener('click', function () { var k = b.dataset.ck; st.changing = k; save(); show(conceptOf(k) ? 'think-' + k : 'q-' + k, { back: true, change: true }); });
+        if (b) b.addEventListener('click', function () { var k = b.dataset.ck; st.changing = k; save(); show(conceptOf(k) ? 'think-all' : 'q-' + k, { back: true, change: true }); });
     }
     function changingNow(k) { return !!(st.changing === k && following() && held(k)); }
     var CHANGE_TXT = '<p class="ev-small ev-late ev-keep" role="status">✏️ 다시 골라요 — 앞 화면에서 풀이가 나오기 전까지 바꿀 수 있어요</p>';
@@ -944,23 +947,10 @@
 
     // ===== 1 들어가기 =====
     SCREENS['think-intro'] = function () {
-        return { html: '<h2>💭 들어가기</h2>' + card('<p>먼저 <b>내 생각</b>을 골라요. 정답이 아니어도 괜찮아요!</p><p>고르면 <b>과학에서는 어떻게 말하는지(힘·가속도·압력)</b> 짧게 알려 줘요.</p><p class="ev-small">처음 고른 생각은 저장해 두었다가, 마지막에 다시 풀고 나란히 비교해요.</p>') + nav('think-force', '시작 →') };
+        return { html: '<h2>💭 들어가기</h2>' + card('<p>먼저 <b>내 생각</b>을 골라요. 정답이 아니어도 괜찮아요!</p><p>세 가지(<b>힘·가속도·압력</b>)를 한 화면에서 골라요. 고르면 <b>과학에서는 어떻게 말하는지</b> 짧게 알려 줘요.</p><p class="ev-small">처음 고른 생각은 저장해 두었다가, 마지막에 다시 풀고 나란히 비교해요.</p>') + nav('think-all', '시작 →') };
     };
-    function conceptScreen(c, next, final) {
+    function conceptScreen(c, next) {   // 정리: 다시 풀기 (처음 생각은 think-all 한 화면)
         return function () {
-            if (!final) {
-                var picked = st.think.first[c.key], chg = changingNow(c.key);
-                if (chg) picked = '';
-                var html = '<p class="ev-kicker">내 생각</p><h2>' + esc(c.q) + '</h2>' + (chg ? CHANGE_TXT : '') + choiceList(c.opts, picked) +
-                    (picked ? '<div data-lesson-answer="' + c.key + '">' + defBox(c.def, c.word + '의 과학적 정의', c.key).replace(' data-lesson-answer="' + c.key + '"', '') + '<p class="ev-ex">💡 ' + esc(c.ex) + '</p></div>' : '<p class="ev-small">정답이 아니어도 괜찮아요. 지금 생각을 골라요.</p>') +
-                    nav(next, '다음 →', picked ? '' : ' disabled');
-                return { html: html, mount: function (el) {
-                    el.querySelector('.ev-choices').addEventListener('click', function (e) {
-                        var b = e.target.closest('[data-k]'); if (!b || (st.think.first[c.key] && !changingNow(c.key))) return;   // 처음 생각은 한 번만 (풀이 전 '바꾸기' 만 빼고)
-                        st.changing = null; st.think.first[c.key] = b.dataset.k; logAnswer(c.word, M.optText(c.opts, b.dataset.k)); changed(); show(st.screen, { back: true });
-                    });
-                } };
-            }
             // 정리: 다시 풀기 = 정의 퀴즈 (처음 고른 것 = 지금 생각)
             var qk = 'end_' + c.key, q = st.quiz[qk] || { tries: 0, correct: false, picks: [] }, done = q.correct || q.tries >= 3;
             if (q.tries && held(qk)) return { html: '<p class="ev-kicker">⭐ 다시 풀기 · 정의 퀴즈</p><h2>' + esc(c.q) + '</h2>' + heldChoices(c.opts, q.picks) + HOLD_TXT + nav(next, '다음 →') };
@@ -988,9 +978,40 @@
         return q.correct ? '<p class="ev-ok">⭕ 맞았어요! +' + M.quizPoints(q.tries, true, q.late) + '점</p>' + quizHint(k, q) :
             '<p class="ev-no">❌ 아니에요. 한 번 더 골라 보세요! (맞히면 5점)</p>';
     }
-    SCREENS['think-force'] = conceptScreen(M.CONCEPTS[0], 'think-accel');
-    SCREENS['think-accel'] = conceptScreen(M.CONCEPTS[1], 'think-pressure');
-    SCREENS['think-pressure'] = conceptScreen(M.CONCEPTS[2], 't1-intro');
+    /* 처음 생각 세 가지를 한 화면에서 차례로 (2026-12-09 행사 뒤로 미룬 것: 최종 가상 수업 흥미 '같은 꼴 세 번')
+       한 번에 한 물음만 (폰 한 화면, 스크롤 없이) — 고르면 바로 다음 물음, 위에 1 힘 · 2 가속도 · 3 압력 진행 칸.
+       방금 고른 물음의 📘 정의는 다음 물음 위에 작게 (설명 화면을 쓴 반은 풀이 뒤에). 처음 생각은 한 번만 (풀이 전 ✏️ 바꾸기만 빼고) */
+    function thinkAllDone() { return M.CONCEPTS.every(function (c) { return st.think.first[c.key]; }); }
+    function thinkDef(c, cls) {
+        return '<div class="ev-think1 ' + cls + '" data-c="' + c.key + '"><div data-lesson-answer="' + c.key + '">' + defBox(c.def, c.word + '의 과학적 정의', c.key).replace(' data-lesson-answer="' + c.key + '"', '') +
+            '<p class="ev-ex">💡 ' + esc(c.ex) + '</p></div></div>';
+    }
+    SCREENS['think-all'] = function () {
+        var picked = function (c) { return changingNow(c.key) ? '' : st.think.first[c.key]; };
+        var view = M.CONCEPTS.filter(function (c) { return !picked(c); })[0] || null;
+        var steps = '<p class="ev-tsteps">' + M.CONCEPTS.map(function (c, i) {
+            return '<span class="ev-tstep' + (picked(c) ? ' done' : '') + (view === c ? ' on' : '') + '">' + (i + 1) + ' ' + esc(c.word) + (picked(c) ? ' ✅' : '') + '</span>';
+        }).join('') + '</p>';
+        var html = '<p class="ev-kicker">내 생각 · 세 가지</p>' + steps;
+        if (view) {
+            var i = M.CONCEPTS.indexOf(view), prev = st.thinkShow && st.thinkShow !== view.key ? conceptOf(st.thinkShow) : null;
+            html += (prev && picked(prev) ? thinkDef(prev, 'prev') : '') +
+                '<div class="ev-think1" data-c="' + view.key + '"><h2>' + esc(view.q) + '</h2>' + (changingNow(view.key) ? CHANGE_TXT : i === 0 ? '<p class="ev-small">정답이 아니어도 괜찮아요. 지금 생각을 골라요.</p>' : '') +
+                choiceList(view.opts, '') + '</div>' + nav('t1-intro', '다음 →', ' disabled');
+        } else {   // 셋 다 고름: 내 처음 생각과 정의 (혼자 하는 화면 · 수업 없이)
+            html += '<h2>내 처음 생각</h2>' + M.CONCEPTS.map(function (c) {
+                return '<div class="ev-think1 sum" data-c="' + c.key + '"><p><b>' + esc(c.word) + '</b> · ' + esc(M.optText(c.opts, st.think.first[c.key])) + '</p>' + thinkDef(c, 'in') + '</div>';
+            }).join('') + nav('t1-intro', '다음 →');
+        }
+        return { html: html, mount: function (el) {
+            var box = view && el.querySelector('.ev-think1[data-c="' + view.key + '"] .ev-choices');
+            if (box) box.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-k]'); if (!b || (st.think.first[view.key] && !changingNow(view.key))) return;   // 처음 생각은 한 번만
+                st.changing = null; st.think.first[view.key] = b.dataset.k; st.thinkShow = view.key;
+                logAnswer(view.word, M.optText(view.opts, b.dataset.k)); changed(); show(st.screen, { back: true });
+            });
+        } };
+    };
 
     // 정의 퀴즈 (점수): 고르면 맞음/틀림, 틀리면 다시 (두 번째 5점)
     function quizScreen(key, next, kicker) {
@@ -1889,15 +1910,18 @@
     SCREENS['end-intro'] = function () {
         return { html: '<h2>📝 정리</h2>' + card('<p>처음에 풀었던 <b>힘·가속도·압력</b> 문제를 다시 풀어요.</p><p>이번에는 <b>정의 퀴즈</b>라서 맞히면 점수가 올라요! 마지막에 처음 생각과 나란히 비교해요.</p>') + nav('end-force', '다시 풀기 →') };
     };
-    SCREENS['end-force'] = conceptScreen(M.CONCEPTS[0], 'end-accel', true);
-    SCREENS['end-accel'] = conceptScreen(M.CONCEPTS[1], 'end-pressure', true);
-    SCREENS['end-pressure'] = conceptScreen(M.CONCEPTS[2], 'end-compare', true);
+    SCREENS['end-force'] = conceptScreen(M.CONCEPTS[0], 'end-accel');
+    SCREENS['end-accel'] = conceptScreen(M.CONCEPTS[1], 'end-pressure');
+    SCREENS['end-pressure'] = conceptScreen(M.CONCEPTS[2], 'end-compare');
     SCREENS['end-compare'] = function () {
         var ch = M.conceptChanges(st.think.first, st.think.last);
         var html = '<h2>✨ 처음 생각 → 지금 생각</h2><div class="ev-compare">' + ch.map(function (c, i) {
             var opts = M.CONCEPTS[i].opts, k = M.CONCEPTS[i].key;
             var easy = M.KEY_WORDS[k] ? M.easyLine(M.KEY_WORDS[k]) : '';
-            return '<div class="ev-cmp' + (c.sparkle ? ' spark' : '') + '"><h3>' + esc(c.word) + (c.sparkle ? ' ✨' : '') + '</h3>' +
+            // 다시 풀기에서 또 틀린 말 (2026-12-09 행사 뒤로 미룬 것: 오개념 팀을 짚기) — 정의·쉬운 말을 한 번 더 크게
+            var again = !!(c.last && !c.lastOk);
+            return '<div class="ev-cmp' + (c.sparkle ? ' spark' : '') + (again ? ' again' : '') + '"><h3>' + esc(c.word) + (c.sparkle ? ' ✨' : '') + '</h3>' +
+                (again ? '<p class="ev-again ev-keep">🔁 <b>한 번 더 봐요</b> — 아직 헷갈리는 말이에요. 아래 뜻을 함께 소리 내어 읽어 봐요</p>' : '') +
                 '<p><span class="ev-tag">처음</span> ' + esc(M.optText(opts, c.first) || '–') + '</p><p><span class="ev-tag now">지금</span> ' + esc(M.optText(opts, c.last) || '–') + (c.lastOk ? ' ⭕' : '') + '</p>' +
                 '<p class="ev-small ev-keep" data-lesson-answer="' + k + '">📘 <b>' + esc(c.word) + '</b> = ' + esc(M.CONCEPTS[i].def) + '</p>' +
                 (easy ? '<p class="ev-easy ev-keep">🧒 쉬운 말 · ' + esc(easy) + '</p>' : '') + '</div>';
