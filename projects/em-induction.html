@@ -27,6 +27,7 @@
         .setbox { background: var(--c-primary-soft); border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: .92rem; line-height: 1.6; }
         .formula { text-align: center; font-size: 1.1rem !important; font-weight: 600; background: var(--c-fill); border-radius: 6px; padding: 8px; font-family: "Times New Roman", serif; }
         .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .trial-name { display: inline-flex; align-items: center; gap: 6px; } .trial-name input { width: 9em; min-height: 44px; font: inherit; padding: 0 8px; border: 1px solid var(--c-line); border-radius: 8px; }
         button { padding: 8px 14px; border: none; border-radius: var(--r-ctl); background: var(--c-secondary); color: #fff; font-size: .95rem; cursor: pointer; }
         button:disabled { opacity: .45; }
         button.primary { background: var(--c-primary); }
@@ -279,6 +280,7 @@
         <div class="card">
             <div class="row" style="margin-bottom:10px;">
                 <button id="btnRec" class="ok" disabled>● 측정 시작</button>
+                <label class="trial-name">이름 <input type="text" id="trialName" maxlength="30" autocomplete="off" placeholder="예: 15cm-1" aria-label="이 측정의 이름 — 바꾼 값과 횟수"></label>
                 <button id="btnSave" disabled>💾 이 측정 저장</button>
                 <button id="btnCsv" class="dl" disabled>⬇ CSV 저장</button>
                 <span id="recInfo" class="muted"></span>
@@ -887,8 +889,9 @@
 
     function saveTrial() {
         if (rec.length < 4) return;
-        const name = prompt('이 측정의 이름 — 바꾼 값과 횟수를 적어요 (예: 15cm-1, 30cm-2)', `측정 ${trials.length + 1}`);
-        if (name === null) return;
+        // 이름은 저장 단추 옆 칸에서 (2026-12-09 가상 수업: 저장할 때마다 브라우저 입력 창이 떠서 한 수업에 42번)
+        const name = ($('trialName').value || '').trim();
+        $('trialName').value = '';
         const r = analyze(rec);
         trials.push({ id: ES.newId(), name: name || `측정 ${trials.length + 1}`, N: r.N, maxV: r.maxV, minV: r.minV,
                       tMax: r.tMax, tMin: r.tMin, order: r.order, maxAbsI: r.maxAbsI, integral: r.integral, intPos: r.intPos, intNeg: r.intNeg, dPhi: r.dPhi, dPhiPos: r.dPhiPos, dPhiNeg: r.dPhiNeg,
