@@ -1,6 +1,7 @@
 // 교사 연수 — 전자칠판 설명 장(js/lesson-content/training.js) + 참여 교사 노트북(projects/training.html) (2026-12-09 '연수용 웹페이지')
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { resize } = require('./ui-settle.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadLabStore } = require('./fake-lab-store.cjs');
@@ -104,7 +105,7 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
         if (SHOTS) await T.page.screenshot({ path: SHOTS + '/5-전자칠판-세원칙-4K.png' });
         // 모든 장을 풀이까지 4K 배율 100·150·200% 에 그려 넘침 없음
         for (const [w, h] of [[3840, 2160], [2560, 1440], [1920, 1080]]) {
-            await T.page.setViewportSize({ width: w, height: h });
+            await resize(T.page, w, h);
             const r = await T.page.evaluate(() => {
                 const d = LessonContent.get('training'), box = document.getElementById('pSlides'), bad = [];
                 let n = 0, min = 1;

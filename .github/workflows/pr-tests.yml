@@ -5,7 +5,7 @@
 # 돌리는 것 (사람·AI 대화가 PC 에서 돌릴 때와 같은 도구: tools/run-tests.cjs)
 #   계산 시험  — 브라우저 없이 도는 시험 + 파이썬 시험
 #   화면 시험  — Playwright(크로미움)로 실제 화면을 여는 시험, 셋으로 나눠 함께
-#   카메라 화면 시험 — 시간에 민감한 심박·영상 시험, 하나씩 줄 세워
+#   카메라 화면 시험 — 카메라를 쓰는 화면 시험(심박수·얼굴 심박·자유낙하 촬영 등), 시간에 민감해 하나씩. 셋으로 나눠 따로
 #   규칙 시험  — Firestore 에뮬레이터 안에서 보안 규칙 시험
 # 모두 --strict: 도구가 안 깔려서 시험이 조용히 건너뛰어지면 실패로 친다.
 #
@@ -70,9 +70,13 @@ jobs:
         run: node tools/run-tests.cjs ui --strict --shard ${{ matrix.shard }}/3 --jobs 2
 
   heavy:
-    name: 카메라 화면 시험
+    name: 카메라 화면 시험 (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v7
@@ -85,7 +89,7 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/tools/node_modules" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps chromium
       - name: 카메라 화면 시험 (하나씩)
-        run: node tools/run-tests.cjs heavy --strict --jobs 1
+        run: node tools/run-tests.cjs heavy --strict --shard ${{ matrix.shard }}/3 --jobs 1
 
   rules:
     name: 규칙 시험

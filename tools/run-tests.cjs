@@ -3,7 +3,7 @@
 //
 //   node tools/run-tests.cjs calc    계산 시험 (브라우저 없이 도는 것)
 //   node tools/run-tests.cjs ui      화면 시험 (Playwright). 브라우저를 한꺼번에 많이 띄우지 않게 동시에 도는 수를 줄임
-//   node tools/run-tests.cjs heavy   카메라·영상처럼 시간에 민감한 화면 시험. 하나씩 줄 세워 돌림
+//   node tools/run-tests.cjs heavy   카메라를 쓰는 화면 시험(심박수·얼굴 심박·자유낙하 촬영 등). 시간에 민감해 하나씩 줄 세워 돌림
 //   node tools/run-tests.cjs rules   Firestore 규칙 시험. 에뮬레이터 안에서 돌린다:
 //                                    firebase emulators:exec --only firestore "node tools/run-tests.cjs rules"
 //   node tools/run-tests.cjs all     위 넷을 차례로
@@ -24,9 +24,11 @@ const { spawn } = require('node:child_process');
 const ROOT = path.join(__dirname, '..');
 const TESTS = path.join(ROOT, 'tests');
 const KINDS = ['calc', 'ui', 'heavy', 'rules'];
-const NAMES = { calc: '계산 시험', ui: '화면 시험', heavy: '화면 시험(카메라·영상, 하나씩)', rules: '규칙 시험(에뮬레이터)' };
-// 카메라·영상 신호를 실제 시간에 맞춰 흉내 내는 시험: 다른 시험과 함께 돌면 시간이 밀려 실패할 수 있어 하나씩 돌린다
-const HEAVY = [/^heart-rate/, /^face-hr/];
+const NAMES = { calc: '계산 시험', ui: '화면 시험', heavy: '카메라 화면 시험(하나씩)', rules: '규칙 시험(에뮬레이터)' };
+// 카메라를 쓰는 화면 시험(가짜 카메라가 실제 시간에 맞춰 그림을 보냄): 다른 시험과 함께 돌면 프레임 시각이 밀려
+// 숫자가 달라질 수 있어 하나씩 돌린다. 이름이 아니라 내용으로 가려서, 새 카메라 시험도 저절로 이 묶음에 들어간다.
+//  (2026-12-10: 둘씩 돌린 GitHub 실행에서 자유낙하 촬영 시험 freefall-pair-ui 의 g 가 달라져 실패)
+const CAMERA = /getUserMedia|captureStream|use-fake-device-for-media-stream/;
 const FILE_TIMEOUT_MS = 10 * 60 * 1000;   // 시험 파일 하나가 이보다 오래 걸리면 멈추고 실패로 침
 
 // tests/ 의 시험 파일을 네 묶음으로 나눈다. 모든 *.test.cjs 는 꼭 한 묶음에 들어간다.
@@ -35,20 +37,21 @@ function classify(dir) {
     const groups = { calc: [], ui: [], heavy: [], rules: [] };
     const src = {};
     fs.readdirSync(dir).filter(f => f.endsWith('.cjs')).sort().forEach(f => { src[f] = fs.readFileSync(path.join(dir, f), 'utf8'); });
-    // 브라우저를 직접 띄우거나, 브라우저를 띄우는 도우미 파일(./…-helpers.cjs)을 불러 쓰면 화면 시험
-    const usesBrowser = (f, seen) => {
+    // 그 파일이나 그 파일이 불러 쓰는 도우미 파일(./…-helpers.cjs)에 찾는 글자가 있는지
+    const has = (f, what, seen) => {
         if (seen[f] || src[f] == null) return false;
         seen[f] = true;
-        if (/require\(\s*['"]playwright['"]\s*\)/.test(src[f])) return true;
+        if (what.test(src[f])) return true;
         const re = /require\(\s*['"]\.\/([^'"]+)['"]\s*\)/g;
         let m;
-        while ((m = re.exec(src[f]))) { if (usesBrowser(m[1].endsWith('.cjs') ? m[1] : m[1] + '.cjs', seen)) return true; }
+        while ((m = re.exec(src[f]))) { if (has(m[1].endsWith('.cjs') ? m[1] : m[1] + '.cjs', what, seen)) return true; }
         return false;
     };
+    const BROWSER = /require\(\s*['"]playwright['"]\s*\)/;   // 브라우저를 띄우면 화면 시험
     Object.keys(src).filter(f => f.endsWith('.test.cjs')).forEach(f => {
         if (/process\.env\.FIRESTORE_EMULATOR_HOST/.test(src[f])) groups.rules.push(f);
-        else if (!usesBrowser(f, {})) groups.calc.push(f);
-        else if (HEAVY.some(re => re.test(f))) groups.heavy.push(f);
+        else if (!has(f, BROWSER, {})) groups.calc.push(f);
+        else if (has(f, CAMERA, {})) groups.heavy.push(f);
         else groups.ui.push(f);
     });
     return groups;
@@ -200,7 +203,7 @@ async function main(argv) {
     return failed.length ? 1 : 0;
 }
 
-module.exports = { classify, shard, parseSummary, verdict, parseArgs, defaultJobs, HEAVY, KINDS };
+module.exports = { classify, shard, parseSummary, verdict, parseArgs, defaultJobs, CAMERA, KINDS };
 
 if (require.main === module) {
     // Ctrl+C 나 GitHub 의 '멈춤'을 받으면 돌던 시험도 함께 멈춘다 (따로 묶어 띄웠기 때문에 저절로 멈추지 않음)

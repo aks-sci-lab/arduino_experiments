@@ -7,6 +7,7 @@
 //  중 5 2차시 첫 진입은 조건으로·안전 한 번 · 중 7 수업 중 ⭐ 숨김
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { resize } = require('./ui-settle.cjs');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
 const M = require('../js/film-rocket-math.js');
@@ -177,7 +178,7 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         await T.click('#btnPBoard');
         // 상 3: 답 모음(6팀) 글자 ≥ 2 %, 보기 글 줄임표 없음
         for (const [w, h] of [[3840, 2160], [2560, 1440], [1920, 1080]]) {
-            await T.setViewportSize({ width: w, height: h });
+            await resize(T, w, h);
             const bad = await T.evaluate(() => {
                 const def = LessonContent.get('rocket'), box = document.getElementById('pSlides'), A = window.ClassTeacherAnswers, M = window.FilmRocketMath, out = [];
                 const teams = [1, 2, 3, 4, 5, 6].map(j => ({ jo: j, name: '팀 이름 ' + j })), data = {};

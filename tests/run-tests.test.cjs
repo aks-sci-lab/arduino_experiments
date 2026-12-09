@@ -12,6 +12,7 @@ const ROOT = path.join(__dirname, '..');
 // 이 파일이 화면 시험·규칙 시험으로 잘못 묶이지 않게, 찾는 글자는 이어 붙여 만든다
 const PW = "require('play" + "wright')";
 const EMU = 'process.env.FIRESTORE_' + 'EMULATOR_HOST';
+const CAM = 'navigator.mediaDevices.getUser' + 'Media', CAM2 = 'canvas.capture' + 'Stream(60)';
 
 test('시험 파일은 모두 꼭 한 묶음에 들어간다', () => {
     const g = RT.classify();
@@ -27,8 +28,10 @@ test('시험 파일은 모두 꼭 한 묶음에 들어간다', () => {
     g.calc.forEach(f => assert.ok(!src(f).includes(PW), f + ' 는 브라우저를 쓰는데 계산 시험으로 묶임'));
     assert.ok(g.calc.includes('run-tests.test.cjs'), '이 시험은 계산 시험');
     assert.ok(g.calc.includes('heart-rate-math.test.cjs'), '이름이 heart-rate 여도 브라우저를 안 쓰면 계산 시험');
-    assert.ok(g.heavy.includes('heart-rate-ui.test.cjs') && g.heavy.includes('face-hr-ui.test.cjs'));
-    assert.ok(g.ui.length > 50 && g.calc.length > 20);
+    // 카메라를 쓰는 화면 시험은 하나씩 도는 묶음에 (이름과 상관없이 내용으로)
+    ['heart-rate-ui.test.cjs', 'face-hr-ui.test.cjs', 'freefall-pair-ui.test.cjs', 'free-fall-camera-ui.test.cjs'].forEach(f => assert.ok(g.heavy.includes(f), f));
+    g.ui.forEach(f => assert.ok(!RT.CAMERA.test(src(f)), f + ' 는 카메라를 쓰는데 함께 도는 화면 시험으로 묶임'));
+    assert.ok(g.ui.length > 50 && g.calc.length > 20 && g.heavy.length >= 5);
 });
 
 test('묶는 규칙: 도우미 파일을 거쳐 브라우저를 쓰는 시험도 화면 시험', () => {
@@ -40,8 +43,10 @@ test('묶는 규칙: 도우미 파일을 거쳐 브라우저를 쓰는 시험도
         w('c-ui.test.cjs', "const H = require('./ui-helpers.cjs');");
         w('d-ui.test.cjs', "const H = require('./ui-helpers');");
         w('ui-helpers.cjs', 'module.exports = ' + PW + ';');
-        w('heart-rate-x-ui.test.cjs', 'const p = ' + PW + ';');
-        w('heart-rate-math.test.cjs', '// 계산만');
+        w('cam-ui.test.cjs', 'const p = ' + PW + '; // ' + CAM);
+        w('cam-far-ui.test.cjs', "const H = require('./cam-helpers.cjs');");
+        w('cam-helpers.cjs', 'const p = ' + PW + '; const s = ' + CAM2 + ';');
+        w('heart-rate-math.test.cjs', '// 계산만 (' + CAM + ' 이야기는 하지만 브라우저를 안 띄움)');
         w('rules-x.test.cjs', 'const HOST = ' + EMU + '; const p = ' + PW + ';');
         w('fake-store.cjs', '// 시험이 아닌 도우미');
         w('loop-a.test.cjs', "require('./loop-b.cjs');");
@@ -49,7 +54,7 @@ test('묶는 규칙: 도우미 파일을 거쳐 브라우저를 쓰는 시험도
         assert.deepEqual(RT.classify(dir), {
             calc: ['a-math.test.cjs', 'heart-rate-math.test.cjs', 'loop-a.test.cjs'],
             ui: ['b-ui.test.cjs', 'c-ui.test.cjs', 'd-ui.test.cjs'],
-            heavy: ['heart-rate-x-ui.test.cjs'],
+            heavy: ['cam-far-ui.test.cjs', 'cam-ui.test.cjs'],
             rules: ['rules-x.test.cjs']
         });
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -120,11 +125,17 @@ test('PR 자동 시험 설정: 네 묶음을 모두 --strict 로 돌리고, 나�
     assert.ok(!/secrets\./.test(yml), '비밀값을 쓰지 않는다 (남이 올린 PR 에서도 안전하게)');
     RT.KINDS.forEach(k => assert.match(yml, new RegExp('run-tests\\.cjs ' + k + ' --strict'), k + ' 묶음을 --strict 로'));
     assert.match(yml, /python3 -I -m unittest discover -s tests -p 'test_\*\.py'/, '파이썬 시험');
-    // 화면 시험을 나눈 수: matrix 의 번호와 --shard 의 분모가 같아야 빠지는 시험이 없다
-    const m = /shard: \[([\d, ]+)\]/.exec(yml), d = /--shard \$\{\{ matrix\.shard \}\}\/(\d+)/.exec(yml);
-    assert.ok(m && d, 'matrix.shard 와 --shard 가 있어야');
-    const nums = m[1].split(',').map(s => Number(s.trim()));
-    assert.deepEqual(nums, Array.from({ length: Number(d[1]) }, (_, i) => i + 1));
+    // 나눠 도는 일(화면·카메라 화면): 그 일의 matrix 번호와 --shard 의 분모가 같아야 빠지는 시험이 없다
+    const jobs = yml.split(/\n  (?=[a-z]+:\n    name:)/).slice(1);
+    const split = jobs.filter(j => /matrix\.shard/.test(j));
+    assert.deepEqual(split.map(j => /^[a-z]+/.exec(j)[0]).sort(), ['heavy', 'ui'], '나눠 도는 일');
+    split.forEach(j => {
+        const m = /shard: \[([\d, ]+)\]/.exec(j), d = /--shard \$\{\{ matrix\.shard \}\}\/(\d+)/.exec(j);
+        assert.ok(m && d, 'matrix.shard 와 --shard 가 있어야');
+        assert.deepEqual(m[1].split(',').map(s => Number(s.trim())), Array.from({ length: Number(d[1]) }, (_, i) => i + 1), j.slice(0, 20));
+        assert.match(j, new RegExp('name: [^\\n]*\\(\\$\\{\\{ matrix\\.shard \\}\\}/' + d[1] + '\\)'), '일 이름의 분모도 같게');
+    });
+    assert.match(jobs.filter(j => /^heavy:/.test(j))[0], /run-tests\.cjs heavy --strict[^\n]*--jobs 1/, '카메라 화면 시험은 하나씩');
     // 마지막 '시험 통과' 가 앞의 일을 모두 기다린다
     const needs = /needs: \[([a-z, ]+)\]/.exec(yml);
     assert.ok(needs, "'시험 통과' 의 needs");

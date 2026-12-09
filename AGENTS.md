@@ -33,7 +33,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 # 규칙 시험은 에뮬레이터 안에서만 돈다(밖에서는 건너뜀 △): firebase emulators:exec --only firestore "node tools/run-tests.cjs rules --strict"
 ```
 - **PR 자동 시험**: PR 을 올리거나 고치면 GitHub 이 위 시험을 모두 `--strict`(건너뛴 시험도 실패)로 돌려 PR 에 '시험 통과' 표시를 붙인다(`.github/workflows/pr-tests.yml`). 빨간 표시면 머지를 묻지 않고 먼저 고친다. 시험을 끄거나 건너뛰게 바꿔서 통과시키지 않는다.
-- 화면 시험은 가짜 저장소 `tests/fake-lab-store.cjs`, 기기는 Playwright `devices['iPhone 13']`·`['Galaxy Tab S4']` 또는 주소 `?device=`.
+- 화면 시험은 가짜 저장소 `tests/fake-lab-store.cjs`, 기기는 Playwright `devices['iPhone 13']`·`['Galaxy Tab S4']` 또는 주소 `?device=`. 화면 크기를 바꾼 뒤 잴 때는 `tests/ui-settle.cjs` 의 `resize`(바꾸자마자 재면 가끔 실패).
 - 시험은 저장소 파일을 바꾸지 않는다(화면 사진은 `…_SHOTS` 환경 변수를 줄 때만 저장).
 
 ## 코드 규칙
