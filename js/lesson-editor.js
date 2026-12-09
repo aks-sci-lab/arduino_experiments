@@ -78,6 +78,8 @@
         st.exp = exp; st.dirty = false; setDirty(false);
         if (ai) { ai.undo = null; ai.plan = null; $('btnAIUndo').hidden = true; }   // 🤖 되돌리기는 실험마다
         history.replaceState(null, '', '#exp=' + exp);
+        // ✏️ 실험 페이지 글 고치기 (js/page-edit.js): 그 실험 페이지를 편집 모드로 새 탭에
+        $('btnPageEdit').href = '../' + CC.EXPS[exp].page + '?pedit=1';
         Promise.all([LS.loadBase(exp), call({ action: 'lessonEditGet', exp: exp })]).then(function (res) {
             if (st.exp !== exp) return;
             var def = res[0], r = res[1];

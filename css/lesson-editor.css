@@ -97,3 +97,4 @@ button.le-pick { font: inherit; cursor: pointer; text-align: center; }
 .le-ins { background: var(--c-ok-bg); }
 .le-del p, .le-ins p, .le-del ul, .le-ins ul { margin: 0; }
 .le-aiact { position: sticky; bottom: calc(-1 * var(--sp-4)); background: var(--c-card); padding: var(--sp-2) 0; }
+a.le-btn { display: inline-flex; align-items: center; text-decoration: none; }
