@@ -148,6 +148,9 @@
                 else if (!(g.sub && g.sub.rows) && g.members.some(function (m) { return m.state && m.state.joined && m.st && /^(result|conclusion)$/.test(m.st.step); })) (gWhy[g.jo] = gWhy[g.jo] || []).push('📤 측정값 아직 안 보냄');
                 // 열평형: 결과 단계를 연 뒤에도 조건 한 가지만 잰 조 (② 를 안 잼, 2026-12-09 가상 수업)
                 if (resOpen && g.sub && g.sub.rows && g.sub.summary && Number(g.sub.summary['조건 수']) === 1) (gWhy[g.jo] = gWhy[g.jo] || []).push('📏 조건 하나만 잼 (② 아직)');
+                // 발포 비타민 로켓(고등): 바꿀 것 말고 다른 것도 바뀐 회차 · 조건마다 3번 안 됨 (summary '함께 바뀜'·'최소 반복' 을 보내는 실험만)
+                if (g.sub && g.sub.rows && g.sub.summary && Number(g.sub.summary['함께 바뀜']) > 0) (gWhy[g.jo] = gWhy[g.jo] || []).push('⚠ 두 가지가 함께 바뀐 회차 ' + Number(g.sub.summary['함께 바뀜']));
+                if (resOpen && g.sub && g.sub.rows && g.sub.summary && g.sub.summary['최소 반복'] != null && Number(g.sub.summary['조건 수']) > 1 && Number(g.sub.summary['최소 반복']) < 3) (gWhy[g.jo] = gWhy[g.jo] || []).push('↕ 반복 ' + Number(g.sub.summary['최소 반복']) + '번 (3번 권장)');
             });
             care = s.groups.filter(function (g) { return gWhy[g.jo]; }).map(function (g) { return '<li><b>' + esc(g.jo) + '조</b> ' + gWhy[g.jo].join(' · ') + '</li>'; });
             cells = s.groups.slice().sort(function (a, b) { return (gWhy[b.jo] ? 1 : 0) - (gWhy[a.jo] ? 1 : 0); }).map(function (g) {
