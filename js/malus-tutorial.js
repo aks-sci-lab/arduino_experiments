@@ -13,7 +13,7 @@
         sketch: new Array(N).fill(null),   // 칸마다 0(어두움)~1(밝음), 그리지 않은 칸은 null
         hypReason: '',
         plan: { start: 0, end: 180, step: 15, custom: '', repeats: 1, dark: 'measure', reason: '' },
-        crit: { move: true, sat: false, repeat: false, repeatPct: 10, note: '' },
+        crit: { move: true, sat: true, repeat: false, repeatPct: 10, note: '' },
         startedAt: null
     };
 

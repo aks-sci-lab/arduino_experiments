@@ -31,8 +31,8 @@
     <section class="step-panel" data-step="purpose" hidden>
         <div class="card">
             <h2>1. 실험 목적</h2>
-            <ol class="text-list">
-                <li>편광판을 돌린 각도 θ 에 따라 통과한 빛의 세기가 <b>I = I₀ cos²θ</b> (말루스 법칙)로 변하는지 스마트폰 카메라로 확인한다.</li>
+            <ol class="text-list" data-lesson-answer="ml-purpose" data-lesson-stage="purpose">
+                <li>편광판을 돌린 각도 θ 에 따라 통과한 빛의 세기가 어떤 규칙(<b>말루스 법칙</b>)으로 변하는지 스마트폰·태블릿 카메라로 측정해 확인한다.</li>
                 <li>직선, |cos θ|, cos²θ 세 가지 모델을 측정값에 맞춰 보고, <b>잔차</b>를 보며 어느 모델이 가장 잘 맞는지 근거를 들어 판단한다.</li>
                 <li>회차마다 빛의 세기·카메라 위치가 달라도 <b>정규화</b> (I − B) / A 로 여러 회차를 공정하게 비교하는 방법을 이해한다.</li>
             </ol>
@@ -55,13 +55,13 @@
         <div class="card" data-subtab="편광">
             <h2>2-1. 빛의 편광</h2>
             <p>빛은 전기장과 자기장이 진행 방향에 <b>수직으로</b> 진동하며 나아가는 전자기파(횡파)입니다. 햇빛이나 전구 빛은 전기장의 진동 방향이 여러 방향으로 섞여 있는데, 이런 빛을 <b>편광되지 않은 빛</b>이라고 합니다.</p>
-            <p><b>편광판</b>은 한 방향(투과축)으로 진동하는 성분만 통과시킵니다. 편광판을 지난 빛은 진동 방향이 한 방향으로 정해진 <b>선편광</b>이 됩니다. 편광되지 않은 빛이 편광판 하나를 지나면 세기가 약 절반으로 줄어듭니다.</p>
-            <p class="note">레이저 포인터의 빛은 대부분 이미 한 방향으로 편광되어 있어서, 편광판 하나만 돌려도 실험할 수 있습니다. 레이저 빛이 편광되어 있지 않으면 레이저 바로 앞에 편광판 하나를 고정해 두고, 두 번째 편광판을 돌립니다.</p>
+            <p data-lesson-answer="ml-wave" data-lesson-stage="theory"><b>편광판</b>은 한 방향(투과축)으로 진동하는 성분만 통과시킵니다. 편광판을 지난 빛은 진동 방향이 한 방향으로 정해진 <b>선편광</b>이 됩니다. 편광되지 않은 빛이 편광판 하나를 지나면 세기가 약 절반으로 줄어듭니다.</p>
+            <p class="note" data-lesson-answer="my-ml-laser" data-lesson-stage="theory">레이저 포인터의 빛은 대부분 이미 한 방향으로 편광되어 있어서, 편광판 하나만 돌려도 실험할 수 있습니다. 레이저 빛이 편광되어 있지 않으면 레이저 바로 앞에 편광판 하나를 고정해 두고, 두 번째 편광판을 돌립니다.</p>
         </div>
         <div class="card" data-subtab="말루스 법칙">
             <h2>2-2. 말루스 법칙</h2>
             <p class="note">💡 <b>4. 과정</b>의 '예측하기'를 먼저 하고 싶다면, 아래를 펼치기 전에 예측부터 해 보세요.</p>
-            <details class="theory">
+            <details class="theory" data-lesson-answer="ml-law" data-lesson-stage="result">
                 <summary>말루스 법칙 펼쳐 보기</summary>
                 <p>세기가 I₀ 인 선편광 빛이 편광판에 들어갈 때, 빛의 진동 방향과 편광판 투과축 사이의 각을 θ 라고 합시다. 전기장의 진폭 E₀ 중 투과축 방향 성분 <b>E₀ cos θ</b> 만 통과합니다. 빛의 세기는 진폭의 <b>제곱</b>에 비례하므로</p>
                 <p class="formula">I = I₀ cos²θ</p>
@@ -74,7 +74,7 @@
                 <p class="note">진폭에 비례하는 |cos θ| 모양과 헷갈리기 쉽습니다. 두 모양은 45° 근처에서 0.71 과 0.50 으로 크게 달라서 측정으로 구별할 수 있습니다.</p>
             </details>
         </div>
-        <div class="card">
+        <div class="card" data-lesson-answer="ml-law" data-lesson-stage="result">
             <h2>2-3. 실제 측정에 맞춘 식</h2>
             <p>실제 측정에서는 편광판 눈금의 0° 가 가장 밝은 위치와 정확히 맞지 않고, 주변 빛이나 카메라 잡음 때문에 가장 어두울 때도 밝기가 0 이 되지 않습니다. 그래서 다음 식으로 데이터에 맞춥니다.</p>
             <p class="formula">I = A · cos²(θ − θ₀) + B</p>
@@ -84,7 +84,7 @@
                 <li><b>B</b>: 배경 밝기 (주변 빛, 카메라 잡음, 편광판이 완전히 막지 못한 빛)</li>
             </ul>
         </div>
-        <div class="card" data-subtab="정규화">
+        <div class="card" data-subtab="정규화" data-lesson-answer="ml-norm" data-lesson-stage="result">
             <h2>2-4. 왜 정규화하나요? (I − B) / A</h2>
             <p>회차마다 레이저 세기, 카메라와 스크린의 위치, 노출이 조금씩 달라서 A 와 B 가 달라집니다. 그러면 같은 법칙을 따르더라도 곡선의 높이가 회차마다 달라 한 그래프에서 비교하기 어렵습니다.</p>
             <p>회차마다 따로 A, B 를 구한 뒤 <b>(I − B) / A</b> 로 바꾸면, 모든 회차가 0(가장 어두움)~1(가장 밝음) 범위로 맞춰집니다. 이렇게 하면 <b>곡선의 모양</b>만 남으므로, 모양이 cos²(θ − θ₀) 를 따르는지 여러 회차를 함께 비교할 수 있습니다.</p>
@@ -92,7 +92,7 @@
         <div class="card" data-subtab="카메라">
             <h2>2-5. 카메라로 밝기 재기</h2>
             <p>카메라 사진의 픽셀 값(0~255)은 빛의 세기에 정비례하지 않습니다. 사람 눈에 자연스럽게 보이도록 <b>감마</b>라는 변환을 거쳤기 때문입니다. 이 페이지는 감마 보정으로 픽셀 값을 다시 빛의 세기에 비례하는 값으로 바꿔 계산합니다.</p>
-            <p>픽셀 값이 255 에 닿으면(<b>포화</b>) 그보다 밝은 빛도 255 로 잘려 cos² 곡선의 꼭대기가 눌립니다. 또 카메라가 밝기에 따라 노출을 스스로 바꾸면 측정값이 비교되지 않으므로 <b>노출을 고정</b>해야 합니다.</p>
+            <p data-lesson-answer="ml-camera" data-lesson-stage="procedure">픽셀 값이 255 에 닿으면(<b>포화</b>) 그보다 밝은 빛도 255 로 잘려 cos² 곡선의 꼭대기가 눌립니다. 또 카메라가 밝기에 따라 노출을 스스로 바꾸면 측정값이 비교되지 않으므로 <b>노출을 고정</b>해야 합니다.</p>
         </div>
         <div class="step-next"><button class="secondary" data-go="purpose">← 이전: 1. 목적</button><button data-go="materials">다음: 3. 준비물 →</button></div>
     </section>
@@ -178,7 +178,7 @@
             <p class="note">측정하다 보면 이상해 보이는 값이 나옵니다. <b>데이터를 보기 전에</b> 어떤 값을 의심할지 정해 두세요. 결과를 본 뒤에 마음에 들지 않는 값을 빼면 공정하지 않기 때문입니다.</p>
             <div class="choice-list">
                 <label><input type="checkbox" id="crit-move" checked> <span>측정 중 빛 위치(카메라)가 움직였을 때</span></label>
-                <label><input type="checkbox" id="crit-sat"> <span>포화 픽셀이 있을 때 (밝기가 255에서 잘림)</span></label>
+                <label><input type="checkbox" id="crit-sat" checked> <span>포화 픽셀이 있을 때 (밝기가 255에서 잘림)</span></label>
                 <label><input type="checkbox" id="crit-repeat"> <span>같은 각도 반복값이 서로 <input type="number" id="crit-pct" value="10" min="1" max="100" style="width:64px"> % 넘게 다를 때 (회차 최대 밝기 기준)</span></label>
             </div>
             <label class="block">그 밖의 내 기준
@@ -340,7 +340,7 @@
             <p class="note">점: 측정값(회차별 색, 빈 원은 결측). 선: 고른 모델 (실선 cos², 긴 점선 |cos|, 짧은 점선 직선).</p>
             <div class="row"><label>잔차를 볼 모델 <select id="resid-model"></select></label></div>
             <canvas id="chart-resid" class="chart small"></canvas>
-            <p class="note">잔차가 0 주위에 고르게 흩어지면 모델이 잘 맞는 것입니다. 잔차에 물결 같은 <b>규칙적인 모양</b>이 남으면 모델이 빠뜨린 것이 있다는 신호입니다.</p>
+            <p class="note" data-lesson-answer="ml-resid" data-lesson-stage="conclusion">잔차가 0 주위에 고르게 흩어지면 모델이 잘 맞는 것입니다. 잔차에 물결 같은 <b>규칙적인 모양</b>이 남으면 모델이 빠뜨린 것이 있다는 신호입니다.</p>
         </div>
 
         <div class="card">
