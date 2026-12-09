@@ -130,6 +130,7 @@
             });
         } else {
             var s = CC.summarize(st), curI = si && !si.all ? si.gate.indexOf(si.cur) : -1, idleN = 0;
+            var resI = si ? Math.max(si.gate.indexOf('result'), si.gate.indexOf('interpret')) : -1, resOpen = resI >= 0 && si.n > resI;
             sum.push('들어온 학생 <b>' + s.joined + ' / ' + s.total + '</b>');
             sum.push('하는 중 <b>' + s.active + '</b>');
             if (s.idle) sum.push('💤 5분+ <b>' + s.idle + '</b>');
@@ -145,6 +146,8 @@
                 if (!g.members.some(function (m) { return m.state && m.state.joined; })) (gWhy[g.jo] = gWhy[g.jo] || []).push('아직 아무도 안 들어옴');
                 // 6 결과·7 결론까지 왔는데 측정값을 한 번도 안 보낸 조 (2026-12-09 양자점 가상 수업: 폰에 저장만·태블릿 단추를 못 찾음)
                 else if (!(g.sub && g.sub.rows) && g.members.some(function (m) { return m.state && m.state.joined && m.st && /^(result|conclusion)$/.test(m.st.step); })) (gWhy[g.jo] = gWhy[g.jo] || []).push('📤 측정값 아직 안 보냄');
+                // 열평형: 결과 단계를 연 뒤에도 조건 한 가지만 잰 조 (② 를 안 잼, 2026-12-09 가상 수업)
+                if (resOpen && g.sub && g.sub.rows && g.sub.summary && Number(g.sub.summary['조건 수']) === 1) (gWhy[g.jo] = gWhy[g.jo] || []).push('📏 조건 하나만 잼 (② 아직)');
             });
             care = s.groups.filter(function (g) { return gWhy[g.jo]; }).map(function (g) { return '<li><b>' + esc(g.jo) + '조</b> ' + gWhy[g.jo].join(' · ') + '</li>'; });
             cells = s.groups.slice().sort(function (a, b) { return (gWhy[b.jo] ? 1 : 0) - (gWhy[a.jo] ? 1 : 0); }).map(function (g) {
@@ -158,7 +161,7 @@
         }
         if (st) {
             $('rpSum').innerHTML = sum.join(' <span class="ct-rp-dot">·</span> ');
-            $('rpCare').innerHTML = care.length ? '<ul>' + care.join('') + '</ul>' : '<p class="note">✅ 지금 챙길 ' + (team ? '팀' : '조') + '이 없어요</p>';
+            $('rpCare').innerHTML = care.length ? '<ul>' + care.join('') + '</ul>' : '<p class="note">✅ 지금 챙길 ' + (team ? '팀이' : '조가') + ' 없어요</p>';
             $('rpCells').innerHTML = cells.join('');
         }
         // 작은 탭: 팀 수업 = 🏆 결과판 · 🔧 선생님용 / 조 수업 = 📤 제출(조별 카드) · 🧩 모아 보기 · 🔬(있으면) · 🔧 선생님용

@@ -82,6 +82,7 @@
     // ---------- 변인 카드 (바꿀 것 하나 · 재는 것 · 같게 둘 것 · 예상) ----------
     // 항목 하나(sections[key])에 글로 저장: 줄마다 '[바꿀 것] 가열 시간' 꼴, 그 밖의 줄은 그대로 남김. 보고서 탭에서 글로 고쳐도 다시 읽힘
     // cfg = { vars: [{ key, name }], choose: [바꿀 수 있는 key], measure: '재는 것', predictQ: '{var}을(를) 늘리면 …?', predict: [{ key: 'up'|'down'|'same'|…, label }] }
+    //   measure·predictQ 는 바꿀 것마다 다르게 { [key]: '…', '': 고르기 전 } 도 됨, vars 의 keepWhen: [key…] = 그 바꿀 것을 골랐을 때만 🔒, keepName = 🔒 에 쓸 이름
     var VAR_TAGS = { change: '바꿀 것', plan: '바꿀 값', measure: '재는 것', keep: '같게 둘 것', extra: '더 같게 둘 것', predict: '예상', reason: '까닭', observed: '결과' };
     var PLAN_HINTS = {
         heat: ['예: 60초', '예: 180초'], ratio: ['예: 1:1', '예: 3:1'], led: ['예: 빨강 LED', '예: 파랑 LED'],
@@ -103,6 +104,17 @@
         return w + ((c - 0xac00) % 28 ? a : b);
     }
     function varName(cfg, key) { var v = (cfg.vars || []).filter(function (x) { return x.key === key; })[0]; return v ? v.name : ''; }
+    // 재는 것: 글 하나 또는 바꿀 것마다 { key: '…', '': 고르기 전 } (실험이 둘인 페이지 — 이상기체 실험 1 부피 V · 실험 2 압력 P)
+    function measureOf(cfg, change) {
+        var m = cfg.measure;
+        if (m && typeof m === 'object') return String((change && m[change]) || m[''] || '');
+        return String(m || '');
+    }
+    // 같게 둘 것: 바꿀 것을 뺀 나머지 (v.keepWhen 이 있으면 그 바꿀 것을 골랐을 때만, v.keepName 이 있으면 그 이름으로)
+    function keepOf(cfg, change) {
+        return (cfg.vars || []).filter(function (v) { return change && v.key !== change && (!Array.isArray(v.keepWhen) || v.keepWhen.indexOf(change) >= 0); })
+            .map(function (v) { return v.keepName || v.name; });
+    }
     function parseVars(text, cfg) {
         cfg = cfg || {};
         var o = { change: '', changeName: '', val1: '', val2: '', predict: '', predictLabel: '', reason: '', extra: '', observed: '', observedLabel: '', rest: '' }, rest = [];
@@ -118,7 +130,7 @@
             else rest.push(line);
         });
         o.rest = rest.join('\n').trim();
-        o.keep = (cfg.vars || []).filter(function (v) { return o.change && v.key !== o.change; }).map(function (v) { return v.name; });
+        o.keep = keepOf(cfg, o.change);
         return o;
     }
     function serializeVars(o, cfg) {
@@ -127,8 +139,9 @@
         if (name) lines.push('[' + VAR_TAGS.change + '] ' + name);
         var v1 = String(o.val1 || '').trim(), v2 = String(o.val2 || '').trim();
         if (v1 || v2) lines.push('[' + VAR_TAGS.plan + '] ' + v1 + ' → ' + v2);
-        if (cfg.measure) lines.push('[' + VAR_TAGS.measure + '] ' + cfg.measure);
-        if (o.change) lines.push('[' + VAR_TAGS.keep + '] ' + (cfg.vars || []).filter(function (v) { return v.key !== o.change; }).map(function (v) { return v.name; }).join(', '));
+        var ms = measureOf(cfg, o.change);
+        if (ms) lines.push('[' + VAR_TAGS.measure + '] ' + ms);
+        if (o.change) lines.push('[' + VAR_TAGS.keep + '] ' + keepOf(cfg, o.change).join(', '));
         if (o.extra) lines.push('[' + VAR_TAGS.extra + '] ' + o.extra);
         var pl = ((cfg.predict || []).filter(function (p) { return p.key === o.predict; })[0] || {}).label || o.predictLabel || '';
         if (pl) lines.push('[' + VAR_TAGS.predict + '] ' + pl);
@@ -595,7 +608,7 @@
                 '<span class="rai-vc-arr" aria-hidden="true">→</span>' +
                 '<label class="rai-vc-plan-box"><span>② 바꿀 값</span><input type="text" class="rai-vc-in" data-vc="val2" maxlength="40" autocomplete="off" placeholder="예: 바꿀 값" aria-label="바꿀 값 ② 바꿀 값"></label>' +
                 '</div><p class="rai-vc-same" data-vc-same role="alert" hidden>✋ ①과 ②는 서로 다른 값으로 적어요.</p></div>' +
-                '<p class="rai-vc-line">📏 재는 것: <b>' + esc(cfg.measure || '') + '</b></p>' +
+                '<p class="rai-vc-line">📏 재는 것: <b data-vc-measure>' + esc(measureOf(cfg, '')) + '</b></p>' +
                 '<div class="rai-vc-line">🔒 같게 둘 것 <span class="rai-note">(①·② 둘 다 똑같이)</span>: <span class="rai-vc-keep" data-vc-keep></span>' +
                 '<input type="text" class="rai-vc-in" data-vc="extra" maxlength="80" placeholder="그 밖에 같게 둘 것 (예: 같은 컵, 같은 거리)" aria-label="그 밖에 같게 둘 것"></div>' +
                 '<fieldset class="rai-vc-f"><legend>🔮 예상 <span class="rai-note" data-vc-q></span></legend><div class="rai-row">' +
@@ -658,10 +671,11 @@
             var same = box.querySelector('[data-vc-same]');
             if (same) same.hidden = !(o.val1 && o.val2 && o.val1 === o.val2);
             box.querySelector('[data-vc-keep]').innerHTML = o.change ? o.keep.map(function (n) { return '<span class="rai-lock">🔒 ' + esc(n) + '</span>'; }).join(' ') : '<span class="rai-note">바꿀 것을 고르면 나머지가 저절로 🔒</span>';
-            var cname = varName(cfg, o.change) || '바꿀 것';
+            var cname = varName(cfg, o.change) || '바꿀 것', ms = measureOf(cfg, o.change), mEl = box.querySelector('[data-vc-measure]');
+            if (mEl && mEl.textContent !== ms) mEl.textContent = ms;
             var q = o.change && o.val1 && o.val2
-                ? '— ' + josa(cname, '을', '를') + ' ' + o.val1 + ' → ' + o.val2 + ' 로 바꾸면 ' + (cfg.measure ? josa(cfg.measure, '은', '는') + '?' : '어떻게 될까요?')
-                : (cfg.predictQ ? String(cfg.predictQ).replace('{var}을(를)', josa(cname, '을', '를')).replace('{var}', cname) : '');
+                ? '— ' + josa(cname, '을', '를') + ' ' + o.val1 + ' → ' + o.val2 + ' 로 바꾸면 ' + (ms ? josa(ms, '은', '는') + '?' : '어떻게 될까요?')
+                : (measureOf({ measure: cfg.predictQ }, o.change) ? measureOf({ measure: cfg.predictQ }, o.change).replace('{var}을(를)', josa(cname, '을', '를')).replace('{var}', cname) : '');
             box.querySelector('[data-vc-q]').textContent = q;
         }
         // 글 하나를 바꾸면: 이 기기 저장 → (수업이면) 선생님께 저장, 보고서 탭·다른 칸·예상 ↔ 결과도 함께
@@ -707,7 +721,7 @@
                 var ae = document.activeElement, refocus = el.contains(ae) && ae.hasAttribute && ae.hasAttribute('data-obs') ? ae.value : null;   // 키보드로 고르는 중이면 다시 그린 뒤 같은 칸에
                 el.classList.add('card', 'rai-cmp');
                 var res = pick
-                    ? '<p class="rai-note">' + esc(cfg.observeQ || '6. 결과의 그래프·표를 보고 골라요 — ' + josa(o.changeName || '바꾼 것', '을', '를') + (o.val1 && o.val2 ? ' ' + o.val1 + ' → ' + o.val2 + ' 로 바꿨을 때 ' : ' 늘렸을 때 ') + (cfg.measure || '잰 값') + '은(는)?') + '</p><div class="rai-row">' +
+                    ? '<p class="rai-note">' + esc(cfg.observeQ || '6. 결과의 그래프·표를 보고 골라요 — ' + josa(o.changeName || '바꾼 것', '을', '를') + (o.val1 && o.val2 ? ' ' + o.val1 + ' → ' + o.val2 + ' 로 바꿨을 때 ' : ' 늘렸을 때 ') + (measureOf(cfg, o.change) || '잰 값') + '은(는)?') + '</p><div class="rai-row">' +
                         (cfg.predict || []).map(function (p) { return '<label class="rai-pill"><input type="radio" name="' + nm + '-' + i + '" value="' + esc(p.key) + '" data-obs' + (o.observed === p.key ? ' checked' : '') + (st.submitted ? ' disabled' : '') + '> ' + esc(p.key === 'unknown' ? '아직 판단하기 어려워요' : p.label) + '</label>'; }).join('') + '</div>'
                     : '<p>' + (r && r.text ? r.text : '<span class="rai-note">아직 결과가 없어요</span>') + '</p>';
                 el.innerHTML = '<h3>🔮 내 예상 ↔ 📊 결과</h3><div class="rai-cmp-grid">' +

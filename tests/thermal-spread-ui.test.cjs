@@ -67,10 +67,10 @@ test('6 결과 반복 범위·흔들림 판정·메모 칸', { skip: !chromium &
             assert.match(groups[1][2], /뚜껑/); assert.match(groups[2][5], /한 번만/);
             const v = await pg.$$eval('#repBox [data-verdict]', ds => ds.map(d => d.dataset.verdict + '|' + d.textContent));
             assert.equal(v.length, 2);
-            assert.match(v[0], /^unclear\|.*비커·단열 메모.*아직 말하기 어려워요/, '뚜껑: 차이 < 흔들림');
-            assert.match(v[1], /^norep\|.*같은 조건으로 한 번 더/, '③ 반복 없음');
+            assert.match(v[0], /^unclear\|.*비커 재질·단열.*아직 말하기 어려워요/, '뚜껑: 차이 < 흔들림');
+            assert.match(v[1], /^norep\|.*조건 ③은 한 번만 재서.*조건 ③으로 한 번 더/, '③ 반복 없음 — 어느 조건인지 말함');
             assert.equal(await pg.locator('#repBox [data-mix]').count(), 1, '질량+메모 함께 바뀜 ⚠');
-            assert.match(await pg.textContent('#repBox [data-mix]'), /물의 질량.*비커·단열 메모/);
+            assert.match(await pg.textContent('#repBox [data-mix]'), /물의 질량.*비커 재질·단열/);
             // 표 메모 칸
             assert.match(await pg.textContent('#resTable thead'), /비커·단열 메모/);
             const memo = await pg.$$eval('#resTbody td[data-col="memo"]', ts => ts.map(t => t.textContent));
@@ -85,8 +85,15 @@ test('6 결과 반복 범위·흔들림 판정·메모 칸', { skip: !chromium &
         // 같은 조건 반복이 없으면 한 줄 안내
         {
             const { c, pg } = await open({ width: 1366, height: 900 }, 'steps', [RUNS[0], RUNS[4]]);
-            assert.equal(await pg.locator('#repBox [data-rep-hint]').count(), 1);
-            assert.match(await pg.textContent('#repBox [data-rep-hint]'), /같은 조건으로 한 번 더 재 보세요/);
+            // 견줄 줄에 '두 조건 모두 한 번만' 이 있으면 아래 🔁 안내는 겹쳐 쓰지 않음 (2026-12-09 가상 수업)
+            assert.equal(await pg.locator('#repBox [data-rep-hint]').count(), 0);
+            assert.match(await pg.textContent('#repBox [data-once="both"]'), /두 조건 모두 한 번만 재서.*같은 조건으로 한 번 더 재 보세요/);
+            await c.close();
+        }
+        // 조건이 한 가지뿐(① 만 잼): ② 조건으로도 재라는 안내 (2026-12-09 가상 수업 5조)
+        {
+            const { c, pg } = await open({ width: 1366, height: 900 }, 'steps', [RUNS[0]]);
+            assert.match(await pg.textContent('#repBox [data-rep-one]'), /조건 한 가지만 쟀어요.*② 조건.*한 번 더 재면 흔들림/);
             await c.close();
         }
         // 폰 폭 375: 가로 스크롤 없음, 단추 44px

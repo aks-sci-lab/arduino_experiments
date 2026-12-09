@@ -313,9 +313,9 @@
                 </label>
             </div>
             <div class="row entry">
-                <label>주사기 눈금 V <input type="number" id="in-v" step="0.5" min="0" inputmode="decimal"> mL</label>
-                <label>압력 P <input type="number" id="in-p" step="0.01" min="0" inputmode="decimal"> kPa</label>
-                <label>온도 t <input type="number" id="in-t" step="0.1" inputmode="decimal"> °C</label>
+                <label class="ig-field"><span class="ig-fl">주사기 눈금 V</span><span class="ig-fi"><input type="number" id="in-v" step="0.5" min="0" inputmode="decimal"> <span class="ig-unit">mL</span></span></label>
+                <label class="ig-field"><span class="ig-fl">압력 P</span><span class="ig-fi"><input type="number" id="in-p" step="0.01" min="0" inputmode="decimal"> <span class="ig-unit">kPa</span></span></label>
+                <label class="ig-field"><span class="ig-fl">온도 t</span><span class="ig-fi"><input type="number" id="in-t" step="0.1" inputmode="decimal"> <span class="ig-unit">°C</span></span></label>
                 <button id="btn-add-boyle" class="good">✅ 기록</button>
             </div>
             <div id="boyle-msg" class="note"></div>
@@ -342,8 +342,8 @@
                 <button id="btn-auto" class="good">▶ 자동 기록 시작</button>
             </div>
             <div class="row entry">
-                <label>압력 P <input type="number" id="in-gp" step="0.01" min="0" inputmode="decimal"> kPa</label>
-                <label>온도 t <input type="number" id="in-gt" step="0.1" inputmode="decimal"> °C</label>
+                <label class="ig-field"><span class="ig-fl">압력 P</span><span class="ig-fi"><input type="number" id="in-gp" step="0.01" min="0" inputmode="decimal"> <span class="ig-unit">kPa</span></span></label>
+                <label class="ig-field"><span class="ig-fl">온도 t</span><span class="ig-fi"><input type="number" id="in-gt" step="0.1" inputmode="decimal"> <span class="ig-unit">°C</span></span></label>
                 <button id="btn-add-gay" class="secondary">✅ 지금 값 한 번 기록</button>
             </div>
             <div id="gay-msg" class="note"></div>
@@ -516,6 +516,6 @@
 <script src="../js/ideal-gas.js"></script>
 <link rel="stylesheet" href="../css/report-ai.css">
 <script src="../js/report-ai.js"></script>
-<script>document.addEventListener('DOMContentLoaded', function () { ReportAI.init({ exp: 'idealgas', mount: '#report-ai', vars: {vars:[{key:"pres",name:"용기 압력 P (실험 1 — 감압)"},{key:"temp",name:"온도 t (실험 2 — 가열·냉각)"},{key:"amount",name:"기체의 양 (새지 않게 밀폐)"},{key:"device",name:"용기·주사기·센서"}],choose:["pres","temp"],measure:"주사기 부피 V (실험 1) / 압력 P (실험 2)",predictQ:"— {var}을(를) 늘리면 잴 값(실험 1 부피 V · 실험 2 압력 P)은?",predict:[{key:"up",label:"커진다"},{key:"down",label:"작아진다"},{key:"same",label:"거의 같다"},{key:"unknown",label:"잘 모르겠다"}]}, contextFrom: '#concl-sum, #res-boyle, #res-gay, #res-comb' }); });</script>
+<script>document.addEventListener('DOMContentLoaded', function () { ReportAI.init({ exp: 'idealgas', mount: '#report-ai', vars: {vars:[{key:"pres",name:"용기 압력 P (실험 1 — 감압)",keepWhen:[]},{key:"temp",name:"온도 t (실험 2 — 가열·냉각)",keepWhen:["pres"],keepName:"온도 t (방 온도 그대로 — 펌프질 뒤 식기를 기다림)"},{key:"vol",name:"부피 V",keepWhen:["temp"],keepName:"부피 V (밀폐 용기 그대로)"},{key:"amount",name:"기체의 양 (새지 않게 밀폐)"},{key:"device",name:"용기·주사기·센서"}],choose:["pres","temp"],measure:{"":"실험 1 → 주사기 부피 V · 실험 2 → 압력 P (바꿀 것을 고르면 하나로)",pres:"주사기 부피(V)",temp:"용기 압력(P)"},predictQ:{"":"— {var}을(를) 바꾸면 잴 값은?",pres:"— {var}을(를) 낮추면(감압) 주사기 부피(V)는?",temp:"— {var}을(를) 높이면 용기 압력(P)은?"},predict:[{key:"up",label:"커진다"},{key:"down",label:"작아진다"},{key:"same",label:"거의 같다"},{key:"unknown",label:"잘 모르겠다"}]}, contextFrom: '#concl-sum, #res-boyle, #res-gay, #res-comb' }); });</script>
 </body>
 </html>

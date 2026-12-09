@@ -164,9 +164,8 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         await E.evaluate(() => window.__filmRocket.show('end-card')); await go(E, 'end-card');
         await lesson('end', 0, 'end-think', [], { reveal: true });
         await app.post({ action: 'classDone', space: c.space, done: true });
-        await E.reload();
-        await go(E, 'end-card');
-        await E.waitForTimeout(3000);
+        // 새로고침 없이 — 수업 문서 done 을 듣고 띠를 그림 (로켓 최종 가상 수업 G5, 세 번 재현)
+        await E.waitForSelector('.ev-done-band', { timeout: 10000 });
         assert.equal(await screen(E), 'end-card', '장을 띄운 채 마쳐도 결과 카드 그대로');
         assert.match(await E.textContent('.ev-done-band'), /수업이 끝났어요 · 결과 카드/);
         // 교사가 마친 수업의 발표 보기를 다시 열어 넘겨도 수업 문서는 그대로
