@@ -366,6 +366,61 @@
         return fit;
     }
 
+    // ---------- 2단계용: 튀는 측정·같은 길이 견주기 (2026-12-09 진자 가상 수업 '튀는 측정이 표시 없이 섞임', '진폭만 바꾼 조') ----------
+    function median(a) { var b = a.slice().sort(function (x, y) { return x - y; }), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : NaN; }
+    // T 표준편차가 다른 측정 가운데값의 3배 넘고 0.03 s 넘는 측정 id (폰이 돌았거나 손이 닿음)
+    function shakyRows(items) {
+        var ok = (items || []).filter(function (it) { return it && Number.isFinite(it.Tstd) && it.Tstd != null; });
+        if (ok.length < 2) return [];
+        return ok.filter(function (it) {
+            var others = ok.filter(function (o) { return o !== it; }).map(function (o) { return o.Tstd; });
+            return it.Tstd > 0.03 && it.Tstd > 3 * median(others);
+        }).map(function (it) { return it.id; });
+    }
+    // 직선에서 가장 먼 점: 점 4개 이상, 그 점을 뺀 나머지로 그은 직선에서 0.03 s² 넘게, 나머지 흩어짐의 5배 넘게 벗어난 점 하나
+    //  (모든 점으로 그은 직선은 튀는 점 쪽으로 끌려가 거리가 고르게 나뉘므로 '하나 빼고 맞추기'로 봄)
+    function farPoint(points, fit) {
+        var ok = (points || []).filter(function (p) { return p.L > 0 && p.T > 0; });
+        if (!fit || ok.length < 4) return null;
+        var best = null;
+        ok.forEach(function (p, i) {
+            var rest = ok.filter(function (_, j) { return j !== i; });
+            var f = leastSquares(rest.map(function (q) { return q.L; }), rest.map(function (q) { return q.T * q.T; }));
+            if (!f) return;
+            var r = p.T * p.T - (f.slope * p.L + f.intercept), ss = 0;
+            rest.forEach(function (q) { var e = q.T * q.T - (f.slope * q.L + f.intercept); ss += e * e; });
+            var sd = Math.sqrt(ss / rest.length), score = Math.abs(r) / (sd + 0.005);
+            if (Math.abs(r) > 0.03 && Math.abs(r) > 5 * sd && (!best || score > best.score)) best = { id: p.id, L: p.L, resid: r, above: r > 0, score: score };
+        });
+        return best;
+    }
+    // 서로 다른 길이 가짓수
+    function lengthKinds(points) {
+        var k = {}; (points || []).forEach(function (p) { if (p.L > 0) k[Math.round(p.L * 1000)] = 1; });
+        return Object.keys(k).length;
+    }
+    // 길이가 하나뿐이고 진폭(없으면 메모)이 다르면: 값마다 T 평균 → 차이가 흔들림보다 큰지
+    function compareSameL(points) {
+        var ok = (points || []).filter(function (p) { return p.L > 0 && p.T > 0; });
+        if (ok.length < 2 || lengthKinds(ok) !== 1) return null;
+        var byAmp = ok.some(function (p) { return p.amplitude != null && p.amplitude !== ''; });
+        var keyOf = byAmp ? function (p) { return p.amplitude == null || p.amplitude === '' ? '?' : String(Number(p.amplitude)); } : function (p) { return String(p.note || '').trim() || '?'; };
+        var groups = {};
+        ok.forEach(function (p) { var k = keyOf(p); (groups[k] = groups[k] || []).push(p); });
+        var keys = Object.keys(groups);
+        if (keys.length < 2) return { by: byAmp ? 'amp' : 'note', L: ok[0].L, rows: [], same: true };
+        var rows = keys.map(function (k) {
+            var Ts = groups[k].map(function (p) { return p.T; });
+            var sds = groups[k].map(function (p) { return Number.isFinite(p.Tstd) ? p.Tstd : null; }).filter(function (v) { return v != null; });
+            return { value: k, n: Ts.length, T: mean(Ts), range: Math.max.apply(null, Ts) - Math.min.apply(null, Ts), sd: sds.length ? mean(sds) : null };
+        });
+        if (byAmp) rows.sort(function (a, b) { return Number(a.value) - Number(b.value); });
+        var Tm = rows.map(function (r) { return r.T; }), diff = Math.max.apply(null, Tm) - Math.min.apply(null, Tm);
+        var shake = Math.max.apply(null, rows.map(function (r) { return Math.max(r.range, r.sd || 0); }).concat([0.005]));
+        return { by: byAmp ? 'amp' : 'note', L: ok[0].L, rows: rows, diff: diff, shake: shake, differ: diff > 2 * shake,
+            first: rows[0], last: rows[rows.length - 1] };
+    }
+
     // ---------- CSV ----------
     var META_KEYS = [
         ['group', '조 번호'], ['L', '줄 길이 L (m)'], ['amplitude', '진폭 (°)'], ['note', '비고'],
@@ -439,6 +494,6 @@
         mean: mean, std: std, median: median, rms: rms, theoryPeriod: theoryPeriod,
         simulate: simulate, column: column, movingAverage: movingAverage, risingCrossings: risingCrossings,
         pickAxis: pickAxis, autoSmooth: autoSmooth, analyze: analyze, fft: fft, dominantFrequency: dominantFrequency, calibrate: calibrate,
-        lengthCheck: lengthCheck, leastSquares: leastSquares, fitT2L: fitT2L, toCsv: toCsv, parseCsv: parseCsv
+        lengthCheck: lengthCheck, leastSquares: leastSquares, fitT2L: fitT2L, shakyRows: shakyRows, farPoint: farPoint, lengthKinds: lengthKinds, compareSameL: compareSameL, toCsv: toCsv, parseCsv: parseCsv
     };
 });

@@ -143,14 +143,15 @@
     function render() {
         var tb = $('mTable').tBodies[0], now = Date.now();
         if (!state.items.length) {
-            tb.innerHTML = '<tr><td colspan="9" class="note" style="text-align:center">아직 측정이 없어요. 폰에서 보내거나 CSV 를 불러오세요.</td></tr>';
+            tb.innerHTML = '<tr><td colspan="10" class="note" style="text-align:center">아직 측정이 없어요. 폰에서 보내거나 CSV 를 불러오세요.</td></tr>';
         } else {
+            var shaky = PM.shakyRows(included());
             tb.innerHTML = state.items.map(function (it, i) {
-                var off = state.excluded.indexOf(it.id) >= 0, fresh = state.fresh[it.id] && now - state.fresh[it.id] < 15000;
-                return '<tr class="' + (off ? 'off' : '') + (fresh ? ' fresh' : '') + '" data-id="' + esc(it.id) + '">' +
+                var off = state.excluded.indexOf(it.id) >= 0, fresh = state.fresh[it.id] && now - state.fresh[it.id] < 15000, shk = shaky.indexOf(it.id) >= 0;
+                return '<tr class="' + (off ? 'off' : '') + (fresh ? ' fresh' : '') + (shk ? ' warn' : '') + '" data-id="' + esc(it.id) + '">' +
                     '<td><input type="checkbox" data-act="use" aria-label="' + (i + 1) + '번 계산에 쓰기"' + (off ? '' : ' checked') + '></td>' +
-                    '<td>' + (i + 1) + '</td><td>' + fmt(it.L, 3) + '</td><td>' + fmt(it.T, 4) + '</td>' +
-                    '<td>' + (it.Tstd == null ? '-' : fmt(it.Tstd, 4)) + '</td><td>' + fmt(it.T * it.T, 4) + '</td>' +
+                    '<td>' + (i + 1) + '</td><td>' + fmt(it.L, 3) + '</td><td>' + (it.amplitude == null || it.amplitude === '' ? '-' : esc(it.amplitude)) + '</td><td>' + fmt(it.T, 4) + '</td>' +
+                    '<td>' + (it.Tstd == null ? '-' : (shk ? '<span class="pd-warn" title="다른 측정보다 많이 흔들렸어요">⚠ ' + fmt(it.Tstd, 4) + '</span>' : fmt(it.Tstd, 4))) + '</td><td>' + fmt(it.T * it.T, 4) + '</td>' +
                     '<td>' + (it.n == null ? '-' : it.n) + '</td><td title="' + esc(it.note || '') + '">' + sourceLabel(it) + '</td>' +
                     '<td>' + (it.from === 'server' ? (it.hasRaw ? '<button data-act="raw" title="원본 데이터를 CSV 로 저장">원본</button>' : '') : '<button data-act="del" title="이 줄 지우기">지우기</button>') + '</td></tr>';
             }).join('');
@@ -256,14 +257,28 @@
     // ---------- T²–L 직선 ----------
     function gRef() { var g = Number($('gRef').value); return g > 0 ? g : PM.G_REF; }
     function renderFit() {
-        var pts = included(), distinct = {}, box = $('fitBox');
-        pts.forEach(function (p) { distinct[p.L] = 1; });
-        var fit = Object.keys(distinct).length >= 2 ? PM.fitT2L(pts, gRef()) : null;
-        drawChart(pts, fit);
+        var pts = included(), box = $('fitBox'), kinds = PM.lengthKinds(pts);
+        var fit = kinds >= 2 ? PM.fitT2L(pts, gRef()) : null;
+        var shaky = PM.shakyRows(pts), far = PM.farPoint(pts.filter(function (p) { return shaky.indexOf(p.id) < 0; }), fit);   // 흔들린 줄은 따로 ⚠ — 가장 먼 점 찾기에서 뺌
+        drawChart(pts, fit, far);
+        var cnt = '측정 ' + pts.length + '개 (서로 다른 길이 ' + kinds + '가지)';
+        var warnShaky = shaky.length ? '<p class="pd-warn">⚠ T 표준편차가 유난히 큰 측정이 있어요(표의 ⚠). 폰이 돌았거나 손이 닿았나요? \'쓰기\' 체크를 끄고 같은 길이로 다시 재 봐요.</p>' : '';
         if (!fit) {
-            box.textContent = '서로 다른 길이 L 의 측정이 2개 이상 모이면 계산해요 (지금 ' + pts.length + '개). 4개 이상이면 더 믿을 만해요.';
+            var cmp = PM.compareSameL(pts);
             $('fitSteps').innerHTML = '';
-            $('fitBrief').textContent = pts.length ? '측정 ' + pts.length + '개. 길이를 바꿔 더 재 보세요.' : '';
+            if (cmp && cmp.rows.length >= 2) {
+                var nm = cmp.by === 'amp' ? '진폭 (°)' : '메모';
+                box.innerHTML = '<p><b>줄 길이가 ' + fmt(cmp.L, 2) + ' m 하나뿐이라 T²–L 직선은 그리지 않아요.</b> 대신 바꾼 값마다 주기를 견줘요.</p>' +
+                    '<table class="pd-table pd-cmp"><thead><tr><th>' + nm + '</th><th>측정 수</th><th>T 평균 (s)</th><th>흔들림 (s)</th></tr></thead><tbody>' +
+                    cmp.rows.map(function (r) { return '<tr><td>' + esc(r.value) + '</td><td>' + r.n + '</td><td>' + fmt(r.T, 4) + '</td><td>' + fmt(Math.max(r.range, r.sd || 0), 4) + '</td></tr>'; }).join('') + '</tbody></table>' +
+                    '<p>가장 큰 T 차이 <b>' + fmt(cmp.diff, 4) + ' s</b> · 흔들림 ' + fmt(cmp.shake, 4) + ' s → ' +
+                    (cmp.differ ? '<b>✅ 차이가 흔들림보다 커요</b> — ' + esc(cmp.first.value) + ' → ' + esc(cmp.last.value) + ' 에서 주기가 ' + (cmp.last.T > cmp.first.T ? '길어졌어요' : '짧아졌어요') + '.' : '<b>🤔 차이가 흔들림 안이에요</b> — 주기가 거의 같다고 볼 수 있어요.') + '</p>' + warnShaky +
+                    '<p class="note">g 를 구하려면 같은 진폭으로 줄 길이를 바꿔 재요.</p>';
+                $('fitBrief').textContent = cnt + ' — 길이 하나로 ' + (cmp.by === 'amp' ? '진폭' : '조건') + '만 바꿨어요. 6. 결과에서 주기를 견줘요.';
+                return;
+            }
+            box.innerHTML = '서로 다른 길이 L 이 2가지 이상 모이면 계산해요 (지금 ' + esc(cnt) + '). 4가지 이상이면 더 믿을 만해요.' + warnShaky;
+            $('fitBrief').textContent = pts.length ? cnt + '. 길이를 바꿔 더 재 보세요.' : '';
             return;
         }
         var k = 4 * Math.PI * Math.PI;
@@ -272,8 +287,9 @@
             '<li>기울기 = ' + fmt(fit.slope, 4) + ' s²/m, 절편 = ' + fmt(fit.intercept, 4) + ' s², 결정계수 R² = ' + fmt(fit.r2, 4) + '</li>' +
             '<li>절편으로 구한 d = ' + fmt(fit.d * 100, 1) + ' cm (줄 끝에서 폰 무게중심까지 더해진 길이)' +
             (fit.d < 0 ? ' — 음수예요. L 을 무게중심보다 길게 쟀거나, 측정값이 흩어졌을 수 있어요.' : '') + '</li>' +
-            '<li>사용한 측정: ' + pts.length + '개' + (pts.length < 4 ? ' (4개 이상이면 더 믿을 만해요)' : '') + '</li></ul>';
-        $('fitBrief').textContent = '측정 ' + pts.length + '개 → g ≈ ' + fmt(fit.g, 2) + ' m/s² (자세히: 6. 결과)';
+            '<li>사용한 측정: ' + cnt + (kinds < 4 ? ' — 서로 다른 길이 4가지 이상이면 더 믿을 만해요' : '') + '</li></ul>' +
+            (far ? '<p class="pd-warn">⚠ L = ' + fmt(far.L, 3) + ' m 점이 직선에서 가장 멀어요(빨간 점, 직선보다 ' + (far.above ? '위' : '아래') + '). 이 길이에서 L 을 같은 곳부터 쟀나요? 진폭은 작았나요?</p>' : '') + warnShaky;
+        $('fitBrief').textContent = cnt + ' → g ≈ ' + fmt(fit.g, 2) + ' m/s²' + (far || shaky.length ? ' · ⚠ 튀는 측정이 있어요' : '') + ' (자세히: 6. 결과)';
         $('fitSteps').innerHTML = '<ol>' +
             '<li>각 측정의 T 를 제곱해 T² 을 구해요 (표의 T² 칸).</li>' +
             '<li>점 (L, T²) ' + pts.length + '개에 최소제곱법으로 직선 T² = a·L + b 를 맞춰요: a = ' + fmt(fit.slope, 5) + ', b = ' + fmt(fit.intercept, 5) + '</li>' +
@@ -281,10 +297,11 @@
             '<li>d = b ÷ a = ' + fmt(fit.intercept, 5) + ' ÷ ' + fmt(fit.slope, 5) + ' = ' + fmt(fit.d, 4) + ' m</li>' +
             '<li>오차율 = (g − 기준값) ÷ 기준값 × 100 = (' + fmt(fit.g, 3) + ' − ' + fmt(gRef(), 3) + ') ÷ ' + fmt(gRef(), 3) + ' × 100 = ' + fmt(fit.gError, 2) + ' %</li></ol>';
     }
-    function drawChart(pts, fit) {
+    function drawChart(pts, fit, far) {
         if (typeof Chart === 'undefined') return;
         var data = pts.map(function (p) { return { x: p.L, y: p.T * p.T, T: p.T }; });
-        var ds = [{ type: 'scatter', label: '측정 (L, T²)', data: data, backgroundColor: '#1565c0', borderColor: '#1565c0', pointRadius: 6, pointHoverRadius: 8 }];
+        var col = pts.map(function (p) { return far && p.id === far.id ? '#c62828' : '#1565c0'; });
+        var ds = [{ type: 'scatter', label: '측정 (L, T²)', data: data, backgroundColor: col, borderColor: col, pointRadius: 6, pointHoverRadius: 8 }];
         if (fit) {
             var xs = pts.map(function (p) { return p.L; });
             var x0 = Math.min(0, -fit.d, Math.min.apply(null, xs)), x1 = Math.max.apply(null, xs) * 1.05;
