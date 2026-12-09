@@ -146,3 +146,56 @@ test('개발자 모드: 전자기 유도 예시 수업 발표 보기', { skip: !
         await browser.close();
     }
 });
+
+// 가상 수업(2026-12-09) 뒤: 결과 표 들어갈 때·나올 때 |ΔΦ| 칸, 잘림·영점 안내, 태블릿 안내·시뮬레이션 높이
+test('전자기 유도 가상 수업 뒤: |ΔΦ₊|·|ΔΦ₋| 칸 · 잘림·영점 안내 · 태블릿 시뮬레이션 높이', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+    const browser = await chromium.launch();
+    try {
+        const S = await newPage(browser, loadLabStore(), devices['Galaxy Tab S4']);
+        const p = S.page;
+        await p.goto(ORIGIN + '/projects/em-induction.html');
+        await p.click('nav.steps button[data-step="procedure"]');
+        const vc = p.locator('.rai-inline.rai-vc:not([hidden])').first();
+        await vc.locator('input[data-vc="change"]').first().check();
+        await vc.locator('input[data-vc="val1"]').fill('5 cm'); await vc.locator('input[data-vc="val2"]').fill('30 cm');
+        await vc.locator('input[data-vc="predict"]').first().check();
+        await p.click('nav.steps button[data-step="data"]');
+        await p.waitForSelector('#tabletWarn', { state: 'visible', timeout: 5000 });
+        await p.click('#btnDemo');
+        await p.waitForSelector('#demoH:not([hidden])');
+        const run = async (h, opt) => {
+            opt = opt || {};
+            if (opt.pga) await p.selectOption('#pga', opt.pga);
+            await p.selectOption('#demoH', String(h));
+            await p.waitForTimeout(1200);
+            if (!opt.noZero) await p.click('#btnZero');
+            await p.fill('#duration', '2');
+            await p.click('#btnRec');
+            await p.waitForFunction(() => /측정 시작/.test(document.getElementById('btnRec').textContent), null, { timeout: 10000 });
+            await p.click('#btnSave');
+        };
+        await run(5);
+        assert.equal(await p.$('#emCheck'), null, '깨끗한 측정은 안내 없음');
+        await run(45);                         // 기본 ±256 mV → 잘림
+        assert.match(await p.textContent('#emCheck'), /잘렸어요/);
+        await run(45, { pga: '3' });           // ±1.024 V
+        assert.equal(await p.$('#emCheck'), null);
+        await p.click('#btnDisconnect'); await p.click('#btnDemo'); await p.waitForTimeout(300);
+        await run(15, { noZero: true });       // 영점 안 누름 → 1.2 mV 어긋남
+        assert.match(await p.textContent('#emCheck'), /영점 보정/);
+        // 결과 표: 들어갈 때·나올 때 |ΔΦ| 는 높이와 상관없이 비슷(N 200, 단자 전압이라 25 × 10/15 ≈ 16.7 µWb 근처), 순 넓이는 0 근처
+        await p.click('nav.steps button[data-step="result"]');
+        const head = await p.$$eval('#trials', t => [...t[0].closest('table').querySelectorAll('thead th')].map(h => h.textContent));
+        const ip = head.findIndex(h => /들어갈 때/.test(h)), ineg = head.findIndex(h => /나올 때/.test(h));
+        assert.ok(ip > 0 && ineg > 0);
+        const rows = await p.$$eval('#trials tr', (rs, c) => rs.map(r => [+r.children[c[0]].textContent, +r.children[c[1]].textContent]), [ip, ineg]);
+        const [a, , c] = rows;
+        assert.ok(Math.abs(a[0] - 16.7) < 2 && Math.abs(a[1] - 16.7) < 2, '5 cm |ΔΦ| ' + a);
+        assert.ok(Math.abs(c[0] - 16.7) < 2, '45 cm (이득 넓힘) |ΔΦ₊| ' + c);
+        assert.ok(rows[1][0] < c[0] - 0.5, '잘린 측정은 넓이가 작음 ' + rows[1]);
+        assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+        assert.deepEqual(S.errors, []);
+    } finally {
+        await browser.close();
+    }
+});

@@ -228,6 +228,14 @@
                 <button id="btnDisconnect" disabled>연결 해제</button>
                 <span id="status" class="muted">연결 대기</span>
             </div>
+            <div class="row" id="demoHBox" hidden style="margin-top:8px">
+                <label class="f">시뮬레이션 높이 (자석을 떨어뜨리는 높이)
+                    <select id="demoH"><option value="5">5 cm</option><option value="15" selected>15 cm</option><option value="30">30 cm</option><option value="45">45 cm</option></select>
+                </label>
+            </div>
+            <div id="tabletWarn" class="warn" hidden>
+                📟 태블릿·폰은 아두이노와 USB 로 이을 수 없어요(웹 시리얼은 PC 크롬·엣지만). 같은 조 노트북이 잰 측정을 6. 결과에서 📥 불러와 보거나, 🧪 시뮬레이션에서 높이를 바꿔 재요.
+            </div>
             <div id="serialWarn" class="warn" hidden>
                 이 브라우저는 Web Serial을 지원하지 않습니다. 데스크톱 Chrome 또는 Edge를 사용하거나, 시뮬레이션 모드를 이용하세요.
             </div>
@@ -271,6 +279,7 @@
                 <button id="btnCsv" class="dl" disabled>⬇ CSV 저장</button>
                 <span id="recInfo" class="muted"></span>
             </div>
+            <div id="recWarn"></div>
             <canvas id="chart" width="1100" height="320"></canvas>
             <div class="muted legend">
                 <span style="color:#d63384">━ 전압(mV, 왼쪽 축)</span> &nbsp;
@@ -308,7 +317,7 @@
             <table>
                 <thead><tr>
                     <th>이름</th><th>N</th><th>최대 +V (mV)</th><th>최대 −V (mV)</th>
-                    <th>최대 |I| (mA)</th><th>∫V dt (mV·s)</th><th>ΔΦ (µWb)</th><th>그래프</th><th></th>
+                    <th>최대 |I| (mA)</th><th title="들어갈 때(+) 반파 넓이 ÷ N">들어갈 때 |ΔΦ₊| (µWb)</th><th title="나올 때(−) 반파 넓이 ÷ N">나올 때 |ΔΦ₋| (µWb)</th><th title="두 반파를 더한 전체 순 넓이 — 0 에 가까워야 함">순 ∫V dt (mV·s)</th><th>그래프</th><th></th>
                 </tr></thead>
                 <tbody id="trials"></tbody>
             </table>
@@ -412,7 +421,9 @@
         try { localStorage.setItem('emTrialsExt', JSON.stringify(ext)); } catch (e) { /* 무시 */ }
     }
 
-    if (!('serial' in navigator)) $('serialWarn').hidden = false;
+    const notLaptop = window.LabUI && LabUI.device && (LabUI.device() || {}).kind && LabUI.device().kind !== 'laptop';
+    if (notLaptop) $('tabletWarn').hidden = false;
+    else if (!('serial' in navigator)) $('serialWarn').hidden = false;
 
     // ---------- 샘플 입력 ----------
     function addSample(tSec, vMilli, iMilli) {
@@ -422,7 +433,7 @@
         sampleTimes.push(s.t);
         while (sampleTimes.length && s.t - sampleTimes[0] > 1) sampleTimes.shift();
         if (recording) {
-            rec.push({ t: s.t - recStart, v: s.v, i: s.i });
+            rec.push({ t: s.t - recStart, v: s.v, i: s.i, rawV: s.rawV });
             if (s.t - recStart >= duration()) stopRecording();
         }
     }
@@ -490,31 +501,36 @@
         try { if (port) await port.close(); } catch (e) { /* 무시 */ }
     }
 
-    // ---------- 시뮬레이션: 자석이 코일을 통과하는 파형 ----------
-    // 선속 Φ(t)가 시그모이드 형태로 증가(진입) 후 감소(이탈) -> 이중 봉우리 기전력
+    // ---------- 시뮬레이션: 고른 높이에서 자석 하나를 떨어뜨림 (2026-12-09 가상 수업: 태블릿 조도 높이를 바꿔 재게) ----------
+    // ● 측정 시작을 누르면 1초 뒤 '시뮬레이션 높이' 에서 떨어짐. 빠르기 v = √(2gh), 봉우리 폭 ∝ 1/v, 넓이(∫ε dt)는 높이와 상관없이 같음.
+    // 코일 저항 r 5 Ω · 닫힌 회로라 단자 전압 V = ε × R/(R + r), 센서 0점 어긋남 1.2 mV, 전압 이득(PGA) 범위 밖은 잘림.
+    let demoDrops = [];
+    function demoDrop(hCm) {
+        const v1 = Math.sqrt(2 * 9.8 * hCm / 100), v2 = Math.sqrt(2 * 9.8 * (hCm + 4) / 100);
+        const now = live.length ? live[live.length - 1].t : 0;
+        demoDrops.push({ t1: now + 0.3, t2: now + 0.3 + 0.04 / ((v1 + v2) / 2), v1, v2 });
+    }
     function startDemo() {
-        startSession('demo', '시뮬레이션 모드 (자석이 약 2초마다 코일을 통과)');
+        startSession('demo', '시뮬레이션 모드 — 높이를 고르고 ● 측정 시작을 누르면 1초 뒤 자석이 떨어져요');
+        $('demoHBox').hidden = false;
+        demoDrops = [];
         const start = performance.now();
-        const rCoil = 15;        // 코일 자체 저항 r (Ω)
+        const rCoil = 5, AREA = 5;    // 기전력 넓이 5 mV·s (N = 200 이면 |ΔΦ| 25 µWb)
+        const gauss = (x, s) => Math.exp(-(x * x) / (2 * s * s)), k = 1 / Math.sqrt(2 * Math.PI);
         let lastT = -1;
         demoTimer = setInterval(() => {
             const t = (performance.now() - start) / 1000;
-            const R = shuntOhm();
-            // 100 Hz 로 샘플 생성
-            while (lastT + 0.01 <= t) {
-                lastT += 0.01;
-                const ph = ((lastT + 0.6) % 2.4);      // 한 사이클 2.4 s
-                const c = 0.5;                         // 코일 중심 시각
-                const gauss = (x, s) => Math.exp(-(x * x) / (2 * s * s));
-                // 들어갈 때(선속 증가) 양의 봉우리 하나, 나올 때(선속 감소) 음의 봉우리 하나.
-                // 떨어지며 빨라지므로 나올 때 봉우리가 더 높고 좁다. 두 넓이(∫ε dt)의 크기는 같다.
-                const eps = 60 * gauss(ph - (c - 0.07), 0.04)
-                          - 80 * gauss(ph - (c + 0.07), 0.03);
-                // 닫힌 회로: 전류 I = ε ÷ (R + r), ADS1115 가 재는 코일 단자 전압 V = ε − r·I = R·I
-                const iClean = eps / (R + rCoil);      // mV ÷ Ω = mA
-                const vTerm = iClean * R;              // mV (단자 전압 = 션트 전압)
-                const noise = (Math.random() - 0.5) * 0.6;
-                const v = vTerm + noise + 1.2;         // 1.2 mV 의 센서 오프셋
+            const R = shuntOhm(), lim = PGA_MV[$('pga').value] || 256;
+            while (lastT + 0.005 <= t) {           // 약 200 Hz (펌웨어와 비슷)
+                lastT += 0.005;
+                let eps = 0;
+                for (const d of demoDrops) {
+                    const s1 = 0.012 / d.v1, s2 = 0.012 / d.v2;
+                    eps += AREA * k / s1 * gauss(lastT - d.t1, s1) - AREA * k / s2 * gauss(lastT - d.t2, s2);
+                }
+                const iClean = eps / (R + rCoil);      // mA
+                const clip = x => Math.max(-lim, Math.min(lim, x));
+                const v = clip(iClean * R + (Math.random() - 0.5) * 0.4 + 1.2);
                 const i = iClean + (Math.random() - 0.5) * 0.02 + 0.03;
                 addSample(lastT, v, i);
             }
@@ -534,6 +550,7 @@
         if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
         if (recording) stopRecording();
         port = null; reader = null; source = null;
+        $('demoHBox').hidden = true;
         $('btnConnect').disabled = false; $('btnDemo').disabled = false;
         $('btnDisconnect').disabled = true; $('btnZero').disabled = true; $('btnRec').disabled = true;
         setStatus('연결 해제됨');
@@ -554,10 +571,12 @@
         lastResult = null;
         recStart = live.length ? live[live.length - 1].t : 0;
         recording = true;
+        if (source === 'demo') setTimeout(() => { if (recording && source === 'demo') demoDrop(+$('demoH').value || 15); }, 700);
         showView(null);
         $('btnRec').textContent = '■ 측정 중지'; $('btnRec').className = 'rec';
         $('btnSave').disabled = true; $('btnCsv').disabled = true;
         $('results').innerHTML = '<div>측정 중…</div>';
+        $('recWarn').innerHTML = '';
     }
     function stopRecording() {
         recording = false;
@@ -565,8 +584,9 @@
         $('recInfo').textContent = `${rec.length}개 샘플 · 결과는 6. 결과 단계에`;
         if (rec.length > 3) {
             $('btnSave').disabled = false; $('btnCsv').disabled = false;
-            lastResult = analyze(rec);
+            lastResult = Object.assign(analyze(rec), measureCheck(rec));
             showResults(lastResult);
+            $('recWarn').innerHTML = checkHtml(lastResult).replace(' id="emCheck"', '');
         } else {
             $('results').innerHTML = '<div>기록된 데이터가 없습니다.</div>';
         }
@@ -608,6 +628,22 @@
                  order: hasPair ? (tMax < tMin ? '+ 먼저, − 나중' : '− 먼저, + 나중') : '—' };
     }
 
+    // 측정 점검: 봉우리가 전압 이득(PGA) 끝에 닿음 · 처음·끝이 0 에서 벗어남(영점) — 막지 않고 알림만 (2026-12-09 가상 수업)
+    const PGA_MV = { 2: 2048, 3: 1024, 4: 512, 5: 256 };
+    function measureCheck(data) {
+        if (!data || data.length < 20) return {};
+        const lim = PGA_MV[$('pga').value] || 256, edge = d => Math.abs(d.rawV != null ? d.rawV : d.v) >= lim * 0.985;
+        const n = Math.max(5, Math.floor(data.length * 0.08)), avg = a => a.reduce((x, d) => x + d.v, 0) / a.length;
+        const base = (avg(data.slice(0, n)) + avg(data.slice(-n))) / 2;
+        const peak = Math.max(Math.abs(Math.min(...data.map(d => d.v))), Math.max(...data.map(d => d.v)), 1);
+        return { clip: data.some(edge), offset: Math.abs(base) > Math.max(0.3, peak * 0.004) ? base : null };
+    }
+    function checkHtml(r) {
+        const w = [];
+        if (r.clip) w.push('⚠ 봉우리 꼭대기가 잘렸어요 — 5. 데이터의 <b>전압 이득</b>을 넓혀(예: ±256 mV → ±512 mV) 다시 재요. 잘린 측정은 넓이가 작게 나와요.');
+        if (r.offset != null) w.push('⚖ 자석이 없을 때도 전압이 ' + (+r.offset).toFixed(2) + ' mV 예요 — 자석을 멀리 두고 <b>영점 보정</b>을 먼저 누른 뒤 다시 재요. 이 어긋남이 넓이에 계속 쌓여요.');
+        return w.length ? '<div class="warn" style="grid-column:1/-1" id="emCheck">' + w.join('<br>') + '</div>' : '';
+    }
     function showResults(r) {
         const cell = (k, v) => `<div>${k}<b>${v}</b></div>`;
         // 저장·불러온 측정에는 없는 값도 있어 '—' 로 보인다
@@ -624,7 +660,7 @@
             cell('전체 순 선속 변화 ΔΦ', `${f(r.dPhi, 2)} µWb`),
             cell('실효 전압 (RMS)', `${f(r.rms, 2)} mV`),
             cell('측정 시간', `${f(r.total, 2)} s`)
-        ].join('');
+        ].join('') + checkHtml(r);
     }
 
     // ---------- 그래프 ----------
@@ -785,6 +821,14 @@
         else if (lastResult) showResults(lastResult);
         renderTrials();
     }
+    // 들어갈 때·나올 때 반파 |ΔΦ| (µWb): 저장값이 없으면(예전 측정·조원이 보낸 측정) 줄인 파형으로 다시 계산, 그 측정의 N 으로
+    function halfFlux(t) {
+        if (t.dPhiPos != null && t.dPhiNeg != null) return { pos: t.dPhiPos, neg: t.dPhiNeg };
+        const pts = ES.wavePoints(t.wave), N = +t.N || turns();
+        if (pts.length < 2) return { pos: null, neg: null };
+        const a = analyze(pts);
+        return { pos: a.intPos / N * 1000, neg: -a.intNeg / N * 1000 };
+    }
     function extList() { return Object.keys(ext).map(k => Object.assign({ key: k }, ext[k])); }
 
     function renderTrials() {
@@ -800,7 +844,8 @@
             if (idx < 0) { const s = document.createElement('span'); s.className = 'from'; s.textContent = '📥 ' + (t.from || '불러온 값'); nameTd.appendChild(s); }
             tr.appendChild(nameTd);
             const f = (x, d) => Number.isFinite(+x) && x !== null ? (+x).toFixed(d) : '—';
-            [t.N, f(t.maxV, 2), f(t.minV, 2), f(t.maxAbsI, 3), f(t.integral, 3), f(t.dPhi, 2)].forEach(v => {
+            const hf = halfFlux(t);
+            [t.N, f(t.maxV, 2), f(t.minV, 2), f(t.maxAbsI, 3), f(hf.pos, 2), f(hf.neg, 2), f(t.integral, 3)].forEach(v => {
                 const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
             });
             const tdv = document.createElement('td');
@@ -830,7 +875,7 @@
 
     function saveTrial() {
         if (rec.length < 4) return;
-        const name = prompt('이 측정의 이름 (예: 자석 빠르게)', `측정 ${trials.length + 1}`);
+        const name = prompt('이 측정의 이름 — 바꾼 값과 횟수를 적어요 (예: 15cm-1, 30cm-2)', `측정 ${trials.length + 1}`);
         if (name === null) return;
         const r = analyze(rec);
         trials.push({ id: ES.newId(), name: name || `측정 ${trials.length + 1}`, N: r.N, maxV: r.maxV, minV: r.minV,
@@ -839,7 +884,8 @@
         persistTrials(); renderTrials();
         if (share) share.stepChanged();
         $('recInfo').textContent = `'${name || `측정 ${trials.length}`}' 저장함 · 6. 결과의 비교 표에 추가됨` +
-            (share && share.group() ? ' · 📤 선생님께 보내기를 누르면 조원과 나눕니다' : '');
+            (share && share.group() ? ' · 📤 선생님께 보내기를 누르면 조원과 나눕니다' : '') +
+            (/^측정 \d+$/.test(String(name || '').trim()) || !name ? ' · 💡 이름에 바꾼 값(예: 15cm-1)을 적으면 결과 표에서 견주기 쉬워요' : '');
     }
 
     function downloadCsv() {

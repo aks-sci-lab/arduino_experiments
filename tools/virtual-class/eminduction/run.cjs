@@ -50,7 +50,11 @@ const PLAN = {
     2: { m1: [{ h: 5 }, { h: 15 }], m2: [{ h: 30 }, { h: 5 }, { h: 15 }], noZero: true },                       // 영점을 안 누름
     3: { m1: [{ v: 1.2 }, { v: 0.6, half: true }], m2: [{ v: 2.0 }, { v: 1.4 }], names: false },                // 하: 손으로 밀기, 이름 기본값
     4: { m1: [{ h: 15 }, { h: 15 }, { h: 30 }], m2: [{ h: 5 }, { h: 5 }, { h: 30 }] },
-    5: { m1: [{ h: 5 }, { h: 15 }, { h: 30 }], m2: [{ h: 30, pga: 4 }, { h: 5 }, { h: 15 }, { h: 30, pga: 4 }] }   // 상: 잘림을 보고 PGA ±512
+    5: { m1: [{ h: 5 }, { h: 15 }, { h: 30 }], m2: [{ h: 30, pga: 4 }, { h: 5 }, { h: 15 }, { h: 30, pga: 4 }] },  // 상: 잘림을 보고 PGA ±512
+    // 태블릿: 화면의 시뮬레이션 높이를 고를 수 있으면 고름 (없으면 그대로 시뮬레이션)
+    6: { m1: [{ h: 5 }, { h: 30 }], m2: [{ h: 5 }, { h: 30 }, { h: 15 }] },
+    7: { m1: [{ h: 15 }, { h: 15 }], m2: [{ h: 5 }, { h: 30 }] },
+    8: { m1: [{ h: 5 }, { h: 15 }], m2: [{ h: 30 }, { h: 5 }], noZero: true }
 };
 const ANS = { 'my-em-look': [1, 1, 2, 1, 1, 0, 1, 2], 'my-em-speed': [1, 1, 0, 1, 1, 1, 2, 1], 'my-em-peak2': [0, 0, 2, 0, 0, 0, 0, 1], 'my-em-cause': [0, 0, 1, 2, 0, 1, 3, 0] };
 
@@ -118,12 +122,14 @@ const ANS = { 'my-em-look': [1, 1, 2, 1, 1, 0, 1, 2], 'my-em-speed': [1, 1, 0, 1
             }
             for (const m of list) {
                 if (m.pga) await pg.selectOption('#pga', String(m.pga));
+                if (g.tab && m.h && await pg.isVisible('#demoH').catch(() => false)) { await pg.selectOption('#demoH', String(m.h)); g.demoH = true; }
                 if (!plan.noZero) { await pg.waitForTimeout(1200); await pg.click('#btnZero').catch(() => {}); }
                 await pg.click('#btnRec');
                 if (!g.tab) { await pg.waitForTimeout(700); await pg.evaluate(o => window.__emDrop(o), m); }
                 await pg.waitForFunction(() => /측정 시작/.test(document.getElementById('btnRec').textContent), null, { timeout: 15000 });
                 g.n++;
-                pg.__name = plan.names === false ? undefined : (m.h ? m.h + 'cm' : '손') + (m.pga ? '-512' : '') + '-' + g.n;
+                if (!g.checkShot && await pg.$('#emCheck')) { g.checkShot = true; g.check = (await pg.textContent('#emCheck')).trim(); await S.shot(pg, '점검안내'); }
+                pg.__name = plan.names === false ? undefined : (m.h && (!g.tab || g.demoH) ? m.h + 'cm' : g.tab ? '시뮬' : '손') + (m.pga ? '-512' : '') + '-' + g.n;
                 await pg.click('#btnSave'); await pg.waitForTimeout(400);
             }
         }
@@ -157,7 +163,8 @@ const ANS = { 'my-em-look': [1, 1, 2, 1, 1, 0, 1, 2], 'my-em-speed': [1, 1, 0, 1
                         if (ANS[key]) await pg.click('.cs-resp-choices button[data-ch="' + ANS[key][jo - 1] + '"]');
                         else {
                             // |ΔΦ| 짧은 글: 학생은 6. 결과 표의 'ΔΦ (µWb)' 칸을 그대로 읽어 씀 (화면에 보이는 것만)
-                            const vals = await pg.$$eval('#trials tr', rs => rs.map(r => (r.children[6] || {}).textContent));
+                            const col = await pg.$$eval('#trials', ts => { const th = [...ts[0].closest('table').querySelectorAll('thead th')]; return th.findIndex(h => /ΔΦ/.test(h.textContent)); });
+                            const vals = await pg.$$eval('#trials tr', (rs, c) => rs.map(r => (r.children[c] || {}).textContent), col);
                             rep.flux[jo] = vals;
                             const txt = jo === 3 ? '모르겠어요' : vals.filter(Boolean).slice(0, 3).join(', ') + ' µWb';
                             await pg.fill('.cs-resp textarea', txt); await pg.click('.cs-resp [data-send]');
@@ -197,7 +204,7 @@ const ANS = { 'my-em-look': [1, 1, 2, 1, 1, 0, 1, 2], 'my-em-speed': [1, 1, 0, 1
                 for (let jo = 1; jo <= NG; jo++) { const pg = G[jo].pg; await pg.click('nav.steps button[data-step="result"]').catch(() => {});
                     await pg.click('#btnSend2').catch(() => {}); await pg.waitForTimeout(1500);
                     G[jo].send = (await pg.textContent('#send2Status').catch(() => '')).trim();
-                    G[jo].trials = await pg.$$eval('#trials tr', rs => rs.map(r => [...r.children].slice(0, 7).map(c => c.textContent.trim()).join(' | ')));
+                    G[jo].trials = await pg.$$eval('#trials tr', rs => rs.map(r => [...r.children].slice(0, 8).map(c => c.textContent.trim()).join(' | ')));
                 }
                 for (const jo of [1, 2, 3, 5, 6]) { await S.shot(G[jo].pg, '3차시-결과-' + jo + '조', true); tdump('06-결과-' + jo + '조-' + G[jo].dev, await S.seen(G[jo].pg)); }
             }
@@ -214,7 +221,7 @@ const ANS = { 'my-em-look': [1, 1, 2, 1, 1, 0, 1, 2], 'my-em-speed': [1, 1, 0, 1
         }
         // 교사 📋 진행 상황
         if (await tapT('#btnPExit')) { await TP.waitForTimeout(2000); await S.shot(TP, '진행상황'); rep.teacherPop = (await TP.textContent('#runPop').catch(() => '')).replace(/\s+/g, ' ').slice(0, 1500); }
-        for (let jo = 1; jo <= NG; jo++) { const g = G[jo]; rep.groups[jo] = { dev: g.dev, vc: g.vc, conn: g.connected, serialWarn: g.serialWarn, n: g.n, trials: g.trials, send: g.send, hscroll: await S.hscroll(g.pg) }; }
+        for (let jo = 1; jo <= NG; jo++) { const g = G[jo]; rep.groups[jo] = { check: g.check, demoH: g.demoH, dev: g.dev, vc: g.vc, conn: g.connected, serialWarn: g.serialWarn, n: g.n, trials: g.trials, send: g.send, hscroll: await S.hscroll(g.pg) }; }
         rep.errors = S.log.filter(l => /pageerror/.test(l.kind));
         rep.dialogs = S.log.filter(l => /dialog/.test(l.kind)).length;
     } catch (e) { rep.crash = String(e && e.stack || e); }
