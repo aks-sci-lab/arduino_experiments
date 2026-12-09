@@ -208,17 +208,18 @@
 
     // ---------- 브라우저에서 바로 부르기 (교사 화면) ----------
     // 요청 모양만 만든다 (시험하기 쉽게)
-    function chatRequest(provider, model, key, system, user) {
+    function chatRequest(provider, model, key, system, user, maxTokens) {
+        var mt = maxTokens || LIMITS.answerTokens;   // 수업 자료 AI 고치기(js/lesson-ai.js)는 답이 길어 더 크게
         if (provider === 'gemini') return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key),
             init: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
                 systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }],
-                generationConfig: { maxOutputTokens: LIMITS.answerTokens * 3, temperature: 0.4 } }) } };
+                generationConfig: { maxOutputTokens: mt * 3, temperature: 0.4 } }) } };
         if (provider === 'claude') return { url: 'https://api.anthropic.com/v1/messages',
             init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-                body: JSON.stringify({ model: model, max_tokens: LIMITS.answerTokens, temperature: 0.4, system: system, messages: [{ role: 'user', content: user }] }) } };
+                body: JSON.stringify({ model: model, max_tokens: mt, temperature: 0.4, system: system, messages: [{ role: 'user', content: user }] }) } };
         if (provider === 'gpt') return { url: 'https://api.openai.com/v1/chat/completions',
             init: { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-                body: JSON.stringify({ model: model, max_completion_tokens: LIMITS.answerTokens * 3, temperature: 0.4, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) } };
+                body: JSON.stringify({ model: model, max_completion_tokens: mt * 3, temperature: 0.4, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) } };
         throw new Error('알 수 없는 AI 회사');
     }
     function modelsRequest(provider, key) {
@@ -271,7 +272,7 @@
         if (!PROVIDERS[o.provider]) return Promise.resolve({ ok: false, error: 'AI 회사를 고르세요.' });
         if (!o.key) return Promise.resolve({ ok: false, error: '🔑 API 키를 넣어 주세요.' });
         if (!o.model) return Promise.resolve({ ok: false, error: '🤖 모델을 고르세요.' });
-        return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user), o.timeoutMs || 90000).then(function (r) {
+        return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user, o.maxTokens), o.timeoutMs || 90000).then(function (r) {
             if (r.error) return { ok: false, error: r.error, status: 0 };
             if (!r.ok) return { ok: false, error: friendlyHttp(o.provider, r.status, r.json), status: r.status };
             var t = parseAnswer(o.provider, r.json);

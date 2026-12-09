@@ -76,6 +76,7 @@
         $('expTitle').textContent = (CC.EXPS[exp].icon || '') + ' ' + CC.EXPS[exp].name;
         $('saveMsg').textContent = '⏳ 불러오는 중…';
         st.exp = exp; st.dirty = false; setDirty(false);
+        if (ai) { ai.undo = null; ai.plan = null; $('btnAIUndo').hidden = true; }   // 🤖 되돌리기는 실험마다
         history.replaceState(null, '', '#exp=' + exp);
         Promise.all([LS.loadBase(exp), call({ action: 'lessonEditGet', exp: exp })]).then(function (res) {
             if (st.exp !== exp) return;
@@ -395,6 +396,201 @@
         preview();
     });
     window.addEventListener('resize', preview);
+
+
+    // ---------- 🤖 AI 에게 부탁하기 (2026-12-09): 부탁 → 고친 안 → 바뀐 곳·규칙 점검 → ✅ 적용 → ↶ 되돌리기 ----------
+    // 키는 수업 진행 화면 🤖 보고서 AI 와 같은 자리(report-ai-teacher:…)에 이 브라우저에만. AI 답은 허용 태그만 남겨 받음(LessonSlides.sanitize)
+    var RA = window.ReportAI, LA = window.LessonAI;
+    var AIP = 'report-ai-teacher:';
+    var ss = null, lsx = null; try { ss = window.sessionStorage; } catch (e) { ss = null; } try { lsx = window.localStorage; } catch (e) { lsx = null; }
+    function kget(s, k) { try { return s ? s.getItem(AIP + k) : null; } catch (e) { return null; } }
+    function kput(s, k, v) { try { if (!s) return; if (v == null || v === '') s.removeItem(AIP + k); else s.setItem(AIP + k, v); } catch (e) { /* 저장 불가 */ } }
+    var ai = { scope: 'one', plan: null, undo: null, busy: false, pick: 0 };
+    var dlg = $('aiDlg');
+    $('aiChips').innerHTML = LA.CHIPS.map(function (c, i) { return '<button type="button" data-chip="' + i + '">' + esc(c.t) + '</button>'; }).join('');
+    $('aiProvider').innerHTML = Object.keys(RA.PROVIDERS).map(function (k) { return '<option value="' + k + '">' + esc(RA.PROVIDERS[k].name) + '</option>'; }).join('');
+    $('aiProvider').value = kget(lsx, 'provider') || 'gemini';
+    $('aiRemember').checked = kget(lsx, 'remember') === '1';
+    function aiProv() { return $('aiProvider').value; }
+    function aiKey() { return $('aiKey').value.trim(); }
+    function aiLoadProv() {
+        var p = aiProv(), info = RA.PROVIDERS[p];
+        $('aiModel').value = kget(lsx, 'model:' + p) || info.models[0];
+        $('aiModelList').innerHTML = info.models.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('');
+        $('aiKey').value = kget(ss, 'key:' + p) || kget(lsx, 'key:' + p) || '';
+        $('aiKey').placeholder = info.keyHint;
+        $('aiKeyLink').href = info.keyUrl; $('aiKeyLink').textContent = info.keySite + '에서 키 만들기 ↗';
+        aiSetSum();
+    }
+    function aiSetSum() {
+        var ok = !!aiKey();
+        $('aiSetSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[aiProv()].name + ' · ' + $('aiModel').value.trim() : '키를 넣어 주세요');
+        if (!ok) $('aiSet').open = true;
+    }
+    function aiSaveKey() {
+        var p = aiProv(), k = aiKey(), rem = $('aiRemember').checked;
+        kput(lsx, 'remember', rem ? '1' : ''); kput(ss, 'key:' + p, k); kput(lsx, 'key:' + p, rem ? k : '');
+        if (k && /API 키/.test($('aiMsg').textContent)) $('aiMsg').textContent = '';
+        aiSetSum();
+    }
+    $('aiProvider').addEventListener('change', function () { kput(lsx, 'provider', aiProv()); aiLoadProv(); });
+    $('aiModel').addEventListener('change', function () { kput(lsx, 'model:' + aiProv(), $('aiModel').value.trim()); aiSetSum(); });
+    $('aiKey').addEventListener('input', aiSaveKey);
+    $('aiRemember').addEventListener('change', function () {
+        if ($('aiRemember').checked && !confirm('이 브라우저에 키를 기억할까요? 이 컴퓨터를 다른 사람도 쓰면 키를 볼 수 있어요.')) { $('aiRemember').checked = false; return; }
+        aiSaveKey();
+    });
+
+    function aiSetScope(sc) {
+        ai.scope = sc;
+        var list = st.stages[st.stage] || [], vis = list.filter(function (e) { return !e.hide; }).length, e = cur();
+        Array.prototype.forEach.call($('aiScope').querySelectorAll('[data-scope]'), function (b) {
+            b.setAttribute('aria-pressed', String(b.dataset.scope === sc));
+            if (b.dataset.scope === 'one') { b.disabled = !e || !!e.hide; b.textContent = '이 장만' + (e && !e.hide ? ' (' + (visIndex(e) + 1) + '번 · ' + LS.plain(val(e, 'title')).slice(0, 14) + ')' : ''); }
+            else b.textContent = '이 단계 전체 (' + vis + '장)';
+        });
+    }
+    function visIndex(e) { return st.stages[st.stage].filter(function (x) { return !x.hide; }).indexOf(e); }
+    $('aiScope').addEventListener('click', function (ev) { var b = ev.target.closest('[data-scope]'); if (b && !b.disabled) aiSetScope(b.dataset.scope); });
+    $('aiChips').addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-chip]'); if (!b) return;
+        var q = LA.CHIPS[Number(b.dataset.chip)].q, t = $('aiReq');
+        t.value = t.value.trim() ? t.value.trim() + '\n' + q : q; t.focus();
+    });
+    function aiShow(pane) { $('aiAskPane').hidden = pane !== 'ask'; $('aiResPane').hidden = pane !== 'res'; }
+    $('btnAI').addEventListener('click', function () {
+        if (!st.exp) return;
+        var e = cur();
+        aiLoadProv(); aiSetScope(e && !e.hide ? 'one' : 'stage'); aiShow('ask');
+        $('aiMsg').textContent = '';
+        if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+        (aiKey() ? $('aiReq') : $('aiKey')).focus();
+    });
+    function aiClose() { if (ai.busy) return; if (dlg.open && dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+    $('aiClose').addEventListener('click', aiClose);
+    dlg.addEventListener('cancel', function (ev) { if (ai.busy) ev.preventDefault(); });
+    dlg.addEventListener('click', function (ev) { if (ev.target === dlg) aiClose(); });   // 바깥(어두운 곳) 누르면 닫힘
+    $('aiBackAsk').addEventListener('click', function () { aiShow('ask'); $('aiReq').focus(); });
+
+    // 범위: 이 장만 = [고른 장], 이 단계 전체 = 단계 목록 전부(숨긴 장은 AI 에게 안 보내고 그대로)
+    function aiWindow() {
+        var list = st.stages[st.stage];
+        if (ai.scope === 'stage') return { from: 0, to: list.length };
+        return { from: st.sel, to: st.sel + 1 };
+    }
+    function otherAsks(skip) {   // 다른 장의 물음 (같은 것을 두 번 묻지 않게)
+        var out = [];
+        st.keys.forEach(function (k) {
+            var vi = 0;
+            st.stages[k].forEach(function (e) {
+                if (e.hide) return; vi++;
+                if (skip && skip.indexOf(e) >= 0) return;
+                var q = val(e, 'ask'); if (LS.plain(q)) out.push({ where: stageName(k) + ' ' + vi + '번 장', ask: q, e: e });
+            });
+        });
+        return out;
+    }
+    function aiAsk(request) {
+        var req = String(request || $('aiReq').value).trim();
+        if (!req) { $('aiMsg').textContent = '✏️ 무엇을 고칠지 써 주세요 (아래 단추를 눌러도 돼요).'; $('aiReq').focus(); return; }
+        if (!aiKey()) { $('aiMsg').textContent = '🔑 API 키를 넣어 주세요.'; $('aiSet').open = true; $('aiKey').focus(); return; }
+        var w = aiWindow(), list = st.stages[st.stage], win = list.slice(w.from, w.to), vis = win.filter(function (e) { return !e.hide; });
+        if (!vis.length && ai.scope === 'one') { $('aiMsg').textContent = '숨긴 장은 고칠 수 없어요. 👁 로 보이게 한 뒤 해 주세요.'; return; }
+        var pr = LA.buildPrompt({ expName: CC.EXPS[st.exp].name, stageName: stageName(st.stage), scope: ai.scope, request: req, slides: vis, others: otherAsks(win) });
+        ai.busy = true; $('aiGo').disabled = true; $('aiFix').disabled = true; $('aiApply').disabled = true;
+        aiShow('ask'); $('aiMsg').textContent = '⏳ AI 가 고친 안을 쓰는 중… (10~60초)';
+        var exp = st.exp, stage = st.stage, sel = st.sel, scope = ai.scope;
+        return RA.callAI({ provider: aiProv(), model: $('aiModel').value.trim(), key: aiKey(), system: pr.system, user: pr.user, maxTokens: pr.maxTokens, timeoutMs: 150000 }).then(function (r) {
+            ai.busy = false; $('aiGo').disabled = false; $('aiFix').disabled = false; $('aiApply').disabled = false;
+            if (st.exp !== exp || st.stage !== stage) { $('aiMsg').textContent = '실험·단계를 바꿔서 이 답은 버렸어요.'; return; }
+            if (!r.ok) { $('aiMsg').textContent = '⚠ ' + r.error; return; }
+            var p = LA.parseReply(r.text);
+            if (!p.ok) { $('aiMsg').textContent = '⚠ ' + p.error; return; }
+            var res = LA.applyPlan(win, p.slides);
+            var after = list.slice(0, w.from).concat(res.list, list.slice(w.to));
+            var offset = list.slice(0, w.from).filter(function (e) { return !e.hide; }).length;
+            ai.plan = { exp: exp, stage: stage, sel: sel, scope: scope, req: req, w: w, list: after, rows: res.rows, notes: res.notes, summary: p.summary, offset: offset,
+                problems: LA.check(after, otherAsks(list), res.touched) };
+            ai.pick = 0; $('aiMsg').textContent = '';
+            aiDrawResult();
+        });
+    }
+    $('aiGo').addEventListener('click', function () { aiAsk(); });
+    $('aiFix').addEventListener('click', function () { if (ai.plan) { $('aiReq').value = LA.fixRequest(ai.plan.req, ai.plan.problems); aiAsk(); } });
+
+    var TYPE = { edit: '✏️ 고침', same: '그대로', 'new': '➕ 새 장', hide: '🙈 숨김', remove: '🗑 지움' };
+    function fieldShow(f, v) {
+        if (v == null || v === '') return '<span class="note">(없음)</span>';
+        if (f === 'vars') return esc('바꿀 것: ' + v.change + ' / 같게: ' + (v.keep || []).join(', ') + ' / 잴 것: ' + v.measure);
+        if (f === 'resp') return esc(v.type === 'pick' ? '고르기: ' + (v.choices || []).map(function (c, i) { return (i === v.answer ? '✅' : '') + c; }).join(' · ') : '짧은 글');
+        if (f === 'title' || f === 'kind') return esc(f === 'kind' ? (LS.KINDS[v] || v) : v);
+        return LS.sanitize(v);
+    }
+    function aiDrawResult() {
+        var P = ai.plan;
+        aiShow('res');
+        $('aiSummary').textContent = '🤖 ' + (P.summary || '고친 안이에요.');
+        var bad = P.problems, notes = P.notes;
+        $('aiChecks').innerHTML = (bad.length ? '<p class="le-bad">⚠ 규칙 점검: ' + bad.length + '곳이 걸렸어요 (적용은 할 수 있어요)</p><ul>' + bad.map(function (p) { return '<li>' + esc(stageName(P.stage)) + ' ' + p.at + '번 장 — ' + esc(p.msg) + '</li>'; }).join('') + '</ul>'
+            : '<p class="le-good">✅ 규칙 점검 통과 — 한 장 80자 안 · 풀이 80자 안 · 같은 물음 없음</p>') +
+            (notes.length ? '<ul class="note">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '');
+        $('aiFix').hidden = !bad.length;
+        var changed = P.rows.filter(function (r) { return r.type !== 'same'; }).length;
+        $('aiDiff').innerHTML = P.rows.map(function (r, i) {
+            var no = r.after ? (P.offset + r.at) + '번' : '(원래 ' + (P.offset + r.n) + '번)';
+            var h = '<li class="le-dcard t-' + r.type + (i === ai.pick ? ' on' : '') + '"><button type="button" class="le-dhead" data-row="' + i + '" aria-pressed="' + (i === ai.pick) + '">' +
+                '<span class="le-tag">' + TYPE[r.type] + '</span> <b>' + no + '</b> ' + esc((r.after || r.before).title) + (r.moved ? ' <small class="note">↕ 자리 옮김</small>' : '') + '</button>';
+            if (r.type === 'edit') h += r.fields.map(function (f) { return '<div class="le-dfield"><small>' + esc(LA.NAMES[f] || f) + '</small><div class="le-del">' + fieldShow(f, r.before[f]) + '</div><div class="le-ins">' + fieldShow(f, r.after[f]) + '</div></div>'; }).join('');
+            if (r.type === 'new') h += ['body', 'ask', 'reveal', 'note', 'resp'].filter(function (f) { return r.after[f]; }).map(function (f) { return '<div class="le-dfield"><small>' + esc(LA.NAMES[f]) + '</small><div class="le-ins">' + fieldShow(f, r.after[f]) + '</div></div>'; }).join('');
+            if (r.type === 'hide') h += '<p class="note">기본 장이라 지우지 않고 숨겨요 (👁 로 다시 보이게 할 수 있어요).</p>';
+            return h + '</li>';
+        }).join('') + (changed ? '' : '<li class="note">바뀐 곳이 없어요. 부탁을 고쳐 다시 해 보세요.</li>');
+        $('aiApply').disabled = !changed;
+        aiPreview();
+        $('aiApply').focus();
+    }
+    $('aiDiff').addEventListener('click', function (ev) { var b = ev.target.closest('[data-row]'); if (!b) return; ai.pick = Number(b.dataset.row); aiDrawResult(); });
+    var aiFrame = null;
+    function aiPreview() {
+        var P = ai.plan, r = P.rows[ai.pick], box = $('aiPrevBox'), fr = $('aiPrevFrame');
+        var w = box.clientWidth || 480, sc = w / 1280;
+        fr.style.width = '1280px'; fr.style.height = '720px'; fr.style.transform = 'scale(' + sc + ')'; box.style.height = Math.round(720 * sc) + 'px';
+        if (!aiFrame) aiFrame = new Promise(function (res) {
+            fr.addEventListener('load', function () { res(fr.contentDocument); }, { once: true });
+            fr.srcdoc = '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><link rel="stylesheet" href="../css/lab-base.css"><link rel="stylesheet" href="../css/lesson-slides.css">' +
+                '<style>html,body{margin:0;height:100%;background:var(--c-bg)}body{padding:2vh;box-sizing:border-box}#deck{height:100%}</style></head><body><div id="deck" class="ls-deck"></div></body></html>';
+        });
+        aiFrame.then(function (d) {
+            var deck = d.getElementById('deck'), visible = P.list.filter(function (x) { return !x.hide; });
+            var e = r && r.after ? visible[P.offset + r.at - 1] : null;
+            $('aiPrevNo').textContent = e ? (P.offset + r.at) + '번 장' + (LS.plain(val(e, 'reveal')) ? ' · 풀이까지' : '') : '숨기거나 지운 장';
+            if (!e) { deck.innerHTML = '<p class="ls-wait">🙈 발표 보기에 나오지 않아요</p>'; return; }
+            var slide = LS.imgSlide(LS.entrySlide(e), st.imgs);
+            deck.innerHTML = LS.render(slide, !!slide.reveal, { i: visible.indexOf(e), n: visible.length, stageName: stageName(P.stage) });
+            LS.fit(deck);
+        });
+    }
+    $('aiApply').addEventListener('click', function () {
+        var P = ai.plan; if (!P || st.exp !== P.exp) return;
+        ai.undo = { exp: P.exp, stage: P.stage, sel: P.sel, list: LA.cloneList(st.stages[P.stage]) };
+        st.stages[P.stage] = P.list;
+        if (st.stage !== P.stage) st.stage = P.stage;
+        var first = P.rows.filter(function (r) { return r.type !== 'same' && r.after; })[0];
+        st.sel = first ? P.list.indexOf(P.list.filter(function (x) { return !x.hide; })[P.offset + first.at - 1]) : Math.min(P.sel, P.list.length - 1);
+        if (st.sel < 0) st.sel = 0;
+        ai.plan = null;
+        setDirty(true); drawStages(); drawList(); drawForm(); preview();
+        $('btnAIUndo').hidden = false;
+        $('saveMsg').textContent = '🤖 AI 가 고친 안을 넣었어요. 미리보기로 확인하고 💾 저장해야 남아요.';
+        aiClose();
+    });
+    $('btnAIUndo').addEventListener('click', function () {
+        var U = ai.undo; if (!U || U.exp !== st.exp) { $('btnAIUndo').hidden = true; return; }
+        st.stages[U.stage] = U.list; st.stage = U.stage; st.sel = Math.min(U.sel, U.list.length - 1);
+        ai.undo = null; $('btnAIUndo').hidden = true;
+        setDirty(true); drawStages(); drawList(); drawForm(); preview();
+        $('saveMsg').textContent = '↶ AI 가 고치기 전으로 되돌렸어요.';
+    });
 
     // ---------- 저장·되돌리기 ----------
     $('btnSave').addEventListener('click', function () {
