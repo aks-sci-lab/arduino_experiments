@@ -203,7 +203,7 @@
         var step = kind === 'acc' ? 2 : 1;
         var full = [];
         for (var i = 0; i + step < cr.length; i += step) full.push({ t0: cr[i], t1: cr[i + step], T: cr[i + step] - cr[i] });
-        if (!full.length) { res.error = '흔들림이 감지되지 않았습니다. 진자가 충분히 흔들렸는지, 고른 축이 맞는지 확인하세요.'; return res; }
+        if (!full.length) { res.error = '진동이 감지되지 않았습니다. 진자가 충분히 흔들렸는지, 고른 축이 맞는지 확인하세요.'; return res; }
         // 손으로 놓는 순간 등 튀는 값 빼기: 중앙값에서 25% 넘게 벗어난 주기
         var md = median(full.map(function (p) { return p.T; }));
         var good = full.filter(function (p) { return Math.abs(p.T - md) <= 0.25 * md; });
@@ -399,7 +399,7 @@
         var k = {}; (points || []).forEach(function (p) { if (p.L > 0) k[Math.round(p.L * 1000)] = 1; });
         return Object.keys(k).length;
     }
-    // 길이가 하나뿐이고 진폭(없으면 메모)이 다르면: 값마다 T 평균 → 차이가 흔들림보다 큰지
+    // 길이가 하나뿐이고 진폭(없으면 메모)이 다르면: 값마다 T 평균 → 차이가 오차보다 큰지
     function compareSameL(points) {
         var ok = (points || []).filter(function (p) { return p.L > 0 && p.T > 0; });
         if (ok.length < 2 || lengthKinds(ok) !== 1) return null;

@@ -259,7 +259,7 @@
         };
     }
 
-    // ---------- 같은 조건 반복 묶기 · '차이가 흔들림보다 큰가요?' (2026-11-27 가상 수업 2차) ----------
+    // ---------- 같은 조건 반복 묶기 · '차이가 오차보다 큰가요?' (2026-11-27 가상 수업 2차) ----------
     // 조건 = 회차에 이미 있는 칸: 두 비커 액체·질량, 뜨거운 물 위치(작은/큰 비커), 비커·단열 메모, 비커 재질,
     //        처음 온도(측정값이라 같은 조건 반복이어도 조금씩 달라 tempTol °C 안이면 같다고 봄)
     var COND_NAMES = { liquid: '액체 종류', mass: '물의 질량', pos: '뜨거운 물 위치', temp: '처음 온도', vessel: '비커 재질·단열', mat: '비커 재질·단열' };
@@ -312,7 +312,7 @@
     // runs: [{ title, meta, samples }] → { groups, pairs, rep }
     //  groups[i] = { no(1부터), runs:[title], parts, hot, cold, memo, tEq:{n,mean,lo,hi,range}, tau:{…}|null }
     //  pairs[i] = { a, b(그룹 번호), changed:[이름], mix(두 가지 넘게 바뀜), tEq:{diff, jitter, verdict}, tau:{…} }
-    //  verdict: 'clear' 차이 > 흔들림 / 'unclear' 차이 ≤ 흔들림 / 'norep' 두 조건 중 하나라도 반복이 없음
+    //  verdict: 'clear' 차이 > 오차 / 'unclear' 차이 ≤ 오차 / 'norep' 두 조건 중 하나라도 반복이 없음
     function repeatGroups(runs, opts) {
         var tempTol = opts && Number(opts.tempTol) > 0 ? Number(opts.tempTol) : 3;
         var groups = [];

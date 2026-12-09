@@ -1,4 +1,4 @@
-// 열평형: 같은 조건 반복 묶기 · '차이가 흔들림보다 큰가요?' 계산 (js/thermal-equilibrium-math.js repeatGroups)
+// 열평형: 같은 조건 반복 묶기 · '차이가 오차보다 큰가요?' 계산 (js/thermal-equilibrium-math.js repeatGroups)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const M = require('../js/thermal-equilibrium-math.js');
@@ -27,16 +27,16 @@ test('같은 조건 회차를 묶어 평균·범위·회차 수', () => {
     assert.equal(r.pairs.length, 1);
     assert.deepEqual(r.pairs[0].changed, ['물의 질량']);
     assert.equal(r.pairs[0].mix, false);
-    assert.equal(r.pairs[0].tEq.verdict, 'clear', '차이 9.5 > 흔들림 1');
+    assert.equal(r.pairs[0].tEq.verdict, 'clear', '차이 9.5 > 오차 1');
     assert.equal(r.rep, true);
 });
 
-test('차이가 흔들림 안이면 아직 말하기 어려움, 경계(차이 = 흔들림)도 어려움', () => {
+test('차이가 오차 안이면 아직 말하기 어려움, 경계(차이 = 오차)도 어려움', () => {
     const lid = { vessel: '스티로폼 + 뚜껑' };
     const a = M.repeatGroups([run('A1', {}, 65, 20, 41), run('A2', {}, 65, 20, 42), run('B1', lid, 65, 20, 41.8), run('B2', lid, 65, 20, 42.2)]);
     assert.equal(a.pairs[0].tEq.verdict, 'unclear');
     assert.deepEqual(a.pairs[0].changed, ['비커 재질·단열']);
-    // 경계: 평균 41.5 vs 42.5, 흔들림 1.0 → 차이 = 흔들림
+    // 경계: 평균 41.5 vs 42.5, 오차 1.0 → 차이 = 오차
     const b = M.repeatGroups([run('A1', {}, 65, 20, 41), run('A2', {}, 65, 20, 42), run('B1', lid, 65, 20, 42), run('B2', lid, 65, 20, 43)]);
     assert.ok(Math.abs(b.pairs[0].tEq.diff - b.pairs[0].tEq.jitter) < 0.02, b.pairs[0].tEq.diff + ' vs ' + b.pairs[0].tEq.jitter);
     assert.equal(b.pairs[0].tEq.verdict, 'unclear');

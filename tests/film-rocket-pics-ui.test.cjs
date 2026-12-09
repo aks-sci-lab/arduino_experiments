@@ -123,7 +123,7 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         await P.evaluate(() => window.__filmRocket.show('t1-cond')); await P.waitForSelector('#ev-app[data-screen="t1-cond"]');
         assert.match(await P.textContent('[data-pick-plan="1"]'), new RegExp(plan2[1] + ' mL'), '바꾼 계획의 ②');
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = []; });
-        // 2차시: 몸체 무게 = 점토 공, 날개 = 날개 그림
+        // 2차시: 몸체 질량 = 점토 공, 날개 = 날개 그림
         await P.evaluate(() => window.__filmRocket.show('t2-var')); await go(P, 't2-var');
         await P.click('.ev-choice[data-k="mass"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
         const clay = slot => P.$$eval('[data-plan-slot="' + slot + '"] .ev-pic circle[fill="#a1887f"]', e => e.length);

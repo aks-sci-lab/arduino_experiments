@@ -928,7 +928,7 @@ let viewRun = null;                         // 📈 보기로 띄운 회차 { ke
 
 /* 바꾼 것 ① / ② (2026-12-09 자유낙하 가상 수업: 결과 표에서 어느 회차가 ①·② 인지 몰라 견주지 못함, 평균은 둘을 섞음)
    - 5. 데이터 '이 회차는' 고르기 → 회차에 val(1·2) · 조 공유 요약 '조건'
-   - 6. 결과: 값마다 평균 · ↕ 범위 · 회차 수, 두 값 모두 2번 이상이면 '차이 ↔ 흔들림' */
+   - 6. 결과: 값마다 평균 · ↕ 범위 · 회차 수, 두 값 모두 2번 이상이면 '차이 ↔ 오차' */
 const IN_CLASS = !!new URLSearchParams(location.search).get('c');
 const PHONE_LINK = new URLSearchParams(location.search).get('role') === 'phone';
 function varPlan() {
@@ -1097,7 +1097,7 @@ function renderGroupResults() {
     if (ps.a.n || ps.b.n) {
         // ① · ② 를 섞어 평균 내지 않음 — 값마다 평균 · ↕ 범위
         const pl = varPlan(), cell = (v, x) => x.n ? `<b>${esc(valLabel(v, ''))}</b> g 평균 <b>${x.mean.toFixed(2)}</b> m/s² · ↕ 범위 ${x.range.toFixed(2)} · ${x.n}번` : `<b>${esc(valLabel(v, ''))}</b> 아직 안 잼`;
-        const V = { big: '✅ ①·② 의 차이가 같은 조건 반복의 흔들림(↕)보다 커요 — 달라졌다고 말할 수 있어요.', small: '🤏 ①·② 의 차이가 흔들림(↕) 안이에요 — 거의 같다고 볼 수 있어요.', more: '🔁 같은 조건으로 한 번 더 찍으면, 차이가 흔들림보다 큰지 견줄 수 있어요 (값마다 2번 이상).' };
+        const V = { big: '✅ ①·② 의 차이가 같은 조건 반복의 오차 범위(↕)보다 커요 — 달라졌다고 말할 수 있어요.', small: '🤏 ①·② 의 차이가 오차 범위(↕) 안이에요 — 거의 같다고 볼 수 있어요.', more: '🔁 같은 조건으로 한 번 더 찍으면, 차이가 오차보다 큰지 견줄 수 있어요 (값마다 2번 이상).' };
         pairEl.innerHTML = (pl && pl.name ? `<small>바꾼 것: ${esc(pl.name)}</small><br>` : '') + cell(1, ps.a) + '<br>' + cell(2, ps.b) + (ps.verdict ? `<br><span class="ff-verdict ${ps.verdict}">${V[ps.verdict]}</span>` : '');
         pairEl.hidden = false;
         document.getElementById('group-mean').textContent = '';

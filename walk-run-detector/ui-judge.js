@@ -102,7 +102,7 @@ function renderVerdict(r) {
   if (r.label === 'idle') {
     v.dataset.state = 'still';
     $('verdict-label').textContent = '움직임 없음';
-    $('verdict-reason').textContent = `흔들림이 거의 없어 분류하지 않았습니다 (σ ${f.std.toFixed(2)} < 0.5)`;
+    $('verdict-reason').textContent = `움직임(표준편차)이 거의 없어 분류하지 않았습니다 (σ ${f.std.toFixed(2)} < 0.5)`;
   } else if (r.label === 'none') {
     v.dataset.state = 'idle';
     $('verdict-label').textContent = '모델 없음';

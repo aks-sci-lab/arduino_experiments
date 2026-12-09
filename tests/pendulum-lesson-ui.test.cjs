@@ -153,7 +153,7 @@ test('진자 분석 계산: 튀는 측정 · 가장 먼 점 · 길이 가짓수 
     assert.equal(PM.lengthKinds([{ L: 0.7 }, { L: 0.7 }, { L: 0.9 }]), 2);
     const amp = [5, 10, 20, 30].map((a, i) => ({ id: 'b' + i, L: 0.8, T: T(0.8, a), Tstd: 0.006, amplitude: a }));
     const c = PM.compareSameL(amp);
-    assert.equal(c.by, 'amp'); assert.equal(c.rows.length, 4); assert.equal(c.differ, true, '30° 는 흔들림보다 길어짐');
+    assert.equal(c.by, 'amp'); assert.equal(c.rows.length, 4); assert.equal(c.differ, true, '30° 는 오차보다 길어짐');
     const small = [5, 8].map((a, i) => ({ id: 'c' + i, L: 0.8, T: T(0.8, a), Tstd: 0.006, amplitude: a }));
     assert.equal(PM.compareSameL(small).differ, false, '5°·8° 는 거의 같음');
     assert.equal(PM.compareSameL(clean), null, '길이가 여럿이면 견주기 안 함');
