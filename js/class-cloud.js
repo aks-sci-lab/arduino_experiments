@@ -45,6 +45,7 @@
         qdot: { name: '탄소 양자점 형광 실험', icon: '🌈', page: 'projects/quantum-dot.html', steps: STEPS7, ready: true, flows: true },
         // 열평형 실험 (큰 비커·작은 비커, 무선 온도 센서 2대, 중3 기본 + 고2 심화, 7단계·가설연역)
         thermal: { name: '열평형 실험 (큰 비커 · 작은 비커)', icon: '🌡️', page: 'projects/thermal-equilibrium.html', steps: STEPS7, ready: true, flows: true },
+        vrocket: { name: '발포 비타민 로켓 (고등 · 가설 검증)', icon: '🚀', page: 'projects/vitamin-rocket.html', steps: STEPS7, ready: true, flows: true },
         // 가족 행사 (행사형 화면): 조를 미리 나누지 않고 가족이 팀 이름을 정해 들어옴 (team: true → 수업 만들 때 '팀 수'·예비 실험 값)
         // 교사 연수 (2026-12-09): 전자칠판 설명 장 + 참여 교사 노트북(projects/training.html). 단계 = 시작·1부·2부·3부·마무리
         training: { name: '교사 연수: 웹앱 하나로 끝내는 과학실험 수업', icon: '🧑‍🏫', page: 'projects/training.html', steps: { intro: '시작', p1: '1부 학생으로 체험', p2: '2부 교사 눈으로', p3: '3부 만들어 보기', wrap: '마무리' }, gate: ['intro', 'p1', 'p2', 'p3', 'wrap'], ready: true },

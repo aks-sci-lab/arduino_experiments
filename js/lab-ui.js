@@ -77,7 +77,8 @@
         ] }
     };
     var FLOW_KEY = 'lab-flow';
-    function flowPref() { try { var f = localStorage.getItem(FLOW_KEY); return FLOWS[f] ? f : 'report'; } catch (e) { return 'report'; } }
+    // def: 이 브라우저에 고른 적이 없을 때 쓸 방법 (initSteps 의 defaultFlow, 예: 발포 비타민 로켓은 가설연역)
+    function flowPref(def) { var d = FLOWS[def] ? def : 'report'; try { var f = localStorage.getItem(FLOW_KEY); return FLOWS[f] ? f : d; } catch (e) { return d; } }
     var activeSteps = null, pendingFlow = null;
     // 수업(js/class-share.js)이 진행 방법을 정함. 단계 부품이 아직 없으면 기억했다가 initSteps 때 씀
     function setFlow(flow, o) {
@@ -97,7 +98,7 @@
         var canFlow = !!opts.flows && panelOrder.join() === 'purpose,theory,materials,procedure,data,result,conclusion';
         var flow = 'report', locked = false;
         if (canFlow) {
-            flow = flowPref();
+            flow = flowPref(opts.defaultFlow);
             var fh = /[?&]flow=(hd|report)\b/.exec(location.search);
             if (fh) flow = fh[1];
             if (pendingFlow) { flow = pendingFlow.flow; locked = !!pendingFlow.o.lock; pendingFlow = null; }

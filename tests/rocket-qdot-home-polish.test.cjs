@@ -1,5 +1,5 @@
 // 2차 PR 회귀 시험 (2026-11-27 글자 확인 → 동작 확인으로 바꿈):
-// 로켓(날개·앞코 장, 화면 켜짐 유지 WakeLock, 일반 탭 안내) · 양자점(시감도 안내, 몰비 노트, AI expGuide·temperature) · 메인(24인치 5칸, 명암비, <main> 하나, 받은 글 esc)
+// 로켓(날개·앞코 장, 화면 켜짐 유지 WakeLock, 일반 탭 안내) · 양자점(시감도 안내, 몰비 노트, AI expGuide·temperature) · 메인(24인치 6칸, 명암비, <main> 하나, 받은 글 esc)
 // 도전 영상 '끝까지 확인했어요' 표시는 tests/film-rocket-media-ui.test.cjs 가 실제 영상 'ended' 로 확인
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -144,7 +144,7 @@ const FAKE_FIREBASE = `window.firebase = {
   }; } }; }
 };`;
 
-test('메인 화면: 받은 이름·오류 글은 글자로만(실행 안 됨) · <main> 하나 · 구글 단추 명암비 · 24인치 보고서 실험 5칸', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+test('메인 화면: 받은 이름·오류 글은 글자로만(실행 안 됨) · <main> 하나 · 구글 단추 명암비 · 24인치 보고서 실험 6칸', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
     const E = await setup();
     try {
         const P = await E.ctx({ viewport: { width: 1920, height: 1080 } }, 'P', { fn: () => { localStorage.setItem('home-role:v1', 'teacher'); } }, async c => {
@@ -175,11 +175,11 @@ test('메인 화면: 받은 이름·오류 글은 글자로만(실행 안 됨) �
         const lum = s => { const [r, g, b] = s.match(/\d+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
         const L1 = lum(c.bg), L2 = lum(c.fg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
         assert.ok(ratio >= 4.5, '명암비 ' + ratio.toFixed(2));
-        // 24인치: 보고서 실험 격자 5칸(두 줄은 tests/home-roles-ui.test.cjs)
+        // 24인치: 보고서 실험 격자 6칸(실험 11개 → 6+5 두 줄, 줄 수는 tests/home-roles-ui.test.cjs)
         const cols = await P.evaluate(() => getComputedStyle(document.querySelector('.report-grid')).gridTemplateColumns.split(' ').length);
-        assert.equal(cols, 5);
+        assert.equal(cols, 6);
         await P.setViewportSize({ width: 1366, height: 768 });
-        assert.equal(await P.evaluate(() => getComputedStyle(document.querySelector('.report-grid')).gridTemplateColumns.split(' ').length), 5, '노트북도 5칸(5+4)');
+        assert.equal(await P.evaluate(() => getComputedStyle(document.querySelector('.report-grid')).gridTemplateColumns.split(' ').length), 5, '노트북은 5칸');
         assert.deepEqual(E.errors, []);
     } finally { await E.close(); }
 });
