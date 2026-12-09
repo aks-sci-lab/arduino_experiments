@@ -344,7 +344,8 @@
                 var keys = items.map(function (x) { return x.rowId; }), phoneNew = 0;   // 새 측정만 (다시 보낸 측정은 세지 않음)
                 if (run.seen) items.forEach(function (x, i) { if (isPhoneDevice(x.device) && !run.seen[keys[i]]) phoneNew++; });
                 run.seen = {}; keys.forEach(function (k) { run.seen[k] = 1; });
-                return { ok: true, changed: changed, others: Object.keys(others).length, points: items.reduce(function (n, x) { return n + x.n; }, 0), phoneNew: phoneNew };
+                var phoneAll = items.filter(function (x) { return isPhoneDevice(x.device); }).length;
+                return { ok: true, changed: changed, others: Object.keys(others).length, points: items.reduce(function (n, x) { return n + x.n; }, 0), phoneNew: phoneNew, phoneAll: phoneAll };
             });
         }
         async function pull(quiet) {
@@ -370,6 +371,7 @@
             run.fails = 0; run.lastOk = new Date();
             liveWatch(group);
             if (r.phoneNew) { notifyPhone(r.phoneNew); }
+            else if (r.phoneAll) { var cst0 = document.getElementById('cs-cardst'); if (cst0 && /기다리는 중/.test(cst0.textContent)) cst0.innerHTML = '✅ 폰에서 받은 측정 <b>' + r.phoneAll + '개</b> — 더 보내면 저절로 들어와요'; }
             if (!keepMsg || r.changed) setStatus((r.phoneNew ? '🆕 폰에서 새 측정 ' + r.phoneNew + '개가 들어왔어요' : r.changed ? '🆕 다른 노트북의 값을 합쳤습니다' : '🟢 연결됨') + ' · 같은 조의 다른 노트북 ' + (r.others || 0) + '대, 불러온 값 ' + (r.points || 0) + '개' +
                 (r.newItems ? ', 새 항목 ' + r.newItems + '개' : '') + ' <span class="cs-note">(마지막 확인 ' + timeText(run.lastOk) + (st.auto ? ', ' + pollSec() + '초마다 확인' : '') + ')</span>');
             render();
@@ -901,7 +903,7 @@
             if (!dlg) {
                 dlg = document.createElement('div');
                 dlg.className = 'cs-dlg'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-label', '폰으로 측정하기 QR');
-                dlg.innerHTML = '<div class="cs-dlg-in"><h2>📱 폰으로 측정하기</h2><p class="cs-note">폰 카메라로 QR 을 찍으면 측정 화면이 이 조(<b id="cs-dgroup"></b>)로 열려요. 폰에서 측정을 저장하면 몇 초 안에 이 노트북에 들어와요.</p>' +
+                dlg.innerHTML = '<div class="cs-dlg-in"><h2>📱 폰으로 측정하기</h2><p class="cs-note">폰 카메라로 QR 을 찍으면 측정 화면이 이 조(<b id="cs-dgroup"></b>)로 열려요. 폰에서 측정을 저장하면 몇 초 안에 이 ' + devWord() + '에 들어와요.</p>' +
                     '<div id="cs-qr" class="cs-qr"></div><p class="cs-link"><a id="cs-plink" target="_blank" rel="noopener"></a></p>' +
                     '<div class="cs-row"><button type="button" id="cs-pcopy" class="cs-btn secondary">🔗 주소 복사</button><button type="button" id="cs-pclose" class="cs-btn">닫기</button></div></div>';
                 document.body.appendChild(dlg);
@@ -952,7 +954,7 @@
             if (cardEl.dataset.link === link && document.getElementById('cs-cardqr')) return;
             cardEl.dataset.link = link;
             cardEl.innerHTML = '<div class="cs-pcard"><div class="cs-qr" id="cs-cardqr"></div><div class="cs-pcard-txt">' +
-                '<p><b>폰 카메라로 QR 을 찍으세요.</b> 폰에서 측정하고 보낼 회차를 골라 📤 보내면 몇 초 안에 이 노트북에 들어와요.</p>' +
+                '<p><b>폰 카메라로 QR 을 찍으세요.</b> 폰에서 측정하고 보낼 회차를 골라 📤 보내면 몇 초 안에 이 ' + devWord() + '에 들어와요.</p>' +
                 '<p class="cs-note">조 코드 <b>' + esc(st.group) + '</b> · <a target="_blank" rel="noopener" href="' + esc(link) + '">폰 주소</a></p>' +
                 '<p class="cs-note" id="cs-cardst">⏳ 폰에서 오는 측정을 기다리는 중</p></div></div>';
             if (!st.auto) { st.auto = true; saveSt(); render(); }
@@ -974,6 +976,8 @@
             renderCard();
             return cardEl;
         }
+        // 이 기기를 부르는 말 (2026-12-09 자유낙하 가상 수업: 태블릿에도 '이 노트북에'로 나옴)
+        function devWord() { var k = window.LabUI && LabUI.device ? (LabUI.device() || {}).kind : ''; return k === 'tablet' ? '태블릿' : k === 'phone' ? '폰' : '노트북'; }
         function notifyPhone(n) {
             if (typeof opts.onPhoneData === 'function') { try { opts.onPhoneData(n); } catch (e) { /* 무시 */ } }
             var cst = document.getElementById('cs-cardst'); if (cst) cst.innerHTML = '🆕 <b>폰에서 새 측정 ' + n + '개</b>가 들어왔어요!';

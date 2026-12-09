@@ -425,6 +425,7 @@
     }
     function missedQuiz() {
         if (PRESENT || !(share && share.lessonUsed && share.lessonUsed())) return '';   // 발표용 옆 화면은 팀이 아님
+        if (lessonNow().stage === 'end') return '';   // 정리(4분)에서는 지나간 퀴즈로 한 화면 더 돌지 않음 (2026-12-09 전체 기능 가상 수업)
         var at = lessonNow().key || '', inSeq = SEQ[at] || [];
         if (st.miss && st.miss.at === at) return quizTried(st.miss.k) ? '' : 'q-' + st.miss.k;
         for (var i = 0; i < MISSABLE.length; i++) {
@@ -1923,7 +1924,7 @@
             return '<div class="ev-cmp' + (c.sparkle ? ' spark' : '') + (again ? ' again' : '') + '"><h3>' + esc(c.word) + (c.sparkle ? ' ✨' : '') + '</h3>' +
                 (again ? '<p class="ev-again ev-keep">🔁 <b>한 번 더 봐요</b> — 아직 헷갈리는 말이에요. 아래 뜻을 함께 소리 내어 읽어 봐요</p>' : '') +
                 '<p><span class="ev-tag">처음</span> ' + esc(M.optText(opts, c.first) || '–') + '</p><p><span class="ev-tag now">지금</span> ' + esc(M.optText(opts, c.last) || '–') + (c.lastOk ? ' ⭕' : '') + '</p>' +
-                '<p class="ev-small ev-keep" data-lesson-answer="' + k + '">📘 <b>' + esc(c.word) + '</b> = ' + esc(M.CONCEPTS[i].def) + '</p>' +
+                '<p class="ev-small ev-keep" data-lesson-answer="' + k + '">📘 <b>' + esc(c.word) + '</b> = ' + esc(String(M.CONCEPTS[i].def).replace(/^[^=]{1,12}=\s*/, '')) + '</p>' +   // 정의 글이 '힘 = …' 으로 시작 → 낱말을 두 번 쓰지 않게 (가상 수업 '힘 = 힘 =')
                 (easy ? '<p class="ev-easy ev-keep">🧒 쉬운 말 · ' + esc(easy) + '</p>' : '') + '</div>';
         }).join('') + '</div>' + nav('end-sentence', '다음: 우리 팀 정리 문장 →');
         return { html: html };
