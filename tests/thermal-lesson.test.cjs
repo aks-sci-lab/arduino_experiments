@@ -15,7 +15,9 @@ test('열평형 설명 장: 4차시 분량 · 80자 · 장마다 분 · 응답 �
     assert.deepEqual(LS.check('thermal', lesson), []);
     const text = h => String(h || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').length;
     const all = Object.values(st).flat();
-    assert.deepEqual(all.map(s => [s.title, text(s.body) + text(s.ask), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80), [], '80자 넘는 장');
+    // 변인 통제 장(kind 'vars')은 표 글도 셈 (2026-12-09 가상 수업: 205자 표)
+    const varsText = v => v ? text(v.change) + text(v.measure) + text(v.predict) + (v.keep || []).map(text).reduce((a, b) => a + b, 0) : 0;
+    assert.deepEqual(all.map(s => [s.title, text(s.body) + text(s.ask) + varsText(s.vars), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80), [], '80자 넘는 장');
     all.forEach(s => assert.ok(s.min > 0, s.title + ' 분'));
     // 차시: 1(목적·이론) 2(준비물·과정) 3(데이터·결과) 4(결론)
     [['purpose', 'theory'], ['materials', 'procedure'], ['data', 'result'], ['conclusion']].forEach((ks, i) => {
