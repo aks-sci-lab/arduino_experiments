@@ -11,7 +11,7 @@ const DIR = path.resolve(process.argv[2] || '/tmp/vc-qdot');
 fs.mkdirSync(path.join(DIR, 'student-view'), { recursive: true });
 
 // ── 짠 측정값 (시나리오 3장) ──
-function rng(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+function rng(seed) { let s = seed * 7919 + 12345; for (let i = 0; i < 5; i++) s = (s * 16807) % 2147483647; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 const truth = (heat, ratio, r) => ({
     peak: 452 + 0.30 * (heat - 60) - 6 * (ratio - 1) + (r() - 0.5) * 6,
     fwhm: 70 + 0.15 * (heat - 60),
@@ -30,6 +30,7 @@ const PLAN = {
 };
 const VCARD = { 1: ['60초', '240초', 'up'], 2: ['60초', '240초', 'up'], 3: ['60초', '240초', 'down'], 4: ['1:0.5', '1:3', 'up'], 5: ['1:1', '1:2', 'up'], 6: ['60초', '240초', 'down'], 7: ['60초', '240초', 'up'], 8: ['60초', '240초', 'up'] };
 const THINK = { 1: '가열하면 알갱이 크기가 달라져서 색이 다르다?', 2: '탄 정도가 달라서?', 3: '모르겠음', 4: '오래 데우면 더 진해져서 색이 변한다', 5: '구조가 바뀌어 띠 틈이 달라졌을 것 같다', 6: '색이 다름', 7: '가열 시간에 따라 에너지가 달라서', 8: '크기가 커지면 빨강 쪽?' };
+const ANS = { 'my-qd-look': [2, 0, 3, 2, 0, 1, 0, 2], 'my-qd-mix': [2, 2, 1, 2, 2, 2, 0, 2], 'my-qd-size': [1, 1, 0, 1, 1, 0, 1, 1] };
 const KEYS = ['qd-measure', 'qd-box', 'qd-energy', 'qd-stokes', 'qd-heat-dir', 'qd-hue', 'qd-auto', 'qd-microwave'];
 
 // 가짜 카메라 (학생 기기 init script)
@@ -213,6 +214,7 @@ const FAKE_CAM = () => {
                 if (!vis && jo !== 6) { await M.evaluate(() => { const d = document.getElementById('cs-share'); if (d) d.open = true; }); await M.waitForTimeout(300); }
                 if (jo !== 6) { const b = M.locator('#cs-send'); if (await b.isVisible().catch(() => false)) { await b.click(); await M.waitForTimeout(1500); } }
                 g.sendMsg = ((await M.textContent('#cs-status').catch(() => '')) || '').trim();
+                g.sentLine = ((await M.textContent('.tab-panel[data-tab="save"] .qd-sent').catch(() => '')) || '').trim();
                 if (jo === 6) { await S.shot(M, '6조-태블릿-저장뒤'); tdump('05-태블릿-저장뒤-6조', await S.seen(M)); }
             }
         }
@@ -232,10 +234,22 @@ const FAKE_CAM = () => {
                 const row = Object.assign({ key: L.key || '', stage: L.stage || '', mode: L.mode || '', q: !!L.q, chasi: CHASI[L.stage] || 0 }, info);
                 rep.slides.push(row);
                 row.shot = path.basename(await S.shot(TP, 'slide-' + String(rep.slides.length).padStart(2, '0')));
-                if (L.q) {   // 응답 물음이 있으면 조마다 답 (양자점은 기본 장에 없음 — 있으면 셈)
+                if (/^my-qd-/.test(L.key || '')) {   // 응답 물음: 조마다 답 → 전자칠판 수
                     let cards = 0;
-                    for (let jo = 1; jo <= NG; jo++) { if (await G[jo].pg.$('.cs-resp:not([hidden]) .cs-resp-q')) cards++; }
-                    rep.resp[L.key] = { cards };
+                    for (let jo = 1; jo <= NG; jo++) {
+                        const pg = G[jo].pg;
+                        const ok = await pg.waitForSelector('.cs-resp:not([hidden]) .cs-resp-q', { timeout: 12000 }).then(() => true).catch(() => false);
+                        if (!ok) continue; cards++;
+                        if (jo === 1 || jo === 6) { await S.shot(pg, 'resp-' + L.key); tdump('03-응답-' + L.key + '-' + G[jo].dev, await S.seen(pg)); }
+                        if (ANS[L.key]) await pg.click('.cs-resp-choices button[data-ch="' + ANS[L.key][jo - 1] + '"]');
+                        else { const g = G[jo], sm = (g.samples || []).filter(x => x.peakTrue != null); const d = sm.length > 1 ? Math.round(sm[sm.length - 1].peakTrue - sm[0].peakTrue) : null;
+                            await pg.fill('.cs-resp textarea', d == null ? '모르겠음' : (d > 0 ? '+' : '') + d); await pg.click('.cs-resp [data-send]'); }
+                    }
+                    await TP.waitForTimeout(4500);
+                    const cnt = await TP.$$eval('#pSlides .ls-cnt', es => es.map(e => +e.textContent || 0)).catch(() => []);
+                    const txt = await TP.$$eval('#pSlides .ls-rtext li, #pSlides .ls-texts li, #pSlides .ls-resp li', es => es.length).catch(() => 0);
+                    rep.resp[L.key] = { cards, of: NG, counted: cnt.length ? cnt.reduce((a, b) => a + b, 0) : txt };
+                    await S.shot(TP, 'resp-' + L.key + '-모음');
                 }
                 if (L.mode === 'phone' && !rep.phoneBand) { rep.phoneBand = ((await G[1].pg.textContent('.cs-look-band, #cs-look, .cs-band').catch(() => '')) || '').trim().slice(0, 120); await S.shot(G[1].pg, '응답장-학생띠'); tdump('02-응답장-학생띠', await S.seen(G[1].pg)); }
                 // 1 목적 첫 장: 모든 조 '우리 생각'
@@ -295,8 +309,8 @@ const FAKE_CAM = () => {
         rep.slides.forEach(s => { s.min = mins[s.title] || 0; });
         rep.chasiMin = [1, 2, 3, 4].map(c => rep.slides.filter(s => s.chasi === c).reduce((a, s) => a + s.min, 0));
         // 교사 📋 진행 상황
-        if (await tapT('#btnPExit')) { await TP.waitForTimeout(1500); await S.shot(TP, '진행상황'); rep.teacherPop = ((await TP.textContent('#runPop').catch(() => '')) || '').replace(/\s+/g, ' ').slice(0, 2500); }
-        for (let jo = 1; jo <= NG; jo++) { const g = G[jo]; rep.groups[jo] = { dev: g.dev, think: g.think, vc: g.vc, vcQ: g.vcQ, vcQ2: g.vcQ2, used: g.used, cut: g.cut, samples: g.samples, sendVisible: g.sendVisible, sendMsg: g.sendMsg, rows: g.rows, fit: g.fit, cmp: g.cmp, mixBox: g.mixBox, hscroll: g.hscroll, hscrollPhone: g.hscrollPhone }; }
+        if (await tapT('#btnPExit')) { await TP.waitForTimeout(1500); await S.shot(TP, '진행상황'); rep.care = ((await TP.textContent('#rpCare').catch(() => '')) || '').trim(); rep.teacherPop = ((await TP.textContent('#runPop').catch(() => '')) || '').replace(/\s+/g, ' ').slice(0, 2500); }
+        for (let jo = 1; jo <= NG; jo++) { const g = G[jo]; rep.groups[jo] = { dev: g.dev, think: g.think, vc: g.vc, vcQ: g.vcQ, vcQ2: g.vcQ2, used: g.used, cut: g.cut, samples: g.samples, sendVisible: g.sendVisible, sentLine: g.sentLine, sendMsg: g.sendMsg, rows: g.rows, fit: g.fit, cmp: g.cmp, mixBox: g.mixBox, hscroll: g.hscroll, hscrollPhone: g.hscrollPhone }; }
         rep.errors = S.log.filter(l => /pageerror/.test(l.kind));
         rep.dialogs = S.log.filter(l => /dialog/.test(l.kind));
     } catch (e) { rep.crash = String(e && e.stack || e); }

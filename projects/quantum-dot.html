@@ -291,6 +291,7 @@
                     <div id="draft-sum" class="draft-sum"></div>
                     <div class="warn qd-var-warn" data-var-warn hidden></div>
                     <div class="row"><button id="btn-save" class="good big" type="button">💾 시료 저장</button><span id="save-msg" class="note"></span></div>
+                    <div class="qd-sent" data-sent="" role="status" aria-live="polite" hidden></div>
                 </div>
                 <div class="card">
                     <h2>이 기기에서 잰 시료 <span id="mine-n" class="note"></span></h2>
@@ -373,6 +374,7 @@
                 <button id="btn-file-clear" class="secondary" type="button" hidden>불러온 CSV 지우기</button>
             </div>
             <p class="note" id="csv-msg"></p>
+            <p id="lock-note" class="warn" hidden></p>
             <div id="mix-box" class="qd-mix-box" hidden></div>
         </div>
         <div class="lab-split even"><div class="lab-main">
@@ -403,6 +405,7 @@
             <h2>📮 내는 곳은 하나예요</h2>
             <ul class="text-list cs-hide-solo">
                 <li>📊 <b>측정값(시료)</b> — 5. 데이터에서 보낸 것이 선생님께 가요. <span id="sent-txt" class="note"></span></li>
+                <li class="qd-sent-li"><div class="qd-sent" data-sent="" role="status" aria-live="polite" hidden></div></li>
                 <li>📝 <b>글</b> — 아래 <b>보고서</b>에 쓰면 선생님께 저절로 저장돼요. 다 쓰면 '제출·인쇄' 탭의 <b>📤 최종 제출</b> 하나만 누르면 끝.</li>
             </ul>
             <p class="cs-show-solo">수업 QR 로 들어오지 않아서 선생님께 보내지 않아요. 아래 보고서에 쓰면 <b>이 기기에 저장</b>되고, <b>🖨️ 인쇄(PDF)</b>로 내면 돼요.</p>

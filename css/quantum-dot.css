@@ -129,3 +129,14 @@ html.flow-hd [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after
 html.flow-hd [data-lesson-answer][data-lesson-stage="materials"].cs-ans-hide::after { content: '🔒 ③ 탐구 설계 설명 뒤에 열려요'; }
 html.flow-hd [data-lesson-answer][data-lesson-stage="data"].cs-ans-hide::after { content: '🔒 ④ 탐구 수행 설명 뒤에 열려요'; }
 html.flow-hd [data-lesson-answer][data-lesson-stage="result"].cs-ans-hide::after { content: '🔒 ⑤ 자료 해석 설명 뒤에 열려요'; }
+
+/* 수업 태블릿: 선생님께 저절로 보낸 결과 한 줄 (2026-12-09) */
+.qd-sent { margin: .4rem 0; padding: .45rem .7rem; border-radius: 8px; background: #f1f5f9; }
+.qd-sent[data-sent="ok"] { background: #e8f5e9; color: #1b5e20; }
+.qd-sent[data-sent="no"] { background: #fff3e0; color: #8a4b00; }
+.qd-sent button { min-height: 44px; margin-left: .4rem; }
+.qd-sent-li { list-style: none; }
+/* 차이 vs 흔들림 (6-2·예상 ↔ 결과) */
+.qd-spread.ok { color: #1b5e20; }
+.qd-spread.no { color: #8a4b00; }
+.qd-flag { color: #8a4b00; font-size: .9em; }
