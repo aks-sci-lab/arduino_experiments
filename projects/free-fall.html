@@ -317,7 +317,7 @@
                 <li>점을 다 찍으면 '✓ 합성 실행'을 눌러 다중섬광사진을 만들고, 6. 결과에서 그래프와 맞춤 결과를 본다. 'CSV 다운로드'로 측정값을 받을 수 있다.</li>
             </ol>
             <p class="note cs-show-solo"><b>폰으로 찍고 노트북에서 분석하기:</b> 노트북 5. 데이터 맨 위 <b>📱 폰으로 측정해 보내기</b> QR 을 폰으로 찍는다. 폰에서 📷 찍고 점을 찍어 '✓ 합성 실행' → 보낼 회차를 골라 📤 보내면, 노트북 6. 결과의 '📱 폰에서 받은 결과'에 들어온다(📈 보기로 그래프·g).</p>
-            <p class="note cs-hide-solo"><b>폰으로 찍고 노트북에서 분석하기:</b> 노트북 5. 데이터의 👥 조 공유에서 조 코드를 정하고 <b>📱 폰으로 측정하기</b>를 눌러 나온 QR 을 폰으로 찍는다. 폰에서 📷 찍고 점을 찍어 '✓ 합성 실행' → 보낼 회차를 골라 📤 보내면, 노트북 6. 결과의 '조 결과 모아 보기'에 📱 폰 회차가 들어온다(📈 보기로 그래프·g).</p>
+            <p class="note cs-hide-solo"><b>폰으로 찍고 노트북·태블릿에서 분석하기:</b> 노트북·태블릿 5. 데이터의 👥 조 공유에서 조 코드를 정하고 <b>📱 폰으로 측정하기</b>를 눌러 나온 QR 을 폰으로 찍는다. 폰에서 📷 찍고 점을 찍어 '✓ 합성 실행' → 보낼 회차를 골라 📤 보내면, 노트북·태블릿 6. 결과의 '조 결과 모아 보기'에 📱 폰 회차가 ①·② 표시와 함께 들어온다(📈 보기로 그래프·g).</p>
             <div class="step-next"><button class="prev" data-go="materials">← 3. 준비물</button><button data-go="data">다음: 5. 데이터 →</button></div>
         </section>
 
@@ -325,7 +325,8 @@
         <section class="step-panel" data-step="data" role="tabpanel" hidden>
             <h2>5. 데이터 <small class="note" id="data-mode-label">(자유낙하)</small></h2>
             <!-- 💻 노트북·PC: 측정(영상 찍기·점 찍기)은 폰에서 — 폰 측정 · 노트북 분석 이원화 (AGENTS.md UI 규칙) -->
-            <div id="phone-card" class="show-on-laptop"></div>
+            <div id="phone-card" class="hide-on-phone"></div>
+            <p class="box show-on-tablet ff-tab-note" id="tablet-note">📱 <b>폰으로 찍기</b>: 위 QR 을 조의 폰으로 찍어 폰에서 📷 찍고 점을 찍어 보내면, 이 태블릿 아래 표와 6. 결과에 저절로 들어와요. 이 태블릿으로 직접 찍어도 돼요(아래).</p>
             <!-- 👥 조 공유 (구글 로그인 없이 조 코드로 사이트 저장소에 보내기·같은 조 노트북에서 불러오기): js/class-share.js 가 채움 -->
             <div id="share-mount"></div>
 

@@ -128,7 +128,7 @@ test('자유낙하: 노트북은 영상·점 찍기 없이 QR 카드, 폰에서 
         await T.goto(S.BASE + '/projects/free-fall.html#step-5');
         assert.equal(await T.getAttribute('html', 'data-device'), 'tablet');
         assert.equal(await visible(T, '#cam-on'), true);
-        assert.equal(await visible(T, '#phone-card'), false);
+        assert.equal(await visible(T, '#phone-card'), true, '태블릿에도 폰 QR 카드 (2026-12-09 촬영은 폰으로)');
         await fakeFrames(T, 6);
         await T.click('#btn-manual-track');
         await tapFall(T, 4);
