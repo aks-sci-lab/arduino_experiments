@@ -61,6 +61,10 @@ html:not(.cs-solo) .cs-show-solo { display: none !important; }
     background: var(--c-warn-bg); color: var(--c-warn-text); border-bottom: 3px solid var(--c-warn-text); }
 .cs-look-band[hidden] { display: none; }
 .cs-look-band.phone { background: var(--c-primary-soft); color: var(--c-primary-dark); border-bottom-color: var(--c-primary); }
+/* ✍️ 내 화면에서 하는 장: 내려 읽는 동안은 얇은 한 줄 (가리는 높이를 줄임), 맨 위로 오면 다시 크게 */
+.cs-look-band.phone.slim { padding: 3px 10px; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom-width: 2px; }
+/* 단계 탭·경고·답 칸으로 넘어갈 때 띠 + 단계 탭 아래에서 멈춤 (띠·탭이 그 줄을 덮지 않게) */
+html.cs-look { scroll-padding-top: calc(var(--cs-cover-h, 0px) + 12px); }
 [data-lesson-answer].cs-ans-hide { visibility: hidden; position: relative; min-height: 3.2em; }
 [data-lesson-answer].cs-ans-hide::after { content: '🔒 선생님 설명 뒤에 열려요'; visibility: visible; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     padding: 6px 10px; text-align: center; font-weight: 700; color: var(--c-muted); background: var(--c-fill); border: 2px dashed var(--c-line); border-radius: 10px; }
