@@ -1,7 +1,7 @@
 // 필름통 로켓 2026-11-21 고침 — Playwright, 가짜 저장소, iPhone 13
 //  ① '하나만 바꿔' 구멍: 결과 화면에서 바로 안내·그래프 단추 없음, '바꿔서 다시'에서 값을 안 바꾸면 받지 않음, 잠김 화면·띠에 한 줄, 잠긴 단계로 가는 단추 없음
 //  ② 설명 화면을 쓴 반: 점수 퀴즈 ⭕·점수는 그 장 풀이가 열릴 때 (고른 답·점수는 바로 저장)
-//  ③ 띠 문구 mode 'phone' → '✍️ 내 화면에서 해요'   ④ 🔮 예측 → 요약·교사 결과판 💬 생각   ⑤ 몸체 무게 0개면 '무게를 줄이거나' 없음
+//  ③ 띠 문구 mode 'phone' → '✍️ 내 화면에서 해요'   ④ 🔮 예측 → 요약·교사 결과판 💬 생각   ⑤ 몸체 질량 0개면 '무게를 줄이거나' 없음
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
@@ -104,7 +104,7 @@ test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 �
         await A.waitForFunction(() => { const n = document.getElementById('ev-notice'); return n && !n.hidden; }, null, { timeout: 15000 });
         assert.match(await A.textContent('#ev-notice'), /넘어가기 전에 값을 하나 바꿔/);
         assert.equal(await A.isDisabled('#ev-notice-go'), false, '막지는 않음');
-        // ⑤ 몸체 무게 0개: '무게를 줄이거나' 없음
+        // ⑤ 몸체 질량 0개: '무게를 줄이거나' 없음
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t2.changed = 'water'; s.t2.base = Object.assign({}, s.t2.base, { mass: 0 }); s.t2.value = 10; s.t2.trials = [{ value: 10, pct: 60, method: 'hand', hand: 'low' }]; s.last2 = s.t2.trials[0]; window.__filmRocket.show('t2-result'); });
         await go(A, 't2-result');
         assert.match(await A.textContent('.ev-screen'), /아이 키보다 낮아요/);

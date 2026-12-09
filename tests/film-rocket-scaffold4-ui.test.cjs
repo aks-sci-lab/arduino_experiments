@@ -45,7 +45,7 @@ test('로켓 계산: 변인별 까닭 보기·우리 숫자·오차·요약 20�
     const sm = M.summary(st, {});
     assert.ok(Object.keys(sm).length <= 20, '요약 ' + Object.keys(sm).length + '칸');
     assert.equal(sm['1차시 증거'], '물의 온도 20 °C→40 °C: 14.2초→9.8초');
-    assert.equal(sm['2차시 증거'], '몸체 무게 0개→2개: 120%→90%');
+    assert.equal(sm['2차시 증거'], '몸체 질량 0개→2개: 120%→90%');
     assert.equal(sm['1차시 예측'], '짧아짐(따뜻하면 거품이 빨리 나서)');
     assert.equal(sm['1차시 결과'], '짧아짐');
     for (const v of Object.values(sm)) if (typeof v === 'string') assert.ok(v.length <= 40, v);

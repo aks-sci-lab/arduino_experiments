@@ -168,7 +168,7 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         await A.click('[data-guess] [data-dir="down"]'); await A.click('#ev-plan-send'); await go(A, 'sent');
         await A.evaluate(() => window.__filmRocket.sendNow());
         await T.waitForFunction(() => /답한 팀 1 \/ 2/.test((document.querySelector('#pSlides .ls-answers') || {}).textContent || ''), null, { timeout: 25000 });
-        assert.match(await answers(T), /별빛가족 몸체 무게 [^·]+→[^·]+ · 낮아질 것 같아요/);
+        assert.match(await answers(T), /별빛가족 몸체 질량 [^·]+→[^·]+ · 낮아질 것 같아요/);
         assert.deepEqual(errors, []);
     } finally {
         await browser.close(); api.close(); stat.close();
