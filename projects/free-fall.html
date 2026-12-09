@@ -55,6 +55,17 @@
         #group-table tr.on td { background: var(--c-primary-soft); }
         #group-table td.acts { white-space: nowrap; }
         #group-table td.acts button { margin: 2px; }
+        .ff-val-tag { color: var(--c-primary); }
+        .ff-val-tag.v2 { color: var(--c-success); }
+        .ff-pair { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-card); line-height: 1.6; }
+        .ff-verdict.big { color: var(--c-success); font-weight: 700; }
+        .ff-verdict.small, .ff-verdict.more { color: var(--c-primary-dark); font-weight: 700; }
+        .ff-sent { margin: 6px 0; font-weight: 700; }
+        .ff-sent.ok { color: var(--c-success); }
+        .ff-sent.err { color: var(--c-danger); }
+        .ff-warn { font-weight: 700; }
+        #status-msg.ff-warn-line { color: var(--c-danger); font-weight: 700; }
+        #ff-val { min-height: 44px; font-size: 1rem; }
         #group-table td.acts .del { background: var(--c-danger); }
         #device-switch .device-switch { white-space: nowrap; margin-bottom: var(--sp-2); }
         .phone-only { display: none; }
@@ -385,6 +396,10 @@
                     <span>mm/px</span>
                 </div>
                 <div id="calib-info">기준 길이를 재지 않으면 1 px = 1 mm 로 계산합니다.</div>
+                <div class="control-group ff-val-row">
+                    <label for="ff-val">이 회차는 <span id="ff-val-name"></span>:</label>
+                    <select id="ff-val" onchange="this.dataset.touched='1'"></select>
+                </div>
                 <button id="btn-manual-track">수동 선택 시작</button>
                 <button id="btn-strobo" style="background-color: var(--c-success);">✓ 합성 실행</button>
                 <button id="btn-csv" style="display:none; background-color: var(--c-success);">📊 CSV 다운로드</button>
@@ -449,6 +464,7 @@
                 <span>📈 보는 회차: <b id="view-who"></b></span>
                 <button type="button" id="btn-view-mine">지금 찍은 점으로 돌아가기</button>
             </div>
+            <p id="ff-warn" class="box warn ff-warn" role="alert" hidden></p>
             <div id="fit-result" class="fit-result" hidden></div>
             <p class="note" id="fit-note" hidden></p>
 
@@ -464,6 +480,8 @@
                     </table>
                 </div>
                 <p class="note" id="group-mean"></p>
+                <p class="ff-pair" id="group-pair" hidden></p>
+                <p class="ff-sent" id="ff-sent" hidden></p>
             </div>
 
             <!-- 자유낙하 그래프 -->

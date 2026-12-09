@@ -103,7 +103,7 @@ const FAKE_CAM = o => {
         const centers = pg => pg.evaluate(() => frames.map(f => { const d = f.img.data, w = f.img.width; let sx = 0, sy = 0, n = 0;
             for (let i = 0; i < d.length; i += 4) if (d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60) { const p = i / 4; sx += p % w; sy += Math.floor(p / w); n++; }
             return n > 20 ? { x: sx / n, y: sy / n } : null; }));
-        async function shoot(jo, gpx, label) {
+        async function shoot(jo, gpx, label, val) {
             const g = G[jo], p = PLAN[jo], pg = g.cam;
             await pg.evaluate(a => { window.__ff.gpx = a; }, gpx);
             await pg.click('nav.steps button[data-step="data"]').catch(() => {});
@@ -116,6 +116,8 @@ const FAKE_CAM = o => {
             await pg.waitForFunction(() => frames.length > 0, null, { timeout: 15000 });
             if (!g.shotCam) { g.shotCam = true; await S.shot(pg, '찍은뒤'); tdump('05-찍은뒤-' + jo + '조', await S.seen(pg)); }
             if (p.mmpx != null) await pg.fill('#pixel-to-mm', String(p.mmpx));
+            const defVal = await pg.$eval('#ff-val', s => s.value).catch(() => '');
+            if (val && defVal !== String(val)) await pg.selectOption('#ff-val', String(val)).catch(() => {});
             const cs = await centers(pg);
             let st = -1;
             for (let i = 1; i + p.k <= cs.length && st < 0; i++) {   // 놓는 순간이 아닌 곳부터 (b ≠ 0)
@@ -138,7 +140,8 @@ const FAKE_CAM = o => {
             await pg.click('nav.steps button[data-step="result"]'); await pg.waitForTimeout(400);
             const fit = (await pg.textContent('#fit-result').catch(() => '')).replace(/\s+/g, ' ');
             const gm = /g = 2c\s*([\d.]+)/.exec(fit), fps = await pg.evaluate(() => fps);
-            const r = { label, gpx, g: gm ? +gm[1] : null, fit: fit.slice(0, 200), fps: +fps.toFixed(1) };
+            const warn = await pg.$eval('#ff-warn', e => e.hidden ? '' : e.textContent).catch(() => '');
+            const r = { label, val, defVal, gpx, g: gm ? +gm[1] : null, warn, fit: fit.slice(0, 200), fps: +fps.toFixed(1) };
             g.runs.push(r); return r;
         }
 
@@ -160,9 +163,9 @@ const FAKE_CAM = o => {
         async function measure(jo, part) {
             const p = PLAN[jo];
             await pairPhone(jo);
-            const list = part === 1 ? [[p.runs[0][0], p.v[0] + ' 1']] : [];
-            if (part === 2) { p.runs[1].forEach((a, i) => list.push([a, p.v[1] + ' ' + (i + 1)])); p.runs[0].slice(1).forEach((a, i) => list.push([a, p.v[0] + ' ' + (i + 2)])); }
-            for (const [a, lab] of list) { const r = await shoot(jo, a, lab).catch(e => ({ fail: String(e.message || e).slice(0, 120) })); if (r.fail) G[jo].runs.push({ label: lab, fail: r.fail }); }
+            const list = part === 1 ? [[p.runs[0][0], p.v[0] + ' 1', 1]] : [];
+            if (part === 2) { p.runs[1].forEach((a, i) => list.push([a, p.v[1] + ' ' + (i + 1), 2])); p.runs[0].slice(1).forEach((a, i) => list.push([a, p.v[0] + ' ' + (i + 2), 1])); }
+            for (const [a, lab, v] of list) { const r = await shoot(jo, a, lab, v).catch(e => ({ fail: String(e.message || e).slice(0, 120) })); if (r.fail) G[jo].runs.push({ label: lab, fail: r.fail }); }
         }
         // 보내기: 태블릿은 5 데이터 '👥 조 공유' 접힘 안 📤, 노트북 조는 폰 띠의 '📤 고른 회차 보내기'
         async function send(jo) {
@@ -173,6 +176,9 @@ const FAKE_CAM = o => {
                 await b.click(); await pg.waitForTimeout(2500); g.send = (await pg.textContent('#cs-pmsg').catch(() => '')).trim();
             } else {
                 await pg.click('nav.steps button[data-step="result"]');
+                await pg.waitForFunction(() => /선생님께 보냄/.test((document.getElementById('ff-sent') || {}).textContent || ''), null, { timeout: 10000 }).catch(() => {});
+                g.autoSent = (await pg.textContent('#ff-sent').catch(() => '')).trim();
+                g.pair = (await pg.textContent('#group-pair').catch(() => '')).replace(/\s+/g, ' ').trim();
                 const vis = await pg.isVisible('#cs-send');
                 g.sendVisibleOnResult = vis;
                 await pg.click('nav.steps button[data-step="data"]');
@@ -260,7 +266,7 @@ const FAKE_CAM = o => {
             for (const b of tabs) { const t = (await b.textContent()).trim(); rep.teacherTabs.push(t); }
             for (const b of tabs) if (/제출/.test(await b.textContent())) { await b.click(); await TP.waitForTimeout(1500); rep.teacherSubmit = (await TP.textContent('#runPop').catch(() => '')).replace(/\s+/g, ' ').slice(0, 2000); await S.shot(TP, '진행상황-제출'); }
         }
-        for (let jo = 1; jo <= NG; jo++) { const g = G[jo]; rep.groups[jo] = { dev: g.dev, plan: PLAN[jo], vc: g.vc, runs: g.runs, send: g.send, sendVisibleOnResult: g.sendVisibleOnResult, sendVisibleOnData: g.sendVisibleOnData, pair: g.pairWhere, hscroll: await S.hscroll(g.pg) }; }
+        for (let jo = 1; jo <= NG; jo++) { const g = G[jo]; rep.groups[jo] = { dev: g.dev, plan: PLAN[jo], vc: g.vc, runs: g.runs, send: g.send, autoSent: g.autoSent, pair: g.pair, sendVisibleOnResult: g.sendVisibleOnResult, sendVisibleOnData: g.sendVisibleOnData, pair: g.pairWhere, hscroll: await S.hscroll(g.pg) }; }
         rep.errors = S.log.filter(l => /pageerror/.test(l.kind));
         rep.dialogs = S.log.filter(l => /dialog/.test(l.kind));
     } catch (e) { rep.crash = String(e && e.stack || e); }
