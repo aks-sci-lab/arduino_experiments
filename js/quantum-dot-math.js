@@ -267,6 +267,23 @@
             fwhm: s.spec ? s.spec.fwhmNm : null, Y, corr: round(corr, 5), ev: cam.ev, lux: cam.lux
         };
     }
+    // 차이가 흔들림보다 큰가 (2026-12-09 가상 수업: 5조 −5 nm 를 '짧아졌어요'로 믿음)
+    //  pts [{ x, y, from: 'spec'|'hue' }] (y = 파장 nm). 같은 x 를 두 번 넘게 잰 곳의 (최대 − 최소) 중 가장 큰 것 = 흔들림,
+    //  반복이 없으면 측정 오차(분광기 ±10 nm, 색상 추정 ±15 nm — 설명 장 '분광기도 ±5~10 nm')를 흔들림 대신 씀. diff = 맞춘 직선의 (끝 x − 처음 x) 사이 변화
+    //  → { diff, spread, base, noise, rep(반복한 x 수), big(차이 > 흔들림), n }
+    function spreadCheck(pts) {
+        const ok = (pts || []).filter(p => p && fin(p.x) && fin(p.y));
+        const xs = [...new Set(ok.map(p => p.x))];
+        if (xs.length < 2) return null;
+        const f = linFit(ok.map(p => p.x), ok.map(p => p.y));
+        if (!f) return null;
+        const lo = Math.min(...xs), hi = Math.max(...xs), diff = f.b * (hi - lo);
+        let spread = 0, rep = 0;
+        xs.forEach(x => { const ys = ok.filter(p => p.x === x).map(p => p.y); if (ys.length > 1) { rep++; spread = Math.max(spread, Math.max(...ys) - Math.min(...ys)); } });
+        const base = ok.some(p => p.from === 'hue') ? 15 : 10;
+        const noise = Math.max(spread, base);
+        return { diff: round(diff, 1), spread: round(spread, 1), base, noise: round(noise, 1), rep, big: Math.abs(diff) > noise, n: ok.length, lo, hi };
+    }
     // 직선 맞춤·예상 ↔ 결과에 넣는 시료인가 (두 가지가 바뀐 시료는 학생이 '넣기'를 골랐을 때만)
     function inFit(s) { return !(s && s.mix) || s.mix.use === 'in'; }
     function sampleTitle(s) {
@@ -413,7 +430,7 @@
         linear, rgbToHue, hueToWavelength, regionStats, colorInfo,
         inFit, lineProfile, smooth, findPeaks, mainPeak, linFit, fitCalibration, pxToNm, nmToPx, suggestLamp, analyzeSpectrum, toGrid,
         exposureMs, ev100, luxFromEv, correctedBrightness, cameraInfo, photonEv,
-        ratioOf, ratioLabel, metrics, sampleTitle, summaryOf, buildItems, cleanSample, applyIncoming, allSamples,
+        ratioOf, ratioLabel, metrics, spreadCheck, sampleTitle, summaryOf, buildItems, cleanSample, applyIncoming, allSamples,
         toCsv, parseCsv
     };
 });

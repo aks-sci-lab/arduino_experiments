@@ -144,6 +144,8 @@
                     else if (curI > 0 && k >= 0 && k < curI) (gWhy[g.jo] = gWhy[g.jo] || []).push('↩ ' + m.num + '번 (' + esc(CC.stepName(st.exp, m.st.step, st.flow)) + ')');
                 });
                 if (!g.members.some(function (m) { return m.state && m.state.joined; })) (gWhy[g.jo] = gWhy[g.jo] || []).push('아직 아무도 안 들어옴');
+                // 6 결과·7 결론까지 왔는데 측정값을 한 번도 안 보낸 조 (2026-12-09 양자점 가상 수업: 폰에 저장만·태블릿 단추를 못 찾음)
+                else if (!(g.sub && g.sub.rows) && g.members.some(function (m) { return m.state && m.state.joined && m.st && /^(result|conclusion)$/.test(m.st.step); })) (gWhy[g.jo] = gWhy[g.jo] || []).push('📤 측정값 아직 안 보냄');
                 // 열평형: 결과 단계를 연 뒤에도 조건 한 가지만 잰 조 (② 를 안 잼, 2026-12-09 가상 수업)
                 if (resOpen && g.sub && g.sub.rows && g.sub.summary && Number(g.sub.summary['조건 수']) === 1) (gWhy[g.jo] = gWhy[g.jo] || []).push('📏 조건 하나만 잼 (② 아직)');
             });

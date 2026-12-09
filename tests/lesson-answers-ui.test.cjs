@@ -125,9 +125,15 @@ test('응답 물음 만들기 → 띄우기 → 학생 답 → 프로젝터 모�
         // 노트북 학생은 아직 → 나중에 들어와도 같은 물음
         await S2.waitForSelector('.cs-resp textarea', { timeout: 15000 });
 
-        // 6) 물음이 아닌 장으로 넘기면 답 칸이 사라짐
+        // 6) 다음 장 = 기본 자료의 응답 물음 '👀 먼저 보기'(2026-12-09 my-qd-look) → 학생 물음이 바뀜
         await P.keyboard.press('ArrowRight');
-        await P.waitForFunction(() => document.querySelector('#pSlides .ls-title').textContent !== '한 줄로');
+        await P.waitForFunction(() => document.querySelector('#pSlides .ls-title').textContent === '👀 먼저 보기');
+        await S1.waitForFunction(() => /무엇이 다른가요/.test((document.querySelector('.cs-resp-q') || {}).textContent || ''), null, { timeout: 15000 });
+        // 물음이 아닌 장으로 넘기면 답 칸이 사라짐 (풀이 → 다음 장)
+        await P.keyboard.press('ArrowRight');
+        await P.waitForSelector('#pSlides .ls-reveal');
+        await P.keyboard.press('ArrowRight');
+        await P.waitForFunction(() => document.querySelector('#pSlides .ls-title').textContent !== '👀 먼저 보기');
         await S1.waitForFunction(() => { const r = document.querySelector('.cs-resp'); return !r || r.hidden; }, null, { timeout: 15000 });
         // 수업 없이 연 화면에는 답 칸 없음
         const solo = await ctx(Object.assign({}, devices['iPhone 13']), 'solo');

@@ -84,9 +84,12 @@ test('양자점 설명 장: 띠 틈 두 장(낱말 둘씩·계단 물음 먼저)
     assert.doesNotMatch(p0.ask, /바꿀 것 하나/); assert.match(p0.ask, /무슨 일이/);
     // 이론은 8장까지 (한계 장은 6 결과의 문헌 장 앞으로)
     assert.ok(th.length <= 8);
-    // 학생이 자기 화면에서 고르거나 쓰는 장 = mode 'phone' (우리 생각 · 변인 카드 ①② · 뺀 점 넣기/빼기)
+    // 학생이 자기 화면에서 고르거나 쓰는 장 = mode 'phone' (우리 생각 · 변인 카드 ①② · 측정 · 조별 결과 · 뺀 점 · 크기 설명)
     const phone = []; for (const st of Object.keys(lesson.stages)) lesson.stages[st].forEach(c => { if (c.mode === 'phone') phone.push(c.title); });
-    assert.deepEqual(phone, ['👀 먼저 보기', '🧪 실험 ① 가열 시간', '🧪 실험 ② 재료 비율', '⚠ 뺀 점은 왜 뺐나']);
+    assert.deepEqual(phone, ['👀 먼저 보기', '🧪 실험 ① 가열 시간', '🧪 실험 ② 재료 비율', '✅ 재는 동안 점검', '🔢 조별 봉우리 변화 모으기', '⚠ 뺀 점은 왜 뺐나', '⚖️ "알갱이가 커져서"는 어디까지?']);
+    // 📱 응답 물음(2026-12-09 가상 수업 뒤): 전자칠판에 조 생각을 모으는 장 4개 — key 'my-qd-…' + resp, 모두 mode 'phone'
+    const resp = []; for (const st of Object.keys(lesson.stages)) lesson.stages[st].forEach(c => { if (c.resp) { resp.push(c.key); assert.match(c.key, /^my-qd-/); assert.equal(c.mode, 'phone'); assert.ok(c.ask && c.reveal); } });
+    assert.deepEqual(resp, ['my-qd-look', 'my-qd-shift', 'my-qd-mix', 'my-qd-size']);
     const res = lesson.stages.result, li = res.findIndex(c => /한계/.test(c.title));
     assert.ok(li >= 0 && res[li + 1].key === 'qd-heat-dir', '한계 → 문헌 장');
 });
@@ -96,7 +99,7 @@ test('양자점 설명 장: 답 가리기 key ↔ 학생 화면 data-lesson-answ
     const html = fs.readFileSync(path.join(__dirname, '..', 'projects', 'quantum-dot.html'), 'utf8');
     const pageKeys = new Set([...html.matchAll(/data-lesson-answer="([a-z0-9-]+)"/g)].map(m => m[1]));
     const slideKeys = new Map();
-    for (const st of STEPS) lesson.stages[st].forEach(c => { if (c.key) { assert.match(c.key, /^[a-z0-9-]+$/); assert.ok(c.ask && c.reveal, c.key + ' 은 물음 → 풀이 장'); slideKeys.set(c.key, st); } });
+    for (const st of STEPS) lesson.stages[st].forEach(c => { if (c.key && !/^my-/.test(c.key)) { assert.match(c.key, /^[a-z0-9-]+$/); assert.ok(c.ask && c.reveal, c.key + ' 은 물음 → 풀이 장'); slideKeys.set(c.key, st); } });
     assert.deepEqual([...pageKeys].sort(), [...slideKeys.keys()].sort(), '학생 화면 가림 표시와 장의 key 가 짝');
     // 가열 시간에 따른 색의 방향은 예상(4 과정) 뒤, 결과(6)에서
     assert.equal(slideKeys.get('qd-heat-dir'), 'result');
@@ -115,7 +118,7 @@ test('양자점 설명 장: 답 가리기 key ↔ 학생 화면 data-lesson-answ
     assert.ok(lesson.stages.conclusion.some(c => /반대/.test(c.title) && c.ask && /증거/.test(plain(c.reveal))));
 });
 
-// 🎬 발표 보기(교사 화면)에서 30장을 풀이까지 모두 그려 4K 배율 100·150·200% 에서 넘치지 않고 글자가 너무 작아지지 않는지
+// 🎬 발표 보기(교사 화면)에서 31장을 풀이까지 모두 그려 4K 배율 100·150·200% 에서 넘치지 않고 글자가 너무 작아지지 않는지
 let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
 test('양자점 설명 장: 4K(3840×2160 배율 100·150·200%) 넘침 없음 · 글자 줄임 없음에 가까움', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
     const http = require('node:http');
@@ -161,7 +164,7 @@ test('양자점 설명 장: 4K(3840×2160 배율 100·150·200%) 넘침 없음 �
                 })));
                 return { n, min, bad };
             });
-            assert.equal(r.n, 49, '30장 + 풀이 19장');
+            assert.equal(r.n, 51, '31장 + 풀이 20장');
             assert.deepEqual(r.bad, [], w + '×' + h + ' (가장 작은 배율 ' + r.min + ')');
         }
         assert.deepEqual(errors, []);
