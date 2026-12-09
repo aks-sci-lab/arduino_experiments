@@ -351,6 +351,7 @@
         function classCode() { var sh = shareObj(); return sh && sh.classCode ? sh.classCode() : (CC && CC.readClassParam ? CC.readClassParam(location.search) : ''); }
         var KEY = 'report-ai:v1:' + exp + ':' + (classCode() || 'solo');
         var st = load();
+        var freshDevice = !st.savedAt;   // 이 기기에 쓴 적 없음 (4차시에 다른 기기로 들어온 학생 — 2026-12-09 가상 수업)
         function load() {
             var o = null; try { o = JSON.parse((store && store.getItem(KEY)) || 'null'); } catch (e) { o = null; }
             o = Object.assign({ sections: {}, prompts: {}, attach: {}, external: {}, submitted: false, savedAt: '' }, o || {});
@@ -368,7 +369,7 @@
             var me = sh.me && sh.me(), sv = sh.server && sh.server(), group = sh.group && sh.group();
             if (!me || !me.jo) return { why: 'nojoin' };
             if (!sv || !/^c[a-z0-9]{23}$/.test(String(sv.id || ''))) return { why: 'nospace' };
-            return { space: sv.id, classCode: code, group: group, jo: me.jo, device: sh.device ? sh.device() : '' };
+            return { space: sv.id, classCode: code, group: group, jo: me.jo, num: Number(me.num) || 0, device: sh.device ? sh.device() : '' };
         }
         var run = { asks: [], desk: null, limit: null, seat: 0, now: null, busy: {}, timer: null, saveTimer: null, lastSync: null, syncErr: '', loadedServer: false, tab: all[0] ? all[0].key : 'external' };
 
@@ -472,7 +473,8 @@
             var prev = guardPrev.has(t) ? guardPrev.get(t) : t.value.length, d = t.value.length - prev;
             guardPrev.set(t, t.value.length);
             var type = e.inputType || '';
-            if (guardOn() && !st.submitted && !e.isComposing && type.indexOf('insertComposition') !== 0 && !PASTE_TYPES.test(type) && d > BIG_INPUT) logPaste('big', t, d);
+            // 음성 입력·자동 고침(insertReplacementText·insertFromDictation)은 한꺼번에 들어와도 세지 않음 (2026-12-09 가상 수업: 태블릿 음성 입력 오탐 걱정)
+            if (guardOn() && !st.submitted && !e.isComposing && type.indexOf('insertComposition') !== 0 && !/^insert(ReplacementText|FromDictation)$/.test(type) && !PASTE_TYPES.test(type) && d > BIG_INPUT) logPaste('big', t, d);
         }, true);
 
         mount.addEventListener('input', function (e) {
@@ -502,6 +504,14 @@
             var last = null; run.asks.forEach(function (q) { if (q.used != null && q.limit != null && (q.status === 'done' || q.status === 'limit')) last = q; });
             return last ? { used: last.used, limit: last.limit } : null;
         }
+        // AI 질문 한도를 다 썼나 (2026-12-09 가상 수업: 한도를 다 써도 단추가 켜져 있고 보낸 뒤에야 막힘) — 기다리는 질문도 셈. '' = 아직 남음
+        function limitOut() {
+            var lim = run.limit, mine = run.asks.filter(function (q) { return q.status === 'done' || q.status === 'wait' || q.status === 'busy'; }).length, ul = usedLimit();
+            if (run.seat > 0 && mine >= run.seat) return '학생 한 명 AI 질문 ' + run.seat + '번을 다 썼어요';
+            if (ul && ul.limit > 0 && ul.used + run.asks.filter(function (q) { return q.status === 'wait' || q.status === 'busy'; }).length >= ul.limit) return '이 조 AI 질문 ' + ul.limit + '번을 다 썼어요';
+            if (lim > 0 && mine >= lim) return '이 기기 AI 질문 ' + lim + '번을 다 썼어요';
+            return '';
+        }
         function renderStatus() {
             var c = ctx(), el = $m('#rai-status'), html, cls = 'warn';
             if (c.why === 'solo') html = 'ℹ️ 수업으로 들어온 화면이 아니라 AI 에게 물을 수 없어요 (선생님 QR·링크로 들어오면 돼요). 글쓰기·이 기기 저장·인쇄는 그대로 돼요.';
@@ -512,6 +522,7 @@
                 var left = ul ? ' · 이 조 AI 질문 <b>' + ul.used + ' / ' + ul.limit + '</b>번 씀' : lim != null ? ' · AI 질문은 조마다 수업 하나에 <b>' + lim + '</b>번' : '';
                 if (run.seat > 0) left += ' · 나는 <b>' + run.asks.filter(function (q) { return q.status === 'done'; }).length + ' / ' + run.seat + '</b>번';
                 if (lim === 0) { html = '🚫 이 수업은 선생님이 AI 질문을 끄셨어요. 글쓰기·제출은 그대로 돼요.'; }
+                else if (limitOut()) { html = '🚫 <b>' + esc(limitOut()) + '.</b> 이제는 스스로 검토하거나 선생님께 물어보세요. 글쓰기·제출은 그대로 돼요' + left; }
                 else if (deskFresh()) { cls = 'ok'; html = '🟢 선생님 화면이 켜져 있어요 — AI 답이 곧 와요' + left; }
                 else html = '⚠️ <b>선생님 화면이 켜져 있어야 AI 답이 와요.</b> 지금은 꺼져 있어요. 질문은 보낼 수 있고, 선생님 화면이 켜지면 저절로 답이 와요' + left;
             }
@@ -521,8 +532,10 @@
             var c = ctx(), locked = st.submitted;
             all.forEach(function (s) {
                 var b = $m('[data-askbtn="' + s.key + '"]'), p = $m('#rai-p-' + s.key).value.trim();
-                b.disabled = !p || !!c.why || !!run.busy[s.key] || locked || run.limit === 0;
-                b.title = !p ? '프롬프트 칸에 물을 내용을 먼저 쓰세요' : c.why ? '수업으로 들어와 조·번호를 고르면 켜져요' : '';
+                var out = c.why ? '' : limitOut();
+                b.disabled = !p || !!c.why || !!run.busy[s.key] || locked || run.limit === 0 || !!out;
+                b.title = out ? '🚫 ' + out : !p ? '프롬프트 칸에 물을 내용을 먼저 쓰세요' : c.why ? '수업으로 들어와 조·번호를 고르면 켜져요' : '';
+                b.textContent = out ? '🚫 AI 질문 다 씀' : '🤖 AI에게 묻기';
             });
             mount.querySelectorAll('.rai-text, .rai-ext').forEach(function (t) { t.readOnly = locked; });
             inlineEls().forEach(function (box) { box.querySelectorAll('textarea, input').forEach(function (t) { if (t.tagName === 'TEXTAREA') t.readOnly = locked; else t.disabled = locked; }); });
@@ -605,11 +618,13 @@
             if (!r.ok) return;
             run.loadedServer = true;
             var rep = r.report;
+            if (rep) freshDevice = false;
             if (!rep) { if (st.submitted) { st.submitted = false; saveLocal(); } return; }
             var fill = false;
             all.forEach(function (s) { if (!String(st.sections[s.key] || '').trim() && rep.sections[s.key]) { st.sections[s.key] = rep.sections[s.key]; $m('#rai-t-' + s.key).value = rep.sections[s.key]; syncInline(s.key); varsChanged(s.key); fill = true; } });
             ['prompt', 'adopted', 'verify'].forEach(function (k) { if (!String(st.external[k] || '').trim() && rep.external[k]) { st.external[k] = rep.external[k]; $m('#rai-x-' + k).value = rep.external[k]; fill = true; } });
             st.submitted = !!rep.submitted;
+            var sh = shareObj(); if (sh && sh.setReport) sh.setReport(st.submitted ? 2 : 1);
             if (rep.updatedAt) run.lastSync = new Date(rep.updatedAt);
             saveLocal();
             if (fill) renderCalc();
@@ -617,8 +632,9 @@
         async function sync(submitFlag) {
             var c = ctx(); if (c.why) { renderSave(); return { ok: false, error: 'not in class' }; }
             if (st.submitted && !submitFlag) return { ok: true };
-            var r = await call(c, { action: 'reportSave', group: c.group, device: c.device, sections: st.sections, external: st.external, paste: st.paste, submit: !!submitFlag });
+            var r = await call(c, { action: 'reportSave', group: c.group, num: c.num, device: c.device, sections: st.sections, external: st.external, paste: st.paste, submit: !!submitFlag });
             if (!r.ok) run.syncErr = r.error; else { run.syncErr = ''; run.lastSync = new Date(); if (r.submitted) st.submitted = true; saveLocal(); }
+            var sh = shareObj(); if (r.ok && sh && sh.setReport) sh.setReport(st.submitted ? 2 : 1);
             render();
             return r;
         }
@@ -807,10 +823,24 @@
         function gateNow() {
             if (!GATE || st.submitted || document.documentElement.classList.contains('device-phone')) return null;
             var box = gateBox(); if (!box || varsReady(vars())) return null;
+            if (lateFresh()) return null;
             var sp = stepsApi(), panel = box.closest('.step-panel');
             if (!sp || !panel) return null;
             var cs = sp.stepOf ? sp.stepOf(panel.dataset.step) : panel.dataset.step, ord = stepOrder();
             return { box: box, cardStep: cs, idx: ord.indexOf(cs), ord: ord };
+        }
+        // 수업에서 결론 단계까지 열린 뒤 처음 쓰는 기기(선생님께 저장된 이 기기 보고서도 없음): 변인 카드로 막지 않고 카드 위에 안내만
+        //     (측정은 이미 끝났고, 앞 기기의 카드는 선생님 표에 같은 번호로 묶여 있음)
+        function lateFresh() {
+            if (!freshDevice || !classCode() || !run.loadedServer) return false;
+            var ord = stepOrder(), last = ord.length ? document.querySelector('nav.steps button[data-step="' + ord[ord.length - 1] + '"]') : null;
+            return !!(last && !last.classList.contains('cs-locked'));
+        }
+        function lateNote() {
+            var box = gateBox(), n = box && box.querySelector('.rai-late-note'), on = !!(box && lateFresh() && !varsReady(vars()));
+            if (!box) return;
+            if (on && !n) { n = document.createElement('p'); n.className = 'rai-note rai-late-note'; n.textContent = '💡 처음 쓰는 기기예요. 앞 기기에서 고른 변인 카드는 선생님 화면에 남아 있어요 — 같은 조 친구 화면을 보고 다시 골라 두면 보고서에 함께 들어가요. 안 골라도 결론으로 갈 수 있어요.'; box.insertBefore(n, box.children[1] || null); }
+            if (!on && n) n.remove();
         }
         function afterCard(g, k) { var sp = stepsApi(), st2 = sp && sp.stepOf ? sp.stepOf(k) : k; return g && g.idx >= 0 && g.ord.indexOf(st2) > g.idx; }
         function gateToast(msg) {
@@ -830,6 +860,7 @@
         }
         // 카드 뒤 단계로 가는 '다음' 단추를 끄고 한 줄 안내
         function renderGate() {
+            lateNote();
             var g = gateNow();
             document.querySelectorAll('.rai-gate-note').forEach(function (n) { n.remove(); });
             document.querySelectorAll('[data-go].rai-gated').forEach(function (b) { b.disabled = false; b.classList.remove('rai-gated'); b.removeAttribute('aria-describedby'); });

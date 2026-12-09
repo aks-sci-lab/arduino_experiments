@@ -95,9 +95,9 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         await S.click('[data-askbtn="theory"]');
         await S.waitForFunction(() => /가짜 답/.test(document.getElementById('rai-l-theory').textContent), null, { timeout: 20000 });
         assert.match(await S.textContent('#rai-status'), /나는 1 \/ 1번/);
+        // 한도를 다 쓰면 단추가 꺼지고 띠에 알림 (2026-12-09 전체 기능 가상 수업)
         await S.fill('#rai-p-theory', '한 번 더');
-        await S.click('[data-askbtn="theory"]');
-        await S.waitForFunction(() => /학생 한 명이 쓸 수 있는 AI 질문\(1번\)/.test(document.getElementById('rai-l-theory').textContent), null, { timeout: 20000 });
+        await S.waitForFunction(() => document.querySelector('[data-askbtn="theory"]').disabled && /학생 한 명 AI 질문 1번을 다 썼어요/.test(document.getElementById('rai-status').textContent), null, { timeout: 20000 });
         assert.equal(aiN, 1);
 
         // 저장소에 붙여넣기 기록이 감 (보고서 문서 paste)

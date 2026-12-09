@@ -200,6 +200,13 @@
         m.textContent = '🕘 ' + new Date().toLocaleTimeString('ko-KR') + ' 에 불러옴';
         renderView();
     }
+    // 같은 조·같은 번호 학생이 기기를 바꿔 쓴 보고서는 한 묶음으로 (번호가 없는 예전 보고서는 기기마다 따로). 묶음 안은 최근 저장 먼저
+    function bySeat(list) {
+        var m = {}, order = [];
+        list.forEach(function (x) { var k = x.num ? 'n' + x.num : 'd' + x.id; if (!m[k]) { m[k] = []; order.push(k); } m[k].push(x); });
+        return order.map(function (k) { return m[k].sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); }); })
+            .sort(function (a, b) { return (a[0].num || 99) - (b[0].num || 99); });
+    }
     function secName(k) { var s = RA.sectionInfo(k); return s ? s.name : k; }
     function renderView() {
         var c = viewClass(); if (!c) return;
@@ -209,7 +216,8 @@
                 var ga = asks.filter(function (q) { return q.group === g.code; }), gr = reps.filter(function (x) { return x.group === g.code; });
                 var used = usedOf(ga, g.code), wait = ga.filter(function (q) { return q.status === 'wait' || q.status === 'busy'; }).length;
                 return '<tr><td>' + esc(g.jo) + '조</td><td>' + used + ' / ' + esc(lim) + (wait ? ' · ⏳ ' + wait : '') + '</td><td>' +
-                    (gr.length ? gr.map(function (x) { var pn = (Number((x.paste || {}).n) || 0) + (Number((x.paste || {}).big) || 0); return (x.submitted ? '✅ 제출' : '✏️ 쓰는 중') + (pn ? ' · ⚠️📋' + pn : ''); }).join(', ') : '–') + '</td>' +
+                    (gr.length ? bySeat(gr).map(function (L) { var pn = 0, sub = L.some(function (x) { pn += (Number((x.paste || {}).n) || 0) + (Number((x.paste || {}).big) || 0); return x.submitted; });
+                        return (L[0].num ? L[0].num + '번 ' : '') + (sub ? '✅ 제출' : '✏️ 쓰는 중') + (L.length > 1 ? ' (기기 ' + L.length + '대)' : '') + (pn ? ' · ⚠️📋' + pn : ''); }).join(', ') : '–') + '</td>' +
                     '<td><button class="secondary" data-aig="' + esc(g.code) + '">보기</button></td></tr>';
             }).join('') + '</tbody></table>';
         renderGroup();
@@ -229,9 +237,9 @@
         el.hidden = false;
         $('aiGroupTitle').textContent = (gi ? gi.jo + '조 ' : '') + '(' + g + ') 보고서·AI 기록';
         $('aiGroupBody').innerHTML =
-            (reps.length ? reps.map(function (r) {
+            (reps.length ? bySeat(reps).reduce(function (a, L) { return a.concat(L.map(function (r, i) { r._other = i > 0; return r; })); }, []).map(function (r) {
                 var ex = r.external || {};
-                return '<div class="ct-ai-rep"><h3>📝 보고서 — 기기 ' + esc(String(r.device || '').slice(-4).toUpperCase() || '?') + ' · ' + (r.submitted ? '✅ 최종 제출 ' + esc(r.submittedAt ? new Date(r.submittedAt).toLocaleString('ko-KR') : '') +
+                return '<div class="ct-ai-rep"><h3>📝 보고서 — ' + (r.num ? r.num + '번 · ' : '') + (r._other ? '<span class="note">(같은 학생의 앞 기기)</span> ' : '') + '기기 ' + esc(String(r.device || '').slice(-4).toUpperCase() || '?') + ' · ' + (r.submitted ? '✅ 최종 제출 ' + esc(r.submittedAt ? new Date(r.submittedAt).toLocaleString('ko-KR') : '') +
                         ' <button class="secondary" data-reopen-rep="' + esc(r.id) + '">🔓 다시 열기</button>' : '✏️ 쓰는 중 (마지막 저장 ' + esc(r.updatedAt ? new Date(r.updatedAt).toLocaleTimeString('ko-KR') : '') + ')') + '</h3>' +
                     pasteLine(r) + Object.keys(r.sections).map(function (k) { return '<p><b>' + esc(secName(k)) + '</b><br>' + (esc(r.sections[k]).replace(/\n/g, '<br>') || '<span class="note">(비어 있음)</span>') + '</p>'; }).join('') +
                     (ex.prompt || ex.adopted || ex.verify ? '<p><b>외부 AI 기록</b><br>프롬프트: ' + esc(ex.prompt) + '<br>채택: ' + esc(ex.adopted) + '<br>검증·고친 점: ' + esc(ex.verify) + '</p>' : '') + '</div>';

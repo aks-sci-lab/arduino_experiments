@@ -60,6 +60,9 @@ html:not(.cs-solo) .cs-show-solo { display: none !important; }
 .cs-look-band { position: sticky; top: 0; z-index: 60; margin: 0; padding: 10px 14px; text-align: center; font-size: 1.1rem; line-height: 1.35;
     background: var(--c-warn-bg); color: var(--c-warn-text); border-bottom: 3px solid var(--c-warn-text); }
 .cs-look-band[hidden] { display: none; }
+/* 🏁 수업이 끝났어요 (js/class-share.js doneMark) — 모든 실험 학생 화면에 같은 띠 */
+.cs-done-band { position: sticky; top: 0; z-index: 61; margin: 0; padding: 10px 14px; text-align: center; font-size: 1.1rem; line-height: 1.35; background: var(--c-success); color: #fff; }
+.cs-done-band[hidden] { display: none; }
 .cs-look-band.phone { background: var(--c-primary-soft); color: var(--c-primary-dark); border-bottom-color: var(--c-primary); }
 /* ✍️ 내 화면에서 하는 장: 내려 읽는 동안은 얇은 한 줄 (가리는 높이를 줄임), 맨 위로 오면 다시 크게 */
 .cs-look-band.phone.slim { padding: 3px 10px; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom-width: 2px; }
