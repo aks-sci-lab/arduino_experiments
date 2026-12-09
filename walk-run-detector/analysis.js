@@ -11,10 +11,10 @@ export const MIN_MOVEMENT_STD = 0.5;    // 이보다 흔들림이 작으면 "움
 // 모델이 보는 특징 (|a|는 휴대폰 방향과 무관한 가속도 크기)
 export const FEATURES = [
   { key: 'mean', name: '평균 |a|', unit: 'm/s²', hint: '구간 동안의 평균. 대체로 g(9.8) 근처' },
-  { key: 'std', name: '표준편차 σ', unit: 'm/s²', hint: '흔들림의 크기' },
+  { key: 'std', name: '표준편차 σ', unit: 'm/s²', hint: '값이 퍼진 정도' },
   { key: 'min', name: '최소 |a|', unit: 'm/s²', hint: '0에 가까우면 체공(자유낙하)' },
   { key: 'max', name: '최대 |a|', unit: 'm/s²', hint: '착지 충격의 크기' },
-  { key: 'spread', name: '90%−10% 폭', unit: 'm/s²', hint: '이상값에 덜 민감한 흔들림 폭' },
+  { key: 'spread', name: '90%−10% 폭', unit: 'm/s²', hint: '이상값에 덜 민감한 퍼짐 폭' },
   { key: 'jerk', name: '평균 변화율', unit: 'm/s³', hint: '|a|가 얼마나 급하게 변하는가' },
   { key: 'cadence', name: '케이던스', unit: '걸음/분', hint: '1분에 환산한 걸음 수' },
   { key: 'regularity', name: '주기성', unit: '0~1', hint: '걸음이 얼마나 규칙적으로 반복되는가' },

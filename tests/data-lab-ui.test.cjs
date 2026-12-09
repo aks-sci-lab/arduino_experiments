@@ -38,7 +38,7 @@ test('데이터 가공 실험실 화면', { skip: !chromium && 'playwright 없�
         await page.dispatchEvent('#roi', 'input');
         assert.match(await page.textContent('#roi-v'), /10%/);
         assert.notEqual(await page.textContent('#f0'), f0);
-        await page.fill('[data-note="s0"]', '영역 10% 는 흔들림이 커서 50% 로 하겠다');
+        await page.fill('[data-note="s0"]', '영역 10% 는 값의 변동이 커서 50% 로 하겠다');
 
         // 2 점검·정제: 자동 자르기 끄면 최종 값이 절반쯤으로 바뀌고, 위 띠가 '기본 설정이면' 을 알려 줌
         await page.click('nav.steps button[data-step="s2"]');

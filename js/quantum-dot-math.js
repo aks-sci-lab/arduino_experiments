@@ -267,10 +267,10 @@
             fwhm: s.spec ? s.spec.fwhmNm : null, Y, corr: round(corr, 5), ev: cam.ev, lux: cam.lux
         };
     }
-    // 차이가 흔들림보다 큰가 (2026-12-09 가상 수업: 5조 −5 nm 를 '짧아졌어요'로 믿음)
-    //  pts [{ x, y, from: 'spec'|'hue' }] (y = 파장 nm). 같은 x 를 두 번 넘게 잰 곳의 (최대 − 최소) 중 가장 큰 것 = 흔들림,
-    //  반복이 없으면 측정 오차(분광기 ±10 nm, 색상 추정 ±15 nm — 설명 장 '분광기도 ±5~10 nm')를 흔들림 대신 씀. diff = 맞춘 직선의 (끝 x − 처음 x) 사이 변화
-    //  → { diff, spread, base, noise, rep(반복한 x 수), big(차이 > 흔들림), n }
+    // 차이가 오차보다 큰가 (2026-12-09 가상 수업: 5조 −5 nm 를 '짧아졌어요'로 믿음)
+    //  pts [{ x, y, from: 'spec'|'hue' }] (y = 파장 nm). 같은 x 를 두 번 넘게 잰 곳의 (최대 − 최소) 중 가장 큰 것 = 오차,
+    //  반복이 없으면 측정 오차(분광기 ±10 nm, 색상 추정 ±15 nm — 설명 장 '분광기도 ±5~10 nm')를 오차 대신 씀. diff = 맞춘 직선의 (끝 x − 처음 x) 사이 변화
+    //  → { diff, spread, base, noise, rep(반복한 x 수), big(차이 > 오차), n }
     function spreadCheck(pts) {
         const ok = (pts || []).filter(p => p && fin(p.x) && fin(p.y));
         const xs = [...new Set(ok.map(p => p.x))];

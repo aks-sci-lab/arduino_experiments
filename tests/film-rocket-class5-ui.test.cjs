@@ -3,7 +3,7 @@
 //  상 2 🎬 발표 화면 🏆 결과판: 순위·점수 없이 팀마다 한 줄(바꾼 것 → 우리 숫자 · 도전), 같은 바꿀 것끼리, 6팀이 4K 100/150/200 % 한 화면
 //  상 3 답 모음(6팀) 글자 ≥ 화면 높이 2 %, 보기 글 줄임표 없음
 //  상 4 🖼 결과 카드 장 = 폰 결과 카드, 설명을 닫으면 결과 카드 그대로 (정리 퀴즈 처음부터 다시 풀지 않음)
-//  중 1·2 줄인 팀: 계획 ① → ② 차례·'줄였더니', 흔들림은 ① · ② 끼리 · 중 3 놓친 퀴즈 한 번 · 중 4 도전 화면 결과 표·결과판 ❌
+//  중 1·2 줄인 팀: 계획 ① → ② 차례·'줄였더니', 오차은 ① · ② 끼리 · 중 3 놓친 퀴즈 한 번 · 중 4 도전 화면 결과 표·결과판 ❌
 //  중 5 2차시 첫 진입은 조건으로·안전 한 번 · 중 7 수업 중 ⭐ 숨김
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -15,11 +15,11 @@ const REPO = path.join(__dirname, '..');
 const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){return "<svg data-fake=1 viewBox=\\"0 0 10 10\\"><rect width=10 height=10 /></svg>"}}};';
 const SHOTS = process.env.CLASS5_SHOTS || '';
 
-test('5차 중 1·2: 계획 ① → ② 차례·줄였더니·흔들림은 ① · ② 끼리, 요약 값 가짓수·만들기', () => {
+test('5차 중 1·2: 계획 ① → ② 차례·줄였더니·오차은 ① · ② 끼리, 요약 값 가짓수·만들기', () => {
     const d = M.vars2().fins;
     assert.equal(M.planVerb(d, [3, 0]), '줄였더니'); assert.equal(M.planVerb(d, [0, 3]), '늘렸더니'); assert.equal(M.planVerb(d, null), '바꿨더니');
     assert.equal(M.planVerb(M.vars2().nose, ['point', 'round']), '바꿨더니', '모양은 바꿨더니');
-    // 날개 3 → 0 (줄임), 셋째 값 2 는 따로: 결과판 증거·흔들림은 3 · 0 끼리
+    // 날개 3 → 0 (줄임), 셋째 값 2 는 따로: 결과판 증거·오차은 3 · 0 끼리
     const p = { changed: 'fins', plan: [3, 0], trials: [{ value: 3, pct: 80 }, { value: 3, pct: 84 }, { value: 0, pct: 70 }, { value: 0, pct: 72 }, { value: 2, pct: 90 }] };
     const ev = M.evidence('t2', p, {});
     assert.match(ev.text, /3장 → 0장 → 2장 로 줄였더니/);

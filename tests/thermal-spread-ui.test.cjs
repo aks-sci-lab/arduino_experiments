@@ -1,4 +1,4 @@
-// 열평형 6 결과: 같은 조건 반복 범위·'차이가 흔들림보다 큰가요?'·비커 메모 칸 화면 시험
+// 열평형 6 결과: 같은 조건 반복 범위·'차이가 오차보다 큰가요?'·비커 메모 칸 화면 시험
 //  노트북 1366·폰 375(가로 스크롤 없음·단추 44px), 7단계·가설연역 둘 다, 고2 심화 τ
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -17,7 +17,7 @@ function run(no, title, meta, h, c, eq, tau) {
     }
     return { no, title, meta: Object.assign({ m1: 100, liquid1: 'water', m2: 100, liquid2: 'water', vessel: '유리 비커 (열림)', roomT: 22, beakerMat: 'none', cup1Mass: 0, cup2Mass: 0 }, meta), samples, markers: [], at: '2026-11-27T01:00:00Z' };
 }
-// 하 수준 조 장면: 뚜껑 효과를 보려다 차이가 흔들림 안 / 질량은 반복 1번 / 질량+메모 함께 바뀜
+// 하 수준 조 장면: 뚜껑 효과를 보려다 차이가 오차 안 / 질량은 반복 1번 / 질량+메모 함께 바뀜
 const LID = { vessel: '유리 비커 + 뚜껑' };
 const RUNS = [
     run(1, '① 열림 1', {}, 65, 20, 41.0, 30), run(2, '① 열림 2', {}, 65, 20, 42.2, 33),
@@ -25,7 +25,7 @@ const RUNS = [
     run(5, '③ 50g:150g', { m1: 50, m2: 150, vessel: '스티로폼' }, 65, 20, 31.0, 35)
 ];
 
-test('6 결과 반복 범위·흔들림 판정·메모 칸', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
+test('6 결과 반복 범위·오차 판정·메모 칸', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
     const stat = http.createServer((req, res) => {
         const p = path.join(REPO, decodeURIComponent(new URL(req.url, 'http://x').pathname));
         fs.readFile(p, (e, d) => {
@@ -67,7 +67,7 @@ test('6 결과 반복 범위·흔들림 판정·메모 칸', { skip: !chromium &
             assert.match(groups[1][2], /뚜껑/); assert.match(groups[2][5], /한 번만/);
             const v = await pg.$$eval('#repBox [data-verdict]', ds => ds.map(d => d.dataset.verdict + '|' + d.textContent));
             assert.equal(v.length, 2);
-            assert.match(v[0], /^unclear\|.*비커 재질·단열.*아직 말하기 어려워요/, '뚜껑: 차이 < 흔들림');
+            assert.match(v[0], /^unclear\|.*비커 재질·단열.*아직 말하기 어려워요/, '뚜껑: 차이 < 오차');
             assert.match(v[1], /^norep\|.*조건 ③은 한 번만 재서.*조건 ③으로 한 번 더/, '③ 반복 없음 — 어느 조건인지 말함');
             assert.equal(await pg.locator('#repBox [data-mix]').count(), 1, '질량+메모 함께 바뀜 ⚠');
             assert.match(await pg.textContent('#repBox [data-mix]'), /물의 질량.*비커 재질·단열/);
@@ -75,7 +75,7 @@ test('6 결과 반복 범위·흔들림 판정·메모 칸', { skip: !chromium &
             assert.match(await pg.textContent('#resTable thead'), /비커·단열 메모/);
             const memo = await pg.$$eval('#resTbody td[data-col="memo"]', ts => ts.map(t => t.textContent));
             assert.deepEqual(memo.slice(0, 3), ['유리 비커 (열림)', '유리 비커 (열림)', '유리 비커 + 뚜껑']);
-            // 고2 심화 τ: 열림 ~31 vs 뚜껑 ~53 → 차이가 흔들림보다 큼
+            // 고2 심화 τ: 열림 ~31 vs 뚜껑 ~53 → 차이가 오차보다 큼
             assert.equal(await pg.isVisible('#repTauBox'), false, '심화는 접힘');
             await pg.click('#advPanel summary');
             const tau = await pg.$$eval('#repTauBox [data-verdict]', ds => ds.map(d => d.dataset.verdict));
@@ -93,7 +93,7 @@ test('6 결과 반복 범위·흔들림 판정·메모 칸', { skip: !chromium &
         // 조건이 한 가지뿐(① 만 잼): ② 조건으로도 재라는 안내 (2026-12-09 가상 수업 5조)
         {
             const { c, pg } = await open({ width: 1366, height: 900 }, 'steps', [RUNS[0]]);
-            assert.match(await pg.textContent('#repBox [data-rep-one]'), /조건 한 가지만 쟀어요.*② 조건.*한 번 더 재면 흔들림/);
+            assert.match(await pg.textContent('#repBox [data-rep-one]'), /조건 한 가지만 쟀어요.*② 조건.*한 번 더 재면 오차/);
             await c.close();
         }
         // 폰 폭 375: 가로 스크롤 없음, 단추 44px

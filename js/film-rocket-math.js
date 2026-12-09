@@ -58,7 +58,7 @@
     function vars2(setup) {
         var s = mergeSetup(setup), v1 = vars1(s);
         return {
-            mass: { name: '몸체 무게 (컵 사이 점토)', short: '몸체 무게', unit: '개', values: range(0, 10, 1), base: 0, label: function (v) { return v + '개'; } },
+            mass: { name: '몸체 질량 (컵 사이 점토)', short: '몸체 질량', unit: '개', values: range(0, 10, 1), base: 0, label: function (v) { return v + '개'; } },
             water: v1.water, tablet: v1.tablet,
             fins: { name: '날개 수', unit: '장', values: [0, 2, 3, 4], base: 3, label: function (v) { return v + '장'; } },
             nose: { name: '앞코 모양', unit: '', cat: true, values: NOSE_ORDER.slice(), base: 'point', label: function (v) { return NOSES[v] || v; } }
@@ -135,7 +135,7 @@
         gas: '발포비타민이 물과 반응해 생긴 이산화 탄소가 닫힌 필름통 안에 쌓여 압력이 커지고, 뚜껑을 미는 힘이 충분히 커지면 뚜껑이 열린다',
         control: '물의 양, 발포비타민의 양, 조각 크기 중 한 가지만 바꾸고 나머지는 같게 한다',
         action: '기체가 뚜껑과 소주컵을 위로 밀면(작용), 필름통은 같은 크기의 힘으로 바닥 쪽으로 밀린다(반작용)',
-        design: '질량이 작을수록 가속도가 커지는 점을 이용해 두 컵 사이의 점토 무게로 질량을, 물의 양으로 미는 힘을 조절한다'
+        design: '질량이 작을수록 가속도가 커지는 점을 이용해 두 컵 사이의 점토로 질량을, 물의 양으로 미는 힘을 조절한다'
     };
     // 생각 열기 (처음 생각 = 점수 없음, 정리 때 다시 풀면 퀴즈 점수). common: 흔한 생각
     var CONCEPTS = [
@@ -222,11 +222,11 @@
         },
         t2: {
             _: ['무거워서 덜 빨라져서(질량)', '아래로 미는 힘이 세져서', '공기에 덜 막혀서', '잘 모르겠어요'],
-            mass: ['무거우면 덜 빨라져서(질량)', '가벼우면 같은 힘으로 더 빨라져서', '무게가 달라도 미는 힘은 같아서', '잘 모르겠어요'],
+            mass: ['질량이 크면 덜 빨라져서', '질량이 작으면 같은 힘으로 더 빨라져서', '질량이 달라도 미는 힘은 같아서', '잘 모르겠어요'],
             water: ['물이 많아 기체가 모일 빈 공간이 좁아져서', '물이 적어 반응이 덜 일어나 기체가 부족해서', '빈 공간이 넉넉해 기체가 세게 밀어 올려서', '잘 모르겠어요'],
             tablet: ['기체가 더 많이 생겨 세게 밀어서', '기체가 빨리 쌓여 압력이 커져서', '물에 다 녹지 않아서', '잘 모르겠어요'],
-            fins: ['날개가 공기에 막혀서(공기 저항)', '날개가 있어 똑바로 날아가서', '날개 무게가 달라져서(질량)', '잘 모르겠어요'],
-            nose: ['공기에 덜 막혀서(공기 저항)', '똑바로 날아가서', '앞코 무게가 달라져서(질량)', '잘 모르겠어요']
+            fins: ['날개가 공기에 막혀서(공기 저항)', '날개가 있어 똑바로 날아가서', '날개 질량이 달라져서', '잘 모르겠어요'],
+            nose: ['공기에 덜 막혀서(공기 저항)', '똑바로 날아가서', '앞코 질량이 달라져서', '잘 모르겠어요']
         }
     };
     function becauseFor(part, k) { var b = BECAUSE[part] || BECAUSE.t1; return (b[k] || b._).slice(); }
@@ -262,7 +262,7 @@
         var dir = one ? '' : last.mean > first.mean ? 'up' : last.mean < first.mean ? 'down' : 'same';
         // 선생님 결과판용 (40자 안): 계획한 ① → ② (또는 처음·끝) 값만
         var short = one ? name + ' ' + labels[0] + ': ' + means[0] : name + ' ' + d.label(first.value) + '→' + d.label(last.value) + ': ' + unit(first.mean) + '→' + unit(last.mean);
-        // 값은 두 가지 넘는데 같은 조건 반복이 하나도 없으면 흔들림을 몰라 아직 말할 수 없음 (2026-11-23 가상 수업 4차: 2차시를 값마다 1발씩만 쏴도 결론이 열림)
+        // 값은 두 가지 넘는데 같은 조건 반복이 하나도 없으면 오차을 몰라 아직 말할 수 없음 (2026-11-23 가상 수업 4차: 2차시를 값마다 1발씩만 쏴도 결론이 열림)
         // 같은 조건 반복은 빼서(2026-12-06) '반복이 없어 아직 말할 수 없음' 도 없음 — ① · ② 한 번씩이면 결과를 말함
         var norep = false;
         return { one: one, norep: norep, labels: labels, means: means, text: text, short: cleanShort(short), rows: rows, dir: dir };
@@ -303,13 +303,13 @@
         var a = axisValue(def, plan[0]), b = axisValue(def, plan[1]);
         return b > a ? '늘렸더니' : b < a ? '줄였더니' : '바꿨더니';
     }
-    /* 반복 흔들림: 같은 조건 반복의 가장 작은 값~가장 큰 값. 계획한 ① · ② (없으면 처음·끝) 값의 범위가 겹치면 '흔들림 안' */
+    /* 반복 오차: 같은 조건 반복의 가장 작은 값~가장 큰 값. 계획한 ① · ② (없으면 처음·끝) 값의 범위가 겹치면 '오차 안' */
     function spread(rows, plan) {
         rows = (rows || []).map(function (r) { var ys = r.ys || []; return { value: r.value, n: ys.length, lo: Math.min.apply(null, ys), hi: Math.max.apply(null, ys) }; });
         var rep = rows.some(function (r) { return r.n >= 2; });
         if (rows.length < 2 || !rep) return { rows: rows, rep: rep, verdict: '' };
         var ab = pairRows(rows, plan), a = ab[0], b = ab[1];
-        // 견주는 두 값 모두 2번 이상 재야 흔들림을 앎 — 한 번만 잰 값이 있으면 '더 재야 해요' (6차 상 3)
+        // 견주는 두 값 모두 2번 이상 재야 오차을 앎 — 한 번만 잰 값이 있으면 '더 재야 해요' (6차 상 3)
         if (a.n < 2 || b.n < 2) return { rows: rows, rep: rep, pair: [a.value, b.value], verdict: 'more', need: (a.n < 2 ? [a.value] : []).concat(b.n < 2 ? [b.value] : []) };
         return { rows: rows, rep: rep, pair: [a.value, b.value], verdict: a.lo <= b.hi && b.lo <= a.hi ? 'overlap' : 'clear' };
     }

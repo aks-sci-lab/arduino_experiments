@@ -159,7 +159,7 @@ test('CSV: 쓰고 다시 읽으면 같은 값 (쉼표·따옴표 메모, 분광 
     assert.match(Q.parseCsv('a,b\n1,2').error, /CSV/);
 });
 
-// 차이 vs 흔들림 (2026-12-09 가상 수업: 반복 범위보다 작은 차이를 '길어졌어요' 로 말함)
+// 차이 vs 오차 (2026-12-09 가상 수업: 반복 범위보다 작은 차이를 '길어졌어요' 로 말함)
 test('spreadCheck: 차이가 반복 범위·측정 오차보다 큰가', () => {
     // 60 → 180초에 약 +30 nm, 반복 범위 6 nm → 큼
     const a = Q.spreadCheck([{ x: 60, y: 450 }, { x: 60, y: 456 }, { x: 180, y: 482 }, { x: 180, y: 484 }]);
@@ -167,7 +167,7 @@ test('spreadCheck: 차이가 반복 범위·측정 오차보다 큰가', () => {
     // 차이 +4 nm 뿐 → 측정 오차(10 nm)보다 작음
     const b = Q.spreadCheck([{ x: 60, y: 480 }, { x: 180, y: 484 }]);
     assert.equal(b.big, false); assert.equal(b.rep, 0); assert.equal(b.noise, 10);
-    // 차이 +20 nm 이지만 반복이 25 nm 흔들림 → 작음
+    // 차이 +20 nm 이지만 반복이 25 nm 오차 → 작음
     const c = Q.spreadCheck([{ x: 60, y: 460 }, { x: 60, y: 485 }, { x: 180, y: 492 }, { x: 180, y: 493 }]);
     assert.equal(c.big, false); near(c.spread, 25, 0.01);
     // 색상 추정 파장은 오차 15 nm
