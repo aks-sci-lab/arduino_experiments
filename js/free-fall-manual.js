@@ -182,6 +182,17 @@ function fitCurve(fit, ts) {
     return pts;
 }
 
+// 결과 맨 위 경고: 기준 길이를 안 쟀거나 g 가 9.8 과 15 % 넘게 다를 때 까닭 후보 (2026-12-09 가상 수업 — 아래 작은 글만으로는 못 봄)
+function showFitWarn(g, noCalib) {
+    const w = document.getElementById('ff-warn');
+    if (!w) return;
+    const err = (typeof g === 'number' && isFinite(g)) ? Math.abs(g - 9.8) / 9.8 * 100 : null;
+    let msg = '';
+    if (noCalib) msg = '⚠ 기준 길이를 재지 않아 1 px = 1 mm 로 계산했어요. 5. 데이터에서 📏 기준 길이 재기(자 양 끝 누르기)를 하면 g 가 맞게 나와요.';
+    else if (err !== null && err > 15) msg = `⚠ g 가 9.8 m/s² 와 ${err.toFixed(0)} % 달라요. 확인해요: 📏 자를 공이 지나는 면에 세웠나요? · 자 실제 길이(mm)를 맞게 넣었나요? · 빠뜨리거나 두 번 찍은 점은 없나요?`;
+    w.textContent = msg;
+    w.hidden = !msg;
+}
 function showFitResult(items, note) {
     const box = document.getElementById('fit-result');
     box.innerHTML = items.map(it => `<div><small>${it.label}</small><b>${it.value}</b></div>`).join('');
@@ -224,6 +235,7 @@ const camera = window.FreeFallCamera && document.getElementById('cam-box') ? Fre
         frameNavControls.style.display = 'none';
         trackingInfo.style.display = 'none';
         statusMsg.innerText = "1단계: 🔒 노출 고정 → ● 녹화 → 공을 떨어뜨리고 ■ 멈춤.";
+        statusMsg.classList.remove('ff-warn-line');
     }
 }) : null;
 
@@ -233,6 +245,8 @@ function finishExtraction() {
         displayFrame(currentFrameIndex);
         trackControls.style.display = 'flex';
         btnManualTrack.style.display = 'inline-block';
+        const sel = document.getElementById('ff-val'); if (sel) delete sel.dataset.touched;
+        if (typeof renderValPick === 'function') renderValPick(true);
         frameTotal.innerText = `/ ${frames.length}`;
         statusMsg.innerText = `2단계: 📏 기준 길이를 재고 '수동 선택 시작'을 누른 뒤 각 프레임에서 물체 중심을 누르세요. (실제 ${fps ? fps.toFixed(1) : '?'} fps, ${frames.length}장)`;
     } else {
@@ -300,6 +314,10 @@ btnManualTrack.addEventListener('click', () => {
 
     displayFrame(0);
     statusMsg.innerText = "3단계: 캔버스 위의 물체 중심을 클릭하세요. 모바일에서는 길게 눌러 확대 선택이 가능합니다.";
+    // 기준 길이를 안 재고 시작하면 알림 (막지 않음, 2026-12-09 자유낙하 가상 수업: 하 수준 조가 건너뛰어 g ≈ 1)
+    const noCalib = Math.abs(parseFloat(pixelToMmInput.value) - 1) < 1e-9;
+    statusMsg.classList.toggle('ff-warn-line', noCalib);
+    if (noCalib) statusMsg.innerText = '📏 아직 기준 길이를 안 쟀어요 — 위 \'📏 기준 길이 재기\'를 누르고 자 양 끝을 눌러요. 안 재면 g 가 엉뚱하게 나와요. (그다음 공 중심을 누르면 돼요)';
 });
 
 /* ========================================
@@ -691,6 +709,7 @@ function drawGraph(record) {
             { label: '처음 속도 b', value: `${fmt(fit.coef[1] / 1000, 3)} m/s` },
             { label: '결정계수 R²', value: fmt(fit.r2, 4) }
         ] : [], (fit ? '' : '맞춤에는 점이 4개 이상 필요합니다. ') + calibNote);
+        showFitWarn(g, Math.abs(pixelToMm - 1) < 1e-9);
         if (record) setRun('free-fall', rows, pixelToMm, { g, r2: fit ? fit.r2 : null, errPct: g === null ? null : Math.abs(g - 9.8) / 9.8 * 100 });
         const scatterData = rows.map(r => ({ x: +r.t.toFixed(4), y: +r.y.toFixed(2) }));
 
@@ -760,6 +779,7 @@ function drawGraph(record) {
             items.push({ label: 'y–t 결정계수 R²', value: fmt(fitY.r2, 4) });
         }
         showFitResult(items, (fitY ? '' : '맞춤에는 점이 4개 이상 필요합니다. ') + calibNote);
+        showFitWarn(gY, Math.abs(pixelToMm - 1) < 1e-9);
         if (record) setRun('projectile', rows, pixelToMm, { g: gY, r2: fitY ? fitY.r2 : null, errPct: gY === null ? null : Math.abs(gY - 9.8) / 9.8 * 100, vx: fitX ? fitX.coef[1] / 1000 : null });
 
         // 상대 좌표 계산 (첫 점을 원점으로, 화면 좌표계 반대)
@@ -906,6 +926,45 @@ let share = null, currentStep = 'purpose', steps = null, role = 'laptop';
 let videoTag = Date.now().toString(36);     // 지금 연 영상 (새 영상을 추출할 때 바뀜)
 let viewRun = null;                         // 📈 보기로 띄운 회차 { key, who, title, mode, rows, mmPerPx }
 
+/* 바꾼 것 ① / ② (2026-12-09 자유낙하 가상 수업: 결과 표에서 어느 회차가 ①·② 인지 몰라 견주지 못함, 평균은 둘을 섞음)
+   - 5. 데이터 '이 회차는' 고르기 → 회차에 val(1·2) · 조 공유 요약 '조건'
+   - 6. 결과: 값마다 평균 · ↕ 범위 · 회차 수, 두 값 모두 2번 이상이면 '차이 ↔ 흔들림' */
+const IN_CLASS = !!new URLSearchParams(location.search).get('c');
+const PHONE_LINK = new URLSearchParams(location.search).get('role') === 'phone';
+function varPlan() {
+    const v = window.ReportAI && ReportAI.current && ReportAI.current.vars ? ReportAI.current.vars() : null;
+    return v && v.val1 && v.val2 ? { name: v.changeName || '', v1: v.val1, v2: v.val2 } : null;
+}
+function valLabel(val, fallback) {
+    if (val !== 1 && val !== 2) return '';
+    const p = varPlan(), nm = p ? (val === 1 ? p.v1 : p.v2) : (fallback || '');
+    return (val === 1 ? '①' : '②') + (nm ? ' ' + nm : '');
+}
+function valOf(text) { const m = /^\s*([①②])/.exec(String(text || '')); return m ? (m[1] === '①' ? 1 : 2) : 0; }
+function renderValPick(force) {
+    const sel = document.getElementById('ff-val');
+    if (!sel) return;
+    const p = varPlan(), cur = sel.value;
+    const n = v => ffRuns.filter(r => r.mode === currentAnalysisMode && r.val === v).length;
+    sel.innerHTML = '<option value="1">① ' + (p ? escTxt(p.v1) : '처음 값') + ' (' + n(1) + '번 잼)</option>' +
+        '<option value="2">② ' + (p ? escTxt(p.v2) : '바꿀 값') + ' (' + n(2) + '번 잼)</option><option value="0">– 고르지 않음</option>';
+    // 기본 = 덜 잰 쪽 (같으면 ①). 사람이 고른 값은 그대로
+    sel.value = (!force && cur && sel.dataset.touched) ? cur : String(n(2) < n(1) ? 2 : 1);
+    const lab = document.getElementById('ff-val-name');
+    if (lab) lab.textContent = p && p.name ? '(' + p.name + ')' : '';
+}
+function escTxt(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+// 값마다 평균·범위 → 판정 (순수 함수, 시험 tests/freefall-pair-ui.test.cjs)
+function pairStats(gs1, gs2) {
+    const st = a => a.length ? { n: a.length, mean: a.reduce((x, y) => x + y, 0) / a.length, range: Math.max(...a) - Math.min(...a) } : { n: 0 };
+    const a = st(gs1), b = st(gs2);
+    let verdict = '';
+    if (a.n >= 2 && b.n >= 2) verdict = Math.abs(a.mean - b.mean) > Math.max(a.range, b.range) ? 'big' : 'small';
+    else if (a.n && b.n) verdict = 'more';
+    return { a, b, verdict };
+}
+window.FreeFallPair = { pairStats };
+
 // 기기 종류 (js/lab-ui.js 의 LabUI.device): 노트북·PC 는 분석만, 폰은 측정, 태블릿은 둘 다
 function isLaptop() {
     return document.documentElement.classList.contains('device-laptop');
@@ -926,22 +985,61 @@ function setRun(mode, rows, mmPerPx, fit) {
         r = { id, num, title: num + '회 ' + AccelShare.FF_MODES[mode], at: new Date().toISOString(), mode };
         ffRuns.push(r);
     }
+    const sel = document.getElementById('ff-val');
+    if (sel) { const v = Number(sel.value) || 0; r.val = v || undefined; const p = varPlan(); r.valName = v && p ? (v === 1 ? p.v1 : p.v2) : undefined; }
     Object.assign(r, { rows: rows.slice().sort((a, b) => a.t - b.t).map(p => ({ t: p.t, x: p.x, y: p.y })), mmPerPx, fps, fit,
         cam: camInfo ? { fps: camInfo.fps, n: camInfo.n, locked: !!camInfo.locked, clock: camInfo.clock, camFps: camInfo.camFps } : undefined,
         ft: frames.length ? frames.map(f => Math.round((f.time - frames[0].time) * 1e4) / 1e4) : undefined });
     writeJson(RUNS_KEY, ffRuns);
     renderGroupResults();
-    if (share) { share.saved(); share.render(); share.stepChanged(); }   // 폰: 회차 목록에 쌓임
+    renderValPick(true);
+    if (share) { sendToTeacher(); share.render(); share.stepChanged(); }   // 폰: 회차 목록에 쌓임 · 수업 노트북·태블릿: 저절로 선생님께
 }
+// 수업(?c=)으로 연 노트북·태블릿은 ✓ 합성 실행·🗑 지우기 때마다 저절로 선생님께 (태블릿은 조 공유 칸이 접혀 📤 단추를 못 찾음, 2026-12-09 가상 수업)
+const sendState = { busy: false, err: '', at: '', sig: '' };
+const runsSig = () => ffRuns.map(r => r.id + ':' + r.rows.length + ':' + (r.val || 0)).join(',');
+function sendToTeacher(again) {
+    if (!share) return Promise.resolve(null);
+    if (!IN_CLASS || PHONE_LINK || role === 'phone') return share.saved();
+    sendState.busy = true; sendState.err = ''; renderSent();
+    return (again ? share.sendPicked() : share.saved()).then(r => {
+        sendState.busy = false;
+        if (r && r.busy) { sendState.busy = true; setTimeout(() => sendToTeacher(true), 1500); return r; }
+        if (r && r.ok && !r.skipped) { sendState.at = new Date().toISOString(); sendState.sig = runsSig(); }
+        else if (r && !r.ok) sendState.err = r.error ? String(r.error) : '수업 참여(조·번호)를 먼저 고르세요.';
+        renderSent();
+        return r;
+    }, () => { sendState.busy = false; sendState.err = '인터넷 연결을 확인하세요.'; renderSent(); });
+}
+function renderSent() {
+    const el = document.getElementById('ff-sent');
+    if (!el) return;
+    if (!IN_CLASS || PHONE_LINK || role === 'phone' || !ffRuns.length) { el.hidden = true; return; }
+    el.hidden = false;
+    if (sendState.busy) { el.className = 'ff-sent'; el.innerHTML = '📤 선생님께 보내는 중…'; return; }
+    if (sendState.at && sendState.sig === runsSig()) {
+        const d = new Date(sendState.at);
+        el.className = 'ff-sent ok'; el.innerHTML = '✅ 선생님께 보냄 (' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ') · 내 회차 ' + ffRuns.length + '개';
+        return;
+    }
+    el.className = 'ff-sent err';
+    el.innerHTML = '⚠ 아직 선생님께 못 보냈어요' + (sendState.err ? ' — ' + escTxt(sendState.err) : '') + ' <button type="button" id="ff-resend">📤 선생님께 다시 보내기</button>';
+}
+document.addEventListener('click', e => { if (e.target && e.target.id === 'ff-resend') sendToTeacher(true); });
 function deleteRun(id) {
     ffRuns = ffRuns.filter(r => r.id !== id);
     writeJson(RUNS_KEY, ffRuns);
     if (viewRun && viewRun.key === 'me:' + id) setViewRun(null);
     renderGroupResults();
-    if (share) share.render();
+    renderValPick(true);
+    if (share) { share.render(); if (IN_CLASS && role !== 'phone' && !PHONE_LINK) sendToTeacher(); }
 }
 function shareItems() {
-    return ffRuns.map(r => Object.assign(AccelShare.freeFallItem(r), { id: r.id, title: r.title, at: r.at }));
+    return ffRuns.map(r => {
+        const it = Object.assign(AccelShare.freeFallItem(r), { id: r.id, title: r.title, at: r.at });
+        if (r.val) { const lab = valLabel(r.val, r.valName); it.summary['조건'] = lab; it.data.val = r.val; it.title = r.title + ' · ' + lab; }
+        return it;
+    });
 }
 // 📈 보기: 고른 회차로 6. 결과의 그래프·맞춤을 다시 그림 (null 이면 지금 찍은 점으로)
 function setViewRun(v) {
@@ -980,17 +1078,31 @@ function renderGroupResults() {
     const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const num = (v, d) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '-';
     const list = [];
-    ffRuns.forEach(r => list.push({ key: 'me:' + r.id, who: '나', title: r.title, mode: r.mode, rows: r.rows, mmPerPx: r.mmPerPx, n: r.rows.length, s: AccelShare.freeFallSummary(r.mode, r.rows.length, r.fit), mine: r.id }));
-    Object.keys(incomingFF).forEach(k => { const it = incomingFF[k]; list.push({ key: 'in:' + k, who: '📥 ' + it.from, title: it.title, mode: it.mode, rows: it.rows, mmPerPx: it.mmPerPx, n: it.rows.length, s: it.summary || {} }); });
+    ffRuns.forEach(r => list.push({ key: 'me:' + r.id, who: '나', title: r.title, mode: r.mode, rows: r.rows, mmPerPx: r.mmPerPx, n: r.rows.length, s: AccelShare.freeFallSummary(r.mode, r.rows.length, r.fit), mine: r.id, val: r.val || 0, valName: r.valName }));
+    Object.keys(incomingFF).forEach(k => { const it = incomingFF[k], sm = it.summary || {}; list.push({ key: 'in:' + k, who: '📥 ' + it.from, title: String(it.title || '').replace(/ · [①②].*$/, ''), mode: it.mode, rows: it.rows, mmPerPx: it.mmPerPx, n: it.rows.length, s: sm, val: valOf(sm['조건']), valName: String(sm['조건'] || '').replace(/^\s*[①②]\s*/, '') }); });
     box.hidden = !list.length;
     box._list = list;
     document.getElementById('group-table-body').innerHTML = list.map((r, i) =>
-        `<tr class="${r.mode === currentAnalysisMode ? '' : 'muted'}${viewRun && viewRun.key === r.key ? ' on' : ''}"><td>${esc(r.who)}<br><small>${esc(r.title)}</small></td><td>${esc(AccelShare.FF_MODES[r.mode] || r.mode)}</td><td>${r.n}</td>` +
+        `<tr class="${r.mode === currentAnalysisMode ? '' : 'muted'}${viewRun && viewRun.key === r.key ? ' on' : ''}"><td>${esc(r.who)}<br><small>${esc(r.title)}</small>${r.val ? `<br><b class="ff-val-tag v${r.val}">${esc(valLabel(r.val, r.valName))}</b>` : ''}</td><td>${esc(AccelShare.FF_MODES[r.mode] || r.mode)}</td><td>${r.n}</td>` +
         `<td>${num(r.s.g, 2)}</td><td>${num(r.s['오차(퍼센트)'], 1)}</td><td>${num(r.s.R2, 4)}</td><td>${num(r.s.vx, 3)}</td>` +
         `<td class="acts"><button type="button" data-view="${i}">📈 보기</button>${r.mine && role !== 'phone' ? `<button type="button" class="del" data-del="${i}" aria-label="${esc(r.title)} 지우기">🗑</button>` : ''}</td></tr>`).join('');
-    const gs = list.filter(r => r.mode === currentAnalysisMode && typeof r.s.g === 'number' && isFinite(r.s.g)).map(r => r.s.g);
-    document.getElementById('group-mean').textContent = gs.length > 1
-        ? `${AccelShare.FF_MODES[currentAnalysisMode]} g 의 평균: ${(gs.reduce((a, b) => a + b, 0) / gs.length).toFixed(2)} m/s² (${gs.length}개 결과)` : '';
+    const ok = r => r.mode === currentAnalysisMode && typeof r.s.g === 'number' && isFinite(r.s.g);
+    const gs = list.filter(ok).map(r => r.s.g);
+    const ps = pairStats(list.filter(r => ok(r) && r.val === 1).map(r => r.s.g), list.filter(r => ok(r) && r.val === 2).map(r => r.s.g));
+    const pairEl = document.getElementById('group-pair');
+    if (ps.a.n || ps.b.n) {
+        // ① · ② 를 섞어 평균 내지 않음 — 값마다 평균 · ↕ 범위
+        const pl = varPlan(), cell = (v, x) => x.n ? `<b>${esc(valLabel(v, ''))}</b> g 평균 <b>${x.mean.toFixed(2)}</b> m/s² · ↕ 범위 ${x.range.toFixed(2)} · ${x.n}번` : `<b>${esc(valLabel(v, ''))}</b> 아직 안 잼`;
+        const V = { big: '✅ ①·② 의 차이가 같은 조건 반복의 흔들림(↕)보다 커요 — 달라졌다고 말할 수 있어요.', small: '🤏 ①·② 의 차이가 흔들림(↕) 안이에요 — 거의 같다고 볼 수 있어요.', more: '🔁 같은 조건으로 한 번 더 찍으면, 차이가 흔들림보다 큰지 견줄 수 있어요 (값마다 2번 이상).' };
+        pairEl.innerHTML = (pl && pl.name ? `<small>바꾼 것: ${esc(pl.name)}</small><br>` : '') + cell(1, ps.a) + '<br>' + cell(2, ps.b) + (ps.verdict ? `<br><span class="ff-verdict ${ps.verdict}">${V[ps.verdict]}</span>` : '');
+        pairEl.hidden = false;
+        document.getElementById('group-mean').textContent = '';
+    } else {
+        if (pairEl) pairEl.hidden = true;
+        document.getElementById('group-mean').textContent = gs.length > 1
+            ? `${AccelShare.FF_MODES[currentAnalysisMode]} g 의 평균: ${(gs.reduce((a, b) => a + b, 0) / gs.length).toFixed(2)} m/s² (${gs.length}개 결과)` : '';
+    }
+    renderSent();
 }
 document.getElementById('group-table-body').addEventListener('click', e => {
     const list = document.getElementById('group-results')._list || [];
@@ -1021,6 +1133,7 @@ function initShare() {
             deleteItem: id => deleteRun(id),
             onPhoneData: () => { if (steps && currentStep !== 'result') steps.show('result'); },
             getItems: shareItems,
+            autoSendOnSave: IN_CLASS && !PHONE_LINK,   // 수업 노트북·태블릿: ✓ 합성 실행마다 저절로 선생님께
             onIncoming: items => {
                 const r = AccelShare.replaceIncoming(incomingFF, items, it => {
                     const v = AccelShare.freeFallFromData(it.data);
@@ -1130,6 +1243,8 @@ btnCsv.addEventListener('click', () => {
             onShow: step => {
                 currentStep = step;
                 if (share) share.stepChanged();
+                if (step === 'data') renderValPick();
+                if (step === 'result') renderGroupResults();
                 if (step === 'result') {
                     [chartInstance, window.chartXT, window.chartYT, window.chartYX].forEach(c => {
                         if (c) c.resize();
