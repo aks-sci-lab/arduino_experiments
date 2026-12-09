@@ -43,6 +43,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - 조 공유·저장은 `ClassShare.init` 만 쓴다(저장소를 직접 부르지 않음). 새 실험 이름은 `js/class-cloud.js` `EXPS` 와 `js/lab-store.js` `GENERIC_EXPS` 를 함께.
 - 새 Firestore 칸: `expireAt`(+183일), 규칙, `firestore.indexes.json`(무료 요금제라 `ttl: false`), `tools/firestore-cleanup.cjs` 목록.
 - 화면 문구·주석은 한국어.
+- **용어는 `docs/GLOSSARY.md` 에 정의된 말만** (2026-12-09 사용자 '사용하는 용어 정의를 먼저 정리하고 정의된 용어만 사용하도록', '필요하면 추가해'): 새 말이 필요하면 사전에 먼저 한 줄 더하고 쓴다. '쓰지 않는 말' 표는 `tests/glossary.test.cjs` 가 검사.
 - **과학 용어는 교과서 용어로** (2026-12-09 사용자 결정 '고등학교든 어디든 흔들림 대신 오차라고 표현해', '용어는 정확한 용어를 사용'): 같은 조건 반복값이 퍼진 정도는 '흔들림'이 아니라 **오차**(숫자를 말할 때는 '오차 범위', 표준편차면 '표준편차'), 변인은 **조작 변인·종속 변인·통제 변인**(쉬운 말 '바꿀 것·재는 것·같게 둘 것' 뒤에 괄호로, '독립 변인 = 바꾸는 것'으로 쓰지 않음 — 교과서에서 독립 변인은 조작+통제), 변인은 무게가 아니라 **질량**(가족 체험 로켓도 '몸체 질량', 사용자 '질량으로 해'), 가설은 **지지·기각**. 신호의 잡음·변동은 '변동(잡음)', 몸·기기가 실제로 흔들리는 것만 '흔들리다'.
 
 ## 화면 방식 (자세한 것은 `docs/ui-rules.md`)
@@ -99,4 +100,5 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 | `docs/MANAGEMENT.md` | 세션·브랜치·PR 관리, 태그 |
 | `docs/DEPLOY.md` | 배포·규칙 게시·정리 작업 |
 | `docs/HISTORY.md` | 진행 기록(날짜순, 새 줄은 맨 아래) |
+| `docs/GLOSSARY.md` | 용어 사전 — 과학 용어·화면 이름 정의, 쓰지 않는 말 |
 | `.claude/skills/` | `new-experiment-page`·`pr-verify`·`merge-deploy-check`·`session-brief`·`phone-sensor-to-laptop` |

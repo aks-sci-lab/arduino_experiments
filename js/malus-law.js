@@ -44,9 +44,9 @@
         { key: 'autoAdvance', label: '다음 각도 자동 진행', learn: false, fast: true,
           desc: '같은 각도를 계획한 횟수만큼 재면 계획의 다음 각도로 넘어갑니다. 끄면 학생이 각도를 직접 고릅니다.' },
         { key: 'track', label: '빛 위치 자동 추적', learn: true, fast: true,
-          desc: '측정 직전에 초록 사각형을 화면 속 빛 번짐 중심으로 옮깁니다. 학습과 관계없는 흔들림만 줄여 주므로 학습 모드에서도 켭니다. 단, 편광판이나 폰이 돌아간 것(각도 변화)은 보정하지 못합니다.' },
+          desc: '측정 직전에 초록 사각형을 화면 속 빛 번짐 중심으로 옮깁니다. 학습과 관계없는 떨림만 줄여 주므로 학습 모드에서도 켭니다. 단, 편광판이나 폰이 돌아간 것(각도 변화)은 보정하지 못합니다.' },
         { key: 'delay', label: '측정 전 대기 (초)', type: 'number', learn: 2, fast: 2,
-          desc: '버튼을 누른 손의 흔들림이 가라앉을 때까지 기다립니다.' },
+          desc: '버튼을 누른 손 떨림이 가라앉을 때까지 기다립니다.' },
         { key: 'autoExclude', label: '의심 값 자동 결측', learn: false, fast: true,
           desc: '판단 기준에 걸린 값을 자동으로 결측 처리합니다. 끄면 ⚠ 의심 표시만 하고, 뺄지는 학생이 결정합니다.' },
         { key: 'requireReason', label: '결측 처리할 때 사유 입력 필수', learn: true, fast: false,
@@ -454,7 +454,7 @@
 
     const sleep = ms => new Promise(res => setTimeout(res, ms));
 
-    // 버튼을 누른 손의 흔들림이 가라앉을 때까지 기다린다.
+    // 버튼을 누른 손 떨림이 가라앉을 때까지 기다린다.
     async function settle() {
         const sec = Math.max(0, Math.min(10, parseFloat(settings.delay) || 0));
         for (let t = Math.ceil(sec); t > 0; t--) {

@@ -189,7 +189,7 @@
         }
         return res;
     }
-    var VERDICT_NAMES = { support: '지지', reject: '기각', hold: '판단하기 어려움' };
+    var VERDICT_NAMES = { support: '지지', reject: '기각', hold: '판단 보류' };
     // 예상 ↔ 결과 칸(ReportAI vars.result)용 방향 key
     function resultDir(v) {
         if (!v || !(v.state === 'clear' || v.state === 'unclear')) return 'unknown';
@@ -227,7 +227,7 @@
     // 보고서 글에서 학생 판정 읽기: '[판정] 지지' 또는 글 속 '지지/기각'
     function studentVerdict(text) {
         var t = String(text || '');
-        var m = /\[판정\]\s*(지지|기각|판단하기 어려움)/.exec(t);
+        var m = /\[판정\]\s*(지지|기각|판단(?: 보류|하기 어려움))/.exec(t);
         if (m) return m[1] === '지지' ? 'support' : m[1] === '기각' ? 'reject' : 'hold';
         if (/기각/.test(t)) return 'reject';
         if (/판단하기 어려|판정(을|할 수)? (못|없)|보류/.test(t)) return 'hold';
@@ -256,7 +256,7 @@
         var hasNum = /\d/.test(String(t.verdict || '') + String(t.conclusion || '') + String(t.analysis || ''));
         var mentionsSpread = /오차|흔들|범위|↕|반복/.test(all);
         out.verify = { data: v.verdict, mine: mine };
-        if (!mine) { out.verify.level = '하'; out.verify.why = '보고서에 가설 판정(지지·기각·판단하기 어려움)이 아직 없어요.'; }
+        if (!mine) { out.verify.level = '하'; out.verify.why = '보고서에 가설 판정(지지·기각·판단 보류)이 아직 없어요.'; }
         else if (mine !== v.verdict) { out.verify.level = '하'; out.verify.why = '내 판정 "' + VERDICT_NAMES[mine] + '" ↔ 자료가 말하는 것 "' + VERDICT_NAMES[v.verdict] + '" — 차이와 오차를 다시 봐요.'; }
         else if (hasNum && mentionsSpread) { out.verify.level = '상'; out.verify.why = '판정이 자료와 맞고, 숫자와 오차를 함께 들었어요.'; }
         else { out.verify.level = '중'; out.verify.why = '판정은 자료와 맞아요 — ' + (hasNum ? '오차(범위)와 견준 말을 더해요.' : '근거 숫자를 더해요.'); }

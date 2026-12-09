@@ -5,6 +5,7 @@
 
 | 경로 | 내용 |
 |---|---|
+| `docs/GLOSSARY.md` | **용어 사전 (2026-12-09 사용자 결정)**: 과학 용어(조작·종속·통제 변인, 오차·오차율·오차 범위, 측정값·이론값·기준값, 지지·기각·판단 보류, 질량·무게 등)와 수업·화면 용어(설명 장·응답 물음·보내기·최종 제출·우리 생각·탐구 문제 등)의 뜻, 쓰지 않는 말 표. 시험 `tests/glossary.test.cjs` 가 화면 글(주석 빼고)에 쓰지 않는 말이 있으면 실패, 설명 장 AI 고치기 점검(`js/lesson-ai.js` TERMS)도 같은 말 |
 | `index.html` | 메인 페이지 (2026-11-20 역할별): 첫 화면은 교사/학생 고르기 카드만(이 브라우저에 기억, `?role=`, 🔄 역할 바꾸기). 학생 = 수업 코드 넣기 + '수업 없이 실험해 보기'(실험 목록), 교사 = 맨 위 줄에 🔐 구글 로그인·로그아웃(2026-11-23), 수업 진행 화면·QR 열기·🛠 사이트 관리(교사용/학생용 모드, 🛠 개발 도구 링크는 사이트 관리 교사 계정일 때만)를 한 줄 낮은 카드로, 넓은 화면(1700px 이상, 24인치)은 폭 1840px·보고서 실험 9칸 한 줄·행사·센서·도구 7칸 한 줄(노트북 5칸)·실험 목록·🧰 보드별 준비 안내(탭)·예전 기록. 카드마다 필요 기기 표시(`data-needs`: pico·nano·serial·camera·phone·pc)와 이 브라우저에서 안 되는 것 ⚠(블루투스·시리얼·카메라 확인, 막지는 않음), header·main·footer. 시험 `tests/home-roles-ui.test.cjs` |
 | `projects/*.html` | 실험 페이지 (가속도계, 환경 센서, 자유낙하, 스마트폰 가속도, 말루스 법칙, LED 플랑크 상수, 이상기체 상태 방정식, 전자기 유도) |
 | `projects/custom-lab.html` | 선생님이 만든 실험 한 페이지로 세 가지 화면: `?id=` 학생 화면(안내·측정값 표·그래프·질문·제출), `?edit=new\|id` 선생님 만들기·고치기, `?record=` 제출 내용 보기. `js/custom-lab.js` 화면, `js/custom-lab-math.js` 계산·검사·센서 기능 목록(시험 있음), `js/custom-lab-sensor.js` Pico 센서 보드 블루투스 연결(기존 `pico-ble.js`·`environment-protocol.js`·`sensor-definitions.js`·`accelerometer-protocol.js`·`voc-index.js` 를 그대로 씀). 설정은 Firestore `customExperiments`, 제출은 `experiments`(`tab: 'custom-lab'`) |

@@ -104,6 +104,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         assert.match(await S.textContent('#report-ai'), /개인정보는 넣지 마세요/);
         await S.waitForFunction(() => /선생님 화면이 켜져 있어요/.test(document.getElementById('rai-status').textContent), null, { timeout: 15000 });
         // 프롬프트가 비면 단추 꺼짐
+        await S.click('.rai-tabs button[data-tab="theory"]');   // 첫 탭은 1. 목적 '우리 생각'
         await S.fill('#rai-t-theory', '말루스 법칙은 I = I0 cos²θ 이다.');
         assert.equal(await S.isDisabled('[data-askbtn="theory"]'), true);
         await S.fill('#rai-p-theory', '내 이론 정리에서 빠진 개념을 질문으로 알려 줘');

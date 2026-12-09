@@ -556,7 +556,7 @@
         $('resTbody').innerHTML = list.map(r => {
             const a = M.analyzeRun(r.samples, r.meta);
             const cond = M.liquidOf(r.meta.liquid1).name + ' ' + r.meta.m1 + 'g : ' + M.liquidOf(r.meta.liquid2).name + ' ' + r.meta.m2 + 'g';
-            summaries.push(r.title + ' → 실측 ' + fmt(a.tEq, 1) + '°C (이론 ' + fmt(a.tTheory, 1) + '°C, 열손실 ' + fmt(a.lossPct, 1) + '%)');
+            summaries.push(r.title + ' → 측정 ' + fmt(a.tEq, 1) + '°C (이론 ' + fmt(a.tTheory, 1) + '°C, 열손실 ' + fmt(a.lossPct, 1) + '%)');
             return '<tr>' +
                 '<td><b>' + esc(r.title) + '</b>' + (r._mine ? '' : ' <small>(' + esc(r.from || '조원') + ')</small>') + '</td>' +
                 '<td>' + esc(cond) + '</td>' +
@@ -826,7 +826,7 @@
                 { key: 'method', hint: '큰 비커·작은 비커 배치, 무선 센서 2대 측정 순서와 통제 변인을 적으세요.' },
                 { key: 'analysis', asks: [
                     '[중3 기본] 두 온도 곡선은 어떻게 변했고, 몇 °C에서 열평형에 도달했나요? (① vs ② 비교)',
-                    '[중3 기본] 실측 열평형 온도와 이론 열평형 온도(T_이론)는 얼마나 차이 났나요? Q_잃과 Q_얻을 숫자로 비교해 보세요.',
+                    '[중3 기본] 측정한 열평형 온도와 이론 열평형 온도(T_이론)는 얼마나 차이 났나요? Q_잃과 Q_얻을 숫자로 비교해 보세요.',
                     '[고2 심화·선택] 초기 온도 변화율(dT/dt)이나 시상수 τ·반감기는 조건에 따라 어떻게 달라졌나요?'
                 ] },
                 { key: 'conclusion', asks: [
@@ -841,7 +841,7 @@
                 { key: 'design', vars: VARS, hint: '독립·종속·통제 변인과 ① → ② 조건, 예상을 정하세요.' },
                 { key: 'analysis', name: '자료 해석', hint: '회차별 열평형 온도, Q_잃 vs Q_얻, 곡선 모양(심화: τ·dT/dt)을 숫자로 해석하세요.', asks: [
                     '[중3 기본] 조건 ①과 ②의 열평형 온도·도달 시간·열손실률 차이를 표에서 읽어 쓰세요.',
-                    '[중3 기본] 실측값과 이론값(T_이론) 차이는 어떤 경향을 보였나요?',
+                    '[중3 기본] 측정값과 이론값(T_이론) 차이는 어떤 경향을 보였나요?',
                     '[고2 심화·선택] 시상수 τ와 초기 기울기 dT/dt가 가설과 어떻게 연결되나요?'
                 ] },
                 { key: 'verdict', asks: [

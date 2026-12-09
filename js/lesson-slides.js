@@ -72,7 +72,7 @@
         var row = function (ic, k, val) { return '<tr><th scope="row">' + ic + ' ' + k + '</th><td>' + val + '</td></tr>'; };
         return '<table class="ls-vars"><tbody>' +
             (v.change ? row('🔧', '바꿀 것 <small>(하나만)</small>', v.change) : '') +
-            (v.keep && v.keep.length ? row('🔒', '같게 할 것', v.keep.join(' · ')) : '') +
+            (v.keep && v.keep.length ? row('🔒', '같게 둘 것', v.keep.join(' · ')) : '') +
             (v.measure ? row('📏', '잴 것', v.measure) : '') +
             '</tbody></table>' +
             (v.predict ? '<p class="ls-ask">🔮 ' + v.predict + '</p>' : '');
