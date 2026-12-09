@@ -139,3 +139,7 @@ html.flow-hd [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after
 html.flow-hd [data-lesson-answer][data-lesson-stage="procedure"].cs-ans-hide::after { content: '🔒 ③ 탐구 설계 설명 뒤에 열려요'; }
 html.flow-hd [data-lesson-answer][data-lesson-stage="result"].cs-ans-hide::after { content: '🔒 ⑤ 자료 해석 설명 뒤에 열려요'; }
 html.flow-hd [data-lesson-answer][data-lesson-stage="conclusion"].cs-ans-hide::after { content: '🔒 ⑥ 결론 도출 설명 뒤에 열려요'; }
+
+/* 태블릿은 이 기기 카메라로 직접 재므로 수업 띠·조 공유 칸의 '📱 폰으로 측정하기' 를 숨김
+   (가상 수업: 태블릿 조가 이 단추를 보고 폰이 더 있어야 하는지 헷갈림). 노트북에서는 그대로 */
+html.device-tablet #cs-phone, html.device-tablet #cs-cphone { display: none !important; }
