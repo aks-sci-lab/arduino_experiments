@@ -31,7 +31,7 @@ test('변인 통제: 바꿀 것 말고 바뀐 회차는 견주기에서 빼고 �
     assert.equal(M.control(mk([[{ water: 5 }, 16, 1], [{ water: 15, tablet: 1 }, 12, 1]]), '').mixed.length, 1);
 });
 
-test('가설 판정: 차이 > 흔들림이면 방향으로 지지·기각, 아니면 판단 보류, 반복 없으면 보류', () => {
+test('가설 판정: 차이 > 오차면 방향으로 지지·기각, 아니면 판단 보류, 반복 없으면 보류', () => {
     const clear = mk([[{ water: 5 }, 16.8, 1.4], [{ water: 5 }, 17.5, 1.4], [{ water: 5 }, 16.2, 1.4], [{ water: 15 }, 12.1, 1.4], [{ water: 15 }, 12.9, 1.4], [{ water: 15 }, 11.8, 1.4]]);
     let v = M.verdict(clear, PLAN);
     assert.equal(v.state, 'clear'); assert.equal(v.verdict, 'support'); assert.equal(v.metric, 'wait');
@@ -41,7 +41,7 @@ test('가설 판정: 차이 > 흔들림이면 방향으로 지지·기각, 아�
     // ①·② 를 거꾸로 적어도 계획 값에 맞춰 견줌
     v = M.verdict(clear, Object.assign({}, PLAN, { val1: '15 mL', val2: '5 mL', predict: 'slower' }));
     assert.equal(v.a.label, '15 mL'); assert.equal(v.verdict, 'support');
-    // 흔들림보다 작은 차이
+    // 오차보다 작은 차이
     const fuzzy = mk([[{ water: 5 }, 15, 1], [{ water: 5 }, 16, 1], [{ water: 5 }, 14, 1], [{ water: 15 }, 14.8, 1], [{ water: 15 }, 15.6, 1], [{ water: 15 }, 14.2, 1]]);
     v = M.verdict(fuzzy, PLAN);
     assert.equal(v.state, 'unclear'); assert.equal(v.verdict, 'hold'); assert.equal(M.resultDir(v), 'same');
@@ -62,7 +62,7 @@ test('평가 기준: 가설 검증·변인 통제 중심 5가지(합 100%), 자�
     assert.deepEqual(M.RUBRIC.criteria.filter(c => c.auto).map(c => c.key), ['ctrl', 'data', 'verify']);
     M.RUBRIC.criteria.forEach(c => M.RUBRIC.levels.forEach(l => assert.ok(c.desc[l], c.key + l)));
     const good = mk([[{ water: 5 }, 16.8, 1.4], [{ water: 5 }, 17.5, 1.4], [{ water: 5 }, 16.2, 1.4], [{ water: 15 }, 12.1, 1.4], [{ water: 15 }, 12.9, 1.4], [{ water: 15 }, 11.8, 1.4]]);
-    let a = M.autoCheck(good, PLAN, { verdict: '[판정] 지지\n차이 4.6 s 가 흔들림(범위) 1.3 s 보다 커요' });
+    let a = M.autoCheck(good, PLAN, { verdict: '[판정] 지지\n차이 4.6 s 가 오차(범위) 1.3 s 보다 커요' });
     assert.deepEqual([a.ctrl.level, a.data.level, a.verify.level], ['상', '상', '상']);
     a = M.autoCheck(good, PLAN, { verdict: '[판정] 지지\n빨라졌다' });
     assert.equal(a.verify.level, '중');

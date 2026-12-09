@@ -176,16 +176,16 @@
         res.diff = round(sb.mean - sa.mean, 2);
         res.jitter = round(Math.max(sa.range, sb.range), 2);
         res.dir = res.diff > 0 ? 1 : res.diff < 0 ? -1 : 0;
-        if (sa.n < 2 || sb.n < 2) { res.state = 'norep'; res.why = '한 번만 잰 조건이 있어 흔들림을 몰라요 — 같은 조건으로 더 재요 (3번 권장).'; }
+        if (sa.n < 2 || sb.n < 2) { res.state = 'norep'; res.why = '한 번만 잰 조건이 있어 오차를 몰라요 — 같은 조건으로 더 재요 (3번 권장).'; }
         else if (Math.abs(res.diff) > res.jitter + 1e-9) res.state = 'clear';
-        else { res.state = 'unclear'; res.why = '①·② 차이(' + fmt(Math.abs(res.diff)) + ' ' + METRICS[metric].unit + ')가 흔들림(' + fmt(res.jitter) + ' ' + METRICS[metric].unit + ')보다 크지 않아요.'; }
+        else { res.state = 'unclear'; res.why = '①·② 차이(' + fmt(Math.abs(res.diff)) + ' ' + METRICS[metric].unit + ')가 오차(' + fmt(res.jitter) + ' ' + METRICS[metric].unit + ')보다 크지 않아요.'; }
         if (!p) { res.why = res.why || '변인 카드에서 예상을 고르면 판정해 줘요.'; return res; }
         if (p.dir === 0) {
-            if (res.state === 'clear') { res.verdict = 'reject'; res.why = '차이가 흔들림보다 커서 "거의 같다"와 맞지 않아요.'; }
-            else if (res.state === 'unclear' && Math.min(sa.n, sb.n) >= 3) { res.verdict = 'support'; res.why = '3번 넘게 재도 차이가 흔들림 안이에요.'; }
+            if (res.state === 'clear') { res.verdict = 'reject'; res.why = '차이가 오차보다 커서 "거의 같다"와 맞지 않아요.'; }
+            else if (res.state === 'unclear' && Math.min(sa.n, sb.n) >= 3) { res.verdict = 'support'; res.why = '3번 넘게 재도 차이가 오차 안이에요.'; }
         } else if (res.state === 'clear') {
             res.verdict = res.dir === p.dir ? 'support' : 'reject';
-            res.why = res.verdict === 'support' ? '예상한 방향으로, 흔들림보다 크게 달라졌어요.' : '예상과 반대 방향으로 흔들림보다 크게 달라졌어요.';
+            res.why = res.verdict === 'support' ? '예상한 방향으로, 오차보다 크게 달라졌어요.' : '예상과 반대 방향으로 오차보다 크게 달라졌어요.';
         }
         return res;
     }
@@ -218,7 +218,7 @@
             { key: 'data', name: '반복 측정', weight: 20, auto: true, from: ['data'],
                 desc: { 상: '두 조건 이상을 조건마다 3번 넘게 쟀다.', 중: '두 조건을 쟀으나 2번만 잰 조건이 있다.', 하: '한 조건만 쟀거나 한 번씩만 쟀다.' } },
             { key: 'verify', name: '가설 검증 (판정)', weight: 25, auto: true, from: ['analysis', 'verdict', 'conclusion'],
-                desc: { 상: '①·② 차이와 흔들림(범위)을 숫자로 견주어 지지·기각·판단 보류를 정했고, 자료와 맞는다.', 중: '판정은 자료와 맞지만 숫자 근거나 흔들림 비교가 빠졌다.', 하: '판정이 없거나 자료와 맞지 않는다 (흔들림 안의 차이로 "지지" 등).' } },
+                desc: { 상: '①·② 차이와 오차(범위)를 숫자로 견주어 지지·기각·판단 보류를 정했고, 자료와 맞는다.', 중: '판정은 자료와 맞지만 숫자 근거나 오차 비교가 빠졌다.', 하: '판정이 없거나 자료와 맞지 않는다 (오차 안의 차이로 "지지" 등).' } },
             { key: 'limit', name: '한계와 개선', weight: 10, from: ['verdict', 'conclusion'],
                 desc: { 상: '반응 시간·뚜껑 상태·온도 변화 같은 오차 원인과 줄이는 구체적 방법을 쓴다.', 중: '오차 원인만 쓴다.', 하: '쓰지 않았다.' } }
         ]
@@ -254,12 +254,12 @@
         var v = verdict(runs, plan), t = text || {}, all = [t.verdict, t.conclusion, t.analysis].join('\n');
         var mine = studentVerdict(t.verdict || t.conclusion || '');
         var hasNum = /\d/.test(String(t.verdict || '') + String(t.conclusion || '') + String(t.analysis || ''));
-        var mentionsSpread = /흔들|범위|↕|오차 범위|반복/.test(all);
+        var mentionsSpread = /오차|흔들|범위|↕|반복/.test(all);
         out.verify = { data: v.verdict, mine: mine };
         if (!mine) { out.verify.level = '하'; out.verify.why = '보고서에 가설 판정(지지·기각·판단하기 어려움)이 아직 없어요.'; }
-        else if (mine !== v.verdict) { out.verify.level = '하'; out.verify.why = '내 판정 "' + VERDICT_NAMES[mine] + '" ↔ 자료가 말하는 것 "' + VERDICT_NAMES[v.verdict] + '" — 차이와 흔들림을 다시 봐요.'; }
-        else if (hasNum && mentionsSpread) { out.verify.level = '상'; out.verify.why = '판정이 자료와 맞고, 숫자와 흔들림을 함께 들었어요.'; }
-        else { out.verify.level = '중'; out.verify.why = '판정은 자료와 맞아요 — ' + (hasNum ? '흔들림(범위)과 견준 말을 더해요.' : '근거 숫자를 더해요.'); }
+        else if (mine !== v.verdict) { out.verify.level = '하'; out.verify.why = '내 판정 "' + VERDICT_NAMES[mine] + '" ↔ 자료가 말하는 것 "' + VERDICT_NAMES[v.verdict] + '" — 차이와 오차를 다시 봐요.'; }
+        else if (hasNum && mentionsSpread) { out.verify.level = '상'; out.verify.why = '판정이 자료와 맞고, 숫자와 오차를 함께 들었어요.'; }
+        else { out.verify.level = '중'; out.verify.why = '판정은 자료와 맞아요 — ' + (hasNum ? '오차(범위)와 견준 말을 더해요.' : '근거 숫자를 더해요.'); }
         return out;
     }
 

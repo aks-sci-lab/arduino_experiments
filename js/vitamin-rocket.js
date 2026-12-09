@@ -199,7 +199,7 @@
         else if (runs.length) items.push(['ok', '✅ 바꿀 것 말고 달라진 조건이 없어요']);
         if (p.change) {
             if (ctl.levels.length < 2) items.push(['warn', '📏 조건 하나만 쟀어요 — ② 조건으로도 재요']);
-            else items.push([Math.min(...ns) >= 3 ? 'ok' : 'warn', '↕ 조건마다 ' + ctl.levels.map(l => esc(l.label) + ' ' + l.runs.length + '번').join(', ') + (Math.min(...ns) >= 3 ? ' ✅' : ' — 3번씩 재면 흔들림을 알 수 있어요')]);
+            else items.push([Math.min(...ns) >= 3 ? 'ok' : 'warn', '↕ 조건마다 ' + ctl.levels.map(l => esc(l.label) + ' ' + l.runs.length + '번').join(', ') + (Math.min(...ns) >= 3 ? ' ✅' : ' — 3번씩 재면 오차를 알 수 있어요')]);
         }
         $('ctrlList').innerHTML = items.map(([k, t]) => '<li class="' + k + '">' + t + '</li>').join('');
         $('groupBody').innerHTML = gs.length ? gs.map(g => {
@@ -213,7 +213,7 @@
         const badge = { support: ['ok', '✅ 자료는 가설을 지지해요'], reject: ['bad', '❌ 자료는 가설과 맞지 않아요 (기각)'], hold: ['warn', '🤔 아직 판정할 수 없어요'] }[v.verdict];
         const next = v.state === 'norep' ? '🔁 한 번만 잰 조건을 같은 조건으로 더 재요.' : v.state === 'unclear' && v.verdict === 'hold' ? '🔁 더 재거나 ①·② 값 차이를 크게 해 봐요.' : v.state === 'onelevel' ? '📏 ② 조건으로 재요.' : '';
         $('verdictBox').innerHTML = '<p class="vr-v ' + badge[0] + '" data-verdict="' + v.verdict + '">' + badge[1] + '</p><p>' + esc(M.verdictText(v)) + '</p>' + (next ? '<p class="note">' + next + '</p>' : '') +
-            '<p class="note">보고서에는 이 판정을 그대로 옮기지 말고, <b>차이</b>와 <b>흔들림</b> 두 숫자를 들어 내 말로 써요.</p>';
+            '<p class="note">보고서에는 이 판정을 그대로 옮기지 말고, <b>차이</b>와 <b>오차</b> 두 숫자를 들어 내 말로 써요.</p>';
         drawChart(ctl, metricNow());
         renderRubric();
         if (window.ReportAI && ReportAI.current && ReportAI.current.renderCompare) ReportAI.current.renderCompare();
@@ -291,10 +291,10 @@
         planHint: { water: ['예: 5 mL', '예: 15 mL'], tablet: ['예: ¼ 알', '예: ½ 알'], temp: ['예: 20 °C', '예: 40 °C'], piece: ['예: 통째로', '예: 4조각'], mass: ['예: 0 g', '예: 6 g'] },
         result: o => {
             const v = M.verdict(allRuns(), o, metricNow());
-            // 차이가 흔들림 안이면 '예상과 달라요' 가 아니라 '아직 말할 수 없어요' (가상 수업 7조)
+            // 차이가 오차 안이면 '예상과 달라요' 가 아니라 '아직 말할 수 없어요' (가상 수업 7조)
             const hold = v.state === 'unclear';
             return { dir: hold ? 'unknown' : M.resultDir(v), text: esc(M.verdictText(v)) + ' <b>→ ' + esc(M.VERDICT_NAMES[v.verdict]) + '</b>' +
-                (hold ? '<br>🤔 차이가 흔들림 안이라 예상이 맞았는지 <b>아직 말할 수 없어요</b> — 반복을 늘리거나 ①·② 값 차이를 크게 해 봐요.' : '') };
+                (hold ? '<br>🤔 차이가 오차 안이라 예상이 맞았는지 <b>아직 말할 수 없어요</b> — 반복을 늘리거나 ①·② 값 차이를 크게 해 봐요.' : '') };
         }
     };
 
@@ -375,15 +375,15 @@
                 { key: 'theory', hint: '기체 발생(반응 빠르기)·압력과 빈 공간·작용 반작용, h = g t²/8 을 내 말로 정리해요.' },
                 { key: 'design', name: '변인·예상', step: 'procedure', inline: true, vars: VARS, hint: '바꿀 것은 하나만, ① → ② 값과 예상을 먼저 정해요.' },
                 { key: 'method', hint: '같게 둔 조건, 반복 횟수, 시간 재는 방법(누가 언제 누르는지)을 적어요.' },
-                { key: 'analysis', asks: ['①·② 평균과 ↕ 흔들림(범위)은 각각 얼마인가요?', '차이가 흔들림보다 큰가요? 그래서 무엇을 말할 수 있나요?', '⚠ 함께 바뀐 회차가 있었다면 왜 뺐나요?'] },
+                { key: 'analysis', asks: ['①·② 평균과 ↕ 오차(범위)는 각각 얼마인가요?', '차이가 오차보다 큰가요? 그래서 무엇을 말할 수 있나요?', '⚠ 함께 바뀐 회차가 있었다면 왜 뺐나요?'] },
                 { key: 'conclusion', asks: ['가설은 지지·기각·판단 보류 중 무엇인가요? 숫자 근거는?', '그 결과를 기체·압력·반응 빠르기로 어떻게 설명하나요?', '시간 재기의 한계(반응 시간 등)와 개선 방법은?'] }
             ],
             hdSections: [
                 { key: 'problem', hint: '관찰에서 실험으로 답할 수 있는 탐구 문제 한 줄 — 예: "물의 양은 발사 시간에 영향을 줄까?"' },
                 { key: 'hypothesis', hint: '"(바꿀 것)을 ①→② 로 바꾸면 (잴 것)이 ~할 것이다. 왜냐하면 ~" — 재서 확인할 수 있게, 까닭은 기체·압력·반응 빠르기로.' },
                 { key: 'design', vars: VARS, hint: '독립(바꿀 것 하나)·종속(잴 것)·통제(같게 둘 것) 변인, ① → ② 값, 반복 횟수, 예상을 정해요.' },
-                { key: 'analysis', name: '자료 해석', hint: '①·② 평균, ↕ 흔들림, 차이를 숫자로. 차이가 흔들림보다 큰지 판단해요.', asks: ['①·② 평균과 ↕ 흔들림(범위)은 각각 얼마인가요?', '차이가 흔들림보다 큰가요?', '⚠ 함께 바뀐 회차를 어떻게 다뤘나요?'] },
-                { key: 'verdict', asks: ['가설은 지지·기각·판단하기 어려움 중 무엇인가요? 차이와 흔들림 두 숫자로 근거를 대요.', '시간 재기의 한계(반응 시간·뚜껑 상태·물 온도 변화)와 줄이는 방법은?'] }
+                { key: 'analysis', name: '자료 해석', hint: '①·② 평균, ↕ 오차, 차이를 숫자로. 차이가 오차보다 큰지 판단해요.', asks: ['①·② 평균과 ↕ 오차(범위)는 각각 얼마인가요?', '차이가 오차보다 큰가요?', '⚠ 함께 바뀐 회차를 어떻게 다뤘나요?'] },
+                { key: 'verdict', asks: ['가설은 지지·기각·판단하기 어려움 중 무엇인가요? 차이와 오차 두 숫자로 근거를 대요.', '시간 재기의 한계(반응 시간·뚜껑 상태·물 온도 변화)와 줄이는 방법은?'] }
             ]
         });
     }

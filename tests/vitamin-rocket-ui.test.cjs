@@ -100,7 +100,7 @@ test('발포 비타민 로켓 ①: 가설연역 기본 · 변인 카드 → 초�
         await go(pg, 'conclusion');
         const lv = k => pg.textContent('#rubricBody tr[data-crit="' + k + '"] .vr-lv');
         assert.equal(await lv('ctrl'), '중'); assert.equal(await lv('data'), '상'); assert.equal(await lv('verify'), '하');
-        await pg.evaluate(() => ReportAI.current.setSection('verdict', '[판정] 지지\n차이 4.6 s 가 흔들림 범위 1.3 s 보다 커서'));
+        await pg.evaluate(() => ReportAI.current.setSection('verdict', '[판정] 지지\n차이 4.6 s 가 오차 범위 1.3 s 보다 커서'));
         await pg.evaluate(() => window.__vrocket.renderAll());
         assert.equal(await lv('verify'), '상');
         assert.equal(await pg.locator('#rubricBody tr').count(), 5);
