@@ -207,7 +207,8 @@
         return order.map(function (k) { return m[k].sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); }); })
             .sort(function (a, b) { return (a[0].num || 99) - (b[0].num || 99); });
     }
-    function secName(k) { var s = RA.sectionInfo(k); return s ? s.name : k; }
+    // 보고서 항목 이름: problem 은 7단계에서 '우리 생각', 가설연역에서 '탐구 문제' (학생 화면과 같게, docs/GLOSSARY.md)
+    function secName(k) { var c = viewClass(); if (k === 'problem' && !(c && c.flow === 'hd')) return '우리 생각'; var s = RA.sectionInfo(k); return s ? s.name : k; }
     function renderView() {
         var c = viewClass(); if (!c) return;
         var asks = state.viewAsks, reps = state.reports, lim = state.viewLimit;

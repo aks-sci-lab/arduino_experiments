@@ -1447,7 +1447,7 @@
         { exp: 'vrocket', ban: 3, n: 18, size: 3, code: '3-0008' }
     ];
     var DEMO_TEAMS = ['번개', '별똥별', '우주선', '해바라기', '돌고래', '무지개'];
-    var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜져요', '파장이 짧을수록 커요', '잘 모르겠어요', '측정할 때 손이 흔들림', '온도 때문에', '그래프가 직선이라서'];
+    var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜져요', '파장이 짧을수록 커요', '잘 모르겠어요', '측정할 때 손이 떨림', '온도 때문에', '그래프가 직선이라서'];
     function demoSeed(db) {
         var now = db.now(), until = new Date(now.getTime() + TTL_DAYS * 86400000), CCl = typeof window !== 'undefined' ? window.ClassCloud : null;
         DEMO_CLASSES.forEach(function (d, k) {

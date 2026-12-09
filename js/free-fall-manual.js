@@ -705,7 +705,7 @@ function drawGraph(record) {
         showFitResult(fit ? [
             { label: '맞춤식 (y: mm, t: s)', value: `y = ${fit.coef[0].toFixed(1)} + ${fit.coef[1].toFixed(1)}t + ${fit.coef[2].toFixed(1)}t²` },
             { label: '중력가속도 g = 2c', value: `${fmt(g, 2)} m/s²` },
-            { label: '9.8 m/s² 와의 상대 오차', value: `${fmt(Math.abs(g - 9.8) / 9.8 * 100, 1)} %` },
+            { label: '9.8 m/s² 와의 오차율', value: `${fmt(Math.abs(g - 9.8) / 9.8 * 100, 1)} %` },
             { label: '처음 속도 b', value: `${fmt(fit.coef[1] / 1000, 3)} m/s` },
             { label: '결정계수 R²', value: fmt(fit.r2, 4) }
         ] : [], (fit ? '' : '맞춤에는 점이 4개 이상 필요합니다. ') + calibNote);
@@ -775,7 +775,7 @@ function drawGraph(record) {
         }
         if (fitY) {
             items.push({ label: 'y–t 2차 맞춤으로 구한 g = −2c', value: `${fmt(gY, 2)} m/s²` });
-            items.push({ label: '9.8 m/s² 와의 상대 오차', value: `${fmt(Math.abs(gY - 9.8) / 9.8 * 100, 1)} %` });
+            items.push({ label: '9.8 m/s² 와의 오차율', value: `${fmt(Math.abs(gY - 9.8) / 9.8 * 100, 1)} %` });
             items.push({ label: 'y–t 결정계수 R²', value: fmt(fitY.r2, 4) });
         }
         showFitResult(items, (fitY ? '' : '맞춤에는 점이 4개 이상 필요합니다. ') + calibNote);

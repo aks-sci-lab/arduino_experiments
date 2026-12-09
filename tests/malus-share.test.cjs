@@ -173,7 +173,7 @@ test('노트북 두 대 같은 조: 보내기 → 다른 노트북 자동 불러
         assert.equal(sB.step, 'result');
         const sum = CC.summarize(st).groups[0];
         assert.equal(sum.code, g1);
-        assert.match(CC.submissionText('malus', sum.sub), /제출: 2개 \(1회차, 2회차\) · 점 13, cos2 R2 1, theta0 2\d/);
+        assert.match(CC.submissionText('malus', sum.sub), /보냄: 2개 \(1회차, 2회차\) · 점 13, cos2 R2 1, theta0 2\d/);
         assert.deepEqual(A.errors, []);
         assert.deepEqual(B.errors, []);
     } finally {

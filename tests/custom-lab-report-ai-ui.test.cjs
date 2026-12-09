@@ -131,7 +131,8 @@ test('선생님이 만든 실험 보고서 AI: 가설연역 수업 글·질문·
         await S7.page.waitForSelector('#report-ai .rai-card');
         assert.equal(await S7.page.isVisible('#rai-tabs button[data-tab="theory"]'), true);
         assert.equal(await S7.page.isVisible('#rai-tabs button[data-tab="verdict"]'), false);
-        assert.equal(await S7.page.locator('.rai-inline:not([hidden])').count(), 0);
+        // 7단계 방식도 1. 목적에 '우리 생각' 칸 하나만 (다른 실험과 같게)
+        assert.deepEqual(await S7.page.locator('.rai-inline:not([hidden])').evaluateAll(els => els.map(e => e.dataset.sec)), ['problem']);
         assert.match(await S7.page.textContent('#rai-status'), /수업으로 들어온 화면이 아니라/, '수업 없이 열면 안내');
         assert.deepEqual(S7.errors, []);
 

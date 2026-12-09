@@ -204,8 +204,8 @@ test('화면: 교사 수업 만들기 → 학생 2명 같은 조 보내기·자�
         const g = await t.page.textContent('#groups');
         assert.match(g, /7 결론|5 데이터/);
         assert.match(g, /점 3/);
-        assert.match(g, /제출: \d+개 \(.*측정값 표/);
-        assert.match(await t.page.textContent('#watchSum'), /제출한 조\s*1 \/ 2/);
+        assert.match(g, /보냄: \d+개 \(.*측정값 표/);
+        assert.match(await t.page.textContent('#watchSum'), /측정값 보낸 조\s*1 \/ 2/);
 
         assert.deepEqual(a.errors, []); assert.deepEqual(b.errors, []); assert.deepEqual(t.errors, []);
         await Promise.all([t.ctx.close(), a.ctx.close(), b.ctx.close()]);

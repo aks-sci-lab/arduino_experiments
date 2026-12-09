@@ -92,7 +92,7 @@ test('진행 방법 PR 2: 보고서 실험 7개 가설연역 + 가설·판정 �
             await P.click('.flow-pick button[data-flow="report"]');
             assert.equal((await stepKeys(P)).length, 7);
             // 7단계에도 변인 카드(4. 과정, 말루스 빼고)·양자점은 '우리 생각'도 있음(같은 칸이 이름만 바뀜)
-            assert.deepEqual(await P.$$eval('.rai-inline:not([hidden])', a => a.map(b => b.dataset.sec).sort()), name === 'quantum-dot' ? ['design', 'problem'] : name === 'malus-law' ? [] : ['design'], name + ' 7단계엔 가설연역 쓰기 칸 없음(변인 카드만)');
+            assert.deepEqual(await P.$$eval('.rai-inline:not([hidden])', a => a.map(b => b.dataset.sec).sort()), name === 'malus-law' ? ['problem'] : ['design', 'problem'], name + ' 7단계엔 가설연역 쓰기 칸 없음(1. 목적 우리 생각 + 변인 카드만, 2026-12-09 모든 보고서 실험에 우리 생각)');
             assert.equal(await P.isVisible('#rai-tabs button[data-tab="hypothesis"]'), false);
             await P.click('nav.steps button[data-step="conclusion"]');
             assert.equal(await P.isVisible('#rai-tabs button[data-tab="theory"]'), true);

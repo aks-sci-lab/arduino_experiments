@@ -180,7 +180,7 @@
         var reached = eqIdx >= 0;
         var eqTime = reached ? round(pts[eqIdx].t - tStart, 1) : null;
 
-        // 실측 열평형 온도: 도달했으면 도달 시점부터 5개(또는 끝까지 최대 10개) 평균, 미도달이면 마지막 3개 평균
+        // 측정한 열평형 온도: 도달했으면 도달 시점부터 5개(또는 끝까지 최대 10개) 평균, 미도달이면 마지막 3개 평균
         var win;
         if (reached) {
             win = pts.slice(eqIdx, Math.min(pts.length, eqIdx + 8));
@@ -409,7 +409,7 @@
         var head = [
             '# 회차: ' + (run.title || ('회차 ' + run.no)),
             '# 작은 비커: ' + liquidOf(m.liquid1).name + ' ' + (m.m1 || '') + 'g, 큰 비커: ' + liquidOf(m.liquid2).name + ' ' + (m.m2 || '') + 'g, 비커: ' + (m.vessel || ''),
-            '# 실측 열평형 온도(°C): ' + (a.tEq != null ? a.tEq : '') + ', 이론 열평형 온도(°C): ' + (a.tTheory != null ? a.tTheory : '') + ', 열손실률(%): ' + (a.lossPct != null ? a.lossPct : ''),
+            '# 측정한 열평형 온도(°C): ' + (a.tEq != null ? a.tEq : '') + ', 이론 열평형 온도(°C): ' + (a.tTheory != null ? a.tTheory : '') + ', 열손실률(%): ' + (a.lossPct != null ? a.lossPct : ''),
             'time_s,small_beaker_C,big_beaker_C,diff_C'
         ];
         (run.samples || []).forEach(function (s) {

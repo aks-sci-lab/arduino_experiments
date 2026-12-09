@@ -77,6 +77,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         assert.equal(await S.isVisible('#report-ai .rai-class-only'), true);
 
         // 붙여넣기: 보고서 칸·프롬프트 칸 모두 막히고 셈, 글은 안 들어감
+        await S.click('.rai-tabs button[data-tab="theory"]');   // 첫 탭은 1. 목적 '우리 생각'
         await S.fill('#rai-t-theory', '내가 쓴 이론');
         assert.equal(await paste(S, '#rai-t-theory', '인터넷에서 복사한 긴 글'), true);
         assert.equal(await S.inputValue('#rai-t-theory'), '내가 쓴 이론');

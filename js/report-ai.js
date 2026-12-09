@@ -49,14 +49,15 @@
             guide: '탐구 문제: 학생이 쓴 질문이 이 실험에서 실제로 재는 양으로 답할 수 있는지, 무엇과 무엇의 관계를 묻는지 분명한지 질문으로 짚는다. 질문을 대신 고쳐 써 주지 않는다.', step: 'purpose' },
         hypothesis: { name: '가설', hint: '"만약 ~하면 ~할 것이다. 왜냐하면 ~" 꼴로, 이론을 근거로 쓰세요.', placeholder: '예: 내 가설이 실험으로 확인할 수 있는 모양인지 검토해 줘.',
             guide: '가설: 가설이 측정으로 맞고 틀림을 가릴 수 있는 꼴인지(무엇을 바꾸면 무엇이 어떻게 변하는지), 근거가 이론과 이어지는지 질문으로 짚는다. 가설을 대신 써 주거나 맞다·틀리다를 미리 알려 주지 않는다.', step: 'theory' },
-        design: { name: '탐구 설계', hint: '바꾸는 것(조작 변인)·재는 것(종속 변인)·같게 할 것(통제 변인)과 실험 순서.', placeholder: '예: 내가 정한 통제 변인이 충분한지 검토해 줘.',
+        design: { name: '탐구 설계', hint: '바꾸는 것(조작 변인)·재는 것(종속 변인)·같게 둘 것(통제 변인)과 실험 순서.', placeholder: '예: 내가 정한 통제 변인이 충분한지 검토해 줘.',
             guide: '탐구 설계: 조작·종속·통제 변인이 분명한지, 그 순서로 가설을 확인할 수 있는지 검토한다. 변인을 아직 안 적었으면 먼저 적어 보라고 한다. 실험 절차를 대신 짜 주지 않는다.', step: 'procedure' },
         verdict: { name: '결론·가설 판정', hint: '가설이 지지되었는지 기각되었는지, 근거가 되는 데이터(숫자), 오차의 원인과 개선 방법.', placeholder: '예: 내 판정의 근거가 데이터와 맞는지 검토해 줘.',
             guide: '결론·가설 판정: 학생의 판정(지지·기각)이 표·그래프의 어느 값에 근거하는지 묻고, 근거 없이 판정했으면 데이터를 들라고 한다. 오차 원인이 일반론이면 데이터 근거를 요구한다. 판정이나 결론 문장을 대신 써 주지 않는다.', step: 'conclusion' }
     });
     var DEFAULT_SECTIONS = ['theory', 'method', 'analysis', 'conclusion'];
+    var THINK_SECTION = { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '처음 본 현상에서, 무엇이 무엇에 따라 어떻게 될지 조의 짐작을 한두 줄로 ("○○하면 …, 왜냐하면 …").' };
     var HD_SECTIONS = ['problem', 'hypothesis', 'design', { key: 'analysis', name: '자료 해석', hint: '그래프·맞춤 결과에서 무엇을 읽었는지, 숫자를 들어 쓰세요. 가설과 맞는지 함께.' }, 'verdict'];
-    var VERDICTS = ['지지', '기각', '판단하기 어려움'];
+    var VERDICTS = ['지지', '기각', '판단 보류'];
     var BASE_RULES = [
         '너는 고등학교 과학 실험 보고서를 함께 검토하는 선생님의 조수다. 학생이 스스로 보고서를 고치도록 돕는다.',
         '규칙:',
@@ -190,7 +191,7 @@
     // 실험별 맞춤 과학 안내 (AI 가 일반 교과서 말만 하지 않고 이 실험의 장치·한계에 맞춰 질문하도록)
     var EXP_GUIDES = {
         qdot: '탄소 양자점 실험 주의: 학생은 알갱이 크기를 직접 재지 않았으므로 "가열이 길어져 크기가 커졌다"를 측정 사실이 아니라 가설로 구분하게 질문한다. 탄소 양자점은 표면 작용기·형광 분자의 영향도 크고, 색상 파장(≈)은 추정치이며, 보정 밝기는 사람 눈 기준(초록 가중치 큼)이라는 한계도 필요할 때 질문으로 짚는다.',
-        thermal: '열평형 실험 안내(중3 기본·고2 심화): 학생이 쓴 수준에 맞춰 질문한다. 중3 기본에서는 열의 이동 방향(고온→저온), 열평형 온도, 질량·비열과 Q=cmΔT, 실측값과 이론값 차이(주변 공기·비커 흡수·증발 열손실)를 데이터 숫자로 설명하도록 유도한다. 고2 심화 내용(열용량 보정, 초기 온도 변화율 dT/dt, 지수 감쇠 시상수 τ·반감기·R²)이 초안에 있으면 그 물리적 의미와 한계를 질문으로 짚는다.'
+        thermal: '열평형 실험 안내(중3 기본·고2 심화): 학생이 쓴 수준에 맞춰 질문한다. 중3 기본에서는 열의 이동 방향(고온→저온), 열평형 온도, 질량·비열과 Q=cmΔT, 측정값과 이론값 차이(주변 공기·비커 흡수·증발 열손실)를 데이터 숫자로 설명하도록 유도한다. 고2 심화 내용(열용량 보정, 초기 온도 변화율 dT/dt, 지수 감쇠 시상수 τ·반감기·R²)이 초안에 있으면 그 물리적 의미와 한계를 질문으로 짚는다.'
     };
     var PASTE_TYPES = /^insertFrom(Paste|PasteAsQuotation|Drop)$/, BIG_INPUT = 30, PASTE_LOG = 40;
     function clip(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + '…(뒤는 줄임)' : s; }
@@ -339,7 +340,11 @@
         var exp = String(opts.exp || '');
         var expName = opts.title || (CC && CC.expInfo && CC.expInfo(exp) ? CC.expInfo(exp).name : '') || exp;   // 선생님이 만든 실험은 그 실험 제목
         // 진행 방법(📋 7단계 / 🔍 가설연역, LabUI.initSteps({ flows: true }))마다 항목이 다름. 화면에는 두 묶음을 다 만들어 두고 지금 방법 것만 보임
-        var repSecs = (opts.vars ? withVars(opts.sections || DEFAULT_SECTIONS, opts.vars, false) : (opts.sections || DEFAULT_SECTIONS)).map(sectionInfo).filter(Boolean);
+        // 7단계 기본 항목: 1. 목적에 '우리 생각' 칸(보고서 항목 problem, 가설연역에서는 같은 칸이 '탐구 문제') — 모든 보고서 실험이 같게
+        //   (2026-12-09 용어 맞추기: 설명 장은 '1. 목적 우리 생각에 적게' 하는데 플랑크·전자기 유도·자유낙하·진자·이상기체·말루스에는 칸이 없었음)
+        var defSecs = DEFAULT_SECTIONS.slice();
+        if (!opts.sections && document.querySelector('.step-panel[data-step="purpose"]')) defSecs.unshift(THINK_SECTION);
+        var repSecs = (opts.vars ? withVars(opts.sections || defSecs, opts.vars, false) : (opts.sections || defSecs)).map(sectionInfo).filter(Boolean);
         var hdSecs = (opts.vars ? withVars(opts.hdSections || HD_SECTIONS, opts.vars, true) : (opts.hdSections || HD_SECTIONS)).map(sectionInfo).filter(Boolean);
         var all = repSecs.slice();
         hdSecs.forEach(function (s) { if (!all.some(function (x) { return x.key === s.key; })) all.push(s); });

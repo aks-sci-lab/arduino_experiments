@@ -158,19 +158,19 @@
     }
     // 교사 화면: 조 하나의 제출 요약 한 줄 (실험마다 단위가 달라 이름은 실험이 정한 summary 이름 그대로)
     function submissionText(exp, sub) {
-        if (!sub || !sub.rows) return '아직 제출 없음';
+        if (!sub || !sub.rows) return '아직 측정값 안 보냄';
         var labels = (sub.labels && sub.labels.length ? sub.labels : sub.leds || []);
         var list = labels.slice(0, 6).join(', ') + (labels.length > 6 ? ' 외 ' + (labels.length - 6) + '개' : '');
         if (exp === 'planck') {
             var h = sub.hCurrent !== '' && sub.hCurrent != null ? ' · h = ' + Number(sub.hCurrent).toFixed(2) + ' ×10⁻³⁴' +
                 (sub.errorPct !== '' && sub.errorPct != null ? ' (' + (sub.errorPct >= 0 ? '+' : '') + Number(sub.errorPct).toFixed(1) + ' %)' : '') : '';
-            return '제출: LED ' + sub.rows + '개 (' + list + ')' + h;
+            return '보냄: LED ' + sub.rows + '개 (' + list + ')' + h;
         }
         var sm = sub.summary && typeof sub.summary === 'object' ? Object.keys(sub.summary).slice(0, 4).map(function (k) {
             var v = sub.summary[k];
             return k + ' ' + (typeof v === 'number' ? Number(v.toPrecision(4)) : v);
         }).join(', ') : '';
-        return '제출: ' + sub.rows + '개 (' + list + ')' + (sm ? ' · ' + sm : '');
+        return '보냄: ' + sub.rows + '개 (' + list + ')' + (sm ? ' · ' + sm : '');
     }
     /* classStatus 응답 → 조별 카드 자료
        돌려주는 값: { groups: [{ jo, code, size, members: [{ num, st, state }], sub }], joined, total, active, idle, submittedGroups } */
