@@ -137,3 +137,46 @@ test('진자 수업: 발표 보기 설명 장 → 응답 모음 → 풀이를 �
         await browser.close();
     }
 });
+
+// 가상 수업(2026-12-09) 뒤 고침: 튀는 측정 ⚠ · 서로 다른 길이 가짓수 · 길이 하나로 진폭만 바꾼 조
+test('진자 분석 계산: 튀는 측정 · 가장 먼 점 · 길이 가짓수 · 같은 길이 견주기', () => {
+    const PM = require('../js/pendulum-math.js');
+    const T = (l, a) => 2 * Math.PI * Math.sqrt((l + 0.07) / 9.8) * (1 + Math.pow(a * Math.PI / 180, 2) / 16);
+    const clean = [0.5, 0.7, 0.9, 1.1].map((L, i) => ({ id: 'a' + i, L, T: T(L, 6), Tstd: 0.006, amplitude: 6 }));
+    assert.deepEqual(PM.shakyRows(clean), []);
+    assert.equal(PM.farPoint(clean, PM.fitT2L(clean)), null, '깨끗한 자료는 ⚠ 없음');
+    const spun = clean.map(p => p.id === 'a2' ? Object.assign({}, p, { Tstd: 0.09 }) : p);
+    assert.deepEqual(PM.shakyRows(spun), ['a2']);
+    const wrongL = clean.map(p => p.id === 'a3' ? Object.assign({}, p, { L: 1.15 }) : p);
+    const far = PM.farPoint(wrongL, PM.fitT2L(wrongL));
+    assert.equal(far && far.id, 'a3'); assert.equal(far.above, false);
+    assert.equal(PM.lengthKinds([{ L: 0.7 }, { L: 0.7 }, { L: 0.9 }]), 2);
+    const amp = [5, 10, 20, 30].map((a, i) => ({ id: 'b' + i, L: 0.8, T: T(0.8, a), Tstd: 0.006, amplitude: a }));
+    const c = PM.compareSameL(amp);
+    assert.equal(c.by, 'amp'); assert.equal(c.rows.length, 4); assert.equal(c.differ, true, '30° 는 흔들림보다 길어짐');
+    const small = [5, 8].map((a, i) => ({ id: 'c' + i, L: 0.8, T: T(0.8, a), Tstd: 0.006, amplitude: a }));
+    assert.equal(PM.compareSameL(small).differ, false, '5°·8° 는 거의 같음');
+    assert.equal(PM.compareSameL(clean), null, '길이가 여럿이면 견주기 안 함');
+});
+
+test('진자 분석 화면: 튀는 측정 ⚠ · 직선에서 가장 먼 점 · 길이 가짓수', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+    const app = loadLabStore();
+    const browser = await chromium.launch();
+    try {
+        const P = await newPage(browser, app, devices['Galaxy Tab S4']);
+        const p = P.page;
+        await p.goto(ORIGIN + '/projects/pendulum-report.html#step-5');
+        await p.waitForSelector('#mTable');
+        const add = async (L, Tm, S) => { await p.fill('#mL', String(L)); await p.fill('#mT', String(Tm)); await p.fill('#mS', String(S)); await p.click('#btnManual'); };
+        await p.evaluate(() => { const d = document.querySelector('.pd-import details'); if (d) d.open = true; });
+        await add(0.5, 1.5146, 0.006); await add(0.6, 1.6440, 0.006); await add(0.7, 1.7700, 0.006); await add(0.9, 1.9960, 0.09); await add(1.15, 2.1707, 0.006);
+        assert.equal(await p.locator('#mTable tr.warn').count(), 1, '표준편차 큰 줄');
+        assert.match(await p.textContent('#fitBrief'), /서로 다른 길이 5가지.*튀는 측정/);
+        await p.click('nav.steps button[data-step="result"]');
+        assert.match(await p.textContent('#fitBox'), /L = 1\.150 m 점이 직선에서 가장 멀어요/);
+        assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+        assert.deepEqual(P.errors, []);
+    } finally {
+        await browser.close();
+    }
+});
