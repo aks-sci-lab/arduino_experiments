@@ -140,7 +140,7 @@ test('수업 참여 → 조 공유 보내기·자동 불러오기 → 교사 진
             if (await T.page.isVisible('#btnPExit')) { await T.page.click('#btnPExit'); await T.page.waitForSelector('#runPop:not([hidden])'); await T.page.click('#rpTabs [data-rptab="sub"]'); }
             await T.page.waitForSelector('.ct-group');
             const g1 = await T.page.textContent('.ct-group');
-            assert.match(g1, /📤 제출: 1개/, C.exp + ': 조 제출');
+            assert.match(g1, /📤 보냄: 1개/, C.exp + ': 조 제출');
             assert.match(g1, new RegExp('1번' + C.step + ' · 점 ' + C.points), C.exp + ': A 의 단계·점 수 — ' + g1);
             assert.match(g1, /2번/);
             for (const x of [A, B, T]) { assert.deepEqual(x.errors, [], C.exp + ' 페이지 오류'); await x.ctx.close(); }

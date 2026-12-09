@@ -344,7 +344,8 @@
                 var keys = items.map(function (x) { return x.rowId; }), phoneNew = 0;   // 새 측정만 (다시 보낸 측정은 세지 않음)
                 if (run.seen) items.forEach(function (x, i) { if (isPhoneDevice(x.device) && !run.seen[keys[i]]) phoneNew++; });
                 run.seen = {}; keys.forEach(function (k) { run.seen[k] = 1; });
-                return { ok: true, changed: changed, others: Object.keys(others).length, points: items.reduce(function (n, x) { return n + x.n; }, 0), phoneNew: phoneNew };
+                var phoneAll = items.filter(function (x) { return isPhoneDevice(x.device); }).length;
+                return { ok: true, changed: changed, others: Object.keys(others).length, points: items.reduce(function (n, x) { return n + x.n; }, 0), phoneNew: phoneNew, phoneAll: phoneAll };
             });
         }
         async function pull(quiet) {
@@ -370,6 +371,7 @@
             run.fails = 0; run.lastOk = new Date();
             liveWatch(group);
             if (r.phoneNew) { notifyPhone(r.phoneNew); }
+            else if (r.phoneAll) { var cst0 = document.getElementById('cs-cardst'); if (cst0 && /기다리는 중/.test(cst0.textContent)) cst0.innerHTML = '✅ 폰에서 받은 측정 <b>' + r.phoneAll + '개</b> — 더 보내면 저절로 들어와요'; }
             if (!keepMsg || r.changed) setStatus((r.phoneNew ? '🆕 폰에서 새 측정 ' + r.phoneNew + '개가 들어왔어요' : r.changed ? '🆕 다른 노트북의 값을 합쳤습니다' : '🟢 연결됨') + ' · 같은 조의 다른 노트북 ' + (r.others || 0) + '대, 불러온 값 ' + (r.points || 0) + '개' +
                 (r.newItems ? ', 새 항목 ' + r.newItems + '개' : '') + ' <span class="cs-note">(마지막 확인 ' + timeText(run.lastOk) + (st.auto ? ', ' + pollSec() + '초마다 확인' : '') + ')</span>');
             render();
@@ -415,7 +417,10 @@
             var stepNow = opts.getStep ? String(opts.getStep() || '') : '';
             if (PHONE) stepNow = ('phone-' + (stepNow || 'live')).slice(0, 20);   // 교사 화면에 📱 로 보임
             CC.heartbeat(srv().url, { classCode: CLASS, jo: cls.me.jo, num: cls.me.num, step: stepNow,
-                points: opts.getPoints ? opts.getPoints() : '', submitted: submitted, device: st.device, phone: !!PHONE })
+                points: opts.getPoints ? opts.getPoints() : '', submitted: submitted, device: st.device, phone: !!PHONE,
+                // opts.getNote: 교사 📋 진행 상황 학생 칸에 보일 한 줄(40자) — 측정 점 수로 나타낼 수 없는 활동(연수 3부 부탁 글·규칙 카드)
+                note: typeof opts.getNote === 'function' ? String(opts.getNote() || '') : undefined,
+                rep: cls.rep || undefined })   // 📝 보고서 1 쓰는 중 · 2 최종 제출 (js/report-ai.js 가 setReport)
                 .then(function (r) { els.cmsg.innerHTML = r.ok ? '' : '⚠ 선생님께 진행 상황을 보내지 못했습니다: ' + esc(r.error); });
         }
         function renderBar() {
@@ -472,7 +477,22 @@
             // 폰 화면을 껐다 켜거나 다른 앱에서 돌아오면 바로 한 번 (잠든 동안 3분 신호를 놓쳐 '쉬는 중'으로 보이지 않게)
             if (!cls.visHook) { cls.visHook = true; document.addEventListener('visibilitychange', function () { if (!document.hidden && cls.me) beat(false); }); }
         }
-        function tellClass() { if (typeof opts.onClass === 'function') { try { opts.onClass(cls.info, cls.me); } catch (e) { /* 실험 쪽 오류 */ } } }
+        function tellClass() { doneMark(); if (typeof opts.onClass === 'function') { try { opts.onClass(cls.info, cls.me); } catch (e) { /* 실험 쪽 오류 */ } } }
+        // 🏁 수업 마치기(수업 문서 done) — 모든 실험 학생 화면 맨 위에 같은 띠 (2026-12-09 전체 기능 가상 수업: 보고서 실험·비타민 로켓·연수에 끝 표시가 없고 👀 띠가 남음)
+        // 행사형(필름통 로켓)은 결과 카드에 제 띠가 있어 opts.doneBand: false
+        function doneMark() {
+            var on = !!(CLASS && !PRESENT && cls.info && cls.info.done && opts.doneBand !== false);
+            try { document.documentElement.classList.toggle('cs-done', !!(CLASS && !PRESENT && cls.info && cls.info.done)); } catch (e) { /* 무시 */ }
+            var el = document.getElementById('cs-done-band');
+            if (!on) { if (el) el.hidden = true; return; }
+            if (!el) {
+                el = document.createElement('p'); el.id = 'cs-done-band'; el.className = 'cs-done-band'; el.setAttribute('role', 'status');
+                el.innerHTML = '🏁 <b>수업이 끝났어요</b> — 쓴 것은 저장돼 있어요. 선생님 안내를 기다려요';
+                document.body.insertBefore(el, document.body.firstChild);
+            }
+            el.hidden = false;
+            if (look.band) { look.band.hidden = true; try { document.documentElement.classList.remove('cs-look'); } catch (e) { /* 무시 */ } bandFit(); }
+        }
         async function startClass() {
             if (PRESENT) return cls.info ? Object.assign({ ok: true }, cls.info) : { ok: false, error: '발표용 화면' };
             if (cls.starting) return cls.starting;
@@ -608,7 +628,7 @@
         function applyLesson(d, pushed) {
             if ((PRESENT && !pushed) || !CLASS || !d) return;
             var before = JSON.stringify([look.used, look.open, look.on, look.mode, look.key, look.reveal, look.stage]);
-            look.used = !!d.lesson; look.on = !!(d.lesson && d.lesson.on); look.mode = d.lesson && d.lesson.mode === 'phone' ? 'phone' : 'look';
+            look.used = !!d.lesson; look.on = !!(d.lesson && d.lesson.on) && !(cls.info && cls.info.done); look.mode = d.lesson && d.lesson.mode === 'phone' ? 'phone' : 'look';
             // 지금 띄운 장 (2026-11-23 행사형 '폰은 응답만': 실험 페이지가 그 장의 답 칸·측정만 보이게)
             look.key = d.lesson && look.on ? String(d.lesson.key || '') : ''; look.reveal = !!(d.lesson && look.on && d.lesson.reveal); look.stage = d.lesson && look.on ? String(d.lesson.stage || '') : '';
             look.open = Array.isArray(d.lessonOpen) ? d.lessonOpen.map(String) : [];
@@ -694,9 +714,11 @@
         }
         function stageChanged(stage, setup, doc) {
             if (!cls.info) return;
+            // ✅ 수업 마치기(수업 문서 done)를 실시간으로 — 예전에는 새로고침해야 알았음 (로켓 가상 수업 G5, 세 번 재현). 👀 띠보다 먼저(끝나면 띠를 걷음)
+            var doneNow = doc && typeof doc.done === 'boolean' && !!cls.info.done !== doc.done;
+            if (doneNow) cls.info.done = doc.done;
             applyLesson(doc);
-            // ✅ 수업 마치기(수업 문서 done)를 실시간으로 — 예전에는 새로고침해야 알았음 (로켓 가상 수업 G5, 세 번 재현)
-            if (doc && typeof doc.done === 'boolean' && !!cls.info.done !== doc.done) { cls.info.done = doc.done; tellClass(); }
+            if (doneNow) tellClass();
             if (!gateSt.gate) { cls.info.stage = stage; if (setup && JSON.stringify(setup) !== JSON.stringify(cls.info.setup || null)) { cls.info.setup = setup; tellClass(); } return; }
             if (setup && JSON.stringify(setup) !== JSON.stringify(cls.info.setup || null)) { cls.info.setup = setup; tellClass(); }
             var before = gateSt.prev;
@@ -901,7 +923,7 @@
             if (!dlg) {
                 dlg = document.createElement('div');
                 dlg.className = 'cs-dlg'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-label', '폰으로 측정하기 QR');
-                dlg.innerHTML = '<div class="cs-dlg-in"><h2>📱 폰으로 측정하기</h2><p class="cs-note">폰 카메라로 QR 을 찍으면 측정 화면이 이 조(<b id="cs-dgroup"></b>)로 열려요. 폰에서 측정을 저장하면 몇 초 안에 이 노트북에 들어와요.</p>' +
+                dlg.innerHTML = '<div class="cs-dlg-in"><h2>📱 폰으로 측정하기</h2><p class="cs-note">폰 카메라로 QR 을 찍으면 측정 화면이 이 조(<b id="cs-dgroup"></b>)로 열려요. 폰에서 측정을 저장하면 몇 초 안에 이 ' + devWord() + '에 들어와요.</p>' +
                     '<div id="cs-qr" class="cs-qr"></div><p class="cs-link"><a id="cs-plink" target="_blank" rel="noopener"></a></p>' +
                     '<div class="cs-row"><button type="button" id="cs-pcopy" class="cs-btn secondary">🔗 주소 복사</button><button type="button" id="cs-pclose" class="cs-btn">닫기</button></div></div>';
                 document.body.appendChild(dlg);
@@ -952,7 +974,7 @@
             if (cardEl.dataset.link === link && document.getElementById('cs-cardqr')) return;
             cardEl.dataset.link = link;
             cardEl.innerHTML = '<div class="cs-pcard"><div class="cs-qr" id="cs-cardqr"></div><div class="cs-pcard-txt">' +
-                '<p><b>폰 카메라로 QR 을 찍으세요.</b> 폰에서 측정하고 보낼 회차를 골라 📤 보내면 몇 초 안에 이 노트북에 들어와요.</p>' +
+                '<p><b>폰 카메라로 QR 을 찍으세요.</b> 폰에서 측정하고 보낼 회차를 골라 📤 보내면 몇 초 안에 이 ' + devWord() + '에 들어와요.</p>' +
                 '<p class="cs-note">조 코드 <b>' + esc(st.group) + '</b> · <a target="_blank" rel="noopener" href="' + esc(link) + '">폰 주소</a></p>' +
                 '<p class="cs-note" id="cs-cardst">⏳ 폰에서 오는 측정을 기다리는 중</p></div></div>';
             if (!st.auto) { st.auto = true; saveSt(); render(); }
@@ -974,6 +996,8 @@
             renderCard();
             return cardEl;
         }
+        // 이 기기를 부르는 말 (2026-12-09 자유낙하 가상 수업: 태블릿에도 '이 노트북에'로 나옴)
+        function devWord() { var k = window.LabUI && LabUI.device ? (LabUI.device() || {}).kind : ''; return k === 'tablet' ? '태블릿' : k === 'phone' ? '폰' : '노트북'; }
         function notifyPhone(n) {
             if (typeof opts.onPhoneData === 'function') { try { opts.onPhoneData(n); } catch (e) { /* 무시 */ } }
             var cst = document.getElementById('cs-cardst'); if (cst) cst.innerHTML = '🆕 <b>폰에서 새 측정 ' + n + '개</b>가 들어왔어요!';
@@ -986,6 +1010,8 @@
         var api = {
             send: send, pull: pull, render: render, beat: beat,
             role: function () { return role; }, solo: function () { return SOLO; },
+            // 보고서 상황을 교사 📋 진행 상황에 (1 쓰는 중 · 2 최종 제출). 바뀔 때만 신호
+            setReport: function (v) { v = v === 2 ? 2 : v ? 1 : 0; if (cls.rep !== v) { cls.rep = v; beat(true); } },
             // 이 수업이 설명 화면을 쓰고, 그 key 의 풀이를 아직 안 열었으면 true (실험 페이지가 답·정답 표시를 미룰 때)
             lessonHidden: function (key) { return (!PRESENT || look.pres) && !!CLASS && look.used && look.open.indexOf(String(key)) < 0; },
             // 이 수업이 설명 화면을 쓰는지 (풀이가 이미 열린 뒤 고른 퀴즈 점수를 낮출 때)

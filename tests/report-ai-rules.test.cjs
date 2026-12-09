@@ -97,6 +97,10 @@ test('규칙: 보고서 AI — 학생은 답을 못 위조, 다른 기기·다�
         // 보고서: 본인만 읽기·쓰기, 제출 뒤 잠김, 교사만 다시 열기
         assert.equal((await S1({ action: 'reportSave', space: sp, group: g1, device: 'nabc123', sections: { conclusion: '내 결론' }, external: { prompt: '외부' } })).ok, true);
         assert.equal((await S3({ action: 'reportSave', space: sp, group: g2, sections: { conclusion: '2조 결론' } })).ok, true);
+        // 번호(num): 한 학생이 기기를 바꿔도 교사 표에서 한 줄로 묶음 (2026-12-09 전체 기능 가상 수업)
+        const S4 = as('s4', 'anonymous', { uid: 's4' });
+        assert.equal((await S4({ action: 'reportSave', space: sp, group: g1, num: 2, sections: { conclusion: '2번 결론' } })).ok, true);
+        assert.equal((await T1({ action: 'reportList', space: sp })).reports.filter(r => r.num === 2).length, 1);
         // 붙여넣기 기록(paste): 모양이 맞으면 저장, 다른 칸·너무 긴 기록은 규칙이 막음
         assert.equal((await S3({ action: 'reportSave', space: sp, group: g2, sections: { conclusion: '2조 결론' }, paste: { n: 1, big: 0, log: [{ t: 'x', w: 'conclusion', k: 'paste', n: 5 }] } })).ok, true);
         const rid3 = g2 + '~s3';
@@ -116,7 +120,7 @@ test('규칙: 보고서 AI — 학생은 답을 못 위조, 다른 기기·다�
         assert.equal((await T2({ action: 'reportList', space: sp })).ok, false);
         await RUT.assertFails(f('t2').doc(base + '/reports/' + rid).get());
         const RL = await T1({ action: 'reportList', space: sp });
-        assert.equal(RL.ok, true, RL.error); assert.equal(RL.reports.length, 2);
+        assert.equal(RL.ok, true, RL.error); assert.equal(RL.reports.length, 3);
         // 교사는 글을 못 바꾸고 다시 열기만
         await RUT.assertFails(f('t1').doc(base + '/reports/' + rid).update({ sections: { conclusion: '교사가 씀' } }));
         assert.equal((await T1({ action: 'reportReopen', space: sp, id: rid })).ok, true);

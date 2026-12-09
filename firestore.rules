@@ -264,7 +264,9 @@ service cloud.firestore {
       allow read: if signedIn() && classOwner(space) == request.auth.uid;
       allow create, update: if signedIn() && pid.matches('^[0-9]{1,2}-[0-9]{1,2}(-p)?$') &&
                             exists(/databases/$(database)/documents/labClasses/$(space)) &&
-                            request.resource.data.keys().hasOnly(['jo', 'num', 'group', 'step', 'points', 'submitted', 'device', 'lastSeen', 'expireAt', 'uid']) &&
+                            request.resource.data.keys().hasOnly(['jo', 'num', 'group', 'step', 'points', 'submitted', 'device', 'lastSeen', 'expireAt', 'uid', 'note', 'rep']) &&
+                            (!('rep' in request.resource.data) || (request.resource.data.rep is int && request.resource.data.rep >= 1 && request.resource.data.rep <= 2)) &&
+                            (!('note' in request.resource.data) || shortStr(request.resource.data.note, 40)) &&
                             (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid) &&
                             shortStr(request.resource.data.step, 20) && shortStr(request.resource.data.device, 20) &&
                             request.resource.data.lastSeen == request.time && okExpire(request.resource.data);
@@ -318,9 +320,9 @@ service cloud.firestore {
       allow delete: if isOwner(space);
     }
     function okReport(d, rid) {
-      return d.keys().hasOnly(['uid', 'group', 'jo', 'exp', 'device', 'sections', 'external', 'paste', 'submitted', 'submittedAt', 'updatedAt', 'expireAt']) &&
+      return d.keys().hasOnly(['uid', 'group', 'jo', 'num', 'exp', 'device', 'sections', 'external', 'paste', 'submitted', 'submittedAt', 'updatedAt', 'expireAt']) &&
              d.uid == request.auth.uid && d.group is string && d.group.matches('^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}$') && rid == d.group + '~' + request.auth.uid &&
-             d.jo is int && shortStr(d.exp, 60) && shortStr(d.device, 20) &&
+             d.jo is int && (!('num' in d) || (d.num is int && d.num >= 0 && d.num <= 99)) && shortStr(d.exp, 60) && shortStr(d.device, 20) &&
              d.sections is map && d.sections.size() <= 12 && d.external is map && d.external.size() <= 3 &&
              (!('paste' in d) || (d.paste is map && d.paste.keys().hasOnly(['n', 'big', 'log']) && d.paste.n is int && d.paste.big is int && d.paste.log is list && d.paste.log.size() <= 40)) &&
              d.submitted is bool && d.updatedAt == request.time && okExpire(d);

@@ -104,6 +104,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         assert.match(await S.textContent('#report-ai'), /개인정보는 넣지 마세요/);
         await S.waitForFunction(() => /선생님 화면이 켜져 있어요/.test(document.getElementById('rai-status').textContent), null, { timeout: 15000 });
         // 프롬프트가 비면 단추 꺼짐
+        await S.click('.rai-tabs button[data-tab="theory"]');   // 첫 탭은 1. 목적 '우리 생각'
         await S.fill('#rai-t-theory', '말루스 법칙은 I = I0 cos²θ 이다.');
         assert.equal(await S.isDisabled('[data-askbtn="theory"]'), true);
         await S.fill('#rai-p-theory', '내 이론 정리에서 빠진 개념을 질문으로 알려 줘');
@@ -133,9 +134,10 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         await T.check('#aiOn');
         await S.waitForFunction(() => /가짜 답/.test(document.getElementById('rai-l-conclusion').textContent), null, { timeout: 20000 });
         // ---- 한도(2) 넘음 ----
+        // 2026-12-09 전체 기능 가상 수업: 한도를 다 쓰면 보내기 전에 단추가 꺼지고 띠에 알림 (예전에는 보낸 뒤에야 막힘). 서버 쪽 막기는 report-ai-rules 시험
         await S.fill('#rai-p-conclusion', '한 번 더 봐 줘');
-        await S.click('[data-askbtn="conclusion"]');
-        await S.waitForFunction(() => /다 썼어요/.test(document.getElementById('rai-l-conclusion').textContent), null, { timeout: 20000 });
+        await S.waitForFunction(() => document.querySelector('[data-askbtn="conclusion"]').disabled && /다 썼어요/.test(document.getElementById('rai-status').textContent), null, { timeout: 20000 });
+        assert.match(await S.textContent('[data-askbtn="conclusion"]'), /AI 질문 다 씀/);
         assert.equal(aiCalls.filter(c => !c.test).length, 2, '한도를 넘은 질문은 AI 를 부르지 않음');
 
         // ---- 외부 AI 기록 · 최종 제출 ----
@@ -160,7 +162,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         const [d1] = await Promise.all([T.waitForEvent('download'), T.click('#aiCsvLog')]);
         const logCsv = fs.readFileSync(await d1.path(), 'utf8');
         assert.equal(logCsv.charCodeAt(0), 0xFEFF);
-        assert.match(logCsv, /내 이론 정리에서 빠진 개념/); assert.match(logCsv, /가짜 답 1/); assert.match(logCsv, /한도 넘음/); assert.match(logCsv, /외부 AI/);
+        assert.match(logCsv, /내 이론 정리에서 빠진 개념/); assert.match(logCsv, /가짜 답 1/); assert.match(logCsv, /외부 AI/);
         const [d2] = await Promise.all([T.waitForEvent('download'), T.click('#aiCsvRep')]);
         const repCsv = fs.readFileSync(await d2.path(), 'utf8');
         assert.match(repCsv, /결론 및 검토/); assert.match(repCsv, /오차 원인은 주변 빛이다/); assert.match(repCsv, /제출/);

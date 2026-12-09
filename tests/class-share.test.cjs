@@ -113,7 +113,7 @@ test('수업: 구글 로그인 교사만 만들고, 모든 실험으로 만들 �
     assert.equal(st.submissions[0].rows, 1, 'n 0 인 줄은 세지 않음');
     assert.deepEqual(st.submissions[0].labels, ['보일 1회']);
     assert.deepEqual(st.submissions[0].summary, { k: 101.3, R2: 0.998 });
-    assert.equal(CC.submissionText('idealgas', st.submissions[0]), '제출: 1개 (보일 1회) · k 101.3, R2 0.998');
+    assert.equal(CC.submissionText('idealgas', st.submissions[0]), '보냄: 1개 (보일 1회) · k 101.3, R2 0.998');
     assert.match((await app.post({ action: 'classStatus', space: c.space }, { uid: 'other-teacher', google: true })).error, /만든 선생님만/);
     // 진자
     const p = await app.post({ action: 'createClass', ban: 3, nStudents: 4, groupSize: 4, exp: 'pendulum' });

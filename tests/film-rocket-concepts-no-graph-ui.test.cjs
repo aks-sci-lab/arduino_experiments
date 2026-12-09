@@ -76,8 +76,7 @@ test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 �
 
         // 정리: 처음 생각, 지금 생각(end-think) → 3문제 다시 풀기 → 풀이 전엔 sent, 풀이 열면 end-compare(힘·가속도·압력 정의 3종 모두 보임)
         Object.assign(doc(), { lesson: { on: true, stage: 'end', i: 0, key: 'end-think', reveal: false, mode: 'phone' } });
-        // (5b 중 1: 1·2차시를 건너뛴 팀은 지나간 점수 퀴즈 하나를 먼저 — 한 장에 하나)
-        await go(A, 'q-gas'); await A.click('.ev-choice[data-k="ok"]');
+        // (정리에서는 1·2차시를 건너뛴 팀도 지나간 점수 퀴즈를 띄우지 않음 — 2026-12-09 전체 기능 가상 수업)
         await go(A, 'end-force'); await A.click('.ev-choice[data-k="ok"]');
         // 가속도는 다시 풀기에서 또 틀림 → 비교 화면 '🔁 한 번 더 봐요' (2026-12-09 오개념 짚기)
         await go(A, 'end-accel'); await A.click('.ev-choice[data-k="fast"]');   // (수업 중에는 한 번 고르면 다음 문제로)

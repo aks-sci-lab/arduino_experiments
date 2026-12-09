@@ -29,7 +29,7 @@
         { id: 'c11', t: '예쁘게 잘 만들어 줘요', z: 'vague' },
         { id: 'c12', t: '알아서 다 해 줘요', z: 'vague' }
     ];
-    // 🌳 예전 AGENTS.md 에서 뽑은 줄 → 새 안내문(68줄)에서의 자리
+    // 🌳 예전 AGENTS.md 에서 뽑은 줄 → 새 안내문(약 100줄)에서의 자리
     var CARDS = [
         { id: 'r1', t: '머지 = 배포. 사용자가 "머지해" 하기 전에는 머지하지 않는다', a: 'rule', why: '되돌리기 어려운 일(학생이 쓰는 사이트가 바뀜) — 새 안내문 꼭 지킬 것 1번.' },
         { id: 'r2', t: '비밀값(API 키)·학생 이름·학번은 저장소에 넣지 않는다', a: 'rule', why: '한 번 공개되면 못 되돌려요 — 꼭 지킬 것 3번.' },
@@ -52,7 +52,7 @@
         '<li>한 대화는 한 저장소만.</li>' +
         '<li>정할 것은 고를 수 있는 목록으로 묻는다.</li>' +
         '<li>여러 세션이 함께 고치는 파일은 바꾸기 전에 알린다.</li></ol>' +
-        '<p class="note">그 아래: 작업 순서 7줄 · 시험 명령 · 코드 규칙 · 화면 방식 · <b>더 읽을 곳</b> 표(진행 기록·UI 규칙 전문은 필요할 때만). 모두 68줄 — 예전 450줄(약 23만 자, 68 % 가 지난 기록).</p>';
+        '<p class="note">그 아래: 작업 순서 7줄 · 시험 명령 · 코드 규칙 · 화면 방식 · <b>더 읽을 곳</b> 표(진행 기록·UI 규칙 전문은 필요할 때만). 모두 약 100줄 — 예전 450줄(약 23만 자, 68 % 가 지난 기록).</p>';
 
     // ---------- 저장 ----------
     var st = { checks: {}, seed: { task: 0, own: '', place: {}, extra: [] }, tree: { place: {} }, done: false, made: false, compared: null };
@@ -319,7 +319,12 @@
             barMount: '#class-bar-mount',
             getStep: function () { return steps && steps.current ? steps.current() : ''; },
             getPoints: points,
-            getSubmitted: function () { return !!st.done; }
+            getSubmitted: function () { return !!st.done; },
+            // 📋 진행 상황에 3부 결과 한 줄 (2026-12-09 가상 수업: 3부 활동 결과가 교사 화면에 안 보임)
+            getNote: function () {
+                var w = st.made ? seedCheck().filter(function (t) { return t[0] === 'warn'; }).length : 0;
+                return (st.made ? '🌱 부탁 글' + (w ? ' ⚠' + w : ' ✓') : '🌱 –') + ' · 🌳 ' + (st.compared != null ? st.compared + '/' + CARDS.length : '–');
+            }
         });
     }
     drawChecks(); seedBoard.draw(); seedTips();

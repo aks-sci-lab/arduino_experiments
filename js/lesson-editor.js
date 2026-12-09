@@ -195,7 +195,7 @@
             var vv = (e.base ? (e.set.vars || e.base.vars) : e.vars) || { change: '', keep: [], measure: '', predict: '' };
             h += '<fieldset class="le-vars"><legend>⚖️ 변인 표</legend>' +
                 '<label class="le-field">🔧 바꿀 것 <input type="text" data-v="change" value="' + esc(LS.plain(vv.change)) + '"></label>' +
-                '<label class="le-field">🔒 같게 할 것 <small>(한 줄에 하나)</small><textarea data-v="keep" rows="3">' + esc((vv.keep || []).map(LS.plain).join('\n')) + '</textarea></label>' +
+                '<label class="le-field">🔒 같게 둘 것 <small>(한 줄에 하나)</small><textarea data-v="keep" rows="3">' + esc((vv.keep || []).map(LS.plain).join('\n')) + '</textarea></label>' +
                 '<label class="le-field">📏 잴 것 <input type="text" data-v="measure" value="' + esc(LS.plain(vv.measure)) + '"></label>' +
                 '<label class="le-field">🔮 예상 물음 <input type="text" data-v="predict" value="' + esc(LS.plain(vv.predict)) + '"></label></fieldset>';
         }

@@ -33,12 +33,12 @@
         '<path d="M232 76 L280 50 L328 76" fill="#ffcc80" stroke="#37474f" stroke-width="3"/>' +
         '<text x="280" y="126" text-anchor="middle" font-size="40" font-weight="700" fill="#c62828">?</text>' +
         '<text x="280" y="168" text-anchor="middle" font-size="14" fill="#37474f">우리 교실</text></svg>';
-    // AGENTS.md 450줄(진행 기록 68 %) → 68줄
-    var SVG_SLIM = '<svg viewBox="0 0 340 150" role="img" aria-label="예전 안내문 450줄 가운데 진행 기록이 68 퍼센트, 새 안내문은 68줄">' +
+    // AGENTS.md 450줄(진행 기록 68 %) → 약 100줄
+    var SVG_SLIM = '<svg viewBox="0 0 340 150" role="img" aria-label="예전 안내문 450줄 가운데 진행 기록이 68 퍼센트, 새 안내문은 약 100줄">' +
         '<g font-size="14" font-family="sans-serif" fill="#37474f">' +
         '<text x="8" y="44">예전</text><rect x="56" y="24" width="270" height="32" fill="#cfd8dc"/><rect x="56" y="24" width="184" height="32" fill="#ef9a9a"/>' +
         '<text x="148" y="45" text-anchor="middle" font-weight="700" fill="#b71c1c">지난 기록 68 %</text><text x="300" y="45" text-anchor="middle" font-weight="700">450줄</text>' +
-        '<text x="8" y="104">새</text><rect x="56" y="84" width="41" height="32" fill="#a5d6a7"/><text x="106" y="105" font-weight="700" fill="#1b5e20">68줄 · 꼭 지킬 것 6개</text>' +
+        '<text x="8" y="104">새</text><rect x="56" y="84" width="60" height="32" fill="#a5d6a7"/><text x="124" y="105" font-weight="700" fill="#1b5e20">약 100줄 · 꼭 지킬 것 6개</text>' +
         '</g></svg>';
 
     var lesson = {
@@ -82,7 +82,7 @@
                     resp: { type: 'pick', choices: ['앞 화면에 답이 바로 모임', '내 화면이 저절로 바뀜', '풀이가 나중에 열림', '조별 진행이 보임'] },
                     reveal: '<p>모두 <b>정해 둔 결과</b>에 맞춰 만든 장치예요.</p>' },
                 { kind: 'concept', min: 3, title: '📱 학생 기기는 응답만, 설명은 앞 화면',
-                    body: '<p>설명은 칠판에서, 학생 기기는 <b>답하고 재는 곳</b>.</p><p>그래서 눈이 앞을 봐요.</p>',
+                    body: '<p>설명은 전자칠판에서, 학생 기기는 <b>답하고 재는 곳</b>.</p><p>그래서 눈이 앞을 봐요.</p>',
                     note: '이 문장은 실제로 선생님(강사)이 AI 에게 준 결정입니다(2026-11-23). 한 줄 결정이 모든 실험 화면을 바꿨습니다.' },
                 { kind: 'concept', min: 2, title: '✅ 웹앱 하나로 끝나는 것',
                     body: '<p>설명 · 응답 모으기 · 측정 · 분석 · 보고서 · 평가 자료</p>',
@@ -104,7 +104,7 @@
                     reveal: '<p><b>수업 전에</b> 성공 기준을 숫자로 정하고,<br>그 표로만 판정해요.</p>',
                     note: '끝난 뒤에 기준을 정하면 결과에 맞춰 기준이 휘어집니다. 학생 평가의 루브릭과 같아요.' },
                 { kind: 'concept', min: 3, title: '📊 실제 예: 플랑크 성공 기준 13개',
-                    body: '<p>칠판 넘침 0 · 응답 수 = 조 수 · 50분 안 LED 5개 …</p><p>풀림 10 · 절반 3 → 고친 뒤 13</p>',
+                    body: '<p>전자칠판 넘침 0 · 응답 수 = 조 수 · 50분 안 LED 5개 …</p><p>풀림 10 · 절반 3 → 고친 뒤 13</p>',
                     note: '기준표 전문: docs/virtual-class/scenario/planck*.md. 다른 7개 수업도 같은 틀로 판정했습니다.' },
                 { kind: 'concept', min: 3, title: '🤖 가상 수업: AI 교사 · AI 학생',
                     body: '<p>AI 가 학생이 되어 <b>화면만 보고</b> 수업해요.</p><p>막힌 곳 = 고칠 곳</p>',
@@ -126,7 +126,7 @@
                 { kind: 'concept', min: 3, title: '📏 흐린 말을 숫자로',
                     body: '<p>"분량이 많아" → <b>한 장 80자 · 8장 · 45분</b></p><p>로켓 설명 장 27 → 18장</p>',
                     note: '"직관적으로" → "375px 에서 가로 스크롤 0 · 단추 44px". 결과를 정확하게 = 확인할 수 있게.' },
-                { kind: 'concept', min: 3, title: '🌳 우리 하네스: 450줄 → 68줄',
+                { kind: 'concept', min: 3, title: '🌳 우리 하네스: 450줄 → 약 100줄',
                     body: '<p>안내문의 68 % 가 지난 기록이었어요.</p><p>빼도 AI 는 똑같이 잘해요.</p>',
                     img: SVG_SLIM,
                     note: '예전 AGENTS.md 는 약 23만 자, 매 세션 통째로 읽었습니다. 새 안내문은 꼭 지킬 것 6개 + 작업 순서 + 더 읽을 곳 표. 같은 순서를 다섯 곳에 따로 적어 서로 부딪히던 줄도 사라졌습니다.' },

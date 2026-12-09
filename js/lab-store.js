@@ -786,6 +786,8 @@
                 jo: s.jo, num: s.num, group: s.g.code, step: STEP_RE.test(step) ? step : '', points: numIn(b.points, 0, 100000, '측정 점 수', true),
                 submitted: !!b.submitted, device: DEVICE_RE.test(device) ? device : '', lastSeen: db.stamp(), expireAt: c.expireAt instanceof Date ? c.expireAt : expireAt()
             };
+            if (b.note != null && String(b.note) !== '') doc.note = text(b.note, 40);
+            if (Number(b.rep) === 1 || Number(b.rep) === 2) doc.rep = Number(b.rep);   // 📝 보고서 1 쓰는 중 · 2 최종 제출
             if (auth && auth.uid) doc.uid = String(auth.uid);
             await db.set(seatPath(c, s.jo, s.num, !!b.phone), doc);
             return { ok: true };
@@ -805,7 +807,7 @@
             rows.forEach(function (r) {
                 var x = r.data, phone = /-p$/.test(String(r.id || '')), key = Number(x.jo) + '-' + Number(x.num);
                 var one = { jo: Number(x.jo), num: Number(x.num), step: String(x.step || ''), points: x.points === '' || x.points == null ? null : Number(x.points),
-                    submitted: !!x.submitted, lastSeen: iso(x.lastSeen), device: String(x.device || '') };
+                    submitted: !!x.submitted, lastSeen: iso(x.lastSeen), device: String(x.device || ''), note: String(x.note || ''), rep: Number(x.rep) || 0 };
                 if (!by[key]) { by[key] = { main: null, phone: null }; order.push(key); }
                 by[key][phone ? 'phone' : 'main'] = one;
             });
@@ -815,7 +817,7 @@
                 if (!m) return p;
                 var pts = [m.points, p.points].filter(function (v) { return v != null; });
                 return { jo: m.jo, num: m.num, step: m.step, points: pts.length ? Math.max.apply(null, pts) : null, submitted: m.submitted || p.submitted,
-                    lastSeen: String(p.lastSeen) > String(m.lastSeen) ? p.lastSeen : m.lastSeen, device: m.device,
+                    lastSeen: String(p.lastSeen) > String(m.lastSeen) ? p.lastSeen : m.lastSeen, device: m.device, note: m.note, rep: Math.max(m.rep || 0, p.rep || 0),
                     phone: { step: p.step, points: p.points, submitted: p.submitted, lastSeen: p.lastSeen, device: p.device } };
             });
         }
@@ -1058,7 +1060,8 @@
             var path = classPath(c, 'reports') + '/' + group + '~' + auth.uid, old = await getOrNull(path);
             if (old && old.submitted) fail('이미 최종 제출했어요. 고치려면 선생님께 다시 열어 달라고 하세요.');
             var ex = b.external && typeof b.external === 'object' ? b.external : {}, device = String(b.device || '');
-            var rec = { uid: auth.uid, group: group, jo: Number(g.jo), exp: text(c.exp, 60), device: DEVICE_RE.test(device) ? device : '', sections: cleanSections(b.sections),
+            var num = Math.floor(Number(b.num)); num = num >= 1 && num <= 99 ? num : 0;   // 조 안 번호 — 한 학생이 기기를 바꿔도 교사 표에서 한 줄로 (2026-12-09 가상 수업)
+            var rec = { uid: auth.uid, group: group, jo: Number(g.jo), num: num, exp: text(c.exp, 60), device: DEVICE_RE.test(device) ? device : '', sections: cleanSections(b.sections),
                 external: { prompt: block(ex.prompt, AI.EXTERNAL), adopted: block(ex.adopted, AI.EXTERNAL), verify: block(ex.verify, AI.EXTERNAL) },
                 paste: cleanPaste(b.paste), submitted: !!b.submit, updatedAt: db.stamp(), expireAt: classExpire(c) };
             if (b.submit) rec.submittedAt = db.stamp();
@@ -1066,7 +1069,7 @@
             return { ok: true, submitted: rec.submitted, updated: !!old };
         }
         function publicReport(id, d) {
-            return { id: id, group: String(d.group || ''), jo: Number(d.jo) || 0, exp: String(d.exp || ''), device: String(d.device || ''),
+            return { id: id, group: String(d.group || ''), jo: Number(d.jo) || 0, num: Number(d.num) || 0, exp: String(d.exp || ''), device: String(d.device || ''),
                 sections: d.sections && typeof d.sections === 'object' ? d.sections : {}, external: d.external && typeof d.external === 'object' ? d.external : {},
                 paste: d.paste && typeof d.paste === 'object' ? { n: Number(d.paste.n) || 0, big: Number(d.paste.big) || 0, log: Array.isArray(d.paste.log) ? d.paste.log : [] } : { n: 0, big: 0, log: [] },
                 submitted: !!d.submitted, submittedAt: iso(d.submittedAt || ''), updatedAt: iso(d.updatedAt) };
@@ -1475,7 +1478,7 @@
         { exp: 'vrocket', ban: 3, n: 18, size: 3, code: '3-0008' }
     ];
     var DEMO_TEAMS = ['번개', '별똥별', '우주선', '해바라기', '돌고래', '무지개'];
-    var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜져요', '파장이 짧을수록 커요', '잘 모르겠어요', '측정할 때 손이 흔들림', '온도 때문에', '그래프가 직선이라서'];
+    var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜져요', '파장이 짧을수록 커요', '잘 모르겠어요', '측정할 때 손이 떨림', '온도 때문에', '그래프가 직선이라서'];
     function demoSeed(db) {
         var now = db.now(), until = new Date(now.getTime() + TTL_DAYS * 86400000), CCl = typeof window !== 'undefined' ? window.ClassCloud : null;
         DEMO_CLASSES.forEach(function (d, k) {

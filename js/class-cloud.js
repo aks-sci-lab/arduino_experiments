@@ -48,7 +48,7 @@
         vrocket: { name: '발포 비타민 로켓 (고등 · 가설 검증)', icon: '🚀', page: 'projects/vitamin-rocket.html', steps: STEPS7, ready: true, flows: true },
         // 가족 행사 (행사형 화면): 조를 미리 나누지 않고 가족이 팀 이름을 정해 들어옴 (team: true → 수업 만들 때 '팀 수'·예비 실험 값)
         // 교사 연수 (2026-12-09): 전자칠판 설명 장 + 참여 교사 노트북(projects/training.html). 단계 = 시작·1부·2부·3부·마무리
-        training: { name: '교사 연수: 웹앱 하나로 끝내는 과학실험 수업', icon: '🧑‍🏫', page: 'projects/training.html', steps: { intro: '시작', p1: '1부 학생으로 체험', p2: '2부 교사 눈으로', p3: '3부 만들어 보기', wrap: '마무리' }, gate: ['intro', 'p1', 'p2', 'p3', 'wrap'], ready: true },
+        training: { name: '교사 연수: 웹앱 하나로 끝내는 과학실험 수업', icon: '🧑‍🏫', page: 'projects/training.html', steps: { intro: '시작', p1: '1부 학생으로 체험', p2: '2부 교사 눈으로', p3: '3부 만들어 보기', wrap: '마무리' }, gate: ['intro', 'p1', 'p2', 'p3', 'wrap'], ready: true, noData: true },   // noData: 측정값이 없음 → 📋 '측정값 보낸 조'·'점' 을 보이지 않음
         rocket: { name: '발포비타민 필름통 로켓 (가족 행사)', icon: '🚀', page: 'projects/film-rocket.html', steps: { enter: '입장', think: '들어가기', t1: '1차시 열리는 시간', t2: '2차시 로켓 높이', end: '정리' }, gate: ['think', 't1', 't2', 'end'], ready: true, team: true }
     };
     var CUSTOM_RE = /^custom:([A-Za-z0-9_-]{1,40})$/;
@@ -158,19 +158,19 @@
     }
     // 교사 화면: 조 하나의 제출 요약 한 줄 (실험마다 단위가 달라 이름은 실험이 정한 summary 이름 그대로)
     function submissionText(exp, sub) {
-        if (!sub || !sub.rows) return '아직 제출 없음';
+        if (!sub || !sub.rows) return '아직 측정값 안 보냄';
         var labels = (sub.labels && sub.labels.length ? sub.labels : sub.leds || []);
         var list = labels.slice(0, 6).join(', ') + (labels.length > 6 ? ' 외 ' + (labels.length - 6) + '개' : '');
         if (exp === 'planck') {
             var h = sub.hCurrent !== '' && sub.hCurrent != null ? ' · h = ' + Number(sub.hCurrent).toFixed(2) + ' ×10⁻³⁴' +
                 (sub.errorPct !== '' && sub.errorPct != null ? ' (' + (sub.errorPct >= 0 ? '+' : '') + Number(sub.errorPct).toFixed(1) + ' %)' : '') : '';
-            return '제출: LED ' + sub.rows + '개 (' + list + ')' + h;
+            return '보냄: LED ' + sub.rows + '개 (' + list + ')' + h;
         }
         var sm = sub.summary && typeof sub.summary === 'object' ? Object.keys(sub.summary).slice(0, 4).map(function (k) {
             var v = sub.summary[k];
             return k + ' ' + (typeof v === 'number' ? Number(v.toPrecision(4)) : v);
         }).join(', ') : '';
-        return '제출: ' + sub.rows + '개 (' + list + ')' + (sm ? ' · ' + sm : '');
+        return '보냄: ' + sub.rows + '개 (' + list + ')' + (sm ? ' · ' + sm : '');
     }
     /* classStatus 응답 → 조별 카드 자료
        돌려주는 값: { groups: [{ jo, code, size, members: [{ num, st, state }], sub }], joined, total, active, idle, submittedGroups } */
@@ -242,7 +242,7 @@
     function heartbeat(url, o, fetchImpl) {
         return post(url, {
             action: 'heartbeat', 'class': o.classCode, jo: Number(o.jo), num: Number(o.num), step: String(o.step || ''),
-            points: Number.isFinite(Number(o.points)) ? Number(o.points) : '', submitted: !!o.submitted, device: o.device || '', phone: !!o.phone
+            points: Number.isFinite(Number(o.points)) ? Number(o.points) : '', submitted: !!o.submitted, device: o.device || '', phone: !!o.phone, note: o.note == null ? undefined : String(o.note).slice(0, 40), rep: o.rep ? Number(o.rep) : undefined
         }, fetchImpl, 15000);
     }
     // 조·번호를 바꾼 기기가 옛 자리 진행 신호를 지움 (자기 기기가 쓴 것만, js/lab-store.js leaveSeat)

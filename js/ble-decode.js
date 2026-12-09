@@ -844,7 +844,7 @@
                 payload: '{{UwAAAAAAAAAAAABT}}',
                 onlyFasterThanMs: 1000
             },
-            notes: '실측 역추적 + entrylabs/entry-hw sciencecube.js(MIT) 참고: {{Base64}}→12B(sum8). 1초 미만 고속 측정 시 S요청({{UwAAAAAAAAAAAABT}}) 폴링 → s(0x73) 응답 offset 2 float32le, 기본 1Hz t(0x74) 응답 offset 4 float32le'
+            notes: '측정 패킷 역추적 + entrylabs/entry-hw sciencecube.js(MIT) 참고: {{Base64}}→12B(sum8). 1초 미만 고속 측정 시 S요청({{UwAAAAAAAAAAAABT}}) 폴링 → s(0x73) 응답 offset 2 float32le, 기본 1Hz t(0x74) 응답 offset 4 float32le'
         }
     ];
 

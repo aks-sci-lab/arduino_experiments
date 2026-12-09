@@ -38,7 +38,7 @@ test('수업 코드·학생 링크·주소 읽기', () => {
     assert.equal(CC.readClassParam(''), '');
 });
 
-test('진행 요약: 들어옴·활동 중·쉬는 중(5분)·제출한 조', () => {
+test('진행 요약: 들어옴·활동 중·쉬는 중(5분)·측정값 보낸 조', () => {
     const now = '2026-11-16T01:00:00.000Z';
     const st = {
         exp: 'planck', now,

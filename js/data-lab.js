@@ -73,7 +73,7 @@
     function fillSources() {
         const sel = $('src');
         sel.innerHTML = '';
-        const g1 = document.createElement('optgroup'); g1.label = '예시 — 선생님 실측';
+        const g1 = document.createElement('optgroup'); g1.label = '예시 — 선생님 측정';
         const g2 = document.createElement('optgroup'); g2.label = '예시 — 문제 있는 가짜 자료(시뮬레이션)';
         D.EXAMPLES.forEach(e => { const o = new Option(e.title, e.id); (e.sim ? g2 : g1).appendChild(o); });
         sel.append(g1, g2);
@@ -324,7 +324,7 @@
         const fft = s.bpmFFT;
         plot($('c5b'), [{ pts: s.spec, color: C.blue }], { xlabel: '회/분', xmin: 0, xmax: 240, ymin: 0, ymax: 1.05, yticks: false,
             bands: [{ x0: res.s4.bandBpm[0], x1: res.s4.bandBpm[1], color: 'rgba(47,158,68,.10)' }], vlines: Number.isFinite(fft) ? [{ x: fft, color: C.orange }] : [] });
-        $('f5').innerHTML = `<ul><li>① 봉우리 <b>${s.nPeaks}</b>개 (최소 간격 ${s.minGap}초${s.minGapAuto ? ', 자동' : ''}) → 박동 간격 ${s.ibiOk.length}개${s.ibiDropped ? `, 튀는 간격 ${s.ibiDropped}개 뺌` : ''} → 평균 간격으로 <b>${fmt(s.bpmPeaks)}</b> 회/분${Number.isFinite(s.cv) ? ` (간격 고름: 흔들림 ${fmt(s.cv * 100, 0)}%)` : ''}</li>
+        $('f5').innerHTML = `<ul><li>① 봉우리 <b>${s.nPeaks}</b>개 (최소 간격 ${s.minGap}초${s.minGapAuto ? ', 자동' : ''}) → 박동 간격 ${s.ibiOk.length}개${s.ibiDropped ? `, 튀는 간격 ${s.ibiDropped}개 뺌` : ''} → 평균 간격으로 <b>${fmt(s.bpmPeaks)}</b> 회/분${Number.isFinite(s.cv) ? ` (간격 고름: 변동 ${fmt(s.cv * 100, 0)}%)` : ''}</li>
             <li>박동 간격(ms): ${s.ibi.slice(0, 24).join(', ')}${s.ibi.length > 24 ? ' …' : ''}</li>
             <li>② 주파수 분석: 가장 센 빠르기 <b>${fmt(fft)}</b> 회/분 (주황 선, 뚜렷함 ${fmt(s.peakRatio * 100, 0)}%)</li>
             <li>두 방법의 차이: <b>${fmt(res.s6.agreePct)}%</b> ${res.s6.agreePct != null && res.s6.agreePct < 5 ? '— 잘 맞음 ✅' : '— 많이 다름 ⚠️ (어느 쪽을 믿을지 생각해 보세요)'}</li></ul>`;
