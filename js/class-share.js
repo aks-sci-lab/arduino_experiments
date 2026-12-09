@@ -582,6 +582,29 @@
                 if (hide) el.setAttribute('aria-label', '🔒 선생님 설명 뒤에 열려요'); else if (el.getAttribute('aria-label') === '🔒 선생님 설명 뒤에 열려요') el.removeAttribute('aria-label');
             });
         }
+        // 띠 높이만큼 단계 탭·두 칸 오른쪽(그래프)을 아래로 붙임 (css/lab-base.css --cs-band-h, 띠가 결과 줄을 가리지 않게)
+        // 2026-12-09 전자기 유도 가상 수업 '✍️ 띠가 안내 한 줄을 가림': 띠·단계 탭 높이를 늘 다시 재고(화면 돌림·글자 줄바꿈),
+        // 탭·경고로 넘어갈 때 그 높이만큼 띄워 멈추고(scroll-padding, --cs-cover-h), ✍️ 내 화면에서 하는 장은 내려 읽는 동안 띠를 얇게
+        function bandFit() {
+            if (!look.band) return;
+            var root = document.documentElement, nav = document.querySelector('nav.steps');
+            var bh = look.on && !look.band.hidden ? look.band.offsetHeight : 0, nh = nav && nav.offsetParent !== null ? nav.offsetHeight : 0;
+            try { root.style.setProperty('--cs-band-h', bh + 'px'); root.style.setProperty('--cs-cover-h', (bh + nh) + 'px'); } catch (e) { /* 무시 */ }
+            if (!look.fitOn) {
+                look.fitOn = true;
+                if (window.ResizeObserver) { var ro = new ResizeObserver(function () { bandFit(); }); ro.observe(look.band); if (nav) ro.observe(nav); }
+                else window.addEventListener('resize', bandFit);
+                window.addEventListener('scroll', bandSlim, { passive: true });
+            }
+            bandSlim();
+        }
+        function bandSlim() {
+            if (!look.band) return;
+            var y = window.scrollY || 0, slim = look.band.classList.contains('slim');
+            // 띠가 얇아지면 글이 조금 올라오므로 켜고 끄는 높이를 다르게(깜빡임 없이)
+            var want = look.on && look.mode === 'phone' && (slim ? y > 40 : y > 140);
+            if (want !== slim) look.band.classList.toggle('slim', want);
+        }
         function applyLesson(d, pushed) {
             if ((PRESENT && !pushed) || !CLASS || !d) return;
             var before = JSON.stringify([look.used, look.open, look.on, look.mode, look.key, look.reveal, look.stage]);
@@ -600,8 +623,7 @@
                 // 장의 mode: 'phone' = 물음을 내 화면(폰·노트북)에서 하는 장 → '✍️ 내 화면에서 해요'(기기 상관없이 같은 문구), 그 밖 = '👀 앞 화면을 봐요'
                 look.band.innerHTML = look.mode === 'phone' ? '✍️ <b>내 화면에서 해요</b> — 다 하면 앞 화면을 봐요' : '👀 <b>앞 화면을 봐요</b> — 선생님이 설명 중이에요';
                 look.band.classList.toggle('phone', look.mode === 'phone');
-                // 띠 높이만큼 단계 탭·두 칸 오른쪽(그래프)을 아래로 붙임 (css/lab-base.css --cs-band-h, 띠가 결과 줄을 가리지 않게)
-                try { document.documentElement.style.setProperty('--cs-band-h', look.on ? look.band.offsetHeight + 'px' : '0px'); } catch (e) { /* 무시 */ }
+                bandFit();
             }
             hideAnswers();
             respCard(d.lesson);
@@ -673,6 +695,8 @@
         function stageChanged(stage, setup, doc) {
             if (!cls.info) return;
             applyLesson(doc);
+            // ✅ 수업 마치기(수업 문서 done)를 실시간으로 — 예전에는 새로고침해야 알았음 (로켓 가상 수업 G5, 세 번 재현)
+            if (doc && typeof doc.done === 'boolean' && !!cls.info.done !== doc.done) { cls.info.done = doc.done; tellClass(); }
             if (!gateSt.gate) { cls.info.stage = stage; if (setup && JSON.stringify(setup) !== JSON.stringify(cls.info.setup || null)) { cls.info.setup = setup; tellClass(); } return; }
             if (setup && JSON.stringify(setup) !== JSON.stringify(cls.info.setup || null)) { cls.info.setup = setup; tellClass(); }
             var before = gateSt.prev;
