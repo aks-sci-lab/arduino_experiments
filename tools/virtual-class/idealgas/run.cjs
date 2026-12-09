@@ -209,9 +209,18 @@ const KEYS = ['ig-goal', 'ig-press', 'ig-boyle', 'ig-gay', 'ig-zero', 'ig-syring
             }
             // 측정 시간: 5 데이터 처음(2차시 끝) 실험 1 20분, 6 결과 처음(3차시) 실험 2 25분
             const sk2 = (lessonDoc().lesson || {}).stage;
-            if (sk2 === 'data' && !seenKeys.has('m1')) { seenKeys.add('m1'); for (let jo = 1; jo <= NG; jo++) await measure1(jo, 20, '2차시'); }
+            // 선생님이 받은 조 (수업이면 기록할 때마다 저절로 보냄 — 2026-12-09 고침): 측정 뒤마다 세어 둠
+            const teacherGot = async label => {
+                await TP.waitForTimeout(2500);
+                const ex = await S.app.post({ action: 'classExport', space: cls.space, classCode: cls.classCode });
+                const gs = [...new Set((ex.items || []).map(it => String(it.group || '').split('-').slice(0, 2).join('-')))];
+                rep.teacherGot = rep.teacherGot || {};
+                rep.teacherGot[label] = { groups: gs.length, items: (ex.items || []).length, sent: {} };
+                for (let jo = 1; jo <= NG; jo++) rep.teacherGot[label].sent[jo] = ((await G[jo].pg.textContent('[data-step="data"] .ig-sent').catch(() => '')) || '').trim().slice(0, 80);
+            };
+            if (sk2 === 'data' && !seenKeys.has('m1')) { seenKeys.add('m1'); for (let jo = 1; jo <= NG; jo++) await measure1(jo, 20, '2차시'); await teacherGot('2차시 실험 1 뒤'); }
             // 3차시 측정은 5 데이터 마지막 장을 띄운 채 (6 결과를 열기 전 — 열면 학생 화면이 결과 탭으로 넘어감)
-            if (sk2 === 'data' && /같은 조끼리/.test(info.title) && !seenKeys.has('m2a')) { seenKeys.add('m2a'); for (let jo = 1; jo <= NG; jo++) await measure2(jo, 25, '3차시'); }
+            if (sk2 === 'data' && /같은 조끼리/.test(info.title) && !seenKeys.has('m2a')) { seenKeys.add('m2a'); for (let jo = 1; jo <= NG; jo++) await measure2(jo, 25, '3차시'); await teacherGot('3차시 실험 2 뒤'); }
             if (sk2 === 'result' && !seenKeys.has('m2')) { seenKeys.add('m2');
                 for (let jo = 1; jo <= NG; jo++) { const pg = G[jo].pg; await pg.click('nav.steps button[data-step="result"]').catch(() => {}); await pg.waitForTimeout(500);
                     const b = await pg.$('#btn-send2');

@@ -315,6 +315,7 @@
                 <button id="btn-add-boyle" class="good">✅ 기록</button>
             </div>
             <div id="boyle-msg" class="note"></div>
+            <div class="ig-sent" data-sent="" role="status" aria-live="polite" hidden></div>
             <div class="tbl-wrap"><table>
                 <thead><tr><th>#</th><th>과정</th><th>V (mL)</th><th>P (kPa)</th><th>t (°C)</th><th>PV (kPa·mL)</th><th></th></tr></thead>
                 <tbody id="boyle-body"></tbody>
@@ -342,6 +343,7 @@
                 <button id="btn-add-gay" class="secondary">✅ 지금 값 한 번 기록</button>
             </div>
             <div id="gay-msg" class="note"></div>
+            <div class="ig-sent" data-sent="" role="status" aria-live="polite" hidden></div>
             <div class="tbl-wrap"><table>
                 <thead><tr><th>#</th><th>시간 (s)</th><th>t (°C)</th><th>P (kPa)</th><th>P/T (kPa/K)</th><th></th></tr></thead>
                 <tbody id="gay-body"></tbody>
@@ -359,6 +361,8 @@
     <div data-rai-compare="design"></div>
     <div class="card">
         <h2>6. 실험 결과</h2>
+        <div id="res-check" class="ig-check" role="status"></div>
+        <div class="ig-sent" data-sent="" role="status" aria-live="polite" hidden></div>
         <h3>실험 1: 압력과 부피 (보일 법칙)</h3>
         <div id="res-boyle-table"></div>
         <canvas id="chart-pv2" class="chart small"></canvas>

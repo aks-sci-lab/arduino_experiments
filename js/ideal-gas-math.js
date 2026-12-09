@@ -149,9 +149,52 @@
         return pStart * vStart / vMax;
     }
 
+
+    // 6. 결과 '우리 조 점검': 답을 주지 않고 '다시 볼 곳'만 찾는다 (이 기기가 잰 값만).
+    // ba·ga = boyleAnalysis·gayLussacAnalysis 결과. 돌려주는 것: [{ kind: 'outlier'|'cool'|'leak', nos: [번호…], dt?, drop? }]
+    // outlier: 나머지 점으로 맞춘 V–1/P 직선에서 그 점의 부피가 5 % 넘게, 다른 점들 흔들림의 3 배 넘게 벗어남 (점 5개 이상, 한 점씩 빼고 맞춰 봄)
+    // cool: 실험 1 에서 첫 점보다 온도가 1 °C 넘게 낮을 때 기록함 (펌프질 직후 식은 채)
+    // leak: 실험 2 에서 가장 뜨거웠다가 처음 온도 가까이(±3 °C) 돌아왔는데 압력이 처음 점의 P/T 로 기대한 값보다 1 % 넘게 낮음
+    function groupCheck(ba, ga) {
+        const out = [];
+        if (ba && ba.rows.length >= 5 && ba.fit) {
+            // 그 점을 뺀 나머지로 직선을 맞추고, 그 직선에서 나머지 점들이 벗어난 정도보다 3 배 넘게(그리고 5 % 넘게) 벗어나면 튀는 점
+            // (튀는 점이 직선을 끌어당겨 숨거나 이웃 점을 튀는 점처럼 보이게 하지 않도록)
+            const nos = [];
+            const rel = (f, r) => Math.abs(r.vol - (f.slope / r.p + f.intercept)) / r.vol;
+            ba.rows.forEach((r, i) => {
+                const rest = ba.rows.filter((_, j) => j !== i), f = leastSquares(rest.map(q => 1 / q.p), rest.map(q => q.vol));
+                if (!f) return;
+                const e = rel(f, r), base = Math.max(0.005, ...rest.map(q => rel(f, q)));
+                if (e > 0.05 && e > 3 * base) nos.push(i + 1);
+            });
+            if (nos.length && nos.length <= Math.floor(ba.rows.length / 3)) out.push({ kind: 'outlier', nos });
+        }
+        if (ba && ba.rows.length >= 2) {
+            const t0 = ba.rows[0].t, nos = [];
+            let dt = 0;
+            ba.rows.forEach((r, i) => { if (t0 - r.t > 1) { nos.push(i + 1); dt = Math.max(dt, t0 - r.t); } });
+            if (nos.length) out.push({ kind: 'cool', nos, dt });
+        }
+        if (ga && ga.rows.length >= 4) {
+            const rows = ga.rows, first = rows[0];
+            let hi = 0;
+            rows.forEach((r, i) => { if (r.t > rows[hi].t) hi = i; });
+            if (rows[hi].t - first.t >= 3) {
+                let drop = 0, no = 0;
+                for (let i = hi + 1; i < rows.length; i++) {
+                    const r = rows[i], expect = first.p * r.T / first.T;   // 공기가 그대로면 이 온도에서 나올 압력 (P/T 일정)
+                    if (Math.abs(r.t - first.t) <= 3 && expect - r.p > drop) { drop = expect - r.p; no = i + 1; }
+                }
+                if (drop > first.p * 0.01) out.push({ kind: 'leak', nos: [no], drop });
+            }
+        }
+        return out;
+    }
+
     return {
         R_GAS, N_A, ZERO_C, P_ATM, P_MIN, P_MAX,
         mean, std, cvPct, kelvin, leastSquares,
-        boyleAnalysis, gayLussacAnalysis, recentAverage, recentSpan, syringeLimit
+        boyleAnalysis, gayLussacAnalysis, recentAverage, recentSpan, syringeLimit, groupCheck
     };
 });
