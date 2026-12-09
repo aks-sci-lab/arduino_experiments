@@ -361,18 +361,18 @@
     function isTeamExp(exp) { var e = CC.expInfo(exp); return !!(e && e.team); }
     function inputs() {
         var team = isTeamExp(chosenExp());
-        var o = { ban: Number($('inBan').value), nStudents: Number($('inN').value), groupSize: Number($('inSize').value), exp: chosenExp(), aiLimit: $('inAiLimit').value === '' ? 20 : Number($('inAiLimit').value) };
-        if (team) { o.mode = 'team'; o.nTeams = Number($('inTeams').value); o.nStudents = o.nTeams; o.groupSize = 1; o.aiLimit = 0; o.setup = readSetup($('teamSetup')); }
+        var o = { ban: Number($('inBan').value), nStudents: Number($('inN').value), groupSize: Number($('inSize').value), exp: chosenExp(), aiLimit: $('inAiLimit').value === '' ? 20 : Number($('inAiLimit').value), aiSeat: $('inAiSeat') && $('inAiSeat').value !== '' ? Number($('inAiSeat').value) : 0 };
+        if (team) { o.mode = 'team'; o.nTeams = Number($('inTeams').value); o.nStudents = o.nTeams; o.groupSize = 1; o.aiLimit = 0; o.aiSeat = 0; o.setup = readSetup($('teamSetup')); }
         var fl = document.querySelector('input[name=inFlow]:checked');
         if (!team && CC.canFlow(o.exp) && fl && fl.value === 'hd') o.flow = 'hd';
         return o;
     }
     function renderPreview() {
         var o = inputs(), team = o.mode === 'team', g = team ? (o.nTeams >= 1 && o.nTeams <= 40 && o.nTeams % 1 === 0 ? [o.nTeams] : []) : CC.splitGroups(o.nStudents, o.groupSize);
-        var ok = g.length && o.ban >= 1 && o.ban <= 99 && o.ban % 1 === 0 && !!o.exp && o.aiLimit >= 0 && o.aiLimit <= 200 && o.aiLimit % 1 === 0;
+        var ok = g.length && o.ban >= 1 && o.ban <= 99 && o.ban % 1 === 0 && !!o.exp && o.aiLimit >= 0 && o.aiLimit <= 200 && o.aiLimit % 1 === 0 && o.aiSeat >= 0 && o.aiSeat <= 200 && o.aiSeat % 1 === 0;
         $('btnCreate').disabled = !ok;
         $('customRow').hidden = $('inExp').value !== 'custom';
-        $('rowN').hidden = $('rowSize').hidden = $('rowAi').hidden = team; $('rowTeams').hidden = $('teamBox').hidden = !team;
+        $('rowN').hidden = $('rowSize').hidden = $('rowAi').hidden = $('rowAiSeat').hidden = team; $('rowTeams').hidden = $('teamBox').hidden = !team;
         $('rowFlow').hidden = team || !CC.canFlow(o.exp);
         if (team) {
             $('expNote').innerHTML = '';
@@ -385,9 +385,9 @@
             : e && !e.ready ? '⚠️ 이 실험 페이지는 아직 수업 참여 띠를 붙이는 중이에요. 수업은 만들 수 있지만, 학생 화면에 조·번호 고르기가 아직 안 나올 수 있어요.' : '';
         $('preview').innerHTML = ok
             ? '👥 ' + o.nStudents + '명 → <b>' + g.length + '개 조</b>: ' + g.map(function (k, i) { return (i + 1) + '조 ' + k + '명'; }).join(', ')
-            + ' · 🤖 AI 질문 조마다 ' + o.aiLimit + '번' + (CC.canFlow(o.exp) ? ' · ' + CC.FLOW_NAMES[CC.flowOf(o.flow)] : '') : '반(1~99), 학생 수(1~60), 조별 인원(1~10), AI 질문 한도(0~200)를 정수로 넣어 주세요.';
+            + ' · 🤖 AI 질문 조마다 ' + o.aiLimit + '번' + (o.aiSeat > 0 ? '·학생 한 명 ' + o.aiSeat + '번' : '') + (CC.canFlow(o.exp) ? ' · ' + CC.FLOW_NAMES[CC.flowOf(o.flow)] : '') : '반(1~99), 학생 수(1~60), 조별 인원(1~10), AI 질문 한도(0~200)를 정수로 넣어 주세요.';
     }
-    ['inBan', 'inN', 'inSize', 'inExp', 'inCustom', 'inAiLimit', 'inTeams'].forEach(function (id) { $(id).addEventListener('input', renderPreview); });
+    ['inBan', 'inN', 'inSize', 'inExp', 'inCustom', 'inAiLimit', 'inAiSeat', 'inTeams'].forEach(function (id) { $(id).addEventListener('input', renderPreview); });
     $('teamSetup').addEventListener('input', renderPreview); $('teamSetup').addEventListener('change', renderPreview);
     document.querySelectorAll('input[name=inFlow]').forEach(function (r) { r.addEventListener('change', renderPreview); });
     $('inExp').addEventListener('change', renderPreview);
@@ -457,7 +457,7 @@
     function expireNote(c) { var t = CC.expireText(c.expireAt); return t ? '🗓 이 수업의 학생 자료는 ' + t + '에 저절로 지워져요. 그 전에 ⚙ 설정 → 📥 자료 내려받기에서 받아 두세요.' : ''; }
     function showClass(c) {
         var link = studentLink(c), e = CC.expInfo(c.exp);
-        $('outTitle').textContent = c.ban + '반 · ' + (e ? e.name : c.exp) + ' · ' + (c.mode === 'team' ? '팀 이름으로 입장 (최대 ' + c.groups.length + '팀)' : c.nStudents + '명, ' + c.groups.length + '개 조 · AI 질문 조마다 ' + (c.aiLimit == null ? 20 : c.aiLimit) + '번' + (CC.canFlow(c.exp) || c.flow === 'hd' ? ' · ' + CC.FLOW_NAMES[CC.flowOf(c.flow)] : ''));
+        $('outTitle').textContent = c.ban + '반 · ' + (e ? e.name : c.exp) + ' · ' + (c.mode === 'team' ? '팀 이름으로 입장 (최대 ' + c.groups.length + '팀)' : c.nStudents + '명, ' + c.groups.length + '개 조 · AI 질문 조마다 ' + (c.aiLimit == null ? 20 : c.aiLimit) + '번' + (c.aiSeat > 0 ? '·학생 한 명 ' + c.aiSeat + '번' : '') + (CC.canFlow(c.exp) || c.flow === 'hd' ? ' · ' + CC.FLOW_NAMES[CC.flowOf(c.flow)] : ''));
         $('outCode').textContent = c.classCode;
         $('outLink').href = link; $('outLink').textContent = link;
         $('outExpire').textContent = expireNote(c);

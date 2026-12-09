@@ -213,6 +213,7 @@
     function ping(url, fetchImpl) { return getQ(url, { action: 'ping', _: Date.now() }, fetchImpl); }
     function createClass(url, o, fetchImpl) {
         var b = { action: 'createClass', ban: Number(o.ban), nStudents: Number(o.nStudents), groupSize: Number(o.groupSize), exp: o.exp, aiLimit: o.aiLimit == null || o.aiLimit === '' ? '' : Number(o.aiLimit) };
+        if (o.aiSeat != null && o.aiSeat !== '' && Number(o.aiSeat) > 0) b.aiSeat = Number(o.aiSeat);
         if (o.mode === 'team') { b.mode = 'team'; b.nTeams = Number(o.nTeams); }
         if (o.setup) b.setup = o.setup;
         if (o.flow === 'hd') b.flow = 'hd';
