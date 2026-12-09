@@ -166,10 +166,10 @@
             .split-tools { grid-column: 1 / -1; }
             .split-tools .pick-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         }
-        /* 큰 모니터(1700 이상, 24인치 1920 · 100% 배율): 카드가 좁아지지 않게 폭 1560px 안에서 보고서 실험 5칸 두 줄(5+4) + 행사·센서·도구 7칸 한 줄 */
+        /* 큰 모니터(1700 이상, 24인치 1920 · 100% 배율): 카드가 좁아지지 않게 폭 1560px 안에서 보고서 실험 6칸 두 줄(6+5) + 행사·센서·도구 7칸 한 줄 */
         @media (min-width: 1700px) {
             .container { max-width: 1560px; }
-            .report-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+            .report-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
             .home-split { grid-template-columns: 1fr 4fr 2fr; }
             .split-tools { grid-column: auto; }
             .split-tools .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -291,7 +291,10 @@
         planHint: { water: ['예: 5 mL', '예: 15 mL'], tablet: ['예: ¼ 알', '예: ½ 알'], temp: ['예: 20 °C', '예: 40 °C'], piece: ['예: 통째로', '예: 4조각'], mass: ['예: 0 g', '예: 6 g'] },
         result: o => {
             const v = M.verdict(allRuns(), o, metricNow());
-            return { dir: M.resultDir(v), text: esc(M.verdictText(v)) + ' <b>→ ' + esc(M.VERDICT_NAMES[v.verdict]) + '</b>' };
+            // 차이가 흔들림 안이면 '예상과 달라요' 가 아니라 '아직 말할 수 없어요' (가상 수업 7조)
+            const hold = v.state === 'unclear';
+            return { dir: hold ? 'unknown' : M.resultDir(v), text: esc(M.verdictText(v)) + ' <b>→ ' + esc(M.VERDICT_NAMES[v.verdict]) + '</b>' +
+                (hold ? '<br>🤔 차이가 흔들림 안이라 예상이 맞았는지 <b>아직 말할 수 없어요</b> — 반복을 늘리거나 ①·② 값 차이를 크게 해 봐요.' : '') };
         }
     };
 
