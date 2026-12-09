@@ -46,6 +46,9 @@
             <div class="le-row">
                 <button id="btnSave" class="le-btn good">💾 내 계정에 저장</button>
                 <button id="btnReset" class="le-btn danger">↩ 기본 자료로 되돌리기</button>
+                <button id="btnAI" class="le-btn">🤖 AI 에게 부탁하기</button>
+                <a id="btnPageEdit" class="le-btn" target="_blank" rel="noopener" title="학생이 보는 실험 페이지의 글·단추 이름을 고치거나 숨겨요 (새 탭)">✏️ 실험 페이지 글 고치기</a>
+                <button id="btnAIUndo" class="le-btn secondary" hidden>↶ AI 가 고친 것 되돌리기</button>
             </div>
             <p id="saveMsg" class="note" role="status" aria-live="polite"></p>
         </section>
@@ -81,10 +84,57 @@
     </div>
 </main>
 
+<!-- 🤖 AI 에게 부탁하기 (2026-12-09 선생님 "교사가 화면을 AI를 이용해 편집할 수 있게 해"): 부탁 → 고친 안 → 바뀐 곳·규칙 점검 → ✅ 적용(그때만 바뀜) → 💾 저장은 따로
+     AI 는 이 브라우저에서 선생님 키로 바로 부름 (js/report-ai.js), 계산·점검은 js/lesson-ai.js -->
+<dialog id="aiDlg" class="le-dlg" aria-labelledby="aiDlgTitle">
+    <div class="le-dlghead">
+        <h2 id="aiDlgTitle">🤖 AI 에게 부탁하기</h2>
+        <button type="button" id="aiClose" class="le-x" aria-label="닫기">✕</button>
+    </div>
+    <div id="aiAskPane">
+        <div class="le-row">
+            <span class="le-seg" role="group" aria-label="고칠 범위" id="aiScope">
+                <button type="button" data-scope="one" aria-pressed="true">이 장만</button>
+                <button type="button" data-scope="stage" aria-pressed="false">이 단계 전체</button>
+            </span>
+        </div>
+        <label class="le-field">무엇을 고칠까요?
+            <textarea id="aiReq" rows="3" maxlength="1500" placeholder="예: 이 장을 80자 안으로 줄이고, 긴 설명은 선생님용으로 옮겨 줘"></textarea></label>
+        <div class="le-chips" id="aiChips" aria-label="자주 하는 부탁"></div>
+        <details id="aiSet" class="le-aiset">
+            <summary id="aiSetSum">🔑 AI 설정</summary>
+            <label class="le-field">AI 회사 <select id="aiProvider"></select></label>
+            <label class="le-field">모델 <input type="text" id="aiModel" list="aiModelList" autocomplete="off"><datalist id="aiModelList"></datalist></label>
+            <label class="le-field">API 키 <input type="password" id="aiKey" autocomplete="off"></label>
+            <label class="le-check"><input type="checkbox" id="aiRemember"> 이 브라우저에 키 기억하기 (교실 공용 컴퓨터면 끄세요)</label>
+            <p class="note"><a id="aiKeyLink" target="_blank" rel="noopener"></a> · 키는 이 브라우저에만 있고 서버·학생에게 가지 않아요. 수업 진행 화면 ⚙ 설정의 🤖 보고서 AI 와 같은 키를 써요.</p>
+        </details>
+        <div class="le-row"><button type="button" id="aiGo" class="le-btn good">🤖 고친 안 받기</button></div>
+        <p id="aiMsg" class="note" role="status" aria-live="polite"></p>
+    </div>
+    <div id="aiResPane" hidden>
+        <p id="aiSummary" class="le-aisum"></p>
+        <div id="aiChecks" class="le-checks" role="status" aria-live="polite"></div>
+        <div class="le-aigrid">
+            <ol id="aiDiff" class="le-diff"></ol>
+            <div class="le-aiprev"><b>고친 뒤 모습</b> <small class="note" id="aiPrevNo"></small>
+                <div class="le-prevbox" id="aiPrevBox"><iframe id="aiPrevFrame" title="고친 장 미리보기" tabindex="-1"></iframe></div></div>
+        </div>
+        <div class="le-row le-aiact">
+            <button type="button" id="aiApply" class="le-btn good">✅ 이대로 적용</button>
+            <button type="button" id="aiFix" class="le-btn" hidden>🔁 걸린 것 고쳐 달라고 다시</button>
+            <button type="button" id="aiBackAsk" class="le-btn secondary">✏️ 부탁 고치기</button>
+        </div>
+        <p class="note">적용해도 아직 저장되지 않아요. 미리보기로 확인한 뒤 <b>💾 내 계정에 저장</b>을 눌러요. 마음에 안 들면 <b>↶ AI 가 고친 것 되돌리기</b>.</p>
+    </div>
+</dialog>
+
 <script src="../js/pendulum-config.js"></script>
 <script src="../js/lab-store.js"></script>
 <script src="../js/class-cloud.js"></script>
 <script src="../js/lesson-slides.js"></script>
+<script src="../js/report-ai.js"></script>
+<script src="../js/lesson-ai.js"></script>
 <script src="../js/lesson-editor.js"></script>
 </body>
 </html>

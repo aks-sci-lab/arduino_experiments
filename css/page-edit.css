@@ -1,0 +1,40 @@
+/* ✏️ 실험 페이지 글 고치기 (선생님 편집 화면, js/page-edit.js) */
+html.pe-editing body { padding-bottom: 150px; }
+.pe-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000; background: #fffbe6; border-top: 3px solid var(--c-warning, #b26a00);
+    box-shadow: 0 -4px 16px rgba(0,0,0,.15); padding: 8px 12px; font-family: var(--font); font-size: 15px; }
+.pe-ui .pe-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0; }
+.pe-ui button, .pe-ui .pe-btn { min-height: 44px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--c-secondary, #555); background: #fff; color: #222;
+    font: inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.pe-ui button.good { background: var(--c-success); color: #fff; border-color: var(--c-success); }
+.pe-ui button.danger { color: var(--c-danger); border-color: var(--c-danger); }
+.pe-ui button:disabled { opacity: .5; cursor: default; }
+.pe-help { color: #555; font-size: 14px; }
+.pe-count { font-weight: 700; color: var(--c-primary); }
+.pe-msg { margin: 4px 0 0; font-size: 14px; color: #333; overflow-wrap: anywhere; }
+html.pe-editing .pe-hover { outline: 3px dashed var(--c-primary) !important; outline-offset: 2px; cursor: text !important; }
+html.pe-editing [data-pe-text] { background: rgba(255, 235, 59, .35); }
+.pe-hid-edit { opacity: .35 !important; outline: 2px dashed var(--c-danger) !important; position: relative; }
+.pe-hid-edit::before { content: '🙈 숨김'; font-size: 12px; background: var(--c-danger); color: #fff; padding: 1px 6px; border-radius: 6px; margin-right: 4px; }
+.pe-boxmark { outline: 3px solid var(--c-warning, #b26a00) !important; outline-offset: 3px; }
+.pe-aimark { outline: 3px solid #7b1fa2 !important; outline-offset: 2px; }
+.pe-pop { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); border: none; border-radius: 14px; padding: 14px 16px; font-family: var(--font); box-sizing: border-box; overflow: auto; }
+.pe-pop::backdrop { background: rgba(0,0,0,.4); }
+.pe-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pe-head h2 { margin: 0; font-size: 19px; }
+.pe-x { min-width: 44px; justify-content: center; }
+.pe-field { display: block; margin: 8px 0; font-weight: 600; }
+.pe-field textarea, .pe-field input, .pe-field select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; min-height: 44px; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid #999; }
+.pe-was { color: #555; font-size: 14px; background: #f4f4f4; padding: 6px 8px; border-radius: 6px; overflow-wrap: anywhere; }
+.pe-note { color: #555; font-size: 13px; margin: 6px 0; }
+.pe-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pe-set { margin: 8px 0; }
+.pe-set summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.pe-sum { font-weight: 600; }
+.pe-diff { padding-left: 1.4em; }
+.pe-diff li { margin: 8px 0; padding: 6px 8px; border: 1px solid #ddd; border-radius: 8px; }
+.pe-pick { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.pe-pick input { width: 22px; height: 22px; }
+.pe-tag { font-size: 13px; color: #555; }
+.pe-del { text-decoration: line-through; color: var(--c-danger); background: #fdecea; padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+.pe-ins { color: #1b5e20; background: #e8f5e9; padding: 2px 6px; border-radius: 4px; margin-top: 4px; overflow-wrap: anywhere; }
+.pe-warn { color: var(--c-danger); font-size: 13px; margin: 4px 0 0; }
