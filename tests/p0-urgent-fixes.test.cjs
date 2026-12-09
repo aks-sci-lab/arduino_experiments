@@ -306,7 +306,7 @@ test('이상기체 변인 카드: 바꿀 것 후보는 압력 P·온도 t, 압�
         const keep = await P.textContent(VC + ' [data-vc-keep]');
         assert.match(keep, /🔒 온도 t/); assert.match(keep, /🔒 기체의 양/);
         assert.doesNotMatch(keep, /압력 P/, '바꾸는 것은 잠그지 않음');
-        assert.match(await P.textContent(VC), /주사기 부피 V/);
+        assert.match(await P.textContent(VC), /주사기 부피\(V\)/);
         assert.deepEqual(E.errors, []);
     } finally { await E.close(); }
 });
