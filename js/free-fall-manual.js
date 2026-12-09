@@ -503,7 +503,7 @@ function setCalibrating(on) {
     btnCalibrate.classList.toggle('on', on);
     btnCalibrate.innerText = on ? '✖ 재기 취소' : '📏 기준 길이 재기';
     if (on) {
-        calibInfo.innerText = '화면에서 자의 한쪽 끝을 누르세요.';
+        calibInfo.innerText = '화면에서 자의 0 눈금(한쪽 끝)을 누르세요.';
     }
     if (frames.length > 0) displayFrame(currentFrameIndex);
 }
@@ -520,7 +520,7 @@ function addCalibrationPoint(x, y) {
     ctx.arc(x, y, 5, 0, 2 * Math.PI);
     ctx.fill();
     if (calibPoints.length < 2) {
-        calibInfo.innerText = '이제 자의 다른 쪽 끝을 누르세요.';
+        calibInfo.innerText = '이제 자의 다른 쪽 끝(30 cm 자면 30 cm 눈금)을 누르세요. 자가 공과 같은 거리에 있어야 맞아요.';
         return;
     }
     const [a, b] = calibPoints;
@@ -969,6 +969,10 @@ window.FreeFallPair = { pairStats };
 function isLaptop() {
     return document.documentElement.classList.contains('device-laptop');
 }
+// 폰이 찍어 보낸 회차를 받는 큰 화면 = 노트북 + 태블릿 (2026-12-09 선생님 '자유낙하 촬영은 폰으로, 폰 촬영한 것과 연동')
+function isBigScreen() {
+    return role !== 'phone' && !PHONE_LINK && !document.documentElement.classList.contains('device-phone');
+}
 // 노트북의 QR 로 연 화면(?role=phone)은 터치가 없는 브라우저여도 폰 화면으로 (이 페이지에서만, 기억하지 않음)
 function forcePhoneView() {
     const html = document.documentElement;
@@ -1147,7 +1151,9 @@ function initShare() {
                 renderGroupResults();
                 // 💻 노트북: 폰에서 새로 온 회차를 바로 표·그래프·결과로 (내 점을 찍고 있지 않을 때)
                 const fresh = Object.keys(r.store).filter(k => /^p/.test(String(r.store[k].device || '')) && (!old[k] || String(old[k].sentAt) !== String(r.store[k].sentAt)));
-                if (isLaptop() && fresh.length && (!viewRun || viewRun.key.startsWith('in:'))) {
+                // 태블릿: 내가 점을 찍고 있지 않을 때만 (찍는 중이면 표·알림만)
+                const busy = !isLaptop() && dataPoints.length > 0 && !analysisDone;
+                if (isBigScreen() && fresh.length && !busy && (!viewRun || viewRun.key.startsWith('in:'))) {
                     const k = fresh[fresh.length - 1], it = incomingFF[k];
                     showRun({ key: 'in:' + k, who: '📥 ' + it.from, title: it.title, mode: it.mode, rows: it.rows, mmPerPx: it.mmPerPx });
                     return true;
@@ -1228,7 +1234,7 @@ btnCsv.addEventListener('click', () => {
     // 💻 노트북·PC 는 측정 없이 분석만: 5. 데이터 맨 위에 '📱 폰으로 측정해 보내기' QR 카드 (폰·태블릿에서는 숨김이라 만들지 않음 — 조 코드를 저절로 만들기 때문)
     let cardOn = false;
     const syncDevice = () => {
-        if (share && isLaptop() && !cardOn) {
+        if (share && isBigScreen() && !cardOn) {
             cardOn = true; share.phoneCard('#phone-card');
             const sh = document.getElementById('cs-share'); if (sh) sh.open = false;   // 조 공유 칸은 접어 QR 카드가 먼저 보이게
         }
