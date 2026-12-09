@@ -545,3 +545,22 @@
     window.LabUI = { toggleBigView: toggle, initSteps: initSteps, FLOWS: FLOWS, setFlow: setFlow, flowPref: flowPref, steps: function () { return activeSteps; }, initTabs: initTabs, autoSubtabs: autoSubtabs,
         device: device, setDevice: setDevice, deviceSwitch: deviceSwitchTidy, tidyHead: tidyHead, DEVICE_NAME: DEV_NAME, present: PRESENT };
 })();
+
+/* ✏️ 실험 페이지 글 고치기 (2026-12-09, js/page-edit.js): 주소에 ?pedit=1(선생님 편집) 또는 ?c=(수업으로 연 학생 화면)일 때만
+   page-edit.js 를 불러옴 — 수업 없이 연 화면·다른 페이지는 아무것도 더 받지 않음. 저장소(lab-store.js)가 없는 페이지는 함께 불러옴 */
+(function () {
+    var q = location.search || '', EDIT = /[?&]pedit=1(?:&|#|$)/.test(q), CLS = /[?&]c=[^&#]/.test(q);
+    if ((!EDIT && !CLS) || !/\/projects\/[a-z0-9-]+\.html$/i.test(location.pathname) || /\/(class-teacher|lesson-editor)\.html$/.test(location.pathname)) return;
+    var me = document.currentScript && document.currentScript.src || '', base = me.replace(/lab-ui\.js[^/]*$/, '');
+    if (!base) return;
+    function load(src) {
+        return new Promise(function (res) { var s = document.createElement('script'); s.src = base + src; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+    }
+    function start() {
+        var chain = Promise.resolve();
+        if (!window.LabStore) chain = chain.then(function () { return window.PENDULUM_CONFIG ? 0 : load('pendulum-config.js'); }).then(function () { return load('lab-store.js'); });
+        if (EDIT && !window.ReportAI) chain = chain.then(function () { return load('report-ai.js'); });
+        chain.then(function () { return load('page-edit.js'); });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
