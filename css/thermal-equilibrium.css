@@ -81,3 +81,13 @@ details.th-purpose > summary { min-height: 44px; display: flex; align-items: cen
 .th-rep-line.unclear, .th-rep-line.norep { border-left: 4px solid var(--c-secondary); }
 .th-rep-line.mix { border-left: 4px solid var(--c-danger); }
 .th-rep-hint { font-weight: 700; }
+
+/* 화면 비율에 맞춘 배치 (lab-base.css .lab-split): 넓은 가로 화면에서 폭과 그래프 높이 */
+.wrap { max-width: var(--w-step, 860px); margin: 0 auto; padding: 0 var(--sp-3) var(--sp-4); box-sizing: border-box; }
+/* 다른 보고서 실험과 같은 흰 카드 (두 칸이 나란히 있어도 칸이 구분되게) */
+.wrap .card { background: var(--c-card, #fff); border-radius: var(--r-card, 10px); padding: var(--sp-3); margin-bottom: var(--sp-3); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.wrap .card > h2:first-child { margin-top: 0; }
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    .lab-side .th-chart-box { height: clamp(280px, 48vh, 520px); }
+    .lab-side .th-chart-box:first-child { margin-top: 0; }
+}

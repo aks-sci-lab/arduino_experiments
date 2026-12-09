@@ -276,6 +276,8 @@
     <section class="panel step-panel" data-step="data" hidden>
     <!-- 👥 조 공유: js/class-share.js 가 채움 -->
     <div id="share-mount"></div>
+    <div class="lab-split main-wide">
+    <div class="lab-side">
     <div class="card">
         <h2>5. 데이터 수집</h2>
         <div class="row">
@@ -290,8 +292,10 @@
         </div>
         <div class="row" style="margin:4px 0"><span id="live-stable" class="badge">센서 대기</span><span id="live-warn" class="note"></span></div>
         <canvas id="chart-live" class="chart small"></canvas>
-        <p class="note">실시간 그래프: 파란 선 = 압력(왼쪽 눈금), 빨간 선 = 온도(오른쪽 눈금), 최근 5분. 센서를 연결할 수 없으면 아래 칸에 압력·온도를 직접 입력해도 됩니다.</p>
+        <p class="note">실시간 그래프: 파란 선 = 압력(왼쪽 눈금), 빨간 선 = 온도(오른쪽 눈금), 최근 5분. 센서를 연결할 수 없으면 기록 칸에 압력·온도를 직접 입력해도 됩니다.</p>
     </div>
+    </div>
+    <div class="lab-main">
 
     <div class="card">
         <div class="methods">
@@ -354,6 +358,8 @@
         </div>
         <div class="row next"><button class="good" data-go="result">다음: 6. 실험 결과 →</button></div>
     </div>
+    </div>
+    </div>
     </section>
 
     <!-- 6. 실험 결과 -->
@@ -363,6 +369,8 @@
         <h2>6. 실험 결과</h2>
         <div id="res-check" class="ig-check" role="status"></div>
         <div class="ig-sent" data-sent="" role="status" aria-live="polite" hidden></div>
+        <div class="lab-split even">
+        <div class="lab-main">
         <h3>실험 1: 압력과 부피 (보일 법칙)</h3>
         <div id="res-boyle-table"></div>
         <canvas id="chart-pv2" class="chart small"></canvas>
@@ -370,13 +378,16 @@
         <canvas id="chart-vinv" class="chart small"></canvas>
         <p class="note">그래프 2. V–1/P: 점들이 원점을 지나는 직선 위에 있으면 PV 가 일정합니다. 파란 선 = 최소제곱 직선, 회색 점선 = 원점.</p>
         <div class="results" id="res-boyle"></div>
-
+        </div>
+        <div class="lab-side">
         <h3>실험 2: 온도와 압력 (샤를·게이뤼삭 법칙)</h3>
         <div id="res-gay-table"></div>
         <canvas id="chart-pt2" class="chart"></canvas>
         <div class="row"><label><input type="checkbox" id="chk-extend"> 압력 0 (절대 영도)까지 직선 연장해 보기</label></div>
         <p class="note">그래프 3. P–t: 점 = 측정값, 파란 선 = 최소제곱 직선 P = a·t + b. 연장하면 P = 0 이 되는 온도 t₀ 가 절대 영도의 추정값입니다.</p>
         <div class="results" id="res-gay"></div>
+        </div>
+        </div>
 
         <h3>종합: 이상기체 상태 방정식</h3>
         <div id="res-comb"></div>

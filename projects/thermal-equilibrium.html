@@ -171,6 +171,8 @@
 
     <!-- ===================== 5. 데이터 ===================== -->
     <section class="step-panel" data-step="data" hidden>
+        <div class="lab-split">
+        <div class="lab-main">
         <div class="card">
             <h2>5-1. 회차 조건 입력</h2>
             <div class="th-form-grid">
@@ -276,6 +278,8 @@
             </div>
         </div>
 
+        </div>
+        <div class="lab-side">
         <div class="card">
             <h2>5-3. 실시간 온도 변화 측정</h2>
             <div class="th-bar">
@@ -316,6 +320,9 @@
                     <button type="button" id="btnManAdd" class="secondary">➕ 점 추가</button>
                 </div>
             </details>
+        </div>
+
+        </div>
         </div>
 
         <div class="card">
@@ -371,8 +378,10 @@
                     </select>
                 </label>
             </div>
-            <div id="comparePicks" class="th-compare-picks"></div>
-            <div class="th-chart-box"><canvas id="compareChart"></canvas></div>
+            <div class="lab-split">
+            <div class="lab-main"><div id="comparePicks" class="th-compare-picks"></div></div>
+            <div class="lab-side"><div class="th-chart-box"><canvas id="compareChart"></canvas></div></div>
+            </div>
         </div>
 
         <div data-rai-compare="design"></div>

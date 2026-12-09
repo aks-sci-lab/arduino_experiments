@@ -121,7 +121,7 @@ test('진자 분석 화면: 폰은 측정 화면 안내(그래도 여기서 보�
             assert.equal(await shown(p, 'nav.steps'), true);
             await p.waitForSelector('#qrCard:not([hidden])');
             assert.equal(await shown(p, '#groupCard'), false);
-            const first = await p.evaluate(() => [...document.querySelectorAll('.step-panel[data-step="data"] > .pd-card')]
+            const first = await p.evaluate(() => [...document.querySelectorAll('.step-panel[data-step="data"] .pd-card')]
                 .find(e => getComputedStyle(e).display !== 'none' && !e.hidden).id);
             assert.equal(first, 'qrCard', '5. 데이터에서 처음 보이는 카드 = 측정 화면 QR');
             assert.match(await p.getAttribute('#qrUrl', 'href'), /pendulum-measure\.html\?group=99-\d+-\d{4}&s=p[a-z0-9]{23}$/);

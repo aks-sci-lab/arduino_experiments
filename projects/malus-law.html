@@ -219,6 +219,8 @@
     <p class="note show-on-phone phone-solo">📱 노트북이 있으면 노트북에서 이 페이지를 열고 '📱 폰으로 측정해 보내기' QR 을 찍으세요. 노트북이 없으면 이 폰에서 측정·분석을 모두 할 수 있습니다.</p>
     <div id="share-mount"></div>
     <div id="phone-note" class="ok" role="status" hidden></div>
+    <!-- 가로 넓은 화면(태블릿 가로): 카메라 왼쪽 | 측정 기록 오른쪽 (css/lab-base.css .lab-split) -->
+    <div class="lab-split"><div class="lab-main">
     <div class="card hide-on-laptop">
         <h2>1. 카메라 준비</h2>
         <details class="tip">
@@ -274,7 +276,7 @@
         <div id="sat-warn" class="warn" hidden>⚠️ 포화된 픽셀이 있습니다. 밝기가 255에서 잘려 cos² 곡선이 눌립니다. 종이를 겹치거나 노출·ISO를 낮추세요.</div>
         <div id="chan-warn" class="warn" hidden>ℹ️ 데이터가 있으면 채널/감마를 바꿀 수 없습니다. 바꾸려면 데이터를 지우세요.</div>
     </div>
-
+    </div><div class="lab-side">
         <div class="card hide-on-laptop">
             <h2>2. 측정</h2>
             <div id="plan-banner" class="plan-banner"></div>
@@ -310,6 +312,7 @@
             <div class="row"><button id="btn-record" class="good big" disabled>✅ 측정 기록</button><span id="rec-status" class="note"></span></div>
             <div id="recent" class="recent"></div>
         </div>
+    </div></div>
         <div class="step-next"><button class="secondary" data-go="procedure">← 이전: 4. 과정</button><button data-go="result">다음: 6. 결과 →</button></div>
     </section>
 

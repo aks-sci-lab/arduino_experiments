@@ -532,6 +532,8 @@
     <div id="share-mount"></div>
     <div class="card">
         <h2>5. 데이터 수집</h2>
+        <!-- 가로 넓은 화면: 입력·표 왼쪽 | I–V 그래프 오른쪽 (css/lab-base.css .lab-split) -->
+        <div class="lab-split"><div class="lab-main">
         <div class="methods">
             <label><input type="radio" name="method" value="current" checked><b>⚡ 본 실험: 전류 기준</b><br><span class="note">V<sub>LED</sub> 와 V<sub>R</sub> 을 함께 기록해 I–V 그래프의 직선 부분을 전류 0 까지 연장합니다.</span></label>
             <label><input type="radio" name="method" value="glow"><b>💡 비교 실험: 빛 기준</b> <span class="note">(선택)</span><br><span class="note">LED 가 희미하게 빛나기 시작한 V<sub>LED</sub> 를 여러 번 기록해 평균을 냅니다.</span></label>
@@ -605,11 +607,12 @@
             </div>
         </div>
 
-        <div class="thr" id="thr-out">–</div>
         <div class="tbl-wrap"><table>
             <thead id="meas-head"></thead>
             <tbody id="meas-body"></tbody>
         </table></div>
+        </div><div class="lab-side">
+        <div class="thr" id="thr-out">–</div>
         <canvas id="chart-iv" class="chart small"></canvas>
         <div class="row" id="row-ivy">
             <label>세로축(전류)
@@ -626,6 +629,7 @@
         </div>
         <div id="ivy-msg" class="note"></div>
         <p class="note" id="iv-note">I–V 그래프: 채운 점은 직선 부분으로 쓴 점, 빈 점은 쓰지 않은 점입니다. 세로 점선이 문턱 전압 V₀ 입니다.</p>
+        </div></div>
         <div class="row"><button id="btn-clear-led" class="danger">이 LED 의 이 기준 기록 지우기</button></div>
         <div class="row next"><button class="good" data-go="result">다음: 6. 실험 결과 →</button></div>
     </div>
@@ -637,15 +641,18 @@
     <div class="card">
         <h2>6. 실험 결과</h2>
         <p class="note" style="margin:2px 0">LED 마다 구한 문턱 전압 V₀ 와 진동수 f = c / λ 로 직선 <b>V₀ = a·f + b</b> 를 최소제곱법으로 구하고, <b>h = e × a</b> 를 계산합니다.</p>
+        <div class="lab-split"><div class="lab-main">
         <h3>표 1. LED 별 문턱 전압</h3>
         <div class="tbl-wrap" style="max-height:none"><table class="sum-table">
             <thead><tr><th>LED</th><th>λ (nm)</th><th>f (10¹⁴ Hz)</th><th>V₀ (V)</th><th id="cmp-head">비교 V₀</th><th>hc/eλ (V)</th><th>사용</th></tr></thead>
             <tbody id="sum-body"></tbody>
         </table></div>
         <p class="note">hc/eλ: 참값 h 로 계산한 광자 에너지(전압 단위). '비교'는 다른 기준으로 구한 V₀ 입니다. '사용'을 끄면 그 LED 는 직선 계산에서 빠집니다.</p>
+        </div><div class="lab-side">
         <h3>그래프 1. 진동수에 따른 문턱 전압</h3>
         <canvas id="chart-planck" class="chart"></canvas>
         <p class="note">점: LED 별 문턱 전압, 파란 실선: 최소제곱 직선, 회색 점선: 참값 h 로 그린 V = hf/e.</p>
+        </div></div>
         <h3>플랑크 상수</h3>
         <div id="verdict" hidden></div>
         <div class="results" id="results"></div>

@@ -600,6 +600,8 @@
                 // 장의 mode: 'phone' = 물음을 내 화면(폰·노트북)에서 하는 장 → '✍️ 내 화면에서 해요'(기기 상관없이 같은 문구), 그 밖 = '👀 앞 화면을 봐요'
                 look.band.innerHTML = look.mode === 'phone' ? '✍️ <b>내 화면에서 해요</b> — 다 하면 앞 화면을 봐요' : '👀 <b>앞 화면을 봐요</b> — 선생님이 설명 중이에요';
                 look.band.classList.toggle('phone', look.mode === 'phone');
+                // 띠 높이만큼 단계 탭·두 칸 오른쪽(그래프)을 아래로 붙임 (css/lab-base.css --cs-band-h, 띠가 결과 줄을 가리지 않게)
+                try { document.documentElement.style.setProperty('--cs-band-h', look.on ? look.band.offsetHeight + 'px' : '0px'); } catch (e) { /* 무시 */ }
             }
             hideAnswers();
             respCard(d.lesson);
