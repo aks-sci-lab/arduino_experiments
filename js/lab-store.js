@@ -624,6 +624,56 @@
             if (!d) return { ok: false, error: '그 그림을 찾지 못했습니다.' };
             return { ok: true, id: id, data: String(d.data || ''), w: d.w, h: d.h, exp: d.exp };
         }
+        // ---------- ✏️ 실험 페이지 글 고치기 (2026-12-09 선생님 "웹페이지를 직접 편집할 수 있는 기능도", js/page-edit.js) ----------
+        // 선생님 계정 pageEdits/{uid}/pages/{page} 에 페이지마다 하나: 글 바꾸기·칸 숨기기 목록(ops). 그 선생님 수업(?c=)으로 연 학생 화면이 덮어씀.
+        // 사이트 코드는 그대로 — 측정·계산은 바꾸지 않고 글자(textContent)와 숨기기만. 학생 화면은 글자로만 넣음(HTML 아님)
+        var PAGE_KEY_RE = /^[a-z0-9-]{1,40}$/, PAGE_TAG_RE = /^[a-z][a-z0-9]{0,10}$/, PAGE_NEAR_RE = /^[A-Za-z][\w-]{0,60}$/, PAGE_OPS = 200, PAGE_TEXT = 400;
+        function pageKey(b) { var k = String(b.page || ''); if (!PAGE_KEY_RE.test(k)) fail('페이지 이름이 올바르지 않습니다.'); return k; }
+        function pageEditPath(uid, page) { return 'pageEdits/' + uid + '/pages/' + page; }
+        function cleanPageOp(x) {
+            if (!x || typeof x !== 'object') return null;
+            var of = String(x.of == null ? '' : x.of).replace(/\s+/g, ' ').trim().slice(0, PAGE_TEXT), tag = String(x.tag || '');
+            if (!of || !PAGE_TAG_RE.test(tag)) return null;
+            var o = { of: of, tag: tag, near: PAGE_NEAR_RE.test(String(x.near || '')) ? String(x.near) : '', n: Math.max(0, Math.min(50, Math.round(Number(x.n)) || 0)) };
+            if (x.hide === true) o.hide = true;
+            else if (typeof x.text === 'string') { o.text = x.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, PAGE_TEXT); if (!o.text.trim()) return null; }
+            else return null;
+            return o;
+        }
+        function cleanPageOps(list) {
+            if (!Array.isArray(list)) fail('고친 내용 모양이 올바르지 않습니다.');
+            if (list.length > PAGE_OPS) fail('한 페이지에 고친 곳은 ' + PAGE_OPS + '곳까지예요.');
+            return list.map(cleanPageOp).filter(Boolean);
+        }
+        async function pageEditGet(b, auth) {
+            needGoogle(auth);
+            var d = await db.get(pageEditPath(auth.uid, pageKey(b)));
+            return { ok: true, ops: d && Array.isArray(d.ops) ? d.ops.map(cleanPageOp).filter(Boolean) : [], updatedAt: d ? iso(d.updatedAt) : '' };
+        }
+        async function pageEditSave(b, auth) {
+            needGoogle(auth);
+            var page = pageKey(b), ops = cleanPageOps(b.ops);
+            if (!ops.length) { await db.del(pageEditPath(auth.uid, page)); return { ok: true, ops: 0 }; }
+            await db.set(pageEditPath(auth.uid, page), { v: 1, page: page, ops: ops, updatedAt: db.stamp() });
+            return { ok: true, ops: ops.length };
+        }
+        async function pageEditReset(b, auth) {
+            needGoogle(auth);
+            await db.del(pageEditPath(auth.uid, pageKey(b)));
+            return { ok: true };
+        }
+        async function pageEditList(b, auth) {
+            needGoogle(auth);
+            var rows = await db.query('pageEdits/' + auth.uid + '/pages', []);
+            return { ok: true, edits: rows.map(function (r) { return { page: r.id, n: Array.isArray(r.data.ops) ? r.data.ops.length : 0, updatedAt: iso(r.data.updatedAt) }; }) };
+        }
+        // 학생 화면: 이 수업을 만든 선생님이 이 페이지를 고쳐 뒀으면 그 목록 (없으면 빈 목록)
+        async function pageEditForClass(b) {
+            var page = pageKey(b), c = await findClass(b, true);
+            if (!c || !c.owner) return { ok: true, ops: [] };
+            var d = await getOrNull(pageEditPath(c.owner, page));
+            return { ok: true, ops: d && Array.isArray(d.ops) ? d.ops.map(cleanPageOp).filter(Boolean) : [] };
+        }
         // 어느 실험에 고친 자료가 있는지 (편집 화면의 실험 고르기 카드에 '✏️ 고침' 표시)
         async function lessonEditList(b, auth) {
             needGoogle(auth);
@@ -1134,6 +1184,11 @@
                 if (a === 'assessPlanSave') return await assessPlanSave(body, auth);
                 if (a === 'assessPlanReset') return await assessPlanReset(body, auth);
                 if (a === 'assessPlanList') return await assessPlanList(body, auth);
+                if (a === 'pageEditGet') return await pageEditGet(body, auth);
+                if (a === 'pageEditSave') return await pageEditSave(body, auth);
+                if (a === 'pageEditReset') return await pageEditReset(body, auth);
+                if (a === 'pageEditList') return await pageEditList(body, auth);
+                if (a === 'pageEditForClass') return await pageEditForClass(body);
                 if (a === 'answerSave') return await answerSave(body, auth);
                 if (a === 'mediaSave') return await mediaSave(body, auth);
                 if (a === 'mediaGet') return await mediaGet(body, auth);
@@ -1469,7 +1524,7 @@
         var st = demoState;
         // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
         var a = String(body && body.action || '');
-        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|assessPlanSave|assessPlanReset)$/.test(a))
+        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset)$/.test(a))
             return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있어요 (만들기·저장·지우기는 진짜 화면에서).' });
         return st.core.handle(body, auth).then(function (r) {
             if (a === 'classLesson' && r && r.ok && r.lesson && r.lesson.q) demoAnswers(st.db, body.space || '', r.lesson);

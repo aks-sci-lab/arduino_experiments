@@ -64,3 +64,37 @@ button.le-pick { font: inherit; cursor: pointer; text-align: center; }
 .le-file { position: relative; display: inline-flex; align-items: center; overflow: hidden; }
 .le-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .le-file:focus-within { outline: 3px solid var(--c-primary); outline-offset: 2px; }
+/* 🤖 AI 에게 부탁하기 (팝업) */
+.le-dlg { width: min(1180px, 96vw); max-height: 94vh; border: 0; border-radius: var(--r-card); padding: var(--sp-4); box-shadow: var(--shadow); box-sizing: border-box; overflow: auto; }
+.le-dlg::backdrop { background: rgba(0, 0, 0, .45); }
+.le-dlghead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.le-dlghead h2 { margin: 0; font-size: 1.2rem; }
+.le-x { min-width: var(--tap); min-height: var(--tap); border: 0; border-radius: 8px; background: var(--c-fill); font-size: 1.2rem; cursor: pointer; }
+.le-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0 0 var(--sp-3); }
+.le-chips button { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-fill); cursor: pointer; font: inherit; }
+.le-chips button:hover { border-color: var(--c-primary); }
+.le-aiset { border: 1px solid var(--c-line); border-radius: 8px; padding: var(--sp-2) var(--sp-3); margin: 0 0 var(--sp-2); }
+.le-aiset summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.le-aisum { font-weight: 700; margin: 0 0 var(--sp-2); }
+.le-checks p { margin: 0 0 var(--sp-1); font-weight: 700; border-radius: 6px; padding: var(--sp-1) var(--sp-2); }
+.le-checks ul { margin: 0 0 var(--sp-2); }
+.le-good { background: var(--c-ok-bg); color: var(--c-ok-text); }
+.le-bad { background: var(--c-warn-bg); color: var(--c-warn-text); }
+.le-aigrid { display: grid; gap: var(--sp-3); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .le-aigrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .le-aiprev { position: sticky; top: 0; } }
+.le-diff { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); max-height: 60vh; overflow: auto; }
+.le-dcard { border: 1px solid var(--c-line); border-radius: 8px; padding: var(--sp-1) var(--sp-2) var(--sp-2); }
+.le-dcard.on { border-color: var(--c-primary); box-shadow: 0 0 0 2px var(--c-primary-soft); }
+.le-dcard.t-same { opacity: .7; }
+.le-dcard.t-new .le-tag { background: var(--c-ok-bg); color: var(--c-ok-text); }
+.le-dcard.t-edit .le-tag { background: var(--c-primary-soft); color: var(--c-primary); }
+.le-dcard.t-hide .le-tag, .le-dcard.t-remove .le-tag { background: var(--c-warn-bg); color: var(--c-warn-text); }
+.le-dhead { width: 100%; min-height: var(--tap); text-align: left; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--c-text); }
+.le-dfield { margin-top: var(--sp-1); }
+.le-dfield > small { color: var(--c-muted); font-weight: 700; }
+.le-del, .le-ins { border-radius: 6px; padding: 2px var(--sp-2); margin-top: 2px; overflow-wrap: anywhere; }
+.le-del { background: var(--c-fill); color: var(--c-muted); text-decoration: line-through; }
+.le-ins { background: var(--c-ok-bg); }
+.le-del p, .le-ins p, .le-del ul, .le-ins ul { margin: 0; }
+.le-aiact { position: sticky; bottom: calc(-1 * var(--sp-4)); background: var(--c-card); padding: var(--sp-2) 0; }
+a.le-btn { display: inline-flex; align-items: center; text-decoration: none; }
