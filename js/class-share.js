@@ -102,7 +102,7 @@
         (o.sent || []).forEach(function (id) {
             if (!seen[id] && String(id).indexOf(o.device + '-') === 0) list.push({ action: 'save', exp: o.exp, id: id, group: o.group, device: o.device, title: '(지움)', n: 0, summary: {}, data: '', sentAt: now });
         });
-        if (!list.length) return { error: '이 노트북에서 보낼 측정값이 없습니다.' };
+        if (!list.length) return { error: '이 기기에서 보낼 측정값이 없습니다.' };
         return { payloads: list };
     }
     // 서버 목록 → 다른 노트북이 보낸 것 (내 노트북 것·지운 줄은 뺀다). data 는 JSON 으로 풀어 줌
@@ -206,7 +206,7 @@
                 (opts.phone && !PHONE ? '<button type="button" id="cs-phone" class="cs-btn">📱 폰으로 측정하기</button>' : '') +
                 (opts.csvImport ? '<label class="cs-btn secondary cs-file">📂 CSV 불러오기<input type="file" id="cs-csv" accept=".csv,text/csv" multiple hidden></label>' : '') +
                 (opts.clearIncoming ? '<button type="button" id="cs-clear" class="cs-btn danger">불러온 값 지우기</button>' : '') + '</div>' +
-                '<p class="cs-note">이 노트북에서 직접 잰 값만 보내므로, 값을 잰 노트북마다 한 번씩 보내세요. 다시 보내면 같은 줄을 고쳐 씁니다.<br>' +
+                '<p class="cs-note">이 ' + devWord() + '에서 직접 잰 값만 보내므로, 값을 잰 기기마다 한 번씩 보내세요. 다시 보내면 같은 줄을 고쳐 씁니다.<br>' +
                 '학교 인터넷에서 보내기가 안 되면: ' + esc(opts.csvHint || '이 페이지의 CSV 저장') + ' 파일을 다른 노트북으로 옮기고, 선생님께는 CSV 파일로 내세요.</p>' +
                 '<p class="cs-note" id="cs-server"></p></details>';
             ['share', 'sum', 'ban', 'jo', 'make', 'group', 'send', 'pull', 'auto', 'status', 'csv', 'clear', 'server', 'phone'].forEach(function (k) { els[k] = document.getElementById('cs-' + k); });
@@ -275,7 +275,7 @@
             });
             if (els.clear) els.clear.addEventListener('click', function () {
                 var n = incoming();
-                if (!n || !confirm('다른 노트북·CSV 에서 불러온 값 ' + n + '개를 이 노트북에서 지울까요? (이 노트북에서 잰 값과 보낸 기록은 그대로입니다)' + (st.auto && !SOLO ? '\n자동 불러오기는 끕니다.' : ''))) return;
+                if (!n || !confirm('다른 노트북·CSV 에서 불러온 값 ' + n + '개를 이 ' + devWord() + '에서 지울까요? (이 ' + devWord() + '에서 잰 값과 보낸 기록은 그대로입니다)' + (st.auto && !SOLO ? '\n자동 불러오기는 끕니다.' : ''))) return;
                 opts.clearIncoming();
                 if (!SOLO) st.auto = false;   // 수업 없이 연 화면은 폰에서 오는 측정을 계속 받음
                 saveSt(); render();
