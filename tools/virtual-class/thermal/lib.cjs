@@ -44,6 +44,9 @@ async function start(opts) {
     const browser = await chromium.launch();
     const log = [], pages = {};
     let n = 0, sent = {}, turn = 0;
+    // 전체 기능 수업(tools/virtual-class/fullclass): 앞 차례 상태 이어받기·수업 만들 때 AI 한도·끝에 상태 남기기
+    if (process.env.VC_SEED && fs.existsSync(process.env.VC_SEED)) { const st = JSON.parse(fs.readFileSync(process.env.VC_SEED, 'utf8')); for (const p of Object.keys(st.docs || {})) docs.set(p, dec(st.docs[p])); }
+    if (process.env.VC_CLASS) { const extra = JSON.parse(process.env.VC_CLASS), post0 = app.post.bind(app); app.post = (b, u) => post0(b && b.action === 'createClass' ? Object.assign({}, b, extra) : b, u); }
     const snap = () => { const o = {}; docs.forEach((d, p) => { o[p] = JSON.stringify(enc(d)); }); return o; };
 
     async function open(name, ctxOpt, asTeacher) {
@@ -134,7 +137,7 @@ async function start(opts) {
             for (const p of Object.keys(st.docs || {})) docs.set(p, dec(st.docs[p])); sent = st.sent || {}; turn = st.turn || 0;
             return st;
         },
-        async close() { await browser.close(); api.close(); stat.close(); }
+        async close() { if (process.env.VC_SAVE) fs.writeFileSync(process.env.VC_SAVE, JSON.stringify({ docs: S.all() })); await browser.close(); api.close(); stat.close(); }
     };
     return S;
 }
