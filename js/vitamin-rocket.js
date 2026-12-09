@@ -192,7 +192,7 @@
         const items = [];
         if (!p.change) items.push(['bad', '바꿀 것을 아직 정하지 않았어요 — 4. 과정의 변인 카드' + (ctl.guess ? ' (자료로는 ' + V[ctl.guess].name + '만 바뀌었어요)' : '')]);
         else {
-            items.push(['ok', '바꿀 것(독립변인): <b>' + esc(V[p.change].name) + '</b> · 재는 것: <b>' + esc(M.METRICS[metricNow()].name) + '</b>']);
+            items.push(['ok', '바꿀 것(조작 변인): <b>' + esc(V[p.change].name) + '</b> · 재는 것: <b>' + esc(M.METRICS[metricNow()].name) + '</b>']);
             items.push(['ok', '같게 둘 것(통제 변인): ' + M.KEYS.filter(k => k !== p.change).map(k => esc(V[k].name) + ' ' + esc(ctl.ref ? M.valLabel(k, ctl.ref[k]) : '')).join(' · ')]);
         }
         if (ctl.mixed.length) items.push(['bad', '⚠ 함께 바뀐 회차 ' + ctl.mixed.length + '개 (' + esc(ctl.others.join('·')) + ') — 견주기에서 뺐어요']);
@@ -381,7 +381,7 @@
             hdSections: [
                 { key: 'problem', hint: '관찰에서 실험으로 답할 수 있는 탐구 문제 한 줄 — 예: "물의 양은 발사 시간에 영향을 줄까?"' },
                 { key: 'hypothesis', hint: '"(바꿀 것)을 ①→② 로 바꾸면 (잴 것)이 ~할 것이다. 왜냐하면 ~" — 재서 확인할 수 있게, 까닭은 기체·압력·반응 빠르기로.' },
-                { key: 'design', vars: VARS, hint: '독립(바꿀 것 하나)·종속(잴 것)·통제(같게 둘 것) 변인, ① → ② 값, 반복 횟수, 예상을 정해요.' },
+                { key: 'design', vars: VARS, hint: '조작(바꿀 것 하나)·종속(잴 것)·통제(같게 둘 것) 변인, ① → ② 값, 반복 횟수, 예상을 정해요.' },
                 { key: 'analysis', name: '자료 해석', hint: '①·② 평균, ↕ 오차, 차이를 숫자로. 차이가 오차보다 큰지 판단해요.', asks: ['①·② 평균과 ↕ 오차(범위)는 각각 얼마인가요?', '차이가 오차보다 큰가요?', '⚠ 함께 바뀐 회차를 어떻게 다뤘나요?'] },
                 { key: 'verdict', asks: ['가설은 지지·기각·판단하기 어려움 중 무엇인가요? 차이와 오차 두 숫자로 근거를 대요.', '시간 재기의 한계(반응 시간·뚜껑 상태·물 온도 변화)와 줄이는 방법은?'] }
             ]

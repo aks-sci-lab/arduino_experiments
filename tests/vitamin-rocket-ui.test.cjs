@@ -89,7 +89,7 @@ test('발포 비타민 로켓 ①: 가설연역 기본 · 변인 카드 → 초�
         await addRuns(pg, W5.concat(W15));
         await go(pg, 'result');
         const ctrl = await pg.textContent('#ctrlList');
-        assert.match(ctrl, /바꿀 것\(독립변인\): 물의 양/);
+        assert.match(ctrl, /바꿀 것\(조작 변인\): 물의 양/);
         assert.match(ctrl, /함께 바뀐 회차 1개 \(물의 온도\)/);
         assert.equal(await pg.locator('#runsBody tr.vr-mixed').count(), 1);
         assert.equal(await pg.getAttribute('#verdictBox [data-verdict]', 'data-verdict'), 'support');
