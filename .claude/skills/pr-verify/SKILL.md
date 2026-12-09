@@ -22,14 +22,16 @@ git diff --stat origin/main...origin/$B | tail -30
 
 ## 2. 시험
 
+먼저 PR 화면의 **PR 자동 시험** 표시를 본다(GitHub 이 PR 을 그때의 `main` 과 합쳐 계산·화면·카메라 화면·규칙 시험을 모두 돌린 결과, `.github/workflows/pr-tests.yml`). ✖ 면 머지를 묻지 않고 PR 세션에 돌려보낸다. 시험이 돈 뒤 `main` 이 바뀌었거나 직접 확인할 때는 아래처럼 돌린다.
+
 ```bash
-cd ../wt-pr && timeout 590 node --test tests/*.test.cjs 2>&1 | grep -E "^# (tests|pass|fail|skipped)|^not ok"
+cd ../wt-pr && node tools/run-tests.cjs all 2>&1 | grep -E "^(✖|△|==)|^시험 파일|^모두 통과|실패한"
 python3 -I -m unittest discover -s tests -p 'test_*.py' 2>&1 | grep -E "^Ran|^OK|FAILED"
 ```
 
-- 전체가 2분을 넘으므로 백그라운드로 돌리거나 `timeout` 을 넉넉히.
-- **한꺼번에 돌릴 때만 시간 초과가 나는 화면 시험**: `tests/face-hr-ui.test.cjs`, `tests/heart-rate-phone-ui.test.cjs`. 실패하면 그 파일만 다시 돌려 통과하는지 보고, 보고할 때 그렇게 적는다. 다른 시험이 실패하면 진짜 문제로 본다.
-- **규칙(`firestore.rules`)이 바뀌었으면 에뮬레이터로** — 평소 전체 시험에서는 `FIRESTORE_EMULATOR_HOST` 가 없어 건너뛴다:
+- 전체가 15분쯤 걸리므로 백그라운드로 돌리거나 묶음을 나눠 돌린다(`calc` 20초, `ui`, `heavy`).
+- 카메라·영상처럼 시간에 민감한 화면 시험(`heavy`: 심박수·얼굴 심박)은 도구가 하나씩 줄 세워 돌린다. 그래도 실패하면 진짜 문제로 보고, 다시 돌려 넘기지 않는다.
+- **규칙(`firestore.rules`)이 바뀌었으면 에뮬레이터로** — PR 자동 시험은 늘 돌리지만, PC 의 전체 시험에서는 `FIRESTORE_EMULATOR_HOST` 가 없어 건너뛴다(△):
 
 ```bash
 E=<scratchpad>/emu; mkdir -p $E && cd $E && [ -f package.json ] || npm init -y >/dev/null

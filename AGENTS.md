@@ -28,12 +28,13 @@
 ## 시험
 
 ```
-node --test tests/*.test.cjs
+node tools/run-tests.cjs all          # 계산 → 화면 → 카메라 화면(하나씩) → 규칙. 하나만: calc | ui | heavy | rules
 python3 -I -m unittest discover -s tests -p 'test_*.py'
-# 규칙을 바꿨을 때: Firestore 에뮬레이터로 tests/firestore-rules*.test.cjs
+# 규칙 시험은 에뮬레이터 안에서만 돈다(밖에서는 건너뜀 △): firebase emulators:exec --only firestore "node tools/run-tests.cjs rules --strict"
 ```
+- **PR 자동 시험**: PR 을 올리거나 고치면 GitHub 이 위 시험을 모두 `--strict`(건너뛴 시험도 실패)로 돌려 PR 에 '시험 통과' 표시를 붙인다(`.github/workflows/pr-tests.yml`). 빨간 표시면 머지를 묻지 않고 먼저 고친다. 시험을 끄거나 건너뛰게 바꿔서 통과시키지 않는다.
 - 화면 시험은 가짜 저장소 `tests/fake-lab-store.cjs`, 기기는 Playwright `devices['iPhone 13']`·`['Galaxy Tab S4']` 또는 주소 `?device=`.
-- 한꺼번에 돌릴 때만 시간 초과가 나는 시험(얼굴 심박·심박수 폰 등)은 따로 돌려 확인하고 그렇게 적는다.
+- 시험은 저장소 파일을 바꾸지 않는다(화면 사진은 `…_SHOTS` 환경 변수를 줄 때만 저장).
 
 ## 코드 규칙
 
@@ -88,6 +89,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `walk-run-detector/` — 걷기·뛰기 판정 머신러닝 수업 앱
 - `pass/` — 예전 조퇴증·외출증 공유 링크를 새 주소
 - `firestore.rules` — Firestore 보안 규칙
+- `tools/run-tests.cjs`, `.github/workflows/pr-tests.yml` — 시험 돌리기 도구 · PR 자동 시험
 - `.claude/skills/` — Claude Code 대화가 이 저장소에서 쓰는 작업 방법
 
 ## 더 읽을 곳 (필요할 때만)
