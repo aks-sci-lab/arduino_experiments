@@ -262,7 +262,10 @@
     // ---------- 같은 조건 반복 묶기 · '차이가 흔들림보다 큰가요?' (2026-11-27 가상 수업 2차) ----------
     // 조건 = 회차에 이미 있는 칸: 두 비커 액체·질량, 뜨거운 물 위치(작은/큰 비커), 비커·단열 메모, 비커 재질,
     //        처음 온도(측정값이라 같은 조건 반복이어도 조금씩 달라 tempTol °C 안이면 같다고 봄)
-    var COND_NAMES = { liquid: '액체 종류', mass: '물의 질량', pos: '뜨거운 물 위치', temp: '처음 온도', vessel: '비커·단열 메모', mat: '비커 재질' };
+    var COND_NAMES = { liquid: '액체 종류', mass: '물의 질량', pos: '뜨거운 물 위치', temp: '처음 온도', vessel: '비커 재질·단열', mat: '비커 재질·단열' };
+    // 메모 칸(비커·단열 메모)은 학생이 '바꾼 것'을 그대로 적는 곳(얼음물 · 뜨거운 물 밖 · 식용유 · 스테인리스 컵)이라
+    // 다른 조건이 이미 바뀌었으면 달라진 낱말이 비커·단열 말일 때만 따로 셈 (2026-12-09 가상 수업: 한 가지만 바꾼 조 6개 중 4개에 '두 가지 함께' ⚠ 오탐).
+    // 바뀐 조건이 메모뿐이면 그 메모가 바꾼 것(뚜껑·단열) = '비커 재질·단열'. 재질(mat)과 메모는 같은 변인으로 한 번만 셈.
     function normMemo(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase(); }
     function runCond(run) {
         var m = (run && run.meta) || {};
@@ -281,11 +284,23 @@
             hot: hot, cold: cold
         };
     }
-    function condDiff(g1, g2, tempTol) {
+    function condDiff(g1, g2, tempTol, info) {
         var out = [];
-        Object.keys(g1.parts).forEach(function (k) { if (g1.parts[k] !== g2.parts[k]) out.push(k); });
+        ['liquid', 'mass', 'pos', 'mat'].forEach(function (k) { if (g1.parts[k] !== g2.parts[k]) out.push(k); });
         if (Math.abs(g1.hot - g2.hot) > tempTol || Math.abs(g1.cold - g2.cold) > tempTol) out.push('temp');
+        if (g1.parts.vessel !== g2.parts.vessel) {
+            // 다른 조건이 이미 바뀌었으면, 달라진 메모 낱말에 비커·단열 말(뚜껑·스티로폼·컵 …)이 있을 때만 또 하나로 셈
+            if (!out.length || vesselWords(g1.parts.vessel, g2.parts.vessel)) out.push('vessel');
+            else if (info) info.memo = true;   // 메모도 달라짐 — 따로 세지 않고 '확인해요' 한 줄만
+        }
         return out;
+    }
+    var VESSEL_WORDS = ['뚜껑', '스티로폼', '단열', '수건', '랩', '호일', '은박', '컵', '비커', '재질', '유리', '스테인리스', '알루미늄', '종이', '플라스틱', '보온', '이중', 'lid', 'foam', 'cup'];
+    function vesselWords(a, b) {
+        var tok = function (v) { return String(v || '').split(/[^가-힣a-z0-9]+/i).filter(Boolean); };
+        var A = tok(a), B = tok(b);
+        var diff = A.filter(function (w) { return B.indexOf(w) < 0; }).concat(B.filter(function (w) { return A.indexOf(w) < 0; }));
+        return diff.some(function (w) { return VESSEL_WORDS.some(function (k) { return w.indexOf(k) >= 0; }); });
     }
     function statOf(ys) {
         ys = ys.filter(function (v) { return Number.isFinite(v); });
@@ -327,16 +342,21 @@
             var diff = round(Math.abs(x.mean - y.mean), 2);
             var jitter = round(Math.max(x.range, y.range), 2);
             var verdict = x.n < 2 || y.n < 2 ? 'norep' : (diff > jitter + 1e-9 ? 'clear' : 'unclear');
-            return { diff: diff, jitter: jitter, verdict: verdict };
+            // once: 한 번만 잰 쪽 ('a' · 'b' · 'both') — '반복이 없어요' 를 어느 조건인지 말하려고
+            var once = x.n < 2 && y.n < 2 ? 'both' : x.n < 2 ? 'a' : y.n < 2 ? 'b' : '';
+            return { diff: diff, jitter: jitter, verdict: verdict, once: once };
         }
         var pairs = [];
         for (var j = 1; j < groups.length; j++) {
             var g1 = groups[j - 1], g2 = groups[j];
-            var ch = condDiff(g1, g2, tempTol);
+            var info = {}, ch = condDiff(g1, g2, tempTol, info);
+            var names = [];
+            ch.forEach(function (k) { if (names.indexOf(COND_NAMES[k]) < 0) names.push(COND_NAMES[k]); });
             pairs.push({
                 a: g1.no, b: g2.no,
-                changed: ch.map(function (k) { return COND_NAMES[k]; }),
-                mix: ch.length >= 2,
+                changed: names,
+                mix: names.length >= 2,
+                memoAlso: !!info.memo,
                 tEq: judge(g1.tEq, g2.tEq),
                 tau: judge(g1.tau, g2.tau)
             });
@@ -429,6 +449,8 @@
     }
 
     function buildItems(runs) {
+        // 조건 수: 같은 조건끼리 묶은 묶음 수 — 교사 📋 '조건 하나만 잼' (2026-12-09 가상 수업: ② 를 안 잰 조가 안 보임)
+        var nCond = repeatGroups(runs).groups.length;
         return (runs || []).map(function (r) {
             var a = analyzeRun(r.samples, r.meta);
             return {
@@ -444,7 +466,8 @@
                     '이론온도(°C)': a.tTheory,
                     '도달시간(s)': a.eqTime,
                     '열손실률(%)': a.lossPct,
-                    '시상수τ(s)': a.expFit ? a.expFit.tau : ''
+                    '시상수τ(s)': a.expFit ? a.expFit.tau : '',
+                    '조건 수': nCond
                 },
                 data: JSON.stringify({ no: r.no, title: r.title, meta: r.meta, pts: thinSamples(r.samples, 180) })
             };

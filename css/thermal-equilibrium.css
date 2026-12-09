@@ -80,6 +80,7 @@ details.th-purpose > summary { min-height: 44px; display: flex; align-items: cen
 .th-rep-line.clear { border-left: 4px solid var(--c-success); }
 .th-rep-line.unclear, .th-rep-line.norep { border-left: 4px solid var(--c-secondary); }
 .th-rep-line.mix { border-left: 4px solid var(--c-danger); }
+.th-rep-line.memo { border-left: 4px solid var(--c-info); }
 .th-rep-hint { font-weight: 700; }
 
 /* 화면 비율에 맞춘 배치 (lab-base.css .lab-split): 넓은 가로 화면에서 폭과 그래프 높이 */
