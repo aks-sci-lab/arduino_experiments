@@ -48,7 +48,7 @@
         '<rect x="150" y="10" width="180" height="170" fill="#fafafa" stroke="#b0bec5" stroke-width="2"/><text x="300" y="28" text-anchor="end" font-size="13" fill="#78909c">흰 벽</text>' +
         '<rect x="196" y="22" width="12" height="150" fill="#ffe082" stroke="#8d6e63" stroke-width="2"/>' +
         '<g stroke="#8d6e63" stroke-width="1.5">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (k) { return '<line x1="196" x2="' + (k % 5 ? 202 : 206) + '" y1="' + (24 + k * 14.6).toFixed(1) + '" y2="' + (24 + k * 14.6).toFixed(1) + '"/>'; }).join('') + '</g>' +
-        '<text x="202" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#8d6e63">1 m 자</text>' +
+        '<text x="202" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#8d6e63">30 cm 자</text>' +
         '<circle cx="246" cy="40" r="9" fill="#37474f"/><circle cx="246" cy="64" r="9" fill="#37474f" opacity=".7"/><circle cx="246" cy="110" r="9" fill="#37474f" opacity=".5"/>' +
         '<path d="M262 40 V120" stroke="#c62828" stroke-width="2.5" stroke-dasharray="5 4"/>' +
         '<g stroke="#37474f" stroke-width="3"><line x1="50" y1="110" x2="30" y2="180"/><line x1="50" y1="110" x2="70" y2="180"/><line x1="50" y1="110" x2="50" y2="180"/></g>' +
@@ -108,7 +108,7 @@
                     body: '<ul><li>공은 <b>사람 없는 쪽</b>으로만 떨어뜨리기</li><li>의자·책상 위에 <b>올라서지 않기</b></li><li>삼각대·태블릿이 넘어지지 않게</li><li>굴러간 공은 <b>걸어서</b> 줍기</li></ul>',
                     note: '높은 곳에서 놓아야 하면 선생님이 놓거나, 팔을 뻗은 높이까지만. 바닥에 가방·전선이 없게 정리하세요.' },
                 { kind: 'how', min: 2, title: '🧰 조마다 준비물',
-                    body: '<p>태블릿 · 삼각대(거치대) · <b>어두운 색 작은 공</b> · 1 m 자 · 흰 벽(또는 흰 전지)</p>',
+                    body: '<p>폰 · 거치대 · <b>어두운 색 작은 공</b> · <b>30 cm 자</b> · 흰 벽(또는 흰 전지)</p>',
                     note: '탁구공은 가벼워 공기 저항이 커집니다. 고무공·골프공처럼 작고 무거운 공을 권합니다. 변인 카드에서 공의 무게를 고른 조는 크기가 비슷하고 무게가 다른 공 두 개.' },
                 { kind: 'ask', min: 4, title: '📏 자는 어디에 세울까?', key: 'my-ff-ruler', mode: 'phone',
                     img: SVG_RULER,

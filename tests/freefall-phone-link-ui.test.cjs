@@ -90,6 +90,10 @@ test('자유낙하 수업: 태블릿 QR → 폰에서 찍고 보내기 → 태�
         P.on('dialog', d => d.accept());
         await P.goto(link);
         await P.waitForFunction(() => document.body.classList.contains('is-phone'));
+        // 30 cm 자 축척(2026-12-09 선생님 '30cm 자를 같이 찍어서 축척'): 기본 300 mm, 찍기 전 안내에 '같은 거리'
+        await P.click('.steps button[data-step=data]');
+        assert.equal(await P.inputValue('#ref-length-mm'), '300');
+        assert.match(await P.textContent('#cam-start'), /30 cm 자.*같은 거리/s);
         await shootOnce(P, 10, 10);
         await P.selectOption('#ff-val', '2');
         await P.click('#btn-strobo');

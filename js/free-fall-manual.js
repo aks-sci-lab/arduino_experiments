@@ -503,7 +503,7 @@ function setCalibrating(on) {
     btnCalibrate.classList.toggle('on', on);
     btnCalibrate.innerText = on ? '✖ 재기 취소' : '📏 기준 길이 재기';
     if (on) {
-        calibInfo.innerText = '화면에서 자의 한쪽 끝을 누르세요.';
+        calibInfo.innerText = '화면에서 자의 0 눈금(한쪽 끝)을 누르세요.';
     }
     if (frames.length > 0) displayFrame(currentFrameIndex);
 }
@@ -520,7 +520,7 @@ function addCalibrationPoint(x, y) {
     ctx.arc(x, y, 5, 0, 2 * Math.PI);
     ctx.fill();
     if (calibPoints.length < 2) {
-        calibInfo.innerText = '이제 자의 다른 쪽 끝을 누르세요.';
+        calibInfo.innerText = '이제 자의 다른 쪽 끝(30 cm 자면 30 cm 눈금)을 누르세요. 자가 공과 같은 거리에 있어야 맞아요.';
         return;
     }
     const [a, b] = calibPoints;
