@@ -111,3 +111,8 @@ html.lab-present .tr-split { display: block; }
 html.lab-present .tr-split > .card { margin-bottom: var(--sp-3); }
 .tr-fig { margin: var(--sp-2) 0; text-align: center; }
 .tr-fig svg { width: 100%; max-width: 360px; height: auto; }
+/* 🌳 카드를 다 놓으면 오른쪽 네 칸이 길어짐 → 오른쪽을 넓게 (1366×768 한 화면) */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+    .tr-split.tr-sort { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); }
+    .tr-zones.four .tr-chip { font-size: .8rem; padding: 4px 10px; }
+}
