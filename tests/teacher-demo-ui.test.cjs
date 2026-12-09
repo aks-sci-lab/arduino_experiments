@@ -38,7 +38,7 @@ test('개발자 모드: 로그인 없이 예시 수업 → 🎬 발표 보기 ·
         await p.waitForSelector('#demoBadge:not([hidden])');
         await p.waitForSelector('#viewMain:not([hidden])', { timeout: 15000 });
         const list = await p.textContent('#viewMain');
-        for (const nm of ['플랑크', '양자점', '열평형', '로켓']) assert.match(list, new RegExp(nm), '예시 수업 ' + nm);
+        for (const nm of ['플랑크', '양자점', '열평형', '로켓', '이상기체']) assert.match(list, new RegExp(nm), '예시 수업 ' + nm);
         assert.equal(await p.isVisible('#loginCard'), false, '로그인 칸 없음');
 
         // 플랑크 예시 수업 → 발표 보기 첫 장(응답 물음) → 예시 학생 답이 들어옴

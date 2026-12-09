@@ -114,3 +114,14 @@ body.report-mode #report-view { display: block; }
 tr.ext-row td { background: #f5f8ff; }
 .print-who { margin-top: var(--sp-2, 8px); }
 .print-who summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+
+/* 수업이면 기록할 때마다 선생님께 저절로 보냄 — 보낸 표시 */
+.ig-sent { margin: .4rem 0; padding: .45rem .7rem; border-radius: 8px; background: #f1f5f9; font-size: .95rem; }
+.ig-sent[data-sent="ok"] { background: #e8f5e9; color: #1b5e20; }
+.ig-sent[data-sent="no"] { background: #fff3e0; color: #8a4b00; }
+.ig-sent button { min-height: 44px; margin-left: .5rem; }
+/* 6. 결과 '우리 조 점검' */
+.ig-check { margin: .5rem 0 1rem; padding: .7rem .9rem; border-left: 5px solid var(--c-primary); background: #f4f8fd; border-radius: 8px; }
+.ig-check h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.ig-check ul { margin: .2rem 0 0; padding-left: 1.2rem; }
+.ig-check li { margin: .25rem 0; }
