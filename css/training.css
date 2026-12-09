@@ -1,0 +1,113 @@
+/* 교사 연수 참여 화면 (projects/training.html) — 색·간격은 lab-base.css 변수만 */
+.wrap { max-width: var(--w-step, 860px); margin: 0 auto; padding: 0 var(--sp-3) var(--sp-4); box-sizing: border-box; }
+.wrap .card { background: var(--c-card); border-radius: var(--r-card); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3); box-shadow: var(--shadow); }
+.wrap .card > h2:first-child { margin-top: 0; }
+.wrap h2 { font-size: var(--fs-h2); }
+.wrap h3 { font-size: var(--fs-base); margin: var(--sp-3) 0 var(--sp-2); }
+.tr-big { font-size: 1.25rem; line-height: 1.5; margin: var(--sp-2) 0; }
+
+/* 넓은 가로 화면은 두 칸 (노트북 1366 에서 한 화면) */
+.tr-split { display: grid; gap: var(--sp-3); }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+    .tr-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+    .tr-split > .card { margin-bottom: 0; }
+    .tr-split + .card { margin-top: var(--sp-3); }
+}
+
+/* 버튼 */
+.tr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); padding: 0 var(--sp-4);
+    border: 0; border-radius: 10px; background: var(--c-primary); color: #fff; font-weight: 700; font-size: var(--fs-base); text-decoration: none; cursor: pointer; }
+.tr-btn:hover { background: var(--c-primary-dark); color: #fff; }
+.tr-btn.secondary { background: var(--c-fill); color: var(--c-text); border: 1px solid var(--c-line); }
+.tr-btn.ok { background: var(--c-success); }
+.tr-btn.tr-wide { width: 100%; min-height: 56px; font-size: 1.1rem; box-sizing: border-box; }
+.tr-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.tr-link { border: 0; background: none; color: var(--c-primary); text-decoration: underline; cursor: pointer; font: inherit; min-height: 0; padding: 0; }
+
+/* 세 원칙 */
+.tr-three { display: grid; gap: var(--sp-2); }
+.tr-pill { display: grid; grid-template-columns: 2.4rem 1fr; grid-template-rows: auto auto; column-gap: var(--sp-2); align-items: center;
+    padding: var(--sp-2) var(--sp-3); border-radius: 12px; border-left: 6px solid; background: var(--c-fill); }
+.tr-pill > span { grid-row: span 2; font-size: 1.8rem; text-align: center; }
+.tr-pill b { font-size: 1.15rem; }
+.tr-pill small { color: var(--c-muted); }
+.tr-pill.rule, .tr-zone.rule { border-color: var(--c-danger); }
+.tr-pill.goal, .tr-zone.goal { border-color: var(--c-primary); }
+.tr-pill.check, .tr-zone.check { border-color: var(--c-success); }
+.tr-zone.drop { border-color: var(--c-secondary); }
+.tr-child .tr-big b { color: var(--c-primary); }
+
+/* 오늘 순서 — 한 줄 네 칸 */
+.tr-steps-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--sp-2); counter-reset: n; }
+.tr-steps-row li { background: var(--c-primary-soft); border-radius: 10px; padding: var(--sp-2) var(--sp-3); display: flex; flex-direction: column; gap: 2px; }
+.tr-steps-row li b { color: var(--c-primary); }
+.tr-steps-row li small { color: var(--c-muted); }
+.tr-plan h2 small { font-weight: 400; }
+
+/* 1부 수업 코드 */
+.tr-join { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: end; }
+.tr-join label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: var(--fs-sm); }
+.tr-join input { min-height: var(--tap); font-size: 1.2rem; padding: 0 var(--sp-3); width: 9em; border: 1px solid var(--c-line); border-radius: 8px; }
+
+/* 체크 목록 */
+.tr-checks { display: grid; gap: var(--sp-2); }
+.tr-check { text-align: left; min-height: var(--tap); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-card); font-size: var(--fs-base); cursor: pointer; color: var(--c-text); }
+.tr-check[aria-pressed="true"] { background: var(--c-ok-bg); border-color: var(--c-success); color: var(--c-ok-text); }
+
+/* 2부 기준표 */
+.tr-table { width: 100%; border-collapse: collapse; margin: var(--sp-2) 0; }
+.tr-table caption { text-align: left; font-weight: 600; color: var(--c-muted); font-size: var(--fs-sm); padding-bottom: 4px; }
+.tr-table th, .tr-table td { border-bottom: 1px solid var(--c-line); padding: 6px var(--sp-2); text-align: left; }
+.tr-table th { background: var(--c-fill); }
+
+/* 3부 — 조각·칸 (끌어 놓기) */
+.tr-task { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: var(--fs-sm); }
+.tr-task select, .tr-own, .tr-addrow input { min-height: var(--tap); font-size: var(--fs-base); border: 1px solid var(--c-line); border-radius: 8px; padding: 0 var(--sp-2); width: 100%; box-sizing: border-box; }
+.tr-own { margin-top: var(--sp-2); }
+.tr-tray { display: flex; flex-wrap: wrap; gap: var(--sp-2); min-height: 60px; padding: var(--sp-2); border: 2px dashed var(--c-line); border-radius: 12px; background: var(--c-fill); }
+.tr-tray.ready, .tr-tray.over { border-color: var(--c-primary); }
+.tr-addrow { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
+.tr-addrow .tr-btn { flex: none; width: 56px; padding: 0; }
+.tr-chip { min-height: var(--tap); padding: 6px var(--sp-3); border: 1px solid #b0bec5; border-radius: 22px; background: var(--c-card); color: var(--c-text);
+    font-size: var(--fs-sm); font-weight: 600; text-align: left; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.tr-chip:hover { border-color: var(--c-primary); }
+.tr-chip.picked { outline: 3px solid var(--c-primary); outline-offset: 1px; background: var(--c-primary-soft); }
+.tr-chip.dragging { opacity: .35; }
+.tr-chip[data-own] { border-style: dashed; }
+.tr-chip.right { background: var(--c-ok-bg); border-color: var(--c-success); color: var(--c-ok-text); }
+.tr-chip.other { background: var(--c-warn-bg); border-color: #c79a00; color: var(--c-warn-text); }
+.tr-ghost { position: fixed; z-index: 1000; pointer-events: none; transform: rotate(-2deg); box-shadow: 0 8px 20px rgba(0, 0, 0, .25); cursor: grabbing; }
+html.tr-dragging, html.tr-dragging * { cursor: grabbing !important; user-select: none; }
+.tr-empty { margin: auto; }
+
+.tr-zones { display: grid; gap: var(--sp-2); }
+.tr-zones.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tr-zone { border: 2px solid; border-left-width: 6px; border-radius: 12px; padding: var(--sp-1) var(--sp-2) var(--sp-2); background: var(--c-card); min-height: 92px; transition: background .1s; }
+.tr-zone h3 { margin: 4px 0 6px; font-size: var(--fs-base); display: flex; justify-content: space-between; gap: var(--sp-2); }
+.tr-zone h3 small { font-weight: 400; color: var(--c-muted); }
+.tr-zone h3 small.over { color: var(--c-danger); font-weight: 700; }
+.tr-zone.ready { background: var(--c-primary-soft); cursor: pointer; }
+.tr-zone.over { background: #dbeafe; box-shadow: inset 0 0 0 3px var(--c-primary); }
+.tr-drop { display: flex; flex-wrap: wrap; gap: 6px; }
+.tr-hint { color: var(--c-muted); font-size: var(--fs-sm); padding: 8px 4px; }
+.tr-tips { margin-top: var(--sp-2); }
+.tr-tip { margin: 4px 0; padding: 6px var(--sp-3); border-radius: 8px; font-size: var(--fs-sm); }
+.tr-tip.warn { background: var(--c-warn-bg); color: var(--c-warn-text); }
+.tr-tip.ok { background: var(--c-ok-bg); color: var(--c-ok-text); }
+.tr-shortcut { margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: 8px; background: var(--c-err-bg); color: var(--c-err-text); font-size: var(--fs-sm); }
+.tr-done-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--c-line); }
+
+/* 팝업 */
+.tr-pop { border: 0; border-radius: 16px; padding: var(--sp-4) var(--sp-5); max-width: min(680px, 92vw); box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
+.tr-pop::backdrop { background: rgba(15, 23, 42, .45); }
+.tr-pop h2 { margin-top: 0; font-size: 1.2rem; }
+.tr-pre { white-space: pre-wrap; background: var(--c-fill); border-radius: 10px; padding: var(--sp-3); font-family: var(--font); font-size: var(--fs-base); line-height: 1.55; max-height: 52vh; overflow: auto; }
+.tr-slim li { margin: 4px 0; }
+.tr-quote { background: var(--c-fill); padding: var(--sp-2) var(--sp-3); border-radius: 8px; }
+.tr-mine { padding-left: 1.2em; line-height: 1.9; }
+
+/* 발표용(교사 화면 ⇔ 나란히 옆 칸): 단계 탭 아래만 */
+html.lab-present .tr-split { display: block; }
+html.lab-present .tr-split > .card { margin-bottom: var(--sp-3); }
+.tr-fig { margin: var(--sp-2) 0; text-align: center; }
+.tr-fig svg { width: 100%; max-width: 360px; height: auto; }
