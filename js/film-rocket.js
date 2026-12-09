@@ -49,6 +49,7 @@
     function initShare() {
         if (!CLASS || !window.ClassShare) return;
         share = window.ClassShare.init({
+            doneBand: false,   // 결과 카드에 제 끝 띠(🏁)가 있음
             exp: 'rocket', barMount: '#class-bar', teamPicker: false, beatEvery: 60000,   // 1분마다 신호 → 교사 화면 2분 넘게 없으면 🔌
             getItems: function () {
                 if (!st.team) return [];

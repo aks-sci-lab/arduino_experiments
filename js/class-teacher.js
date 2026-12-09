@@ -134,7 +134,9 @@
             sum.push('들어온 학생 <b>' + s.joined + ' / ' + s.total + '</b>');
             sum.push('하는 중 <b>' + s.active + '</b>');
             if (s.idle) sum.push('💤 5분+ <b>' + s.idle + '</b>');
-            sum.push('📤 제출한 조 <b>' + s.submittedGroups + ' / ' + s.groups.length + '</b>');
+            var rp = hasReport(st.exp) ? repCount(st) : null;
+            if (hasData(st.exp)) sum.push('📤 측정값 보낸 조 <b>' + s.submittedGroups + ' / ' + s.groups.length + '</b>');
+            if (rp != null) sum.push('📝 보고서 제출 <b>' + rp + ' / ' + s.total + '</b>명');
             var gWhy = {};
             s.groups.forEach(function (g) {
                 g.members.forEach(function (m) {
@@ -767,6 +769,12 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('boardBig').hidden = true; });
     $('btnRefresh').addEventListener('click', function () { refresh(); });
     function watched() { return byId(state.watching); }
+    // 📝 보고서 최종 제출 수 (보고서 실험만 — 2026-12-09 가상 수업: '제출한 조'가 측정값만 세서 보고서를 내도 0)
+    //   noData 실험(교사 연수)은 측정값이 없어 '📤 측정값 보낸 조'를 보이지 않음
+    function hasReport(exp) { var e = CC.expInfo(exp); return !!(e && e.steps && e.steps.conclusion); }
+    function hasData(exp) { var e = CC.expInfo(exp); return !(e && e.noData); }
+    // 보고서 최종 제출한 학생 수: 학생 신호(progress rep: 1 쓰는 중 · 2 최종 제출)로 셈 — 보고서를 따로 읽지 않음(🔄 때만 읽기 원칙)
+    function repCount(st) { var n = 0, any = false; (st.students || []).forEach(function (x) { if (x.rep) any = true; if (x.rep === 2) n++; }); return any ? n : null; }
     function startWatch() { stopWatch(); refresh(); }
     function stopWatch() { clearTimeout(state.timer); state.timer = null; }
     // 학생 신호가 오면 바로 다시 그림 (Firestore 실시간)
@@ -988,7 +996,7 @@
         var joinedG = s.groups.filter(function (g) { return g.members.some(function (m) { return m.state && m.state.joined; }); });
         // 짧게 (띠가 두 줄이 되면 발표 화면이 작아짐): 보낸 조는 누르면 아직 안 보낸 조 번호
         return '<span title="들어온 학생">🧑‍🎓 ' + s.joined + ' / ' + s.total + '명</span>' +
-            (joinedG.length ? ' <details class="ct-pmore"><summary>📤 ' + s.submittedGroups + '/' + s.groups.length + '조</summary><div><p>' + (notSent.length ? '아직 안 보낸 조: ' + names(notSent.map(function (g) { return g.jo + '조'; })) : '모든 조가 보냈어요') + '</p></div></details>' : '');
+            (joinedG.length && hasData(st.exp) ? ' <details class="ct-pmore"><summary>📤 ' + s.submittedGroups + '/' + s.groups.length + '조</summary><div><p>' + (notSent.length ? '아직 안 보낸 조: ' + names(notSent.map(function (g) { return g.jo + '조'; })) : '모든 조가 보냈어요') + '</p></div></details>' : '');
     }
     function askOpen(on) {
         var c = watched(), si = c && CC.stageInfo(c.exp, c.stage, c.flow);
@@ -1418,15 +1426,16 @@
             '<div>들어온 학생<b>' + s.joined + ' / ' + s.total + '</b></div>' +
             '<div>활동 중<b>' + s.active + '</b></div>' +
             '<div>쉬는 중 (5분+)<b>' + s.idle + '</b></div>' +
-            '<div>제출한 조<b>' + s.submittedGroups + ' / ' + s.groups.length + '</b></div>';
+            (hasData(st.exp) ? '<div>측정값 보낸 조<b>' + s.submittedGroups + ' / ' + s.groups.length + '</b></div>' : '') +
+            (hasReport(st.exp) && repCount(st) != null ? '<div>보고서 제출<b>' + repCount(st) + ' / ' + s.total + '</b></div>' : '');
         $('groups').innerHTML = s.groups.map(function (g) {
-            var sub = g.sub, subTxt = sub && sub.rows ? '📤 ' + esc(CC.submissionText(st.exp, sub)) : '아직 제출 없음';
+            var sub = g.sub, subTxt = sub && sub.rows ? '📤 ' + esc(CC.submissionText(st.exp, sub)) : hasData(st.exp) ? '아직 측정값 안 보냄' : '';
             return '<section class="ct-group"><h3><span>' + esc(g.jo) + '조</span><span class="note">' + esc(g.code) + '</span></h3>' +
                 '<p class="ct-sub' + (sub && sub.rows ? ' done' : '') + '">' + subTxt + '</p>' +
                 g.members.map(function (m) {
                     var x = m.st, stt = m.state;
                     // 그 자리의 📱 폰 측정 화면은 따로 보냄 → '5 데이터 · 📱 폰으로 측정 중' (js/lab-store.js mergeSeats)
-                    var right = stt.joined ? esc(CC.stepName(st.exp, x.step, st.flow)) + (x.phone ? ' · ' + esc(CC.stepName(st.exp, x.phone.step, st.flow)) : '') + ' · 점 ' + (x.points == null ? '–' : x.points) + (x.submitted ? ' · ✅' : '') + '<br><span class="note">' + (stt.idle ? '💤 ' : '') + esc(CC.agoText(stt.ago)) + '</span>' : '아직 안 들어옴';
+                    var right = stt.joined ? esc(CC.stepName(st.exp, x.step, st.flow)) + (x.phone ? ' · ' + esc(CC.stepName(st.exp, x.phone.step, st.flow)) : '') + (hasData(st.exp) ? ' · 점 ' + (x.points == null ? '–' : x.points) : '') + (x.note ? ' · ' + esc(x.note) : '') + (x.submitted ? ' · ✅' : '') + '<br><span class="note">' + (stt.idle ? '💤 ' : '') + esc(CC.agoText(stt.ago)) + '</span>' : '아직 안 들어옴';
                     return '<button class="ct-mem ' + stt.cls + '" data-jo="' + esc(g.jo) + '" data-num="' + m.num + '"><b>' + m.num + '번</b><span class="ct-mem-r">' + right + '</span></button>';
                 }).join('') + '</section>';
         }).join('');

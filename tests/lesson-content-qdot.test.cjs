@@ -86,7 +86,7 @@ test('양자점 설명 장: 띠 틈 두 장(낱말 둘씩·계단 물음 먼저)
     assert.ok(th.length <= 8);
     // 학생이 자기 화면에서 고르거나 쓰는 장 = mode 'phone' (우리 생각 · 변인 카드 ①② · 측정 · 조별 결과 · 뺀 점 · 크기 설명)
     const phone = []; for (const st of Object.keys(lesson.stages)) lesson.stages[st].forEach(c => { if (c.mode === 'phone') phone.push(c.title); });
-    assert.deepEqual(phone, ['👀 먼저 보기', '🧪 실험 ① 가열 시간', '🧪 실험 ② 재료 비율', '✅ 재는 동안 점검', '🔢 조별 봉우리 변화 모으기', '⚠ 뺀 점은 왜 뺐나', '⚖️ "알갱이가 커져서"는 어디까지?']);
+    assert.deepEqual(phone, ['👀 먼저 보기', '🧪 실험 ① 가열 시간', '🧪 실험 ② 재료 비율', '③ 시료 재기 (폰)', '✅ 재는 동안 점검', '🔢 조별 봉우리 변화 모으기', '⚠ 뺀 점은 왜 뺐나', '✍️ 주장 · 증거 · 추론', '⚖️ "알갱이가 커져서"는 어디까지?', '📝 내는 곳은 하나']);   // 학생이 제 기기에서 하는 장은 ✍️ (2026-12-09 전체 기능 가상 수업)
     // 📱 응답 물음(2026-12-09 가상 수업 뒤): 전자칠판에 조 생각을 모으는 장 4개 — key 'my-qd-…' + resp, 모두 mode 'phone'
     const resp = []; for (const st of Object.keys(lesson.stages)) lesson.stages[st].forEach(c => { if (c.resp) { resp.push(c.key); assert.match(c.key, /^my-qd-/); assert.equal(c.mode, 'phone'); assert.ok(c.ask && c.reveal); } });
     assert.deepEqual(resp, ['my-qd-look', 'my-qd-shift', 'my-qd-mix', 'my-qd-size']);

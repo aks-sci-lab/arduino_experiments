@@ -319,7 +319,12 @@
             barMount: '#class-bar-mount',
             getStep: function () { return steps && steps.current ? steps.current() : ''; },
             getPoints: points,
-            getSubmitted: function () { return !!st.done; }
+            getSubmitted: function () { return !!st.done; },
+            // 📋 진행 상황에 3부 결과 한 줄 (2026-12-09 가상 수업: 3부 활동 결과가 교사 화면에 안 보임)
+            getNote: function () {
+                var w = st.made ? seedCheck().filter(function (t) { return t[0] === 'warn'; }).length : 0;
+                return (st.made ? '🌱 부탁 글' + (w ? ' ⚠' + w : ' ✓') : '🌱 –') + ' · 🌳 ' + (st.compared != null ? st.compared + '/' + CARDS.length : '–');
+            }
         });
     }
     drawChecks(); seedBoard.draw(); seedTips();

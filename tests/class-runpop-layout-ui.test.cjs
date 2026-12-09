@@ -111,7 +111,7 @@ test('진행 상황 팝업: 요약 → 챙길 팀 → 팀별 칸 · 오른쪽 �
         await T.waitForFunction(() => /🧑‍🎓/.test(document.getElementById('pJoined').textContent), null, { timeout: 15000 });
         await openPop();
         await T.waitForFunction(() => /들어온 학생/.test(document.getElementById('rpSum').textContent), null, { timeout: 15000 });
-        assert.match(await T.textContent('#rpSum'), /들어온 학생 3 \/ 6[\s\S]*📤 제출한 조 0 \/ 3/);
+        assert.match(await T.textContent('#rpSum'), /들어온 학생 3 \/ 6[\s\S]*📤 측정값 보낸 조 0 \/ 3/);
         assert.match(await T.textContent('#rpCare'), /1조[\s\S]*↩ 2번[\s\S]*3조[\s\S]*아직 아무도/, '챙길 조');
         assert.match(await T.textContent('#rpCellsH'), /조별/);
         const qc = await T.$$eval('#rpCells .ct-rp-cell', els => els.map(e => e.textContent));

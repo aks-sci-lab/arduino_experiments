@@ -46,6 +46,17 @@ test('규칙: 진행 신호 자리 — 폰 따로·자기 자리만 지우기 (�
         const base = { jo: 1, num: 2, group: c.groups[0].code, step: '', points: 0, submitted: false, device: '', lastSeen: firebase.firestore.FieldValue.serverTimestamp(), expireAt: new Date(Date.now() + 86400000) };
         await RUT.assertFails(raw.doc('labClasses/' + c.space + '/progress/1-2').set(Object.assign({ uid: 'lap1' }, base)));
         await RUT.assertFails(raw.doc('labClasses/' + c.space + '/progress/1-2-x').set(Object.assign({ uid: 'oth1' }, base)));
+        // 📋 진행 상황 한 줄(note, 40자): 쓰고 읽힘 · 너무 길면 규칙이 막음 (2026-12-09 연수 3부 결과)
+        assert.equal((await hb(L, { jo: 1, num: 1, step: 'conclusion', device: 'nlap111', note: '🌱 부탁 글 ⚠1 · 🌳 6/8' })).ok, true);
+        const until = async f => { for (let i = 0; i < 20; i++) { st = await T({ action: 'classStatus', space: c.space }); if (f(st.students[0])) return; await new Promise(r => setTimeout(r, 200)); } };   // 실시간 목록이 따라올 때까지
+        await until(x => x.note);
+        assert.equal(st.students[0].note, '🌱 부탁 글 ⚠1 · 🌳 6/8');
+        // 📝 보고서 상황(rep 1 쓰는 중 · 2 최종 제출): 교사 📋 이 보고서를 따로 읽지 않고 셈
+        assert.equal((await hb(L, { jo: 1, num: 1, step: 'conclusion', device: 'nlap111', rep: 2 })).ok, true);
+        await until(x => x.rep);
+        assert.equal(st.students[0].rep, 2);
+        await RUT.assertFails(raw.doc('labClasses/' + c.space + '/progress/1-2').set(Object.assign({ uid: 'oth1', rep: 5 }, base)));
+        await RUT.assertFails(raw.doc('labClasses/' + c.space + '/progress/1-2').set(Object.assign({ uid: 'oth1', note: 'x'.repeat(41) }, base)));
         // 조·번호 바꾸기: 다른 학생(oth1)이 2조 1번을 잘못 골랐다가 옮김 → 자기 옛 자리는 지워짐
         assert.equal((await hb(O, { jo: 2, num: 1, device: 'noth111' })).ok, true);
         const lv = await O({ action: 'leaveSeat', class: c.classCode, space: c.space, jo: 2, num: 1 });
