@@ -28,7 +28,7 @@
 ## 시험
 
 ```
-node tools/run-tests.cjs all          # 계산 → 화면 → 카메라 화면(하나씩) → 규칙. 하나만: calc | ui | heavy | rules
+node tools/run-tests.cjs all          # 계산 → 화면 → 카메라 화면(하나씩) → 규칙. 하나만: calc | ui | heavy | rules, 고친 것만: --only 'lesson|present'
 python3 -I -m unittest discover -s tests -p 'test_*.py'
 # 규칙 시험은 에뮬레이터 안에서만 돈다(밖에서는 건너뜀 △): firebase emulators:exec --only firestore "node tools/run-tests.cjs rules --strict"
 ```

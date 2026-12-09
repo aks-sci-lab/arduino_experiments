@@ -88,7 +88,9 @@ test('판정: 건너뛴 시험은 --strict 에서 실패, 시험이 0개인 파�
 });
 
 test('명령 줄: 값 읽기와 --list', () => {
-    assert.deepEqual(RT.parseArgs(['ui', '--strict', '--shard', '2/3', '--jobs', '2']), { kind: 'ui', jobs: 2, shard: '2/3', strict: true, list: false });
+    assert.deepEqual(RT.parseArgs(['ui', '--strict', '--shard', '2/3', '--jobs', '2']), { kind: 'ui', jobs: 2, shard: '2/3', only: '', strict: true, list: false });
+    assert.equal(RT.parseArgs(['all', '--only', 'lesson|present']).only, 'lesson|present');
+    assert.throws(() => RT.parseArgs(['all', '--only', '(']));
     assert.throws(() => RT.parseArgs([]), /무엇을 돌릴지/);
     assert.throws(() => RT.parseArgs(['everything']), /무엇을 돌릴지/);
     assert.throws(() => RT.parseArgs(['calc', '--jobs', '0']), /--jobs/);
@@ -101,6 +103,11 @@ test('명령 줄: 값 읽기와 --list', () => {
     const rows = list.stdout.trim().split('\n').map(l => l.split('\t'));
     assert.equal(rows.length, fs.readdirSync(__dirname).filter(f => f.endsWith('.test.cjs')).length);
     assert.ok(rows.some(r => r[0] === 'calc' && r[1] === 'run-tests.test.cjs'));
+    const some = run(['all', '--list', '--only', '^run-tests']);
+    assert.equal(some.stdout.trim(), 'calc\trun-tests.test.cjs');
+    const none = run(['calc', '--only', 'no-such-test-file']);
+    assert.equal(none.status, 1, '돌린 시험이 없으면 실패');
+    assert.match(none.stdout, /돌릴 시험 파일이 없어요/);
     const bad = run(['nothing']);
     assert.equal(bad.status, 2);
     assert.match(bad.stderr, /무엇을 돌릴지/);

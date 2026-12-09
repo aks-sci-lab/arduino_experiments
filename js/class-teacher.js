@@ -599,7 +599,12 @@
         var nx = si.gate[si.n], from = state.sub;
         setStage(si.n + 1).then(function (ok) {
             // 📋 진행 상황 팝업(발표 보기 위)에서 열었으면: 발표 화면도 그 단계 설명 첫 장부터 (띠의 ▶ 다음 단계와 같게)
-            if (ok && from === 'present' && state.sub === 'present' && watched() === c && pres.space) { lessonStart(nx, 0); return; }
+            if (ok && from === 'present' && state.sub === 'present' && watched() === c && pres.space) {
+                // 띠의 ▶·Enter(openNext)로 열었으면 그 단계 첫 장이 이미 떠 있다 → 저장이 끝난 뒤 다시 첫 장을 띄우지 않고 지금 장을 그대로 맞춤
+                //  (2026-12-10: 저장이 끝나기 전에 연 풀이가 닫히고 넘긴 장이 첫 장으로 되돌아가던 문제, tests/present-open-next-ui.test.cjs)
+                if (lesson.on && lesson.gate === nx) lessonRender(); else lessonStart(nx, 0);
+                return;
+            }
             if (!ok || from !== 'run' || state.sub !== 'run' || watched() !== c) return;
             hasSlides(c, nx).then(function (yes) { if (yes && state.sub === 'run' && watched() === c) go(c.space, 'present'); });
         });

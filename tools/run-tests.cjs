@@ -12,6 +12,7 @@
 //   --shard i/n   시험 파일을 n 묶음으로 나눈 것 가운데 i 번째만 (PR 자동 시험이 화면 시험을 나눠 돌릴 때)
 //   --strict      건너뛴 시험이 하나라도 있으면 실패. PR 자동 시험은 늘 이렇게 돌린다
 //                 (Playwright·에뮬레이터가 안 깔려 시험이 조용히 건너뛰어지는 것을 막음)
+//   --only 글자   파일 이름에 그 글자(정규식)가 들어간 시험만 (실패한 것만 다시 돌릴 때: --only 'lesson|present')
 //   --list        돌릴 파일 이름만 보여 줌
 //
 // 시험 파일은 저마다 따로 돌리고(node --test 파일), 파일마다 결과와 걸린 시간을 한 줄씩 보여 준다.
@@ -130,13 +131,14 @@ function defaultJobs(kind) {
 }
 
 function parseArgs(argv) {
-    const opt = { kind: '', jobs: 0, shard: '', strict: false, list: false };
+    const opt = { kind: '', jobs: 0, shard: '', only: '', strict: false, list: false };
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
         if (a === '--strict') opt.strict = true;
         else if (a === '--list') opt.list = true;
         else if (a === '--jobs') { opt.jobs = Number(argv[++i]); if (!(Number.isInteger(opt.jobs) && opt.jobs >= 1)) throw new Error('--jobs 는 1 이상의 정수로 적어요'); }
         else if (a === '--shard') opt.shard = String(argv[++i]);
+        else if (a === '--only') { opt.only = String(argv[++i] || ''); new RegExp(opt.only); }
         else if (!opt.kind) opt.kind = a;
         else throw new Error('모르는 값: ' + a);
     }
@@ -150,7 +152,9 @@ async function main(argv) {
     const kinds = opt.kind === 'all' ? KINDS : [opt.kind];
     const all = [];
     for (const kind of kinds) {
-        const files = shard(groups[kind], opt.shard);
+        const only = opt.only ? new RegExp(opt.only) : null;
+        const files = shard(groups[kind], opt.shard).filter(f => !only || only.test(f));
+        if (only && !files.length) continue;
         if (opt.list) { files.forEach(f => console.log(kind + '\t' + f)); continue; }
         const jobs = opt.jobs || defaultJobs(kind);
         console.log('\n== ' + NAMES[kind] + ': 파일 ' + files.length + '개, 동시에 ' + jobs + '개 ==');
@@ -163,6 +167,8 @@ async function main(argv) {
         res.forEach(r => { r.kind = kind; all.push(r); });
     }
     if (opt.list) return 0;
+    // 돌린 시험이 하나도 없으면 통과가 아니라 실패 (--only 를 잘못 적었거나 묶음이 비었을 때 조용히 지나가지 않게)
+    if (!all.length) { console.log('돌릴 시험 파일이 없어요' + (opt.only ? ' (--only ' + opt.only + ')' : '')); return 1; }
 
     const failed = all.filter(r => verdict(r, opt.strict) === 'fail');
     const skipped = all.filter(r => r.skipped > 0);
