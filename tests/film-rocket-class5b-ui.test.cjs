@@ -102,8 +102,7 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         const E = await join('하늘가족');
         await E.evaluate(() => { const s = window.__filmRocket.state(); Object.assign(s.t1, { changed: 'temp', plan: [20, 10], value: 10, trials: [{ value: 20, y: 14.4 }, { value: 20, y: 14.4 }, { value: 10, y: 16.5 }, { value: 10, y: 16.7 }] }); });
         await lesson('end', 1, 'end-cause', []);
-        await go(E, 'q-gas');   // 늦게 들어온 팀: 지나간 퀴즈 하나 먼저 (한 장에 하나)
-        await E.click('.ev-choice[data-k="ok"]');
+        // 정리(4분)에서는 늦게 들어온 팀도 지나간 퀴즈로 한 화면 더 돌지 않음 (2026-12-09 전체 기능 가상 수업, 그 앞 차시에서는 그대로 먼저 띄움)
         await go(E, 'end-sentence');
         const box = E.locator('[data-concl="t1"]');
         assert.match(await box.textContent(), /물의 온도를 20 °C → 10 °C 로 줄였더니/, '조사');
