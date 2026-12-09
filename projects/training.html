@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/lab-base.css">
+    <script src="../js/lab-ui.js"></script>
+    <title>교사 연수 — 웹앱 하나로 끝내는 과학실험 수업</title>
+    <link rel="stylesheet" href="../css/class-share.css">
+    <link rel="stylesheet" href="../css/training.css">
+</head>
+<body>
+<!-- 참여 교사 노트북 화면 (2026-12-09 선생님 요청 '연수용 웹페이지').
+     전자칠판 설명은 교사 화면 🎬 발표 보기(js/lesson-content/training.js), 이 화면은 활동·응답만.
+     수업(?c=)으로 들어오면 선생님이 연 단계만 열리고, 응답 장을 띄우면 위에 답 칸이 뜸(js/class-share.js). -->
+<div class="wrap">
+    <a class="back" href="../index.html">← 메인 페이지</a>
+    <h1>🧑‍🏫 웹앱 하나로 끝내는 과학실험 수업</h1>
+    <div id="class-bar-mount"></div>
+
+    <nav class="steps" role="tablist" aria-label="연수 순서">
+        <button role="tab" data-step="intro"><b>0</b><span>시작</span></button>
+        <button role="tab" data-step="p1"><b>1</b><span>학생으로</span></button>
+        <button role="tab" data-step="p2"><b>2</b><span>교사 눈으로</span></button>
+        <button role="tab" data-step="p3"><b>3</b><span>만들어 보기</span></button>
+        <button role="tab" data-step="wrap"><b>4</b><span>마무리</span></button>
+    </nav>
+
+    <!-- ===================== 시작 ===================== -->
+    <section class="step-panel" data-step="intro" hidden>
+        <div class="tr-split">
+            <div class="card tr-child">
+                <h2>🧒 AI 는 이런 아이예요</h2>
+                <p class="tr-big">뭐든 할 수 있지만<br><b>우리 교실 사정은 몰라요.</b></p>
+                <figure class="tr-fig"><svg viewBox="0 0 340 170" role="img" aria-label="무엇이든 할 수 있다고 말하는 아이와, 물음표가 붙은 우리 교실"><circle cx="80" cy="62" r="34" fill="#ffe0b2" stroke="#37474f" stroke-width="3"/><circle cx="68" cy="58" r="4" fill="#37474f"/><circle cx="92" cy="58" r="4" fill="#37474f"/><path d="M66 76 Q80 88 94 76" stroke="#37474f" stroke-width="3" fill="none"/><path d="M46 150 Q80 96 114 150 Z" fill="#90caf9" stroke="#37474f" stroke-width="3"/><rect x="116" y="14" width="124" height="40" rx="12" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/><text x="178" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#1565c0">다 할 수 있어요!</text><rect x="232" y="76" width="96" height="78" rx="6" fill="#fff8e1" stroke="#37474f" stroke-width="3"/><path d="M232 76 L280 50 L328 76" fill="#ffcc80" stroke="#37474f" stroke-width="3"/><text x="280" y="126" text-anchor="middle" font-size="40" font-weight="700" fill="#c62828">?</text><text x="280" y="168" text-anchor="middle" font-size="14" fill="#37474f">우리 교실</text></svg></figure>
+                <p class="note">우리 학교 · 우리 학생 · 우리 코드를 모르고, 모르는 것도 아는 듯 말해요.</p>
+            </div>
+            <div class="card">
+                <h2>🤔 이런 아이에게 일을 맡기려면?</h2>
+                <div class="tr-three" data-lesson-answer="tr-three">
+                    <div class="tr-pill rule"><span>🔒</span><b>꼭 지킬 규칙은 적게</b><small>어기면 되돌리기 어려운 것만</small></div>
+                    <div class="tr-pill goal"><span>🎯</span><b>이룰 결과는 정확하게</b><small>숫자·사진으로 '끝'을 정해요</small></div>
+                    <div class="tr-pill check"><span>✅</span><b>확인은 반드시</b><small>시험 · 가상 수업 · 사람 승인</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="card tr-plan">
+            <h2>🗺 오늘 순서 <small class="note">(약 2시간 · 20~30명 · 4명 1조 가정)</small></h2>
+            <ol class="tr-steps-row">
+                <li><b>1부</b> 학생이 되어 체험<small>30분</small></li>
+                <li><b>2부</b> 교사 화면 뜯어보기<small>25분</small></li>
+                <li><b>3부</b> 만들어 보기 (갈래)<small>40분</small></li>
+                <li><b>마무리</b> 우리 학교에서 해 볼 것<small>15분</small></li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ===================== 1부 학생으로 ===================== -->
+    <section class="step-panel" data-step="p1" hidden>
+        <div class="tr-split">
+            <div class="card">
+                <h2>🎓 지금부터 여러분은 고2 학생</h2>
+                <p>앞 화면 QR 을 찍거나, 수업 코드를 넣어 <b>플랑크 상수</b> 수업에 들어가요.</p>
+                <form id="tr-join" class="tr-join" autocomplete="off">
+                    <label>수업 코드 <input id="tr-code" inputmode="numeric" placeholder="예: 2-4821" maxlength="7" aria-label="플랑크 수업 코드"></label>
+                    <button type="submit" class="tr-btn">🎓 학생으로 들어가기</button>
+                </form>
+                <p class="note">새 탭에서 열려요. 조·번호만 고르고 이름은 넣지 않아요. 체험이 끝나면 이 탭으로 돌아와요.</p>
+            </div>
+            <div class="card">
+                <h2>👀 체험하며 볼 것 <small class="note">보이면 눌러요</small></h2>
+                <div class="tr-checks" data-list="p1"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== 2부 교사 눈으로 ===================== -->
+    <section class="step-panel" data-step="p2" hidden>
+        <div class="tr-split">
+            <div class="card">
+                <h2>🔍 같은 수업을 교사 눈으로</h2>
+                <a class="tr-btn tr-wide" href="class-teacher.html?demo=1" target="_blank" rel="noopener">🧪 개발자 모드 열기 (새 탭)</a>
+                <p class="note">로그인 없이 예시 수업이 보여요. 진짜 학생 자료에는 닿지 않아요. 예시 수업 하나 → <b>🎬 발표 보기</b>를 눌러요.</p>
+                <h3>찾아볼 것 <small class="note">찾으면 눌러요</small></h3>
+                <div class="tr-checks" data-list="p2"></div>
+            </div>
+            <div class="card">
+                <h2>🎯 좋은 수업은 어떻게 판정할까?</h2>
+                <div data-lesson-answer="tr-criteria">
+                    <p class="tr-big"><b>수업 전에</b> 성공 기준을 숫자로,<br>그 표로만 판정해요.</p>
+                    <table class="tr-table">
+                        <caption>실제 예: 플랑크 가상 수업 기준 (13개 중 4개)</caption>
+                        <thead><tr><th>기준</th><th>목표</th></tr></thead>
+                        <tbody>
+                            <tr><td>칠판 글이 넘치는 장</td><td>0장</td></tr>
+                            <tr><td>응답 물음에 답한 조</td><td>조 수와 같음</td></tr>
+                            <tr><td>50분 안에 잰 LED</td><td>5개</td></tr>
+                            <tr><td>단위 실수를 찾은 조</td><td>모두</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="note">판정: 풀림 10 · 절반 3 → 고친 뒤 13 모두 풀림</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== 3부 만들어 보기 ===================== -->
+    <section class="step-panel" data-step="p3" hidden>
+        <nav class="subtabs" id="tr-p3tabs">
+            <button type="button" data-tab="seed">🌱 처음이에요 <small>부탁 글 쓰기</small></button>
+            <button type="button" data-tab="tree">🌳 써 봤어요 <small>하네스 규칙 고르기</small></button>
+        </nav>
+
+        <!-- 🌱 부탁 글 세 칸 -->
+        <div class="tab-panel" data-tab="seed">
+            <div class="tr-split">
+                <div class="card">
+                    <h2>🌱 Claude 에게 부탁 글 쓰기</h2>
+                    <label class="tr-task">할 일
+                        <select id="tr-task">
+                            <option>플랑크 설명 장 '먼저 보기' 물음을 중학생도 알게 쉽게 고쳐 줘</option>
+                            <option>열평형 수업에 학생이 답하는 물음 하나를 더해 줘</option>
+                            <option>로켓 정리 장의 글을 더 짧게 줄여 줘</option>
+                            <option value="">✏️ 직접 쓰기</option>
+                        </select>
+                    </label>
+                    <input id="tr-task-own" class="tr-own" placeholder="할 일을 직접 써요" hidden maxlength="120">
+                    <p class="note">아래 조각을 <b>끌어서</b> 오른쪽 칸에 놓아요 (누른 뒤 칸을 눌러도 돼요).</p>
+                    <div class="tr-tray" id="tr-tray" aria-label="부탁 글 조각"></div>
+                    <div class="tr-addrow">
+                        <input id="tr-own-chip" placeholder="조각 직접 만들기" maxlength="60" aria-label="조각 직접 만들기">
+                        <button type="button" class="tr-btn secondary" id="tr-add-chip">➕</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="tr-zones" id="tr-zones">
+                        <div class="tr-zone rule" data-zone="rule"><h3>🔒 꼭 지킬 것 <small>적게</small></h3><div class="tr-drop"></div></div>
+                        <div class="tr-zone goal" data-zone="goal"><h3>🎯 이룰 결과 <small>숫자로</small></h3><div class="tr-drop"></div></div>
+                        <div class="tr-zone check" data-zone="check"><h3>✅ 확인 방법 <small>반드시</small></h3><div class="tr-drop"></div></div>
+                    </div>
+                    <div class="tr-row">
+                        <button type="button" class="tr-btn" id="tr-make">📝 부탁 글 보기</button>
+                        <button type="button" class="tr-btn secondary" id="tr-seed-reset">↺ 처음으로</button>
+                    </div>
+                    <div id="tr-seed-tips" class="tr-tips" role="status"></div>
+                    <div class="tr-done-row"><button type="button" class="tr-btn ok tr-done">✅ 다 했어요</button><span class="note tr-done-msg" role="status"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🌳 규칙 카드 고르기 -->
+        <div class="tab-panel" data-tab="tree">
+            <div class="tr-split tr-sort">
+                <div class="card">
+                    <h2>🌳 예전 안내문의 줄, 어디에 둘까요?</h2>
+                    <p class="note">예전 <code>AGENTS.md</code> 450줄에서 뽑은 12줄이에요. 끌어서 네 칸에 나눠 놓아요.</p>
+                    <div class="tr-tray" id="tr-cards" aria-label="규칙 카드"></div>
+                </div>
+                <div class="card">
+                    <div class="tr-zones four" id="tr-bins">
+                        <div class="tr-zone rule" data-zone="rule"><h3>🔒 꼭 지킬 것 <small id="tr-rule-n">0 / 7</small></h3><div class="tr-drop"></div></div>
+                        <div class="tr-zone goal" data-zone="goal"><h3>🎯 결과 기준</h3><div class="tr-drop"></div></div>
+                        <div class="tr-zone check" data-zone="check"><h3>✅ 확인</h3><div class="tr-drop"></div></div>
+                        <div class="tr-zone drop" data-zone="drop"><h3>🗑 빼도 됨 <small>기록은 다른 파일로</small></h3><div class="tr-drop"></div></div>
+                    </div>
+                    <div class="tr-row">
+                        <button type="button" class="tr-btn" id="tr-compare">🔎 새 안내문과 맞춰 보기</button>
+                        <button type="button" class="tr-btn secondary" id="tr-slim">📄 새 안내문 (68줄)</button>
+                        <button type="button" class="tr-btn secondary" id="tr-tree-reset">↺</button>
+                    </div>
+                    <div id="tr-tree-msg" class="tr-tips" role="status"></div>
+                    <div class="tr-shortcut" data-lesson-answer="tr-shortcut"><b>⚠ 결과만 정하면:</b> "시험을 통과시켜" → 시험 자체를 고쳐 버려요. 그래서 ✅ 칸이 꼭 있어야 해요.</div>
+                    <div class="tr-done-row"><button type="button" class="tr-btn ok tr-done">✅ 다 했어요</button><span class="note tr-done-msg" role="status"></span></div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ===================== 마무리 ===================== -->
+    <section class="step-panel" data-step="wrap" hidden>
+        <div class="tr-split">
+            <div class="card">
+                <h2>🧒 다시, 아이에게 일 맡기기</h2>
+                <div class="tr-three">
+                    <div class="tr-pill rule"><span>🔒</span><b>꼭 지킬 규칙은 적게</b><small>3부 안내문: 450줄 → 68줄, 꼭 지킬 것 6개</small></div>
+                    <div class="tr-pill goal"><span>🎯</span><b>이룰 결과는 정확하게</b><small>1부에서 본 장치: 한 장 80자 · 응답이 앞 화면에</small></div>
+                    <div class="tr-pill check"><span>✅</span><b>확인은 반드시</b><small>2부 기준표 · 가상 수업 · 머지 전 승인</small></div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>📝 오늘 내가 만든 것</h2>
+                <div id="tr-mine"></div>
+                <p class="note">이 브라우저에만 남아요. 서버로 보내지 않아요 (응답 물음의 답만 선생님 화면에 모여요).</p>
+                <p><a href="../index.html">🏠 센서 기반 실험실</a> · <a href="class-teacher.html?demo=1" target="_blank" rel="noopener">🧪 개발자 모드</a></p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- 팝업 하나 (부탁 글·새 안내문·카드 설명) -->
+<dialog id="tr-pop" class="tr-pop" aria-labelledby="tr-pop-h">
+    <h2 id="tr-pop-h"></h2>
+    <div id="tr-pop-body"></div>
+    <div class="tr-row"><button type="button" class="tr-btn" id="tr-pop-copy" hidden>📋 복사</button><button type="button" class="tr-btn secondary" id="tr-pop-close">닫기</button></div>
+</dialog>
+
+<script src="../js/pendulum-config.js"></script>
+<script src="../js/pendulum-cloud.js"></script>
+<script src="../js/lab-store.js"></script>
+<script src="../js/class-cloud.js"></script>
+<script src="../js/class-share.js"></script>
+<script src="../js/training.js"></script>
+</body>
+</html>
