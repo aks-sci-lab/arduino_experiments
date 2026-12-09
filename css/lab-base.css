@@ -152,7 +152,7 @@ a.pick-card:hover, .pick-card:has(a:hover) { border-color: var(--c-primary); box
    <section class="step-panel" data-step="purpose">…<div class="step-next"><button data-go="theory">다음: 2. 이론 →</button></div></section>
    단계 이름(고정): 1 목적 · 2 이론 · 3 준비물 · 4 과정 · 5 데이터 · 6 결과 · 7 결론 */
 .steps {
-    position: sticky; top: 0; z-index: 10;
+    position: sticky; top: var(--cs-band-h, 0px); z-index: 10;
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-1);
     margin: 0 0 var(--sp-2); padding: 6px 0; background: var(--c-bg);
 }
@@ -323,3 +323,48 @@ html.lab-present body > .wrap, html.lab-present body > main { max-width: none; }
     max-width: calc(100% - 48px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pick-card:has(.subj) .ic { margin-right: 4.5rem; }
+
+/* ---------- 화면 비율에 맞춘 배치 (2026-12-09 사용자 결정 '화면은 비율에 맞춰서 표시하게해') ----------
+   가로로 넓은 화면(폭 1000px 이상 + 가로가 세로보다 김: 노트북·태블릿 가로)만 바뀐다. 폰·태블릿 세로는 예전 한 칸 그대로.
+   ① 폭: 단계형 페이지 폭 --w-step 860px → 1440px
+   ② 머리 한 줄: js/lab-ui.js tidyHead 가 만든 .lab-head (← 메인 · 제목 · 이 기기 · 진행 방법)
+   ③ 두 칸 작업대: 입력·표는 왼쪽(.lab-main), 그래프는 오른쪽(.lab-side, 스크롤해도 단계 탭 아래에 붙어 있음).
+      넓은 화면 자리는 DOM 순서와 상관없이 grid-area 로 정함 → 좁은 화면 순서는 HTML 순서
+      <div class="lab-split">
+        <div class="lab-main">…입력·기록 단추·표…</div>
+        <div class="lab-side">…<canvas class="chart">… 그래프 설정…</div>
+      </div>
+      좁은·세로 화면에서는 main 다음에 side 가 이어지는 한 칸. */
+.lab-head > h1 { margin-top: 0; }
+.lab-side > :first-child { margin-top: 0; }
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    :root { --w-step: 1440px; }
+    .lab-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-2); }
+    .lab-head > h1 { margin: 0; }
+    .lab-head > a.back { margin: 0; }
+    .lab-head > .flow-pick { margin: 0 0 0 auto; flex-wrap: nowrap; }
+    .lab-head > .flow-pick button { flex: none; white-space: nowrap; }
+    .lab-head > :not(a):not(h1) { margin-top: 0; margin-bottom: 0; }
+    .lab-head > :last-child:not(h1):not(.flow-pick) { margin-left: auto; }
+    /* 수업 없이 연 화면의 'CSV 불러오기' 칸은 한 줄로 */
+    .cs-solo-box { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
+    .cs-solo-box > p.cs-note { flex: 1 1 320px; margin: 0; }
+    .lab-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "main side"; gap: var(--sp-4); align-items: start; }
+    .lab-split > .lab-main { grid-area: main; min-width: 0; }
+    .lab-split > .lab-side { grid-area: side; min-width: 0; }
+    /* .main-wide: 왼쪽(장면·카메라)을 더 넓게 — 오른쪽은 단추·안내 (HTML 에서 .lab-side 를 먼저 두면 좁은 화면에서 안내가 위) */
+    .lab-split.main-wide { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+    .lab-side {
+        position: sticky; top: calc(var(--cs-band-h, 0px) + 64px);
+        max-height: calc(100vh - var(--cs-band-h, 0px) - 72px); overflow: auto;
+    }
+    .lab-side canvas.chart, .lab-side canvas.chart.small { height: clamp(260px, 48vh, 520px); }
+    /* .even: 두 칸이 같은 무게(그래프 둘 나란히) — 오른쪽을 붙여 두지 않음 */
+    .lab-split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .lab-split.even > .lab-side { position: static; max-height: none; overflow: visible; }
+    .lab-split.even canvas.chart { height: clamp(260px, 42vh, 420px); }
+    .lab-split > div > .card:first-child { margin-top: 0; }
+}
+html.lab-present .lab-split { display: block; }
+html.lab-present .lab-side { position: static; max-height: none; overflow: visible; }
+@media print { .lab-split { display: block; } .lab-side { position: static; max-height: none; overflow: visible; } }

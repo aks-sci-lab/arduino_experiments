@@ -1,7 +1,7 @@
 /* 이상기체 상태 방정식 실험 페이지 (플랑크 상수 실험 페이지와 같은 모양) */
 * { box-sizing: border-box; }
 body { display: block; font-family: var(--font); background: #f4f6f8; margin: 0; padding: 12px; color: #222; }
-.wrap { max-width: 860px; margin: 0 auto; }
+.wrap { max-width: var(--w-step, 860px); margin: 0 auto; }
 h1 { font-size: 1.35em; margin: 4px 0 8px; }
 h2 { font-size: 1.05em; margin: 0 0 10px; }
 .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
