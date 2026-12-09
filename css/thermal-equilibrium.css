@@ -92,3 +92,5 @@ details.th-purpose > summary { min-height: 44px; display: flex; align-items: cen
     .lab-side .th-chart-box { height: clamp(280px, 48vh, 520px); }
     .lab-side .th-chart-box:first-child { margin-top: 0; }
 }
+/* 열손실률 음수 = 측정 오차 표시 (js/thermal-equilibrium.js) */
+.warn-neg { color: var(--c-danger); font-weight: 700; }

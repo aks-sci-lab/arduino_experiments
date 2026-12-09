@@ -33,12 +33,12 @@
         '<path d="M232 76 L280 50 L328 76" fill="#ffcc80" stroke="#37474f" stroke-width="3"/>' +
         '<text x="280" y="126" text-anchor="middle" font-size="40" font-weight="700" fill="#c62828">?</text>' +
         '<text x="280" y="168" text-anchor="middle" font-size="14" fill="#37474f">우리 교실</text></svg>';
-    // AGENTS.md 450줄(진행 기록 68 %) → 68줄
-    var SVG_SLIM = '<svg viewBox="0 0 340 150" role="img" aria-label="예전 안내문 450줄 가운데 진행 기록이 68 퍼센트, 새 안내문은 68줄">' +
+    // AGENTS.md 450줄(진행 기록 68 %) → 약 100줄
+    var SVG_SLIM = '<svg viewBox="0 0 340 150" role="img" aria-label="예전 안내문 450줄 가운데 진행 기록이 68 퍼센트, 새 안내문은 약 100줄">' +
         '<g font-size="14" font-family="sans-serif" fill="#37474f">' +
         '<text x="8" y="44">예전</text><rect x="56" y="24" width="270" height="32" fill="#cfd8dc"/><rect x="56" y="24" width="184" height="32" fill="#ef9a9a"/>' +
         '<text x="148" y="45" text-anchor="middle" font-weight="700" fill="#b71c1c">지난 기록 68 %</text><text x="300" y="45" text-anchor="middle" font-weight="700">450줄</text>' +
-        '<text x="8" y="104">새</text><rect x="56" y="84" width="41" height="32" fill="#a5d6a7"/><text x="106" y="105" font-weight="700" fill="#1b5e20">68줄 · 꼭 지킬 것 6개</text>' +
+        '<text x="8" y="104">새</text><rect x="56" y="84" width="60" height="32" fill="#a5d6a7"/><text x="124" y="105" font-weight="700" fill="#1b5e20">약 100줄 · 꼭 지킬 것 6개</text>' +
         '</g></svg>';
 
     var lesson = {
@@ -126,7 +126,7 @@
                 { kind: 'concept', min: 3, title: '📏 흐린 말을 숫자로',
                     body: '<p>"분량이 많아" → <b>한 장 80자 · 8장 · 45분</b></p><p>로켓 설명 장 27 → 18장</p>',
                     note: '"직관적으로" → "375px 에서 가로 스크롤 0 · 단추 44px". 결과를 정확하게 = 확인할 수 있게.' },
-                { kind: 'concept', min: 3, title: '🌳 우리 하네스: 450줄 → 68줄',
+                { kind: 'concept', min: 3, title: '🌳 우리 하네스: 450줄 → 약 100줄',
                     body: '<p>안내문의 68 % 가 지난 기록이었어요.</p><p>빼도 AI 는 똑같이 잘해요.</p>',
                     img: SVG_SLIM,
                     note: '예전 AGENTS.md 는 약 23만 자, 매 세션 통째로 읽었습니다. 새 안내문은 꼭 지킬 것 6개 + 작업 순서 + 더 읽을 곳 표. 같은 순서를 다섯 곳에 따로 적어 서로 부딪히던 줄도 사라졌습니다.' },

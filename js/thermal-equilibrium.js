@@ -567,10 +567,12 @@
                 '<td>' + (a.eqTime != null ? a.eqTime.toFixed(1) : '미도달') + '</td>' +
                 '<td>' + (a.qLost != null ? a.qLost.toLocaleString() : '–') + '</td>' +
                 '<td>' + (a.qGained != null ? a.qGained.toLocaleString() : '–') + '</td>' +
-                '<td>' + (a.lossPct != null ? a.lossPct.toFixed(1) + '%' : '–') + '</td>' +
+                // 열손실률이 음수 = 얻은 열이 잃은 열보다 큼 → 실제로는 생길 수 없으니 측정 오차(온도·질량 읽기, 센서 위치)로 표시 (2026-12-09 가상 수업)
+                '<td>' + (a.lossPct == null ? '–' : a.lossPct < 0 ? '<span class="warn-neg" title="얻은 열이 잃은 열보다 큼 — 측정 오차">⚠ ' + a.lossPct.toFixed(1) + '%<br><small>측정 오차</small></span>' : a.lossPct.toFixed(1) + '%') + '</td>' +
                 '</tr>';
         }).join('');
-        $('resSummary').textContent = '요약: ' + summaries.join(' | ');
+        const neg = list.some(r => { const a = M.analyzeRun(r.samples, r.meta); return a.lossPct != null && a.lossPct < 0; });
+        $('resSummary').textContent = '요약: ' + summaries.join(' | ') + (neg ? ' · ⚠ 열손실률이 음수(−)인 회차는 얻은 열이 잃은 열보다 크게 잰 것이에요. 실제로는 생길 수 없으니 측정 오차(온도 읽기·질량·센서 위치)를 찾아봐요.' : '');
         renderRepeats(list);
 
         // 고2 심화 표
