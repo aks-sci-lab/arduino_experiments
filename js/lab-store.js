@@ -1433,7 +1433,10 @@
     function demoOn() { return DEMO_ON; }
     var demoState = null;
     function demoPad(s) { return ('cdemo' + s + '000000000000000000000000').slice(0, 24); }
-    var DEMO_CLASSES = [
+    /* 예시 수업 목록 = 수업 실험 목록(js/class-cloud.js EXPS)에서 저절로: 단계를 하나씩 여는 실험(보고서 실험·행사형·연수)마다 하나.
+       새 실험은 여기에 줄을 더하지 않는다 (리빌딩 0단계 ③, 2026-12-10 — 여러 대화가 이 목록 같은 자리에 한 줄씩 더해 번번이 충돌했음).
+       DEMO_SET 은 2026-12-09 까지 손으로 넣은 수업의 반·인원·조 크기·코드와 순서를 그대로 지키려는 것. 새 실험은 기본값(18명 · 3명씩, 팀 실험은 6팀)으로 뒤에 붙는다 */
+    var DEMO_SET = [
         { exp: 'planck', ban: 2, n: 24, size: 3, code: '2-0001' },
         { exp: 'qdot', ban: 3, n: 18, size: 3, code: '3-0002' },
         { exp: 'thermal', ban: 1, n: 18, size: 3, code: '1-0003' },
@@ -1446,11 +1449,26 @@
         { exp: 'training', ban: 1, n: 24, size: 4, code: '1-0009' },
         { exp: 'vrocket', ban: 3, n: 18, size: 3, code: '3-0008' }
     ];
+    function demoClasses(CCl) {
+        var out = DEMO_SET.slice(), has = {}, used = {};
+        if (!CCl || !CCl.EXPS || !CCl.gateSteps) return out;   // 실험 목록을 못 읽는 곳(계산 시험 등)에서는 손으로 넣은 것만
+        out = out.filter(function (d) { return !!CCl.EXPS[d.exp]; });
+        out.forEach(function (d) { has[d.exp] = 1; used[d.code] = 1; });
+        var k = 0;
+        Object.keys(CCl.EXPS).forEach(function (exp) {
+            if (has[exp] || !CCl.gateSteps(exp)) return;   // 한 화면 실험(단계를 열지 않음)은 예시 수업 없음
+            var ban = 1 + k % 3, code;
+            do { k++; code = ban + '-' + ('0000' + (100 + k)).slice(-4); } while (used[code]);
+            used[code] = 1;
+            out.push(CCl.EXPS[exp].team ? { exp: exp, ban: ban, n: 6, size: 1, code: code, team: true } : { exp: exp, ban: ban, n: 18, size: 3, code: code });
+        });
+        return out;
+    }
     var DEMO_TEAMS = ['번개', '별똥별', '우주선', '해바라기', '돌고래', '무지개'];
     var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜져요', '파장이 짧을수록 커요', '잘 모르겠어요', '측정할 때 손이 떨림', '온도 때문에', '그래프가 직선이라서'];
     function demoSeed(db) {
         var now = db.now(), until = new Date(now.getTime() + TTL_DAYS * 86400000), CCl = typeof window !== 'undefined' ? window.ClassCloud : null;
-        DEMO_CLASSES.forEach(function (d, k) {
+        demoClasses(CCl).forEach(function (d, k) {
             var space = demoPad(d.exp), four = d.code.split('-')[1];
             var groups = splitGroups(d.n, d.size).map(function (m, i) { return { jo: i + 1, code: d.ban + '-' + (i + 1) + '-' + four, size: m }; });
             var rec = { owner: DEMO_TEACHER.uid, classCode: d.code, ban: d.ban, nStudents: d.n, groupSize: d.size, exp: d.exp, groups: groups, aiLimit: AI.LIMIT_DEFAULT,
@@ -1657,7 +1675,7 @@
     return {
         AI: AI, aiCsv: aiCsv, reportCsv: reportCsv,
         VERSION: VERSION, TTL_DAYS: TTL_DAYS, SPACE_RE: SPACE_RE, JOIN_DAYS: JOIN_DAYS,
-        demo: { on: DEMO_ON, handle: demoHandle, user: DEMO_TEACHER },
+        demo: { on: DEMO_ON, handle: demoHandle, user: DEMO_TEACHER, classes: demoClasses },
         core: core, memoryDb: memoryDb, firestoreDb: firestoreDb, lessonOut: lessonOut, call: call, watch: watch, watchClass: watchClass, watchClassDoc: watchClassDoc, STAGE_ALL: STAGE_ALL,
         newSpace: newSpace, isSpace: isSpace, isLabUrl: isLabUrl, urlOf: urlOf, spaceOf: spaceOf, groupSpace: groupSpace, parseUrl: parseUrl, docKey: docKey,
         ensureUser: ensureUser, currentUser: currentUser, signInGoogle: signInGoogle, signOut: signOut, onUser: onUser, isTeacher: isTeacher,

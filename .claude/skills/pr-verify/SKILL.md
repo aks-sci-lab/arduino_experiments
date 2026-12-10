@@ -17,7 +17,7 @@ rm -rf ../wt-pr && git worktree add -q ../wt-pr origin/$B
 git diff --stat origin/main...origin/$B | tail -30
 ```
 
-- main 을 포함하지 않으면 작업 폴더에서 `git merge --no-edit origin/main` 해 본다. 진행 기록(`docs/HISTORY.md`) 충돌은 두 줄 다 남기면 된다(충돌 표시 사이를 위·아래 순서로 이어 붙이기). 다른 파일 충돌은 PR 세션에 돌려보낸다.
+- main 을 포함하지 않으면 작업 폴더에서 `git merge --no-edit origin/main` 해 본다. 진행 기록은 `docs/history/` 에 PR 마다 파일 하나라 보통 겹치지 않는다. 2026-12-10 전에 갈라진 PR 이 `docs/HISTORY.md` 맨 아래에 한 줄을 더해 충돌하면 그 줄을 `docs/history/날짜-짧은-이름.md` 로 옮긴다(`docs/history/README.md`). 다른 파일 충돌은 PR 세션에 돌려보낸다.
 - 끝나면 `git worktree remove --force ../wt-pr; git worktree prune`.
 
 ## 2. 시험
