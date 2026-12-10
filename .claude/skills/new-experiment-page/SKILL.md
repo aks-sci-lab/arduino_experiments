@@ -79,4 +79,4 @@ description: 센서 기반 실험실에 새 실험 페이지(또는 기존 실�
   - 폰 `devices['iPhone 13']`: 2회 측정 → 1회 골라 보내기 → 노트북 🆕·표·결과
   - 태블릿 `devices['Galaxy Tab S4']`: 측정·분석 둘 다
   - 375px 가로 스크롤 없음, 단추 44px, 페이지 오류 없음
-- 전체: `node --test tests/*.test.cjs` + `python3 -I -m unittest discover -s tests -p 'test_*.py'`
+- 전체: `node tools/run-tests.cjs all` + `python3 -I -m unittest discover -s tests -p 'test_*.py'` (PR 을 올리면 GitHub 이 같은 시험을 돌린다 — PR 자동 시험)

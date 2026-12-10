@@ -44,7 +44,10 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         const pg = await c.newPage(); pg.on('pageerror', e => errors.push(name + ': ' + e.message)); pg.on('dialog', d => d.accept()); return pg;
     };
     // 진짜 붙여넣기처럼: paste 이벤트(clipboardData) → 막혀야 함
-    const paste = (pg, sel, text) => pg.evaluate(([s, t]) => { const el = document.querySelector(s); el.focus(); const dt = new DataTransfer(); dt.setData('text/plain', t); const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); el.dispatchEvent(ev); return ev.defaultPrevented; }, [sel, text]);
+    //  페이지는 한 번의 붙여넣기에서 연달아 오는 paste·beforeinput 을 한 번으로 세려고 타이머(0ms) 한 번 동안 더 세지 않는다(js/report-ai.js guardBusy).
+    //  사람은 그 사이에 두 번 붙여넣지 못하지만 시험은 몇 ms 만에 두 번 보내므로, 그 타이머가 지난 뒤에 돌아온다(먼저 건 타이머가 먼저 돈다).
+    //  기다리지 않으면 두 번째 붙여넣기가 가끔 세어지지 않았다(2026-12-10 PR 자동 시험 '1 !== 2', 같은 순서로 180번에 9번)
+    const paste = (pg, sel, text) => pg.evaluate(([s, t]) => { const el = document.querySelector(s); el.focus(); const dt = new DataTransfer(); dt.setData('text/plain', t); const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); el.dispatchEvent(ev); return new Promise(done => setTimeout(() => done(ev.defaultPrevented), 0)); }, [sel, text]);
     // 키보드 클립보드처럼 paste 이벤트 없이 한꺼번에 들어온 글
     const bigType = (pg, sel, text) => pg.evaluate(([s, t]) => { const el = document.querySelector(s); el.focus(); el.value += t; el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: t })); }, [sel, text]);
     try {

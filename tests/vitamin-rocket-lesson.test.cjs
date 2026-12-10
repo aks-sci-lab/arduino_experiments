@@ -1,6 +1,7 @@
 // 발포 비타민 로켓(고등) — 🎬 설명 장(js/lesson-content/vrocket.js) 분량·응답 물음·학생 화면 key 짝 (분량 기준 2026-11-27)
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { resize } = require('./ui-settle.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -77,7 +78,7 @@ test('발포 비타민 로켓 설명 장: 4K(3840×2160 배율 100·150·200%) �
         assert.equal(await T.locator('#pSlides .ls-reveal').count(), 0, '풀이는 아직 없음');
         assert.equal(await T.locator('#pSlides svg').count() >= 1, true, '필름통 그림');
         for (const [w, h] of [[3840, 2160], [2560, 1440], [1920, 1080]]) {
-            await T.setViewportSize({ width: w, height: h });
+            await resize(T, w, h);
             const r = await T.evaluate(() => {
                 const d = LessonContent.get('vrocket'), box = document.getElementById('pSlides'), bad = [];
                 let n = 0, min = 1;

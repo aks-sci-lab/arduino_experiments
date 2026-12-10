@@ -6,9 +6,28 @@
 ## 평소 흐름
 
 1. AI(Claude Code)가 브랜치에서 작업하고 PR(변경 요청)을 만든다.
-2. PR을 확인하고 **Merge** 버튼을 누르면 `main` 에 반영된다.
-3. `main` 에 반영되면 GitHub Actions가 자동으로 https://aks-sci-lab.web.app 에 배포한다.
+2. PR 을 올리면 GitHub 이 시험을 모두 돌린다(**PR 자동 시험**, 10분쯤). PR 화면 아래에 ✔ **시험 통과** 가 뜨면 통과, ✖ 면 실패 — 아래 'PR 자동 시험' 참고.
+3. PR을 확인하고 **Merge** 버튼을 누르면 `main` 에 반영된다.
+4. `main` 에 반영되면 GitHub Actions가 자동으로 https://aks-sci-lab.web.app 에 배포한다.
    - 진행 상황: 저장소의 **Actions** 탭 → "Deploy to Firebase Hosting"
+
+## PR 자동 시험
+
+PR 을 올리거나 고칠 때마다 GitHub 이 시험을 모두 돌려 본다(`.github/workflows/pr-tests.yml`). 사이트에는 아무것도 올리지 않는다.
+
+- 돌리는 것: 계산 시험(+파이썬 시험), 화면 시험(셋으로 나눠 함께), 카메라 화면 시험(카메라를 쓰는 시험, 셋으로 나눠 하나씩), 규칙 시험(Firestore 에뮬레이터). 모두 통과해야 마지막 **시험 통과** 가 초록(✔)이 된다.
+- GitHub 은 PR 을 그때의 `main` 과 합친 상태로 시험한다. 시험이 돈 뒤 `main` 이 바뀌었으면 PR 화면의 **Update branch** 를 누르면 다시 돈다.
+- 실패(✖)면: PR 화면 아래 실패한 줄의 **Details** → 빨간 ✖ 가 붙은 시험 파일 이름과 출력이 보인다. AI 대화에 "PR ○○ 시험 실패 고쳐 줘" 라고 하면 된다.
+- 같은 시험을 PC 에서: `node tools/run-tests.cjs all` (하나만: `calc`·`ui`·`heavy`·`rules`).
+- 도구 버전(Playwright, firebase-tools 등)은 `pr-tests.yml` 맨 위 `env` 에서만 정한다.
+
+### 한 번만: 시험이 실패한 PR 은 머지 단추 잠그기 (선택, 약 1분)
+
+1. GitHub 저장소 → **Settings** → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**
+2. 이름은 아무거나(예: `main 시험`), **Enforcement status** = Active, **Target branches** → Add target → **Include default branch**
+3. **Require status checks to pass** 를 켜고 **Add checks** 에서 `시험 통과` 를 고른다 → **Create**
+
+이렇게 하면 시험이 끝나 통과하기 전에는 머지 단추가 눌리지 않는다. 끄려면 같은 화면에서 Enforcement status 를 Disabled 로.
 
 ## 처음 한 번만: 배포 키 등록
 

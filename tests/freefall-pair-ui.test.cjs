@@ -95,7 +95,10 @@ test('자유낙하 수업 태블릿: 회차 ①·② · 값마다 평균·범위
         // ① ② ① ② — 기본 고르기는 덜 잰 쪽
         const want = [1, 2, 1, 2];
         for (let i = 0; i < want.length; i++) {
-            await shootOnce(P, i === 3 ? 7 : 10, 10);   // 마지막은 자를 잘못 재 g 가 크게 다름
+            // 마지막은 자를 잘못 재 g 가 크게 다름 (1 px = 5 mm → g ≈ 4.9, 9.8 과 50 % 차이).
+            //  가짜 카메라는 실제 시간에 맞춰 공을 그리므로 g 가 회차마다 5~10 % 달라진다(조용할 때 8.96~9.92). 예전 값 7(g ≈ 6.9, 30 % 차이)은
+            //  경고 기준 15 % 와 가까워, 기계가 바쁘면 g 가 8.3 을 넘어 경고가 안 뜨고 시간 초과로 가끔 실패했다 (2026-12-10 PR 자동 시험)
+            await shootOnce(P, i === 3 ? 5 : 10, 10);
             assert.equal(await P.$eval('#ff-val', s => s.value), String(want[i]), (i + 1) + '번째 기본값');
             await P.click('#btn-strobo');
             await P.click('.steps button[data-step=result]');

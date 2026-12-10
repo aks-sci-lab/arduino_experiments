@@ -4,6 +4,7 @@
 //  2단계(이론)에서 → 는 작은 탭만 넘김(학생 폰은 그대로), '들어온 학생' 수는 그대로(발표용은 참여 안 함), 1920 폭, 로켓은 폰 모양 틀
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { resize } = require('./ui-settle.cjs');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
 let chromium = null, devices = null; try { ({ chromium, devices } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
@@ -113,7 +114,7 @@ test('발표 보기: 발표용 iframe 은 참여하지 않고 단계 잠금은 �
         await noHScroll(T, '발표 1280');
 
         // 1920 폭
-        await T.setViewportSize({ width: 1920, height: 1080 });
+        await resize(T, 1920, 1080);
         await noHScroll(T, '발표 1920');
         const fb = await T.locator('#presentFrame').boundingBox();
         assert.ok(fb.width > 1600, '설명 장이 없는 실험은 학생 화면만 크게 (왼쪽 위 QR 칸만 빼고): ' + fb.width);

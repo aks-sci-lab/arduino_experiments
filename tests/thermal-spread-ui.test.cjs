@@ -7,7 +7,8 @@ const pickVars = require('./vars-pick.cjs');
 let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
 const REPO = path.join(__dirname, '..');
 const CHART_STUB = 'window.Chart = class Chart { constructor(c, cfg) { this.data = (cfg && cfg.data) || { datasets: [] }; this.options = (cfg && cfg.options) || { scales: { y: { title: {} } } }; } update() {} destroy() {} resize() {} };';
-const SHOTS = path.join(REPO, 'docs/screens/thermal-spread');
+// 화면 사진은 THERMAL_SHOTS=1 일 때만 docs/screens/thermal-spread 에 다시 찍는다 (시험을 돌릴 때마다 저장소 사진이 바뀌지 않게)
+const SHOTS = process.env.THERMAL_SHOTS ? path.join(REPO, 'docs/screens/thermal-spread') : '';
 
 function run(no, title, meta, h, c, eq, tau) {
     const samples = [];
@@ -37,7 +38,7 @@ test('6 결과 반복 범위·오차 판정·메모 칸', { skip: !chromium && '
     await new Promise(r => stat.listen(0, r));
     const ROOT = 'http://127.0.0.1:' + stat.address().port + '/';
     const browser = await chromium.launch(), errors = [];
-    fs.mkdirSync(SHOTS, { recursive: true });
+    if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
     const open = async (vp, flow, runs, shot) => {
         const c = await browser.newContext({ viewport: vp });
         await c.route(/cdn\.jsdelivr|cdnjs/, r => r.fulfill({ contentType: 'text/javascript', body: /chart/i.test(r.request().url()) ? CHART_STUB : '' }));
@@ -53,7 +54,7 @@ test('6 결과 반복 범위·오차 판정·메모 칸', { skip: !chromium && '
         await pickVars(pg);
         await pg.evaluate(() => LabUI.steps().show('result'));
         await pg.waitForSelector('#repBox tr[data-group]');
-        if (shot) await pg.screenshot({ path: path.join(SHOTS, shot), fullPage: true, clip: await pg.evaluate(() => { const r = document.querySelector('[data-step="result"] .card').getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top + scrollY), width: innerWidth, height: Math.min(1600, r.height) }; }) });
+        if (shot && SHOTS) await pg.screenshot({ path: path.join(SHOTS, shot), fullPage: true, clip: await pg.evaluate(() => { const r = document.querySelector('[data-step="result"] .card').getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top + scrollY), width: innerWidth, height: Math.min(1600, r.height) }; }) });
         return { c, pg };
     };
     try {

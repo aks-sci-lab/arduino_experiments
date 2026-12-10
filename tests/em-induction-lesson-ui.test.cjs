@@ -183,15 +183,20 @@ test('전자기 유도 가상 수업 뒤: |ΔΦ₊|·|ΔΦ₋| 칸 · 잘림·�
         await p.click('#btnDisconnect'); await p.click('#btnDemo'); await p.waitForTimeout(300);
         await run(15, { noZero: true });       // 영점 안 누름 → 1.2 mV 어긋남
         assert.match(await p.textContent('#emCheck'), /영점 보정/);
-        // 결과 표: 들어갈 때·나올 때 |ΔΦ| 는 높이와 상관없이 비슷(N 200, 단자 전압이라 25 × 10/15 ≈ 16.7 µWb 근처), 순 넓이는 0 근처
+        // 결과 표: 들어갈 때·나올 때 |ΔΦ| 는 높이와 상관없이 비슷(N 200, 단자 전압이라 이상값 25 × 10/15 ≈ 16.7 µWb), 순 넓이는 0 근처.
+        // 시뮬레이션에서는 들어갈 때·나올 때 봉우리가 조금 겹쳐 이상값보다 작게 5 cm ≈ 15.2, 45 cm ≈ 14.7 이 나온다(잡음에 따라 ±0.15).
+        // 예전 기준 '16.7 ± 2' 는 45 cm 값이 아래 경계 14.7 에 딱 걸려 잡음에 따라 가끔 실패했다(따로 돌려도 8번에 2번)
+        //  → 범위를 값에 맞게 13.7~17.7 로 옮기고, '높이가 달라도 비슷' 을 따로 본다.
         await p.click('nav.steps button[data-step="result"]');
         const head = await p.$$eval('#trials', t => [...t[0].closest('table').querySelectorAll('thead th')].map(h => h.textContent));
         const ip = head.findIndex(h => /들어갈 때/.test(h)), ineg = head.findIndex(h => /나올 때/.test(h));
         assert.ok(ip > 0 && ineg > 0);
         const rows = await p.$$eval('#trials tr', (rs, c) => rs.map(r => [+r.children[c[0]].textContent, +r.children[c[1]].textContent]), [ip, ineg]);
         const [a, , c] = rows;
-        assert.ok(Math.abs(a[0] - 16.7) < 2 && Math.abs(a[1] - 16.7) < 2, '5 cm |ΔΦ| ' + a);
-        assert.ok(Math.abs(c[0] - 16.7) < 2, '45 cm (이득 넓힘) |ΔΦ₊| ' + c);
+        const near = x => x > 13.7 && x < 17.7;
+        assert.ok(near(a[0]) && near(a[1]), '5 cm |ΔΦ| ' + a);
+        assert.ok(near(c[0]) && near(c[1]), '45 cm (이득 넓힘) |ΔΦ| ' + c);
+        assert.ok(Math.abs(a[0] - c[0]) < 1.5 && Math.abs(a[1] - c[1]) < 1.5, '높이가 달라도 |ΔΦ| 는 비슷 ' + a + ' / ' + c);
         assert.ok(rows[1][0] < c[0] - 0.5, '잘린 측정은 넓이가 작음 ' + rows[1]);
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
         assert.deepEqual(S.errors, []);
