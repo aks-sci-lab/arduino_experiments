@@ -284,6 +284,9 @@ test('얼굴 심박: 개발 데이터 자동 수집 (카메라 측정만, 같은
         assert.equal(d.table.length, 12);
         assert.ok(!/Mozilla/.test(JSON.stringify(d)), '긴 기기 문자열(UA)은 보내지 않음');
         // 손목 수를 나중에 넣으면(① 준비 탭) 같은 id 로 다시 보내 고쳐 씀
+        // 손목 15초 세기는 측정을 시작한 뒤에 눌러서 측정(15초)보다 조금 늦게 끝난다 — 사람처럼 세기가 끝난 뒤(삐 소리 뒤)에 수를 넣는다.
+        //  (끝나기 전에 넣으면 페이지가 칸을 비우고 보내지 않아, 세기 시작이 조금만 늦어도 '보냄 2' 를 기다리다 시간 초과로 가끔 실패했다 — 2026-12-10)
+        await pg.waitForFunction(() => { const c = (window.__faceHr.session().truth.counts || [])[0]; return !!c && Number.isFinite(c.t1); }, null, { timeout: 20000 });
         await pg.click('#tabs [data-tab=prep]');
         await pg.fill('[data-wc="0"]', '18'); await pg.press('[data-wc="0"]', 'Tab');
         await pg.waitForFunction(() => /보냄 2/.test(document.querySelector('.dev-collect').textContent), null, { timeout: 10000 });

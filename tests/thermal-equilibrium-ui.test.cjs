@@ -5,6 +5,7 @@
 //  ④ 가설연역(flow:'hd') 수업 + 교사 발표 보기 프로젝터 슬라이드 4K 넘침 없음 확인
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { resize } = require('./ui-settle.cjs');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
 let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
@@ -127,7 +128,7 @@ test('해석 도구 체크 등록 → 열평형 무선 센서 호출 + 중3 기�
         assert.match(await P.textContent('#pSlides .ls-title'), /두 물이 만나면/);
 
         for (const [w, h] of [[3840, 2160], [1920, 1080]]) {
-            await P.setViewportSize({ width: w, height: h });
+            await resize(P, w, h);
             const bad = await P.evaluate(() => {
                 const def = LessonContent.get('thermal'), box = document.getElementById('pSlides'), out = [];
                 Object.keys(def.stages).forEach(k => def.stages[k].forEach((sl, i) => {

@@ -4,6 +4,7 @@
 //  내용 파일이 없는 실험(말루스)은 지금처럼 학생 화면만, 4K(3840×2160 배율 100·150·200%)에서 글이 넘치지 않음
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { resize } = require('./ui-settle.cjs');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
 let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
@@ -115,7 +116,7 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
 
         // 4K 프로젝터: 3840×2160 배율 100·150·200% → 모든 장(풀이까지)이 넘치지 않고 글자는 화면 높이의 2% 이상
         for (const [w, h] of [[3840, 2160], [2560, 1440], [1920, 1080]]) {
-            await T.setViewportSize({ width: w, height: h });
+            await resize(T, w, h);
             const bad = await T.evaluate(() => {
                 const def = LessonContent.get('rocket'), box = document.getElementById('pSlides'), out = [];
                 Object.keys(def.stages).forEach(k => def.stages[k].forEach((sl, i) => {

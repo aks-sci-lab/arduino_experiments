@@ -1,6 +1,7 @@
 // 탄소 양자점 수업 설명 장(js/lesson-content/qdot.js)의 내용 검사 — 모양 검사는 공통 시험 tests/lesson-content.test.cjs 가 함
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { resize } = require('./ui-settle.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -149,7 +150,7 @@ test('양자점 설명 장: 4K(3840×2160 배율 100·150·200%) 넘침 없음 �
         assert.equal(await T.locator('#pSlides .ls-reveal').count(), 0, '풀이는 아직 없음');
         assert.equal(await T.locator('#pSlides img[src*="qdot-look.svg"]').count(), 1, '현상 그림');
         for (const [w, h] of [[3840, 2160], [2560, 1440], [1920, 1080]]) {
-            await T.setViewportSize({ width: w, height: h });
+            await resize(T, w, h);
             const r = await T.evaluate(() => {
                 const d = LessonContent.get('qdot'), box = document.getElementById('pSlides'), bad = [];
                 let n = 0, min = 1;
