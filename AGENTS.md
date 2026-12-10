@@ -23,7 +23,7 @@
 4. PR — 설명에 원래 요구사항·바꾼 내용·실행한 시험·확인 못 한 것. 규칙을 바꿨으면 제목에 "(규칙 바뀜)", 선생님이 콘솔에서 할 일은 맨 위에. 머지하지 않고 통합 관리 세션에 번호를 알린다.
 5. 확인(통합 관리 세션, 스킬 `pr-verify`) — PR 설명을 믿지 않고 최신 `main` 과 합쳐 직접. 새 수업·크게 고친 수업은 머지를 묻기 전에 **가상 수업**(`docs/virtual-class/README.md`).
 6. 승인·머지·배포 확인(스킬 `merge-deploy-check`).
-7. 기록 — 큰 작업을 마치면 **`docs/HISTORY.md` 맨 아래에 한 줄**(AGENTS.md 에는 적지 않는다). 새 파일이 생기면 위 '파일 목록' 한 줄 + `docs/STRUCTURE.md` 의 그 줄. 왜 이렇게 했는지 궁금하면 `docs/HISTORY.md` 를 찾아본다.
+7. 기록 — 큰 작업을 마치면 **`docs/history/` 에 파일 하나**(`날짜-짧은-이름.md`, 쓰는 법은 `docs/history/README.md`. `docs/HISTORY.md`·AGENTS.md 에는 적지 않는다). 새 파일이 생기면 위 '파일 목록' 한 줄 + `docs/STRUCTURE.md` 의 그 줄. 왜 이렇게 했는지 궁금하면 `docs/HISTORY.md`(2026-12-10 까지)와 `docs/history/` 를 찾아본다.
 
 ## 시험
 
@@ -92,6 +92,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `firestore.rules` — Firestore 보안 규칙
 - `tools/run-tests.cjs`, `.github/workflows/pr-tests.yml` — 시험 돌리기 도구 · PR 자동 시험
 - `tools/screen-contract.cjs`, `docs/screen-contract.md` — 화면 사진 · 화면 계약 도구와 지금 값 기록
+- `docs/history/` — 진행 기록, PR 마다 파일 하나
 - `.claude/skills/` — Claude Code 대화가 이 저장소에서 쓰는 작업 방법
 
 ## 더 읽을 곳 (필요할 때만)
@@ -103,6 +104,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 | `docs/virtual-class/README.md` | 가상 수업 방법·인물·모델 나누기 |
 | `docs/MANAGEMENT.md` | 세션·브랜치·PR 관리, 태그 |
 | `docs/DEPLOY.md` | 배포·규칙 게시·정리 작업 |
-| `docs/HISTORY.md` | 진행 기록(날짜순, 새 줄은 맨 아래) |
+| `docs/history/` | 진행 기록 — PR 마다 파일 하나(2026-12-10 부터) |
+| `docs/HISTORY.md` | 예전 진행 기록(2026-12-10 까지, 더 적지 않음) |
 | `docs/GLOSSARY.md` | 용어 사전 — 과학 용어·화면 이름 정의, 쓰지 않는 말 |
 | `.claude/skills/` | `new-experiment-page`·`pr-verify`·`merge-deploy-check`·`session-brief`·`phone-sensor-to-laptop` |
