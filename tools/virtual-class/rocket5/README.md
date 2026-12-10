@@ -8,7 +8,7 @@
 | `lib.cjs` | 공통 도우미: 가짜 저장소(`tests/fake-lab-store.cjs`) + 저장소 파일 서버 + Playwright(가짜 카메라). 교사 4K 화면(`S.teacher`), 팀 폰(`S.phone`), 입장(`S.enter`), 폰 화면 읽기(`S.scr`), 고르기(`S.pick`), 계획 ① → ②(`S.planStep`), ⏱(`S.stopwatch`), 🎥 세 곳(`S.launch`), 👀(`S.hand`), 끊김(`S.net`), 발표 보기(`S.title`·`S.next`·`S.toSlide`·`S.answers`·`S.overflow`·`S.minFont`), 차례 묶음(`S.out`·`S.in`) |
 | `team.cjs` | 학생 세션용 '사람처럼 재기': `run1`(1차시 여러 번), `run2`(2차시), `challenge`(🎯), `glance`(여섯 폰 한 줄씩) — 화면 id 를 보고 보이는 단추만 누름 |
 | `live.cjs` | 켜 두는 서버: `node tools/virtual-class/rocket5/live.cjs <작업 폴더> <teacher\|student> [포트]`, 걸음 = async 함수 몸통(`S`·`pg`·`VC`·`R`) |
-| `smoke.cjs` | 지금 판에서 도구가 열리는지 (팀 수업 → 발표 → 폰 2대 → 계획 🔮 → ⏱ 3번 → 도전 → 🛠 → 퀴즈 → 🎥·👀). 맨 끝 `"ok": true` |
+| `smoke.cjs` | **(예전 판용 — 2026-12-09 '처음 생각 한 화면' PR #246 뒤로는 중간에서 멈춤. 지금 판은 `../rocket/run.cjs`)** 지금 판에서 도구가 열리는지 (팀 수업 → 발표 → 폰 2대 → 계획 🔮 → ⏱ 3번 → 도전 → 🛠 → 퀴즈 → 🎥·👀). 맨 끝 `"ok": true` |
 | `check-4k.cjs` | 설명 장 21장 × 3840×2160 배율 100·150·200 % 넘침·가장 작은 글자 |
 
 다른 폴더의 판을 볼 때: `VC_REPO=<체크아웃 폴더> node tools/virtual-class/rocket5/smoke.cjs /tmp/vc-smoke` (그 폴더의 `tests/fake-lab-store.cjs`·페이지를 씀).

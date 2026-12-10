@@ -35,6 +35,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - **PR 자동 시험**: PR 을 올리거나 고치면 GitHub 이 위 시험을 모두 `--strict`(건너뛴 시험도 실패)로 돌려 PR 에 '시험 통과' 표시를 붙인다(`.github/workflows/pr-tests.yml`). 빨간 표시면 머지를 묻지 않고 먼저 고친다. 시험을 끄거나 건너뛰게 바꿔서 통과시키지 않는다.
 - 화면 시험은 가짜 저장소 `tests/fake-lab-store.cjs`, 기기는 Playwright `devices['iPhone 13']`·`['Galaxy Tab S4']` 또는 주소 `?device=`. 화면 크기를 바꾼 뒤 잴 때는 `tests/ui-settle.cjs` 의 `resize`(바꾸자마자 재면 가끔 실패).
 - 시험은 저장소 파일을 바꾸지 않는다(화면 사진은 `…_SHOTS` 환경 변수를 줄 때만 저장).
+- **화면 계약**: `node tools/screen-contract.cjs` 가 보고서 실험을 단계·기기 네 종류로 열어 잰다(화면 사진 묶음은 `--shots <폴더>`). 보고서 실험 화면을 고쳤으면 돌려 보고, 지금 값 기록은 `docs/screen-contract.md`(`--write`).
 
 ## 코드 규칙
 
@@ -90,6 +91,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `pass/` — 예전 조퇴증·외출증 공유 링크를 새 주소
 - `firestore.rules` — Firestore 보안 규칙
 - `tools/run-tests.cjs`, `.github/workflows/pr-tests.yml` — 시험 돌리기 도구 · PR 자동 시험
+- `tools/screen-contract.cjs`, `docs/screen-contract.md` — 화면 사진 · 화면 계약 도구와 지금 값 기록
 - `.claude/skills/` — Claude Code 대화가 이 저장소에서 쓰는 작업 방법
 
 ## 더 읽을 곳 (필요할 때만)

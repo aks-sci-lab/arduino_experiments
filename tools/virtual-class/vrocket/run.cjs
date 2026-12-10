@@ -5,6 +5,7 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const VC = require('../thermal/lib.cjs');
+const P = require('../prep.cjs');
 const DIR = path.resolve(process.argv[2] || '/tmp/vc-vr');
 fs.mkdirSync(path.join(DIR, 'student-view'), { recursive: true });
 const STEP_HD = { purpose: 'problem', theory: 'hypothesis', materials: 'design', procedure: 'design', data: 'perform', result: 'interpret', conclusion: 'conclude' };
@@ -56,9 +57,17 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
     const rep = { slides: [], resp: {}, groups: {}, gate: {}, warn: {}, runPop: '', end: null };
     const tdump = (name, txt) => fs.writeFileSync(path.join(DIR, 'student-view', name + '.txt'), txt);
     try {
-        const cls = await S.app.post({ action: 'createClass', ban: 3, nStudents: 24, groupSize: 3, exp: 'vrocket', stage: 1, flow: 'hd' });
-        if (!cls.ok) throw new Error(cls.error);
-        const url = S.ROOT + 'projects/vitamin-rocket.html?c=' + cls.classCode + '&s=' + cls.space;
+        // ── 수업 전: 선생님 노트북에서 설명 장 AI 고치기 · 페이지 글 고치기 · 수업 만들기 · AI 답하기 켜기 ──
+        const TL = await S.teacher({ width: 1366, height: 900 }, 1, 'TL'); await P.route(TL.context());
+        const shotL = (pg, l) => S.shot(pg, l);
+        rep.prep = await P.prep(S, TL, { exp: 'vrocket', page: 'vitamin-rocket.html', slide: 1, req: '가설 장 본문을 더 짧게, 조작 변인·종속 변인 말을 넣어 줘',
+            lesson: t => ({ summary: '가설 장을 짧게 고쳤어요.', slides: [{ from: 1, title: t[1], body: '<p><b>조작 변인</b>을 ①→② 로 바꾸면 <b>종속 변인</b>이 어떻게 될지 한 문장으로 써요.</p>' }] }),
+            peClick: 'section[data-step] h2', peText: '1. 문제 인식 — 무엇이 발사 시간을 바꿀까?' }, shotL);
+        rep.mk = await P.makeClass(S, TL, { exp: 'vrocket', ban: 3, n: 24, size: 3, aiLimit: 6, aiSeat: 2, flow: 'hd' });
+        await S.shot(TL, '수업-만듦');
+        rep.desk = await P.aiDesk(TL); await S.shot(TL, 'AI답하기-켜짐');
+        const cls = { space: rep.mk.space };
+        const url = rep.mk.link;
         const G = {};
         for (const gr of GROUPS) {
             const pg = gr.dev === 'tab' ? await S.phone('조' + gr.jo, 'Galaxy Tab S4') : await S.laptop('조' + gr.jo, gr.dev);
@@ -102,6 +111,54 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
             await g.pg.waitForTimeout(300);
         };
 
+        // ── 보고서 AI: 질문·한도·붙여넣기 (결론 도출 단계에서) ──
+        async function raiPart() {
+            const o = {};
+            const ask = async (pg, key, q) => { await pg.click('.rai-tabs button[data-tab="' + key + '"]').catch(() => {}); await pg.waitForTimeout(300); await pg.fill('#rai-p-' + key, q); await pg.waitForTimeout(200);
+                // 한도를 다 쓰면 단추가 꺼지고 '🚫 AI 질문 다 씀' 으로 바뀜(PR #261) → 누르지 않고 그 글을 돌려줌
+                const b = pg.locator('[data-askbtn="' + key + '"]'), txt = (await b.textContent()).trim();
+                if (/다 씀/.test(txt)) return txt + ' — ' + (await b.getAttribute('title') || '');
+                await b.click(); await pg.waitForTimeout(500); return ''; };
+            const waitAns = (pg, key) => pg.waitForFunction(k => /가짜 AI|한도|쓸 수 있는/.test((document.getElementById('rai-l-' + k) || {}).textContent || ''), key, { timeout: 30000 }).then(() => true).catch(() => false);
+            const p1 = G[1].pg, p3 = G[3].pg, p8 = G[8].pg;
+            await p1.evaluate(() => { const b = document.querySelector('#rai-t-verdict'); b && b.scrollIntoView({ block: 'center' }); });
+            await ask(p1, 'verdict', '우리 판정 근거로 차이 4.6 s 와 오차 1.3 s 를 썼는데 충분할까?');
+            o.g1 = await waitAns(p1, 'verdict'); await S.shot(p1, 'AI질문-1조-답');
+            o.g1txt = (await p1.textContent('#rai-l-verdict')).replace(/\s+/g, ' ').slice(0, 300);
+            o.g1status = (await p1.textContent('#rai-status')).replace(/\s+/g, ' ');
+            // 3조: 인터넷 글 붙여넣기 시도(보고서 칸·질문 칸) + 한꺼번에 많이 입력
+            await p3.click('.rai-tabs button[data-tab="verdict"]').catch(() => {});
+            o.paste1 = await P.paste(p3, '#rai-t-verdict', '발포 비타민의 탄산수소 나트륨과 시트르산이 물에 녹아 반응하면 이산화 탄소가 생기고...');
+            o.paste2 = await P.paste(p3, '#rai-p-verdict', '가설 판정해줘');
+            await P.bigType(p3, '#rai-t-verdict', ' 물을 많이 넣을수록 빈 공간이 줄어들어 압력이 빨리 커지므로 발사 시간이 짧아졌다고 볼 수 있다.');
+            await p3.waitForTimeout(600); await S.shot(p3, '붙여넣기-막힘-3조');
+            o.toast3 = (await p3.textContent('.rai-toast').catch(() => '')).trim();
+            o.paste3 = await p3.evaluate(() => ReportAI.current.state().paste);
+            // 8조 한 학생이 연달아 3번 → 학생 한 명 한도 2
+            o.g8asked = 0;
+            for (const q of ['답 알려줘', '그럼 지지야 기각이야?', '한 번만 더']) { const off = await ask(p8, 'verdict', q); if (off) { o.g8off = off; break; } o.g8asked++; await waitAns(p8, 'verdict'); await p8.waitForTimeout(1500); }
+            o.g8txt = (await p8.textContent('#rai-l-verdict')).replace(/\s+/g, ' ').slice(-400);
+            o.g8status = (await p8.textContent('#rai-status')).replace(/\s+/g, ' ');
+            await S.shot(p8, 'AI한도-8조');
+            // 1조 제출
+            await p1.click('.rai-tabs button[data-tab="submit"]');
+            await p1.waitForFunction(() => /선생님께 저장됨/.test(document.getElementById('rai-save').textContent), null, { timeout: 20000 }).catch(() => {});
+            await p1.click('#rai-submit').catch(() => {}); await p1.waitForTimeout(1500);
+            o.submit1 = (await p1.textContent('#rai-smsg').catch(() => '')).trim();
+            await S.shot(p1, '보고서-제출-1조');
+            // 3조 저장되게 제출 탭
+            await p3.click('.rai-tabs button[data-tab="submit"]'); await p3.waitForTimeout(3000);
+            // 선생님 노트북: AI 조별 보기
+            await TL.click('#aiViewRefresh').catch(() => {}); await TL.waitForTimeout(2500);
+            o.teacherGroups = (await TL.textContent('#aiGroups').catch(() => '')).replace(/\s+/g, ' ').slice(0, 600);
+            await S.shot(TL, 'AI-조별보기');
+            const b3 = TL.locator('#aiGroups button[data-aig]').filter({ hasText: '3' }).first();
+            if (await b3.count()) { await b3.click(); await TL.waitForTimeout(800); o.teacherG3 = (await TL.textContent('#aiGroupBody').catch(() => '')).replace(/\s+/g, ' ').slice(0, 600); await S.shot(TL, 'AI-3조-자세히'); }
+            o.calls = P.AI.report.length;
+            return o;
+        }
+        rep.peApplied = await G[1].pg.evaluate(() => document.documentElement.classList.contains('pe-applied'));
+        rep.peHead = await G[1].pg.evaluate(() => [...document.querySelectorAll('section[data-step] h2')].map(h => h.textContent.trim()).slice(0, 2));
         await TP.waitForTimeout(3000);
         const seen = new Set();
         let guard = 0, lastTitle = '';
@@ -171,6 +228,7 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
                             G[gr.jo].rubric = await pg.$$eval('#rubricBody tr', trs => trs.map(t => [t.dataset.crit, (t.querySelector('.vr-lv') || {}).textContent || '', (t.querySelector('td:last-child small') || {}).textContent || '']));
                             if ([1, 7].includes(gr.jo)) { await S.shot(pg, '평가기준-' + gr.jo + '조', true); tdump('07-평가기준-' + gr.jo + '조', await S.seen(pg)); }
                         }
+                        rep.rai = await raiPart();
                     }
                 }
                 if (/^my-vr-/.test(key)) {
@@ -196,15 +254,25 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
             const after = JSON.stringify([lessonDoc().lesson, (await slideInfo() || {}).title]);
             if (after === before) { rep.end = info.title; break; }
         }
+        // ── 수업 끝: 📋 진행 상황 → ✅ 수업 마치기 → 학생 화면 ──
+        if (await tapT('#btnPExit')) { await TP.waitForTimeout(2500); await S.shot(TP, '끝-진행상황'); rep.endPop = (await TP.textContent('#runPop, [role=dialog][open]').catch(() => '')).replace(/\s+/g, ' ').slice(0, 800);
+            if (await tapT('#btnRunPopDone')) { await TP.waitForTimeout(3000); rep.doneClicked = true; } }
+        await TP.waitForTimeout(6000);
+        rep.done = S.app.db.docs.get('labClasses/' + cls.space).done;
+        rep.doneSeen = await G[2].pg.evaluate(() => document.body.innerText.match(/.{0,30}(끝났|마쳤).{0,40}/) ? document.body.innerText.match(/.{0,30}(끝났|마쳤).{0,40}/)[0] : '');
+        await S.shot(G[2].pg, '수업끝-태블릿'); await S.shot(TP, '수업끝-전자칠판');
         for (const gr of GROUPS) {
             const g = G[gr.jo];
             rep.groups[gr.jo + '조'] = { who: gr.who, dev: g.devName, ready: g.ready, verdictData: g.verdictData, verdictText: g.verdictText, cmp: g.cmp, ctrl: g.ctrl, sent: g.sent, rubric: g.rubric, hscroll: await S.hscroll(g.pg) };
         }
-        rep.errors = S.log.filter(l => /pageerror/.test(l.kind));
+        rep.asks = []; S.app.db.docs.forEach((d, k) => { if (/aiAsks|asks\//.test(k)) rep.asks.push([k.split('/').slice(-1)[0], d.group || d.jo, d.status, d.seat || d.device || '', (d.error || '').slice(0, 80)]); });
+        rep.g8final = (await G[8].pg.textContent('#rai-l-verdict').catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+        rep.errors = S.log.filter(l => /pageerror/.test(l.kind)); rep.log = S.log.slice(0, 60);
     } catch (e) { rep.crash = String(e && e.stack || e); }
     finally {
         fs.writeFileSync(path.join(DIR, 'report.json'), JSON.stringify(rep, null, 1));
         await S.close();
         console.log(JSON.stringify({ slides: rep.slides.length, crash: rep.crash, end: rep.end, errors: (rep.errors || []).length }));
+        if (rep.crash) process.exitCode = 1;   // 끝까지 못 갔으면 끝 코드 1 (report.json 의 crash 에 까닭)
     }
 })();
