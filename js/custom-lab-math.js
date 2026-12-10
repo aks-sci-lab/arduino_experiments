@@ -20,6 +20,7 @@
     // 우리 센서 보드(Pico 환경 센서)의 기능. 보드는 한 번에 한 기능만 측정한다 (펌웨어 START:<command>).
     // fields: [값 이름(key), 화면 이름, 단위, 소수 자릿수]. rates: 측정 주기 선택지 [보드에 보내는 값, 화면 이름]
     const SLOW_RATES = [['1000', '1초마다'], ['2000', '2초마다'], ['5000', '5초마다']];
+    const SC_RATES = [['1000', '1초마다'], ['500', '0.5초마다'], ['200', '0.2초마다'], ['100', '1초에 10번']];
     const SENSORS = {
         env: {
             label: '환경 (온도·습도·기압)', command: 'ENV', rates: SLOW_RATES,
@@ -54,7 +55,12 @@
             label: 'Vernier Go Direct 센서 (시판 무선 센서)', vendor: 'vernier',
             rates: [['auto', '센서 기본 빠르기'], ['100', '1초에 10번'], ['500', '0.5초마다'], ['1000', '1초마다']],
             fields: [['ch1', '채널 1', '', 3], ['ch2', '채널 2', '', 3], ['ch3', '채널 3', '', 3]]
-        }
+        },
+        // 시판 사이언스큐브(코리아디지털) 무선 센서 — 블루투스 이름이 SC 로 시작 (js/sciencecube.js). 센서 하나에 값 하나
+        'sc-temp': { label: '사이언스큐브 온도 센서 (SC, WL100T)', vendor: 'sciencecube', rates: SC_RATES, fields: [['temp', '온도', '°C', 2]] },
+        'sc-volt': { label: '사이언스큐브 전압 센서 (SC, WL101V)', vendor: 'sciencecube', rates: SC_RATES, fields: [['voltage', '전압', 'V', 3]] },
+        'sc-current': { label: '사이언스큐브 전류 센서 (SC, WL102C)', vendor: 'sciencecube', rates: SC_RATES, fields: [['current', '전류', 'A', 3]] },
+        'sc-distance': { label: '사이언스큐브 운동 센서 — 초음파 거리 (SC, WL106M)', vendor: 'sciencecube', rates: SC_RATES, fields: [['distance', '거리', 'm', 3]] }
     };
 
     // 실험 설정의 센서 부분을 다듬는다. 반환: { mode: 'none' | 기능 이름, fields: [값 이름...] }
