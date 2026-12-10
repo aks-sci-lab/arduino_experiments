@@ -1,0 +1,353 @@
+#!/usr/bin/env node
+// 화면 사진 · 화면 계약 도구 (리빌딩 0단계 ②, 2026-12-10)
+//
+// 보고서 실험(7단계)을 모두, 단계마다, 기기 네 종류(폰·태블릿·노트북·전자칠판)로 열어
+//   ① 화면 사진을 한 번에 뽑고 (--shots)
+//   ② 화면 계약을 잰다: 가로 스크롤 없음 · 머리 한 줄 · 한 화면 반 안 · 단추 44px 이상 · '다음' 단추가 같은 자리 ·
+//      브라우저 기본 알림 창 0곳 · 용어 사전의 쓰지 않는 말 0곳
+// 새 실험 틀로 옮긴 실험(MIGRATED)은 모두 지켜야 하고(tests/screen-contract-ui.test.cjs), 아직 안 옮긴 실험은 지금 값을 기록만 한다.
+//
+// 쓰는 법
+//   node tools/screen-contract.cjs                              # 모두 재서 표로 보여 줌
+//   node tools/screen-contract.cjs --only 'malus|planck'        # 실험 이름(정규식)
+//   node tools/screen-contract.cjs --device phone,tablet        # 기기: phone | tablet | laptop | board
+//   node tools/screen-contract.cjs --shots <폴더> [--scale 2]   # 화면 사진(단계마다 끝까지) + 한눈에 보는 index.html
+//   node tools/screen-contract.cjs --json <파일>                # 잰 값 전체
+//   node tools/screen-contract.cjs --write                      # docs/screen-contract.md (지금 값 기록) 다시 씀
+// 사이트 파일만 읽는다(가짜 주소 https://lab.test 로 저장소 파일을 그대로 줌, 밖으로 나가는 요청은 빈 답). 수업 없이 연 화면(?c= 없음)·7단계 순서.
+// 잰 값(px)은 글꼴에 따라 조금 달라진다 — 기록(docs/screen-contract.md)은 '이 도구를 돌린 곳' 기준.
+'use strict';
+const fs = require('node:fs'), path = require('node:path');
+const REPO = path.join(__dirname, '..');
+const CC = require(path.join(REPO, 'js/class-cloud.js'));
+const ORIGIN = 'https://lab.test';
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.wasm': 'application/wasm' };
+
+const STEPS = ['purpose', 'theory', 'materials', 'procedure', 'data', 'result', 'conclusion'];
+// 기기 네 종류. kind 는 주소 ?device= 로 넘겨 LabUI.device() 가 같은 종류로 보게 함
+const DEVICES = {
+    phone: { name: '폰', label: '폰 (iPhone 13 세로)', playwright: 'iPhone 13', kind: 'phone' },
+    tablet: { name: '태블릿', label: '태블릿 (Galaxy Tab S4 가로)', playwright: 'Galaxy Tab S4 landscape', kind: 'tablet' },
+    laptop: { name: '노트북', label: '노트북 (1366×768)', viewport: { width: 1366, height: 768 }, kind: 'laptop' },
+    board: { name: '전자칠판', label: '전자칠판 (1920×1080)', viewport: { width: 1920, height: 1080 }, kind: 'laptop' },
+};
+// 화면 계약 기준 (리빌딩 계획 '화면 계약 시험', docs/ui-rules.md). 머리 높이 기준은 실험 틀을 만들 때(2단계) 다시 맞춘다
+const RULES = { hOver: 0, headMax: 64, screensMax: 1.5, btnMin: 44, nextSpots: 1, dialogs: 0, banned: 0 };
+const ITEMS = { hOver: '가로 스크롤', head: '머리 한 줄', screens: '한 화면 반', btn: '단추 44px', next: "'다음' 자리", dialogs: '기본 알림 창', banned: '쓰지 않는 말' };
+// 새 실험 틀로 옮긴 실험 (3단계 시범 실험부터 하나씩 더함) — 여기 든 실험은 화면 계약을 모두 지켜야 시험 통과
+const MIGRATED = [];
+
+// 보고서 실험 목록: js/class-cloud.js EXPS 에서 7단계인 것
+function reportExps() {
+    return Object.keys(CC.EXPS).filter(k => CC.EXPS[k].flows && Object.keys(CC.EXPS[k].steps).join() === STEPS.join())
+        .map(k => ({ exp: k, name: CC.EXPS[k].name, page: CC.EXPS[k].page, stepNames: CC.EXPS[k].steps }));
+}
+
+// docs/GLOSSARY.md '3. 쓰지 않는 말' 표 (tests/glossary.test.cjs 와 같은 읽기)
+function bannedWords() {
+    const doc = fs.readFileSync(path.join(REPO, 'docs/GLOSSARY.md'), 'utf8');
+    const part = doc.split(/^## 3\./m)[1] || '';
+    return part.split('\n').filter(l => /^\|/.test(l) && !/^\|\s*(쓰지 않는 말|---)/.test(l)).map(l => {
+        const c = l.split('|').slice(1, -1).map(s => s.trim());
+        return { word: c[0], ok: (c[2] || '').split(/[,，]/).map(s => s.trim()).filter(Boolean) };
+    }).filter(x => x.word);
+}
+
+// 브라우저 기본 알림 창(alert·confirm·prompt)을 부르는 곳 수 — 페이지와 그 페이지가 부르는 js/ 파일 (주석은 뺌)
+function stripComments(src, html) {
+    let s = src.replace(/(^|\n)[ \t]*\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/\/\*[^\n]*?\*\//g, m => m.replace(/./g, ' '));
+    if (html) s = s.replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, ' '));
+    return s.split('\n').map(l => { if (/^\s*\/\//.test(l)) return ''; const i = l.search(/(^|[^:'"\\])\/\/ /); return i >= 0 ? l.slice(0, i + 1) : l; }).join('\n');
+}
+function countDialogs(src, html) {
+    // HTML 은 onclick="confirm(…)" 처럼 따옴표 바로 뒤에서 부르기도 하므로 따옴표를 허용, JS 는 글 속 낱말('alert(1)')을 빼려고 따옴표 뒤는 세지 않음
+    const m = stripComments(src, html).match(html ? /(?<![\w.$])(?:window\.)?(?:alert|confirm|prompt)\s*\(/g : /(?<![\w.$'"])(?:window\.)?(?:alert|confirm|prompt)\s*\(/g);
+    return m ? m.length : 0;
+}
+function pageDialogs(page) {
+    const file = path.join(REPO, page.split('?')[0]);
+    const html = fs.readFileSync(file, 'utf8'), by = {};
+    const add = (name, n) => { if (n) by[name] = (by[name] || 0) + n; };
+    add(path.relative(REPO, file), countDialogs(html, true));
+    const re = /<script[^>]*\ssrc=["']([^"']+)["']/g; let m;
+    while ((m = re.exec(html))) {
+        if (/^(https?:)?\/\//.test(m[1])) continue;
+        const f = path.join(path.dirname(file), m[1].split('?')[0]);
+        if (f.startsWith(REPO) && fs.existsSync(f)) add(path.relative(REPO, f), countDialogs(fs.readFileSync(f, 'utf8'), false));
+    }
+    return { total: Object.values(by).reduce((a, b) => a + b, 0), by };
+}
+// 사이트 전체(index.html · projects/*.html · js/*.js)의 기본 알림 창 수 — 리빌딩이 끝나면 0
+function siteDialogs() {
+    const files = ['index.html'].concat(fs.readdirSync(path.join(REPO, 'projects')).filter(f => /\.html$/.test(f)).map(f => 'projects/' + f),
+        fs.readdirSync(path.join(REPO, 'js')).filter(f => /\.js$/.test(f)).map(f => 'js/' + f));
+    let total = 0, n = 0;
+    files.forEach(f => { const c = countDialogs(fs.readFileSync(path.join(REPO, f), 'utf8'), /\.html$/.test(f)); if (c) { total += c; n++; } });
+    return { total, files: n };
+}
+
+// ---- 브라우저 안에서 도는 재기 (한 단계) ----
+function measureInPage(a) {
+    const doc = document.documentElement;
+    const shown = e => { if (!e.getClientRects().length) return false; const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && Number(cs.opacity) !== 0; };
+    const label = e => (e.innerText || e.value || e.getAttribute('aria-label') || e.id || e.tagName).replace(/\s+/g, ' ').trim().slice(0, 24);
+    const nav = document.querySelector('nav.steps');
+    const panel = document.querySelector('.step-panel[data-step="' + a.step + '"]');
+    const pageH = Math.max(doc.scrollHeight, document.body ? document.body.scrollHeight : 0);
+    const ctl = Array.from(document.querySelectorAll('button, [role="button"], select, input[type="button"], input[type="submit"], a.btn, a.button')).filter(shown);
+    const small = ctl.filter(e => e.getBoundingClientRect().height < a.btnMin - 0.5);
+    let minBtn = null; ctl.forEach(e => { const h = e.getBoundingClientRect().height; if (minBtn == null || h < minBtn) minBtn = h; });
+    // '다음' 단추: 그 단계 맨 아래 이전·다음 줄(.step-next, 플랑크·이상기체는 .row.next)에서 다음 단계로 가는 단추
+    let next = null;
+    const want = a.steps[a.steps.indexOf(a.step) + 1];
+    if (panel && want) {
+        const rows = panel.querySelectorAll('.step-next, .row.next'), row = rows.length ? rows[rows.length - 1] : null;
+        const bs = row ? Array.from(row.querySelectorAll('button')).filter(shown) : [];
+        const b = bs.find(x => x.dataset.go === want) || null;
+        if (b) { const r = b.getBoundingClientRect(); next = { right: Math.round(doc.clientWidth - r.right), w: Math.round(r.width), h: Math.round(r.height), fromBottom: Math.round(pageH - (r.bottom + scrollY)) }; }
+    }
+    const text = (document.body && document.body.innerText) || '', banned = [];
+    a.banned.forEach(x => { let t = text; x.ok.forEach(o => { t = t.split(o).join(''); }); const n = t.split(x.word).length - 1; if (n) banned.push(x.word + '×' + n); });
+    return {
+        vw: doc.clientWidth, vh: innerHeight, panelShown: !!panel && shown(panel),
+        hOver: Math.max(0, doc.scrollWidth - doc.clientWidth),
+        headH: nav ? Math.round(nav.getBoundingClientRect().top + scrollY) : null,   // 단계 탭 위에 놓인 것 전체 높이
+        pageH, screens: Math.round(pageH / innerHeight * 100) / 100,
+        controls: ctl.length, small: small.length, minBtn: minBtn == null ? null : Math.round(minBtn), smallEx: small.slice(0, 4).map(label),
+        next, banned,
+    };
+}
+
+// 변인 카드 채우기: 바꿀 것 첫째 · 예상 방향 첫째 · 바꿀 값 ①→② (보이는 카드만)
+function fillVarsCard() {
+    const seen = s => Array.from(document.querySelectorAll(s)).filter(e => e.getClientRects().length || (e.closest('label') && e.closest('label').getClientRects().length));
+    const pick = s => { const e = seen(s)[0]; if (e && !e.checked) e.click(); return !!e; };
+    const type = (s, v) => { const e = seen(s)[0]; if (!e) return false; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; };
+    return [pick('input[data-vc="change"]'), type('input[data-vc="val1"]', '1'), type('input[data-vc="val2"]', '2'), pick('input[data-vc="predict"]')];
+}
+
+// ---- 열기 · 재기 ----
+async function openPage(browser, e, dev, opts) {
+    const { devices } = require('playwright');
+    const d = DEVICES[dev];
+    const o = d.playwright ? Object.assign({}, devices[d.playwright]) : { viewport: d.viewport };
+    o.deviceScaleFactor = opts.scale || 1;   // 재는 값(CSS px)은 배율과 상관없음. 사진을 크게 보려면 --scale 2
+    const ctx = await browser.newContext(o);
+    await ctx.route('**/*', route => {
+        const u = new URL(route.request().url());
+        if (u.origin !== ORIGIN) return route.fulfill({ contentType: 'application/javascript', body: '' });
+        const file = path.join(REPO, decodeURIComponent(u.pathname));
+        if (!file.startsWith(REPO) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
+        return route.fulfill({ contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
+    });
+    await ctx.addInitScript(() => { try { localStorage.setItem('lab-flow', 'report'); } catch (x) { /* 무시 */ } });
+    const page = await ctx.newPage(), errors = [];
+    page.on('pageerror', x => errors.push(x.message));
+    page.on('dialog', x => x.dismiss().catch(() => {}));
+    const url = ORIGIN + '/' + e.page + (e.page.includes('?') ? '&' : '?') + 'device=' + d.kind;
+    await page.goto(url);
+    await page.waitForSelector('nav.steps button[data-step="purpose"]', { state: 'attached', timeout: 15000 });
+    return { ctx, page, errors };
+}
+const settle = (page, ms) => page.evaluate(t => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, t)))), ms);
+
+// 실험 하나 × 기기 하나: 단계 7개를 차례로 열어 잼 (사진 폴더를 주면 단계마다 끝까지 찍음)
+async function measureExp(browser, e, dev, opts) {
+    opts = opts || {};
+    const banned = bannedWords(), rows = [];
+    const { ctx, page, errors } = await openPage(browser, e, dev, opts);
+    try {
+        await settle(page, 300);
+        for (let i = 0; i < STEPS.length; i++) {
+            const step = STEPS[i];
+            await page.evaluate(k => { const b = document.querySelector('nav.steps button[data-step="' + k + '"]'); if (b) b.click(); scrollTo(0, 0); }, step);
+            await settle(page, 120);
+            const m = await page.evaluate(measureInPage, { step, steps: STEPS, btnMin: RULES.btnMin, banned });
+            rows.push(Object.assign({ exp: e.exp, device: dev, step, no: i + 1 }, m));
+            if (opts.shots) {
+                const dir = path.join(opts.shots, dev, e.exp); fs.mkdirSync(dir, { recursive: true });
+                await page.screenshot({ path: path.join(dir, (i + 1) + '-' + step + '.png'), fullPage: true });
+            }
+            // 4. 과정을 (빈 카드로) 잰 뒤에는 변인 카드를 학생처럼 채운다 — 노트북·태블릿은 카드를 채워야 5단계부터 열림('골라야 다음', js/report-ai.js)
+            if (step === 'procedure') { await page.evaluate(fillVarsCard); await settle(page, 120); }
+        }
+    } finally { await ctx.close(); }
+    return { rows, errors };
+}
+
+async function measureAll(opts) {
+    opts = opts || {};
+    const { chromium } = require('playwright');
+    const exps = reportExps().filter(e => !opts.only || new RegExp(opts.only).test(e.exp));
+    const devs = (opts.devices && opts.devices.length ? opts.devices : Object.keys(DEVICES));
+    const browser = opts.browser || await chromium.launch();
+    const rows = [], errors = [];
+    try {
+        for (const dev of devs) for (const e of exps) {
+            const r = await measureExp(browser, e, dev, opts);
+            rows.push(...r.rows); r.errors.forEach(x => errors.push(e.exp + ' · ' + DEVICES[dev].name + ': ' + x));
+            if (opts.log) opts.log(DEVICES[dev].name + ' · ' + e.exp);
+        }
+    } finally { if (!opts.browser) await browser.close(); }
+    const dialogs = {}; exps.forEach(e => { dialogs[e.exp] = pageDialogs(e.page); });
+    return { exps, devices: devs, rows, errors, dialogs, site: siteDialogs() };
+}
+
+// ---- 판정 · 요약 (브라우저 없이 계산만) ----
+// 한 단계가 어긴 항목
+function judgeRow(r) {
+    const bad = [];
+    if (!r.panelShown) bad.push('단계가 안 열림');
+    if (r.hOver > RULES.hOver) bad.push(ITEMS.hOver);
+    if (r.headH == null || r.headH > RULES.headMax) bad.push(ITEMS.head);
+    if (r.screens > RULES.screensMax) bad.push(ITEMS.screens);
+    if (r.small > 0) bad.push(ITEMS.btn);
+    if (r.banned.length > RULES.banned) bad.push(ITEMS.banned);
+    return bad;
+}
+// '다음' 단추 자리 수: 1~6단계의 (오른쪽 여백, 화면 끝에서 거리)가 몇 가지인지. 단추가 없는 단계는 '없음' 한 가지로 침
+function nextSpots(rows) {
+    const set = new Set();
+    rows.filter(r => r.no < STEPS.length).forEach(r => set.add(r.next ? r.next.right + '/' + r.next.fromBottom : '없음'));
+    return { n: set.size, missing: rows.filter(r => r.no < STEPS.length && !r.next).length };
+}
+// 실험 × 기기 요약
+function summarize(res) {
+    const out = [];
+    res.devices.forEach(dev => res.exps.forEach(e => {
+        const rows = res.rows.filter(r => r.exp === e.exp && r.device === dev);
+        if (!rows.length) return;
+        const long = rows.filter(r => r.screens > RULES.screensMax), longest = rows.reduce((a, b) => (b.screens > a.screens ? b : a));
+        const ns = nextSpots(rows), dialogs = (res.dialogs[e.exp] || { total: 0 }).total;
+        const s = {
+            exp: e.exp, name: e.name, device: dev, steps: rows.length,
+            notShown: rows.filter(r => !r.panelShown).length,
+            hOver: rows.filter(r => r.hOver > RULES.hOver).length, hOverMax: Math.max(...rows.map(r => r.hOver)),
+            headH: Math.max(...rows.map(r => (r.headH == null ? 9999 : r.headH))),
+            long: long.length, longest: { no: longest.no, screens: longest.screens, px: longest.pageH },
+            small: Math.max(...rows.map(r => r.small)), smallSteps: rows.filter(r => r.small > 0).length, minBtn: Math.min(...rows.map(r => (r.minBtn == null ? 999 : r.minBtn))),
+            nextSpots: ns.n, nextMissing: ns.missing, dialogs, banned: rows.reduce((a, r) => a + r.banned.length, 0),
+        };
+        // 그 기기에서는 단계 화면을 아예 보이지 않고 안내만 하는 페이지(스마트폰 진자의 노트북 분석 페이지를 폰으로 연 경우)는 '해당 없음'
+        s.na = s.notShown === rows.length;
+        const bad = [];
+        if (s.notShown && !s.na) bad.push('단계가 안 열림');
+        if (s.hOver) bad.push(ITEMS.hOver);
+        if (!s.na && s.headH > RULES.headMax) bad.push(ITEMS.head);
+        if (s.long) bad.push(ITEMS.screens);
+        if (s.small) bad.push(ITEMS.btn);
+        if (!s.na && (s.nextSpots > RULES.nextSpots || s.nextMissing)) bad.push(ITEMS.next);
+        if (s.dialogs > RULES.dialogs) bad.push(ITEMS.dialogs);
+        if (s.banned > RULES.banned) bad.push(ITEMS.banned);
+        s.bad = bad; s.pass = !bad.length && !s.na; s.migrated = MIGRATED.indexOf(e.exp) >= 0;
+        out.push(s);
+    }));
+    return out;
+}
+// 새 틀로 옮긴 실험이 어긴 것 (시험이 실패로 치는 것)
+function violations(summary) {
+    return summary.filter(s => s.migrated && !s.pass && !s.na).map(s => s.exp + ' · ' + DEVICES[s.device].name + ': ' + s.bad.join(', '));
+}
+
+// 열리지 않은 단계 (그 기기에서 안내만 하는 페이지는 뺌) — 옮긴 실험이든 아니든 있으면 안 됨
+function notOpened(summary) {
+    return summary.filter(s => s.notShown && !s.na).map(s => s.exp + ' · ' + DEVICES[s.device].name + ': 단계 ' + s.notShown + '개가 안 열림');
+}
+
+function table(summary, dev) {
+    const head = '| 실험 | 가로 스크롤 | 머리 높이 | 한 화면 반 넘는 단계 | 가장 긴 단계 | 44px 보다 작은 단추 | \'다음\' 자리 | 기본 알림 창 | 쓰지 않는 말 | 지킴 |\n|---|---|---|---|---|---|---|---|---|---|\n';
+    return head + summary.filter(s => s.device === dev).map(s => s.na ? '| ' + s.exp + ' | 이 기기에서는 단계 화면 없이 안내만 보임 (해당 없음) | | | | | | ' + s.dialogs + '곳 | ' + s.banned + '곳 | – |' : '| ' + [
+        s.exp + (s.migrated ? ' (새 틀)' : ''),
+        s.hOver ? s.hOver + '단계 (최대 ' + s.hOverMax + 'px)' : '없음',
+        s.headH + 'px', s.long + ' / ' + s.steps,
+        s.longest.no + '단계 ' + s.longest.screens + '화면 (' + s.longest.px + 'px)',
+        s.small ? '단계 ' + s.smallSteps + '개에서, 많게는 ' + s.small + '개 (가장 작은 것 ' + s.minBtn + 'px)' : '없음',
+        s.nextSpots + '가지' + (s.nextMissing ? ' (없는 단계 ' + s.nextMissing + ')' : ''),
+        s.dialogs + '곳', s.banned + '곳', s.pass ? '✅' : (s.notShown ? '단계 ' + s.notShown + '개 안 열림' : (7 - s.bad.length) + ' / 7'),
+    ].join(' | ') + ' |').join('\n') + '\n';
+}
+function markdown(res, summary, when) {
+    const all = summary.filter(s => !s.na).length, pass = summary.filter(s => s.pass).length;
+    const rows = res.rows.filter(r => r.panelShown), long = rows.filter(r => r.screens > RULES.screensMax).length;
+    let md = '# 화면 계약: 지금 값 기록\n\n' +
+        '보고서 실험 ' + res.exps.length + '개를 단계 7개, 기기 ' + res.devices.length + '종류로 열어 잰 값입니다(`node tools/screen-contract.cjs --write` 가 다시 씀, ' + when + ').\n' +
+        '수업 없이 연 화면(자료 없음), 7단계 순서 기준입니다. 글꼴에 따라 px 값은 조금 달라질 수 있습니다.\n\n' +
+        '## 기준\n\n' +
+        '| 항목 | 기준 |\n|---|---|\n' +
+        '| 가로 스크롤 | 없음 |\n| 머리 한 줄 | 단계 탭 위에 놓인 것 전체가 ' + RULES.headMax + 'px 안 |\n| 한 화면 반 | 단계 화면 길이가 화면 높이의 ' + RULES.screensMax + '배 안 |\n' +
+        '| 단추 44px | 보이는 단추·고르기 칸 높이 ' + RULES.btnMin + 'px 이상 |\n| \'다음\' 자리 | 1~6단계의 \'다음\' 단추가 모두 있고 같은 자리 |\n' +
+        '| 기본 알림 창 | 그 페이지와 페이지가 부르는 스크립트에서 alert·confirm·prompt 0곳 |\n| 쓰지 않는 말 | 보이는 글에 `docs/GLOSSARY.md` 3. 의 말 0곳 |\n\n' +
+        '새 실험 틀로 옮긴 실험(`tools/screen-contract.cjs` 의 `MIGRATED`)은 모두 지켜야 시험을 통과합니다. 지금은 ' + (MIGRATED.length ? MIGRATED.join(', ') : '아직 없음') + '.\n\n' +
+        '## 한눈에\n\n' +
+        '- 실험 × 기기 ' + all + '칸 가운데 모두 지킨 칸: **' + pass + '**\n' +
+        '- 잰 단계 화면 ' + rows.length + '개 가운데 한 화면 반을 넘는 것: **' + long + '**\n' +
+        '- 가로 스크롤이 생기는 단계 화면: **' + rows.filter(r => r.hOver > 0).length + '**\n' +
+        '- 44px 보다 작은 단추가 있는 단계 화면: **' + rows.filter(r => r.small > 0).length + '**\n' +
+        '- 사이트 전체 기본 알림 창: **' + res.site.total + '곳** (파일 ' + res.site.files + '개)\n\n';
+    res.devices.forEach(dev => { md += '## ' + DEVICES[dev].label + '\n\n' + table(summary, dev) + '\n'; });
+    return md;
+}
+
+// 화면 사진을 한눈에 보는 페이지 (기기 → 단계 → 실험 9개 나란히)
+function shotsIndex(res, dir) {
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    let h = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>화면 사진 묶음</title><style>' +
+        'body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#f4f6f9;color:#1c2733}h1{font-size:22px;margin:0 0 4px}h2{font-size:19px;margin:22px 0 6px;position:sticky;top:0;background:#f4f6f9;padding:6px 0}h3{font-size:15px;margin:14px 0 6px;color:#4a5866}' +
+        '.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}figure{margin:0;flex:0 0 auto;background:#fff;border:1px solid #cfd8e3;border-radius:8px;overflow:hidden}' +
+        'figcaption{font-size:12px;padding:4px 8px;display:flex;justify-content:space-between;gap:8px}figcaption .bad{color:#c62828}img{display:block;width:var(--w);height:auto;max-height:900px;object-fit:cover;object-position:top}' +
+        'nav a{margin-right:12px}</style><h1>화면 사진 묶음</h1><p>실험 ' + res.exps.length + '개 · 단계 7개 · 기기 ' + res.devices.length + '종류. 사진을 누르면 크게 보입니다. 빨간 글은 화면 길이가 한 화면 반을 넘는 것입니다.</p><nav>' +
+        res.devices.map(d => '<a href="#' + d + '">' + esc(DEVICES[d].label) + '</a>').join('') + '</nav>';
+    res.devices.forEach(dev => {
+        h += '<h2 id="' + dev + '">' + esc(DEVICES[dev].label) + '</h2>';
+        STEPS.forEach((step, i) => {
+            h += '<h3>' + (i + 1) + '. ' + esc(step) + '</h3><div class="row" style="--w:' + (dev === 'phone' ? 180 : 300) + 'px">';
+            res.exps.forEach(e => {
+                const r = res.rows.find(x => x.exp === e.exp && x.device === dev && x.step === step), f = dev + '/' + e.exp + '/' + (i + 1) + '-' + step + '.png';
+                if (!r || !fs.existsSync(path.join(dir, f))) return;
+                h += '<figure><a href="' + f + '"><img loading="lazy" src="' + f + '" alt="' + esc(e.exp + ' ' + step) + '"></a><figcaption><b>' + esc(e.exp) + '</b><span class="' + (r.screens > RULES.screensMax ? 'bad' : '') + '">' + r.screens + '화면</span></figcaption></figure>';
+            });
+            h += '</div>';
+        });
+    });
+    fs.writeFileSync(path.join(dir, 'index.html'), h + '</html>');
+}
+
+function parseArgs(argv) {
+    const o = { devices: [] };
+    for (let i = 0; i < argv.length; i++) {
+        const a = argv[i], v = () => { if (i + 1 >= argv.length) throw new Error(a + ' 뒤에 값이 없어요'); return argv[++i]; };
+        if (a === '--only') { o.only = v(); new RegExp(o.only); }
+        else if (a === '--device') { o.devices = v().split(',').map(s => s.trim()).filter(Boolean); o.devices.forEach(d => { if (!DEVICES[d]) throw new Error('모르는 기기: ' + d + ' (phone | tablet | laptop | board)'); }); }
+        else if (a === '--shots') o.shots = path.resolve(v());
+        else if (a === '--scale') { o.scale = Number(v()); if (!(o.scale >= 1 && o.scale <= 3)) throw new Error('--scale 은 1~3'); }
+        else if (a === '--json') o.json = path.resolve(v());
+        else if (a === '--write') o.write = true;
+        else throw new Error('모르는 옵션: ' + a);
+    }
+    if (o.write && (o.only || o.devices.length)) throw new Error('--write 는 모든 실험·모든 기기를 잴 때만 (--only, --device 와 함께 쓰지 않아요)');
+    return o;
+}
+
+async function main() {
+    let o; try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(2); }
+    if (o.shots) fs.mkdirSync(o.shots, { recursive: true });
+    const res = await measureAll(Object.assign({ log: s => process.stderr.write('  ' + s + '\n') }, o));
+    const summary = summarize(res);
+    res.devices.forEach(dev => { console.log('\n== ' + DEVICES[dev].label + ' ==\n' + table(summary, dev)); });
+    console.log('사이트 전체 기본 알림 창: ' + res.site.total + '곳 (파일 ' + res.site.files + '개)');
+    if (res.errors.length) console.log('\n페이지 오류 ' + res.errors.length + '건:\n  ' + res.errors.join('\n  '));
+    if (o.json) fs.writeFileSync(o.json, JSON.stringify({ rules: RULES, rows: res.rows, summary, dialogs: res.dialogs, site: res.site, errors: res.errors }, null, 1));
+    if (o.shots) { shotsIndex(res, o.shots); console.log('\n화면 사진: ' + path.join(o.shots, 'index.html')); }
+    if (o.write) {
+        const d = new Date(), when = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        fs.writeFileSync(path.join(REPO, 'docs/screen-contract.md'), markdown(res, summary, when));
+        console.log('\n기록: docs/screen-contract.md');
+    }
+    const v = violations(summary), n = notOpened(summary);
+    if (n.length) console.log('\n열리지 않은 단계:\n  ' + n.join('\n  '));
+    if (v.length) console.log('\n새 틀로 옮긴 실험이 화면 계약을 어김:\n  ' + v.join('\n  '));
+    if (v.length || n.length || res.errors.length) process.exit(1);
+}
+
+module.exports = { STEPS, DEVICES, RULES, ITEMS, MIGRATED, reportExps, bannedWords, countDialogs, pageDialogs, siteDialogs, measureExp, measureAll, judgeRow, nextSpots, summarize, violations, notOpened, table, markdown, parseArgs };
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

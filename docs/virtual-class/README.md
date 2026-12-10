@@ -53,9 +53,10 @@
 |---|---|---|
 | `rocket5/` | 필름통 로켓(행사형, 가족 팀). `lib.cjs` 공통 도우미(가짜 저장소 + 파일 서버 + Playwright, 교사 4K·팀 폰·입장·고르기·⏱·🎥·발표 보기·답 모음·4K 넘침·차례 묶음 `S.out`/`S.in`), `team.cjs` 사람처럼 재기, `live.cjs` 켜 두는 서버, `smoke.cjs` 끝까지 점검, `check-4k.cjs` 설명 장 4K 넘침·글자 크기, **`clock.cjs` 시간 모형**, `timing.cjs` 장마다 읽는 시간, `slides.cjs` 장 목록. 사용법은 `rocket5/README.md` | 최종 2회(2026-12-06) 판 |
 | `mcp/` | **MCP 가상 학생**: 팀마다 AI 하나가 Playwright MCP 로 그 팀 아이폰 화면만 보고 인물대로 반응(교사는 `rocket5` 도구가 장을 넘김). `start.sh`·`loop.sh`·`turn.sh`·`personas/`·`rules.txt`, 사용법 `mcp/README.md` | 2026-12-07 시범(로켓 1차시 2팀) |
+| `rocket/`, `training/`, `vrocket/`, `prep.cjs` | **모든 기능 가상 수업 대본 (2026-12-09 에 쓴 것을 2026-12-10 저장소로 옮김)**: `rocket/run.cjs` 가족 필름통 로켓(수업 전 준비 → 팀 수업 → 발표 보기 → 폰 2대 → 들어가기 · 1차시 · 2차시 · 정리 · 수업 마치기), `training/run.cjs` 교사 연수(강사 전자칠판 + 참여 교사 노트북 8대), `vrocket/run.cjs` 고등 발포 비타민 로켓, `prep.cjs` 수업 전 준비 공통(📖 설명 장 AI 고치기 · ✏️ 페이지 글 고치기 · 수업 만들기 · AI 답하기, 가짜 AI) | 전체 기능 가상 수업(2026-12-09) |
 | `thermal/` | 열평형(보고서 실험 7단계·가설연역). `make-data.cjs` 짠 온도 곡선 CSV(`data/`), `lib.cjs`·`live.cjs`·`smoke.cjs` | 열평형 1·2차(2026-11-27) |
 
-- 실행 예: `node tools/virtual-class/rocket5/smoke.cjs /tmp/vc-smoke` (다른 폴더 판을 볼 때 `VC_REPO=<폴더>`), 켜 두기 `node tools/virtual-class/rocket5/live.cjs <작업 폴더> teacher 8787`.
+- 실행 예: `node tools/virtual-class/rocket/run.cjs /tmp/vc-rocket` · `node tools/virtual-class/training/run.cjs /tmp/vc-training` · `node tools/virtual-class/vrocket/run.cjs /tmp/vc-vrocket` (작업 폴더에 화면 사진과 결과가 남음). 끝까지 갔으면 끝 코드 0, 중간에 멈추면 끝 코드 1 과 까닭(`error` 또는 `report.json` 의 `crash`). 예전 `rocket5/smoke.cjs` 는 '처음 생각 한 화면'(PR #246) 뒤로 중간에서 멈추므로 `rocket/run.cjs` 를 쓴다. 다른 폴더 판을 볼 때는 앞에 `VC_REPO=<폴더>`, 켜 두기는 `node tools/virtual-class/rocket5/live.cjs <작업 폴더> teacher 8787`.
 - 필요한 것: Node 20 이상, Playwright + Chromium(PC 라면 `npx playwright install chromium`), 시험용 모듈(`firebase`·`@firebase/rules-unit-testing` — 규칙 시험만). QR 그림은 `qrcode-generator@1.4.4` 가 있으면 진짜로(없으면 회색 네모).
 - 새 수업 도구를 만들 때는 가장 가까운 폴더를 복사해 고친다(로켓 → 행사형, 열평형 → 보고서 실험).
 
