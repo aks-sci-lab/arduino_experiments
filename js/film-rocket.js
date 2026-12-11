@@ -1,6 +1,6 @@
 /* 발포비타민 필름통 로켓 — 가족 행사 '행사형' 화면 (projects/film-rocket.html)
    한 화면에 한 가지 일 + 큰 '다음' 단추. 폰 한 대가 측정과 결과를 다 한다(이원화 없음).
-   0 입장(팀 이름) → 1 생각 열기(힘·가속도·압력, 처음 생각 저장) → 2 1차시 열리는 시간(안전·한 가지만 바꾸기·예측·측정·반복·그래프·왜·도전)
+   0 입장(팀 이름) → 1 생각 열기(힘·기체 발생·압력, 처음 생각 저장) → 2 1차시 열리는 시간(안전·한 가지만 바꾸기·예측·측정·반복·그래프·왜·도전)
    → 3 2차시 아이 키만큼 로켓(설계·안전·촬영·세 점 → %·그래프·도전) → 4 정리(다시 풀기·처음 생각과 나란히·결과 카드 이미지)
    중간 정의 퀴즈 = 팀 점수. 모든 것은 이 폰(localStorage)에 먼저 저장 → 선생님 QR(?c=)로 들어왔으면 ClassShare 로 보냄(끊기면 다시).
    아이 키(cm)·영상은 이 폰에만, 보내는 것은 %·숫자·고른 것뿐. 계산 js/film-rocket-math.js, 녹화 js/film-rocket-video.js */
@@ -66,7 +66,7 @@
             // 설명 화면 풀이가 열리면(2026-11-21 '점수 퀴즈 정답 표시도 풀이 뒤로') 퀴즈 화면의 ⭕·📘·점수를 다시 그림
             onLesson: function () {
                 if (followApply()) return;   // 발표용(나란히 보기)도 폰이 보는 화면을 그대로 보임   // 폰은 응답만 (선생님이 띄운 장에 맞춤)
-                if (/^(q-|end-(force|accel|pressure)$)/.test(st.screen) && app.getAttribute('data-screen') === st.screen) show(st.screen, { back: true }); else renderTop();
+                if (/^(q-|end-(force|bubble|pressure)$)/.test(st.screen) && app.getAttribute('data-screen') === st.screen) show(st.screen, { back: true }); else renderTop();
             },
             onStage: function (open, o) {
                 stageOpen = open;
@@ -394,7 +394,7 @@
     /* ---------- 📱 폰은 응답만 (2026-11-23 선생님 "학생용 화면은 응답을 수집하기 위함이지 정보를 제공하기 위함이 아니야",
        "최대한 화면을 보고 수업에 참여하고 응답할 때만 스마트폰") ----------
        수업(?c=)이고 선생님이 🎬 발표 보기 설명 화면을 쓰는 동안(수업 문서 lesson.on)만:
-       · 응답 장(key: 처음 생각 force·accel·pressure / 퀴즈 gas·control·action·mass / 다시 풀기 end-think / 정리 문장 end-cause) → 그 답 칸만, 답하면 '✅ 보냈어요'
+       · 응답 장(key: 처음 생각 force·bubble·pressure / 퀴즈 gas·control·action·mass / 다시 풀기 end-think / 정리 문장 end-cause) → 그 답 칸만, 답하면 '✅ 보냈어요'
        · 측정 장(key do-t1·do-t2) → 그 차시 측정 화면들(바꿀 것·예측·재기·결과·그래프·도전)
        · 그 밖의 장 → '👀 앞 화면을 봐요' + 팀 이름
        · 측정 중(busy)에는 장이 바뀌어도 그대로, 끝나면 띄운 장에 맞춤
@@ -403,9 +403,10 @@
     // 🎯 도전 장 (2026-11-23 가상 수업 4차): 이 장을 띄우면 폰이 그 차시 도전 화면
     var CH_PART = { 'ch-t1': 't1', 'ch-t2': 't2' };
     var GONE = { 't1-predict': 't1-measure', 't1-ch-predict': 't1-ch-measure', 't2-base': 'q-mass',
-        'think-force': 'think-all', 'think-accel': 'think-all', 'think-pressure': 'think-all' };   // 처음 생각 세 화면 → 한 화면 (2026-12-09)
+        'think-force': 'think-all', 'think-accel': 'think-all', 'think-pressure': 'think-all', 'end-accel': 'end-bubble' };   // 처음 생각 세 화면 → 한 화면 (2026-12-09)
     // 응답 장 하나가 맡는 폰 화면 차례 (퀴즈 key 또는 화면 id) — 2026-11-27 분량 조절로 두 장을 합친 장
-    var SEQ = { 'plan-t1': ['control', 't1-var'], 'plan-t2': ['t2-var'], action: ['action', 'mass'], build: ['t2-build'] };
+    //  2026-12-11 선생님 '질문 하나에 답 하나': 변인 통제·질량 퀴즈는 자기 장(key control·mass)으로 따로 — 계획 장은 계획·예측만, 솟는 까닭 장은 작용 반작용만
+    var SEQ = { 'plan-t1': ['t1-var'], 'plan-t2': ['t2-var'], build: ['t2-build'] };
     function sentKey(k) { return !!(st.sentKeys && st.sentKeys[k]); }
     var SKIP_IN_DO = { 'q-pressure': 't1-var', 'q-control': 't1-cond', 'q-mass': 't2-var', 'q-action': 't2-var' };
     function lessonNow() { return share && share.lessonNow ? share.lessonNow() : { on: false }; }
@@ -644,9 +645,8 @@
     // 계획 장(🔮)에서 프로젝터 물음과 폰 화면을 잇는 한 줄 (2026-12-07 MCP 가상 학생 시범: 앞 화면은 '①→② 로 바꾸면?' 인데 폰은 변인 통제 퀴즈부터라 헷갈림)
     //  점수·SEQ 순서·흐름은 그대로, 선생님이 계획 장을 띄운 동안만
     var SEQ_LINE = {
-        'plan-t1': { 'q-control': '📱 먼저 이 퀴즈부터 → 그다음 우리 계획(① → ②)과 예측을 정해요',
-                     't1-var': '🔮 이제 앞 화면 물음: ① → ② 로 바꾸면 시간이 길어질까요, 짧아질까요?' },
-        'plan-t2': { 't2-var': '🔮 앞 화면 물음: ① → ② 로 바꾸면 로켓이 높아질까요, 낮아질까요?' }
+        'plan-t1': { 't1-var': '🔮 앞 화면 물음: ① → ② 로 바꾸면 열리는 시간이 길어질까요, 짧아질까요?' },
+        'plan-t2': { 't2-var': '🔮 앞 화면 물음: ① → ② 로 바꾸면 로켓이 더 높이 올라갈까요, 덜 올라갈까요?' }
     };
     function seqLine(id) {
         if (!following()) return '';
@@ -690,7 +690,7 @@
         var lbl = m.ch ? '🎯 ' + (m.part === 't1' ? '1차시' : '2차시') + ' 도전 ' + ((st[m.part].challenge || []).length ? '다시 하기 (맞출 때까지)' : '마저 하기') : '⏱ ' + (m.part === 't1' ? '1차시 남은 측정' : '2차시 남은 발사') + ' 마저 하기';
         return '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next secondary" id="ev-measure-back" data-part="' + m.part + '"' + (m.ch ? ' data-ch="1"' : '') + '>' + lbl + '</button></div>';
     }
-    // 선생님이 앞 화면에서 풀이를 열었을 때: 지금 장의 핵심 개념 정의(힘·가속도·압력 등)를 폰에도 함께 보여 줌
+    // 선생님이 앞 화면에서 풀이를 열었을 때: 지금 장의 핵심 개념 정의(힘·기체 발생·압력 등)를 폰에도 함께 보여 줌
     function revealedDef() {
         var L = lessonNow(), k = L && L.key;
         if (!k || !(L.reveal || !held(k))) return '';
@@ -953,7 +953,7 @@
 
     // ===== 1 들어가기 =====
     SCREENS['think-intro'] = function () {
-        return { html: '<h2>💭 들어가기</h2>' + card('<p>먼저 <b>내 생각</b>을 골라요. 정답이 아니어도 괜찮아요!</p><p>세 가지(<b>힘·가속도·압력</b>)를 한 화면에서 골라요. 고르면 <b>과학에서는 어떻게 말하는지</b> 짧게 알려 줘요.</p><p class="ev-small">처음 고른 생각은 저장해 두었다가, 마지막에 다시 풀고 나란히 비교해요.</p>') + nav('think-all', '시작 →') };
+        return { html: '<h2>💭 들어가기</h2>' + card('<p>먼저 <b>내 생각</b>을 골라요. 정답이 아니어도 괜찮아요!</p><p>세 가지(<b>힘·기체 발생·압력</b>)를 하나씩 골라요. 선생님이 풀이를 열면 <b>과학에서는 어떻게 말하는지</b> 나와요.</p><p class="ev-small">처음 고른 생각은 저장해 두었다가, 마지막에 다시 풀고 나란히 비교해요.</p>') + nav('think-all', '시작 →') };
     };
     function conceptScreen(c, next) {   // 정리: 다시 풀기 (처음 생각은 think-all 한 화면)
         return function () {
@@ -985,7 +985,7 @@
             '<p class="ev-no">❌ 아니에요. 한 번 더 골라 보세요! (맞히면 5점)</p>';
     }
     /* 처음 생각 세 가지를 한 화면에서 차례로 (2026-12-09 행사 뒤로 미룬 것: 최종 가상 수업 흥미 '같은 꼴 세 번')
-       한 번에 한 물음만 (폰 한 화면, 스크롤 없이) — 고르면 바로 다음 물음, 위에 1 힘 · 2 가속도 · 3 압력 진행 칸.
+       한 번에 한 물음만 (폰 한 화면, 스크롤 없이) — 고르면 바로 다음 물음, 위에 1 힘 · 2 기체 발생 · 3 압력 진행 칸.
        방금 고른 물음의 📘 정의는 다음 물음 위에 작게 (설명 화면을 쓴 반은 풀이 뒤에). 처음 생각은 한 번만 (풀이 전 ✏️ 바꾸기만 빼고) */
     function thinkAllDone() { return M.CONCEPTS.every(function (c) { return st.think.first[c.key]; }); }
     function thinkDef(c, cls) {
@@ -994,7 +994,7 @@
     }
     SCREENS['think-all'] = function () {
         var picked = function (c) { return PRESENT ? '' : changingNow(c.key) ? '' : st.think.first[c.key]; };
-        // 선생님이 띄운 장(힘·가속도·압력 따로 장, 2026-12-11)을 따라갈 때는 그 장의 물음 하나만 (발표용 옆 화면도)
+        // 선생님이 띄운 장(힘·기체 발생·압력 따로 장, 2026-12-11)을 따라갈 때는 그 장의 물음 하나만 (발표용 옆 화면도)
         var want = following() ? conceptOf(lessonNow().key || '') : null;
         var view = want ? (picked(want) ? null : want) : M.CONCEPTS.filter(function (c) { return !picked(c); })[0] || null;
         var steps = '<p class="ev-tsteps">' + M.CONCEPTS.map(function (c, i) {
@@ -1591,11 +1591,11 @@
                 '<p class="ev-easy">🧒 쉬운 말 · ' + esc(M.easyLine(M.KEY_WORDS.pressure)) + '</p>' +
                 '<p class="ev-small">기체가 빨리·많이 쌓일수록 뚜껑 안쪽의 같은 넓이를 더 세게 밀어 <b>압력</b>이 커지고, 뚜껑이 더 빨리 ‘펑’ 열려요.</p></div>';
         }
-        return '<div class="ev-def ev-concept-link"><span class="ev-def-w">📘 오늘의 핵심 개념 · 힘과 가속도</span>' +
+        // 2026-12-11 가족 로켓에서 '가속도' 장을 뺌 (선생님 '가속도 단계 → 기체 발생') — 질량의 효과 방향은 우리 결과 표로 (사실로 말하지 않음)
+        return '<div class="ev-def ev-concept-link"><span class="ev-def-w">📘 오늘의 핵심 개념 · 힘과 반작용</span>' +
             '<p><b>힘</b>: ' + esc(M.DEF.force) + '</p>' +
-            '<p><b>가속도</b>: ' + esc(M.DEF.accel) + '</p>' +
-            '<p class="ev-easy">🧒 쉬운 말 · ' + esc(M.easyLine(['가속도', '반작용', '질량'])) + '</p>' +
-            '<p class="ev-small">통 안에 생긴 기체가 뚜껑과 컵 로켓을 위로 밀어 올려(<b>힘</b>) 솟고, 필름통은 아래로 밀려요(<b>반작용</b>). 같은 힘이라도 무거울수록 <b>가속도</b>가 작아 덜 높이 올라요.</p></div>';
+            '<p class="ev-easy">🧒 쉬운 말 · ' + esc(M.easyLine(['반작용', '질량'])) + '</p>' +
+            '<p class="ev-small">통 안에 생긴 기체가 컵 로켓을 위로 밀어 올리고(<b>힘</b>), 필름통은 아래로 밀려요(<b>반작용</b>). 로켓이 무거울 때 얼마나 올라갔는지는 위 결과 표에서 확인해요.</p></div>';
     }
     function compareScreen(part, next, nextLabel) {
         return function () {
@@ -1921,10 +1921,10 @@
 
     // ===== 4 정리 =====
     SCREENS['end-intro'] = function () {
-        return { html: '<h2>📝 정리</h2>' + card('<p>처음에 풀었던 <b>힘·가속도·압력</b> 문제를 다시 풀어요.</p><p>이번에는 <b>정의 퀴즈</b>라서 맞히면 점수가 올라요! 마지막에 처음 생각과 나란히 비교해요.</p>') + nav('end-force', '다시 풀기 →') };
+        return { html: '<h2>📝 정리</h2>' + card('<p>처음에 풀었던 <b>힘·기체 발생·압력</b> 문제를 다시 풀어요.</p><p>이번에는 <b>정의 퀴즈</b>라서 맞히면 점수가 올라요! 마지막에 처음 생각과 나란히 비교해요.</p>') + nav('end-force', '다시 풀기 →') };
     };
-    SCREENS['end-force'] = conceptScreen(M.CONCEPTS[0], 'end-accel');
-    SCREENS['end-accel'] = conceptScreen(M.CONCEPTS[1], 'end-pressure');
+    SCREENS['end-force'] = conceptScreen(M.CONCEPTS[0], 'end-bubble');
+    SCREENS['end-bubble'] = conceptScreen(M.CONCEPTS[1], 'end-pressure');
     SCREENS['end-pressure'] = conceptScreen(M.CONCEPTS[2], 'end-compare');
     SCREENS['end-compare'] = function () {
         var ch = M.conceptChanges(st.think.first, st.think.last);
@@ -2059,7 +2059,7 @@
         });
         g.textAlign = 'center'; g.fillStyle = '#e3f2fd'; g.font = '34px system-ui, sans-serif';
         g.fillText('힘 = 물체의 모양이나 운동 상태를 바꾸는 원인', W / 2, y + 30);
-        g.fillText('압력 = 일정한 넓이에 작용하는 힘 · 가속도 = 속도가 변하는 정도', W / 2, y + 80);
+        g.fillText('압력 = 일정한 넓이에 작용하는 힘 · 기체 발생 = 새로운 기체가 생기는 것', W / 2, y + 80);
     }
     function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 

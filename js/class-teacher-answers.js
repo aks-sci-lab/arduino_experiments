@@ -143,11 +143,16 @@
                     '<details class="ct-teach ls-who"><summary>🔧 선생님용: 어느 팀?</summary><div>' + t.miss.map(function (m) { return '<p><b>' + esc(m.word) + '</b> ' + m.names.map(esc).join(', ') + '</p>'; }).join('') + '</div></details>';
             }
             // 계획 장: 막대 아래 팀마다 바꾼 것 · 예측 · 까닭
-            if (t.list && t.list.length) body += '<ul class="ls-ans-list' + (t.list.length > 3 ? ' two' : '') + '">' + t.list.map(function (x) { return '<li><b>' + esc(x.name) + '</b> ' + esc(x.text) + '</li>'; }).join('') + '</ul>';
+            if (t.list && t.list.length) body += listHtml(t.list);
         } else {
-            body = t.list.length ? '<ul class="ls-ans-list' + (t.list.length > 3 ? ' two' : '') + '">' + t.list.map(function (x) { return '<li><b>' + esc(x.name) + '</b> ' + esc(x.text) + '</li>'; }).join('') + '</ul>' : '';
+            body = t.list.length ? listHtml(t.list) : '';
         }
         return head + body;
+    }
+    /* 팀마다 낸 글 (2026-12-11 선생님 '응답한 팀 이름이 여기 나올 필요 없어'): 앞 화면에는 글만, 팀 이름은 '🔧 선생님용' 접기 안에만 */
+    function listHtml(list) {
+        return '<ul class="ls-ans-list' + (list.length > 3 ? ' two' : '') + '">' + list.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('') + '</ul>' +
+            '<details class="ct-teach ls-who"><summary>🔧 선생님용: 어느 팀?</summary><div>' + list.map(function (x) { return '<p><b>' + esc(x.name) + '</b> ' + esc(x.text) + '</p>'; }).join('') + '</div></details>';
     }
     return { supports: supports, payloads: payloads, tally: tally, render: render, esc: esc };
 });
