@@ -162,6 +162,7 @@
         // CSS 에 높이가 없어 캔버스 크기(height 속성)를 따라 커지는 경우: 지금 높이로 묶어 둠
         if (!cv.style.height && Math.abs(cv.clientHeight - H) > 1) cv.style.height = H + 'px';
         st.layout = layout; st.drawnW = W; st.drawnH = H;
+        label(cv, st, spec, !!layout.tools);
         if (st.pop) st.pop.redraw();
         return layout;
     }
@@ -447,8 +448,28 @@
         window.addEventListener('afterprint', () => { printing = false; redrawWatched(); });
     }
 
+    // ---------- 화면 읽기·키보드 ----------
+    // 캔버스는 화면 읽기 프로그램·키보드로는 안 보이므로: 그래프 이름을 붙이고,
+    // ⤢ 가 있으면 Tab 으로 골라 Enter·Space 로도 펼칠 수 있게 함 (페이지가 직접 붙인 이름은 그대로)
+    function chartTitle(spec) {
+        return spec.title || [spec.y && spec.y.label, spec.x && spec.x.label].filter(Boolean).join(' – ') || '그래프';
+    }
+    function label(cv, st, spec, tools) {
+        if (!cv.setAttribute) return;
+        if (st.ariaOwn === undefined) st.ariaOwn = !cv.getAttribute('aria-label');
+        if (!cv.getAttribute('role')) cv.setAttribute('role', 'img');
+        if (st.ariaOwn) cv.setAttribute('aria-label', chartTitle(spec) + ' 그래프' + (tools ? ' (Enter: 그래프 펼치기)' : ''));
+        if (tools && !st.isPop) { cv.tabIndex = 0; st.keyOpen = true; }
+        else if (st.keyOpen) { cv.removeAttribute('tabindex'); st.keyOpen = false; }
+    }
+
     // ---------- 손가락·마우스 ----------
     function bindPointer(cv) {
+        cv.addEventListener('keydown', e => {
+            const st = state(cv);
+            if (!st.keyOpen || st.isPop || (e.key !== 'Enter' && e.key !== ' ')) return;
+            e.preventDefault(); hideTip(cv); openPop(cv);
+        });
         let down = null;
         const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
         cv.addEventListener('pointerdown', e => { down = { p: pos(e), t: Date.now() }; });
@@ -533,7 +554,7 @@
         const wrap = document.createElement('div');
         wrap.className = 'lc-pop';
         wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', '그래프 펼치기');
-        const title = spec.title || [spec.y && spec.y.label, spec.x && spec.x.label].filter(Boolean).join(' – ') || '그래프';
+        const title = chartTitle(spec);
         wrap.innerHTML = '<div class="lc-box"><div class="lc-head"><b class="lc-title"></b><button type="button" class="lc-x" aria-label="닫기">✕</button></div>' +
             '<div class="lc-body"><canvas class="lc-big"></canvas></div>' +
             '<div class="lc-foot"><span class="lc-hint">점을 누르면 값 · 범례를 누르면 숨기기</span>' +

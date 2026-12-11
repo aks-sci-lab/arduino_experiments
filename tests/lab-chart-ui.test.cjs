@@ -103,6 +103,16 @@ test('공통 그래프: 그리기·값 말풍선·범례 숨기기·그래프 �
         assert.equal(lines.length, 7, '측정 점 6개 (맞춤선은 빼고)');
         await p.keyboard.press('Escape');
         await p.waitForFunction(() => !document.querySelector('.lc-pop') || document.querySelector('.lc-pop').hidden);
+        // 화면 읽기·키보드: 그래프 이름이 붙고, Tab 으로 골라 Enter 로도 펼쳐짐
+        const aria = await p.$eval('#c', c => [c.getAttribute('role'), c.getAttribute('aria-label'), c.tabIndex]);
+        assert.equal(aria[0], 'img');
+        assert.ok(aria[1].includes('시험 그래프'), aria[1]);
+        assert.equal(aria[2], 0);
+        await p.focus('#c');
+        await p.keyboard.press('Enter');
+        await p.waitForSelector('.lc-pop');
+        await p.keyboard.press('Escape');
+        await p.waitForFunction(() => !document.querySelector('.lc-pop'));
         assert.deepEqual(errors, []);
         await ctx.close();
     } finally {
