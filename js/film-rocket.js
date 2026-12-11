@@ -446,7 +446,8 @@
         var k = lessonNow().key || '';
         if (DO_PART[k]) { if (!(st.seenDo && st.seenDo[DO_PART[k]])) { st.seenDo = st.seenDo || {}; st.seenDo[DO_PART[k]] = 1; } return { free: DO_PART[k] }; }
         if (CH_PART[k]) { if (!(st.seenCh && st.seenCh[CH_PART[k]])) { st.seenCh = st.seenCh || {}; st.seenCh[CH_PART[k]] = 1; } return { free: CH_PART[k], ch: true }; }
-        if (conceptOf(k)) return thinkAllDone() ? 'sent' : 'think-all';   // 처음 생각 세 가지는 한 화면 (예전 따로 장 key 도 같은 화면)
+        // 처음 생각: 장 하나에 물음 하나 (2026-12-11 선생님 "질문 하나에 답 하나로 진행해") — 그 장의 물음만, 고르면 ✅ 보냈어요
+        if (conceptOf(k)) return st.think.first[k] && !changingNow(k) ? 'sent' : 'think-all';
         if (SEQ[k]) return seqTarget(k);
         if (M.QUIZ[k] && SCREENS['q-' + k]) return st.quiz[k] && st.quiz[k].tries ? 'sent' : 'q-' + k;   // 고르면 바로 ✅ 보냈어요 (점수 계산은 그대로)
         if (k === 'end-think') {
@@ -691,8 +692,8 @@
         var L = lessonNow(), k = L && L.key;
         if (!k || !(L.reveal || !held(k))) return '';
         var c = conceptOf(k);
-        if (c) {   // 처음 생각 세 가지 한 장(key force)이면 세 정의 모두 (2026-12-09)
-            return (k === 'force' ? M.CONCEPTS : [c]).map(function (cc) {
+        if (c) {   // 장 하나에 물음 하나 (2026-12-11) — 그 장의 정의만
+            return [c].map(function (cc) {
                 var easy = M.KEY_WORDS[cc.key] ? M.easyLine(M.KEY_WORDS[cc.key]) : '';
                 return '<div class="ev-sent-def"><div class="ev-def ev-keep"><span class="ev-def-w">📘 ' + esc(cc.word) + '의 과학적 정의</span><p>' + esc(cc.def) + '</p>' +
                     (easy ? '<p class="ev-easy ev-keep">🧒 쉬운 말 · ' + esc(easy) + '</p>' : '') + '</div>' +
@@ -988,17 +989,16 @@
         return '<div class="ev-think1 ' + cls + '" data-c="' + c.key + '"><div data-lesson-answer="' + c.key + '">' + defBox(c.def, c.word + '의 과학적 정의', c.key).replace(' data-lesson-answer="' + c.key + '"', '') +
             '<p class="ev-ex">💡 ' + esc(c.ex) + '</p></div></div>';
     }
-    /* 🎬 발표용 옆 폰 화면 (2026-12-11 선생님 "폰으로 보기에 힘 말고 아무것도 안떠"): 발표용은 고를 수 없어 늘 '1 힘' 만 보였음
-       → 위 1 힘 · 2 가속도 · 3 압력 칸을 누르면 그 물음, 보기를 누르면 다음 물음 (저장하지 않음, 화면만) */
-    var presentThink = 0;
     SCREENS['think-all'] = function () {
         var picked = function (c) { return PRESENT ? '' : changingNow(c.key) ? '' : st.think.first[c.key]; };
-        var view = PRESENT ? M.CONCEPTS[presentThink] || M.CONCEPTS[0] : M.CONCEPTS.filter(function (c) { return !picked(c); })[0] || null;
+        // 선생님이 띄운 장(힘·가속도·압력 따로 장, 2026-12-11)을 따라갈 때는 그 장의 물음 하나만 (발표용 옆 화면도)
+        var want = following() ? conceptOf(lessonNow().key || '') : null;
+        var view = want ? (picked(want) ? null : want) : M.CONCEPTS.filter(function (c) { return !picked(c); })[0] || null;
         var steps = '<p class="ev-tsteps">' + M.CONCEPTS.map(function (c, i) {
-            if (PRESENT) return '<button type="button" class="ev-tstep' + (view === c ? ' on' : '') + '" data-ti="' + i + '" aria-pressed="' + (view === c) + '">' + (i + 1) + ' ' + esc(c.word) + '</button>';
             return '<span class="ev-tstep' + (picked(c) ? ' done' : '') + (view === c ? ' on' : '') + '">' + (i + 1) + ' ' + esc(c.word) + (picked(c) ? ' ✅' : '') + '</span>';
         }).join('') + '</p>';
-        var html = '<p class="ev-kicker">내 생각 · 세 가지</p>' + steps;
+        // 수업에서 그 장을 따라갈 때는 물음 하나만 — '세 가지' 진행 칸 없이 (2026-12-11)
+        var html = want ? '<p class="ev-kicker">💭 내 생각 · ' + esc(want.word) + '</p>' : '<p class="ev-kicker">내 생각 · 세 가지</p>' + steps;
         if (view) {
             var i = M.CONCEPTS.indexOf(view), prev = st.thinkShow && st.thinkShow !== view.key ? conceptOf(st.thinkShow) : null;
             html += (prev && picked(prev) ? thinkDef(prev, 'prev') : '') +
@@ -1011,15 +1011,12 @@
         }
         return { html: html, mount: function (el) {
             var box = view && el.querySelector('.ev-think1[data-c="' + view.key + '"] .ev-choices');
-            if (PRESENT) {
-                el.querySelector('.ev-tsteps').addEventListener('click', function (e) { var b = e.target.closest('[data-ti]'); if (b) { presentThink = Number(b.dataset.ti) || 0; show(st.screen, { back: true }); } });
-                if (box) box.addEventListener('click', function (e) { if (e.target.closest('[data-k]')) { presentThink = (presentThink + 1) % M.CONCEPTS.length; show(st.screen, { back: true }); } });
-                return;
-            }
             if (box) box.addEventListener('click', function (e) {
                 var b = e.target.closest('[data-k]'); if (!b || (st.think.first[view.key] && !changingNow(view.key))) return;   // 처음 생각은 한 번만
                 st.changing = null; st.think.first[view.key] = b.dataset.k; st.thinkShow = view.key;
-                logAnswer(view.word, M.optText(view.opts, b.dataset.k)); changed(); show(st.screen, { back: true });
+                logAnswer(view.word, M.optText(view.opts, b.dataset.k)); changed();
+                if (following() && followApply()) return;   // 그 장의 물음 하나 → ✅ 보냈어요
+                show(st.screen, { back: true });
             });
         } };
     };

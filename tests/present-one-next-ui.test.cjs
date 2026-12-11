@@ -2,7 +2,7 @@
 //  · 띠에 따로 있던 초록 '▶ 다음 단계' 단추와 '열까요?' 확인 줄이 없음
 //  · 다음 단계가 잠긴 끝(설명 마지막 장)에 오면 ▶ 가 초록 '▶ ○○ 열기' → 0.7초 안에 누른 것은 무시, 그 뒤 ▶ 한 번에 열고 그 단계 첫 장
 //  · 연 뒤 알림의 '↩ 되돌리기' → 다시 잠그고 앞 단계 마지막 장
-//  · 옆 폰 화면(로켓 '내 생각 · 세 가지'): 1 힘 · 2 가속도 · 3 압력 칸을 눌러 바꿔 볼 수 있음 ("폰으로 보기에 힘 말고 아무것도 안떠")
+//  · 로켓 처음 생각은 장 하나에 물음 하나 ("질문 하나에 답 하나로 진행해"): 옆 폰 화면·막대도 그 물음만
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
@@ -11,7 +11,7 @@ let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) {
 const REPO = path.join(__dirname, '..');
 const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){return "<svg data-fake=1 viewBox=\\"0 0 10 10\\"><rect width=10 height=10 /></svg>"}}};';
 
-test('발표 보기: ▶ 하나로 다음 장 → 다음 단계 열기, 되돌리기, 옆 폰 화면 물음 바꾸기', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+test('발표 보기: ▶ 하나로 다음 장 → 다음 단계 열기, 되돌리기, 장 하나에 물음 하나', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
     const app = loadLabStore(), api = labServer(app);
     const stat = http.createServer((req, res) => {
         const p = path.join(REPO, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -40,17 +40,17 @@ test('발표 보기: ▶ 하나로 다음 장 → 다음 단계 열기, 되돌�
         assert.equal(await T.locator('#btnPOpen, #pAsk').count(), 0, '따로 있던 단계 열기 단추·확인 줄 없음');
         assert.equal(await T.textContent('#btnPNext'), '▶');
 
-        // 옆 폰 화면: 내 생각 세 가지 → 칸을 눌러 가속도·압력
-        const thinkOn = async () => !!(F() && await F().locator('.ev-tsteps button').count());
-        for (let i = 0; i < 8 && !(await thinkOn()); i++) { for (let j = 0; j < 8 && !(await thinkOn()); j++) await T.waitForTimeout(250); if (!(await thinkOn())) await T.click('#btnPNext'); }
-        assert.ok(await thinkOn(), '내 생각 세 가지 장에서 옆 폰 화면에 물음 칸');
-        const q = () => F().textContent('.ev-think1 h2');
-        assert.match(await q(), /힘/);
-        await F().click('.ev-tsteps button[data-ti="1"]');
-        assert.match(await q(), /가속도/, '2 가속도 칸 → 가속도 물음');
-        await F().click('.ev-choices [data-k]');
-        assert.match(await q(), /압력/, '보기를 누르면 다음 물음 (저장 안 함)');
-        if (SHOTS) await T.screenshot({ path: SHOTS + '/1-옆폰-압력.png' });
+        // 장 하나에 물음 하나 ("질문 하나에 답 하나로 진행해"): 힘 → 가속도 → 압력 장마다 옆 폰 화면도 그 물음 하나, 막대도 그 물음만
+        const q = async () => { const f = F(); if (!f) return ''; const h = f.locator('.ev-think1 h2'); return (await h.count()) ? (await h.first().textContent()) : ''; };
+        for (const [word, key] of [['힘', 'force'], ['가속도', 'accel'], ['압력', 'pressure']]) {
+            for (let i = 0; i < 12 && !new RegExp('‘' + word + '’').test(await title()); i++) await T.click('#btnPNext');
+            assert.match(await title(), new RegExp('‘' + word + '’.? 무엇일까요'), word + ' 장');
+            for (let i = 0; i < 40 && !new RegExp(word).test(await q()); i++) await T.waitForTimeout(250);
+            assert.match(await q(), new RegExp('‘' + word + '’'), '옆 폰 화면도 ' + word + ' 물음');
+            assert.equal(await F().locator('.ev-think1 .ev-choices').count(), 1, '물음 하나');
+            assert.equal(await T.locator('#pSlides .ls-answers .ls-bar').count(), 3, '막대도 그 물음 보기 셋만');
+            if (SHOTS && key === 'accel') await T.screenshot({ path: SHOTS + '/1-가속도-장-하나에-물음-하나.png' });
+        }
         assert.equal([...app.db.docs.keys()].filter(k => k.startsWith('labClasses/' + r.space + '/teams/')).length, 0, '발표용은 팀 자리를 잡지 않음');
 
         // 들어가기 마지막 장까지 → ▶ 가 초록 '1차시 … 열기'

@@ -129,7 +129,8 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         // ② 수업 중 폰: 응답 장은 물음과 답 칸만 → 고르면 '✅ 보냈어요' + 낸 답, 대기 화면은 👀·팀 이름·우리가 낸 답만
         assert.equal(await A.isVisible('#ev-score'), false, '응답 장에 점수 없음');
         assert.equal(await A.isVisible('.ev-foot'), false, '선생님 연결·도움말 없음');
-        for (const cc of ['force', 'accel', 'pressure']) await A.click('.ev-think1[data-c="' + cc + '"] .ev-choice[data-k="ok"]');   // 2026-12-09 한 화면에서 차례로
+        assert.equal(await A.locator('.ev-think1 .ev-choices').count(), 1, '그 장의 물음 하나만 (2026-12-11)');
+        await A.click('.ev-think1[data-c="force"] .ev-choice[data-k="ok"]');
         await go(A, 'sent');
         assert.match(await A.textContent('.ev-sentlist'), /✅ 보냈어요: 힘 · /);
         await T.keyboard.press('ArrowLeft'); await go(A, 'wait');   // 장을 넘기면 그때부터 씀
