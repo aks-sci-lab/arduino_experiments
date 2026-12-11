@@ -19,14 +19,38 @@
         '<g fill="#1e88e5"><circle cx="75" cy="80" r="7"/><circle cx="110" cy="70" r="7"/><circle cx="130" cy="100" r="7"/><circle cx="90" cy="110" r="7"/><circle cx="70" cy="140" r="7"/><circle cx="120" cy="140" r="7"/><circle cx="100" cy="90" r="7"/></g>' +
         '<g stroke="#e53935" stroke-width="4"><path d="M75 70 L75 56 M69 62 L75 56 L81 62"/><path d="M110 60 L110 56"/><path d="M125 64 L125 56 M119 62 L125 56 L131 62"/></g></svg>';
     // 2026-12-11 선생님 '발로 차기·손으로 누르기는 행위가 달라 → 축구공 한 장면': 발이 닿는 순간 찌그러지며 앞으로
+    // 2026-12-11 선생님 '실제 이미지처럼' — 그림자·질감을 넣은 그림
     var SVG_KICK = '<svg viewBox="0 0 240 170" role="img" aria-label="발이 축구공을 차는 순간 공이 찌그러지며 앞으로 나가는 그림">' +
-        '<rect x="0" y="146" width="240" height="4" fill="#90a4ae"/>' +
-        '<path d="M28 14 L64 100" stroke="#1e88e5" stroke-width="20" stroke-linecap="round"/>' +
-        '<path d="M48 96 Q60 88 84 102 L96 112 Q100 124 86 126 L50 126 Q40 118 48 96 Z" fill="#455a64"/>' +
-        '<ellipse cx="124" cy="110" rx="25" ry="34" fill="#fff" stroke="#263238" stroke-width="3"/>' +
-        '<path d="M117 100 l8 -6 l8 6 l-3 9 h-10 z" fill="#263238"/><path d="M112 126 l6 -4 l6 4 l-2 7 h-8 z" fill="#263238"/>' +
-        '<g stroke="#e53935" stroke-width="4" stroke-linecap="round" fill="none"><path d="M162 96 L198 96"/><path d="M166 112 L214 112 M204 102 L216 112 L204 122"/><path d="M162 128 L194 128"/></g>' +
-        '<text x="124" y="166" text-anchor="middle" font-size="14" fill="#455a64">발이 닿는 순간</text></svg>';
+        '<defs>' +
+        '<linearGradient id="kGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc36b"/><stop offset="1" stop-color="#3f8f3a"/></linearGradient>' +
+        '<linearGradient id="kSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f2fd"/><stop offset="1" stop-color="#ffffff"/></linearGradient>' +
+        '<radialGradient id="kBall" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eceff1"/><stop offset="1" stop-color="#b0bec5"/></radialGradient>' +
+        '<linearGradient id="kSock" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1565c0"/><stop offset=".5" stop-color="#42a5f5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient>' +
+        '<linearGradient id="kShoe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#546e7a"/><stop offset="1" stop-color="#1c262b"/></linearGradient>' +
+        '<linearGradient id="kSkin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9976b"/><stop offset=".5" stop-color="#f3c39c"/><stop offset="1" stop-color="#c9855a"/></linearGradient>' +
+        '<clipPath id="kClip"><path d="M100 76 Q103 110 100 144 Q124 150 146 142 Q160 110 146 78 Q124 70 100 76 Z"/></clipPath>' +
+        '</defs>' +
+        '<rect width="240" height="132" fill="url(#kSky)"/>' +
+        '<rect y="128" width="240" height="42" fill="url(#kGrass)"/>' +
+        '<g stroke="#2e7d32" stroke-width="1.4" stroke-linecap="round" opacity=".8"><path d="M14 136 l3 -7 M22 140 l-2 -8 M60 138 l2 -7 M170 137 l3 -8 M196 141 l-2 -7 M222 136 l2 -7"/></g>' +
+        '<ellipse cx="124" cy="150" rx="26" ry="5" fill="#1b5e20" opacity=".35"/>' +
+        '<path d="M8 0 L36 0 L52 40 L30 50 Z" fill="url(#kSkin)" stroke="#a8683f" stroke-width="1.2"/>' +
+        '<path d="M30 48 L52 38 L88 96 L64 112 Z" fill="url(#kSock)" stroke="#0d3c7a" stroke-width="1.2"/>' +
+        '<path d="M34 54 L54 44 M40 64 L60 54" stroke="#ffffff" stroke-width="3" opacity=".9"/>' +
+        '<path d="M60 104 Q62 92 84 92 Q96 94 102 106 L104 120 Q104 130 92 130 L66 128 Q56 124 60 104 Z" fill="url(#kShoe)" stroke="#0f1418" stroke-width="1.5"/>' +
+        '<path d="M70 104 l14 -6 M72 110 l14 -6 M76 116 l14 -6" stroke="#cfd8dc" stroke-width="1.4"/>' +
+        '<g fill="#90a4ae"><rect x="66" y="128" width="4" height="4" rx="1"/><rect x="78" y="129" width="4" height="4" rx="1"/><rect x="90" y="129" width="4" height="4" rx="1"/></g>' +
+        '<path d="M100 76 Q103 110 100 144 Q124 150 146 142 Q160 110 146 78 Q124 70 100 76 Z" fill="url(#kBall)" stroke="#37474f" stroke-width="2"/>' +
+        '<g clip-path="url(#kClip)" fill="#263238">' +
+        '<path d="M120 98 l9 -7 l10 6 l-3 11 h-12 z"/>' +
+        '<path d="M106 122 l8 -5 l7 6 l-3 9 h-9 z"/>' +
+        '<path d="M140 124 l8 -4 l6 7 l-4 8 h-8 z"/>' +
+        '<path d="M100 84 l6 -2 l4 7 l-6 6 l-5 -2 z"/><path d="M140 74 l8 2 l2 8 l-8 2 l-4 -6 z"/>' +
+        '</g>' +
+        '<g stroke="#455a64" stroke-width="1" fill="none" clip-path="url(#kClip)"><path d="M129 91 l-2 -14 M139 97 l10 -8 M136 108 l6 12 M124 108 l-4 10 M117 98 l-10 -8"/></g>' +
+        '<path d="M110 84 Q118 78 128 80" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8" fill="none"/>' +
+        '<g stroke="#e53935" stroke-width="4" stroke-linecap="round" fill="none"><path d="M164 94 L196 94"/><path d="M168 110 L214 110 M204 100 L216 110 L204 120"/><path d="M164 126 L192 126"/></g>' +
+        '<text x="124" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">발이 닿는 순간</text></svg>';
     // 거품 = 새로 생긴 기체 (2026-12-11 선생님 '가속도 단계 → 거품이 발생하는 것을 기체가 발생하는 것으로')
     var SVG_FIZZ = '<svg viewBox="0 0 260 200" role="img" aria-label="물컵 바닥의 발포비타민에서 거품이 올라오는 그림과, 거품이 이는 탄산음료 병">' +
         '<path d="M33 70 L42 178 L118 178 L127 70 Z" fill="#bbdefb"/><path d="M28 36 L42 180 L118 180 L132 36" fill="none" stroke="#455a64" stroke-width="4"/>' +
@@ -46,13 +70,37 @@
         '<g fill="#1e88e5"><circle cx="70" cy="96" r="6"/><circle cx="104" cy="84" r="6"/><circle cx="140" cy="100" r="6"/><circle cx="88" cy="128" r="6"/><circle cx="124" cy="132" r="6"/><circle cx="156" cy="124" r="6"/></g>' +
         '<g stroke="#e53935" stroke-width="4" fill="none"><path d="M110 76 L110 58 M103 65 L110 58 L117 65"/><path d="M110 146 L110 162 M103 155 L110 162 L117 155"/><path d="M52 108 L38 108 M45 101 L38 108 L45 115"/><path d="M168 108 L182 108 M175 101 L182 108 L175 115"/></g></svg>';
     // 격파 (2026-12-11 선생님 '작용 반작용은 교육과정 밖 → 송판도 부러지지만 손도 아프다는 것을 먼저 예로')
-    var SVG_BREAK = '<svg viewBox="0 0 220 170" role="img" aria-label="주먹으로 송판을 격파하면 송판이 부러지고 주먹도 위로 밀리는 그림">' +
-        '<rect x="20" y="120" width="40" height="40" fill="#90a4ae"/><rect x="160" y="120" width="40" height="40" fill="#90a4ae"/>' +
-        '<path d="M30 112 L106 104 L104 122 L30 126 Z" fill="#d7a86e" stroke="#8d6e63" stroke-width="3"/><path d="M114 104 L190 112 L190 126 L116 122 Z" fill="#d7a86e" stroke="#8d6e63" stroke-width="3"/>' +
-        '<path d="M106 104 l4 8 l-4 6 l6 4" stroke="#5d4037" stroke-width="2" fill="none"/>' +
-        '<rect x="88" y="52" width="44" height="40" rx="12" fill="#ffcc80" stroke="#8d6e63" stroke-width="3"/><rect x="96" y="14" width="28" height="40" rx="8" fill="#ffffff" stroke="#8d6e63" stroke-width="3"/>' +
-        '<g stroke="#2e7d32" stroke-width="4" fill="none"><path d="M150 96 L150 132 M142 122 L150 132 L158 122"/></g><text x="164" y="92" font-size="13" fill="#2e7d32">송판 ↓</text>' +
-        '<g stroke="#e53935" stroke-width="4" fill="none"><path d="M70 96 L70 60 M62 70 L70 60 L78 70"/></g><text x="6" y="50" font-size="13" fill="#c62828">손도 밀려요</text></svg>';
+    // 2026-12-11 선생님 '실제 이미지처럼' — 그림자·질감을 넣은 그림
+    var SVG_BREAK = '<svg viewBox="0 0 240 180" role="img" aria-label="주먹으로 송판을 격파하면 송판이 부러지고 주먹도 위로 밀리는 그림">' +
+        '<defs>' +
+        '<linearGradient id="brkSkin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9a97c"/><stop offset=".45" stop-color="#f6cda6"/><stop offset="1" stop-color="#d28d61"/></linearGradient>' +
+        '<linearGradient id="brkSleeve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dde2"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#c9ced4"/></linearGradient>' +
+        '<linearGradient id="brkWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0cd94"/><stop offset=".55" stop-color="#d9a868"/><stop offset="1" stop-color="#a8733d"/></linearGradient>' +
+        '<linearGradient id="brkBlock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b0bac0"/><stop offset="1" stop-color="#78858c"/></linearGradient>' +
+        '<radialGradient id="brkFlash"><stop offset="0" stop-color="#fff59d" stop-opacity=".95"/><stop offset="1" stop-color="#fff59d" stop-opacity="0"/></radialGradient>' +
+        '</defs>' +
+        '<ellipse cx="120" cy="172" rx="104" ry="6" fill="#000" opacity=".12"/>' +
+        '<g><rect x="22" y="128" width="46" height="42" rx="3" fill="url(#brkBlock)" stroke="#5f6b71" stroke-width="1.5"/><rect x="30" y="138" width="12" height="22" rx="2" fill="#5f6b71" opacity=".45"/><rect x="48" y="138" width="12" height="22" rx="2" fill="#5f6b71" opacity=".45"/></g>' +
+        '<g><rect x="172" y="128" width="46" height="42" rx="3" fill="url(#brkBlock)" stroke="#5f6b71" stroke-width="1.5"/><rect x="180" y="138" width="12" height="22" rx="2" fill="#5f6b71" opacity=".45"/><rect x="198" y="138" width="12" height="22" rx="2" fill="#5f6b71" opacity=".45"/></g>' +
+        '<circle cx="120" cy="114" r="30" fill="url(#brkFlash)"/>' +
+        '<g stroke="#ffb300" stroke-width="2.5" stroke-linecap="round"><path d="M92 104 l-10 -4 M90 118 l-12 2 M148 104 l10 -4 M150 118 l12 2"/></g>' +
+        '<path d="M26 120 L112 128 L108 134 L113 139 L110 144 L26 134 Z" fill="url(#brkWood)" stroke="#7a4f27" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M214 120 L128 128 L132 133 L127 138 L131 144 L214 134 Z" fill="url(#brkWood)" stroke="#7a4f27" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<g fill="none" stroke="#a0682f" stroke-width=".9" opacity=".7"><path d="M30 124 Q60 125 90 129 T108 132"/><path d="M30 129 Q55 131 80 133 Q95 135 106 138"/><path d="M210 124 Q180 125 150 129 T132 132"/><path d="M210 129 Q185 131 160 133 Q145 135 134 138"/></g>' +
+        '<g fill="#e8bd80" stroke="#7a4f27" stroke-width="1"><path d="M110 132 l6 -6 l-2 7 z"/><path d="M129 134 l-5 -7 l0 8 z"/><path d="M116 150 l4 -3 l1 5 z"/></g>' +
+        '<path d="M96 0 L144 0 L140 46 Q120 52 100 46 Z" fill="url(#brkSleeve)" stroke="#9aa3ab" stroke-width="1.4"/>' +
+        '<path d="M106 8 Q110 26 106 42 M132 10 Q128 28 133 42" stroke="#b7bec5" stroke-width="1.2" fill="none"/>' +
+        '<path d="M103 44 Q120 50 137 44 L137 56 Q120 60 103 56 Z" fill="url(#brkSkin)" stroke="#a8683f" stroke-width="1.2"/>' +
+        '<path d="M98 58 Q97 54 103 54 L137 54 Q143 54 142 60 L142 96 Q142 112 126 114 L114 114 Q98 112 98 96 Z" fill="url(#brkSkin)" stroke="#a8683f" stroke-width="1.5"/>' +
+        '<g fill="none" stroke="#b8774b" stroke-width="1.3" stroke-linecap="round"><path d="M108 100 Q109 108 112 112"/><path d="M117 100 Q118 109 120 113"/><path d="M126 100 Q126 109 128 113"/><path d="M134 98 Q135 106 137 109"/></g>' +
+        '<g fill="#f9d9b8" opacity=".8"><ellipse cx="110" cy="109" rx="3.2" ry="2"/><ellipse cx="119" cy="111" rx="3.2" ry="2"/><ellipse cx="127" cy="111" rx="3.2" ry="2"/><ellipse cx="135" cy="107" rx="2.8" ry="1.8"/></g>' +
+        '<path d="M99 66 Q112 62 118 74 Q120 84 108 86 Q100 86 99 80 Z" fill="#f2bf95" stroke="#a8683f" stroke-width="1.3"/>' +
+        '<path d="M104 78 q5 2 10 -2" stroke="#b8774b" stroke-width="1.1" fill="none"/>' +
+        '<g stroke="#e53935" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M76 100 L76 58 M67 68 L76 58 L85 68"/></g>' +
+        '<text x="6" y="48" font-size="14" font-weight="700" fill="#c62828">손도 밀려요</text>' +
+        '<g stroke="#2e7d32" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M164 70 L164 110 M155 100 L164 110 L173 100"/></g>' +
+        '<text x="152" y="62" font-size="14" font-weight="700" fill="#2e7d32">송판 ↓</text>' +
+        '</svg>';
     var SVG_ACTION = '<svg viewBox="0 0 200 220" role="img" aria-label="기체가 뚜껑과 컵 로켓을 위로 밀면(작용), 필름통은 같은 크기의 힘으로 바닥 쪽으로 밀리는(반작용) 그림">' +
         '<rect x="64" y="142" width="72" height="62" rx="6" fill="#eceff1" stroke="#455a64" stroke-width="3"/>' +
         '<rect x="68" y="176" width="64" height="24" fill="#90caf9"/>' +
@@ -184,22 +232,21 @@
                 { kind: 'ask', min: 2, title: '⚽ 축구공을 차면?', key: 'force', mode: 'phone',
                   body: '<p>멈춰 있던 <b>축구공</b>을 발로 뻥! 차요.</p>',
                   img: SVG_KICK,
-                  ask: '📱 힘에 대해 맞는 말은? (점수 없음)',
+                  ask: '📱 힘에 대해 맞는 말은?',
                   reveal: '<p><b>힘</b> = 물체의 <b>모양</b>이나 <b>운동 상태</b>를 바꾸는 원인</p><p>공이 <b>찌그러지고</b>(모양) <b>날아가요</b>(운동 상태). 발이 떨어진 뒤에는 공을 미는 것이 없어요.</p><p class="ls-easy">🧒 쉬운 말 · 원인 = 어떤 일이 일어나게 한 까닭 · 운동 상태 = 움직이는 빠르기와 방향</p>',
                   note: '보기 두 개는 흔한 생각이에요: “힘은 사람·동물만 낸다”, “굴러가는 동안 무언가 계속 민다”. “발이 떨어진 뒤에도 공을 미는 것이 있나요?” 하고 물어 보세요. 사람이 아닌 것도 힘을 내는지는 1차시(기체가 뚜껑을 밈)와 2차시(기체가 로켓을 밈)에서 직접 봐요. 공이 찌그러지는 순간은 아주 짧아 눈으로는 안 보여요 — 그림으로 보여 주세요.' },
                 // 기체 발생: 낱말 뜻(발포) → 성분(탄산수소나트륨) → 탄산음료 거품과 견주어 기체의 정체 짐작 (2026-12-11 선생님)
                 { kind: 'ask', min: 2, title: '🫧 ‘발포’비타민의 거품 속에는?', key: 'bubble', mode: 'phone',
-                  body: '<p><b>발포</b> = 거품을 일으킴 · 성분표에 <b>탄산수소나트륨</b></p><p>🥤 <b>탄산</b>음료의 거품 = <b>이산화 탄소</b></p><p class="ls-aside">⚠ 흔히 ‘탄산가스’라고 하지만 틀린 이름이에요. 탄산은 이산화 탄소가 물에 녹아 생긴 물질이고, 기체는 <b>이산화 탄소</b>예요</p>' +
-                        '<p class="ls-easy">🧒 쉬운 말 · 발포 = 거품을 일으킴 · 탄산수소나트륨 = 베이킹 소다(빵을 부풀리는 가루)</p>',
+                  body: '<p><b>발포</b> = 거품을 일으킴 · 성분표에 <b>탄산수소나트륨</b></p><p>🥤 <b>탄산</b>음료의 거품 = <b>이산화 탄소</b></p><p class="ls-aside">⚠ 흔히 ‘탄산가스’라고 하지만 틀린 이름이에요. 탄산은 이산화 탄소가 물에 녹아 생긴 물질이고, 기체는 <b>이산화 탄소</b>예요</p>',
                   img: SVG_FIZZ,
-                  ask: '📱 거품 속 기체는 무엇일까요? (점수 없음)',
+                  ask: '📱 거품 속 기체는 무엇일까요?',
                   reveal: '<p><b>기체 발생</b> = 물질이 반응해 처음에 없던 <b>새로운 기체</b>가 생기는 것</p><p>물속에서 탄산수소나트륨이 반응해 <b>이산화 탄소</b>가 <b>새로</b> 생겨요.</p><p class="ls-aside">탄산음료 거품은 미리 녹여 둔 이산화 탄소가 나오는 거예요</p>' +
-                          '<p class="ls-easy">🧒 쉬운 말 · 기체 발생 = 물질이 바뀌면서 기체가 새로 생기는 것 · 이산화 탄소 = 발포비타민에서 나오는 거품 속 기체</p>',
+                          '<p class="ls-easy">🧒 쉬운 말 · 기체 발생 = 물질이 바뀌면서 기체가 새로 생기는 것 · 탄산수소나트륨 = 베이킹 소다(빵을 부풀리는 가루) · 이산화 탄소 = 발포비타민에서 나오는 거품 속 기체</p>',
                   note: '발포비타민 포장의 성분표를 보여 주세요(제품마다 조금 달라요: 탄산수소나트륨·탄산나트륨 + 시트르산). ‘탄산’이라는 같은 말에서 기체를 짐작하게 하되, ‘탄산가스’는 바른 이름이 아니에요(탄산 = 이산화 탄소가 물에 녹아 생긴 물질, 기체는 이산화 탄소). 또 탄산음료는 미리 녹여 둔 이산화 탄소가 나오는 것이고 발포비타민은 물속에서 반응해 새로 생긴다는 점을 꼭 나눠 말해요. “알약 속 공기”를 고른 팀: 마른 알약만 두면 거품이 날까요? “수증기”를 고른 팀: 컵을 만져 보면 차가워요.' },
                 { kind: 'ask', min: 2, title: '과자 봉지를 꾹 누르면?', key: 'pressure', mode: 'phone',
                   body: '<p><b>빵빵한 과자 봉지</b>를 손으로 꾹 누르면 손을 <b>밀어내요</b>.</p>',
                   img: SVG_BAG,
-                  ask: '📱 봉지는 왜 손을 밀어낼까요? (점수 없음)',
+                  ask: '📱 봉지는 왜 손을 밀어낼까요?',
                   reveal: '<p><b>압력</b> = 일정한 <b>넓이</b>에 작용하는 힘</p><p>봉지 안 <b>기체</b>가 봉지 안쪽 <b>모든 곳</b>을 밀어요. 꾹 누르면 기체가 좁은 곳에 모여 같은 넓이를 더 세게 밀어요.</p><p class="ls-easy">🧒 쉬운 말 · 일정한 넓이 = 정해 둔 같은 넓이</p>',
                   revealImg: SVG_BAG_PUSH,   // 안쪽 모든 곳을 미는 화살표 = 답 → 풀이 뒤에
                   note: '보기 두 개는 흔한 생각이에요: “봉지 안은 비어 있다(기체는 아무것도 아니다)”, “비닐이 혼자 버틴다”. 구멍 난 봉지는 누르면 납작해진다는 것과 견주면 기체가 민다는 것이 잘 보여요. 1차시 ‘펑’에서 기체가 뚜껑 안쪽을 미는 것과 이어져요.' },
