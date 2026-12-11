@@ -42,7 +42,7 @@ test('발표 보기: ▶ 하나로 다음 장 → 다음 단계 열기, 되돌�
 
         // 장 하나에 물음 하나 ("질문 하나에 답 하나로 진행해"): 힘 → 가속도 → 압력 장마다 옆 폰 화면도 그 물음 하나, 막대도 그 물음만
         const q = async () => { const f = F(); if (!f) return ''; const h = f.locator('.ev-think1 h2'); return (await h.count()) ? (await h.first().textContent()) : ''; };
-        for (const [word, key] of [['축구공', 'force'], ['거품', 'bubble'], ['과자 봉지', 'pressure']]) {   // 2026-12-11 힘·기체 발생·압력
+        for (const [word, key] of [['축구공', 'force'], ['거품', 'bubble'], ['풍선', 'pressure']]) {   // 2026-12-11 힘·기체 발생·압력
             for (let i = 0; i < 12 && !new RegExp(word).test(await title()); i++) await T.click('#btnPNext');
             assert.match(await title(), new RegExp(word), word + ' 장');
             for (let i = 0; i < 40 && !new RegExp(word).test(await q()); i++) await T.waitForTimeout(250);
