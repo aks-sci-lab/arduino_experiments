@@ -107,7 +107,7 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         assert.match(await A.textContent('#ev-mini-ch'), /¾ 알[\s\S]*¼ 알/, '도전 화면에 결과 표');
 
         // ===== 2차시: 🛠 만들기 (상 1) =====
-        for (let k = 0; k < 10 && !(await T.isVisible('#pAsk')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
+        for (let k = 0; k < 10 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
         await T.keyboard.press('Enter');
         await T.waitForFunction(() => /로켓을 만들어요/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         await go(F, 't2-build'); await go(A, 't2-build');
@@ -205,7 +205,7 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         await T.setViewportSize({ width: 1920, height: 1080 });
 
         // ===== 상 4: 결과 카드 장 → 폰 결과 카드, 설명을 닫아도 결과 카드 =====
-        for (let k = 0; k < 20 && !(await T.isVisible('#pAsk')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(120); }
+        for (let k = 0; k < 20 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(120); }
         await T.keyboard.press('Enter');
         await T.waitForFunction(() => /처음 생각, 지금 생각/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         await toSlide(T, /오늘의 결과 카드/);

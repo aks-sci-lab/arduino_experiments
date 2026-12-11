@@ -86,9 +86,7 @@ test('전자칠판 연결: 번호·QR → 폰 승인 → 발표 보기, 새로�
         assert.ok(B.frames().some(f => /present=1/.test(f.url())), '발표용 학생 화면');
         await shot(B, '5-전자칠판-발표보기');
         // 단계 열기는 됨
-        await B.click('#btnPOpen').catch(() => {});
-        await B.waitForTimeout(300);
-        if (await B.isVisible('#btnPAskYes')) await B.click('#btnPAskYes');
+        await B.click('#btnPExit'); await B.click('#btnStageNext'); await B.click('#btnRunPopClose').catch(() => {});
         await B.waitForFunction(() => /2 /.test(document.getElementById('pStage').textContent), null, { timeout: 10000 }).catch(() => {});
         assert.equal((await app.get({ action: 'joinInfo', space: q.space })).stage, 2, '전자칠판에서 단계 열기');
         // 수업 목록에는 이 수업 하나, 지우기 단추 없음

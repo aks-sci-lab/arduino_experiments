@@ -144,7 +144,7 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
         await T.keyboard.press('Escape');
         assert.equal(await T.isVisible('#bigQr'), false);
         // ▶ 다음 단계 (띠) → 열기 → 1차시 설명 첫 장, 학생 화면은 그 장 (퀴즈 '기체' 는 응답 장 → 답 칸)
-        await T.click('#btnPOpen'); await T.click('#btnPAskYes');
+        await T.click('#btnPExit'); await T.click('#btnStageNext'); await T.click('#btnRunPopClose');
         await T.waitForFunction(() => /뚜껑은 왜/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         await waitFrame(T, 'q-gas');
         assert.equal(app.db.docs.get('labClasses/' + c.space).stage, 2);
@@ -154,9 +154,9 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
         await waitFrame(T, 't1-safe');
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'rocket-side-measure-1920.png') });
         // 1차시 마지막 장(🎯 도전) 다음 → 학생 화면을 단독으로 띄우지 않고 '2차시를 열까요?' (2026-11-27 사용자 결정)
-        for (let k = 0; k < 14 && !(await T.isVisible('#pAsk')); k++) await T.keyboard.press('ArrowRight');
-        assert.equal(await T.isVisible('#pAsk'), true, '마지막 장 다음은 열기 확인');
-        assert.match(await T.textContent('#pAskText'), /2차시/);
+        for (let k = 0; k < 14 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) await T.keyboard.press('ArrowRight');
+        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true, '마지막 장 다음은 열기 확인');
+        assert.match(await T.textContent('#btnPNext'), /2차시/);
         assert.match(await slideTitle(T), /도전/, '설명 장(도전) 그대로');
         d = await box(T, '#pSlides'); f = await box(T, '#presentFrame');
         assert.ok(d && f && d.x + d.width <= f.x + 1, '학생 화면은 옆 칸에만');
@@ -201,7 +201,7 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
             assert.ok(ff.height >= h * 0.8, w + ' 7단계 학생 화면은 칸 높이를 다 씀'); assert.ok(dd.width >= ff.width, w + ' 설명 장이 더 넓음'); }
         await T.setViewportSize({ width: 1920, height: 1080 });
         // 단계를 열면 설명 첫 장 + 학생 화면도 그 단계로
-        await T.click('#btnPOpen'); await T.click('#btnPAskYes');
+        await T.click('#btnPExit'); await T.click('#btnStageNext'); await T.click('#btnRunPopClose');
         await T.waitForFunction(() => /2 이론/.test(document.getElementById('pStage').textContent), null, { timeout: 15000 });
         await T.waitForFunction(() => { const d = document.getElementById('presentFrame').contentDocument; const b = d && d.querySelector('nav.steps button[aria-selected="true"]'); return b && b.dataset.step === 'theory'; }, null, { timeout: 15000 });
         assert.ok(await slideTitle(T), '이론 설명 장');

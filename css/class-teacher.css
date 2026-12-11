@@ -189,10 +189,7 @@ body.ct-presenting .ct-wrap { max-width: none; padding-top: var(--sp-2); padding
 @media (min-width: 1000px) {
     .ct-pbtns { flex-wrap: nowrap; }
     .ct-pbtns > button { white-space: nowrap; }
-    #btnPOpen { max-width: 16em; overflow: hidden; text-overflow: ellipsis; }
 }
-.ct-pask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); border: 2px solid var(--c-success); border-radius: var(--r-card); background: var(--c-ok-bg); font-size: 1.1rem; }
-.ct-pask[hidden] { display: none; }
 .ct-pframe { margin-top: var(--sp-2); }
 .ct-pframe iframe { display: block; width: 100%; height: calc(100vh - 150px); min-height: 420px; border: 1px solid var(--c-line); border-radius: var(--r-card); background: #fff; }
 body.ct-presenting #presentPane:not([hidden]) { display: flex; flex-direction: column; height: calc(100vh - 2 * var(--sp-2)); }
@@ -348,7 +345,6 @@ body.ct-presenting .ct-present.phone .ct-pframe iframe { max-width: 100%; }
 /* 작은 노트북(1280 폭 근처)에서도 띠 한 줄: 단추 여백·다음 단계 이름을 조금 줄임 */
 @media (min-width: 1000px) and (max-width: 1500px) {
     .ct-present .ct-pbar .ct-pbtns > button { padding: 0 .5em; }
-    .ct-present #btnPOpen { max-width: 11em; }
     .ct-present .ct-psep { margin: 4px 0; }
 }
 .ct-present .ct-pbar .ct-pbtns > button { min-width: 44px; }
@@ -387,8 +383,8 @@ body.ct-presenting .ct-present.phone .ct-pframe iframe { aspect-ratio: 9 / 19.5;
 .ct-present .ct-pbtns .ct-pslot-rev > button { width: 7.8em; }
 .ct-present .ct-pbtns .ct-pslot-lay > button { width: 6.6em; }
 @media (max-width: 1500px) { .ct-present .ct-pbtns .ct-pslot > button { padding: 0 .4em; } .ct-present .ct-pbtns .ct-pslot-rev > button { width: 7em; } .ct-present .ct-pbtns .ct-pslot-lay > button { width: 5.9em; } }
-.ct-present .ct-pbar .ct-pbtns > #btnPOpen { display: inline-block; vertical-align: middle; width: min(16em, 14vw); min-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; line-height: 44px; padding-block: 0; }
-@media (min-width: 1700px) { .ct-present .ct-pbar .ct-pbtns > #btnPOpen { width: 19em; } }
+/* ▶ 가 다음 단계 열기로 바뀔 때 (2026-12-11): 초록, 단계 이름까지 (길면 … ) */
+.ct-present .ct-pbar .ct-pbtns > #btnPNext.ct-pnext-open { display: inline-block; vertical-align: middle; max-width: min(18em, 22vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 44px; padding-block: 0; }
 /* 🎬 발표 화면에 띄운 🏆 결과판 (2026-11-23 가상 수업 4차): 💬 생각 칸을 크게, 아래 빈 곳을 채움 */
 .ct-board-present .ct-board { font-size: 1.15em; }
 .ct-board-present .ct-board td.ct-talk { max-width: none; min-width: 40%; width: 55%; font-size: 1em; color: var(--c-text); line-height: 1.45; }
@@ -489,6 +485,9 @@ button.ct-rp-cell { cursor: pointer; }
 .ct-pframe { position: relative; }
 .ct-pframe > .ct-ptoast { position: absolute; left: 50%; bottom: 1.2em; transform: translateX(-50%); z-index: 5; padding: .5em 1.1em; border-radius: 999px; background: rgba(0, 0, 0, .78); color: #fff; font-weight: 700; font-size: 1.1rem; pointer-events: none; white-space: nowrap; }
 .ct-pframe > .ct-ptoast[hidden] { display: none; }
+.ct-pframe > .ct-ptoast.has-act { pointer-events: auto; display: flex; align-items: center; gap: .8em; padding-right: .4em; }
+.ct-pframe > .ct-ptoast.has-act[hidden] { display: none; }
+.ct-ptoast > button { min-height: 44px; font-size: 1rem; }
 /* 🎬 발표 화면 🏆 결과판 (가상 수업 5차 상 2): 순위·점수 없이 팀마다 한 줄, 6팀이 4K 한 화면 */
 .ct-pboard { table-layout: fixed; }
 .ct-pboard th:first-child, .ct-pboard td:first-child { width: 18%; }

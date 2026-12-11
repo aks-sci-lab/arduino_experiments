@@ -24,7 +24,7 @@ function rocketDef() {
 test('로켓 설명 장 분량: 20장 안팎, 한 장 글 80자 안(쉬운 말·작은 줄·선생님용·그림 빼고), 이렇게 재요는 측정 장 안 그림 흐름', () => {
     const def = rocketDef(), st = def.stages;
     assert.equal(Object.keys(st).join(','), 'think,t1,t2,end', '단계 키 그대로');
-    assert.equal(Object.keys(st).map(k => st[k].length).join(','), '3,4,5,3');   // (2026-12-06 20장, 2026-12-09 18장, 2026-12-11 날개·앞코 장과 안전 장 둘을 빼서 15장)
+    assert.equal(Object.keys(st).map(k => st[k].length).join(','), '5,4,5,3');   // (2026-12-06 20장, 2026-12-11 처음 생각은 다시 한 장에 물음 하나(+2) · 날개·앞코 장과 안전 장 둘을 뺌(-3) = 17장)
     const all = Object.values(st).flat();
     const text = h => String(h || '').replace(/<p class="ls-(easy|aside)">[\s\S]*?<\/p>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').length;
     const over = all.filter(s => !s.summary).map(s => [s.title, text(s.body) + text(s.ask), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80);
@@ -39,7 +39,7 @@ test('로켓 설명 장 분량: 20장 안팎, 한 장 글 80자 안(쉬운 말·
     // 같은 것을 두 번 묻지 않기: 🔮 예측은 계획 장에서만, 측정 장에는 예측 글 없음
     assert.ok(!/예측/.test(all.find(x => x.key === 'do-t1').body + (all.find(x => x.key === 'do-t1').ask || '')));
     assert.match(all.find(x => x.key === 'plan-t1').body, /① 퀴즈 → ② 우리 계획·예측/, '계획 장에 폰 순서');
-    assert.equal(JSON.stringify(all.filter(x => x.opens).map(x => [x.key, x.opens])), JSON.stringify([['force', ['accel', 'pressure']], ['plan-t1', ['control']], ['action', ['mass']]]));
+    assert.equal(JSON.stringify(all.filter(x => x.opens).map(x => [x.key, x.opens])), JSON.stringify([['plan-t1', ['control']], ['action', ['mass']]]));
 });
 
 test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPhone 13) → 프로젝터 모음', { skip: !chromium && 'playwright 없음', timeout: 300000 }, async () => {
@@ -130,8 +130,8 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
 
         // ---- ③ 2차시 🛠 만들기 ----
         // 1차시 마지막 장 다음 = '2차시를 열까요?' (#209) → Enter → 2차시 첫 장(🛠 만들기)
-        for (let k = 0; k < 20 && !(await T.isVisible('#pAsk')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
-        assert.match(await T.textContent('#pAskText'), /2차시/);
+        for (let k = 0; k < 20 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
+        assert.match(await T.textContent('#btnPNext'), /2차시/);
         await T.keyboard.press('Enter');
         await T.waitForFunction(() => /로켓을 만들어요/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         assert.equal(app.db.docs.get('labClasses/' + c.space).stage, 3);

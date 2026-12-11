@@ -39,7 +39,7 @@ test('발표 보기: 단계를 연 직후 연 풀이·넘긴 장은 저장이 �
             return { title: s.querySelector('.ls-title').textContent, rev: s.dataset.revealed == null ? null : s.dataset.revealed === '1' }; });
         const stage = space => app.db.docs.get('labClasses/' + space).stage;
         const saved = () => T.waitForFunction(() => /까지 열었어요|모든 단계를 열었어요/.test(document.getElementById('stageMsg').textContent), null, { timeout: 10000 });
-        const toAsk = async () => { for (let i = 0; i < 40 && !(await T.isVisible('#pAsk')); i++) await T.keyboard.press('ArrowRight'); assert.equal(await T.isVisible('#pAsk'), true, '마지막 장 다음은 열기 확인'); };
+        const toAsk = async () => { for (let i = 0; i < 40 && !(await T.isVisible('#btnPNext.ct-pnext-open')); i++) await T.keyboard.press('ArrowRight'); assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true, '마지막 장 다음은 열기 확인'); };
 
         const r = await app.post({ action: 'createClass', ban: 5, mode: 'team', nTeams: 3, exp: 'rocket', stage: 1 });
         await T.goto(ROOT + 'projects/class-teacher.html#class=' + r.space + '&view=present');
