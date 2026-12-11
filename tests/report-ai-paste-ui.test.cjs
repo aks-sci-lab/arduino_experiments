@@ -54,7 +54,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         const T = await ctx({ viewport: { width: 1280, height: 900 } }, 'T');
         await T.goto(ROOT + 'projects/class-teacher.html');
         await T.click('#btnLogin');
-        await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.click('#ctTabs button[data-tab="make"]');
+        await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.evaluate(() => window.ctMake.open());
         await T.fill('#inBan', '2'); await T.fill('#inN', '4'); await T.fill('#inSize', '2'); await T.fill('#inAiLimit', '10'); await T.fill('#inAiSeat', '1');
         await T.selectOption('#inExp', 'malus');
         assert.match(await T.textContent('#preview'), /조마다 10번·학생 한 명 1번/);

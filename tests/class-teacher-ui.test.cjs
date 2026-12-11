@@ -43,7 +43,7 @@ test('교사 화면: 로그인 → 수업 → 학생·폰 → 진행 보기 → 
         assert.equal(await T.isVisible('#btnSettings'), false);
         await layout(T, '교사 로그인 전');
         await T.click('#btnLogin');
-        await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.click('#ctTabs button[data-tab="make"]');
+        await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.evaluate(() => window.ctMake.open());
         assert.match(await T.textContent('#acctNow'), /로그인됨/);
         assert.equal(await T.isVisible('#acctNow'), false, '이메일 등 계정 정보는 설정 → 계정 안에만');
         await T.fill('#inBan', '2'); await T.fill('#inN', '4'); await T.fill('#inSize', '2');
