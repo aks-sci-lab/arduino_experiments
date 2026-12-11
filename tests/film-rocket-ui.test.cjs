@@ -293,7 +293,7 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         // 2026-11-23 '✏️ 로켓 설계 기록' 은 뺌 — 발사 전 퀴즈 다음은 바로 mass 퀴즈
         await go('q-mass'); await P.click('.ev-choice[data-k="ok"]'); await next();
         await go('t2-var'); await P.waitForSelector('[data-plan-slot="1"]');
-        for (const [slot, n] of [[0, 2], [1, 2]]) for (let k = 0; k < n; k++) await P.click('[data-plan-slot="' + slot + '"] [data-pm="1"]');   // ① 2개 → ② 3개
+        for (const [slot, n] of [[0, 2], [1, 1]]) for (let k = 0; k < n; k++) await P.click('[data-plan-slot="' + slot + '"] [data-pm="1"]');   // 처음 0 → 10 mL 에서 ① 10 mL → ② 15 mL
         await P.click('[data-guess] [data-dir="up"]'); await next();
         await go('t2-cond');   // ①·② 카드 (2026-11-29): 덜 잰 ① 이 골라져 있음
         assert.match(await P.textContent('.ev-pick2-card.on b'), /10 mL/);
