@@ -61,7 +61,6 @@
         const e = Math.floor(Math.log10(Math.abs(v)));
         return (v / Math.pow(10, e)).toFixed(d) + ' × 10' + String(e).split('').map(c => SUP[c]).join('');
     }
-    const decimalsFor = span => span < 0.05 ? 4 : span < 0.5 ? 3 : span < 5 ? 2 : span < 50 ? 1 : 0;
     const dirName = d => d === 'up' ? '복귀' : '감압';
 
     // 장치 값 (숫자)
@@ -91,58 +90,15 @@
     // o.pts: [{x, y, color, hollow, r}], o.lines: [{pts, color, dash, width, y2}], o.vlines: [{x, color}]
     // o.y2: { min, max, label, color } 오른쪽 눈금 (o.lines 의 y2: true 인 선이 사용)
     function drawChart(cv, o) {
-        const dpr = window.devicePixelRatio || 1;
-        const W = cv.clientWidth || 600, H = cv.clientHeight || 240;
-        cv.width = W * dpr; cv.height = H * dpr;
-        const g = cv.getContext('2d');
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        g.clearRect(0, 0, W, H);
-        const L = 58, R = o.y2 ? 52 : 12, T = 12, B = 40;
-        const { xmin, xmax, ymin, ymax } = o;
-        const X = x => L + (x - xmin) / (xmax - xmin) * (W - L - R);
-        const Y = y => H - B - (y - ymin) / (ymax - ymin) * (H - T - B);
-        const Y2 = o.y2 ? (y => H - B - (y - o.y2.min) / (o.y2.max - o.y2.min) * (H - T - B)) : Y;
-        g.font = '12px sans-serif'; g.fillStyle = '#555'; g.strokeStyle = '#e5e5e5'; g.lineWidth = 1;
-        const ticks = (a, b) => { const out = []; for (let i = 0; i <= 5; i++) out.push(a + (b - a) * i / 5); return out; };
-        const xd = o.xd != null ? o.xd : decimalsFor((xmax - xmin) / 5);
-        const yd = o.yd != null ? o.yd : decimalsFor((ymax - ymin) / 5);
-        g.textAlign = 'center';
-        for (const t of ticks(xmin, xmax)) {
-            g.beginPath(); g.moveTo(X(t), T); g.lineTo(X(t), H - B); g.stroke();
-            g.fillText(t.toFixed(xd), X(t), H - B + 15);
-        }
-        g.textAlign = 'right';
-        for (const t of ticks(ymin, ymax)) {
-            g.beginPath(); g.moveTo(L, Y(t)); g.lineTo(W - R, Y(t)); g.stroke();
-            g.fillText(t.toFixed(yd), L - 6, Y(t) + 4);
-        }
-        if (o.y2) {
-            g.textAlign = 'left'; g.fillStyle = o.y2.color;
-            const d2 = decimalsFor((o.y2.max - o.y2.min) / 5);
-            for (const t of ticks(o.y2.min, o.y2.max)) g.fillText(t.toFixed(d2), W - R + 6, Y2(t) + 4);
-            g.save(); g.translate(W - 8, T + (H - T - B) / 2); g.rotate(Math.PI / 2); g.textAlign = 'center'; g.fillText(o.y2.label, 0, 0); g.restore();
-        }
-        g.strokeStyle = '#999'; g.strokeRect(L, T, W - L - R, H - T - B);
-        g.fillStyle = '#333'; g.textAlign = 'center';
-        g.fillText(o.xl || '', L + (W - L - R) / 2, H - 6);
-        g.save(); g.translate(13, T + (H - T - B) / 2); g.rotate(-Math.PI / 2); g.fillStyle = o.ylColor || '#333'; g.fillText(o.yl || '', 0, 0); g.restore();
-        g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - T - B); g.clip();
-        for (const v of o.vlines || []) {
-            g.setLineDash([4, 4]); g.strokeStyle = v.color || '#999'; g.lineWidth = 1.5;
-            g.beginPath(); g.moveTo(X(v.x), T); g.lineTo(X(v.x), H - B); g.stroke(); g.setLineDash([]);
-        }
-        for (const ln of o.lines || []) {
-            const YY = ln.y2 ? Y2 : Y;
-            g.setLineDash(ln.dash || []); g.strokeStyle = ln.color; g.lineWidth = ln.width || 2; g.beginPath();
-            ln.pts.forEach((p, i) => i ? g.lineTo(X(p.x), YY(p.y)) : g.moveTo(X(p.x), YY(p.y))); g.stroke(); g.setLineDash([]);
-        }
-        for (const p of o.pts || []) {
-            g.beginPath(); g.arc(X(p.x), Y(p.y), p.r || 5, 0, 2 * Math.PI);
-            if (p.hollow) { g.strokeStyle = p.color; g.lineWidth = 1.5; g.stroke(); }
-            else { g.fillStyle = p.color; g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.stroke(); }
-        }
-        g.restore();
-        if (o.empty) { g.fillStyle = '#999'; g.textAlign = 'center'; g.fillText(o.empty, L + (W - L - R) / 2, T + (H - T - B) / 2); }
+        // 공통 그래프(js/lab-chart.js)로 그림. o 의 모양(pts·lines·vlines·y2)은 예전 그대로
+        LabChart.draw(cv, {
+            x: { min: o.xmin, max: o.xmax, label: o.xl },
+            y: { min: o.ymin, max: o.ymax, label: o.yl, color: o.ylColor, ticks: o.yticks || undefined, fmt: o.yfmt },
+            y2: o.y2 ? { min: o.y2.min, max: o.y2.max, label: o.y2.label, color: o.y2.color } : null,
+            series: (o.lines || []).map(ln => ({ pts: ln.pts, color: ln.color, dash: ln.dash, width: ln.width || 2, y2: !!ln.y2, tip: false }))
+                .concat(o.pts && o.pts.length ? [{ label: '측정값', pts: o.pts.map(p => Object.assign({ r: p.r || 5 }, p)), line: false }] : []),
+            vlines: o.vlines, message: o.empty, title: o.title
+        });
     }
     // 값 목록의 범위에 여백을 둔다 (범위가 너무 좁으면 minSpan 으로 넓힘)
     function padRange(vals, minSpan, frac) {

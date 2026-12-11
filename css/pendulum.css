@@ -148,3 +148,5 @@ html.device-phone main.pd-steps-page.pd-force #phoneNotice { display: none !impo
 .pd-warn { color: var(--c-danger); font-weight: 600; }
 .pd-result .pd-warn { margin: .5em 0 0; }
 .pd-cmp { margin: .5em 0; }
+/* 공통 그래프(js/lab-chart.js): 캔버스가 그래프 칸을 꽉 채움 */
+.dash-chart > canvas { display: block; width: 100%; height: 100%; }

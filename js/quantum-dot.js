@@ -467,53 +467,27 @@
 
     // 6. 결과: 가로·세로 그래프 (점 + 최소제곱 직선)
     function drawXY(cv, series, xLabel, yLabel, fitLine) {
-        const { ctx, W, H } = setupCanvas(cv);
+        // 공통 그래프(js/lab-chart.js). 점 속 색 = 그 시료의 형광 색, 테두리 = 자료 출처 색, 속 빈 점 = 직선에서 뺀 시료
         const pts = series.flatMap(s => s.points);
-        const L = 56, R = 12, T = 24, B = 40;
-        ctx.fillStyle = '#666'; ctx.font = '12px sans-serif';
-        if (!pts.length) { ctx.fillText('그릴 값이 없어요 (가로·세로 값이 모두 있는 시료가 필요)', 12, H / 2); return; }
-        let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
-        if (x1 === x0) { x0 -= 1; x1 += 1; } if (y1 === y0) { y0 -= Math.abs(y0) * 0.05 || 1; y1 += Math.abs(y1) * 0.05 || 1; }
-        const px = (x1 - x0) * 0.08, py = (y1 - y0) * 0.12; x0 -= px; x1 += px; y0 -= py; y1 += py;
-        const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
-        ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, H - B); ctx.lineTo(W - R, H - B); ctx.stroke();
-        for (let i = 0; i <= 4; i++) {
-            const xv = x0 + (x1 - x0) * i / 4, yv = y0 + (y1 - y0) * i / 4;
-            ctx.fillText(niceNum(xv), X(xv) - 12, H - B + 14);
-            ctx.fillText(niceNum(yv), 4, Y(yv) + 4);
-        }
-        ctx.fillText(xLabel, W / 2 - 40, H - 6);
-        ctx.fillStyle = '#333'; ctx.fillText('↑ ' + yLabel, L + 6, T + 12); ctx.fillStyle = '#666';
-        if (fitLine) {
-            ctx.strokeStyle = '#888'; ctx.setLineDash([5, 4]); ctx.beginPath();
-            ctx.moveTo(X(x0), Y(fitLine.a + fitLine.b * x0)); ctx.lineTo(X(x1), Y(fitLine.a + fitLine.b * x1)); ctx.stroke(); ctx.setLineDash([]);
-        }
-        series.forEach(s => s.points.forEach(p => {
-            ctx.fillStyle = p.fill || s.color; ctx.strokeStyle = s.color; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 6, 0, 7); ctx.fill(); ctx.stroke();
-        }));
+        const xs = pts.map(p => p.x), x0 = pts.length ? Math.min(...xs) : 0, x1 = pts.length ? Math.max(...xs) : 1, px = (x1 - x0) * 0.08 || 1;
+        LabChart.draw(cv, {
+            x: { label: xLabel, pad: 0.08 }, y: { label: yLabel, pad: 0.12 },
+            series: series.map(s => ({ label: s.label, color: s.color, line: false, dots: 6, outline: 2, pts: s.points.map(p => ({ x: p.x, y: p.y, fill: p.fill || undefined })) }))
+                .concat(fitLine && pts.length ? [{ label: '최소제곱 직선', color: '#888', dash: [5, 4], width: 1.5, tip: false, legend: false, pts: [{ x: x0 - px, y: fitLine.a + fitLine.b * (x0 - px) }, { x: x1 + px, y: fitLine.a + fitLine.b * (x1 + px) }] }] : []),
+            empty: '그릴 값이 없어요 (가로·세로 값이 모두 있는 시료가 필요)', title: '시료 비교 그래프', file: '양자점-시료비교'
+        });
     }
-    function niceNum(v) { const a = Math.abs(v); return a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toPrecision(2); }
     function drawSpectra(cv, list) {
-        const { ctx, W, H } = setupCanvas(cv);
-        const L = 40, R = 10, T = 10, B = 34;
-        const X = nm => L + (nm - Q.GRID0) / (Q.GRID1 - Q.GRID0) * (W - L - R), Y = v => T + (1 - v) * (H - T - B);
-        // 바닥에 무지개 띠
-        for (let nm = 380; nm <= 750; nm += 5) { ctx.fillStyle = 'hsl(' + Math.max(0, Math.min(270, (650 - nm) * 270 / 230)) + ',90%,50%)'; ctx.fillRect(X(nm), H - B + 2, X(nm + 5) - X(nm) + 1, 5); }
-        ctx.fillStyle = '#666'; ctx.font = '12px sans-serif';
-        for (let nm = 400; nm <= 750; nm += 50) ctx.fillText(String(nm), X(nm) - 10, H - B + 20);
-        ctx.fillText('파장 (nm)', W / 2 - 24, H - 2);
-        ctx.strokeStyle = '#ccc'; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, H - B); ctx.lineTo(W - R, H - B); ctx.stroke();
-        if (!list.length) { ctx.fillText('분광기로 잰 시료가 없어요', L + 10, H / 2); return; }
-        list.forEach((s, k) => {
-            ctx.strokeStyle = COLORS[k % COLORS.length]; ctx.lineWidth = 2; ctx.beginPath();
-            let on = false;
-            s.spec.grid.forEach((v, i) => {
-                if (v == null) { on = false; return; }
-                const x = X(Q.gridNm(i)), y = Y(v);
-                if (on) ctx.lineTo(x, y); else { ctx.moveTo(x, y); on = true; }
-            });
-            ctx.stroke();
+        // 공통 그래프(js/lab-chart.js). 가로축 아래 무지개 띠, 값이 빈 파장에서는 선을 끊음
+        LabChart.draw(cv, {
+            x: { min: Q.GRID0, max: Q.GRID1, label: '파장 (nm)' }, y: { min: 0, max: 1, label: '세기 (최대 = 1)' },
+            colorBar: { color: nm => 'hsl(' + Math.max(0, Math.min(270, (650 - nm) * 270 / 230)) + ',90%,50%)', step: 5 },
+            series: list.map((s, k) => {
+                const pts = []; let gap = false;
+                s.spec.grid.forEach((v, i) => { if (v == null) { gap = true; return; } pts.push(gap && pts.length ? { x: Q.gridNm(i), y: v, gap: true } : { x: Q.gridNm(i), y: v }); gap = false; });
+                return { label: (s.ext ? s.source + ' · ' : '') + Q.sampleTitle(s), color: COLORS[k % COLORS.length], width: 2, legend: false, pts };
+            }),
+            empty: '분광기로 잰 시료가 없어요', title: '시료별 분광 곡선', file: '양자점-분광'
         });
     }
 
