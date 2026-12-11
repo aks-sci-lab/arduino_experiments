@@ -82,7 +82,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `projects/thermal-equilibrium.html` — 열평형 실험
 - `projects/vitamin-rocket.html` — 발포 비타민 로켓
 - `projects/vernier-temp-lab.html` — 🛠 버니어 Go Direct 무선 온도 센서 시험 페이지
-- `js/ble-help.js`, `js/vernier-godirect.js`, `vendor/godirect/` — 블루투스 공통 도우미
+- `js/ble-help.js`, `js/vernier-godirect.js`, `vendor/godirect/`, `js/sciencecube.js` — 블루투스 공통 도우미 · 버니어 · 사이언스큐브(SC) 센서
 - `firmware/em-induction/` — 전자기 유도 실험용 아두이노 펌웨어
 - `firmware/pico2w-environment/` — Pico 센서 보드용 MicroPython 펌웨어와 Thonny 설치 안
 - `firmware/nano33-ble-sense-rev2/` — 아두이노 Nano 33 BLE Sense Rev2 펌웨어

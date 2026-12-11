@@ -91,6 +91,7 @@
         const res = await REG.loadOptionsFor('thermal', {
             includePico: true,
             includeAutoStd: true,
+            includeScienceCube: true,
             labStore: window.LabStore
         });
         // JSON 으로 방금 불러온 규칙도 병합
