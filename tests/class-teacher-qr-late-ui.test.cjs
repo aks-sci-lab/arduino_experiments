@@ -43,7 +43,8 @@ test('QR 도구가 늦게 와도 QR 이 그려짐, 끝내 못 받으면 안내',
         const c = await app.post({ action: 'createClass', ban: 2, nStudents: 4, groupSize: 2, exp: 'qdot', stage: 1 });
         // 늦게 옴: 큰 QR 화면이 먼저 뜨고 '⏳' → 도구가 오면 QR 그림 (큰 QR 높이 = 화면 높이의 45 % 이상)
         const T = await ctx('late');
-        await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space);
+        // QR 도구는 defer 라 붙잡아 둔 동안 페이지 'load' 가 끝나지 않음 → 주소만 열고(commit) 수업 화면을 기다림
+        await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space, { waitUntil: 'commit' });
         await T.waitForSelector('#classOut:not([hidden])');
         assert.equal(await T.locator('#qr svg').count(), 0, '도구가 오기 전');
         assert.doesNotMatch(await T.textContent('#qr'), /불러오지 못했어요/, '기다리는 동안은 실패 안내가 아님');
