@@ -60,7 +60,7 @@
                 <h2 id="listTitle">장 목록</h2>
                 <ol id="slideList" class="le-list"></ol>
                 <div class="le-row"><button id="btnAdd" class="le-btn good">➕ 새 장 더하기</button></div>
-                <p class="note">↑ ↓ 로 순서를, 👁 로 숨기기·보이기를 바꿔요. 숨긴 장은 발표 보기에 나오지 않아요(지우지 않고 남겨 둬요).</p>
+                <p class="note">⠿ 를 잡고 끌어 순서를 바꿔요. 👁 숨기기·보이기, ⋯ 에서 복제·맨 위로·지우기. 숨긴 장은 발표 보기에 나오지 않아요(지우지 않고 남겨 둬요).</p>
             </section>
 
             <section class="le-card le-formcard" id="formCard" aria-labelledby="formTitle">
@@ -128,6 +128,24 @@
         <p class="note">적용해도 아직 저장되지 않아요. 미리보기로 확인한 뒤 <b>💾 내 계정에 저장</b>을 눌러요. 마음에 안 들면 <b>↶ AI 가 고친 것 되돌리기</b>.</p>
     </div>
 </dialog>
+
+<!-- ⋯ 장 하나에 하는 일 (2026-12-11 선생님 "편집 기능도 최대한 빠르게", 폰처럼 아래에서 올라오는 작은 창) -->
+<dialog id="slideMenu" class="le-sheet" aria-labelledby="slideMenuTitle">
+    <span class="le-handle" aria-hidden="true"></span>
+    <h2 id="slideMenuTitle">장</h2>
+    <div class="le-sheetlist">
+        <button type="button" data-mop="dup">⧉ 복제하기 (바로 아래에)</button>
+        <button type="button" data-mop="up">↑ 한 칸 위로</button>
+        <button type="button" data-mop="down">↓ 한 칸 아래로</button>
+        <button type="button" data-mop="top">⤒ 맨 위로</button>
+        <button type="button" data-mop="bottom">⤓ 맨 아래로</button>
+        <button type="button" data-mop="hide">🙈 숨기기</button>
+        <button type="button" data-mop="del" class="danger">🗑 지우기</button>
+    </div>
+    <p id="slideMenuNote" class="note"></p>
+    <button type="button" data-mop="close" class="le-btn secondary le-sheetclose">닫기</button>
+</dialog>
+<div id="leNotice" class="le-notices" aria-live="polite"></div>
 
 <script src="../js/pendulum-config.js"></script>
 <script src="../js/lab-store.js"></script>

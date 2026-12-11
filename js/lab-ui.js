@@ -565,3 +565,26 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* ✏️ 편집 단추 (2026-12-11 선생님 "편집 기능도 최대한 빠르게, 로그인 된 상태에서만 편집할 수 있게"):
+   이 브라우저에 선생님 구글 로그인 표시(localStorage 'lab:teacher', js/lab-store.js markTeacher)가 있을 때만 실험 페이지 왼쪽 아래에 작은 ✏️ 단추.
+   누르면 같은 페이지를 ?pedit=1(js/page-edit.js 편집 띠)로 다시 엶. 표시는 권한이 아님 — 편집 화면이 로그인을 다시 확인하고 저장은 규칙이 막음.
+   🎬 발표 보기·편집 중·수업 진행·수업 자료 편집 화면에는 안 보임 */
+(function () {
+    var q = location.search || '';
+    if (!/\/projects\/[a-z0-9-]+\.html$/i.test(location.pathname) || /\/(class-teacher|lesson-editor|training)\.html$/.test(location.pathname)) return;
+    if (/[?&](pedit|present)=1(?:&|#|$)/.test(q) || (window.LabUI && window.LabUI.present)) return;
+    var on = false; try { on = localStorage.getItem('lab:teacher') === '1'; } catch (e) { on = false; }
+    if (!on) return;
+    function add() {
+        if (document.getElementById('labEditFab')) return;
+        var a = document.createElement('a');
+        a.id = 'labEditFab'; a.className = 'lab-edit-fab';
+        a.href = location.pathname + (q ? q + '&' : '?') + 'pedit=1' + location.hash;
+        a.setAttribute('aria-label', '이 페이지 글 고치기 (선생님만)');
+        a.title = '이 페이지 글 고치기 (로그인한 선생님만 보여요)';
+        a.textContent = '✏️ 편집';
+        document.body.appendChild(a);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();

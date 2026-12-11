@@ -543,6 +543,7 @@
             if (x.add != null) {
                 if (!LESSON_NEW_KEY_RE.test(String(x.add)) || LESSON_KINDS.indexOf(String(x.kind)) < 0) return null;
                 o.add = String(x.add); o.kind = String(x.kind); fields(x, o);
+                if (x.hide === true) o.hide = true;   // 새 장도 숨겨 둠 (2026-12-11)
                 // 📱 응답 물음 (③): 고르기(답 2~6개·정답 번호 또는 -1) / 짧은 글
                 var r = x.resp;
                 if (r && typeof r === 'object' && (r.type === 'pick' || r.type === 'text')) {
@@ -1283,9 +1284,13 @@
         return new Promise(function (res) { var off = a.onAuthStateChanged(function (u) { off(); res(u); }); });
     }
     var teacherCache = {};
+    // ✏️ 이 브라우저에 선생님(구글)이 로그인해 있다는 표시 (2026-12-11): js/lab-ui.js 가 실험 페이지에 ✏️ 편집 단추를 보일지 정할 때만 씀.
+    // 저장소를 불러오지 않는 학생 화면이 Firebase 없이 알 수 있게 — 표시일 뿐 권한이 아님(편집 화면이 로그인을 다시 확인하고, 저장은 규칙이 막음)
+    function markTeacher(on) { try { if (on) localStorage.setItem('lab:teacher', '1'); else localStorage.removeItem('lab:teacher'); } catch (e) { /* 무시 */ } }
     function userInfo(fb, u) {
         if (!u) return null;
         var google = !u.isAnonymous && (u.providerData || []).some(function (p) { return p && p.providerId === 'google.com'; });
+        markTeacher(google);
         return { uid: u.uid, google: google, anonymous: !!u.isAnonymous, email: u.email || '', name: u.displayName || '' };
     }
     // 지금 사용자 (없으면 화면에 안 보이는 익명 로그인)
@@ -1303,7 +1308,7 @@
     }
     async function signInGoogle() {
         if (DEMO_ON) return Object.assign({}, DEMO_TEACHER);
-        if (fakeUrl()) { var t = { uid: 'teacher-1', google: true, email: 'teacher@example.com', name: '시험 선생님', teacher: true }; setFakeUser(t); notify(t); return t; }
+        if (fakeUrl()) { var t = { uid: 'teacher-1', google: true, email: 'teacher@example.com', name: '시험 선생님', teacher: true }; setFakeUser(t); markTeacher(true); notify(t); return t; }
         var fb = await firebaseReady();
         var p = new fb.raw.auth.GoogleAuthProvider();
         await fb.auth().signInWithPopup(p);
@@ -1311,8 +1316,8 @@
     }
     async function signOut() {
         if (DEMO_ON) return;
-        if (fakeUrl()) { setFakeUser(null); notify(null); return; }
-        var fb = await firebaseReady(); await fb.auth().signOut(); notify(null);
+        if (fakeUrl()) { setFakeUser(null); markTeacher(false); notify(null); return; }
+        var fb = await firebaseReady(); await fb.auth().signOut(); markTeacher(false); notify(null);
     }
     async function currentUser() {
         if (DEMO_ON) return Object.assign({}, DEMO_TEACHER);
@@ -1336,7 +1341,7 @@
     function onUser(cb) {
         userListeners.push(cb);
         if (DEMO_ON) { setTimeout(function () { cb(Object.assign({}, DEMO_TEACHER)); }, 0); return; }
-        if (fakeUrl()) { setTimeout(function () { cb(readFakeUser()); }, 0); return; }
+        if (fakeUrl()) { setTimeout(function () { var f = readFakeUser(); if (f) markTeacher(!!f.google); cb(f); }, 0); return; }
         firebaseReady().then(function (fb) { fb.auth().onAuthStateChanged(function (u) { cb(userInfo(fb, u)); }); }, function () { cb(null); });
     }
     function notify(u) { if (fakeUrl()) userListeners.forEach(function (cb) { try { cb(u); } catch (e) { /* 무시 */ } }); }

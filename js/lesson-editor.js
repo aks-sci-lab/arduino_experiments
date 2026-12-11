@@ -144,28 +144,143 @@
         $('slideList').innerHTML = list.map(function (e, i) {
             var tags = (e.base ? '' : '<span class="le-tag new">➕ 새 장</span>') + (isEdited(e) ? '<span class="le-tag ed">✏️ 고침</span>' : '') + (e.hide ? '<span class="le-tag hid">숨김</span>' : '') +
                 (e.base && e.base.key ? '<span class="le-tag key" title="학생 화면 답과 묶인 장">🔗</span>' : '') + (!e.base && e.resp ? '<span class="le-tag new">📱 응답</span>' : '');
-            return '<li class="le-item' + (i === st.sel ? ' on' : '') + (e.hide ? ' hid' : '') + '">' +
+            return '<li class="le-item' + (i === st.sel ? ' on' : '') + (e.hide ? ' hid' : '') + '" data-li="' + i + '">' +
+                '<button type="button" class="le-grip" data-grip="' + i + '" aria-label="' + (i + 1) + '번 장 옮기기 (끌어 놓거나 ↑ ↓ 키)" title="끌어서 순서 바꾸기">⠿</button>' +
                 '<button type="button" class="le-pickslide" data-i="' + i + '" aria-current="' + (i === st.sel) + '"><span class="le-no">' + (i + 1) + '</span> <span class="le-kind">' + esc((KINDS[kindOf(e)] || '').split(' ')[0]) + '</span> <span class="le-ttl">' + esc(LS.plain(val(e, 'title')) || '(제목 없음)') + '</span> ' + tags + '</button>' +
-                '<span class="le-ops"><button type="button" data-op="up" data-i="' + i + '" aria-label="' + (i + 1) + '번 장 위로"' + (i ? '' : ' disabled') + '>↑</button>' +
-                '<button type="button" data-op="down" data-i="' + i + '" aria-label="' + (i + 1) + '번 장 아래로"' + (i < list.length - 1 ? '' : ' disabled') + '>↓</button>' +
-                '<button type="button" data-op="hide" data-i="' + i + '" aria-label="' + (i + 1) + '번 장 ' + (e.hide ? '보이기' : '숨기기') + '" aria-pressed="' + !!e.hide + '">' + (e.hide ? '🙈' : '👁') + '</button></span></li>';
+                '<span class="le-ops"><button type="button" data-op="hide" data-i="' + i + '" aria-label="' + (i + 1) + '번 장 ' + (e.hide ? '보이기' : '숨기기') + '" aria-pressed="' + !!e.hide + '">' + (e.hide ? '🙈' : '👁') + '</button>' +
+                '<button type="button" data-op="more" data-i="' + i + '" aria-label="' + (i + 1) + '번 장 더 하기 (복제·옮기기·지우기)" aria-haspopup="dialog">⋯</button></span></li>';
         }).join('');
     }
-    $('slideList').addEventListener('click', function (ev) {
-        var b = ev.target.closest('button[data-i]'); if (!b) return;
-        var i = Number(b.dataset.i), list = st.stages[st.stage], op = b.dataset.op;
-        if (!op) { st.sel = i; drawList(); drawForm(); preview(); return; }
-        if (op === 'up' && i > 0) { list.splice(i - 1, 0, list.splice(i, 1)[0]); st.sel = i - 1; }
-        else if (op === 'down' && i < list.length - 1) { list.splice(i + 1, 0, list.splice(i, 1)[0]); st.sel = i + 1; }
-        else if (op === 'hide') {
-            var e = list[i];
-            if (!e.base) { if (!confirm('새로 더한 장은 숨기지 않고 지워요. 지울까요?')) return; list.splice(i, 1); st.sel = Math.max(0, Math.min(i, list.length - 1)); }
-            else { e.hide = !e.hide; st.sel = i; }
-        } else return;
+    // 장 하나에 하는 일 (⋯ 팝업·끌어 놓기·키에서 함께 씀). 지우기는 곧바로 하고 알림의 ↶ 되돌리기로 살림 (docs/ui-rules.md)
+    function after(focusSel) {
         setDirty(true); drawStages(); drawList(); drawForm(); preview();
-        var again = $('slideList').querySelector('button[data-op="' + op + '"][data-i="' + st.sel + '"]');
+        var again = focusSel && $('slideList').querySelector(focusSel);
         if (again && !again.disabled) again.focus();
+    }
+    function move(from, to) {
+        var list = st.stages[st.stage];
+        to = Math.max(0, Math.min(list.length - 1, to));
+        if (from === to) return false;
+        list.splice(to, 0, list.splice(from, 1)[0]); st.sel = to; return true;
+    }
+    function dupOf(e) {
+        var n = { add: 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: kindOf(e) };
+        ['title', 'body', 'ask', 'reveal', 'note', 'img', 'revealImg'].forEach(function (f) { var v = val(e, f); if (v) n[f] = v; });
+        if (n.title) n.title = LS.plain(n.title) + ' (복제)';
+        var vv = e.base ? (e.set.vars || e.base.vars) : e.vars; if (vv) n.vars = JSON.parse(JSON.stringify(vv));
+        if (!e.base && e.resp) n.resp = JSON.parse(JSON.stringify(e.resp));   // 기본 장의 🔗 학생 답 묶음은 복제하지 않음 (답이 두 곳에 섞이지 않게)
+        return n;
+    }
+    function doOp(op, i) {
+        var list = st.stages[st.stage], e = list[i]; if (!e) return;
+        if (op === 'up' || op === 'down') { if (move(i, i + (op === 'up' ? -1 : 1))) after('[data-grip="' + st.sel + '"]'); return; }
+        if (op === 'top' || op === 'bottom') { if (move(i, op === 'top' ? 0 : list.length - 1)) after('[data-grip="' + st.sel + '"]'); return; }
+        if (op === 'hide') { e.hide = !e.hide; st.sel = i; after('button[data-op="hide"][data-i="' + i + '"]'); notice(e.hide ? '🙈 숨겼어요 — 발표 보기에 안 나와요' : '👁 다시 보여요'); return; }
+        if (op === 'dup') { list.splice(i + 1, 0, dupOf(e)); st.sel = i + 1; after('.le-pickslide[data-i="' + st.sel + '"]'); notice('⧉ 바로 아래에 복제했어요'); return; }
+        if (op === 'del') {
+            if (e.base) { doOp('hide', i); return; }   // 기본 장은 지우지 않고 숨김 (기본 자료로 되돌리면 다시 나옴)
+            var stage = st.stage, gone = list.splice(i, 1)[0];
+            st.sel = Math.max(0, Math.min(i, list.length - 1)); after('.le-pickslide[data-i="' + st.sel + '"]');
+            notice('🗑 ‘' + (LS.plain(gone.title) || '새 장') + '’ 장을 지웠어요', function () {
+                st.stages[stage].splice(Math.min(i, st.stages[stage].length), 0, gone);
+                if (st.stage === stage) st.sel = i; after('.le-pickslide[data-i="' + i + '"]');
+            });
+        }
+    }
+    $('slideList').addEventListener('click', function (ev) {
+        if (drag.moved) { drag.moved = false; return; }
+        var b = ev.target.closest('button[data-i],button[data-grip]'); if (!b) return;
+        if (b.dataset.grip != null) { st.sel = Number(b.dataset.grip); drawList(); drawForm(); preview(); var g = $('slideList').querySelector('[data-grip="' + st.sel + '"]'); if (g) g.focus(); return; }
+        var i = Number(b.dataset.i), op = b.dataset.op;
+        if (!op) { st.sel = i; drawList(); drawForm(); preview(); return; }
+        if (op === 'more') { openMenu(i, b); return; }
+        doOp(op, i);
     });
+    // 키보드: 손잡이(⠿)에서 ↑ ↓ 로 옮기기, Home·End 로 맨 위·맨 아래
+    $('slideList').addEventListener('keydown', function (ev) {
+        var g = ev.target.closest && ev.target.closest('[data-grip]'); if (!g) return;
+        var map = { ArrowUp: 'up', ArrowDown: 'down', Home: 'top', End: 'bottom' }, op = map[ev.key];
+        if (!op) return; ev.preventDefault(); doOp(op, Number(g.dataset.grip));
+    });
+
+    // ---------- 끌어 놓기 (손가락·마우스 모두, 손잡이 ⠿ 를 잡고 위아래로) ----------
+    var drag = { on: false, moved: false };
+    $('slideList').addEventListener('pointerdown', function (ev) {
+        var g = ev.target.closest('[data-grip]'); if (!g || ev.button > 0) return;
+        var li = g.closest('.le-item'), items = Array.prototype.slice.call($('slideList').children);
+        ev.preventDefault();
+        drag = { on: true, moved: false, from: Number(g.dataset.grip), to: Number(g.dataset.grip), li: li, items: items, y0: ev.clientY, id: ev.pointerId,
+                 h: li.getBoundingClientRect().height + 4, mids: items.map(function (x) { var r = x.getBoundingClientRect(); return r.top + r.height / 2; }) };
+        try { g.setPointerCapture(ev.pointerId); } catch (e) { /* 없음 */ }
+    });
+    $('slideList').addEventListener('pointermove', function (ev) {
+        if (!drag.on || ev.pointerId !== drag.id) return;
+        var dy = ev.clientY - drag.y0;
+        if (!drag.moved && Math.abs(dy) < 6) return;
+        if (!drag.moved) { drag.moved = true; drag.li.classList.add('le-dragging'); $('slideList').classList.add('le-sorting'); }
+        drag.li.style.transform = 'translateY(' + dy + 'px)';
+        var y = drag.mids[drag.from] + dy, to = 0;
+        drag.mids.forEach(function (m, k) { if (k !== drag.from && y > m) to++; });   // 내 위에 남는 장 수 = 새 자리
+        // 사이 장들을 비켜 줌
+        drag.to = to;
+        drag.items.forEach(function (x, k) {
+            if (k === drag.from) return;
+            var s = (drag.from < to && k > drag.from && k <= to) ? -drag.h : (to < drag.from && k >= to && k < drag.from) ? drag.h : 0;
+            x.style.transform = s ? 'translateY(' + s + 'px)' : '';
+        });
+    });
+    function dragEnd(ev) {
+        if (!drag.on || (ev && ev.pointerId !== drag.id)) return;
+        drag.on = false;
+        drag.items.forEach(function (x) { x.style.transform = ''; x.classList.remove('le-dragging'); });
+        $('slideList').classList.remove('le-sorting');
+        if (drag.moved && move(drag.from, drag.to)) { after('[data-grip="' + st.sel + '"]'); notice('↕ ' + (drag.from + 1) + '번 장을 ' + (drag.to + 1) + '번 자리로 옮겼어요'); }
+        if (drag.moved) setTimeout(function () { drag.moved = false; }, 0);   // 끌기 뒤 따라오는 누르기 한 번은 무시
+    }
+    $('slideList').addEventListener('pointerup', dragEnd);
+    $('slideList').addEventListener('pointercancel', dragEnd);
+
+    // ---------- ⋯ 팝업 (아래에서 올라오는 작은 창) ----------
+    var menu = $('slideMenu'), menuI = -1;
+    function openMenu(i, from) {
+        var list = st.stages[st.stage], e = list[i]; if (!e) return;
+        menuI = i; st.sel = i; drawList(); drawForm(); preview();
+        $('slideMenuTitle').textContent = (i + 1) + '번 장 · ' + (LS.plain(val(e, 'title')) || '(제목 없음)');
+        menu.querySelector('[data-mop="up"]').disabled = i === 0;
+        menu.querySelector('[data-mop="top"]').disabled = i === 0;
+        menu.querySelector('[data-mop="down"]').disabled = i === list.length - 1;
+        menu.querySelector('[data-mop="bottom"]').disabled = i === list.length - 1;
+        menu.querySelector('[data-mop="hide"]').textContent = e.hide ? '👁 다시 보이기' : '🙈 숨기기 (발표 보기에 안 나옴)';
+        var del = menu.querySelector('[data-mop="del"]');
+        del.hidden = !!e.base;
+        $('slideMenuNote').textContent = e.base ? '기본 장은 지우지 않고 숨겨요. ↩ 기본 자료로 되돌리기를 하면 다시 나와요.' : '지운 장은 아래 알림의 ↶ 되돌리기로 살릴 수 있어요.';
+        if (typeof menu.showModal === 'function') menu.showModal(); else menu.setAttribute('open', '');
+        var first = menu.querySelector('[data-mop="dup"]'); if (first) first.focus();
+    }
+    function closeMenu() { if (menu.open && menu.close) menu.close(); else menu.removeAttribute('open'); }
+    menu.addEventListener('click', function (ev) {
+        if (ev.target === menu) { closeMenu(); return; }   // 어두운 바깥 누르면 닫힘
+        var b = ev.target.closest('[data-mop]'); if (!b || b.disabled) return;
+        var op = b.dataset.mop, i = menuI; closeMenu();
+        if (op !== 'close') doOp(op, i);
+    });
+
+    // ---------- 아래 알림 (3초, 되돌리기가 있으면 6초) ----------
+    function notice(text, undo) {
+        var box = $('leNotice'), n = document.createElement('div');
+        n.className = 'le-toast'; n.setAttribute('role', 'status');
+        var t = document.createElement('span'); t.textContent = text; n.appendChild(t);
+        var timer = 0, close = function () { clearTimeout(timer); if (n.parentNode) n.parentNode.removeChild(n); };
+        if (undo) {
+            var u = document.createElement('button'); u.type = 'button'; u.textContent = '↶ 되돌리기';
+            u.addEventListener('click', function () { close(); undo(); });
+            n.appendChild(u);
+        }
+        box.appendChild(n);
+        while (box.children.length > 3) box.removeChild(box.firstChild);
+        timer = setTimeout(close, undo ? 6000 : 3000);
+        return { close: close };
+    }
     $('btnAdd').addEventListener('click', function () {
         var list = st.stages[st.stage], at = list.length ? st.sel + 1 : 0;
         list.splice(at, 0, { add: 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'concept', title: '새 장', body: '' });
@@ -347,10 +462,7 @@
             return;
         }
         if (b.id === 'btnUndoSlide') { var e = cur(); e.set = {}; setDirty(true); drawList(); drawForm(); preview(); }
-        if (b.id === 'btnDelSlide' && confirm('이 장을 지울까요?')) {
-            var list = st.stages[st.stage]; list.splice(st.sel, 1); st.sel = Math.max(0, Math.min(st.sel, list.length - 1));
-            setDirty(true); drawStages(); drawList(); drawForm(); preview();
-        }
+        if (b.id === 'btnDelSlide') doOp('del', st.sel);   // 곧바로 지우고 알림에서 ↶ 되돌리기
     });
 
     // ---------- 미리보기 (발표 보기와 같은 그리기: iframe 을 1280×720 또는 3840×2160 으로 두고 줄여 보임) ----------

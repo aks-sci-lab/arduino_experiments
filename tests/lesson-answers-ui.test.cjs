@@ -42,7 +42,7 @@ test('응답 물음 만들기 → 띄우기 → 학생 답 → 프로젝터 모�
             if (choices) { await E.fill('#slideForm textarea[data-r="choices"]', choices.join('\n')); await E.selectOption('#slideForm select[data-r="answer"]', String(answer)); }
         };
         await addResp('예상해 봐요', '가열을 오래 하면 형광 색은?', 'pick', ['파래진다', '붉어진다', '그대로'], 1, '<p>시료가 커질수록 붉어져요</p>');
-        await E.click('#slideList button[data-op="up"][data-i="1"]');   // 새 장은 고른 장 다음에 생김 → 맨 앞으로
+        await E.focus('#slideList [data-grip="1"]'); await E.keyboard.press('ArrowUp');   // 새 장은 고른 장 다음에 생김 → 맨 앞으로
         // 미리보기에 고를 답
         await E.waitForFunction(() => document.getElementById('prevFrame').contentDocument.querySelectorAll('.ls-choices li').length === 3);
         await addResp('한 줄로', '왜 그렇게 생각해요?', 'text');   // 고른 장(맨 앞) 다음
