@@ -368,3 +368,10 @@ html.lab-present body > .wrap, html.lab-present body > main { max-width: none; }
 html.lab-present .lab-split { display: block; }
 html.lab-present .lab-side { position: static; max-height: none; overflow: visible; }
 @media print { .lab-split { display: block; } .lab-side { position: static; max-height: none; overflow: visible; } }
+
+/* ✏️ 편집 단추 — 로그인한 선생님 브라우저에서만 보임 (js/lab-ui.js 끝, 2026-12-11) */
+.lab-edit-fab { position: fixed; left: 12px; bottom: 12px; z-index: 8000; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+    border-radius: 999px; background: var(--c-card, #fff); color: var(--c-primary, #1d4ed8); border: 2px solid var(--c-primary, #1d4ed8);
+    font: 700 15px/1 var(--font, sans-serif); text-decoration: none; box-shadow: 0 4px 14px rgba(15,23,42,.18); }
+.lab-edit-fab:hover, .lab-edit-fab:focus-visible { background: var(--c-primary-soft, #e8efff); }
+@media print { .lab-edit-fab { display: none; } }

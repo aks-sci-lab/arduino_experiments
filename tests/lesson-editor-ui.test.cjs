@@ -87,7 +87,7 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
         await T.fill('#slideForm input[data-f="title"]', '오늘 순서 (새 장)');
         await T.selectOption('#slideForm select[data-f="kind"]', 'how');
         await T.evaluate(() => { const ed = document.querySelector('#slideForm .le-rich[data-f="body"]'); ed.innerHTML = '<div>1차시 → 2차시</div>'; ed.dispatchEvent(new Event('input', { bubbles: true })); });
-        await T.click('#slideList button[data-op="up"][data-i="1"]');
+        await T.focus('#slideList [data-grip="1"]'); await T.keyboard.press('ArrowUp');   // 손잡이 ⠿ + ↑ 키로 한 칸 위로
         assert.deepEqual((await titles(T)).slice(0, 4), ['오늘 순서 (새 장)', base[0], '힘이란 무엇일까? (고침)', base[2]]);
         assert.match(await T.textContent('#stageTabs'), /들어가기 5장/, '숨긴 장은 세지 않음');
         await layout(T, '고치기 1280');

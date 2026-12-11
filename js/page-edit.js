@@ -138,7 +138,8 @@
 
     Store.onUser(function (u) {
         st.user = u;
-        if (!u || !u.google) { $('peLogin').hidden = false; msg('🔐 선생님 구글 로그인을 하면 고친 것을 내 계정에 저장할 수 있어요. 로그인 전에도 고쳐 보며 미리 볼 수 있어요.'); return; }
+        if (!u || !u.google) { $('peLogin').hidden = false; lock(true); msg('🔐 로그인한 선생님만 고칠 수 있어요. 구글 로그인을 해 주세요.'); return; }
+        lock(false);
         $('peLogin').hidden = true;
         Store.call('lab:', { action: 'pageEditGet', page: PAGE }).then(function (r) {
             if (r && r.ok) {
@@ -147,6 +148,13 @@
             } else msg('⚠ 내가 고친 것을 읽지 못했어요: ' + ((r && r.error) || ''));
         });
     });
+    // 로그인한 선생님만 고침 (2026-12-11 선생님 "로그인 된 상태에서만 편집할 수 있게"): 로그인 전에는 고치기 단추를 감추고 글을 눌러도 팝업 없음
+    function canEdit() { return !!(st.user && st.user.google); }
+    function lock(on) {
+        ['peAI', 'peUndo', 'peSave', 'peReset'].forEach(function (id) { $(id).hidden = on; });
+        document.documentElement.classList.toggle('pe-locked', on);
+    }
+    lock(true);
     $('peLogin').addEventListener('click', function () { Store.signInGoogle().catch(function (e) { msg('⚠ 로그인하지 못했어요: ' + (e && e.message || e)); }); });
 
     // ---------- 눌러서 고치기 ----------
@@ -158,13 +166,13 @@
         return null;
     }
     document.addEventListener('mouseover', function (e) {
-        var el = pickable(e.target);
+        var el = canEdit() ? pickable(e.target) : null;
         if (hoverEl && hoverEl !== el) hoverEl.classList.remove('pe-hover');
         hoverEl = el; if (el) el.classList.add('pe-hover');
     }, true);
     // 편집 중에는 페이지 단추·링크가 동작하지 않게 (단계 탭은 그대로 넘어가도록 .steps·.subtabs·nav 안은 통과)
     document.addEventListener('click', function (e) {
-        if (inUi(e.target)) return;
+        if (inUi(e.target) || !canEdit()) return;
         var el = pickable(e.target);
         var nav = e.target.closest && e.target.closest('nav, .steps, .subtabs, [role="tablist"]');
         if (nav && !e.altKey) return;   // 탭 이름은 Alt+누르기로 고침
@@ -279,6 +287,7 @@
     dlg.querySelector('.pe-chips').addEventListener('click', function (e) { var b = e.target.closest('[data-chip]'); if (!b) return; var t = $('peAiReq'); t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + CHIPS[Number(b.dataset.chip)][1]; t.focus(); });
     function aiShow(w) { $('peAiAsk').hidden = w !== 'ask'; $('peAiRes').hidden = w !== 'res'; }
     $('peAI').addEventListener('click', function () {
+        if (!canEdit()) return;
         if (!RA) { msg('⚠ AI 도구를 불러오지 못했어요. 새로 고쳐 보세요.'); return; }
         aiLoad(); aiShow('ask'); $('peAiMsg').textContent = '';
         if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
