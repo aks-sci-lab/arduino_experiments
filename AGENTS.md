@@ -68,6 +68,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `projects/lesson-editor.html` — 📖 수업 자료 편집
 - `js/report-ai.js`, `css/report-ai.css`, `js/class-teacher-ai.js` — 보고서 쓰기 · AI 피드백
 - `projects/class-teacher.html` — 수업 연결
+- `js/class-board.js` — 📺 전자칠판 연결(로그인 없이 연결 번호 → 선생님 폰 승인)
 - `js/lab-store.js` — 수업 연결·조 공유·폰→노트북 저장소
 - `js/class-share.js` — 수업 참여 · 조 공유 공통 부품
 - `projects/pendulum-measure.html` — 스마트폰 진자 1단계

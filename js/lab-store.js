@@ -413,7 +413,7 @@
         }
         // 교사: 학생에게 열 단계 수 (1 = 첫 단계만, 99 = 모두). 학생 화면은 수업 문서를 실시간으로 듣고 잠금·이동 (js/class-share.js)
         async function classStage(b, auth) {
-            var c = await ownedClass(b, auth);
+            var c = await teachClass(b, auth);
             var st = numIn(b.stage, 1, STAGE_ALL, '열 단계');
             if (st % 1) fail('열 단계는 정수로 넣어 주세요.');
             await db.update('labClasses/' + c.space, { stage: st });
@@ -422,7 +422,7 @@
         /* 교사: 🎬 발표 보기의 설명 장 상태 (js/class-teacher.js). 학생 화면(js/class-share.js)이 수업 문서를 듣고
            lesson.on 이면 '👀 앞 화면을 봐요' 띠, lessonOpen 에 없는 key 의 답([data-lesson-answer])은 가림. 장을 넘길 때마다 한 번 씀 */
         async function classLesson(b, auth) {
-            var c = await ownedClass(b, auth);
+            var c = await teachClass(b, auth);
             var L = b.lesson && typeof b.lesson === 'object' ? b.lesson : {};
             var i = Math.round(Number(L.i));
             var lesson = { on: L.on === true, stage: STAGE_KEY_RE.test(String(L.stage || '')) ? String(L.stage) : '', i: isFinite(i) && i >= 0 && i < 200 ? i : 0,
@@ -442,10 +442,10 @@
         // 교사: '✅ 수업 마치기' 표시 (저절로 판단하지 않음, 되돌릴 수 있음). 학생 화면은 그대로 둠
         // 마치면 도전 장면(사진·영상)은 바로 지움 (2026-11-23 선생님 결정 '수업이 끝나면 지워져요' — 되돌려도 돌아오지 않음)
         async function classDone(b, auth) {
-            var c = await ownedClass(b, auth);
+            var c = await teachClass(b, auth);
             var done = b.done === true || b.done === 'true';
             await db.update('labClasses/' + c.space, { done: done, doneAt: done ? db.stamp() : null });
-            var gone = done ? await mediaClear(c) : 0;
+            var gone = done && !c.viaBoard ? await mediaClear(c) : 0;   // 📺 전자칠판은 사진·영상을 못 읽음 → 정리 작업(7일)이 지움
             return { ok: true, done: done, mediaDeleted: gone };
         }
         /* ---------- 🎯 도전 장면 (필름통 로켓 팀 수업): labClasses/{수업}/media/{조}~{t1|t2}~{photo|video} ----------
@@ -516,7 +516,7 @@
         }
         // 교사: 한 물음의 답 모두 (발표 보기 프로젝터 모음, 실시간 — Firestore 는 듣고 있는 동안 읽기 한 번씩)
         async function answerList(b, auth) {
-            var c = await ownedClass(b, auth), key = String(b.key || '');
+            var c = await teachClass(b, auth), key = String(b.key || '');
             if (!RESP_KEY_RE.test(key)) fail('물음 번호가 올바르지 않습니다.');
             var rows = await db.query('labClasses/' + c.space + '/answers', [['key', key]], { live: true });
             return { ok: true, answers: rows.map(function (r) { var x = r.data; return { seat: String(r.id).split('~')[1] || '', jo: Number(x.jo), num: Number(x.num), choice: x.choice == null ? null : Number(x.choice), text: x.text == null ? null : String(x.text), at: iso(x.at) }; })
@@ -562,8 +562,15 @@
             if (x.set && typeof x.set === 'object') { o.set = {}; fields(x.set, o.set); if (!Object.keys(o.set).length) delete o.set; }
             return o;
         }
+        // 📺 전자칠판: 연결한 선생님이 고친 자료를 씀 (규칙도 그 선생님 자료 읽기만 허락)
+        async function editAuth(auth) {
+            if (auth && auth.google) return auth;
+            var bd = await boardOf(auth);
+            if (!bd || !bd.owner) fail('선생님 구글 로그인이 필요합니다.');
+            return { uid: String(bd.owner), google: true, viaBoard: true };
+        }
         async function lessonEditGet(b, auth) {
-            needGoogle(auth);
+            auth = await editAuth(auth);
             var d = await db.get(lessonEditPath(auth, lessonExp(b)));
             return { ok: true, edit: d ? { v: 1, exp: d.exp, stages: d.stages || {}, updatedAt: iso(d.updatedAt) } : null };
         }
@@ -617,7 +624,7 @@
             return { ok: true, id: id, ref: 'my-img:' + id };
         }
         async function lessonImgGet(b, auth) {
-            needGoogle(auth);
+            auth = await editAuth(auth);
             var id = String(b.id || '');
             if (!LESSON_IMG_ID_RE.test(id)) fail('그림 번호가 올바르지 않습니다.');
             var d = await db.get(lessonImgColl(auth) + '/' + id);
@@ -801,9 +808,101 @@
             if (c.owner !== auth.uid) fail('이 수업을 만든 선생님만 볼 수 있습니다.');
             return c;
         }
+        /* ---------- 📺 전자칠판 연결 (2026-12-11 선생님 "교사용 입장시 로그인 안하고도 인증번호로 입장", "전자칠판에서 로그인하기 번거로워") ----------
+           ① 전자칠판(로그인 없음 = 익명): 6자리 번호를 받아 labBoardPairs/{번호} = { uid: 전자칠판 } (10분 안에만 씀)
+           ② 선생님 폰(구글 로그인): QR 을 찍거나 번호를 넣고 수업을 고름 → labBoards/{전자칠판 uid} = { owner, space, until(최대 8시간) }
+           ③ 전자칠판: 자기 labBoards 문서를 보고 그 수업 하나만 엶 — 발표 보기·진행 상황·단계 열기·수업 마치기만 (만들기·지우기·내려받기·보고서·AI 는 막음, 규칙도 같게)
+           번호를 맞혀도 선생님 폰이 승인해야 열리므로 번호만으로는 아무것도 못 봄 */
+        var BOARD = { PAIR_MS: 10 * 60000, HOURS: 8 };
+        function boardPairPath(code) { return 'labBoardPairs/' + code; }
+        function boardPath(uid) { return 'labBoards/' + uid; }
+        async function boardOf(auth) {
+            if (!auth || !auth.uid) return null;
+            var d = await getOrNull(boardPath(auth.uid));
+            if (!d || !isSpace(d.space) || !(new Date(d.until) > db.now())) return null;
+            return d;
+        }
+        // 주인 교사 또는 그 수업에 연결된 전자칠판 (발표 보기·진행 상황에 쓰는 요청만)
+        async function teachClass(b, auth) {
+            if (auth && auth.google) return ownedClass(b, auth);
+            var bd = await boardOf(auth);
+            if (!bd) fail('선생님 구글 로그인이 필요합니다.');
+            if (isSpace(b.space) && b.space !== bd.space) fail('이 전자칠판에 연결된 수업이 아닙니다.');
+            var c = await findClass({ space: bd.space }, true);
+            if (!c) fail('그 수업을 찾지 못했습니다.');
+            c.viaBoard = true;
+            return c;
+        }
+        async function boardStart(b, auth) {
+            needUid(auth);
+            if (auth.google) fail('전자칠판 연결은 로그인하지 않은 화면에서 해요.');
+            for (var t = 0; t < 6; t++) {
+                var code = String(Math.floor(100000 + Math.random() * 900000));
+                try {
+                    await db.set(boardPairPath(code), { uid: auth.uid, createdAt: db.stamp(), expireAt: new Date(db.now().getTime() + 86400000) }, { create: true });
+                    return { ok: true, code: code, until: new Date(db.now().getTime() + BOARD.PAIR_MS).toISOString() };
+                } catch (e) { if (!(e && e.exists) && !/permission|insufficient|exists/i.test(String(e && (e.code || '') + (e.message || '')))) throw e; }
+            }
+            fail('번호를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+        }
+        // 전자칠판: 지금 연결된 수업 (없으면 board: null)
+        async function boardMine(b, auth) {
+            needUid(auth);
+            var bd = await boardOf(auth);
+            if (!bd) return { ok: true, board: null };
+            var c = await findClass({ space: bd.space }, false);
+            if (!c) return { ok: true, board: null };
+            if (/^[0-9]{6}$/.test(String(b.code || ''))) { try { await db.del(boardPairPath(String(b.code))); } catch (e) { /* 이미 지워짐 */ } }   // 연결됐으면 번호는 바로 지움
+            var out = publicClass(c);
+            out.board = { space: bd.space, until: iso(bd.until) };
+            return out;
+        }
+        // 선생님: 전자칠판 번호 + 수업 → 그 전자칠판을 이 수업에 연결 (같은 선생님이 이미 연결한 전자칠판은 번호 없이 다른 수업으로 바꿈: b.board = 전자칠판 uid)
+        async function boardLink(b, auth) {
+            needGoogle(auth);
+            var c = await ownedClass(b, auth), code = String(b.code || ''), uid = String(b.board || ''), old = null;
+            if (uid) {
+                if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) fail('전자칠판 정보가 올바르지 않습니다.');
+                old = await getOrNull(boardPath(uid));
+                if (!old || old.owner !== auth.uid) fail('그 전자칠판을 찾지 못했어요. 전자칠판에서 번호를 다시 받아 주세요.');
+                code = String(old.code || '');
+            } else {
+                if (!/^[0-9]{6}$/.test(code)) fail('전자칠판에 보이는 6자리 번호를 넣어 주세요.');
+                var p = await getOrNull(boardPairPath(code));
+                if (!p || !p.uid || !(new Date(p.createdAt).getTime() > db.now().getTime() - BOARD.PAIR_MS)) fail('그 번호를 찾지 못했어요. 전자칠판에 보이는 번호를 다시 확인해 주세요 (10분이 지나면 새 번호).');
+                uid = String(p.uid);
+                old = await getOrNull(boardPath(uid));
+                if (old && old.owner !== auth.uid) fail('그 전자칠판은 다른 선생님 수업에 연결돼 있어요. 전자칠판에서 ‘연결 끊기’ 뒤 새 번호를 받아 주세요.');
+            }
+            var until = new Date(db.now().getTime() + BOARD.HOURS * 3600000);
+            try { await db.set(boardPath(uid), { owner: auth.uid, space: c.space, code: code, until: until, createdAt: db.stamp(), expireAt: new Date(until.getTime() + 86400000) }); }
+            catch (e) { if (/permission|insufficient/i.test(String(e && (e.code || '') + (e.message || '')))) fail('그 전자칠판에 연결하지 못했어요. 전자칠판에서 ‘연결 끊기’ 뒤 새 번호를 받아 주세요.'); throw e; }
+            return { ok: true, board: uid, space: c.space, classCode: c.classCode, until: until.toISOString() };
+        }
+        // 선생님: 내 수업에 연결된 전자칠판 목록 (끊기·다른 수업으로)
+        async function boardList(b, auth) {
+            needGoogle(auth);
+            var now = db.now(), rows = await db.query('labBoards', [['owner', auth.uid]]);
+            return { ok: true, boards: rows.filter(function (r) { return new Date(r.data.until) > now; }).map(function (r) { return { board: r.id, space: String(r.data.space || ''), until: iso(r.data.until), at: iso(r.data.createdAt) }; })
+                .sort(function (a, z) { return String(z.at).localeCompare(String(a.at)); }) };
+        }
+        // 끊기: 전자칠판 자신(b.board 없음) 또는 연결한 선생님(b.board = 전자칠판 uid). 전자칠판은 받아 둔 번호도 지움
+        async function boardEnd(b, auth) {
+            needUid(auth);
+            var uid = b.board ? String(b.board) : auth.uid;
+            if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) fail('전자칠판 정보가 올바르지 않습니다.');
+            if (uid !== auth.uid) {
+                needGoogle(auth);
+                var d = await getOrNull(boardPath(uid));
+                if (d && d.owner !== auth.uid) fail('내가 연결한 전자칠판만 끊을 수 있어요.');
+            }
+            await db.del(boardPath(uid));
+            if (uid === auth.uid && /^[0-9]{6}$/.test(String(b.code || ''))) { try { await db.del(boardPairPath(String(b.code))); } catch (e) { /* 이미 지워짐 */ } }
+            return { ok: true };
+        }
         async function classItems(c, live) { return db.query(itemsPath(c.space), [['exp', c.exp === 'pendulum' || c.exp === 'planck' || isGenericExp(c.exp) ? c.exp : '-']], { live: live }); }
         async function classStatus(b, auth) {
-            var c = await ownedClass(b, auth);
+            var c = await teachClass(b, auth);
             var prog = await db.query('labClasses/' + c.space + '/progress', [], { live: true });
             var students = mergeSeats(prog);
             var subs = {}, devs = {};
@@ -838,8 +937,8 @@
         }
         // 교사: 내려받기용 모든 줄 (자료 포함). b.live === true 면 실시간 캐시 재사용(응답 장 폴링용)
         async function classExport(b, auth) {
-            var c = await ownedClass(b, auth);
             var live = b.live === true || b.live === 'true';
+            var c = await teachClass(b, auth);   // 📺 전자칠판도 발표 보기 모음·플랑크 조별 표에 씀 (측정 줄은 공간 id 를 아는 기기면 읽는 자료 — 내려받기 단추는 전자칠판 화면에 없음)
             var rows = (await classItems(c, live)).map(function (r) { var o = {}; Object.keys(r.data).forEach(function (k) { o[k] = r.data[k] instanceof Date ? r.data[k].toISOString() : r.data[k]; }); return o; });
             if (c.exp === 'pendulum' && !live) {
                 for (var i = 0; i < rows.length; i++) {
@@ -1169,6 +1268,11 @@
                 if (a === 'lessonImgSave') return await lessonImgSave(body, auth);
                 if (a === 'lessonImgGet') return await lessonImgGet(body, auth);
                 if (a === 'classStatus') return await classStatus(body, auth);
+                if (a === 'boardStart') return await boardStart(body, auth);
+                if (a === 'boardMine') return await boardMine(body, auth);
+                if (a === 'boardLink') return await boardLink(body, auth);
+                if (a === 'boardList') return await boardList(body, auth);
+                if (a === 'boardEnd') return await boardEnd(body, auth);
                 if (a === 'classExport') return await classExport(body, auth);
                 if (a === 'myClasses') return await myClasses(body, auth);
                 if (a === 'deleteClass') return await deleteClass(body, auth);

@@ -167,6 +167,11 @@ service cloud.firestore {
              (!changed.hasAny(['lessonOpen']) || (d.lessonOpen is list && d.lessonOpen.size() <= 200));
     }
     function classOwner(space) { return get(/databases/$(database)/documents/labClasses/$(space)).data.owner; }
+    // 📺 전자칠판 연결 (2026-12-11, js/lab-store.js boardLink): 선생님 폰이 승인한 칠판(익명 uid)은 그 수업 하나를 8시간까지 봄
+    function myBoard() { return get(/databases/$(database)/documents/labBoards/$(request.auth.uid)).data; }
+    function hasBoard() { return signedIn() && exists(/databases/$(database)/documents/labBoards/$(request.auth.uid)); }
+    function isBoard(space) { return hasBoard() && myBoard().space == space && myBoard().until > request.time; }
+    function isBoardOf(uid) { return hasBoard() && myBoard().owner == uid && myBoard().until > request.time; }
     // 팀 이름 수업(필름통 로켓, mode 'team'): 이 실험의 줄은 그 팀 자리(teams/{조 번호})를 잡은 폰(익명 uid)만 만들고 고친다
     function teamUid(space, group) { return get(/databases/$(database)/documents/labClasses/$(space)/teams/$(group.split('-')[1])).data.uid; }
     function okTeamItem(space, d) {
@@ -204,8 +209,10 @@ service cloud.firestore {
                     request.resource.data.classCode is string && request.resource.data.classCode.matches('^[0-9]{1,2}-[0-9]{4}$') &&
                     request.resource.data.groups is list && request.resource.data.groups.size() <= 60 && okExpire(request.resource.data);
       // 주인 교사: 행사 설정(예비 실험 값·목표)·학생에게 열 단계(stage)·'수업 마침' 표시(done·doneAt)·발표 보기 설명 장(lesson·lessonOpen)만 고칠 수 있음
-      allow update: if isGoogle() && resource.data.owner == request.auth.uid &&
-                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['setup', 'stage', 'done', 'doneAt', 'lesson', 'lessonOpen']) &&
+      //  📺 연결된 칠판: 단계(stage)·수업 마침(done·doneAt)·설명 장(lesson·lessonOpen)만 (행사 설정 setup 은 주인만)
+      allow update: if ((isGoogle() && resource.data.owner == request.auth.uid &&
+                     request.resource.data.diff(resource.data).affectedKeys().hasOnly(['setup', 'stage', 'done', 'doneAt', 'lesson', 'lessonOpen'])) ||
+                    (isBoard(space) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stage', 'done', 'doneAt', 'lesson', 'lessonOpen']))) &&
                     okLesson(request.resource.data, request.resource.data.diff(resource.data).affectedKeys()) &&
                     (!('done' in request.resource.data) || request.resource.data.done is bool) &&
                     // doneAt 도 바뀔 때만 검사 (예전 값은 그때 시각 — 수업을 마친 뒤 설정·단계를 고치는 쓰기를 막지 않게)
@@ -261,7 +268,7 @@ service cloud.firestore {
     // 학생 자리 진행 신호: '조-번호'(노트북·수업 QR 로 연 기기), '조-번호-p'(그 자리의 📱 폰 측정 화면, 2026-11-21 따로 둠).
     // uid = 쓴 기기(있으면 자기 uid 만). 지우기는 수업 주인, 또는 그 문서를 마지막에 쓴 기기 자신(조·번호를 바꿀 때 옛 자리 치우기)만
     match /labClasses/{space}/progress/{pid} {
-      allow read: if signedIn() && classOwner(space) == request.auth.uid;
+      allow read: if signedIn() && (classOwner(space) == request.auth.uid || isBoard(space));
       allow create, update: if signedIn() && pid.matches('^[0-9]{1,2}-[0-9]{1,2}(-p)?$') &&
                             exists(/databases/$(database)/documents/labClasses/$(space)) &&
                             request.resource.data.keys().hasOnly(['jo', 'num', 'group', 'step', 'points', 'submitted', 'device', 'lastSeen', 'expireAt', 'uid', 'note', 'rep']) &&
@@ -277,8 +284,8 @@ service cloud.firestore {
     // 교사가 그 물음을 지금 띄웠을 때(수업 문서 lesson.on·key·q)만 쓰고, 자기(uid) 문서만 고침(2초에 한 번까지). 남의 답은 못 읽음, 주인 교사만 모두 읽음
     function liveLesson(space) { return get(/databases/$(database)/documents/labClasses/$(space)).data.lesson; }
     match /labClasses/{space}/answers/{aid} {
-      allow get: if signedIn() && (classOwner(space) == request.auth.uid || resource.data.uid == request.auth.uid);
-      allow list: if signedIn() && classOwner(space) == request.auth.uid;
+      allow get: if signedIn() && (classOwner(space) == request.auth.uid || resource.data.uid == request.auth.uid || isBoard(space));
+      allow list: if signedIn() && (classOwner(space) == request.auth.uid || isBoard(space));
       allow create, update: if signedIn() && aid.matches('^my-[a-z0-9-]{1,36}~[0-9]{1,2}-[0-9]{1,2}(-p)?$') &&
                             request.resource.data.keys().hasOnly(['key', 'jo', 'num', 'choice', 'text', 'uid', 'at', 'expireAt']) &&
                             request.resource.data.uid == request.auth.uid && aid.split('~')[0] == request.resource.data.key &&
@@ -352,6 +359,7 @@ service cloud.firestore {
     // 글 속 HTML 은 그릴 때 js/lesson-slides.js 가 허용 태그만 남김 (여기서는 모양·단계 수만)
     match /lessonEdits/{uid}/exps/{exp} {
       allow read, delete: if isGoogle() && request.auth.uid == uid;
+      allow get: if isBoardOf(uid);   // 📺 연결된 칠판은 그 선생님이 고친 설명 자료를 읽기만
       allow create, update: if isGoogle() && request.auth.uid == uid && exp.matches('^[a-z0-9]{1,20}$') &&
                             request.resource.data.keys().hasOnly(['v', 'exp', 'stages', 'updatedAt']) &&
                             request.resource.data.v == 1 && request.resource.data.exp == exp &&
@@ -361,6 +369,7 @@ service cloud.firestore {
     // 그 자료에 바꿔 넣은 그림 하나 (② 2026-11-23): 선생님 기기에서 줄인 WebP·JPEG·PNG data URL(약 300KB 아래), 본인만. SVG·주소는 받지 않음
     match /lessonEdits/{uid}/imgs/{id} {
       allow read, delete: if isGoogle() && request.auth.uid == uid;
+      allow get: if isBoardOf(uid);
       allow create: if isGoogle() && request.auth.uid == uid && id.matches('^i[a-z0-9]{15}$') &&
                     request.resource.data.keys().hasOnly(['exp', 'data', 'w', 'h', 'createdAt']) &&
                     request.resource.data.exp is string && request.resource.data.exp.matches('^[a-z0-9]{1,20}$') &&
@@ -391,6 +400,38 @@ service cloud.firestore {
                     (resource.data.owner == request.auth.uid || resource.data.joinUntil < request.time) &&
                     request.resource.data.keys().hasOnly(['space', 'owner', 'joinUntil', 'expireAt']) && okExpire(request.resource.data);
       allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+    }
+    // ----- 📺 전자칠판 연결 (2026-12-11 선생님 "교사용 입장시 로그인 안하고도 인증번호로 입장", js/lab-store.js boardStart·boardLink) -----
+    // ① 칠판(익명)이 6자리 번호 문서를 만듦 (자기 uid 만, 이미 있는 번호는 못 덮어씀). 구글 로그인 교사만 번호로 읽음(목록 불가)
+    match /labBoardPairs/{code} {
+      allow get: if isGoogle() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && code.matches('^[0-9]{6}$') &&
+                    request.resource.data.keys().hasOnly(['uid', 'createdAt', 'expireAt']) &&
+                    request.resource.data.uid == request.auth.uid && request.resource.data.createdAt == request.time &&
+                    request.resource.data.expireAt is timestamp && request.resource.data.expireAt > request.time &&
+                    request.resource.data.expireAt < request.time + duration.value(2, 'd');
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    // ② 선생님(그 수업 주인)이 번호를 넣어 승인 → labBoards/{칠판 uid}. 처음 만들 때는 10분 안의 번호가 그 칠판 것이어야 함.
+    //    이미 연결한 선생님만 다른 수업으로 바꿈(남의 칠판 빼앗기 불가). until 은 지금부터 8시간 안. 칠판 자신 또는 연결한 선생님이 끊음
+    function pairOk(buid, code) {
+      return code is string && code.matches('^[0-9]{6}$') &&
+             get(/databases/$(database)/documents/labBoardPairs/$(code)).data.uid == buid &&
+             get(/databases/$(database)/documents/labBoardPairs/$(code)).data.createdAt > request.time - duration.value(10, 'm');
+    }
+    match /labBoards/{buid} {
+      allow get: if signedIn() && (request.auth.uid == buid || resource.data.owner == request.auth.uid);
+      allow list: if isGoogle() && resource.data.owner == request.auth.uid;
+      allow create, update: if isGoogle() && request.auth.uid != buid && request.resource.data.owner == request.auth.uid &&
+                            request.resource.data.keys().hasOnly(['owner', 'space', 'code', 'until', 'createdAt', 'expireAt']) &&
+                            request.resource.data.space is string && request.resource.data.space.matches('^c[a-z0-9]{23}$') &&
+                            classOwner(request.resource.data.space) == request.auth.uid &&
+                            ((resource == null && pairOk(buid, request.resource.data.code)) ||
+                             (resource != null && resource.data.owner == request.auth.uid && request.resource.data.code == resource.data.code)) &&
+                            request.resource.data.until is timestamp && request.resource.data.until > request.time &&
+                            request.resource.data.until < request.time + duration.value(9, 'h') &&
+                            request.resource.data.createdAt == request.time && okExpire(request.resource.data);
+      allow delete: if signedIn() && (request.auth.uid == buid || resource.data.owner == request.auth.uid);
     }
     // 개발 데이터 (선생님 기기만, docs/dev-data.md). GitHub Actions 는 서비스 계정으로 읽음
     match /devlog/{doc} {
