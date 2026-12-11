@@ -139,14 +139,21 @@
         let rate = String(options.rate || '1000');
         let device = null, rx = null, tx = null, pollTimer = null, waitModel = null;
         let buffer = '', model = null, firstAt = null, lastSampleAt = null, gotPolled = false;
-        let connecting = false, leaving = false, connectedAt = null, writing = false;
+        let connecting = false, leaving = false, connectedAt = null, writing = false, pollToken = 0;
+        let arrivals = [], lastStatusAt = 0;
 
         function emit(value) {
             const now = performance.now();
             if (firstAt === null) firstAt = now;
             lastSampleAt = now;
+            arrivals.push(now);
+            while (arrivals.length && now - arrivals[0] > 2000) arrivals.shift();
             const warn = outOfRange(mode, value) ? ' — ⚠ 값이 센서 범위(' + kind.range[0] + '~' + kind.range[1] + ' ' + kind.unit + ')를 벗어났어요. 센서 종류를 확인하세요' : '';
-            onStatus('연결됨 — 값을 받는 중' + warn);
+            // 상태 글은 0.5초에 한 번만 바꾼다 (1초에 100번 받을 때 화면이 바빠지지 않게). ⚠ 는 바로
+            if (warn || now - lastStatusAt > 500) {
+                lastStatusAt = now;
+                onStatus('연결됨 — 값을 받는 중' + rateText() + warn);
+            }
             onSample({ t: Math.round(now - firstAt) / 1000, values: { [kind.key]: value } });
         }
         function onNotify(event) {
@@ -167,22 +174,40 @@
                 if (v !== null) emit(v);
             });
         }
+        // 실제로 받은 빠르기 (최근 2초): ' (실제 약 98 Hz)'
+        function rateText() {
+            if (arrivals.length < 3) return '';
+            const span = (arrivals[arrivals.length - 1] - arrivals[0]) / 1000;
+            if (span <= 0) return '';
+            const hz = (arrivals.length - 1) / span;
+            return ' (실제 1초에 약 ' + (hz >= 10 ? Math.round(hz) : hz.toFixed(1)) + '번)';
+        }
         async function send(letter) {
             if (!tx || writing) return;
             writing = true;
             try {
                 const bytes = commandFrame(letter);
                 const props = tx.properties || {};
-                if (!props.write && tx.writeValueWithoutResponse) await tx.writeValueWithoutResponse(bytes);
+                // 빠르게 물을 때는 답을 기다리지 않는 쓰기가 빠르다 (블루투스 한 번 왕복을 아낌)
+                if (props.writeWithoutResponse && tx.writeValueWithoutResponse) await tx.writeValueWithoutResponse(bytes);
                 else if (tx.writeValueWithResponse) await tx.writeValueWithResponse(bytes);
                 else await tx.writeValue(bytes);
             } finally { writing = false; }
         }
+        // 값 묻기: 보내기가 끝난 뒤 남은 시간만 기다렸다 다시 묻는다 (1초에 100번 = 10 ms 마다)
         function startPolling() {
-            clearInterval(pollTimer);
-            const ms = Math.max(100, Number(rate) || 1000);
-            pollTimer = setInterval(() => { send('S').catch(() => { /* 다음 번에 다시 */ }); }, ms);
-            send('S').catch(() => {});
+            clearTimeout(pollTimer);
+            const ms = Math.max(10, Number(rate) || 1000);
+            const token = ++pollToken;
+            arrivals = [];
+            const tick = async () => {
+                if (token !== pollToken || !device) return;
+                const t0 = performance.now();
+                try { await send('S'); } catch (e) { /* 다음 번에 다시 */ }
+                if (token !== pollToken || !device) return;
+                pollTimer = setTimeout(tick, Math.max(0, ms - (performance.now() - t0)));
+            };
+            tick();
         }
         function askModel() {
             return new Promise(resolve => {
@@ -192,7 +217,7 @@
             });
         }
         function clean() {
-            clearInterval(pollTimer); pollTimer = null;
+            clearTimeout(pollTimer); pollTimer = null; pollToken++; arrivals = [];
             waitModel = null;
             const d = device;
             device = null;
