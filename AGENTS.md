@@ -45,6 +45,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - 375px 에서 가로 스크롤 없음, 단추 44px 이상(행사형 56px). 길게 스크롤하지 말고 작은 탭(`.subtabs`·`data-subtab`).
 - 조 공유·저장은 `ClassShare.init` 만 쓴다(저장소를 직접 부르지 않음). 새 실험 이름은 `js/class-cloud.js` `EXPS` 와 `js/lab-store.js` `GENERIC_EXPS` 를 함께.
 - 새 Firestore 칸: `expireAt`(+183일), 규칙, `firestore.indexes.json`(무료 요금제라 `ttl: false`), `tools/firestore-cleanup.cjs` 목록.
+- 새 화면·새 코드는 브라우저 기본 알림 창(`alert`·`confirm`·`prompt`) 대신 공통 부품의 팝업 · 알림(`LabKit`, `docs/kit.md`)을 쓴다.
 - 화면 문구·주석은 한국어.
 - **용어는 `docs/GLOSSARY.md` 에 정의된 말만** (2026-12-09 사용자 '사용하는 용어 정의를 먼저 정리하고 정의된 용어만 사용하도록', '필요하면 추가해'): 새 말이 필요하면 사전에 먼저 한 줄 더하고 쓴다. '쓰지 않는 말' 표는 `tests/glossary.test.cjs` 가 검사.
 - **과학 용어는 교과서 용어로** (2026-12-09 사용자 결정 '고등학교든 어디든 흔들림 대신 오차라고 표현해', '용어는 정확한 용어를 사용'): 같은 조건 반복값이 퍼진 정도는 '흔들림'이 아니라 **오차**(숫자를 말할 때는 '오차 범위', 표준편차면 '표준편차'), 변인은 **조작 변인·종속 변인·통제 변인**(쉬운 말 '바꿀 것·재는 것·같게 둘 것' 뒤에 괄호로, '독립 변인 = 바꾸는 것'으로 쓰지 않음 — 교과서에서 독립 변인은 조작+통제), 변인은 무게가 아니라 **질량**(가족 체험 로켓도 '몸체 질량', 사용자 '질량으로 해'), 가설은 **지지·기각**. 신호의 잡음·변동은 '변동(잡음)', 몸·기기가 실제로 흔들리는 것만 '흔들리다'.
@@ -97,6 +98,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `firestore.rules` — Firestore 보안 규칙
 - `tools/run-tests.cjs`, `.github/workflows/pr-tests.yml` — 시험 돌리기 도구 · PR 자동 시험
 - `tools/screen-contract.cjs`, `docs/screen-contract.md` — 화면 사진 · 화면 계약 도구와 지금 값 기록
+- `js/kit/`, `css/kit.css`, `docs/kit.md` — 공통 부품(팝업 · 알림)과 쓰는 법
 - `docs/history/` — 진행 기록, PR 마다 파일 하나
 - `.claude/skills/` — Claude Code 대화가 이 저장소에서 쓰는 작업 방법
 
