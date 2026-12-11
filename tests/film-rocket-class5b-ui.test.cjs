@@ -159,6 +159,11 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         for (let k = 0; k < 30 && !(await app.post({ action: 'classInfo', space: c.space })).lesson.on; k++) await T.waitForTimeout(100);
         doc = await app.post({ action: 'classInfo', space: c.space });
         assert.deepEqual([doc.lesson.on, doc.lesson.key], [true, 'card']);
+        // 2026-12-12 점검 하 18: 마지막 장에서 ▶ → 수업을 마치는 곳을 알려 줌 (▶ 가 아무 일도 안 하는 것처럼 보였음)
+        await T.click('#btnPNext');
+        await T.waitForFunction(() => { const t = document.getElementById('pToast'); return t && !t.hidden && /수업을 마치려면/.test(t.textContent); }, null, { timeout: 5000 });
+        assert.match(await T.textContent('#pToast'), /마지막 장이에요 · 수업을 마치려면 📋 진행 상황 → ✅ 수업 마치기/);
+        if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'last-slide-toast.png') });
         await T.keyboard.press('Escape').catch(() => {});
 
         // ===== 하 6: 마친 수업 =====

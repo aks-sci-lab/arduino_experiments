@@ -109,10 +109,12 @@
             withP.forEach(function (x) {
                 var co = x.p && x.p.concl; if (!co) return;
                 var parts = want.map(function (k) {
-                    var r = co[k]; if (!r || !(r.dir || r.why)) return '';
+                    var r = co[k]; if (!r || !(r.dir || r.why || r.sent)) return '';
                     var G = M.GUESS[k], d = x.p[k] && x.p[k].changed, defs = k === 't1' ? M.vars1() : M.vars2(), v = defs[d];
                     // 📏 그 팀 숫자를 같이 (숫자와 반대인 결과는 ⚠, 5b 중 3)
                     var ev = null; try { ev = M.evidence && x.p[k] && x.p[k].trials && x.p[k].trials.length ? M.evidence(k, x.p[k], x.p.setup) : null; } catch (e) { ev = null; }
+                    // 보냈지만 고를 것이 없던 팀 (값 하나만 잼·안 잼): 답한 팀으로 세고 까닭을 짧게
+                    if (!(r.dir || r.why)) return (k === 't1' ? '1차시 ' : '2차시 ') + (v ? (v.short || v.name) + ' → ' : '') + (ev && !ev.one ? '고르지 않고 보냄' : '🤔 아직 말할 수 없음 (' + (ev ? '값 하나만 잼' : '아직 안 잼') + ')');
                     var clash = ev && ((r.dir === 'up' && ev.dir === 'down') || (r.dir === 'down' && ev.dir === 'up'));
                     return (k === 't1' ? '1차시 ' : '2차시 ') + (v ? (v.short || v.name) + ' → ' : '') + (r.dir && G.word[r.dir] ? (clash ? '⚠ ' : '') + G.word[r.dir] : '') +
                         (ev && !ev.one ? ' (📏 ' + String(ev.short).split(': ').pop() + ')' : '') + (r.why ? ' · 왜냐하면 ' + r.why : '');

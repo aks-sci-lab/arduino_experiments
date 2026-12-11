@@ -183,6 +183,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         // 2026-12-12 점검: 도전은 계획한 ① · ② 두 값이 아니라 + / − (¼ 알씩) — 목표에 맞추려면 두 값 밖의 양도 골라야 함
         assert.equal(await A.locator('.ev-pick2-card').count(), 0, '도전에는 ① · ② 카드 없음');
         assert.equal(await A.locator('.ev-stepper:not(.locked) .ev-pm').count(), 2, '도전은 + / −');
+        if (process.env.ROCKET_SHOTS) await A.screenshot({ path: path.join(process.env.ROCKET_SHOTS, 'phone-challenge-stepper.png'), fullPage: true });
         const v0 = await A.evaluate(() => window.__filmRocket.state().t1.value);
         await A.click('.ev-stepper:not(.locked) [data-pm="' + (v0 < 4 ? 1 : -1) + '"]');
         assert.notEqual(await A.evaluate(() => window.__filmRocket.state().t1.value), v0, '+ / − 로 값이 바뀜');

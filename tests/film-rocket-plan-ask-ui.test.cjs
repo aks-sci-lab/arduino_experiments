@@ -86,7 +86,9 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         await toSlide(T, /우리 팀 실험 계획/);
         assert.match(await T.textContent('#pSlides .ls-slide'), /발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요\? 왜\?/);
         await go(A, 't1-var');
-        assert.match(await A.textContent('.ev-seqline'), /앞 화면 물음: 발포비타민 양을 바꾸면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요\?/);
+        const q1 = (await A.textContent('.ev-seqline')).replace(/^.*앞 화면 물음:\s*/, '').trim();
+        assert.match(q1, /^발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요\?/);
+        assert.ok((await T.textContent('#pSlides .ls-slide')).includes(q1), '폰의 앞 화면 물음 = 앞 화면 물음과 같은 글');
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-plan-t1-var-line.png') });
         assert.equal(await A.isVisible('.ev-ok'), false, '풀이 전에는 ⭕ 안 보임');
         await A.waitForSelector('[data-plan-slot="1"]');   // (2026-11-29 물의 온도는 바꿀 것에서 뺌)
@@ -162,7 +164,9 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         // ---- 2차시 계획 🔮 ----
         await toSlide(T, /우리 팀 실험 계획/);
         await go(A, 't2-var');
-        assert.match(await A.textContent('.ev-seqline'), /앞 화면 물음: 위 필름통의 물을 바꾸면 로켓은 더 높이 올라갈까요, 덜 올라갈까요\?/);
+        const q2 = (await A.textContent('.ev-seqline')).replace(/^.*앞 화면 물음:\s*/, '').trim();
+        assert.match(q2, /^위 필름통의 물을 0 → 10 mL로 늘리면 로켓은 더 높이 올라갈까요, 덜 올라갈까요\?/);
+        assert.ok((await T.textContent('#pSlides .ls-slide')).includes(q2), '폰의 앞 화면 물음 = 앞 화면 물음과 같은 글');
         await A.waitForSelector('[data-plan-slot="1"]'); await A.waitForSelector('[data-guess]');
         await A.click('[data-guess] [data-dir="down"]'); await A.click('#ev-plan-send'); await go(A, 'sent');
         await A.evaluate(() => window.__filmRocket.sendNow());

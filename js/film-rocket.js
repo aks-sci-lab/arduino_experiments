@@ -667,8 +667,8 @@
     // 계획 장(🔮)에서 프로젝터 물음과 폰 화면을 잇는 한 줄 (2026-12-07 MCP 가상 학생 시범: 앞 화면은 '①→② 로 바꾸면?' 인데 폰은 변인 통제 퀴즈부터라 헷갈림)
     //  점수·SEQ 순서·흐름은 그대로, 선생님이 계획 장을 띄운 동안만
     var SEQ_LINE = {
-        'plan-t1': { 't1-var': '🔮 앞 화면 물음: 발포비타민 양을 바꾸면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요?' },
-        'plan-t2': { 't2-var': '🔮 앞 화면 물음: 위 필름통의 물을 바꾸면 로켓은 더 높이 올라갈까요, 덜 올라갈까요?' }
+        'plan-t1': { 't1-var': '🔮 앞 화면 물음: 발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요?' },   // 앞 화면 물음과 같은 글 (2026-12-12 점검)
+        'plan-t2': { 't2-var': '🔮 앞 화면 물음: 위 필름통의 물을 0 → 10 mL로 늘리면 로켓은 더 높이 올라갈까요, 덜 올라갈까요?' }
     };
     function seqLine(id) {
         if (!following()) return '';
@@ -2009,7 +2009,10 @@
             nav('end-card', '결과 카드 만들기 →');
         return { html: html, mount: function (el) {
             var snd = el.querySelector('#ev-concl-send');
-            if (snd) snd.addEventListener('click', function () { var ck = causeKey(); st.sentKeys = st.sentKeys || {}; st.sentKeys[ck] = true; logAnswer('정리 문장', CAUSE_PART[ck] ? (CAUSE_PART[ck] === 't1' ? '1차시' : '2차시') + ' 정리 문장' : '우리 팀 정리 문장'); changed(); show('sent', { follow: true }); });
+            if (snd) snd.addEventListener('click', function () { var ck = causeKey(); st.sentKeys = st.sentKeys || {}; st.sentKeys[ck] = true;
+                // 고를 것이 없던 차시(값 하나만 잼·안 잼)도 '보냈음'을 남김 → 앞 화면 '답한 팀'에 셈 (2026-12-12 가상 수업: 폰은 보냈어요인데 칠판은 '아직 1팀')
+                (CAUSE_PART[ck] ? [CAUSE_PART[ck]] : ['t1', 't2']).forEach(function (k) { st.concl[k] = st.concl[k] || {}; st.concl[k].sent = true; });
+                logAnswer('정리 문장', CAUSE_PART[ck] ? (CAUSE_PART[ck] === 't1' ? '1차시' : '2차시') + ' 정리 문장' : '우리 팀 정리 문장'); changed(); show('sent', { follow: true }); });
             Array.prototype.forEach.call(el.querySelectorAll('[data-concl]'), function (box) {
                 var k = box.dataset.concl;
                 box.addEventListener('click', function (e) {

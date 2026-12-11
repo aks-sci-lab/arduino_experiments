@@ -60,6 +60,11 @@ test('응답 장 팀 답 모으기: 처음 생각·퀴즈 첫 답·다시 풀기
     const e1 = A.tally('rocket', 'end-cause-t1', teams, data, M), e2 = A.tally('rocket', 'end-cause-t2', teams, data, M);
     assert.equal(e1.list.length, 1); assert.match(e1.list[0].text, /^1차시 /);
     assert.equal(e2.list.length, 0, '2차시 문장을 쓴 팀만');
+    // 값 하나만 재서 고를 것 없이 보낸 팀도 '답한 팀'에 셈 (폰은 ✅ 보냈어요, 칠판도 같게) — 까닭을 짧게
+    const one = { '3': { think: { first: {} }, t1: { changed: 'tablet', trials: [{ value: 2, y: 5 }] }, t2: { changed: 'mass', trials: [] }, concl: { t1: { sent: true }, t2: { sent: true } } } };
+    const o1 = A.tally('rocket', 'end-cause-t1', teams, one, M), o2 = A.tally('rocket', 'end-cause-t2', teams, one, M);
+    assert.equal(o1.answered, 1); assert.match(o1.list[0].text, /^1차시 발포비타민 양 → 🤔 아직 말할 수 없음 \(값 하나만 잼\)$/);
+    assert.equal(o2.answered, 1); assert.match(o2.list[0].text, /^2차시 위 통의 물 → 🤔 아직 말할 수 없음 \(아직 안 잼\)$/);
     assert.equal(A.tally('rocket', 'nope', teams, data, M), null);
     assert.equal(A.tally('qdot', 'force', teams, data, M), null, '지금은 로켓만');
 });
