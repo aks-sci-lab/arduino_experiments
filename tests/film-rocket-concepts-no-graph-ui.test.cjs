@@ -76,15 +76,27 @@ test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 �
             assert.match(await A.textContent('.ev-screen'), defs[key]);
         }
 
-        // 정리: 처음 생각, 지금 생각(end-think) → 3문제 다시 풀기 → 풀이 전엔 sent, 풀이 열면 end-compare(힘·가속도·압력 정의 3종 모두 보임)
-        Object.assign(doc(), { lesson: { on: true, stage: 'end', i: 0, key: 'end-think', reveal: false, mode: 'phone' } });
+        // 정리: 다시 풀기 세 장 (2026-12-12 점검: 장 하나에 물음 하나) — 장마다 그 말 하나 → ✅ 보냈어요 → 풀이를 열면 그 말의 처음 생각 → 지금 생각
         // (정리에서는 1·2차시를 건너뛴 팀도 지나간 점수 퀴즈를 띄우지 않음 — 2026-12-09 전체 기능 가상 수업)
-        await go(A, 'end-force'); await A.click('.ev-choice[data-k="ok"]');
-        // 가속도는 다시 풀기에서 또 틀림 → 비교 화면 '🔁 한 번 더 봐요' (2026-12-09 오개념 짚기)
-        await go(A, 'end-bubble'); await A.click('.ev-choice[data-k="air"]');   // (수업 중에는 한 번 고르면 다음 문제로)
-        await go(A, 'end-pressure'); await A.click('.ev-choice[data-k="ok"]');
-        await go(A, 'sent');
-        assert.match(await A.textContent('.ev-screen'), /처음 생각 → 지금 생각 비교가 나와요/);
+        // 기체 발생은 다시 풀기에서 또 틀림 → '🔁 한 번 더 봐요' (2026-12-09 오개념 짚기)
+        const endPick = { force: 'ok', bubble: 'air', pressure: 'ok' };
+        for (const [i, key] of ['force', 'bubble', 'pressure'].entries()) {
+            Object.assign(doc(), { lesson: { on: true, stage: 'end', i, key: 'end-' + key, reveal: false, mode: 'phone' } });
+            await go(A, 'end-' + key);
+            assert.equal(await A.locator('.ev-choices').count(), 1, key + ' 물음 하나');
+            await A.click('.ev-choice[data-k="' + endPick[key] + '"]');
+            await go(A, 'sent');
+            assert.match(await A.textContent('.ev-screen'), /처음 생각 → 지금 생각 비교가 나와요/);
+            doc().lessonOpen.push('end-' + key);
+            Object.assign(doc(), { lesson: { on: true, stage: 'end', i, key: 'end-' + key, reveal: true, mode: 'look' } });
+            await go(A, 'end-cmp-' + key);
+            assert.equal(await A.locator('.ev-cmp').count(), 1, key + ': 그 말 하나만');
+            assert.equal(await A.locator('.ev-cmp.spark').count(), key === 'bubble' ? 0 : 1, key + ' ✨');
+            assert.equal(await A.locator('.ev-cmp.again').count(), key === 'bubble' ? 1 : 0, key + ' 🔁');
+            assert.equal(await A.locator('.ev-cmp .ev-easy').count(), key === 'bubble' ? 1 : 0, '쉬운 말은 또 틀린 말에만');
+            assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px 가로 스크롤 없음');
+        }
+        // 예전 장(end-think, 세 문제를 한 장에서)으로 띄운 수업 자료도 그대로: 풀이 뒤 세 말 비교
         doc().lessonOpen.push('end-think');
         Object.assign(doc(), { lesson: { on: true, stage: 'end', i: 0, key: 'end-think', reveal: true, mode: 'look' } });
         await go(A, 'end-compare');

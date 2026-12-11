@@ -51,6 +51,15 @@ test('응답 장 팀 답 모으기: 처음 생각·퀴즈 첫 답·다시 풀기
     assert.match(em, /<p class="ls-ans-miss">🤔 <b>아직 헷갈리는 말<\/b> · 힘 1팀/);
     assert.match(em, /<details class="ct-teach ls-who"><summary>🔧 선생님용: 어느 팀\?<\/summary><div><p><b>힘<\/b> 별빛<\/p>/);
     assert.equal(em.replace(/<details[\s\S]*<\/details>/, '').includes('별빛'), false, '팀 이름은 접기 안에만');
+    // 2026-12-12 점검: 정리도 장 하나에 물음 하나 — 다시 풀기 한 장 = 그 말 하나, 정리 문장 한 장 = 그 차시 문장 하나
+    const ef = A.tally('rocket', 'end-force', teams, data, M);
+    assert.equal(ef.groups.length, 1); assert.equal(ef.answered, et.answered);
+    assert.deepEqual(ef.miss, [{ word: '힘', n: 1, names: ['별빛'] }]);
+    assert.match(A.render(ef, true), /아직 헷갈리는 말<\/b> · 힘 1팀/);
+    assert.deepEqual(A.tally('rocket', 'end-bubble', teams, data, M).miss, [], '또 틀린 팀이 없으면 헷갈리는 말 없음');
+    const e1 = A.tally('rocket', 'end-cause-t1', teams, data, M), e2 = A.tally('rocket', 'end-cause-t2', teams, data, M);
+    assert.equal(e1.list.length, 1); assert.match(e1.list[0].text, /^1차시 /);
+    assert.equal(e2.list.length, 0, '2차시 문장을 쓴 팀만');
     assert.equal(A.tally('rocket', 'nope', teams, data, M), null);
     assert.equal(A.tally('qdot', 'force', teams, data, M), null, '지금은 로켓만');
 });

@@ -1,6 +1,6 @@
 /* 발포비타민 필름통 로켓 — '행사형' 화면 (가족 행사, 초3~중2 + 부모님)
    큰 글자·큰 단추(56px 이상), 한 화면에 한 가지 일, 젖은 손으로도 누르기 쉽게 숫자 입력 대신 +/− 와 고르기 */
-.ev-body { --ev-tap: 56px; font-size: 1.08rem; }
+.ev-body { --ev-tap: 56px; font-size: 1.08rem; word-break: keep-all; overflow-wrap: anywhere; }   /* 한국어 낱말 가운데서 줄바꿈 안 함 (2026-12-12 점검) */
 .ev-wrap { max-width: 560px; margin: 0 auto; padding: var(--sp-3) var(--sp-4) var(--sp-5); }
 .ev-app h1 { font-size: 1.6rem; margin: var(--sp-2) 0; line-height: 1.3; }
 .ev-app h2 { font-size: 1.4rem; line-height: 1.35; margin: var(--sp-2) 0 var(--sp-3); }

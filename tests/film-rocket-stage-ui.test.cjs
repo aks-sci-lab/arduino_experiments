@@ -66,7 +66,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         const A = await join('A', '별빛가족'), B = await join('B', '달님 탐험대');
         // A: 생각 열기를 끝냄 → '1차시는 잠겨 있어요' (기다림), B: 하는 중
         await thinkAll(A); await go(A, 'locked');
-        assert.match(await A.textContent('.ev-screen'), /‘1차시’ 은 아직 잠겨 있어요/);
+        assert.match(await A.textContent('.ev-screen'), /‘1차시’는 아직 잠겨 있어요/);
         await next(B); await go(B, 'think-all');
         // ⑤ 교사: 기다리는 팀 1 / 2, 결과판 '들어가기 ✓ 기다림'
         await T.waitForFunction(() => /기다리는 팀\s*1\s*\/\s*들어온 팀\s*2/.test(document.getElementById('stageWait').textContent), null, { timeout: 20000 });
@@ -138,7 +138,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         // ④ ◀ 하나 되돌리기 → A 는 잠김 화면, B 의 띠는 사라짐
         await T.click('#btnStagePrev');
         await go(A, 'locked');
-        assert.match(await A.textContent('.ev-screen'), /‘2차시’ 은 아직 잠겨 있어요/);
+        assert.match(await A.textContent('.ev-screen'), /‘2차시’는 아직 잠겨 있어요/);
         assert.equal(await A.isVisible('#ev-flash'), false, '열었어요 알림이 남지 않음');
         assert.equal(await notice(A), '');
         await B.waitForFunction(() => document.getElementById('ev-notice').hidden, null, { timeout: 15000 });

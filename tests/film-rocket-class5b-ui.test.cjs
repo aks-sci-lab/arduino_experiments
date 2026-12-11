@@ -96,14 +96,14 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         // 하 2: 폰 도전 실패 ❌
         await F.evaluate(() => { const s = window.__filmRocket.state(); s.t2.ch = false; s.t2.challenge = [{ value: 2, pct: 60, diff: -40, ok: false, method: 'hand', hand: 'low' }]; window.__filmRocket.show('t2-ch-result'); });
         await F.waitForFunction(() => /^t2-ch-result$|^t2-challenge$/.test(document.getElementById('ev-app').dataset.screen));
-        if (await screen(F) === 't2-ch-result') assert.match(await F.textContent('.ev-screen h2'), /^❌ 목표와/);
+        if (await screen(F) === 't2-ch-result') assert.match(await F.textContent('.ev-screen h2'), /^❌ 목표보다 40% 낮게 올라갔어요/);   // 2026-12-12 점검: '목표와 40% 낮음' → 문장으로
         // 점토 0개 문구 (하 5)
         assert.doesNotMatch(await F.content(), /몸체 무게는 이미 0개/);
 
         // ===== 중 3: 정리 문장 결과가 숫자와 반대 =====
         const E = await join('하늘가족');
         await E.evaluate(() => { const s = window.__filmRocket.state(); Object.assign(s.t1, { changed: 'temp', plan: [20, 10], value: 10, trials: [{ value: 20, y: 14.4 }, { value: 20, y: 14.4 }, { value: 10, y: 16.5 }, { value: 10, y: 16.7 }] }); });
-        await lesson('end', 1, 'end-cause', []);
+        await lesson('end', 3, 'end-cause-t1', []);   // 2026-12-12: 정리 문장은 차시마다 한 장
         // 정리(4분)에서는 늦게 들어온 팀도 지나간 퀴즈로 한 화면 더 돌지 않음 (2026-12-09 전체 기능 가상 수업, 그 앞 차시에서는 그대로 먼저 띄움)
         await go(E, 'end-sentence');
         const box = E.locator('[data-concl="t1"]');
@@ -147,13 +147,13 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
 
         // ===== 하 5: 발표 보기를 닫았다 다시 열면 그 자리 (정리 첫 장으로 되돌아가지 않음) =====
         await T.setViewportSize({ width: 1920, height: 1080 });
-        await lesson('end', 2, 'card', []);
+        await lesson('end', 5, 'card', []);
         await T.reload(); await T.waitForSelector('#pSlides .ls-title');
         assert.match(await T.textContent('#pSlides .ls-title'), /오늘의 결과 카드/, '띄운 장에서 이어서');
         // 설명을 닫음 (선생님이 '📱 학생 화면' 으로 바꾼 것과 같음)
-        await app.post({ action: 'classLesson', space: c.space, lesson: { on: false, stage: 'end', i: 2, key: '', reveal: false, mode: 'look' }, open: [] });
+        await app.post({ action: 'classLesson', space: c.space, lesson: { on: false, stage: 'end', i: 5, key: '', reveal: false, mode: 'look' }, open: [] });   // 2026-12-12 결과 카드 = 정리 여섯째 장
         let doc = await app.post({ action: 'classInfo', space: c.space });
-        assert.deepEqual([doc.lesson.on, doc.lesson.stage, doc.lesson.i], [false, 'end', 2], '닫아도 단계·장 번호는 남음');
+        assert.deepEqual([doc.lesson.on, doc.lesson.stage, doc.lesson.i], [false, 'end', 5], '닫아도 단계·장 번호는 남음');
         await T.reload(); await T.waitForSelector('#pSlides .ls-title');
         assert.match(await T.textContent('#pSlides .ls-title'), /오늘의 결과 카드/, '발표 보기를 닫았다 다시 열면 그 장에서 (정리 첫 장 아님)');
         for (let k = 0; k < 30 && !(await app.post({ action: 'classInfo', space: c.space })).lesson.on; k++) await T.waitForTimeout(100);
@@ -163,7 +163,7 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
 
         // ===== 하 6: 마친 수업 =====
         await E.evaluate(() => window.__filmRocket.show('end-card')); await go(E, 'end-card');
-        await lesson('end', 0, 'end-think', [], { reveal: true });
+        await lesson('end', 0, 'end-force', [], { reveal: true });
         await app.post({ action: 'classDone', space: c.space, done: true });
         // 새로고침 없이 — 수업 문서 done 을 듣고 띠를 그림 (로켓 최종 가상 수업 G5, 세 번 재현)
         await E.waitForSelector('.ev-done-band', { timeout: 10000 });

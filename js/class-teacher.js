@@ -117,7 +117,8 @@
             off.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔌 끊김 ' + esc(CC.agoText(r.state.ago))); });
             still.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔧 한 가지 값만 잼'); });
             // 측정 장이 지났는데 하나도 안 잰 팀 (2026-12-11 점검: 잰 것 0 인 팀이 '챙길 팀 없음'으로 보임)
-            zeroRows(c, joined, part).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🚫 아직 하나도 안 잼'); });
+            // 2026-12-12 점검: 1차시에 잰 팀이 정리에서 '아직 하나도 안 잼'으로 보임 → 못 잰 차시를 말함
+            zeroRows(c, joined, part).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push(r.zeroParts.length > 1 ? '🚫 아직 하나도 안 잼' : '🚫 ' + (r.zeroParts[0] === 't1' ? '1차시' : '2차시') + ' 아직 안 잼'); });
             // (2026-12-06 같은 조건 반복을 빼서 '📏 한 번만 잰 값' 은 띄우지 않음)
             newRows(rows, Date.now()).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🆕 새로 들어옴'); });
             rows.filter(function (r) { return r.free; }).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔁 새 폰 기다림'); });
@@ -659,7 +660,7 @@
                     var e = sm[n + ' 증거'], g = sm[n + ' 예측'], r = sm[n + ' 결과'], w = sm[n + ' 까닭'];
                     return e || g || r || w ? n + ': ' + (e ? '🔧 ' + e + ' · ' : '') + (g ? '예측 ' + g : '') + (g && r ? ' → ' : '') + (r ? '결과 ' + r : '') + (w ? ' · 왜냐하면 ' + w : '') : '';
                 }).filter(Boolean),
-                step: !pg ? '–' : done ? CC.stepName(st.exp, done[1], st.flow) + (done[2] === 'more' ? ' ✓ 끝냄 · 더 재는 중' : ' ✓ 기다림') : CC.stepName(st.exp, pg.step, st.flow),
+                step: !pg ? '–' : done ? CC.stepName(st.exp, done[1], st.flow) + (done[2] === 'more' ? (done[1] === 'end' ? ' ✓ 끝냄' : ' ✓ 끝냄 · 더 재는 중') : ' ✓ 기다림') : CC.stepName(st.exp, pg.step, st.flow),
                 doneStage: done ? done[1] : '', at: done ? done[1] : pg ? String(pg.step || '') : '', joined: !!pg, points: pg && pg.points != null ? pg.points : null,
                 off: !!(ss.joined && ss.ago != null && ss.ago > OFF_MS), state: ss };
         }).sort(function (a, b) { return b.score - a.score || a.jo - b.jo; });
@@ -973,9 +974,14 @@
     }
     function zeroRows(c, joined, part) {
         var L = c && c.lesson, k = L && L.on ? L.key || '' : '';
-        var parts = /^(end-|card)/.test(k) ? ['t1', 't2'] : part === 't1' && /^(ch-t1|build|action|mass|plan-t2|do-t2|ch-t2)/.test(k) ? ['t1'] : part === 't2' && k === 'ch-t2' ? ['t2'] : [];
-        if (/^(build|action|mass|plan-t2|do-t2|ch-t2)/.test(k) && part === 't2') parts = ['t1'];
-        return joined.filter(function (r) { return parts.some(function (p) { return !(r.kinds && r.kinds[p]); }) && parts.length; });
+        // 2차시 도전 장(ch-t2)부터는 두 차시 모두 (예전: ch-t2 에서 1차시만 봐서 2차시를 하나도 안 잰 팀이 안 보임)
+        var parts = /^(end-|card)/.test(k) || k === 'ch-t2' ? ['t1', 't2'] : /^(ch-t1|build|action|mass|plan-t2|do-t2)$/.test(k) ? ['t1'] : [];
+        // 못 잰 차시 목록을 함께 (r.zeroParts) — 둘 다 못 쟀으면 '아직 하나도 안 잼'
+        return joined.filter(function (r) {
+            var miss = parts.filter(function (p) { return !(r.kinds && r.kinds[p]); });
+            r.zeroParts = miss;
+            return miss.length > 0;
+        });
     }
     // 📏 두 값은 쟀지만 한 번만 잰 값이 있는 팀 (요약 '값 가짓수' 뒤 '*', 6차 중 6) — 측정 시간이 끝난 뒤에만
     function repRows(c, joined, part, cur) {
@@ -1324,7 +1330,7 @@
             return;
         }
         var nx = si.gate[k + 1];
-        if (!nx) { presentToast('마지막 장이에요'); return; }
+        if (!nx) { presentToast('마지막 장이에요 · 수업을 마치려면 📋 진행 상황 → ✅ 수업 마치기'); return; }
         if (k + 1 < si.n) {   // 열려 있는 다음 단계
             if (lessonStart(nx, 0)) return;
             lessonOff(); frameToGate(nx);   // 설명 장이 없는 단계: 그 단계 학생 화면
