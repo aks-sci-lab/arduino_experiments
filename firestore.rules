@@ -257,10 +257,10 @@ service cloud.firestore {
                             request.resource.data.data is string &&
                             ((request.resource.data.kind == 'photo' && request.resource.data.data.size() <= 220000 &&
                               request.resource.data.data.matches('^data:image/(jpeg|webp);base64,[A-Za-z0-9+/=]+$')) ||
-                             (request.resource.data.kind == 'video' && request.resource.data.data.size() <= 900000 &&
-                              request.resource.data.data.matches('^data:video/(webm|mp4);base64,[A-Za-z0-9+/=]+$')) ||
-                             (request.resource.data.kind == 'gif' && request.resource.data.data.size() <= 900000 &&
-                              request.resource.data.data.matches('^data:image/gif;base64,[A-Za-z0-9+/=]+$'))) &&
+                             // 영상·움직이는 그림은 한 갈래로 (2026-12-11 갈래를 셋으로 나눴더니 'Ruleset is too complex to compile' 로 게시 실패).
+                             // 종류에 맞는 모양(영상 = webm·mp4, gif = gif)은 js/lab-store.js mediaSave 의 MEDIA_RE 가 따로 확인
+                             (request.resource.data.kind != 'photo' && request.resource.data.data.size() <= 900000 &&
+                              request.resource.data.data.matches('^data:(video/(webm|mp4)|image/gif);base64,[A-Za-z0-9+/=]+$'))) &&
                             request.resource.data.at == request.time &&
                             request.resource.data.expireAt is timestamp && request.resource.data.expireAt > request.time &&
                             request.resource.data.expireAt < request.time + duration.value(8, 'd');
