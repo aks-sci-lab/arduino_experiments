@@ -286,7 +286,7 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         const next = () => P.locator('.ev-screen .ev-next:not([disabled])[data-go]').last().click();
         await P.goto(ROOT + 'projects/film-rocket.html');
         await go('enter'); await P.fill('#ev-name', '혼자 가족'); await P.click('#ev-start'); await go('think-intro');
-        await next(); await go('think-all'); for (const [c, k] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'empty']]) await P.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
+        await next(); await go('think-all'); for (const [c, k] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'hard']]) await P.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
         await P.click('[data-stage="t2"]'); await go('t2-intro');
         await next(); await go('t2-build'); await P.click('#ev-build-done');   // 2026-11-27 🛠 만들기 (혼자 하는 화면은 체크 없이도 다음)
         await go('q-action'); await P.click('.ev-choice[data-k="ok"]'); await next();
