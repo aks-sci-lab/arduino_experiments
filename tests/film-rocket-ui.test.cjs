@@ -342,7 +342,7 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         // ✍️ 정리 문장: 값마다 한 발씩이어도 결과·까닭 고르기 (2026-12-06 '아직 말할 수 없어요' 뺌)
         await next(); await go('end-sentence');
         assert.doesNotMatch(await P.textContent('.ev-concl[data-concl="t2"]'), /아직 말할 수 없어요/);
-        assert.match(await P.textContent('.ev-concl[data-concl="t2"]'), /늘렸더니 높이가/);
+        assert.match(await P.textContent('.ev-concl[data-concl="t2"]'), /늘렸더니 로켓이/);
         await P.click('.ev-concl[data-concl="t2"] [data-dir="down"]');
         await P.click('.ev-concl[data-concl="t2"] [data-why] >> nth=0');
         const cs = await P.evaluate(() => window.__filmRocket.state().concl.t2);
