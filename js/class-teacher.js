@@ -1185,15 +1185,7 @@
             answersFetch();
         }
         if (respSlide()) respFetch();
-        // 첫 단계 첫 장에는 학생 연결 QR 을 장 안 오른쪽 위에 (2026-12-11 처음 하는 선생님 점검: 첫 장이 '팀 이름으로 들어와요'인데 QR 은 📱 단추를 눌러야 보임.
-        //   늘 떠 있는 QR 칸은 2026-11-23 선생님 결정으로 뺐으므로 첫 장에만)
-        var si1 = c && CC.stageInfo(c.exp, c.stage, c.flow);
-        if (c && !c.done && si1 && si1.gate && lesson.gate === si1.gate[0] && lesson.i === 0) {
-            var qb = document.createElement('button'); qb.type = 'button'; qb.className = 'ct-slideqr'; qb.setAttribute('aria-label', '학생 연결 QR 크게 보기');
-            qb.innerHTML = '<span class="ct-slideqr-img"></span><b>📱 ' + esc(c.classCode || '') + '</b>';
-            box.appendChild(qb); paintQr(qb.querySelector('.ct-slideqr-img'), studentLink(c), 'M');
-            qb.addEventListener('click', function () { $('btnBig').click(); });
-        }
+        // (2026-12-11 선생님 '이 qr 빼기': 첫 장 오른쪽 위 QR 이 그림을 가려서 뺌 — 학생 연결은 아래 막대 '📱 QR' 단추로)
         LSx.fit(box);
         renderPresentBar();
         lessonSync();
