@@ -81,7 +81,17 @@
             var g2 = choiceGroup('', q.opts, function (p) { var z = p.quiz && p.quiz[key]; return z && z.picks && z.picks[0]; }, list);
             return { kind: 'choice', groups: [g2], answered: g2.answered, total: total };
         }
-        if (key === 'end-think') {   // 정리: 같은 세 문제 다시 풀기
+        // 정리: 다시 풀기 한 장 = 그 말 하나 (2026-12-12 점검: 장 하나에 물음 하나) — 막대 + 풀이 뒤 '🤔 아직 헷갈리는 말'(팀 이름은 선생님용 접기)
+        var em = /^end-(force|bubble|pressure)$/.exec(key);
+        if (em) {
+            var ec = (M.CONCEPTS || []).filter(function (x) { return x.key === em[1]; })[0];
+            if (!ec) return null;
+            var pickE = function (p) { var z = p.quiz && p.quiz['end_' + ec.key]; return z && z.picks && z.picks[0]; };
+            var g3 = choiceGroup('', ec.opts, pickE, list);
+            var wrong = withP.filter(function (x) { var k0 = x.p && pickE(x.p); return k0 && k0 !== 'ok'; }).map(function (x) { return x.name; });
+            return { kind: 'choice', groups: [g3], answered: g3.answered, total: total, miss: wrong.length ? [{ word: ec.word, n: wrong.length, names: wrong }] : [] };
+        }
+        if (key === 'end-think') {   // 정리: 같은 세 문제 다시 풀기 (예전 장 — 세 문제를 한 장에서)
             var gs = (M.CONCEPTS || []).map(function (cc) {
                 return choiceGroup(cc.word, cc.opts, function (p) { var z = p.quiz && p.quiz['end_' + cc.key]; return z && z.picks && z.picks[0]; }, list);
             });
@@ -93,15 +103,18 @@
             }).filter(function (m) { return m.n; });
             return { kind: 'choice', groups: gs, answered: a, total: total, miss: miss };
         }
-        if (key === 'end-cause') {   // 정리 문장: 팀 이름과 함께
-            var out = [];
+        var cm = /^end-cause(?:-(t[12]))?$/.exec(key);
+        if (cm) {   // 정리 문장: 팀 이름과 함께 (장 하나 = 그 차시 문장 하나, 2026-12-12 · 예전 장 end-cause 는 두 차시 함께)
+            var out = [], want = cm[1] ? [cm[1]] : ['t1', 't2'];
             withP.forEach(function (x) {
                 var co = x.p && x.p.concl; if (!co) return;
-                var parts = ['t1', 't2'].map(function (k) {
-                    var r = co[k]; if (!r || !(r.dir || r.why)) return '';
+                var parts = want.map(function (k) {
+                    var r = co[k]; if (!r || !(r.dir || r.why || r.sent)) return '';
                     var G = M.GUESS[k], d = x.p[k] && x.p[k].changed, defs = k === 't1' ? M.vars1() : M.vars2(), v = defs[d];
                     // 📏 그 팀 숫자를 같이 (숫자와 반대인 결과는 ⚠, 5b 중 3)
                     var ev = null; try { ev = M.evidence && x.p[k] && x.p[k].trials && x.p[k].trials.length ? M.evidence(k, x.p[k], x.p.setup) : null; } catch (e) { ev = null; }
+                    // 보냈지만 고를 것이 없던 팀 (값 하나만 잼·안 잼): 답한 팀으로 세고 까닭을 짧게
+                    if (!(r.dir || r.why)) return (k === 't1' ? '1차시 ' : '2차시 ') + (v ? (v.short || v.name) + ' → ' : '') + (ev && !ev.one ? '고르지 않고 보냄' : '🤔 아직 말할 수 없음 (' + (ev ? '값 하나만 잼' : '아직 안 잼') + ')');
                     var clash = ev && ((r.dir === 'up' && ev.dir === 'down') || (r.dir === 'down' && ev.dir === 'up'));
                     return (k === 't1' ? '1차시 ' : '2차시 ') + (v ? (v.short || v.name) + ' → ' : '') + (r.dir && G.word[r.dir] ? (clash ? '⚠ ' : '') + G.word[r.dir] : '') +
                         (ev && !ev.one ? ' (📏 ' + String(ev.short).split(': ').pop() + ')' : '') + (r.why ? ' · 왜냐하면 ' + r.why : '');

@@ -73,7 +73,10 @@ test('운영계획서 문구 그대로 (이산화 탄소·작용 반작용 띄�
     assert.equal(M.DEF.pressure, '압력 = 일정한 넓이에 작용하는 힘');
     assert.match(M.DEF.gas, /이산화 탄소가 닫힌 필름통 안에 쌓여 압력이 커지고/);
     assert.match(M.DEF.control, /한 가지만 바꾸고 나머지는 같게 한다/);
-    assert.match(M.DEF.action, /기체가 뚜껑과 컵 로켓을 위로 밀어 올리면\(작용\), 필름통은 같은 크기의 힘으로 바닥 쪽으로 밀린다\(반작용\)/);
+    // 2026-12-12 점검: 반작용 짝 바로잡음 — 격파(손이 송판을 밀면 송판도 손을 민다)와 같은 꼴, '필름통이 밀린다'는 짝이 아님
+    assert.match(M.DEF.action, /기체가 뚜껑과 컵 로켓을 위로 밀어 올리면\(작용\), 뚜껑과 컵 로켓도 같은 때에 같은 크기의 힘으로 기체를 아래로 민다\(반작용\)/);
+    assert.doesNotMatch(JSON.stringify(M.QUIZ.action), /필름통은|바닥 쪽으로 밀려/);
+    assert.equal(M.QUIZ.action.opts.filter(o => o.k === 'ok')[0].t, '컵 로켓도 같은 때에 기체를 아래로 밀어요');
     assert.match(M.DEF.design, /재어 보고 알아본다/);   // 효과 방향을 사실로 말하지 않음
     const all = JSON.stringify([M.DEF, M.QUIZ, M.CONCEPTS, M.WHY]);
     assert.equal(/이산화탄소|작용반작용/.test(all), false);

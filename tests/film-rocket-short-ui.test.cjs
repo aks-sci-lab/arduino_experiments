@@ -208,12 +208,12 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
         assert.equal(await A.isVisible('.ev-retry'), true, '맞출 때까지 다시 한 줄');
         // 첫 도전이 ❌ 인 팀도 '🎯 도전 다시 하기' (최종 2회 판정 상 2), 성공하면 없어짐
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t2.challenge.push({ value: 10, pct: 70, diff: -30, ok: false, method: 'hand' }); s.dirty = true; });
-        await lesson('end', 0, 'end-think'); await A.waitForFunction(() => document.getElementById('ev-app').dataset.screen !== 't2-challenge');   // 선생님이 다음 응답 장으로 (마저 하기 끝)
+        await lesson('end', 0, 'end-force'); await A.waitForFunction(() => document.getElementById('ev-app').dataset.screen !== 't2-challenge');   // 선생님이 다음 응답 장으로 (마저 하기 끝)
         await lesson('end', 1, '', 'look'); await go(A, 'wait');
         await A.waitForFunction(() => /2차시 도전 다시 하기/.test((document.getElementById('ev-measure-back') || {}).textContent || ''));
         await shot(A, 'phone-10-retry-ch.png');
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t2.challenge.push({ value: 5, pct: 98, diff: -2, ok: true, method: 'hand' }); s.dirty = true; });
-        await lesson('end', 0, 'end-think'); await A.waitForFunction(() => document.getElementById('ev-app').dataset.screen !== 'wait');
+        await lesson('end', 0, 'end-force'); await A.waitForFunction(() => document.getElementById('ev-app').dataset.screen !== 'wait');
         await lesson('end', 1, '', 'look'); await go(A, 'wait');
         await A.waitForTimeout(800);
         assert.equal(await A.locator('#ev-measure-back').count(), 0, '성공하면 마저 하기 없음');

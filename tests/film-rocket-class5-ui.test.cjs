@@ -209,7 +209,7 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         // ===== 상 4: 결과 카드 장 → 폰 결과 카드, 설명을 닫아도 결과 카드 =====
         for (let k = 0; k < 20 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(120); }
         await T.keyboard.press('Enter');
-        await T.waitForFunction(() => /처음 생각, 지금 생각/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
+        await T.waitForFunction(() => /다시 풀기: 힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });   // 2026-12-12: 정리 첫 장 = 다시 풀기 · 힘
         await toSlide(T, /오늘의 결과 카드/);
         await go(A, 'end-card');
         assert.equal(await A.evaluate(() => document.documentElement.classList.contains('ev-answering')), false, '결과 카드는 화면 전체');

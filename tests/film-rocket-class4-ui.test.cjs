@@ -180,6 +180,15 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await T.setViewportSize({ width: 1920, height: 1080 });
         assert.equal(await T.locator('#pSlides .ls-answers').count(), 0, '도전 장에는 빈 답 모음 칸 없음');
         await A.click('.ev-screen [data-go="t1-ch-cond"]'); await go(A, 't1-ch-cond');
+        // 2026-12-12 점검: 도전은 계획한 ① · ② 두 값이 아니라 + / − (¼ 알씩) — 목표에 맞추려면 두 값 밖의 양도 골라야 함
+        assert.equal(await A.locator('.ev-pick2-card').count(), 0, '도전에는 ① · ② 카드 없음');
+        assert.equal(await A.locator('.ev-stepper:not(.locked) .ev-pm').count(), 2, '도전은 + / −');
+        if (process.env.ROCKET_SHOTS) await A.screenshot({ path: path.join(process.env.ROCKET_SHOTS, 'phone-challenge-stepper.png'), fullPage: true });
+        const v0 = await A.evaluate(() => window.__filmRocket.state().t1.value);
+        await A.click('.ev-stepper:not(.locked) [data-pm="' + (v0 < 4 ? 1 : -1) + '"]');
+        assert.notEqual(await A.evaluate(() => window.__filmRocket.state().t1.value), v0, '+ / − 로 값이 바뀜');
+        // 같게 할 조건 🔒 = 앞 화면 계획 장 '🔒 같게 둘 것'과 같은 목록 (조각 크기 없음, 뚜껑 닫는 법 있음)
+        assert.deepEqual(await A.$$eval('.ev-stepper.locked .ev-sname', e => e.map(x => x.textContent.replace('🔒 ', ''))), ['물의 양', '물의 온도', '뚜껑 닫는 법']);
         await next(A); await go(A, 't1-ch-measure');   // 도전도 '몇 초?' 예측 없이
         // 다른 장(앞 장) → 측정 화면이라 그대로 → 도전 측정을 마치면 결과, 보기 장으로 가면 대기, 대기 화면에 우리 팀 결과 보기
         await T.keyboard.press('ArrowLeft'); await A.waitForTimeout(1500);
