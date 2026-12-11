@@ -43,7 +43,6 @@ const zoomCtx = zoomCanvas.getContext('2d', { willReadFrequently: true });
 
 let frames = [];
 let dataPoints = [];
-let chartInstance = null;
 let fps = 30;            // 찍은 장면의 실제 fps (프레임 시각으로 잰 값)
 let camInfo = null;      // 찍을 때 정보 { fps, n, locked, w, h, camFps, … } (js/free-fall-camera.js)
 let currentFrameIndex = 0;
@@ -84,7 +83,7 @@ function setAnalysisMode(mode, save) {
     renderDataTable();
     if (typeof renderGroupResults === 'function') renderGroupResults();
     if (viewRun && viewRun.mode !== mode) setViewRun(null);   // 다른 종류로 바꾸면 보던 회차는 내려놓음
-    if (((analysisDone && dataPoints.length > 0) || viewRun) && typeof Chart !== 'undefined') drawGraph();
+    if (((analysisDone && dataPoints.length > 0) || viewRun) && window.LabChart) drawGraph();
 }
 
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -684,7 +683,6 @@ btnStrobo.addEventListener('click', () => {
 // record: '✓ 합성 실행'으로 부를 때만 true → 그 결과를 👥 조 공유로 보낼 '내 결과'로 정한다 (종류만 바꿔 다시 그릴 때는 그대로)
 function drawGraph(record) {
     chartWrapper.style.display = 'block';
-    const ctxChart = document.getElementById('chart').getContext('2d');
 
     // 그릴 점: 📈 보기로 고른 회차(내 회차·📥 받은 회차)가 있으면 그것, 아니면 지금 찍은 점
     if (record) setViewRun(null);
@@ -713,51 +711,15 @@ function drawGraph(record) {
         if (record) setRun('free-fall', rows, pixelToMm, { g, r2: fit ? fit.r2 : null, errPct: g === null ? null : Math.abs(g - 9.8) / 9.8 * 100 });
         const scatterData = rows.map(r => ({ x: +r.t.toFixed(4), y: +r.y.toFixed(2) }));
 
-        if (chartInstance) chartInstance.destroy();
-        chartInstance = new Chart(ctxChart, {
-            type: 'scatter',
-            data: {
-                datasets: [{
-                    label: '낙하 거리 (mm)',
-                    data: scatterData,
-                    backgroundColor: 'red',
-                    borderColor: 'red',
-                    showLine: true,
-                    fill: false,
-                    tension: 0.3,
-                    pointRadius: 6
-                }, {
-                    label: '2차 함수 맞춤',
-                    data: fitCurve(fit, ts),
-                    borderColor: 'rgba(21, 101, 192, 0.8)',
-                    backgroundColor: 'rgba(21, 101, 192, 0.8)',
-                    showLine: true,
-                    borderDash: [6, 4],
-                    pointRadius: 0
-                }].concat(incomingDatasets('free-fall', rows, r => ({ x: r.t, y: r.y })))
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    x: {
-                        type: 'linear',
-                        position: 'bottom',
-                        title: {
-                            display: true,
-                            text: '경과 시간 (초)',
-                            font: { size: 14 }
-                        }
-                    },
-                    y: {
-                        reverse: true,
-                        title: {
-                            display: true,
-                            text: '낙하 거리 (mm)',
-                            font: { size: 14 }
-                        }
-                    }
-                }
-            }
+        // 공통 그래프(js/lab-chart.js). 세로축은 아래로 갈수록 + (낙하 거리)
+        LabChart.draw(document.getElementById('chart'), {
+            height: 320,
+            x: { label: '경과 시간 (초)' }, y: { label: '낙하 거리 (mm)', reverse: true },
+            series: [
+                { label: '낙하 거리 (mm)', pts: scatterData, color: '#c62828', width: 1.5, dots: 6 },
+                { label: '2차 함수 맞춤', pts: fitCurve(fit, ts), color: 'rgba(21, 101, 192, 0.8)', dash: [6, 4], tip: false }
+            ].concat(incomingDatasets('free-fall', rows, r => ({ x: r.t, y: r.y }))),
+            legend: true, title: '자유낙하 t-y 그래프', file: '자유낙하-t-y'
         });
     } else {
         // 2차원 운동: 3개 그래프 표시 (X-t, Y-t, Y-X)
@@ -788,116 +750,30 @@ function drawGraph(record) {
         const scatterDataYT = rows.map(r => ({ x: +r.t.toFixed(4), y: +r.y.toFixed(2) }));
         const scatterDataYX = rows.map(r => ({ x: +r.x.toFixed(2), y: +r.y.toFixed(2) }));
         
-        // 기존 차트 인스턴스 정리
-        if (window.chartXT) window.chartXT.destroy();
-        if (window.chartYT) window.chartYT.destroy();
-        if (window.chartYX) window.chartYX.destroy();
-        
-        // X-T 그래프
-        const ctxXT = document.getElementById('chart-x-t').getContext('2d');
-        window.chartXT = new Chart(ctxXT, {
-            type: 'scatter',
-            data: {
-                datasets: [{
-                    label: 'X 위치 (mm)',
-                    data: scatterDataXT,
-                    backgroundColor: 'blue',
-                    borderColor: 'blue',
-                    showLine: true,
-                    fill: false,
-                    tension: 0.3,
-                    pointRadius: 5
-                }, {
-                    label: '직선 맞춤',
-                    data: fitCurve(fitX, ts),
-                    borderColor: 'rgba(95, 107, 122, 0.9)',
-                    backgroundColor: 'rgba(95, 107, 122, 0.9)',
-                    showLine: true,
-                    borderDash: [6, 4],
-                    pointRadius: 0
-                }].concat(incomingDatasets('projectile', rows, r => ({ x: r.t, y: r.x })))
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    x: {
-                        type: 'linear',
-                        title: { display: true, text: '시간 (초)', font: { size: 12 } }
-                    },
-                    y: {
-                        title: { display: true, text: 'X (mm)', font: { size: 12 } }
-                    }
-                }
-            }
+        // 공통 그래프(js/lab-chart.js)
+        LabChart.draw(document.getElementById('chart-x-t'), {
+            height: 240,
+            x: { label: '시간 (초)' }, y: { label: 'X (mm)' },
+            series: [
+                { label: 'X 위치 (mm)', pts: scatterDataXT, color: '#1565c0', width: 1.5, dots: 5 },
+                { label: '직선 맞춤', pts: fitCurve(fitX, ts), color: 'rgba(95, 107, 122, 0.9)', dash: [6, 4], tip: false }
+            ].concat(incomingDatasets('projectile', rows, r => ({ x: r.t, y: r.x }))),
+            legend: true, title: 'X-t 그래프', file: '2차원운동-x-t'
         });
-        
-        // Y-T 그래프
-        const ctxYT = document.getElementById('chart-y-t').getContext('2d');
-        window.chartYT = new Chart(ctxYT, {
-            type: 'scatter',
-            data: {
-                datasets: [{
-                    label: 'Y 위치 (mm)',
-                    data: scatterDataYT,
-                    backgroundColor: 'green',
-                    borderColor: 'green',
-                    showLine: true,
-                    fill: false,
-                    tension: 0.3,
-                    pointRadius: 5
-                }, {
-                    label: '2차 함수 맞춤',
-                    data: fitCurve(fitY, ts),
-                    borderColor: 'rgba(95, 107, 122, 0.9)',
-                    backgroundColor: 'rgba(95, 107, 122, 0.9)',
-                    showLine: true,
-                    borderDash: [6, 4],
-                    pointRadius: 0
-                }].concat(incomingDatasets('projectile', rows, r => ({ x: r.t, y: r.y })))
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    x: {
-                        type: 'linear',
-                        title: { display: true, text: '시간 (초)', font: { size: 12 } }
-                    },
-                    y: {
-                        title: { display: true, text: 'Y (mm)', font: { size: 12 } }
-                    }
-                }
-            }
+        LabChart.draw(document.getElementById('chart-y-t'), {
+            height: 240,
+            x: { label: '시간 (초)' }, y: { label: 'Y (mm)' },
+            series: [
+                { label: 'Y 위치 (mm)', pts: scatterDataYT, color: '#2f9e44', width: 1.5, dots: 5 },
+                { label: '2차 함수 맞춤', pts: fitCurve(fitY, ts), color: 'rgba(95, 107, 122, 0.9)', dash: [6, 4], tip: false }
+            ].concat(incomingDatasets('projectile', rows, r => ({ x: r.t, y: r.y }))),
+            legend: true, title: 'Y-t 그래프', file: '2차원운동-y-t'
         });
-        
-        // Y-X 궤적 그래프
-        const ctxYX = document.getElementById('chart-y-x').getContext('2d');
-        window.chartYX = new Chart(ctxYX, {
-            type: 'scatter',
-            data: {
-                datasets: [{
-                    label: '궤적',
-                    data: scatterDataYX,
-                    backgroundColor: 'red',
-                    borderColor: 'red',
-                    showLine: true,
-                    fill: false,
-                    tension: 0.3,
-                    pointRadius: 5
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    x: {
-                        type: 'linear',
-                        title: { display: true, text: 'X (mm)', font: { size: 12 } }
-                    },
-                    y: {
-                        title: { display: true, text: 'Y (mm)', font: { size: 12 } }
-                    }
-                },
-                aspectRatio: 1.2
-            }
+        LabChart.draw(document.getElementById('chart-y-x'), {
+            height: 300,
+            x: { label: 'X (mm)' }, y: { label: 'Y (mm)' },
+            series: [{ label: '궤적', pts: scatterDataYX, color: '#c62828', width: 1.5, dots: 5 }],
+            title: 'Y-X 궤적', file: '2차원운동-궤적'
         });
     }
 }
@@ -1059,7 +935,7 @@ function showRun(v) {
     setViewRun(v);
     if (v.mode !== currentAnalysisMode) setAnalysisMode(v.mode, false);   // 종류를 바꾸며 다시 그림
     document.getElementById('result-empty').hidden = true;
-    if (typeof Chart !== 'undefined') drawGraph();
+    if (window.LabChart) drawGraph();
     renderGroupResults();
     if (steps) steps.show('result');
 }
@@ -1072,8 +948,8 @@ function incomingDatasets(mode, myRows, pick) {
         const it = incomingFF[k];
         const p0 = pick(it.rows[0]);
         const c = colors[i % colors.length];
-        return { label: '📥 ' + it.from + ' ' + it.title, data: it.rows.map(r => { const p = pick(r); return { x: p.x - p0.x + base.x, y: p.y - p0.y + base.y }; }),
-            borderColor: c, backgroundColor: c, showLine: true, borderDash: [4, 4], pointRadius: 3, fill: false };
+        return { label: '📥 ' + it.from + ' ' + it.title, pts: it.rows.map(r => { const p = pick(r); return { x: p.x - p0.x + base.x, y: p.y - p0.y + base.y }; }),
+            color: c, dash: [4, 4], width: 1.5, dots: 3 };
     });
 }
 function renderGroupResults() {
@@ -1117,7 +993,7 @@ document.getElementById('group-table-body').addEventListener('click', e => {
 document.getElementById('btn-view-mine').addEventListener('click', () => {
     setViewRun(null);
     renderGroupResults();
-    if (analysisDone && dataPoints.length > 0 && typeof Chart !== 'undefined') drawGraph();
+    if (analysisDone && dataPoints.length > 0 && window.LabChart) drawGraph();
     else document.getElementById('result-empty').hidden = false;
 });
 function initShare() {
@@ -1158,7 +1034,7 @@ function initShare() {
                     showRun({ key: 'in:' + k, who: '📥 ' + it.from, title: it.title, mode: it.mode, rows: it.rows, mmPerPx: it.mmPerPx });
                     return true;
                 }
-                if (((analysisDone && dataPoints.length > 0) || viewRun) && typeof Chart !== 'undefined') drawGraph();
+                if (((analysisDone && dataPoints.length > 0) || viewRun) && window.LabChart) drawGraph();
                 return true;
             },
             incomingCount: () => Object.keys(incomingFF).length,
@@ -1166,7 +1042,7 @@ function initShare() {
                 incomingFF = {}; writeJson(IN_KEY, incomingFF);
                 if (viewRun && viewRun.key.startsWith('in:')) setViewRun(null);
                 renderGroupResults();
-                if (((analysisDone && dataPoints.length > 0) || viewRun) && typeof Chart !== 'undefined') drawGraph();
+                if (((analysisDone && dataPoints.length > 0) || viewRun) && window.LabChart) drawGraph();
             },
             getStep: () => currentStep,
             getPoints: () => dataPoints.length || ffRuns.reduce((n, r) => n + r.rows.length, 0),
@@ -1251,11 +1127,6 @@ btnCsv.addEventListener('click', () => {
                 if (share) share.stepChanged();
                 if (step === 'data') renderValPick();
                 if (step === 'result') renderGroupResults();
-                if (step === 'result') {
-                    [chartInstance, window.chartXT, window.chartYT, window.chartYX].forEach(c => {
-                        if (c) c.resize();
-                    });
-                }
             }
         });
         if (steps && role === 'phone') steps.show('data');   // 폰으로 연 화면은 바로 5. 데이터(영상 찍기·점 찍기)

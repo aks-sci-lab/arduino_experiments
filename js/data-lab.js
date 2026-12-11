@@ -11,46 +11,7 @@
 
     // ---------- 그래프 (heart-rate.js 와 같은 작은 그리기 함수) ----------
     function plot(cv, series, o) {
-        o = o || {};
-        const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 300, Hh = cv.clientHeight || 150;
-        if (!cv.clientWidth) return;   // 숨은 단계: 보일 때 다시 그림
-        cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
-        const c = cv.getContext('2d');
-        c.setTransform(dpr, 0, 0, dpr, 0, 0);
-        c.clearRect(0, 0, W, Hh);
-        const all = series.flatMap(s => s.pts).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
-        const L = o.ylabel ? 46 : 10, R = 10, T = 10, B = 30;
-        if (!all.length) { c.fillStyle = '#5f6b7a'; c.font = '13px sans-serif'; c.fillText(o.empty || '자료 없음', L + 6, Hh / 2); return; }
-        let x0 = o.xmin != null ? o.xmin : Math.min(...all.map(p => p.x)), x1 = o.xmax != null ? o.xmax : Math.max(...all.map(p => p.x));
-        const inX = all.filter(p => p.x >= x0 && p.x <= x1);
-        const ys = (inX.length ? inX : all).map(p => p.y);
-        let y0 = o.ymin != null ? o.ymin : Math.min(...ys), y1 = o.ymax != null ? o.ymax : Math.max(...ys);
-        if (x1 <= x0) x1 = x0 + 1;
-        if (y1 <= y0) { y1 += 1; y0 -= 1; }
-        if (o.ymin == null && o.ymax == null) { const pad = (y1 - y0) * 0.08; y0 -= pad; y1 += pad; }
-        const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (Hh - T - B);
-        c.strokeStyle = '#e3e7ec'; c.fillStyle = '#5f6b7a'; c.font = '11px sans-serif'; c.lineWidth = 1;
-        const ticks = (a, b, n) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / n))), m = [1, 2, 5, 10].find(k => (b - a) / (st * k) <= n) * st; const out = []; for (let v = Math.ceil(a / m) * m; v <= b + 1e-9; v += m) out.push(+v.toFixed(6)); return out; };
-        (o.bands || []).forEach(b => { c.fillStyle = b.color; const a = Math.max(x0, b.x0), z = Math.min(x1, b.x1); if (z > a) c.fillRect(X(a), T, X(z) - X(a), Hh - T - B); });
-        c.fillStyle = '#5f6b7a';
-        if (o.yticks !== false) ticks(y0, y1, 4).forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - R, Y(v)); c.stroke(); if (o.ylabel) { c.textAlign = 'right'; c.fillText(String(+v.toPrecision(4)), L - 4, Y(v) + 4); c.textAlign = 'left'; } });
-        ticks(x0, x1, W < 360 ? 4 : 6).forEach(v => { c.beginPath(); c.moveTo(X(v), T); c.lineTo(X(v), Hh - B); c.stroke(); c.fillText(String(v), X(v) - 8, Hh - B + 14); });
-        if (o.xlabel) c.fillText(o.xlabel, W - R - c.measureText(o.xlabel).width, Hh - 3);
-        if (o.ylabel) { c.save(); c.translate(11, (Hh - B + T) / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(o.ylabel, 0, 0); c.restore(); }
-        c.save(); c.beginPath(); c.rect(L, T - 2, W - L - R, Hh - T - B + 4); c.clip();
-        series.forEach(s => {
-            c.strokeStyle = s.color || '#1565c0'; c.fillStyle = s.color || '#1565c0'; c.lineWidth = s.width || 1.6; c.setLineDash(s.dash || []);
-            const ps = s.pts.filter(p => Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= x0 - (x1 - x0) * 0.02 && p.x <= x1 + (x1 - x0) * 0.02);
-            if (!s.noLine) { c.beginPath(); ps.forEach((p, i) => (i ? c.lineTo(X(p.x), Y(p.y)) : c.moveTo(X(p.x), Y(p.y)))); c.stroke(); }
-            c.setLineDash([]);
-            if (s.dots) ps.forEach(p => { c.beginPath(); c.arc(X(p.x), Y(p.y), s.dots, 0, 2 * Math.PI); c.fill(); });
-        });
-        (o.vlines || []).forEach(v => { c.strokeStyle = v.color; c.lineWidth = 2; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(X(v.x), T); c.lineTo(X(v.x), Hh - B); c.stroke(); c.setLineDash([]); });
-        c.restore();
-        if (o.legend) {
-            let lx = L + 6;
-            o.legend.forEach(g => { c.fillStyle = g.color; c.fillRect(lx, T + 2, 10, 10); c.fillStyle = '#1f2933'; c.fillText(g.text, lx + 13, T + 11); lx += 22 + c.measureText(g.text).width; });
-        }
+        return LabChart.mini(cv, series, o);   // 공통 그래프(js/lab-chart.js) — series·o 모양은 예전 그대로
     }
     // 점이 많으면 그리기용으로 고르게 줄임
     const thin = (pts, max) => { if (pts.length <= max) return pts; const k = pts.length / max, out = []; for (let i = 0; i < max; i++) out.push(pts[Math.floor(i * k)]); return out; };

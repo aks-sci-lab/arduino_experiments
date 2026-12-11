@@ -569,47 +569,15 @@
     // ---------- 그래프 (Canvas) ----------
     // o.pts: [{x, y, color, hollow}], o.lines: [{pts: [{x,y}], color, dash, width}], o.vlines: [{x, color}]
     function drawChart(cv, o) {
-        const dpr = window.devicePixelRatio || 1;
-        const W = cv.clientWidth || 600, H = cv.clientHeight || 280;
-        cv.width = W * dpr; cv.height = H * dpr;
-        const g = cv.getContext('2d');
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        g.clearRect(0, 0, W, H);
-        const L = 54, R = 12, T = 12, B = 40;
-        const { xmin, xmax, ymin, ymax } = o;
-        const X = x => L + (x - xmin) / (xmax - xmin) * (W - L - R);
-        const Y = y => H - B - (y - ymin) / (ymax - ymin) * (H - T - B);
-        g.font = '12px sans-serif'; g.fillStyle = '#555'; g.strokeStyle = '#e5e5e5'; g.lineWidth = 1;
-        const ticks = (a, b, n) => { const out = []; for (let i = 0; i <= n; i++) out.push(a + (b - a) * i / n); return out; };
-        g.textAlign = 'center';
-        for (const t of ticks(xmin, xmax, 5)) {
-            g.beginPath(); g.moveTo(X(t), T); g.lineTo(X(t), H - B); g.stroke();
-            g.fillText(t.toFixed(o.xd != null ? o.xd : 2), X(t), H - B + 15);
-        }
-        g.textAlign = 'right';
-        for (const t of o.yticks || ticks(ymin, ymax, 5)) {
-            g.beginPath(); g.moveTo(L, Y(t)); g.lineTo(W - R, Y(t)); g.stroke();
-            g.fillText(o.yfmt ? o.yfmt(t) : t.toFixed(o.yd != null ? o.yd : 2), L - 6, Y(t) + 4);
-        }
-        g.strokeStyle = '#999'; g.strokeRect(L, T, W - L - R, H - T - B);
-        g.fillStyle = '#333'; g.textAlign = 'center';
-        g.fillText(o.xl || '', L + (W - L - R) / 2, H - 6);
-        g.save(); g.translate(13, T + (H - T - B) / 2); g.rotate(-Math.PI / 2); g.fillText(o.yl || '', 0, 0); g.restore();
-        g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - T - B); g.clip();
-        for (const v of o.vlines || []) {
-            g.setLineDash([4, 4]); g.strokeStyle = v.color || '#999'; g.lineWidth = 1.5;
-            g.beginPath(); g.moveTo(X(v.x), T); g.lineTo(X(v.x), H - B); g.stroke(); g.setLineDash([]);
-        }
-        for (const ln of o.lines || []) {
-            g.setLineDash(ln.dash || []); g.strokeStyle = ln.color; g.lineWidth = ln.width || 2; g.beginPath();
-            ln.pts.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.stroke(); g.setLineDash([]);
-        }
-        for (const p of o.pts || []) {
-            g.beginPath(); g.arc(X(p.x), Y(p.y), 5, 0, 2 * Math.PI);
-            if (p.hollow) { g.strokeStyle = p.color; g.lineWidth = 1.5; g.stroke(); }
-            else { g.fillStyle = p.color; g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.stroke(); }
-        }
-        g.restore();
+        // 공통 그래프(js/lab-chart.js)로 그림. o 의 모양(pts·lines·vlines·y2)은 예전 그대로
+        LabChart.draw(cv, {
+            x: { min: o.xmin, max: o.xmax, label: o.xl },
+            y: { min: o.ymin, max: o.ymax, label: o.yl, color: o.ylColor, ticks: o.yticks || undefined, fmt: o.yfmt },
+            y2: o.y2 ? { min: o.y2.min, max: o.y2.max, label: o.y2.label, color: o.y2.color } : null,
+            series: (o.lines || []).map(ln => ({ pts: ln.pts, color: ln.color, dash: ln.dash, width: ln.width || 2, y2: !!ln.y2, tip: false }))
+                .concat(o.pts && o.pts.length ? [{ label: '측정값', pts: o.pts.map(p => Object.assign({ r: p.r || 5 }, p)), line: false }] : []),
+            vlines: o.vlines, message: o.empty, title: o.title
+        });
     }
 
     // 눈금 숫자 자릿수: 범위가 작을수록 소수 자리를 늘린다
