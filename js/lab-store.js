@@ -967,7 +967,8 @@
             (await db.query('labSpaces/' + c.space + '/raw', [])).forEach(function (r) { paths.push('labSpaces/' + c.space + '/raw/' + r.id); });
             for (var sub of ['aiAsk', 'reports', 'aiDesk', 'teams', 'answers', 'media']) (await db.query('labClasses/' + c.space + '/' + sub, [])).forEach(function (r) { paths.push('labClasses/' + c.space + '/' + sub + '/' + r.id); });
             for (var i = 0; i < paths.length; i++) await db.del(paths[i]);
-            var look = await db.get('labClassCodes/' + c.classCode);
+            // 수업 코드 찾기 문서: 2일이 지난 것도 주인은 읽음(규칙). 다른 선생님이 그 코드를 다시 쓰고 있으면 못 읽어도 그대로 둠
+            var look = await getOrNull('labClassCodes/' + c.classCode);
             if (look && look.space === c.space) await db.del('labClassCodes/' + c.classCode);
             await db.del('labClasses/' + c.space);
             return { ok: true, deleted: paths.length };
