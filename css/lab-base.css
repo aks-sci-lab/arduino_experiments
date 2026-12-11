@@ -65,6 +65,10 @@ a { color: var(--c-primary); }
 a:hover { color: var(--c-primary-dark); }
 
 button, select, input, textarea { font-family: inherit; }
+/* 고르기 목록(select)은 늘 밝은 모양: 윈도 어두운 모드에서 펼친 목록이 흰 바탕에 흰 글씨가 되어
+   글이 안 보이던 문제(2026-12-11). 목록 칸마다 글자색을 정해 둔다(고른 칸 강조색은 그대로). 페이지 규칙이 있으면 그쪽이 이김(:where). */
+:where(select) { color-scheme: light; color: var(--c-text); }
+:where(select) :where(option, optgroup) { color: var(--c-text); }
 /* 표 안의 작은 버튼(삭제 등)은 줄 높이를 지키려고 제외 */
 :where(button, select):not(td *, th *) { min-height: var(--tap); }
 button:disabled { cursor: not-allowed; }
