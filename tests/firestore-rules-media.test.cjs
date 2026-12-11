@@ -41,6 +41,10 @@ test('규칙: 도전 장면 사진·영상 (에뮬레이터)', { skip, timeout: 
         // 그 팀 폰: 사진·영상 보내기, 다시 도전하면 덮어씀
         assert.equal((await S1({ action: 'mediaSave', space: c.space, jo: 1, part: 't1', kind: 'photo', data: PHOTO })).ok, true);
         assert.equal((await S1({ action: 'mediaSave', space: c.space, jo: 1, part: 't1', kind: 'video', data: VIDEO })).ok, true);
+        // 2026-12-11 '펑' 앞뒤 움직이는 그림(gif)
+        const GIF = 'data:image/gif;base64,R0lGODlh' + 'C'.repeat(20000);
+        assert.equal((await S1({ action: 'mediaSave', space: c.space, jo: 1, part: 't1', kind: 'gif', data: GIF })).ok, true);
+        assert.equal((await S1({ action: 'mediaSave', space: c.space, jo: 1, part: 't1', kind: 'gif', data: PHOTO })).ok, false, 'gif 칸에 jpeg');
         const again = await S1({ action: 'mediaSave', space: c.space, jo: 1, part: 't1', kind: 'photo', data: PHOTO.replace(/A{10}$/, 'CCCCCCCCCC') });
         assert.equal(again.ok, true, again.error);
         // 다른 팀·팀 없는 폰은 남의 팀 자리에 못 씀
@@ -52,6 +56,10 @@ test('규칙: 도전 장면 사진·영상 (에뮬레이터)', { skip, timeout: 
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~photo').set(doc({ part: 't2', masked: false })), 'masked false');
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~photo').set(doc({ part: 't2', data: 'data:image/jpeg;base64,' + 'A'.repeat(230000) })), '큰 사진');
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~video').set(doc({ part: 't2', kind: 'video', data: 'data:video/webm;base64,' + 'A'.repeat(900001) })), '큰 영상');
+        await RUT.assertSucceeds(fsOf('s1').doc(P + '1~t2~gif').set(doc({ part: 't2', kind: 'gif', data: GIF })));
+        await RUT.assertFails(fsOf('s1').doc(P + '1~t2~gif').set(doc({ part: 't2', kind: 'gif', data: 'data:image/gif;base64,' + 'A'.repeat(900001) })), '큰 gif');
+        await RUT.assertFails(fsOf('s1').doc(P + '1~t2~gif').set(doc({ part: 't2', kind: 'gif', data: VIDEO })), 'gif 문서에 영상');
+        await RUT.assertFails(fsOf('s1').doc(P + '1~t2~photo').set(doc({ part: 't2', data: 'data:image/gif;base64,R0lGOD' })), 'photo 문서에 gif');
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~photo').set(doc({ part: 't2', data: 'data:text/html;base64,PHNjcmlwdD4=' })), 'html');
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~photo').set(doc({ part: 't2', data: 'data:image/svg+xml;base64,PHN2Zz4=' })), 'svg');
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~photo').set(doc({ part: 't2', expireAt: new Date(Date.now() + 30 * 86400000) })), '30일 보관');
@@ -70,7 +78,7 @@ test('규칙: 도전 장면 사진·영상 (에뮬레이터)', { skip, timeout: 
         // 지우기: 팀 폰은 못 지움, 수업 마치기 → 주인 교사가 모두 지움
         await RUT.assertFails(fsOf('s1').doc(P + '1~t1~photo').delete());
         const d = await T1({ action: 'classDone', space: c.space, done: true });
-        assert.equal(d.ok, true, d.error); assert.equal(d.mediaDeleted, 3);
+        assert.equal(d.ok, true, d.error); assert.equal(d.mediaDeleted, 5);
         await env.withSecurityRulesDisabled(async c2 => { assert.equal((await c2.firestore().collection('labClasses/' + c.space + '/media').get()).size, 0); });
         // 마친 수업에는 core 가 더 받지 않음
         assert.equal((await S1({ action: 'mediaSave', space: c.space, jo: 1, part: 't1', kind: 'photo', data: PHOTO })).ok, false);

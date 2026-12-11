@@ -753,9 +753,41 @@
     }
 
     // ===== 🎯 도전 장면 사진·영상 (2026-11-23 선생님 결정: 도전하면 저절로 모음, 얼굴은 캐릭터로 가림, 수업을 마치면 지움) =====
-    // 수업(팀 이름 입장) 팀 폰만. 녹화 캔버스에서 얼굴을 찾아 덮고(js/film-rocket-face.js), 그 녹화에서 사진 한 장·앞뒤 3초 영상을 만들어 보냄.
+    // 수업(팀 이름 입장) 팀 폰만. 녹화 캔버스에서 얼굴을 찾아 덮고(js/film-rocket-face.js), 그 녹화에서 사진 한 장·'펑' 앞뒤 움직이는 그림(GIF)을 만들어 보냄 (2026-12-11 전: 앞뒤 3초 영상).
     // 얼굴 찾기를 못 불러왔거나 녹화 중 멈춘 영상은 보내지 않음(st.media 에 'x' → 결과판 '📷 없음(얼굴 가리기 못 함)'). 아이 키 cm 는 여전히 안 보냄
     var FACE = window.FilmRocketFace, media = { msg: {}, busy: {}, pending: {} };
+    /* 🎞 '펑' 순간 움직이는 그림 (2026-12-11 선생님 '최대 프레임으로 찍도록 하고 결과화면에서 뚜껑이 열리는 시점 부근에서 gif로 추출하도록',
+       '모아보기에서 동영상 결과만 터지는 순간 인근의 프레임을 추출해 gif로'): 고른 장면(1차시 '펑', 2차시 가장 높은 장면) 앞뒤를
+       녹화된 장면 하나하나로 뽑아 느리게 도는 GIF (js/film-rocket-video.js gif). 결과 화면에 보이고(이 폰에만, 저장 단추),
+       도전 장면을 선생님께 보낼 때는 3초 영상 대신 이 GIF 를 보냄. 새로고침하면 영상과 함께 사라짐 */
+    var GIF_WIN = { t1: { before: 0.3, after: 0.5 }, t2: { before: 0.7, after: 0.3 } };
+    var clipFor = {}, clipNext = null;   // clipFor[part] = { clip, at, rec, gif: Promise }
+    function keepClip(part, clip, at) { clipNext = { part: part, clip: clip, at: at }; }
+    function attachClip(part, rec) {
+        var c = clipNext; clipNext = null;
+        if (c && c.part === part) { c.rec = rec; clipFor[part] = c; } else delete clipFor[part];
+    }
+    function makeGif(part) {
+        var c = clipFor[part]; if (!c || !(V && V.gif)) return null;
+        if (!c.gif) c.gif = V.gif(c.clip, c.at, GIF_WIN[part]).catch(function () { return null; });
+        return c.gif;
+    }
+    function gifBox(part, r) {
+        var c = clipFor[part]; if (!c || c.rec !== r || !(V && V.gif)) return '';
+        return '<div class="ev-gif" id="ev-gif-' + part + '"><p class="ev-msg" role="status">⏳ ' + (part === 't1' ? '‘펑’ 순간' : '발사 장면') + '을 움직이는 그림으로 만드는 중…</p></div>';
+    }
+    function mountGif(part, r) {
+        var box = document.getElementById('ev-gif-' + part), pr = box && makeGif(part); if (!pr) return;
+        var alive = true; cleanup.push(function () { alive = false; });
+        pr.then(function (gf) {
+            if (!alive) return;
+            if (!gf) { box.innerHTML = '<p class="ev-small">🎞 움직이는 그림을 만들지 못했어요 (영상은 이 폰에 그대로)</p>'; return; }
+            var what = part === 't1' ? '‘펑’ 앞뒤' : '가장 높은 장면 앞뒤';
+            box.innerHTML = '<figure><img id="ev-gif-img-' + part + '" class="ev-gif-img" alt="' + what + ' 장면이 느리게 움직이는 그림" src="' + gf.data + '">' +
+                '<figcaption>🎞 ' + what + ' ' + (Math.round((gf.to - gf.from) * 10) / 10) + '초 · <b>' + gf.fps + 'fps</b>로 찍어 <b>' + gf.slow + '배 느리게</b></figcaption></figure>' +
+                '<a class="ev-link ev-gif-save" download="rocket-' + part + '.gif" href="' + gf.data + '">💾 그림 저장</a>';
+        });
+    }
     function mediaOn() { return !!(CLASS && !PAST && !PRESENT && share && FACE && V && V.photo && V.cut && CC && CC.mediaSave); }
     function camOpts() {
         var o = { clock: true };
@@ -796,7 +828,7 @@
         pend.made = (async function () {
             try {
                 pend.ph = await V.photo(clip, at, { side: 640, maxChars: 210000 });
-                pend.vd = await V.cut(clip, at - 3, at + 3, { side: 360, maxChars: 820000 });
+                pend.vd = await makeGif(part);   // 🎞 '펑' 앞뒤 움직이는 그림 (예전: 앞뒤 3초 영상)
                 if (!pend.ph) pend.err = '사진을 만들지 못했어요';
             } catch (e) { pend.err = (e && e.message) || String(e); }
             pend.ready = true;
@@ -818,16 +850,12 @@
                 pend.made.then(function () {
                     if (!alive) return;
                     if (!pend.ph) { box.innerHTML = '<p class="ev-no">⚠ 도전 장면을 만들지 못했어요 (' + esc(pend.err) + '). 보내지 않아요.</p>'; return; }
-                    // 사진 | 영상 두 칸 (한 화면에 단추까지 보이게)
+                    // 사진 | 움직이는 그림 두 칸 (한 화면에 단추까지 보이게). 그림은 저절로 되풀이되어 장면마다 볼 수 있음
                     box.innerHTML = '<figure><img id="ev-chk-img" class="ev-chk-img" alt="보낼 사진 (얼굴은 캐릭터로 가림)"><figcaption>📷 사진</figcaption></figure>' +
-                        (pend.vd ? '<figure><video id="ev-chk-vid" class="ev-chk-img" controls muted playsinline preload="auto"></video><figcaption id="ev-chk-vcap">▶ 영상 (앞뒤 3초 — 꼭 재생해 끝까지 봐요)</figcaption></figure>' : '');
+                        (pend.vd ? '<figure><img id="ev-chk-gif" class="ev-chk-img" alt="보낼 움직이는 그림 (얼굴은 캐릭터로 가림)"><figcaption>🎞 움직이는 그림 (느리게 되풀이)</figcaption></figure>' : '');
                     box.classList.toggle('two', !!pend.vd);
                     $('#ev-chk-img').src = pend.ph.data;
-                    if (pend.vd) {
-                        var vEl = $('#ev-chk-vid'), vCap = $('#ev-chk-vcap');
-                        vEl.src = pend.vd.data;
-                        vEl.addEventListener('ended', function () { if (vCap) { vCap.textContent = '✅ 영상 끝까지 확인했어요 (앞뒤 3초)'; vCap.style.color = 'var(--c-ok-text)'; } });
-                    }
+                    if (pend.vd) $('#ev-chk-gif').src = pend.vd.data;
                     send.disabled = false;
                 });
                 send.addEventListener('click', function () {
@@ -865,10 +893,10 @@
                 return false;
             };
             if (await put('photo', ph)) sent = 1;
-            if (sent && vd && await put('video', vd)) sent = 2;
+            if (sent && vd && await put('gif', vd)) sent = 2;
         } catch (e) { err = (e && e.message) || String(e); }
         media.busy[part] = false;
-        if (sent) { st.media[part] = sent === 2 ? 'v' : 'p'; changed(); }
+        if (sent) { st.media[part] = sent === 2 ? 'g' : 'p'; changed(); }
         mediaSet(part, sent ? '✅ 도전 장면(얼굴은 캐릭터로 가림)을 선생님께 보냈어요' + (sent === 1 ? ' · 사진만' : '') : '⚠ 도전 장면을 보내지 못했어요 (' + err + ')');
     }
 
@@ -1438,17 +1466,24 @@
             } };
         };
     }
+    // 📷 카메라가 주는 장면 수 (2026-12-11 '최대 프레임으로 찍도록'): 이 폰에서 낼 수 있는 가장 빠른 값으로 찍음
+    var FPS_LINE = '<p class="ev-small ev-fps" id="ev-fps" role="status" hidden></p>';
+    function showFps(cam) {
+        var el = document.getElementById('ev-fps'), f = cam && cam.fps ? cam.fps() : 0; if (!el || !f) return;
+        el.innerHTML = '📷 <b>초당 ' + f + '장면(' + f + 'fps)</b>으로 찍어요' + (f >= 50 ? ' · 이 폰이 낼 수 있는 가장 빠른 값' : ' · 이 폰은 더 빨리 찍지 못해요');
+        el.hidden = false;
+    }
     function recordTime(box, challenge) {
         var msg = $('#ev-m-msg');
         box.innerHTML = '<canvas id="ev-cam" class="ev-cam" aria-label="카메라 화면"></canvas>' +
-            '<p class="ev-small">필름통과 뚜껑이 화면에 잘 보이게 폰을 세워 두세요.</p>' + faceTip(challenge) +
+            '<p class="ev-small">필름통과 뚜껑이 화면에 잘 보이게 폰을 세워 두세요.</p>' + FPS_LINE + faceTip(challenge) +
             '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-r1">● 녹화 시작</button>' +
             '<button type="button" class="ev-next warn" id="ev-r2" hidden>▶ 뚜껑 닫는 순간 누르기 (시계 시작)</button>' +
             '<button type="button" class="ev-next danger" id="ev-r3" hidden>■ ‘펑’ 뒤에 녹화 끝</button></div>';
         var cam = V.camera($('#ev-cam'), camOpts());
         cleanup.push(function () { cam.close(); }); watchFace();
         msg.textContent = '⏳ 카메라를 켜는 중…';
-        cam.open().then(function () { msg.textContent = ''; }, function (e) {
+        cam.open().then(function () { msg.textContent = ''; showFps(cam); }, function (e) {
             msg.textContent = '⚠ 카메라를 쓸 수 없어요 (' + (e && e.name || e) + '). 초시계로 재요.';
             cam.close(); stopwatch(box, challenge);
         });
@@ -1464,8 +1499,9 @@
             if (!clip || !clip.blob.size) { msg.textContent = '⚠ 녹화가 비었어요. 초시계로 재요.'; stopwatch(box, challenge); return; }
             pickScene(box, clip, 'time', function (sec, pl) {
                 var at = pl.time();
+                keepClip('t1', clip, at);
                 saveTime(sec, 'video', challenge);
-                if (challenge) sendScene('t1', clip, at);   // 🎯 도전이면 그 장면 사진·앞뒤 3초 영상을 선생님께 (얼굴을 가린 녹화만)
+                if (challenge) sendScene('t1', clip, at);   // 🎯 도전이면 그 장면 사진·'펑' 앞뒤 움직이는 그림을 선생님께 (얼굴을 가린 녹화만)
             });
         });
     }
@@ -1538,6 +1574,7 @@
         if (challenge) { var d = M.targetDiff(sec, s.targetTime, s.tolTime); rec.diff = M.round(d.diff, 2); rec.ok = d.ok; p.challenge.push(rec); }
         else p.trials.push(rec);
         p.lastMethod = method; p.quick = false;
+        attachClip('t1', rec);
         st.last = rec; changed();
         show(challenge ? 't1-ch-result' : 't1-result');
     }
@@ -1566,13 +1603,14 @@
         var changeBtn = np && d
             ? '▶ 이제 ' + (np.idx === 0 ? '① ' : '② ') + esc(d.label(np.val)) + ' 로 재러 가기'
             : '🔧 ' + esc(M.josa(d ? d.short || d.name : '조건', '을를')) + ' 바꿔서 재기';
-        var html = '<p class="ev-kicker">결과 · ' + esc(d ? d.label(r.value) : '') + '</p><h2>💥 ' + fmtS(r.y) + ' 만에 ‘펑’!</h2>' +
+        var html = '<p class="ev-kicker">결과 · ' + esc(d ? d.label(r.value) : '') + '</p><h2>💥 ' + fmtS(r.y) + ' 만에 ‘펑’!</h2>' + gifBox('t1', r) +
             (both ? pairBox('t1') +
                 '<div class="ev-nav col"><button type="button" class="ev-next good" data-go="t1-challenge">🎯 목표 시간 도전하러 가기 →</button></div>'
                 : card('<p>' + (np ? '다음은 <b>' + (np.idx === 0 ? '①' : '②') + '</b>! 한 번 재서 견줘 봐요.' : '') + '</p>' + planBar('t1') + (guessLine('t1') ? '<p class="ev-small">' + guessLine('t1').replace(/ · $/, '') + '</p>' : '')) +
                   '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-change">' + changeBtn + '</button></div>') +
             '<p class="ev-small">잘못 잰 값이면 <button type="button" class="ev-link" id="ev-undo">이 기록 지우기</button></p>';
         return { html: html, mount: function () {
+            mountGif('t1', r);
             var chg = $('#ev-change');
             if (chg) chg.addEventListener('click', function () { mustChange('t1', r.value, np ? np.val : null); });
             $('#ev-undo').addEventListener('click', function () {
@@ -1693,10 +1731,10 @@
         var r = st.t1.challenge[st.t1.challenge.length - 1], s = setup();
         if (!r) return { html: nav('t1-challenge', '도전하러 가기 →') };
         var html = '<p class="ev-kicker">🎯 도전 결과</p><h2>' + (r.ok ? '🎉 성공!' : '❌ 목표와 ' + diffText('t1', r.diff)) + '</h2>' +
-            card('<p>목표 <b>' + esc(s.targetTime) + '초</b> → 실제 <b>' + fmtS(r.y) + '</b></p><p class="ev-big">목표와 ' + (Math.round(Math.abs(r.diff) * 10) / 10) + '초 차이</p>') + mediaLine('t1') + RETRY_TXT +
+            card('<p>목표 <b>' + esc(s.targetTime) + '초</b> → 실제 <b>' + fmtS(r.y) + '</b></p><p class="ev-big">목표와 ' + (Math.round(Math.abs(r.diff) * 10) / 10) + '초 차이</p>') + gifBox('t1', r) + mediaLine('t1') + RETRY_TXT +
             '<div class="ev-nav col"><button type="button" class="ev-next ' + (r.ok ? 'secondary' : 'good') + '" data-go="t1-ch-cond">🔁 다시 도전</button>' +
             '<button type="button" class="ev-next ' + (r.ok ? 'good' : 'secondary') + '" data-go="t2-intro">2차시로 →</button></div>';
-        return { html: html };
+        return { html: html, mount: function () { mountGif('t1', r); } };
     };
 
     // ===== 3 2차시: 아이 키만큼 오르는 로켓 =====
@@ -1785,12 +1823,12 @@
         return { html: html, mount: function (el) {
             var box = el.querySelector('#ev-m-box'), msg = $('#ev-m-msg');
             if (!(V && V.supported())) { box.innerHTML = '<p>이 폰은 녹화가 안 돼요.</p><div class="ev-nav col"><button type="button" class="ev-next good" data-go="t2-hand">👀 눈으로 보고 고르기</button></div>'; return; }
-            box.innerHTML = '<canvas id="ev-cam" class="ev-cam tall" aria-label="카메라 화면"></canvas><p class="ev-small">아이 발끝~머리끝과 발사대가 다 보이게, 폰을 세로로!</p>' + faceTip(st.t2.ch) +
+            box.innerHTML = '<canvas id="ev-cam" class="ev-cam tall" aria-label="카메라 화면"></canvas><p class="ev-small">아이 발끝~머리끝과 발사대가 다 보이게, 폰을 세로로!</p>' + FPS_LINE + faceTip(st.t2.ch) +
                 '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-r1">● 녹화 시작</button><button type="button" class="ev-next danger" id="ev-r3" hidden>■ 로켓이 떨어지면 녹화 끝</button></div>';
             var cam = V.camera($('#ev-cam'), camOpts());
             cleanup.push(function () { cam.close(); }); watchFace();
             msg.textContent = '⏳ 카메라를 켜는 중…';
-            cam.open().then(function () { msg.textContent = ''; }, function (e) {
+            cam.open().then(function () { msg.textContent = ''; showFps(cam); }, function (e) {
                 msg.textContent = '⚠ 카메라를 쓸 수 없어요 (' + (e && e.name || e) + ').';
                 box.innerHTML = '<div class="ev-nav col"><button type="button" class="ev-next good" data-go="t2-hand">👀 눈으로 보고 고르기</button></div>';
             });
@@ -1860,6 +1898,8 @@
         else p.trials.push(rec);
         st.last2 = rec; changed();
         var sc = o.method === 'video' ? scene2 : null; scene2 = null;
+        if (sc) keepClip('t2', sc.clip, sc.at);
+        attachClip('t2', rec);
         if (p.ch && sc) sendScene('t2', sc.clip, sc.at);
         show(p.ch ? 't2-ch-result' : 't2-result');
     }
@@ -1871,7 +1911,7 @@
         var changeBtn = np && d
             ? '▶ 이제 ' + (np.idx === 0 ? '① ' : '② ') + esc(d.label(np.val)) + ' 로 발사하기'
             : '🔧 바꿔서 다시 발사';
-        var html = '<p class="ev-kicker">결과 · ' + esc(d ? d.label(r.value) : '') + '</p><h2>🚀 아이 키의 ' + r.pct + '%' + (r.method === 'hand' ? ' <small>(눈으로)</small>' : '') + '</h2>' + '<p class="ev-small ev-easy">🧒 % = ' + esc(M.EASY['%']) + '</p>' +
+        var html = '<p class="ev-kicker">결과 · ' + esc(d ? d.label(r.value) : '') + '</p><h2>🚀 아이 키의 ' + r.pct + '%' + (r.method === 'hand' ? ' <small>(눈으로)</small>' : '') + '</h2>' + '<p class="ev-small ev-easy">🧒 % = ' + esc(M.EASY['%']) + '</p>' + gifBox('t2', r) +
             (both ? pairBox('t2') :
                 planBar('t2') + card('<p>' + (r.pct >= 90 && r.pct <= 110 ? '🎉 아이 키와 거의 같아요!' : r.pct > 110 ? '아이 키보다 높아요. 천장 조심!' : '아이 키보다 낮아요.') + (np ? ' 다음은 <b>' + (np.idx === 0 ? '①' : '②') + '</b>!' : '') + '</p>' +
                     (guessLine('t2') ? '<p class="ev-small">' + guessLine('t2').replace(/ · $/, '') + '</p>' : ''))) +
@@ -1881,6 +1921,7 @@
                 : '<button type="button" class="ev-next good" id="ev-change">' + changeBtn + '</button>') + '</div>' +
             '<p class="ev-small">잘못 잰 값이면 <button type="button" class="ev-link" id="ev-undo">이 기록 지우기</button></p>';
         return { html: html, mount: function (el) {
+            mountGif('t2', r);
             var chg = $('#ev-change');
             if (chg) chg.addEventListener('click', function () { mustChange('t2', r.value, np ? np.val : null); });
             el.querySelector('[data-var="child"]').addEventListener('click', function (e) {
@@ -1913,10 +1954,10 @@
         var r = st.t2.challenge[st.t2.challenge.length - 1], s = setup();
         if (!r) return { html: nav('t2-challenge', '도전하러 가기 →') };
         var html = '<p class="ev-kicker">🎯 도전 결과</p><h2>' + (r.ok ? '🎉 성공!' : '❌ 목표와 ' + diffText('t2', r.diff)) + '</h2>' +
-            card('<p>목표 <b>' + esc(s.targetPct) + '%</b> → 실제 <b>' + r.pct + '%</b>' + (r.method === 'hand' ? ' (눈으로)' : '') + '</p><p class="ev-big">목표와 ' + Math.round(Math.abs(r.diff)) + '% 차이</p>') + mediaLine('t2') + RETRY_TXT +
+            card('<p>목표 <b>' + esc(s.targetPct) + '%</b> → 실제 <b>' + r.pct + '%</b>' + (r.method === 'hand' ? ' (눈으로)' : '') + '</p><p class="ev-big">목표와 ' + Math.round(Math.abs(r.diff)) + '% 차이</p>') + gifBox('t2', r) + mediaLine('t2') + RETRY_TXT +
             '<div class="ev-nav col"><button type="button" class="ev-next ' + (r.ok ? 'secondary' : 'good') + '" data-go="t2-ch-cond">🔁 다시 도전</button>' +
             '<button type="button" class="ev-next ' + (r.ok ? 'good' : 'secondary') + '" id="ev-end">정리로 →</button></div>';
-        return { html: html, mount: function () { $('#ev-end').addEventListener('click', function () { st.t2.ch = false; save(); show('end-intro'); }); } };
+        return { html: html, mount: function () { mountGif('t2', r); $('#ev-end').addEventListener('click', function () { st.t2.ch = false; save(); show('end-intro'); }); } };
     };
 
     // ===== 4 정리 =====

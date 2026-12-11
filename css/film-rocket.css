@@ -262,3 +262,10 @@ html.ev-answering .ev-screen .ev-kid-ans { display: block; }
 
 /* 계획 장: 프로젝터 물음과 폰 화면을 잇는 한 줄 (2026-12-07) */
 .ev-seqline { font-weight: 700; color: var(--c-primary); background: #e3f2fd; border-radius: 10px; padding: var(--sp-2); margin: 0 0 var(--sp-2); }
+/* 🎞 '펑' 순간 움직이는 그림 (2026-12-11) — 결과 화면, 한 화면에 단추까지 보이게 높이를 줄임 */
+.ev-gif { margin: var(--sp-2) 0; text-align: center; }
+.ev-gif figure { margin: 0; }
+.ev-gif-img { display: block; margin: 0 auto; max-width: 100%; height: 24vh; object-fit: contain; border-radius: 12px; background: #000; }
+.ev-gif figcaption { font-size: .9rem; color: var(--c-muted); margin-top: 2px; }
+.ev-gif-save { display: inline-flex; align-items: center; min-height: 44px; }
+.ev-fps { font-weight: 700; }

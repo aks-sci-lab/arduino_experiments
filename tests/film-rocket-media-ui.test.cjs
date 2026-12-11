@@ -6,6 +6,8 @@
 //  ② 얼굴 찾기를 못 불러온 폰: 아무것도 보내지 않음 → 결과판 '📷 없음(얼굴 가리기 못 함)'
 //  ③ 결과판: 최고 높이 칸 없음, 📷 ▶ 는 누를 때만 읽어 크게, 4K·375px
 //  ④ 수업 마치기 → 도전 장면 모두 지움
+//  ⑤ (2026-12-11 '최대 프레임으로 찍도록 하고 결과화면에서 뚜껑이 열리는 시점 부근에서 gif로') 카메라 장면 수 표시(가짜 카메라 60fps),
+//     결과 화면에 '펑' 앞뒤 움직이는 그림(GIF), 선생님께는 3초 영상 대신 그 GIF → 결과판 🎞
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), os = require('node:os');
@@ -18,7 +20,7 @@ const SHOTS = process.env.PRESENT_SHOTS || '';
 
 // 회색 바탕에 자홍색 네모(가짜 얼굴)가 좌우로 움직이는 y4m (크롬 가짜 카메라가 되풀이 재생)
 function makeY4m(file) {
-    const W = 320, H = 240, N = 60, parts = [Buffer.from('YUV4MPEG2 W' + W + ' H' + H + ' F30:1 Ip A1:1 C420jpeg\n')];
+    const W = 320, H = 240, N = 60, parts = [Buffer.from('YUV4MPEG2 W' + W + ' H' + H + ' F60:1 Ip A1:1 C420jpeg\n')];
     for (let f = 0; f < N; f++) {
         const Y = Buffer.alloc(W * H, 128), U = Buffer.alloc(W * H / 4, 128), V = Buffer.alloc(W * H / 4, 128);
         const x0 = 50 + Math.round(100 * Math.abs(Math.sin(f / N * Math.PI))), y0 = 60, s = 90;
@@ -83,6 +85,8 @@ test('로켓 도전 장면: 얼굴을 캐릭터로 가려 보냄·못 가리면 
         await P.waitForFunction(() => { const c = document.getElementById('ev-cam'); return c && c.width > 0; }, null, { timeout: 15000 });
         await P.waitForTimeout(600);
         const tip = await P.textContent('#ev-face');
+        await P.waitForSelector('#ev-fps:not([hidden])', { timeout: 10000 });
+        P.__fps = await P.textContent('#ev-fps');
         await P.click('#ev-r1'); await P.waitForTimeout(300);
         await P.click('#ev-r2'); await P.waitForTimeout(1800);
         await P.click('#ev-r3');
@@ -110,11 +114,11 @@ test('로켓 도전 장면: 얼굴을 캐릭터로 가려 보냄·못 가리면 
         await go(A, 't1-ch-check');
         await A.waitForSelector('#ev-chk-img', { timeout: 40000 });
         await A.waitForSelector('#ev-chk-send:not([disabled])');
-        assert.equal(await A.locator('#ev-chk-vid').count(), 1, '영상도 확인');
-        // 영상을 끝까지 보면 캡션이 '✅ 끝까지 확인했어요' 로 (재생 끝 = 'ended' 사건)
-        assert.match(await A.textContent('#ev-chk-vcap'), /꼭 재생해 끝까지 봐요/);
-        await A.evaluate(() => document.getElementById('ev-chk-vid').dispatchEvent(new Event('ended')));
-        assert.match(await A.textContent('#ev-chk-vcap'), /✅ 영상 끝까지 확인했어요/);
+        assert.match(A.__fps, /초당 \d+장면\(\d+fps\)으로 찍어요/, '카메라 장면 수 표시: ' + A.__fps);
+        assert.ok(Number(/(\d+)fps/.exec(A.__fps)[1]) >= 50, '가짜 카메라 60fps 를 그대로 청함: ' + A.__fps);
+        assert.equal(await A.locator('#ev-chk-gif').count(), 1, '움직이는 그림도 확인');
+        assert.equal(await A.locator('#ev-chk-vid').count(), 0, '3초 영상은 이제 안 만듦');
+        assert.match(await A.getAttribute('#ev-chk-gif', 'src'), /^data:image\/gif;base64,R0lGOD/);
         assert.equal(mediaDocs().length, 0, '확인 전에는 서버에 없음');
         assert.match(await A.textContent('.ev-screen'), /얼굴이 다 가려졌나요/);
         const ib = await A.evaluate(() => { const r = document.getElementById('ev-chk-img').getBoundingClientRect(); return r.width / innerWidth; });
@@ -124,15 +128,32 @@ test('로켓 도전 장면: 얼굴을 캐릭터로 가려 보냄·못 가리면 
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-media-check.png') });
         await A.click('#ev-chk-send');
         await go(A, 't1-ch-result');
+        // 결과 화면에도 같은 움직이는 그림 (장면 수·몇 배 느리게, 저장 단추)
+        await A.waitForSelector('#ev-gif-img-t1', { timeout: 40000 });
+        const gcap = await A.textContent('#ev-gif-t1 figcaption');
+        assert.match(gcap, /‘펑’ 앞뒤 [\d.]+초 · \d+fps로 찍어 [\d.]+배 느리게/, gcap);
+        const gi = await A.evaluate(async () => { const im = document.getElementById('ev-gif-img-t1'); await im.decode(); const r = im.getBoundingClientRect(); return { w: im.naturalWidth, h: im.naturalHeight, bottom: r.bottom, fps: Number((/(\d+)fps/.exec(document.querySelector('#ev-gif-t1 figcaption').textContent) || [])[1]) }; });
+        assert.ok(gi.w > 50 && gi.h > 30, '그림이 풀림: ' + JSON.stringify(gi));
+        assert.ok(gi.fps >= 40, '녹화도 빠른 장면 수 그대로: ' + JSON.stringify(gi));
+        assert.match(await A.getAttribute('#ev-gif-t1 .ev-gif-save', 'download'), /rocket-t1\.gif/);
         await A.waitForFunction(() => /보냈어요/.test((document.getElementById('ev-media-t1') || {}).textContent || ''), null, { timeout: 40000 });
         assert.ok(await A.evaluate(() => window.__faceCalls) > 5, '녹화 동안 얼굴 찾기를 여러 번');
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px 가로 스크롤 없음');
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-media-sent.png') });
         let docs = mediaDocs();
-        assert.deepEqual(docs.map(d => d._path.split('/').pop()).sort(), ['1~t1~photo', '1~t1~video'], '사진·영상 문서: ' + docs.map(d => d._path));
-        const photo = docs.find(d => d.kind === 'photo'), video = docs.find(d => d.kind === 'video');
+        assert.deepEqual(docs.map(d => d._path.split('/').pop()).sort(), ['1~t1~gif', '1~t1~photo'], '사진·움직이는 그림 문서: ' + docs.map(d => d._path));
+        const photo = docs.find(d => d.kind === 'photo'), video = docs.find(d => d.kind === 'gif');
         assert.match(photo.data, /^data:image\/jpeg;base64,/); assert.ok(photo.data.length <= 220000, '사진 크기 ' + photo.data.length);
-        assert.match(video.data, /^data:video\/(webm|mp4);base64,/); assert.ok(video.data.length <= 900000, '영상 크기 ' + video.data.length);
+        assert.match(video.data, /^data:image\/gif;base64,/); assert.ok(video.data.length <= 900000, '움직이는 그림 크기 ' + video.data.length);
+        // 보낸 움직이는 그림의 장면마다 얼굴(자홍색)이 없음 — 첫 장면(그린 그대로)으로 확인
+        const gpx = await A.evaluate(async d => {
+            const img = new Image(); img.src = d; await img.decode();
+            const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+            const g = cv.getContext('2d'); g.drawImage(img, 0, 0); const a = g.getImageData(0, 0, cv.width, cv.height).data;
+            let face = 0; for (let i = 0; i < a.length; i += 4) if (a[i] > 170 && a[i + 1] < 110 && a[i + 2] > 170) face++;
+            return face;
+        }, video.data);
+        assert.equal(gpx, 0, '움직이는 그림에도 가리지 않은 얼굴 없음');
         assert.equal(photo.masked, true); assert.ok(photo.expireAt.getTime() - Date.now() < 8 * 86400000, '7일 뒤 지움');
         // 보낸 사진에 얼굴(자홍색) 화소가 없고 캐릭터(노란 원)가 있음
         const px = await A.evaluate(async d => {
@@ -147,7 +168,7 @@ test('로켓 도전 장면: 얼굴을 캐릭터로 가려 보냄·못 가리면 
         assert.ok(px.mask > 500, '캐릭터로 가린 자리: ' + JSON.stringify(px));
         assert.ok(Math.max(px.w, px.h) <= 640, '사진 긴 변 640px');
         // 폰의 결과 요약에 '도전 장면' 표시 (교사 결과판 📷 ▶)
-        await A.waitForFunction(() => window.__filmRocket.state().media && window.__filmRocket.state().media.t1 === 'v');
+        await A.waitForFunction(() => window.__filmRocket.state().media && window.__filmRocket.state().media.t1 === 'g');
 
         // ---- 팀 B: 얼굴 찾기를 못 불러옴 (학교 망에서 막힘) → 녹화는 되지만 아무것도 안 보냄 ----
         const B = await ctx(devices['Pixel 7'], 'B', { face: false });
@@ -195,9 +216,11 @@ test('로켓 도전 장면: 얼굴을 캐릭터로 가려 보냄·못 가리면 
         assert.ok(bx.ok && bx.w > 0, '사진이 화면 안에 크게: ' + JSON.stringify(bx));
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'teacher-media-photo.png') });
         await T.keyboard.press('Escape'); assert.equal(await T.isVisible('#ctMedia'), false, 'Esc 로 닫기');
-        await T.click('#board [data-media="1~t1~video"]');
-        await T.waitForSelector('#ctMediaBody video', { timeout: 15000 });
-        assert.match(await T.getAttribute('#ctMediaBody video', 'src'), /^data:video\//);
+        await T.click('#board [data-media="1~t1~gif"]');
+        await T.waitForSelector('#ctMediaBody img', { timeout: 15000 });
+        assert.match(await T.getAttribute('#ctMediaBody img', 'src'), /^data:image\/gif;base64,/);
+        assert.match(await T.textContent('#ctMediaTitle'), /시간 도전 움직이는 그림/);
+        if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'teacher-media-gif.png') });
         await T.click('#ctMediaClose');
         assert.equal(mediaReads(), 2);
         // 노트북 1280 에서도 가로 스크롤 없음
