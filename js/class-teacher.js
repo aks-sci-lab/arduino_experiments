@@ -690,18 +690,18 @@
             behind.map(function (r) { return '<span class="ct-behind-team">' + esc(r.name) + ' · ' + esc(r.step) + '</span>'; }).join('') + '</details>';
         els.forEach(function (e) { e.innerHTML = html; e.hidden = false; e.classList.toggle('all', all); });
     }
-    // 🎯 도전 장면 단추 (팀 폰이 얼굴을 캐릭터로 가려 보낸 사진·앞뒤 3초 영상). 요약 '도전 장면' = 차시마다 v(사진+영상)·p(사진)·x(얼굴 가리기 못 함)·n(팀이 확인하고 안 보냄)·-(없음)
+    // 🎯 도전 장면 단추 (팀 폰이 얼굴을 캐릭터로 가려 보낸 사진·'펑' 앞뒤 움직이는 그림 GIF, 2026-12-11 전에는 앞뒤 3초 영상). 요약 '도전 장면' = 차시마다 g(사진+움직이는 그림)·v(사진+영상, 예전)·p(사진)·x(얼굴 가리기 못 함)·n(팀이 확인하고 안 보냄)·-(없음)
     function mediaBtns(r, part) {
         var k = (r.media || '').charAt(part === 't1' ? 0 : 1);
         if (k === 'x') return ' <span class="ct-media-no">📷 없음(얼굴 가리기 못 함)</span>';
         if (k === 'n') return ' <span class="ct-media-no">📷 안 보냄</span>';   // 팀이 확인 화면에서 '가려지지 않은 얼굴이 있어요'
-        if (k !== 'v' && k !== 'p') return '';
+        if (k !== 'v' && k !== 'g' && k !== 'p') return '';
         var b = function (kind, ic, label) { return '<button type="button" class="ct-media-btn" data-media="' + r.jo + '~' + part + '~' + kind + '" data-team="' + esc(r.name) + '" aria-label="' + esc(r.name) + ' ' + label + '">' + ic + '</button>'; };
-        return ' <span class="ct-media">' + b('photo', '📷', '도전 사진') + (k === 'v' ? b('video', '▶', '도전 영상') : '') + '</span>';
+        return ' <span class="ct-media">' + b('photo', '📷', '도전 사진') + (k === 'g' ? b('gif', '🎞', '도전 움직이는 그림') : k === 'v' ? b('video', '▶', '도전 영상') : '') + '</span>';
     }
     // 누를 때만 그 하나를 읽어 크게 (결과판 어디서나: 진행 화면·크게 보기·발표 화면 결과판)
     async function openMedia(btn) {
-        var c = watched(), m = /^(\d{1,2})~(t[12])~(photo|video)$/.exec(btn.dataset.media || ''); if (!c || !m) return;
+        var c = watched(), m = /^(\d{1,2})~(t[12])~(photo|video|gif)$/.exec(btn.dataset.media || ''); if (!c || !m) return;
         var box = document.getElementById('ctMedia');
         if (!box) {
             box = document.createElement('div'); box.id = 'ctMedia'; box.className = 'ct-media-modal'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
@@ -715,15 +715,15 @@
             window.addEventListener('keydown', function (e) { if (box.hidden) return; if (e.key === 'Escape') { e.preventDefault(); close(); } if (e.key !== 'Tab') e.stopImmediatePropagation(); }, true);
         }
         var body = document.getElementById('ctMediaBody');
-        document.getElementById('ctMediaTitle').textContent = (btn.dataset.team || '') + ' · ' + (m[2] === 't1' ? '⏱ 시간 도전' : '🎯 높이 도전') + ' ' + (m[3] === 'photo' ? '사진' : '영상');
+        document.getElementById('ctMediaTitle').textContent = (btn.dataset.team || '') + ' · ' + (m[2] === 't1' ? '⏱ 시간 도전' : '🎯 높이 도전') + ' ' + (m[3] === 'photo' ? '사진' : m[3] === 'gif' ? '움직이는 그림' : '영상');
         body.innerHTML = '<p class="note">⏳ 불러오는 중…</p>'; box.hidden = false;
         var r = await CC.mediaGet(c.space, { jo: Number(m[1]), part: m[2], kind: m[3] });
         if (box.hidden) return;
         var d = r && r.ok && r.media && String(r.media.data || '');
-        if (!d || !/^data:(image\/(jpeg|webp)|video\/(webm|mp4));base64,/.test(d)) { body.innerHTML = '<p class="note">' + esc(r && !r.ok ? '⚠️ ' + r.error : '아직 없어요 (수업을 마쳐 지웠거나 보내는 중이에요)') + '</p>'; return; }
-        var el = document.createElement(m[3] === 'photo' ? 'img' : 'video');
+        if (!d || !/^data:(image\/(jpeg|webp|gif)|video\/(webm|mp4));base64,/.test(d)) { body.innerHTML = '<p class="note">' + esc(r && !r.ok ? '⚠️ ' + r.error : '아직 없어요 (수업을 마쳐 지웠거나 보내는 중이에요)') + '</p>'; return; }
+        var el = document.createElement(m[3] === 'video' ? 'video' : 'img');
         if (m[3] === 'video') { el.controls = true; el.autoplay = true; el.loop = true; el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); }
-        else el.alt = (btn.dataset.team || '') + ' 도전 장면';
+        else el.alt = (btn.dataset.team || '') + (m[3] === 'gif' ? ' 도전 장면 (느리게 움직이는 그림)' : ' 도전 장면');
         el.src = d; body.innerHTML = ''; body.appendChild(el);
     }
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-media]'); if (b) { e.preventDefault(); openMedia(b); } });

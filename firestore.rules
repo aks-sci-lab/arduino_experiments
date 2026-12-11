@@ -242,12 +242,12 @@ service cloud.firestore {
       allow delete: if isOwner(space);
     }
     // ----- 🎯 도전 장면 사진·영상 (필름통 로켓 팀 수업, 2026-11-23, js/lab-store.js mediaSave) -----
-    // 팀 폰이 얼굴을 캐릭터로 가린 녹화(js/film-rocket-face.js)에서 만든 사진 한 장·앞뒤 3초 영상. 문서 = {조}~{t1|t2}~{photo|video}.
+    // 팀 폰이 얼굴을 캐릭터로 가린 녹화(js/film-rocket-face.js)에서 만든 사진 한 장·'펑' 앞뒤 움직이는 그림(gif, 2026-12-11) 또는 예전 앞뒤 3초 영상. 문서 = {조}~{t1|t2}~{photo|video|gif}.
     // 그 팀 자리(teams/{조})를 잡은 폰(uid)만 만들고 고침(다시 도전하면 덮어씀). 주인 교사만 읽고 지움 — 다른 팀·학생은 못 읽음.
     // 수업을 마치면 교사 화면이 지우고, 늦어도 7일 뒤 정리 작업이 지움(expireAt 8일 안)
     match /labClasses/{space}/media/{mid} {
       allow get, list: if isOwner(space);
-      allow create, update: if signedIn() && mid.matches('^[0-9]{1,2}~t[12]~(photo|video)$') &&
+      allow create, update: if signedIn() && mid.matches('^[0-9]{1,2}~t[12]~(photo|video|gif)$') &&
                             get(/databases/$(database)/documents/labClasses/$(space)).data.mode == 'team' &&
                             get(/databases/$(database)/documents/labClasses/$(space)/teams/$(mid.split('~')[0])).data.uid == request.auth.uid &&
                             request.resource.data.keys().hasOnly(['jo', 'part', 'kind', 'data', 'masked', 'uid', 'at', 'expireAt']) &&
@@ -258,7 +258,9 @@ service cloud.firestore {
                             ((request.resource.data.kind == 'photo' && request.resource.data.data.size() <= 220000 &&
                               request.resource.data.data.matches('^data:image/(jpeg|webp);base64,[A-Za-z0-9+/=]+$')) ||
                              (request.resource.data.kind == 'video' && request.resource.data.data.size() <= 900000 &&
-                              request.resource.data.data.matches('^data:video/(webm|mp4);base64,[A-Za-z0-9+/=]+$'))) &&
+                              request.resource.data.data.matches('^data:video/(webm|mp4);base64,[A-Za-z0-9+/=]+$')) ||
+                             (request.resource.data.kind == 'gif' && request.resource.data.data.size() <= 900000 &&
+                              request.resource.data.data.matches('^data:image/gif;base64,[A-Za-z0-9+/=]+$'))) &&
                             request.resource.data.at == request.time &&
                             request.resource.data.expireAt is timestamp && request.resource.data.expireAt > request.time &&
                             request.resource.data.expireAt < request.time + duration.value(8, 'd');

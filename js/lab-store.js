@@ -69,8 +69,8 @@
     var LESSON_IMG_REF_RE = /^my-img:i[a-z0-9]{15}$/, LESSON_IMG_ID_RE = /^i[a-z0-9]{15}$/, LESSON_IMG_DATA_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/;
     var LESSON_IMG = { CHARS: 410000, PER_EXP: 40, SIDE: 4000 };
     // 🎯 필름통 로켓 도전 장면 (팀 폰이 얼굴을 캐릭터로 가린 사진·앞뒤 3초 영상, js/film-rocket.js sendScene): 7일 뒤·수업 마치기·지우기 때 지움
-    var MEDIA = { PHOTO_CHARS: 220000, VIDEO_CHARS: 900000, DAYS: 7 };
-    var MEDIA_RE = { photo: /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/=]+$/, video: /^data:video\/(webm|mp4);base64,[A-Za-z0-9+\/=]+$/ };
+    var MEDIA = { PHOTO_CHARS: 220000, VIDEO_CHARS: 900000, DAYS: 7 };   // gif(움직이는 그림, 2026-12-11)도 VIDEO_CHARS 까지
+    var MEDIA_RE = { photo: /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/=]+$/, video: /^data:video\/(webm|mp4);base64,[A-Za-z0-9+\/=]+$/, gif: /^data:image\/gif;base64,[A-Za-z0-9+\/=]+$/ };
     var LESSON_EDIT = { STAGES: 20, SLIDES: 60, FIELD: { title: 200, body: 6000, ask: 1500, reveal: 6000, note: 3000 }, VAR: 300, KEEP: 8, BYTES: 600000 };
     function cleanTeamName(v) {
         var s = String(v == null ? '' : v);
@@ -453,7 +453,7 @@
         function mediaPath(c, jo, part, kind) { return 'labClasses/' + c.space + '/media/' + jo + '~' + part + '~' + kind; }
         function mediaArgs(b) {
             var jo = numIn(b.jo, 1, 99, '팀'), part = String(b.part || ''), kind = String(b.kind || '');
-            if (jo % 1 || !/^t[12]$/.test(part) || !/^(photo|video)$/.test(kind)) fail('도전 장면 번호가 올바르지 않습니다.');
+            if (jo % 1 || !/^t[12]$/.test(part) || !/^(photo|video|gif)$/.test(kind)) fail('도전 장면 번호가 올바르지 않습니다.');
             return { jo: jo, part: part, kind: kind };
         }
         async function mediaSave(b, auth) {
@@ -465,7 +465,7 @@
             var a = mediaArgs(b), data = String(b.data || '');
             var team = await getOrNull('labClasses/' + c.space + '/teams/' + a.jo);
             if (!team || team.uid !== auth.uid) fail('우리 팀 폰에서만 보낼 수 있어요.');
-            if (!MEDIA_RE[a.kind].test(data)) fail(a.kind === 'photo' ? '사진은 JPEG·WebP 만 보내요.' : '영상은 WebM·MP4 만 보내요.');
+            if (!MEDIA_RE[a.kind].test(data)) fail(a.kind === 'photo' ? '사진은 JPEG·WebP 만 보내요.' : a.kind === 'gif' ? '움직이는 그림은 GIF 만 보내요.' : '영상은 WebM·MP4 만 보내요.');
             if (data.length > (a.kind === 'photo' ? MEDIA.PHOTO_CHARS : MEDIA.VIDEO_CHARS)) fail('도전 장면이 너무 커요.');
             await db.set(mediaPath(c, a.jo, a.part, a.kind), { jo: a.jo, part: a.part, kind: a.kind, data: data, masked: true, uid: auth.uid, at: db.stamp(),
                 expireAt: new Date(db.now().getTime() + MEDIA.DAYS * 86400000) });
