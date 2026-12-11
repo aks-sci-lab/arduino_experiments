@@ -1564,9 +1564,18 @@
             renderLogin(); renderList();
         }
     };
-    LS.onUser(function (u) {
+    function userChanged(u) {
         if (u && !u.google && u.anonymous && window.ClassBoard && !(LS.demo && LS.demo.on)) { window.ClassBoard.resume(u); return; }   // 전자칠판으로 연결했던 화면이면 그대로 다시
         if (isBoard()) return;
         state.user = u && u.google ? u : null; renderLogin(); loadClasses();
+    }
+    // 2026-12-11 '전자칠판 새로고침 뒤 로그인 화면'의 까닭: 사용자 알림(setTimeout 0)이 아래 class-board.js 를 불러오기 전에 오면
+    //   ClassBoard 가 아직 없어 익명 사용자를 '로그인 안 함'으로 처리했음 → 페이지 스크립트를 다 읽은 뒤에 처리
+    LS.onUser(function (u) {
+        if (u && !u.google && u.anonymous && !window.ClassBoard && document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () { userChanged(u); }, { once: true });
+            return;
+        }
+        userChanged(u);
     });
 })();
