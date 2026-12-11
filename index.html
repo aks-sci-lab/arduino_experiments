@@ -373,6 +373,11 @@
     <script>LabUI.initTabs('#boardTabs', { key: 'home-board' }); window.homeTabs = LabUI.initTabs('#homeTabs', { start: 'labs' });</script>
 
     <!-- 학생으로 시작: 수업 코드 → 사이트 저장소에서 수업을 찾아 그 실험 페이지로 (?c=코드&s=수업 공간) -->
+    <!-- Firebase 는 저장소(lab-store.js)보다 먼저: 늦게 오면 저장소가 따로 받아 두 번 불러와 로그인 부품이 사라짐 (2026-12-11) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <script>window.LabFB && LabFB.fill(['app','auth','firestore']); /* 학교망이 gstatic 을 막으면 jsdelivr 에서 */</script>
     <script src="js/pendulum-config.js"></script>
     <script src="js/pendulum-cloud.js"></script>
     <script src="js/lab-store.js"></script>
@@ -453,9 +458,6 @@
     </script>
 
     <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 
     <script>
         const firebaseConfig = {

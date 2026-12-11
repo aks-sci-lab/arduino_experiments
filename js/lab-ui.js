@@ -565,3 +565,35 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* Firebase 프로그램 받기 (2026-12-11): 학교 인터넷이 www.gstatic.com 을 막거나 못 받으면 같은 버전을 jsdelivr 에서 받음.
+   - 페이지의 <script src="gstatic…"> 바로 뒤: <script>LabFB.fill(['app','auth','firestore'])</script> — 빠진 것만 다시 받음
+   - 스크립트에서 나중에 받을 때: LabFB.load('firebase-auth-compat.js') — gstatic 실패하면 jsdelivr */
+(function () {
+    var VER = '9.22.2';
+    var BASES = ['https://www.gstatic.com/firebasejs/' + VER + '/', 'https://cdn.jsdelivr.net/npm/firebase@' + VER + '/'];
+    var FILE = { app: 'firebase-app-compat.js', auth: 'firebase-auth-compat.js', firestore: 'firebase-firestore-compat.js' };
+    function has(part) {
+        var f = window.firebase;
+        if (!f || !f.initializeApp) return false;
+        return part === 'app' ? true : !!f[part];
+    }
+    function fill(parts) {
+        var html = '', appMissing = !has('app');
+        (parts || ['app', 'auth', 'firestore']).forEach(function (p) {
+            if (FILE[p] && (appMissing || !has(p))) html += '<script src="' + BASES[1] + FILE[p] + '"><\/script>';
+        });
+        if (html && document.readyState === 'loading') document.write(html);
+    }
+    function loadOne(src) {
+        return new Promise(function (res, rej) {
+            var s = document.createElement('script');
+            s.src = src; s.onload = res; s.onerror = function () { s.remove(); rej(new Error('불러오지 못함: ' + src)); };
+            document.head.appendChild(s);
+        });
+    }
+    function load(file) {
+        return loadOne(BASES[0] + file).catch(function () { return loadOne(BASES[1] + file); });
+    }
+    window.LabFB = { VER: VER, BASES: BASES, fill: fill, load: load, has: has };
+})();
