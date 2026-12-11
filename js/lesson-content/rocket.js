@@ -60,15 +60,28 @@
         '<path d="M190 40 L210 40 L210 62 Q228 74 228 96 L228 178 L172 178 L172 96 Q172 74 190 62 Z" fill="#a1887f" stroke="#455a64" stroke-width="3"/><rect x="188" y="30" width="24" height="12" rx="3" fill="#e53935"/>' +
         '<g fill="#fff" opacity=".9"><circle cx="190" cy="150" r="4"/><circle cx="206" cy="132" r="4"/><circle cx="196" cy="112" r="3"/><circle cx="212" cy="96" r="3"/></g>' +
         '<text x="200" y="198" text-anchor="middle" font-size="14" fill="#455a64">탄산음료</text></svg>';
-    // 과자 봉지 (2026-12-11 선생님 '바늘·손바닥으로 풍선 누르기는 겪어 본 적이 없음 → 실제로 겪는 경험')
-    var BAG = '<path d="M36 62 Q110 44 184 62 L188 150 Q110 170 32 150 Z" fill="#fff59d" stroke="#f57f17" stroke-width="4"/>' +
-        '<path d="M36 62 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7" fill="none" stroke="#f57f17" stroke-width="3"/>';
-    var HAND = '<rect x="78" y="10" width="64" height="38" rx="16" fill="#ffcc80" stroke="#8d6e63" stroke-width="3"/><path d="M166 6 L166 42 M157 32 L166 42 L175 32" stroke="#e53935" stroke-width="4" fill="none"/>';
-    var SVG_BAG = '<svg viewBox="0 0 220 180" role="img" aria-label="빵빵한 과자 봉지를 손으로 꾹 누르는 그림">' + BAG + HAND +
-        '<text x="110" y="116" text-anchor="middle" font-size="22" font-weight="700" fill="#e65100">과자</text></svg>';
-    var SVG_BAG_PUSH = '<svg viewBox="0 0 220 180" role="img" aria-label="봉지 안 기체 알갱이가 봉지 안쪽 모든 곳을 미는 그림">' + BAG + HAND +
-        '<g fill="#1e88e5"><circle cx="70" cy="96" r="6"/><circle cx="104" cy="84" r="6"/><circle cx="140" cy="100" r="6"/><circle cx="88" cy="128" r="6"/><circle cx="124" cy="132" r="6"/><circle cx="156" cy="124" r="6"/></g>' +
-        '<g stroke="#e53935" stroke-width="4" fill="none"><path d="M110 76 L110 58 M103 65 L110 58 L117 65"/><path d="M110 146 L110 162 M103 155 L110 162 L117 155"/><path d="M52 108 L38 108 M45 101 L38 108 L45 115"/><path d="M168 108 L182 108 M175 101 L182 108 L175 115"/></g></svg>';
+    // 풍선 (2026-12-11 선생님 '과자 봉지를 풍선으로' — 바늘·손바닥이 아니라 두 손으로 꾹 누르기) · 그림자·질감을 넣은 그림
+    var BALLOON_DEFS = '<defs><radialGradient id="blnBody" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a80"/><stop offset=".55" stop-color="#e53935"/><stop offset="1" stop-color="#a31515"/></radialGradient>' +
+        '<linearGradient id="blnHandL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d28d61"/><stop offset=".6" stop-color="#f6cda6"/><stop offset="1" stop-color="#e9a97c"/></linearGradient>' +
+        '<linearGradient id="blnHandR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#d28d61"/><stop offset=".6" stop-color="#f6cda6"/><stop offset="1" stop-color="#e9a97c"/></linearGradient></defs>';
+    var BALLOON = '<ellipse cx="120" cy="172" rx="60" ry="5" fill="#000" opacity=".1"/>' +
+        '<path d="M120 30 C158 30 170 54 158 74 Q150 92 158 110 C170 134 152 150 120 150 C88 150 70 134 82 110 Q90 92 82 74 C70 54 82 30 120 30 Z" fill="url(#blnBody)" stroke="#8e1111" stroke-width="1.5"/>' +
+        '<path d="M114 150 L126 150 L122 158 L118 158 Z" fill="#b71c1c"/><path d="M120 158 Q114 166 122 172" stroke="#757575" stroke-width="1.5" fill="none"/>' +
+        '<ellipse cx="102" cy="64" rx="9" ry="16" fill="#fff" opacity=".45" transform="rotate(-18 102 64)"/>';
+    function BHAND(side) {   // 손바닥이 풍선 옆을 누름 (L: 왼쪽 손, R: 오른쪽 손)
+        var m = side === 'L' ? '' : ' transform="translate(240 0) scale(-1 1)"';
+        return '<g' + m + '><path d="M6 70 L62 74 Q84 76 84 92 Q84 108 62 110 L6 114 Z" fill="url(#blnHand' + side + ')" stroke="#a8683f" stroke-width="1.5"/>' +
+            '<g fill="none" stroke="#b8774b" stroke-width="1.1"><path d="M70 80 Q78 82 80 88"/><path d="M72 96 Q79 98 80 104"/></g>' +
+            '<path d="M40 70 Q52 58 62 66 Q66 72 58 76" fill="url(#blnHand' + side + ')" stroke="#a8683f" stroke-width="1.4"/>' +
+            '<rect x="0" y="66" width="10" height="52" rx="3" fill="#90caf9" stroke="#5c8fbf" stroke-width="1"/></g>';
+    }
+    var SQUEEZE = '<g stroke="#e53935" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 46 L62 46 M54 38 L62 46 L54 54"/><path d="M210 46 L178 46 M186 38 L178 46 L186 54"/></g>';
+    var SVG_BAG = '<svg viewBox="0 0 240 180" role="img" aria-label="빵빵한 풍선을 두 손으로 꾹 누르는 그림">' + BALLOON_DEFS + BALLOON + BHAND('L') + BHAND('R') + SQUEEZE + '</svg>';
+    var SVG_BAG_PUSH = '<svg viewBox="0 0 240 180" role="img" aria-label="풍선 안 기체 알갱이가 풍선 안쪽 모든 곳을 미는 그림">' + BALLOON_DEFS + BALLOON + BHAND('L') + BHAND('R') +
+        '<g fill="#ffffff" opacity=".9"><circle cx="104" cy="88" r="5"/><circle cx="130" cy="74" r="5"/><circle cx="136" cy="110" r="5"/><circle cx="110" cy="124" r="5"/><circle cx="122" cy="98" r="5"/></g>' +
+        '<g stroke="#fff59d" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M120 62 L120 44 M114 50 L120 44 L126 50"/><path d="M120 132 L120 146 M114 140 L120 146 L126 140"/><path d="M96 104 L86 104 M92 98 L86 104 L92 110"/><path d="M144 104 L154 104 M148 98 L154 104 L148 110"/></g>' +
+        '<g stroke="#1565c0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M62 46 L30 46 M38 38 L30 46 L38 54"/><path d="M178 46 L210 46 M202 38 L210 46 L202 54"/></g>' +
+        '<text x="120" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#1565c0">손이 밀려나요</text></svg>';
     // 격파 (2026-12-11 선생님 '작용 반작용은 교육과정 밖 → 송판도 부러지지만 손도 아프다는 것을 먼저 예로')
     // 2026-12-11 선생님 '실제 이미지처럼' — 그림자·질감을 넣은 그림
     var SVG_BREAK = '<svg viewBox="0 0 240 180" role="img" aria-label="주먹으로 송판을 격파하면 송판이 부러지고 주먹도 위로 밀리는 그림">' +
@@ -191,19 +204,45 @@
     var SVG_POP_ASK = '<svg viewBox="0 0 200 200" role="img" aria-label="뚜껑이 닫힌 필름통 안에 기체 알갱이가 조금 있는 그림">' +
         '<rect x="55" y="50" width="90" height="120" rx="8" fill="#e3f2fd" stroke="#455a64" stroke-width="4"/>' +
         '<rect x="48" y="34" width="104" height="18" rx="4" fill="#ffb74d"/>' +
-        '<g fill="#1e88e5"><circle cx="80" cy="120" r="7"/><circle cx="115" cy="135" r="7"/><circle cx="100" cy="95" r="7"/></g>' +
+        '<rect x="59" y="128" width="82" height="38" rx="5" fill="#90caf9" opacity=".85"/><rect x="84" y="148" width="32" height="12" rx="6" fill="#ffcc80" stroke="#ef6c00" stroke-width="1.5"/>' +
+        '<g fill="#fff" stroke="#64b5f6" stroke-width="1"><circle cx="94" cy="140" r="3"/><circle cx="106" cy="134" r="3.5"/></g>' +
+        '<g fill="#1e88e5"><circle cx="80" cy="80" r="7"/><circle cx="118" cy="100" r="7"/><circle cx="96" cy="112" r="7"/></g>' +
         '<text x="100" y="192" text-anchor="middle" font-size="16" fill="#455a64">뚜껑은 꽉 끼워져 있어요</text></svg>';
-    var SVG_POP = '<svg viewBox="0 0 300 200" role="img" aria-label="기체가 조금 있을 때, 많이 쌓여 뚜껑을 세게 밀 때, 뚜껑이 펑 열릴 때 세 장면">' +
-        '<g><rect x="10" y="70" width="70" height="100" rx="6" fill="#e3f2fd" stroke="#455a64" stroke-width="3"/><rect x="5" y="58" width="80" height="14" rx="3" fill="#ffb74d"/>' +
-        '<g fill="#1e88e5"><circle cx="30" cy="140" r="6"/><circle cx="60" cy="150" r="6"/><circle cx="45" cy="115" r="6"/></g>' +
-        '<g stroke="#e53935" stroke-width="3"><path d="M45 104 L45 80"/></g><text x="45" y="192" text-anchor="middle" font-size="14" fill="#455a64">① 조금</text></g>' +
-        '<g><rect x="115" y="70" width="70" height="100" rx="6" fill="#e3f2fd" stroke="#455a64" stroke-width="3"/><rect x="110" y="58" width="80" height="14" rx="3" fill="#ffb74d"/>' +
-        '<g fill="#1e88e5"><circle cx="130" cy="90" r="6"/><circle cx="150" cy="85" r="6"/><circle cx="170" cy="92" r="6"/><circle cx="135" cy="115" r="6"/><circle cx="160" cy="112" r="6"/><circle cx="140" cy="140" r="6"/><circle cx="168" cy="138" r="6"/><circle cx="150" cy="160" r="6"/></g>' +
-        '<g stroke="#e53935" stroke-width="4"><path d="M128 78 L128 62 M122 68 L128 62 L134 68"/><path d="M150 76 L150 60 M144 66 L150 60 L156 66"/><path d="M172 78 L172 62 M166 68 L172 62 L178 68"/></g>' +
-        '<text x="150" y="192" text-anchor="middle" font-size="14" fill="#455a64">② 많이 → 세게 밀어요</text></g>' +
-        '<g><rect x="220" y="70" width="70" height="100" rx="6" fill="#e3f2fd" stroke="#455a64" stroke-width="3"/><rect x="222" y="12" width="80" height="14" rx="3" fill="#ffb74d" transform="rotate(-18 262 19)"/>' +
-        '<g fill="#1e88e5"><circle cx="240" cy="55" r="6"/><circle cx="262" cy="40" r="6"/><circle cx="280" cy="58" r="6"/><circle cx="250" cy="120" r="6"/><circle cx="272" cy="140" r="6"/></g>' +
-        '<text x="255" y="192" text-anchor="middle" font-size="14" fill="#c62828">③ 펑!</text></g></svg>';
+    // 2026-12-11 선생님 '이상해': 화살표는 뚜껑·벽 모두(위로만 X), 물·발포비타민·거품으로 기체가 어디서 나오는지, 글은 기체가 주어
+    function POPCAN(x, dots, arrows, lidOff) {
+      var s = '<g>';
+      s += '<rect x="' + x + '" y="62" width="76" height="108" rx="7" fill="#eef6fd" stroke="#455a64" stroke-width="3"/>';
+      s += '<rect x="' + (x + 3) + '" y="132" width="70" height="35" rx="4" fill="#90caf9" opacity=".85"/>';   
+      s += '<rect x="' + (x + 24) + '" y="152" width="28" height="11" rx="5.5" fill="#ffcc80" stroke="#ef6c00" stroke-width="1.5"/>';   
+      s += '<g fill="#fff" stroke="#64b5f6" stroke-width="1"><circle cx="' + (x + 32) + '" cy="146" r="2.5"/><circle cx="' + (x + 44) + '" cy="140" r="3"/><circle cx="' + (x + 38) + '" cy="135" r="2"/></g>';   
+      s += '<g fill="#1e88e5">' + dots.map(function (d) { return '<circle cx="' + (x + d[0]) + '" cy="' + d[1] + '" r="5"/>'; }).join('') + '</g>';
+      if (arrows) {
+        var w = arrows, c = '#e53935', y = 98;
+        s += '<g stroke="' + c + '" stroke-width="' + w + '" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+
+          '<path d="M' + (x + 22) + ' 80 L' + (x + 22) + ' 68 M' + (x + 17) + ' 73 L' + (x + 22) + ' 68 L' + (x + 27) + ' 73"/>' +
+          '<path d="M' + (x + 54) + ' 80 L' + (x + 54) + ' 68 M' + (x + 49) + ' 73 L' + (x + 54) + ' 68 L' + (x + 59) + ' 73"/>' +
+
+          '<path d="M' + (x + 16) + ' ' + y + ' L' + (x + 5) + ' ' + y + ' M' + (x + 10) + ' ' + (y - 5) + ' L' + (x + 5) + ' ' + y + ' L' + (x + 10) + ' ' + (y + 5) + '"/>' +
+          '<path d="M' + (x + 60) + ' ' + y + ' L' + (x + 71) + ' ' + y + ' M' + (x + 66) + ' ' + (y - 5) + ' L' + (x + 71) + ' ' + y + ' L' + (x + 66) + ' ' + (y + 5) + '"/>' +
+          '</g>';
+      }
+      if (lidOff) s += '<rect x="' + (x + 6) + '" y="10" width="82" height="14" rx="3" fill="#ffb74d" stroke="#e65100" stroke-width="1.5" transform="rotate(-18 ' + (x + 47) + ' 17)"/>' +
+          '<g stroke="#ffb300" stroke-width="2.5" stroke-linecap="round"><path d="M' + (x + 2) + ' 50 l-8 -6 M' + (x + 74) + ' 50 l8 -6 M' + (x + 38) + ' 46 l0 -8"/></g>';
+      else s += '<rect x="' + (x - 5) + '" y="50" width="86" height="14" rx="3" fill="#ffb74d" stroke="#e65100" stroke-width="1.5"/>';
+      return s + '</g>';
+    }
+    var SVG_POP = '<svg viewBox="0 0 340 214" role="img" aria-label="기체가 조금일 때, 기체가 많아져 통 안쪽을 더 세게 밀 때, 뚜껑이 못 버텨 펑 열릴 때 세 장면">' +
+          POPCAN(12, [[24, 92], [50, 112]], 2.5, false) +
+          '<text x="50" y="190" text-anchor="middle" font-size="13" fill="#455a64">① 기체가 조금</text>' +
+          '<text x="50" y="207" text-anchor="middle" font-size="11" fill="#455a64">안쪽을 살짝 밀어요</text>' +
+          POPCAN(127, [[38, 76], [12, 86], [64, 84], [30, 98], [48, 96], [20, 114], [40, 112], [58, 116], [30, 126]], 4.5, false) +
+          '<text x="165" y="190" text-anchor="middle" font-size="13" fill="#455a64">② 기체가 많아지면</text>' +
+          '<text x="165" y="207" text-anchor="middle" font-size="11" fill="#455a64">안쪽을 더 세게 밀어요</text>' +
+          POPCAN(250, [[26, 110], [52, 122]], 0, true) +
+          '<g fill="#1e88e5"><circle cx="274" cy="40" r="5"/><circle cx="298" cy="30" r="5"/><circle cx="314" cy="46" r="5"/></g>' +
+          '<text x="288" y="190" text-anchor="middle" font-size="12" fill="#c62828">③ 뚜껑이 못 버티면</text>' +
+          '<text x="288" y="207" text-anchor="middle" font-size="13" font-weight="700" fill="#c62828">펑!</text></svg>';
 
     // 공통 부품(js/lesson-slides.js)보다 먼저 불려도 되게: 없으면 대기열에 넣어 두고 부품이 가져감
     var LC = (typeof window !== 'undefined' && window.LessonContent) || (typeof LessonContent !== 'undefined' ? LessonContent : null);
@@ -212,7 +251,7 @@
        장마다 min = 계획 분. 측정·도전 분은 최종 가상 수업 시간 모형(docs/virtual-class/scenario/film-rocket-final.md 3장)의 가장 느린 팀(초3·폰 서툰 팀)에 맞춤:
          1차시 34분 = 들어가기 11 (입장 3 · 처음 생각 힘·기체 발생·압력 한 장씩 2·2·2 · 핵심 개념 2) + 펑 3 · 두 가지를 함께 바꾸면 2 · 계획 🔮 3 · 📱 재기 10 · 🎯 도전 5
          2차시 45분 = 🛠 만들기 10 · 솟는 까닭(격파) 2 · 위 통의 물(질량) 2 · 계획 🔮 3 · 📱 쏘기 10 · 🎯 도전 9 · 처음·지금 생각 4 · 정리 문장 3 · 결과 카드 2
-         (2026-12-11 선생님 6가지: 가속도 장 → 기체 발생, 압력 = 과자 봉지, 펑 오답 보기, 변인 통제 장을 계획 장 앞에 따로, 측정 그림, 한 장 한 물음으로 질량 장 따로)
+         (2026-12-11 선생님 6가지: 가속도 장 → 기체 발생, 압력 = 풍선, 펑 오답 보기, 변인 통제 장을 계획 장 앞에 따로, 측정 그림, 한 장 한 물음으로 질량 장 따로)
          두 차시 합 79분 → 90분 수업에 여유 11분 (초3·폰 서툰 팀, 늦게 온 팀, 풀이 이야기)
        (2026-12-09 행사 뒤로 미룬 것: 처음 생각 세 장(힘·가속도·압력 각 3분)을 한 장 5분으로 → 1차시 4분 줄임,
         처음·지금 생각 3 → 4분 (최종 판정 1회 6-2 권장 '⑲ 4분, 오개념 확인 한 마디 포함' — 2차시 45분 안))
@@ -243,13 +282,13 @@
                   reveal: '<p><b>기체 발생</b> = 물질이 반응해 처음에 없던 <b>새로운 기체</b>가 생기는 것</p><p>물속에서 탄산수소나트륨이 반응해 <b>이산화 탄소</b>가 <b>새로</b> 생겨요.</p><p class="ls-aside">탄산음료 거품은 미리 녹여 둔 이산화 탄소가 나오는 거예요</p>' +
                           '<p class="ls-easy">🧒 쉬운 말 · 기체 발생 = 물질이 바뀌면서 기체가 새로 생기는 것 · 탄산수소나트륨 = 베이킹 소다(빵을 부풀리는 가루) · 이산화 탄소 = 발포비타민에서 나오는 거품 속 기체</p>',
                   note: '발포비타민 포장의 성분표를 보여 주세요(제품마다 조금 달라요: 탄산수소나트륨·탄산나트륨 + 시트르산). ‘탄산’이라는 같은 말에서 기체를 짐작하게 하되, ‘탄산가스’는 바른 이름이 아니에요(탄산 = 이산화 탄소가 물에 녹아 생긴 물질, 기체는 이산화 탄소). 또 탄산음료는 미리 녹여 둔 이산화 탄소가 나오는 것이고 발포비타민은 물속에서 반응해 새로 생긴다는 점을 꼭 나눠 말해요. “알약 속 공기”를 고른 팀: 마른 알약만 두면 거품이 날까요? “수증기”를 고른 팀: 컵을 만져 보면 차가워요.' },
-                { kind: 'ask', min: 2, title: '과자 봉지를 꾹 누르면?', key: 'pressure', mode: 'phone',
-                  body: '<p><b>빵빵한 과자 봉지</b>를 손으로 꾹 누르면 손을 <b>밀어내요</b>.</p>',
+                { kind: 'ask', min: 2, title: '🎈 풍선을 꾹 누르면?', key: 'pressure', mode: 'phone',
+                  body: '<p><b>빵빵한 풍선</b>을 두 손으로 꾹 누르면 손을 <b>밀어내요</b>.</p>',
                   img: SVG_BAG,
-                  ask: '📱 봉지는 왜 손을 밀어낼까요?',
-                  reveal: '<p><b>압력</b> = 일정한 <b>넓이</b>에 작용하는 힘</p><p>봉지 안 <b>기체</b>가 봉지 안쪽 <b>모든 곳</b>을 밀어요. 꾹 누르면 기체가 좁은 곳에 모여 같은 넓이를 더 세게 밀어요.</p><p class="ls-easy">🧒 쉬운 말 · 일정한 넓이 = 정해 둔 같은 넓이</p>',
+                  ask: '📱 풍선은 왜 손을 밀어낼까요?',
+                  reveal: '<p><b>압력</b> = 일정한 <b>넓이</b>에 작용하는 힘</p><p>풍선 안 <b>기체</b>가 안쪽 <b>모든 곳</b>을 밀어요. 세게 누를수록 압력이 높아져 기체가 손을 더 세게 밀어요.</p><p class="ls-easy">🧒 쉬운 말 · 일정한 넓이 = 정해 둔 같은 넓이</p>',
                   revealImg: SVG_BAG_PUSH,   // 안쪽 모든 곳을 미는 화살표 = 답 → 풀이 뒤에
-                  note: '보기 두 개는 흔한 생각이에요: “봉지 안은 비어 있다(기체는 아무것도 아니다)”, “비닐이 혼자 버틴다”. 구멍 난 봉지는 누르면 납작해진다는 것과 견주면 기체가 민다는 것이 잘 보여요. 1차시 ‘펑’에서 기체가 뚜껑 안쪽을 미는 것과 이어져요.' },
+                  note: '보기 두 개는 흔한 생각이에요: “가만히 있는 것은 밀지 않고 막기만 한다(밀어내는 느낌은 착각)”, “누르면 고무가 더 질겨진다”. 마시멜로처럼 공기가 뭉쳐 딱딱해진다고 말하는 아이가 있으면, 공기는 모여도 멈추지 않고 계속 움직이며 안쪽을 민다고 짚어 주세요. 바람을 뺀 풍선은 누르면 납작해진다는 것과 견주면 기체가 민다는 것이 잘 보여요(바람 빠진 풍선을 하나 보여 주세요). 1차시 ‘펑’에서 기체가 뚜껑 안쪽을 미는 것과 이어져요.' },
                 // 정리 표 (선생님이 '들어가기에서 수업'하기로 한 장 — 80자 기준에서 뺌)
                 { kind: 'concept', min: 2, title: '📘 오늘의 핵심 개념: 힘 · 기체 발생 · 압력', mode: 'look', summary: true,
                   body: '<table class="ls-defs"><thead><tr><th>개념</th><th>과학적 정의</th><th>🧒 쉬운 말</th></tr></thead><tbody>' +
@@ -268,7 +307,7 @@
                   ask: '뚜껑이 ‘펑’ 열리는 까닭은?',
                   reveal: '<p>새로 생긴 <b>이산화 탄소</b>가 닫힌 통 안에 계속 쌓여요. 기체가 뚜껑 안쪽을 미는 <b>압력</b>이 커져, 뚜껑이 버티는 힘보다 세게 밀면 ‘펑!’</p><p class="ls-aside">물은 끓지 않아요 · 기체는 위쪽만이 아니라 통 안쪽 모든 곳을 밀어요</p>',
                   revealImg: SVG_POP,   // 미는 화살표·펑 = 답 → 풀이 뒤에
-                  note: '폰은 ‘기체 발생과 압력’ 퀴즈(팀 점수)예요. 틀린 보기 둘은 흔한 생각이에요: “물이 끓어서”, “가벼운 기체가 떠올라 뚜껑을 들어서”. 들어가기의 거품(새 기체)과 과자 봉지(기체가 안쪽을 민다)를 떠올리게 해 주세요.' },
+                  note: '폰은 ‘기체 발생과 압력’ 퀴즈(팀 점수)예요. 틀린 보기 둘은 흔한 생각이에요: “물이 끓어서”, “가벼운 기체가 떠올라 뚜껑을 들어서”. 들어가기의 거품(새 기체)과 풍선(기체가 안쪽을 민다)를 떠올리게 해 주세요.' },
                 // 변인 통제 (2026-12-11 선생님 '계획 장 앞의 정의 퀴즈는 수업 흐름에 맞지 않아'): 정의를 묻지 않고, 두 가지를 함께 바꾼 이야기로 '왜 하나만?'을 먼저 → 다음 장에서 우리 계획
                 { kind: 'ask', min: 2, title: '두 가지를 함께 바꾸면? 🤔', key: 'control', mode: 'phone',
                   body: '<p>어떤 팀이 <b>물의 양</b>과 <b>발포비타민 양</b>을 함께 바꿨더니 열리는 시간이 달라졌어요.</p>',
@@ -278,7 +317,7 @@
                 // 우리 팀 계획 + 🔮 예측 = 폰 응답 장 (물음 하나): 바꿀 것은 '발포비타민 양' 하나 (2026-12-11 선생님 '물의 양 대신 발포비타민의 양으로 하고 어느정도 오차를 허용')
                 { kind: 'ask', min: 3, title: '우리 팀 실험 계획 🔮', key: 'plan-t1', mode: 'phone',
                   body: '<p>바꿀 것은 <b>발포비타민 양</b> 하나뿐이에요</p><p class="ls-aside">🔒 같게 둘 것: 💧 물의 양 · 🌡 물 온도 · 뚜껑 닫는 법</p>',
-                  ask: '① → ② 로 바꾸면 열리는 시간이 길어질까요, 짧아질까요? 왜?',
+                  ask: '발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요? 왜?',
                   note: '모든 팀이 ‘발포비타민 양’(예: ½ 알 → 1 알)만 바꿔요. 알을 더 넣으면 통 안에서 기체가 모일 자리도 조금 달라져요. 똑같이 맞출 수 없어 생기는 차이는 <b>오차</b>로 받아들이고, 결론에서 ‘오차가 생긴 까닭’으로 말해 보게 해요. 필름통은 쟁반 위에 뚜껑이 위로 가게 두고, 물은 5~15 mL로, 매번 뚜껑 테두리 물기를 닦고 끝까지 닫아야 오차가 줄어요.<br>👥 팀 사이 물음: “같은 것을 바꾼 두 팀의 예측이 달라요. 누구 까닭이 더 그럴듯할까요?”' },
                 // 📱 측정 장 (2026-11-23 '폰은 응답만'): 이 장을 띄운 동안 팀 폰이 측정 화면 — '이렇게 재요'를 그림 흐름으로 이 장 안에
                 { kind: 'how', min: 10, title: '📱 이제 폰으로 재요', key: 'do-t1', mode: 'phone',
@@ -312,7 +351,7 @@
                   note: '폰은 ‘질량’ 퀴즈(팀 점수)예요. 틀린 보기 둘은 흔한 생각이에요: “통 안에 든 물은 로켓이 아니다”, “물이 기체를 더 만든다(위 통 물은 발포비타민과 만나지 않아요)”. 높이가 어떻게 될지는 정답으로 말하지 말고 다음 장 예측으로 넘겨요.' },
                 { kind: 'ask', min: 3, title: '우리 팀 실험 계획 🔮', key: 'plan-t2', mode: 'phone',
                   body: '<p>바꿀 것은 <b>몸체 질량</b>(위 필름통의 물) 하나예요</p><p class="ls-aside">🔒 같게 둘 것: 발사용 통의 물 · 발포비타민 양</p>',
-                  ask: '① → ② 로 바꾸면 로켓이 더 높이 올라갈까요, 덜 올라갈까요? 왜?',
+                  ask: '위 필름통의 물을 0 → 10 mL로 늘리면 로켓은 더 높이 올라갈까요, 덜 올라갈까요? 왜?',
                   note: '모든 팀이 ‘몸체 질량’(위 필름통의 물, 예: 0 mL → 10 mL)만 바꿔요. 발사용 통의 물의 양과 발포비타민 양은 1차시 기본값 그대로 같게 둬요. 위 필름통 뚜껑을 꼭 닫아 물이 새지 않게 해 주세요.<br>👥 팀 사이 물음: “위 필름통에 물을 더 넣은 팀과 덜 넣은 팀, 어느 로켓이 더 높이 올라갔을까요? 왜 그럴까요?”' },
                 // 📱 측정 장: 2차시 발사·촬영·세 곳 누르기 — '이렇게 찍고 재요'와 '%로 재는 까닭'을 그림 흐름으로 이 장 안에
                 { kind: 'how', min: 10, title: '📱 이제 폰으로 쏘아요', key: 'do-t2', mode: 'phone',

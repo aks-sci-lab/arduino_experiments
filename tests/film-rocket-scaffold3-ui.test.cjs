@@ -78,8 +78,7 @@ test('로켓: 예측을 골라야 다음·늦게 고른 팀 5점', { skip: !chro
             if (scr === 't2-var') { app.db.docs.get('labClasses/' + c2.space).stage = 3; await C.waitForFunction(() => !/🔒/.test([...document.querySelectorAll('button')].filter(b => /2차시/.test(b.textContent))[0].textContent), null, { timeout: 15000 }); }
             await C.evaluate(s => { window.scrollTo(0, 0); window.__filmRocket.show(s); }, scr); await go(C, scr);
             assert.equal(await C.isDisabled('.ev-screen .ev-next[data-go]'), true, scr + ': 바꿀 것 고르기 전 꺼짐');
-            await C.click('.ev-choice[data-k="' + k + '"]');
-            await C.waitForSelector('[data-guess]');
+            await C.waitForSelector('[data-guess]');   // 바꿀 것이 하나뿐이라 바로 ① → ② (2026-12-11)
             await C.evaluate(() => window.scrollTo(0, 0));
             assert.equal(await C.isDisabled('.ev-screen .ev-next[data-go]'), true, scr + ': 예측 고르기 전 꺼짐');
             assert.match(await C.textContent('.ev-need-guess'), /예측을 골라야/);

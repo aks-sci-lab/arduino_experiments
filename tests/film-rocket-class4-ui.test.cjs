@@ -165,7 +165,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await go(A, 't1-safe');
         for (const k of ['goggle', 'face', 'away', 'wait']) await A.check('[data-safe="' + k + '"]');
         await next(A); await go(A, 't1-var');   // ⑤ q-pressure 를 건너뜀
-        await A.click('.ev-choice[data-k="tablet"]'); await A.click('[data-guess] [data-dir="down"]');
+        await A.waitForSelector('[data-plan-slot="1"]'); await A.click('[data-guess] [data-dir="down"]');
         await next(A); await go(A, 't1-cond');   // ⑤ q-control 을 건너뜀
         // ⑦ 교사 설정 2·4 (¼ 알 단위) → 폰 '½ 알', 교사 화면 고르기도 같은 이름
         assert.match(await A.textContent('.ev-pick2-card.on b'), /½ 알/);

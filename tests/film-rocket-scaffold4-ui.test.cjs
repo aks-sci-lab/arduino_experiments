@@ -66,8 +66,8 @@ test('로켓 설명 장: 압력을 ‘펑’ 장면에 잇는 장 (풀이 그림
     const s = t1[i];
     assert.ok(s.ask && s.reveal && s.revealImg && s.img);
     assert.match(s.reveal, /이산화 탄소[\s\S]*압력[\s\S]*버티는 힘/, '기체 → 압력 → 붙잡는 힘보다 커지면 펑');
-    assert.doesNotMatch(LessonSlides.render(s, false), /③ 펑/, '풀이 전에는 답 그림 없음');
-    assert.match(LessonSlides.render(s, true), /③ 펑/);
+    assert.doesNotMatch(LessonSlides.render(s, false), /③ 뚜껑이 못 버티면/, '풀이 전에는 답 그림 없음');
+    assert.match(LessonSlides.render(s, true), /③ 뚜껑이 못 버티면/);
 });
 
 test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫자·결과판 💬·반복 막대·우리 팀 물음', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
@@ -100,7 +100,7 @@ test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫
 
         // ④ 우리 팀 물음: 바꿀 것 고르기 화면에는 없고, 고른 뒤 조건·결과 화면 위에
         await show(A, 't1-var');
-        await A.click('.ev-choice[data-k="tablet"]'); await A.waitForSelector('[data-guess="t1"]');
+        await A.waitForSelector('[data-plan-slot="1"]'); await A.waitForSelector('[data-guess="t1"]');
         assert.equal(await A.locator('.ev-teamq').count(), 0, '고르는 화면에는 물음 줄 없음');
         assert.match(await A.getAttribute('[data-guess="t1"] .ev-why-in', 'placeholder'), /많이 넣으면 기체가/, '예측 까닭 보기 글도 발포비타민 팀용');
         await A.click('[data-guess="t1"] [data-dir="up"]');
@@ -146,7 +146,7 @@ test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫
 
         // ① 2차시: 몸체 질량 팀 결과 안내는 질량만, 예측 까닭 보기 글도 2차시 것
         await show(A, 't2-var');
-        await A.click('.ev-choice[data-k="mass"]'); await A.waitForSelector('[data-guess="t2"]');
+        await A.waitForSelector('[data-plan-slot="1"]'); await A.waitForSelector('[data-guess="t2"]');
         const ph = await A.getAttribute('[data-guess="t2"] .ev-why-in', 'placeholder');
         assert.match(ph, /무거우면/); assert.doesNotMatch(ph, /따뜻|거품/, '2차시 보기 글');
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t2.trials = [{ value: 0, pct: 60, method: 'film' }]; s.last2 = s.t2.trials[0]; });

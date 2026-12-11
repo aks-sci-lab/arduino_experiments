@@ -80,7 +80,7 @@ test('운영계획서 문구 그대로 (이산화 탄소·작용 반작용 띄�
 });
 
 test('처음 생각 → 지금 생각: 틀렸다가 맞게 바뀐 것만 ✨', () => {
-    const ch = M.conceptChanges({ force: 'alive', bubble: 'ok', pressure: 'empty' }, { force: 'ok', bubble: 'ok', pressure: 'bag' });
+    const ch = M.conceptChanges({ force: 'alive', bubble: 'ok', pressure: 'block' }, { force: 'ok', bubble: 'ok', pressure: 'rubber' });
     assert.deepEqual(ch.map(c => c.sparkle), [true, false, false]);
     assert.deepEqual(ch.map(c => c.changed), [true, false, true]);
 });

@@ -87,8 +87,8 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         assert.equal(await F.isVisible('#ev-score'), false);
         // 계획: A 는 발포비타민 ¾ 알 → ¼ 알 로 줄임 (2026-12-11 1차시 바꿀 것 = 발포비타민 양) + 예측
         await go(A, 'q-control'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 't1-var');
-        await A.click('.ev-choice[data-k="tablet"]'); await A.waitForSelector('[data-plan-slot="1"]');
-        await A.click('[data-plan-slot="0"] [data-pm="1"]'); await A.click('[data-plan-slot="1"] [data-pm="-1"]'); await A.click('[data-plan-slot="1"] [data-pm="-1"]');
+        await A.waitForSelector('[data-plan-slot="1"]');   // 처음 계획 ½ 알 → 1 알 (칠판 물음과 같게)
+        await A.click('[data-plan-slot="0"] [data-pm="1"]'); for (let i = 0; i < 3; i++) await A.click('[data-plan-slot="1"] [data-pm="-1"]');
         assert.deepEqual(await A.evaluate(() => window.__filmRocket.state().t1.plan), [3, 1]);
         await A.click('[data-guess] [data-dir="up"]'); await A.click('#ev-plan-send'); await go(A, 'sent');
         // 측정 장: 이미 계획했으면 안전 → 조건 (중 5 의 1차시 쪽도 '이어서 · 0번' 없음), 측정 화면에도 ⭐ 숨김
@@ -146,7 +146,7 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         await toSlide(T, /위 필름통에 물을 넣으면/);
         await go(A, 'q-mass'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');
         await toSlide(T, /우리 팀 실험 계획/);
-        await go(A, 't2-var'); await A.click('.ev-choice[data-k="mass"]'); await A.waitForSelector('[data-guess]');
+        await go(A, 't2-var'); await A.waitForSelector('[data-plan-slot="1"]'); await A.waitForSelector('[data-guess]');
         await A.click('[data-guess] [data-dir="down"]'); await A.click('#ev-plan-send'); await go(A, 'sent');
         await toSlide(T, /이제 폰으로 쏘아요/);
         await go(A, 't2-cond');

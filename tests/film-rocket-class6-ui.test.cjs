@@ -171,7 +171,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         }
         await go(C, 't2-var');
         await shot(C, 'phone-build-answer-first.png');
-        await C.click('.ev-choice[data-k="mass"]'); await C.waitForSelector('[data-guess]');
+        await C.waitForSelector('[data-plan-slot="1"]'); await C.waitForSelector('[data-guess]');
         await C.click('[data-guess] [data-dir="down"]'); await C.click('#ev-plan-send');
         await go(C, 't2-build');
         assert.equal(await C.getAttribute('[data-build="body"]', 'aria-pressed'), 'true', '만들던 칸은 그대로');

@@ -82,7 +82,7 @@ test('설명 화면 ↔ 학생 폰: 👀 띠·답 가리기·풀이 열기, 설�
         await go(A, 'think-intro');
         await next(A); await go(A, 'think-all');
         // 수업에서는 '힘' 장만 지났음 (2026-12-11 장 하나에 물음 하나) → 혼자 흐름에서 남은 둘을 고르면 처음 생각 요약
-        for (const [cc, k] of [['bubble', 'air'], ['pressure', 'empty']]) await A.click('.ev-think1[data-c="' + cc + '"] .ev-choice[data-k="' + k + '"]');
+        for (const [cc, k] of [['bubble', 'air'], ['pressure', 'block']]) await A.click('.ev-think1[data-c="' + cc + '"] .ev-choice[data-k="' + k + '"]');
         await A.waitForFunction(() => !document.querySelector('[data-lesson-answer="force"]').classList.contains('cs-ans-hide'), null, { timeout: 15000 });
         assert.match(await A.textContent('[data-lesson-answer="force"]'), /운동 상태를 바꾸는 원인/);
         assert.match(await A.textContent('[data-lesson-answer="force"]'), /쉬운 말 · 원인 = 어떤 일이 일어나게 한 까닭/, '초3 쉬운 말');

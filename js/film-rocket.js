@@ -645,8 +645,8 @@
     // 계획 장(🔮)에서 프로젝터 물음과 폰 화면을 잇는 한 줄 (2026-12-07 MCP 가상 학생 시범: 앞 화면은 '①→② 로 바꾸면?' 인데 폰은 변인 통제 퀴즈부터라 헷갈림)
     //  점수·SEQ 순서·흐름은 그대로, 선생님이 계획 장을 띄운 동안만
     var SEQ_LINE = {
-        'plan-t1': { 't1-var': '🔮 앞 화면 물음: ① → ② 로 바꾸면 열리는 시간이 길어질까요, 짧아질까요?' },
-        'plan-t2': { 't2-var': '🔮 앞 화면 물음: ① → ② 로 바꾸면 로켓이 더 높이 올라갈까요, 덜 올라갈까요?' }
+        'plan-t1': { 't1-var': '🔮 앞 화면 물음: 발포비타민 양을 바꾸면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요?' },
+        'plan-t2': { 't2-var': '🔮 앞 화면 물음: 위 필름통의 물을 바꾸면 로켓은 더 높이 올라갈까요, 덜 올라갈까요?' }
     };
     function seqLine(id) {
         if (!following()) return '';
@@ -1130,6 +1130,9 @@
             // 계획이 없는 예전 기록: 이미 잰 값 두 가지가 있으면 그것을 ① · ② 로 (조건 화면 ①·② 카드에서 고를 수 있게)
             var seen = []; (p.trials || []).forEach(function (t) { if (vals.indexOf(t.value) >= 0 && seen.indexOf(t.value) < 0) seen.push(t.value); });
             if (seen.length >= 2) { p.plan = [seen[0], seen[1]]; return p.plan; }
+            // 처음 계획은 칠판 물음과 같은 예시로 (2026-12-11 선생님 '화면은 ½ 알과 1 알인데 폰에는 1 알과 ¾ 알'): 발포비타민 ½ 알 → 1 알, 위 필름통 물 0 → 10 mL
+            var EX = { tablet: [2, 4], mass: [0, 10] }[p.changed];
+            if (!seen.length && EX && vals.indexOf(EX[0]) >= 0 && vals.indexOf(EX[1]) >= 0) { p.plan = EX.slice(); return p.plan; }
             var v1 = seen.length ? seen[0] : vals.indexOf(p.base[p.changed]) >= 0 ? p.base[p.changed] : vals[0];
             var i1 = vals.indexOf(v1);
             var v2 = vals.length > 1 ? vals[i1 + 1 < vals.length ? i1 + 1 : i1 - 1] : v1;
@@ -1200,16 +1203,19 @@
             // 바꿀 것 (2026-12-11 선생님 '물의 양 대신 발포비타민의 양으로 하고 어느정도 오차를 허용하는게 좀 더 현실적'): 1차시 발포비타민 양 하나, 2차시 '2는 발사체의 물의 양만 조절' → 몸체 질량(위 필름통의 물) 하나
             var keys = part === 't1' ? ['tablet'] : ['mass'];
             if (p.changed && keys.indexOf(p.changed) < 0 && defs[p.changed]) keys = keys.concat([p.changed]);
+            // 바꿀 것이 하나뿐이면 고르는 단추 없이 바로 ① → ② 정하기 (2026-12-11 선생님 '이 창은 필요 없어진거 같은데')
+            var single = keys.length === 1;
+            if (single && !p.changed && defs[keys[0]]) { p.changed = keys[0]; p.plan = null; var pl0 = ensurePlan(part); p.value = pl0 ? pl0[0] : p.base[p.changed]; p.guess = null; changed(); d = defs[p.changed]; plan = ensurePlan(part); okP = planOk(part); okG = hasGuess(part); }
             var planHtml = d && plan && d.values.length > 1
                 ? '<div class="ev-plan" data-plan="' + part + '"><h3>🎯 어떻게 바꿔서 비교할까요? <small>(① → ②)</small></h3>' +
                     // ① · ② 를 그림으로 나란히 (2026-11-29): 무엇이 얼마나 바뀌는지 한눈에
                     '<div class="ev-plan-row ev-pics">' + picSlot(p.changed, d, plan, 0) + '<span class="ev-plan-arr" aria-hidden="true">→</span>' + picSlot(p.changed, d, plan, 1) +
                     '</div><p class="ev-no" role="alert" id="ev-plan-same"' + (okP ? ' hidden' : '') + '>✋ ①과 ②는 <b>서로 다른 값</b>으로 정해요. + 나 − 를 눌러 바꿔요.</p></div>'
                 : '';
-            var html = '<h2>🔒 ' + esc(title) + '</h2>' + (p.changed ? '<p class="ev-small"><b>한 가지만 바꾸기(변인 통제)</b> · 나머지는 같게 🔒</p>' : '<p><b>한 가지만 바꾸기(변인 통제)</b>: 바꿀 조건을 <b>하나</b> 고르고 ① → ② 를 정해요. 나머지는 같게 🔒 잠가요.</p>') +
-                '<div class="ev-choices' + (p.changed ? ' ev-var-compact' : '') + '">' + keys.map(function (k) {
+            var html = '<h2>🔒 ' + esc(single && d ? '바꿀 것: ' + (d.short || d.name) : title) + '</h2>' + (p.changed ? '<p class="ev-small"><b>한 가지만 바꾸기(변인 통제)</b> · 나머지는 같게 🔒</p>' : '<p><b>한 가지만 바꾸기(변인 통제)</b>: 바꿀 조건을 <b>하나</b> 고르고 ① → ② 를 정해요. 나머지는 같게 🔒 잠가요.</p>') +
+                (single ? '' : '<div class="ev-choices' + (p.changed ? ' ev-var-compact' : '') + '">' + keys.map(function (k) {
                     return '<button type="button" class="ev-choice' + (p.changed === k ? ' on' : '') + '" data-k="' + k + '">' + (p.changed === k ? '🔓 ' : '') + esc(defs[k].short || defs[k].name) + ' 바꾸기</button>';
-                }).join('') + '</div>' +
+                }).join('') + '</div>') +
                 planHtml +
                 // 🔮 예측은 ① → ② 바로 아래, ①≠② 와 방향을 골라야 [다음 →]
                 (p.changed ? guessBlock(part, d) : '') +
@@ -1231,7 +1237,8 @@
                     if (ok2 && need) need.remove();
                     else if (!ok2 && need) need.textContent = ok1 ? '🔮 예측을 골라야 다음으로 가요' : '✋ ①과 ②를 서로 다른 값으로 정해야 다음으로 가요';
                 };
-                el.querySelector('.ev-choices').addEventListener('click', function (e) {
+                var vc = el.querySelector('.ev-choices:not(.ev-guess .ev-choices)');
+                if (vc && !vc.closest('.ev-guess')) vc.addEventListener('click', function (e) {
                     var b = e.target.closest('[data-k]'); if (!b) return;
                     if (p.changed !== b.dataset.k) { p.changed = b.dataset.k; p.plan = null; var pl = ensurePlan(part); p.value = pl ? pl[0] : p.base[p.changed]; p.guess = null; changed(); }
                     show(st.screen, { back: true });

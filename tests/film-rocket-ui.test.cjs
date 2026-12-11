@@ -106,7 +106,7 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         await next(A); await go(A, 'q-pressure');
         await quiz(A, false);                         // 10점 → 20점
         await go(A, 't1-var');
-        await A.click('.ev-choice[data-k="tablet"]');
+        await A.waitForSelector('[data-plan-slot="1"]');
         await A.waitForSelector('.ev-stepper.locked');
         assert.match(await A.textContent('.ev-screen'), /🔒 물의 온도/);
         assert.equal(await A.isDisabled('.ev-screen .ev-next[data-go]'), true, '🔮 예측을 골라야 다음');
@@ -286,14 +286,14 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         const next = () => P.locator('.ev-screen .ev-next:not([disabled])[data-go]').last().click();
         await P.goto(ROOT + 'projects/film-rocket.html');
         await go('enter'); await P.fill('#ev-name', '혼자 가족'); await P.click('#ev-start'); await go('think-intro');
-        await next(); await go('think-all'); for (const [c, k] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'empty']]) await P.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
+        await next(); await go('think-all'); for (const [c, k] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'block']]) await P.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
         await P.click('[data-stage="t2"]'); await go('t2-intro');
         await next(); await go('t2-build'); await P.click('#ev-build-done');   // 2026-11-27 🛠 만들기 (혼자 하는 화면은 체크 없이도 다음)
         await go('q-action'); await P.click('.ev-choice[data-k="ok"]'); await next();
         // 2026-11-23 '✏️ 로켓 설계 기록' 은 뺌 — 발사 전 퀴즈 다음은 바로 mass 퀴즈
         await go('q-mass'); await P.click('.ev-choice[data-k="ok"]'); await next();
-        await go('t2-var'); await P.click('.ev-choice[data-k="mass"]');
-        for (const [slot, n] of [[0, 2], [1, 2]]) for (let k = 0; k < n; k++) await P.click('[data-plan-slot="' + slot + '"] [data-pm="1"]');   // ① 2개 → ② 3개
+        await go('t2-var'); await P.waitForSelector('[data-plan-slot="1"]');
+        for (const [slot, n] of [[0, 2], [1, 1]]) for (let k = 0; k < n; k++) await P.click('[data-plan-slot="' + slot + '"] [data-pm="1"]');   // 처음 0 → 10 mL 에서 ① 10 mL → ② 15 mL
         await P.click('[data-guess] [data-dir="up"]'); await next();
         await go('t2-cond');   // ①·② 카드 (2026-11-29): 덜 잰 ① 이 골라져 있음
         assert.match(await P.textContent('.ev-pick2-card.on b'), /10 mL/);

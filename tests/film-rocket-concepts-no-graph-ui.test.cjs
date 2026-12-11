@@ -64,7 +64,7 @@ test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 �
         // 2026-12-11 장 하나에 물음 하나: 장마다 그 물음만 → 고르면 ✅ 보냈어요 → 풀이를 열면 그 정의
         const defs = { force: /힘의 과학적 정의[\s\S]*운동 상태를 바꾸는 원인/, bubble: /기체 발생의 과학적 정의[\s\S]*새로운 기체/, pressure: /압력의 과학적 정의[\s\S]*일정한 넓이에 작용하는 힘/ };
         const open = [];
-        for (const [i, [key, k]] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'empty']].entries()) {
+        for (const [i, [key, k]] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'block']].entries()) {
             Object.assign(doc(), { lesson: { on: true, stage: 'think', i: i + 1, key, reveal: false, mode: 'phone' } });
             await A.waitForSelector('.ev-think1[data-c="' + key + '"] .ev-choices', { timeout: 15000 });
             assert.equal(await A.locator('.ev-think1 .ev-choices').count(), 1, key + ' 물음 하나');
