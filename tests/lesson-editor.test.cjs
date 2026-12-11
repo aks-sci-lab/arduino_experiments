@@ -37,7 +37,7 @@ test('고친 자료: 글 고치기·숨기기·새 장·순서 → 저장 모양
     // 2026-12-09: 들어가기가 3장(처음 생각 세 가지 한 장)이 되어 key 장 셋이 있는 '정리' 단계로 확인
     const think = R.stages.end;
     assert.deepEqual(think.map(e => e.ref), ['k:end-think', 'k:end-cause', 'k:card']);
-    assert.deepEqual(R.stages.think.map(e => e.ref), ['s:think:0', 'k:force', 'k:accel', 'k:pressure', 's:think:4'], '들어가기 5장 (2026-12-11 장 하나에 물음 하나)');
+    assert.deepEqual(R.stages.think.map(e => e.ref), ['s:think:0', 'k:force', 'k:bubble', 'k:pressure', 's:think:4'], '들어가기 5장 (2026-12-11 장 하나에 물음 하나)');
     const of1 = def.stages.end[1].title, of2 = def.stages.end[2].title;
     think[1].set.title = '힘이란 <b>무엇</b>일까?';
     think[1].set.body = '<p>공을 <b>차요</b></p><script>alert(1)</script>';

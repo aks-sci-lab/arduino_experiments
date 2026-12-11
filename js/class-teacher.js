@@ -968,19 +968,19 @@
     // — 단계를 열자마자·① 을 반복해 재는 동안에는 띄우지 않음
     function stillRows(c, joined, part, cur) {
         if (!part) return [];
-        var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
+        var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|mass|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
         return joined.filter(function (r) { return (r.kinds && r.kinds[part] || 0) === 1 && (past || (cur && r.doneStage === cur)); });
     }
     function zeroRows(c, joined, part) {
         var L = c && c.lesson, k = L && L.on ? L.key || '' : '';
-        var parts = /^(end-|card)/.test(k) ? ['t1', 't2'] : part === 't1' && /^(ch-t1|build|action|plan-t2|do-t2|ch-t2)/.test(k) ? ['t1'] : part === 't2' && k === 'ch-t2' ? ['t2'] : [];
-        if (/^(build|action|plan-t2|do-t2|ch-t2)/.test(k) && part === 't2') parts = ['t1'];
+        var parts = /^(end-|card)/.test(k) ? ['t1', 't2'] : part === 't1' && /^(ch-t1|build|action|mass|plan-t2|do-t2|ch-t2)/.test(k) ? ['t1'] : part === 't2' && k === 'ch-t2' ? ['t2'] : [];
+        if (/^(build|action|mass|plan-t2|do-t2|ch-t2)/.test(k) && part === 't2') parts = ['t1'];
         return joined.filter(function (r) { return parts.some(function (p) { return !(r.kinds && r.kinds[p]); }) && parts.length; });
     }
     // 📏 두 값은 쟀지만 한 번만 잰 값이 있는 팀 (요약 '값 가짓수' 뒤 '*', 6차 중 6) — 측정 시간이 끝난 뒤에만
     function repRows(c, joined, part, cur) {
         if (!part) return [];
-        var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
+        var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|mass|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
         return joined.filter(function (r) { return r.kinds && r.kinds.rep && r.kinds.rep[part] && (past || (cur && r.doneStage === cur)); });
     }
     // 🆕 수업 중에 새로 들어온 팀 (다른 팀보다 5분 넘게 늦게, 들어온 지 5분 안) — 앞 내용을 놓쳤을 수 있음

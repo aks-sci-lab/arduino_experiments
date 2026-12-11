@@ -23,15 +23,15 @@ function rocketDef() {
 test('설명 장: ① 한 번 → ② 한 번 → 견줘요 (2026-12-06 평균 뺌), 계획 장 보기에서 물의 온도 빠짐', () => {
     const all = Object.values(rocketDef().stages).flat();
     const d1 = all.find(s => s.key === 'do-t1'), d2 = all.find(s => s.key === 'do-t2');
-    assert.match(d1.flow[0].t, /①[\s\S]*한 번 재요/);
-    assert.match(d1.flow[1].t, /하나만 바꿔[\s\S]*②[\s\S]*한 번 재요/);
-    assert.match(d1.flow[2].t, /① ↔ ②[\s\S]*견줘요/);
-    assert.match(d1.flow[0].img, /①/); assert.match(d1.flow[1].img, /②/);
+    assert.match(d1.flow[0].t, /넣고 닫자마자[\s\S]*‘펑’까지 재요/);
+    assert.match(d1.flow[1].t, /발포비타민 양만[\s\S]*다시 재요/);
+    assert.match(d1.flow[2].t, /어느 쪽이[\s\S]*먼저 ‘펑’/);
+    assert.match(d1.flow[0].img, /½ 알/); assert.match(d1.flow[1].img, /1 알/);   // 2026-12-11 ① ② 번호는 흐름 칸 머리에
     assert.match(d1.flow[2].img, /①[\s\S]*②/, '막대 그림 위에도');
     for (const s of [d1, d2]) assert.doesNotMatch(JSON.stringify(s), /평균|3번/, s.key + ' 평균·3번 없음');
     assert.match(d2.body, /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/);
     const plan = all.find(s => s.key === 'plan-t1');
-    assert.doesNotMatch(plan.body.replace(/물 온도는 늘 같게/, ''), /온도/, '바꿀 것 보기에 물의 온도 없음');
+    assert.doesNotMatch(plan.body.replace(/<p class="ls-aside">🔒 같게 둘 것[^<]*<\/p>/, ''), /온도/, '바꿀 것 보기에 물의 온도 없음 (같게 둘 것 줄에는 있음)');
     // 교사 예비 실험 값 칸에서도 물의 온도 범위를 뺌
     assert.doesNotMatch(fs.readFileSync(path.join(REPO, 'js', 'class-teacher.js'), 'utf8'), /\['tempMin'/);
 });
@@ -148,7 +148,7 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         // ===== 교사 4K 150 %: 설명 장 '이제 폰으로 재요' · '쏘아요' =====
         const c = await app.post({ action: 'createClass', ban: 6, mode: 'team', nTeams: 3, exp: 'rocket', stage: 4 });
         const T = await ctx({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1.5 }, 'T', true);
-        for (const [stage, key, file, re] of [['t1', 'do-t1', 'slide-do-t1-4k150.png', /①[\s\S]*한 번 재요[\s\S]*②[\s\S]*한 번 재요/], ['t2', 'do-t2', 'slide-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발/]]) {
+        for (const [stage, key, file, re] of [['t1', 'do-t1', 'slide-do-t1-4k150.png', /①[\s\S]*‘펑’까지 재요[\s\S]*②[\s\S]*다시 재요/], ['t2', 'do-t2', 'slide-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발/]]) {
             await app.post({ action: 'classLesson', space: c.space, lesson: { on: true, stage, i: stage === 't1' ? 3 : 5, key, reveal: false, mode: 'phone' }, open: [] });
             await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present'); await T.reload();
             await T.waitForSelector('#pSlides .ls-title');

@@ -22,7 +22,7 @@ test('로켓 계산: ①·② 한 번씩이면 바로 결과를 말함 (2026-12-
     assert.doesNotMatch(one.text, /평균/, '한 번씩이면 평균이라는 말 없음');
     const st = { quiz: {}, think: { first: {}, last: {} }, t1: { trials: [] }, t2: { changed: 'mass', trials: [{ value: 0, pct: 80 }, { value: 10, pct: 55 }] }, concl: { t2: { dir: 'down', why: '무거워서' } } };
     const sm = M.summary(st, {});
-    assert.equal(sm['2차시 결과'], '낮아짐');
+    assert.equal(sm['2차시 결과'], '덜 높이');
     assert.equal(sm['2차시 까닭'], '무거워서');
     assert.equal(M.tabletLabel(2), '½ 알'); assert.equal(M.tabletLabel(4), '1 알'); assert.equal(M.tabletLabel(6), '1 ½ 알');
 });
@@ -113,14 +113,14 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await go(A, 'wait');
         // ⑧ 응답 장('힘')을 보는 중에 교사 화면 새로고침 · 두 번째 창(다른 배율) → 같은 장에서 이어 보임, 폰 답 칸 그대로 (문서를 되돌려 쓰지 않음)
         await T.keyboard.press('ArrowRight'); await go(A, 'think-all');   // 첫 장 → '힘' (2026-11-27 '폰에서 이렇게 해요'는 첫 장에 합침)
-        await T.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''));
+        await T.waitForFunction(() => /축구공/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''));
         await T.waitForTimeout(800);
         const L0 = JSON.stringify(app.db.docs.get('labClasses/' + c.space).lesson);
         await T.reload();
-        await T.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
+        await T.waitForFunction(() => /축구공/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         const T2 = await ctx({ viewport: { width: 2560, height: 1440 } }, 'T2', true);
         await T2.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present');
-        await T2.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
+        await T2.waitForFunction(() => /축구공/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         await A.waitForTimeout(2000);
         assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 'think-all', '새로고침·두 번째 창에도 폰 답 칸 그대로');
         const L1 = app.db.docs.get('labClasses/' + c.space).lesson;

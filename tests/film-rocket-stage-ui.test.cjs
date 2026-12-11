@@ -39,7 +39,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
     const notice = pg => pg.evaluate(() => { const n = document.getElementById('ev-notice'); return n && !n.hidden ? n.textContent : ''; });
     const thinkAll = async pg => {   // 생각 열기 세 문제 → 마지막 '다음'
         await next(pg); await go(pg, 'think-all');   // 2026-12-09 처음 생각 세 가지 한 화면
-        for (const [c, k] of [['force', 'have'], ['accel', 'fast'], ['pressure', 'ok']]) await pg.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
+        for (const [c, k] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'ok']]) await pg.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
         await next(pg);
     };
     try {
@@ -79,7 +79,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         assert.match(await T.textContent('#board'), /별빛가족[\s\S]*들어가기 ✓ 끝냄 · 더 재는 중/);
         await next(A); await go(A, 'locked');
         // B 도 끝내면 '모든 팀이 기다려요'
-        await B.click('.ev-think1[data-c="force"] .ev-choice[data-k="have"]'); await B.click('.ev-think1[data-c="accel"] .ev-choice[data-k="fast"]');
+        await B.click('.ev-think1[data-c="force"] .ev-choice[data-k="alive"]'); await B.click('.ev-think1[data-c="bubble"] .ev-choice[data-k="air"]');
         await B.click('.ev-think1[data-c="pressure"] .ev-choice[data-k="ok"]'); await next(B); await go(B, 'locked');
         await T.waitForFunction(() => /모든 팀이 기다려요/.test(document.getElementById('stageWait').textContent), null, { timeout: 20000 });
         assert.equal(await T.evaluate(() => document.getElementById('stageWait').classList.contains('all')), true);

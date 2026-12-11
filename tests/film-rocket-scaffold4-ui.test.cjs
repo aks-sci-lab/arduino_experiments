@@ -65,7 +65,7 @@ test('로켓 설명 장: 압력을 ‘펑’ 장면에 잇는 장 (풀이 그림
     assert.equal(t1.filter(s => /펑/.test(s.title)).length, 1, "'펑' 장은 하나");
     const s = t1[i];
     assert.ok(s.ask && s.reveal && s.revealImg && s.img);
-    assert.match(s.reveal, /이산화 탄소[\s\S]*압력[\s\S]*붙잡는 힘/, '기체 → 압력 → 붙잡는 힘보다 커지면 펑');
+    assert.match(s.reveal, /이산화 탄소[\s\S]*압력[\s\S]*버티는 힘/, '기체 → 압력 → 붙잡는 힘보다 커지면 펑');
     assert.doesNotMatch(LessonSlides.render(s, false), /③ 펑/, '풀이 전에는 답 그림 없음');
     assert.match(LessonSlides.render(s, true), /③ 펑/);
 });

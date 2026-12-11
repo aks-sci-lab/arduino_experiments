@@ -64,12 +64,14 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         await F.click('.ev-choice[data-k="ok"]');
         await go(F, 'q-action');   // 한 장에 하나 — 다음은 지금 장의 퀴즈
         assert.equal(await F.evaluate(() => window.__filmRocket.state().quiz.gas.late), true);
-        await F.click('.ev-choice[data-k="ok"]'); await go(F, 'q-mass'); await F.click('.ev-choice[data-k="ok"]'); await go(F, 'sent');
-        // 2차시 계획 장: 놓친 1차시 변인 통제 퀴즈(아직 풀이 안 열림 · 차시가 지남)를 먼저 하나
-        await lesson('t2', 2, 'plan-t2', []);
+        await F.click('.ev-choice[data-k="ok"]'); await go(F, 'sent');   // 질량은 다음 장(따로 한 장)
+        // 질량 장: 놓친 1차시 변인 통제 퀴즈(아직 풀이 안 열림 · 차시가 지남)를 먼저 하나 → 그 장의 질량 물음
+        await lesson('t2', 2, 'mass', []);
         await go(F, 'q-control');
         assert.match(await F.textContent('.ev-late'), /⏪ 지나간 문제예요 · 지금 골라요/);
         await F.click('.ev-choice[data-k="ok"]');
+        await go(F, 'q-mass'); await F.click('.ev-choice[data-k="ok"]'); await go(F, 'sent');
+        await lesson('t2', 3, 'plan-t2', []);
         await go(F, 't2-var');
         // 하 5: 계획 단추 '다음 →'
         assert.match(await F.textContent('#ev-plan-send'), /다 정했어요 · 다음 →/);
@@ -135,12 +137,12 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
             teams.forEach(t => { data[t.jo] = { quiz: { action: { picks: ['ok'] }, mass: { picks: ['ok'] } } }; });
             const tl = A.tally('rocket', 'action', teams, data, M), box = document.createElement('div');
             box.className = 'ls-answers'; box.innerHTML = A.render(tl, true); document.querySelector('#pSlides .ls-text').appendChild(box);
-            const g = box.querySelector('.ls-ans-cols'), t = [...box.querySelectorAll('.ls-bar-t')];
-            const r = { n2: g.classList.contains('n2'), minRatio: Math.min(...t.map(e => e.getBoundingClientRect().width / (e.closest('.ls-bar').getBoundingClientRect().width))), tall: Math.max(...t.map(e => e.getBoundingClientRect().height / (parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.2))) };
+            const t = [...box.querySelectorAll('.ls-bar-t')];   // 2026-12-11 작용 반작용·질량은 장이 나뉘어 두 칸 모음 없음 — 한 퀴즈 막대
+            const r = { n: t.length, minRatio: Math.min(...t.map(e => e.getBoundingClientRect().width / (e.closest('.ls-bar').getBoundingClientRect().width))), tall: Math.max(...t.map(e => e.getBoundingClientRect().height / (parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.2))) };
             box.remove(); return r;
         });
-        assert.equal(cols.n2, true);
-        assert.ok(cols.minRatio > 0.95, '보기 글이 막대 칸 전체 폭: ' + cols.minRatio);
+        assert.equal(cols.n, 3, '보기 셋');
+        // (두 칸 모음이 없어져 '보기 글 = 막대 칸 전체 폭' 검사는 뺌 — 한 퀴즈 막대는 글·막대가 나란히)
         assert.ok(cols.tall <= 2.1, '세로로 길게 줄바꿈 안 함 (보기 글 ' + cols.tall.toFixed(1) + '줄)');
 
         // ===== 하 5: 발표 보기를 닫았다 다시 열면 그 자리 (정리 첫 장으로 되돌아가지 않음) =====

@@ -50,14 +50,7 @@
             var g = choiceGroup('', c.opts, function (p) { return p.think && p.think.first && p.think.first[key]; }, list);
             return { kind: 'choice', groups: [g], answered: g.answered, total: total };
         }
-        // 합친 장 (2026-11-27 분량 조절): 2차시 '로켓은 왜 솟고, 무거우면?' = 작용 반작용 + 질량 퀴즈 두 칸
-        if (key === 'action' && M.QUIZ && M.QUIZ.mass) {
-            var qs = ['action', 'mass'].map(function (k) {
-                return choiceGroup(M.QUIZ[k].word || '', M.QUIZ[k].opts, function (p) { var z = p.quiz && p.quiz[k]; return z && z.picks && z.picks[0]; }, list);
-            });
-            var both = list.filter(function (p) { return ['action', 'mass'].every(function (k) { var z = p.quiz && p.quiz[k]; return z && z.picks && z.picks.length; }); }).length;
-            return { kind: 'choice', groups: qs, answered: both, total: total };
-        }
+        // (2026-12-11 '로켓은 왜 솟아오를까요?'·'위 필름통에 물을 넣으면?' 두 장으로 나눔 — 퀴즈 하나씩 아래 일반 경로)
         // 🔮 우리 팀 실험 계획 (plan-t1·plan-t2): 예측 칸마다 팀 수·막대(정답 없음) + 팀마다 바꾼 것 ① → ② · 까닭
         var pm = /^plan-(t[12])$/.exec(key);
         if (pm) {

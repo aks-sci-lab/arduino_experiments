@@ -68,18 +68,19 @@ test('퀴즈 점수: 처음 10점, 두 번째 5점, 그 뒤 0점 → 팀 점수'
 
 test('운영계획서 문구 그대로 (이산화 탄소·작용 반작용 띄어 씀)', () => {
     assert.equal(M.DEF.force, '힘 = 물체의 모양이나 운동 상태를 바꾸는 원인');
-    assert.equal(M.DEF.accel, '가속도 = 속도가 변하는 정도');
+    assert.equal(M.DEF.bubble, '기체 발생 = 물질이 반응해 처음에 없던 새로운 기체가 생기는 것');   // 2026-12-11 가속도 장 → 기체 발생
+    assert.equal(/가속도/.test(JSON.stringify([M.DEF, M.QUIZ, M.CONCEPTS])), false, '가족 로켓에서 가속도 말을 뺌');
     assert.equal(M.DEF.pressure, '압력 = 일정한 넓이에 작용하는 힘');
     assert.match(M.DEF.gas, /이산화 탄소가 닫힌 필름통 안에 쌓여 압력이 커지고/);
     assert.match(M.DEF.control, /한 가지만 바꾸고 나머지는 같게 한다/);
     assert.match(M.DEF.action, /기체가 뚜껑과 컵 로켓을 위로 밀어 올리면\(작용\), 필름통은 같은 크기의 힘으로 바닥 쪽으로 밀린다\(반작용\)/);
-    assert.match(M.DEF.design, /질량이 작을수록 가속도가 커지는/);
+    assert.match(M.DEF.design, /재어 보고 알아본다/);   // 효과 방향을 사실로 말하지 않음
     const all = JSON.stringify([M.DEF, M.QUIZ, M.CONCEPTS, M.WHY]);
     assert.equal(/이산화탄소|작용반작용/.test(all), false);
 });
 
 test('처음 생각 → 지금 생각: 틀렸다가 맞게 바뀐 것만 ✨', () => {
-    const ch = M.conceptChanges({ force: 'have', accel: 'ok', pressure: 'push' }, { force: 'ok', accel: 'ok', pressure: 'air' });
+    const ch = M.conceptChanges({ force: 'alive', bubble: 'ok', pressure: 'empty' }, { force: 'ok', bubble: 'ok', pressure: 'bag' });
     assert.deepEqual(ch.map(c => c.sparkle), [true, false, false]);
     assert.deepEqual(ch.map(c => c.changed), [true, false, true]);
 });
