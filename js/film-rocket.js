@@ -959,8 +959,8 @@
         return function () {
             // 정리: 다시 풀기 = 정의 퀴즈 (처음 고른 것 = 지금 생각)
             var qk = 'end_' + c.key, q = st.quiz[qk] || { tries: 0, correct: false, picks: [] }, done = q.correct || q.tries >= 3;
-            if (q.tries && held(qk)) return { html: '<p class="ev-kicker">⭐ 다시 풀기 · 정의 퀴즈</p><h2>' + esc(c.q) + '</h2>' + heldChoices(c.opts, q.picks) + HOLD_TXT + nav(next, '다음 →') };
-            var html2 = '<p class="ev-kicker">⭐ 다시 풀기 · 정의 퀴즈</p><h2>' + esc(c.q) + '</h2>' +
+            if (q.tries && held(qk)) return { html: '<p class="ev-kicker">⭐ 다시 풀기 · 생각 퀴즈</p><h2>' + esc(c.q) + '</h2>' + heldChoices(c.opts, q.picks) + HOLD_TXT + nav(next, '다음 →') };
+            var html2 = '<p class="ev-kicker">⭐ 다시 풀기 · 생각 퀴즈</p><h2>' + esc(c.q) + '</h2>' +
                 '<div class="ev-choices">' + c.opts.map(function (o) {
                     var cls = q.picks.indexOf(o.k) >= 0 ? (o.k === 'ok' ? ' right' : ' wrong') : '';
                     return '<button type="button" class="ev-choice' + cls + '" data-k="' + o.k + '"' + (done ? ' disabled' : '') + '>' + esc(o.t) + '</button>';
@@ -1024,11 +1024,11 @@
         } };
     };
 
-    // 정의 퀴즈 (점수): 고르면 맞음/틀림, 틀리면 다시 (두 번째 5점)
+    // ⭐ 생각 퀴즈 (점수, 2026-12-11 선생님 '이건 정의를 묻는 퀴즈가 아니야' → '정의 퀴즈' 이름을 바꿈): 고르면 맞음/틀림, 틀리면 다시 (두 번째 5점)
     function quizScreen(key, next, kicker) {
         return function () {
             var Q = M.QUIZ[key], q = st.quiz[key] || { tries: 0, correct: false, picks: [] }, chg = changingNow(key) && q.tries === 1;
-            if (chg) return { html: '<p class="ev-kicker">⭐ 정의 퀴즈' + (kicker ? ' · ' + esc(kicker) : '') + '</p><h2>' + esc(Q.q) + '</h2>' + CHANGE_TXT +
+            if (chg) return { html: '<p class="ev-kicker">⭐ 생각 퀴즈' + (kicker ? ' · ' + esc(kicker) : '') + '</p><h2>' + esc(Q.q) + '</h2>' + CHANGE_TXT +
                 '<div class="ev-choices">' + Q.opts.map(function (o) { return '<button type="button" class="ev-choice' + (q.picks[0] === o.k ? ' on' : '') + '" data-k="' + o.k + '">' + esc(o.t) + '</button>'; }).join('') + '</div>',
                 mount: function (el) {
                     el.querySelector('.ev-choices').addEventListener('click', function (e) {
@@ -1038,10 +1038,10 @@
                         st.changing = null; changed(); show(st.screen, { back: true });
                     });
                 } };
-            if (q.tries && held(key)) return { html: '<p class="ev-kicker">⭐ 정의 퀴즈' + (kicker ? ' · ' + esc(kicker) : '') + '</p><h2>' + esc(Q.q) + '</h2>' + heldChoices(Q.opts, q.picks) + HOLD_TXT + nav(next, '다음 →') };
+            if (q.tries && held(key)) return { html: '<p class="ev-kicker">⭐ 생각 퀴즈' + (kicker ? ' · ' + esc(kicker) : '') + '</p><h2>' + esc(Q.q) + '</h2>' + heldChoices(Q.opts, q.picks) + HOLD_TXT + nav(next, '다음 →') };
             var last = q.picks[q.picks.length - 1];
             var done = q.correct || q.tries >= 3;
-            var html = '<p class="ev-kicker">⭐ 정의 퀴즈' + (kicker ? ' · ' + esc(kicker) : '') + '</p><h2>' + esc(Q.q) + '</h2>' +
+            var html = '<p class="ev-kicker">⭐ 생각 퀴즈' + (kicker ? ' · ' + esc(kicker) : '') + '</p><h2>' + esc(Q.q) + '</h2>' +
                 '<div class="ev-choices">' + Q.opts.map(function (o) {
                     var cls = q.picks.indexOf(o.k) >= 0 ? (o.k === 'ok' ? ' right' : ' wrong') : '';
                     return '<button type="button" class="ev-choice' + cls + '" data-k="' + o.k + '"' + (done ? ' disabled' : '') + '>' + esc(o.t) + '</button>';
@@ -1921,7 +1921,7 @@
 
     // ===== 4 정리 =====
     SCREENS['end-intro'] = function () {
-        return { html: '<h2>📝 정리</h2>' + card('<p>처음에 풀었던 <b>힘·기체 발생·압력</b> 문제를 다시 풀어요.</p><p>이번에는 <b>정의 퀴즈</b>라서 맞히면 점수가 올라요! 마지막에 처음 생각과 나란히 비교해요.</p>') + nav('end-force', '다시 풀기 →') };
+        return { html: '<h2>📝 정리</h2>' + card('<p>처음에 풀었던 <b>힘·기체 발생·압력</b> 문제를 다시 풀어요.</p><p>이번에는 <b>점수가 있는 퀴즈</b>라서 맞히면 점수가 올라요! 마지막에 처음 생각과 나란히 비교해요.</p>') + nav('end-force', '다시 풀기 →') };
     };
     SCREENS['end-force'] = conceptScreen(M.CONCEPTS[0], 'end-bubble');
     SCREENS['end-bubble'] = conceptScreen(M.CONCEPTS[1], 'end-pressure');
