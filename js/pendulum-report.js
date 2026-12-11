@@ -18,7 +18,6 @@
         group: null, items: [], excluded: [], fresh: {},
         pollTimer: null, polling: false, fails: 0, lastOk: null, lastNew: null
     };
-    var chart = null;
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function fmt(v, d) { return Number.isFinite(v) ? v.toFixed(d) : '--'; }
@@ -298,35 +297,22 @@
             '<li>오차율 = (g − 기준값) ÷ 기준값 × 100 = (' + fmt(fit.g, 3) + ' − ' + fmt(gRef(), 3) + ') ÷ ' + fmt(gRef(), 3) + ' × 100 = ' + fmt(fit.gError, 2) + ' %</li></ol>';
     }
     function drawChart(pts, fit, far) {
-        if (typeof Chart === 'undefined') return;
-        var data = pts.map(function (p) { return { x: p.L, y: p.T * p.T, T: p.T }; });
-        var col = pts.map(function (p) { return far && p.id === far.id ? '#c62828' : '#1565c0'; });
-        var ds = [{ type: 'scatter', label: '측정 (L, T²)', data: data, backgroundColor: col, borderColor: col, pointRadius: 6, pointHoverRadius: 8 }];
+        // 공통 그래프(js/lab-chart.js). 많이 벗어난 점은 빨강
+        var ds = [{
+            label: '측정 (L, T²)', line: false, dots: 6, color: '#1565c0',
+            pts: pts.map(function (p) { return { x: p.L, y: p.T * p.T, T: p.T, color: far && p.id === far.id ? '#c62828' : undefined }; })
+        }];
         if (fit) {
             var xs = pts.map(function (p) { return p.L; });
             var x0 = Math.min(0, -fit.d, Math.min.apply(null, xs)), x1 = Math.max.apply(null, xs) * 1.05;
-            ds.push({ type: 'line', label: '최소제곱 직선', data: [{ x: x0, y: fit.slope * x0 + fit.intercept }, { x: x1, y: fit.slope * x1 + fit.intercept }],
-                borderColor: '#0e7490', borderWidth: 2, pointRadius: 0, pointHoverRadius: 0 });
+            ds.push({ label: '최소제곱 직선', color: '#0e7490', width: 2, tip: false,
+                pts: [{ x: x0, y: fit.slope * x0 + fit.intercept }, { x: x1, y: fit.slope * x1 + fit.intercept }] });
         }
-        var cfg = {
-            data: { datasets: ds },
-            options: {
-                animation: false, responsive: true, maintainAspectRatio: false,
-                interaction: { mode: 'nearest', intersect: true },
-                plugins: {
-                    tooltip: {
-                        filter: function (it) { return it.datasetIndex === 0; },
-                        callbacks: { label: function (it) { var r = it.raw; return 'L = ' + fmt(r.x, 3) + ' m, T² = ' + fmt(r.y, 4) + ' s² (T = ' + fmt(r.T, 4) + ' s)'; } }
-                    }
-                },
-                scales: {
-                    x: { type: 'linear', title: { display: true, text: '줄 길이 L (m)' } },
-                    y: { title: { display: true, text: 'T² (s²)' }, beginAtZero: true }
-                }
-            }
-        };
-        if (chart) { chart.data = cfg.data; chart.update('none'); }
-        else chart = new Chart($('fitChart'), cfg);
+        LabChart.draw($('fitChart'), {
+            x: { label: '줄 길이 L (m)' }, y: { label: 'T² (s²)', zero: true },
+            series: ds, legend: true, title: 'T²–L 그래프', file: '진자-T2-L',
+            tip: function (p) { return 'L = ' + fmt(p.x, 3) + ' m, T² = ' + fmt(p.y, 4) + ' s² (T = ' + fmt(p.T, 4) + ' s)'; }
+        });
     }
 
     // ---------- 시작 ----------

@@ -44,32 +44,7 @@
 
     // ---------- 작은 선 그래프 ----------
     function plot(cv, series, o) {
-        o = o || {};
-        const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 300, Hh = cv.clientHeight || 150;
-        cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
-        const c = cv.getContext('2d');
-        c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
-        const all = series.flatMap(s => s.pts).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
-        const L = o.ylabel ? 44 : 6, R = 8, T = 8, B = o.xlabel ? 30 : 6;
-        if (!all.length) { c.fillStyle = '#5f6b7a'; c.font = '13px sans-serif'; c.fillText(o.empty || '자료 없음', L + 6, Hh / 2); return; }
-        let x0 = o.xmin != null ? o.xmin : Math.min(...all.map(p => p.x)), x1 = o.xmax != null ? o.xmax : Math.max(...all.map(p => p.x));
-        let y0 = o.ymin != null ? o.ymin : Math.min(...all.map(p => p.y)), y1 = o.ymax != null ? o.ymax : Math.max(...all.map(p => p.y));
-        if (x1 <= x0) x1 = x0 + 1;
-        if (y1 <= y0) { y1 += 1; y0 -= 1; }
-        if (o.pad !== false) { const pd = (y1 - y0) * 0.08; y0 -= pd; y1 += pd; }
-        const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (Hh - T - B);
-        (o.bands || []).forEach(b => { c.fillStyle = 'rgba(255,193,7,.25)'; c.fillRect(X(b.x0), T, Math.max(1, X(b.x1) - X(b.x0)), Hh - T - B); });
-        c.strokeStyle = '#e3e7ec'; c.fillStyle = '#5f6b7a'; c.font = '11px sans-serif'; c.lineWidth = 1;
-        const ticks = (a, b, n) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / n))), m = [1, 2, 5, 10].find(k => (b - a) / (st * k) <= n) * st; const out = []; for (let v = Math.ceil(a / m) * m; v <= b + 1e-9; v += m) out.push(+v.toFixed(6)); return out; };
-        if (o.ylabel) ticks(y0, y1, 5).forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - R, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(String(v), L - 4, Y(v) + 4); c.textAlign = 'left'; });
-        if (o.xlabel) { ticks(x0, x1, 6).forEach(v => { c.beginPath(); c.moveTo(X(v), T); c.lineTo(X(v), Hh - B); c.stroke(); c.fillText(String(v), X(v) - 6, Hh - B + 13); }); c.fillText(o.xlabel, W - R - c.measureText(o.xlabel).width, Hh - 3); }
-        if (o.ylabel) { c.save(); c.translate(11, (Hh - B + T) / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(o.ylabel, 0, 0); c.restore(); }
-        series.forEach(s => {
-            const ps = s.pts.filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
-            c.strokeStyle = c.fillStyle = s.color; c.lineWidth = s.width || 2;
-            if (!s.noLine) { c.beginPath(); ps.forEach((p, i) => (i ? c.lineTo(X(p.x), Y(p.y)) : c.moveTo(X(p.x), Y(p.y)))); c.stroke(); }
-            if (s.dots) ps.forEach(p => { c.beginPath(); c.arc(X(p.x), Y(p.y), s.dots, 0, 2 * Math.PI); c.fill(); });
-        });
+        return LabChart.mini(cv, series, o);   // 공통 그래프(js/lab-chart.js) — series·o 모양은 예전 그대로
     }
 
     // ---------- 카메라 공통 ----------
@@ -126,7 +101,7 @@
         const tEnd = buf[buf.length - 1].t, pts = buf.filter(f => f.t >= tEnd - 6);
         const ys = pts.map(f => -Math.log(Math.max(0.5, f.r)));
         const out = pts.map((f, i) => { let s = 0, k = 0; for (let j = 0; j < pts.length; j++) if (Math.abs(pts[j].t - f.t) <= 0.5) { s += ys[j]; k++; } return { x: f.t - tEnd, y: ys[i] - s / k }; });
-        plot(cv, [{ pts: out, color: '#c62828' }], { xmin: -6, xmax: 0, empty: '손가락을 올리면 파형이 나와요' });
+        plot(cv, [{ pts: out, color: '#c62828' }], { xmin: -6, xmax: 0, live: true, empty: '손가락을 올리면 파형이 나와요' });
     }
 
     // ---------- 시계 맞추기 (서버 왕복) ----------
@@ -421,7 +396,7 @@
                 F.METHODS.forEach(m => {
                     const s = F[m](rgb.R, rgb.G, rgb.B, F.FS), pk = F.peakBpm(s, F.FS);
                     $('bpm-' + m).textContent = Number.isFinite(pk.bpm) ? Math.round(pk.bpm) : '--';
-                    if (m === 'pos') { const k = Math.min(s.length, 8 * F.FS); plot($('wave'), [{ pts: s.slice(-k).map((y, i) => ({ x: (i - k) / F.FS, y })), color: COL.pos }], { xmin: -8, xmax: 0 }); }
+                    if (m === 'pos') { const k = Math.min(s.length, 8 * F.FS); plot($('wave'), [{ pts: s.slice(-k).map((y, i) => ({ x: (i - k) / F.FS, y })), color: COL.pos }], { xmin: -8, xmax: 0, live: true }); }
                 });
             }
         }

@@ -39,7 +39,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
     const notice = pg => pg.evaluate(() => { const n = document.getElementById('ev-notice'); return n && !n.hidden ? n.textContent : ''; });
     const thinkAll = async pg => {   // 생각 열기 세 문제 → 마지막 '다음'
         await next(pg); await go(pg, 'think-all');   // 2026-12-09 처음 생각 세 가지 한 화면
-        for (const [c, k] of [['force', 'have'], ['accel', 'fast'], ['pressure', 'ok']]) await pg.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
+        for (const [c, k] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'ok']]) await pg.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
         await next(pg);
     };
     try {
@@ -66,7 +66,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         const A = await join('A', '별빛가족'), B = await join('B', '달님 탐험대');
         // A: 생각 열기를 끝냄 → '1차시는 잠겨 있어요' (기다림), B: 하는 중
         await thinkAll(A); await go(A, 'locked');
-        assert.match(await A.textContent('.ev-screen'), /‘1차시’ 은 아직 잠겨 있어요/);
+        assert.match(await A.textContent('.ev-screen'), /‘1차시’는 아직 잠겨 있어요/);
         await next(B); await go(B, 'think-all');
         // ⑤ 교사: 기다리는 팀 1 / 2, 결과판 '들어가기 ✓ 기다림'
         await T.waitForFunction(() => /기다리는 팀\s*1\s*\/\s*들어온 팀\s*2/.test(document.getElementById('stageWait').textContent), null, { timeout: 20000 });
@@ -79,7 +79,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         assert.match(await T.textContent('#board'), /별빛가족[\s\S]*들어가기 ✓ 끝냄 · 더 재는 중/);
         await next(A); await go(A, 'locked');
         // B 도 끝내면 '모든 팀이 기다려요'
-        await B.click('.ev-think1[data-c="force"] .ev-choice[data-k="have"]'); await B.click('.ev-think1[data-c="accel"] .ev-choice[data-k="fast"]');
+        await B.click('.ev-think1[data-c="force"] .ev-choice[data-k="alive"]'); await B.click('.ev-think1[data-c="bubble"] .ev-choice[data-k="air"]');
         await B.click('.ev-think1[data-c="pressure"] .ev-choice[data-k="ok"]'); await next(B); await go(B, 'locked');
         await T.waitForFunction(() => /모든 팀이 기다려요/.test(document.getElementById('stageWait').textContent), null, { timeout: 20000 });
         assert.equal(await T.evaluate(() => document.getElementById('stageWait').classList.contains('all')), true);
@@ -101,7 +101,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         await go(A, 't1-safe');
         for (const k of ['goggle', 'face', 'away', 'wait']) await A.check('[data-safe="' + k + '"]');
         await next(A); await go(A, 'q-pressure'); await A.click('.ev-choice[data-k="ok"]'); await A.waitForSelector('.ev-ok'); await next(A);
-        await go(A, 't1-var'); await A.click('.ev-choice[data-k="tablet"]'); await A.click('[data-guess] [data-dir="up"]'); await next(A);
+        await go(A, 't1-var'); await A.waitForSelector('[data-plan-slot="1"]'); await A.click('[data-guess] [data-dir="up"]'); await next(A);
         await go(A, 'q-control'); await A.click('.ev-choice[data-k="ok"]'); await A.waitForSelector('.ev-ok'); await next(A);
         await go(A, 't1-cond'); await next(A); await go(A, 't1-measure');
         await A.click('#ev-m-sw'); await A.click('#ev-sw1');
@@ -138,7 +138,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         // ④ ◀ 하나 되돌리기 → A 는 잠김 화면, B 의 띠는 사라짐
         await T.click('#btnStagePrev');
         await go(A, 'locked');
-        assert.match(await A.textContent('.ev-screen'), /‘2차시’ 은 아직 잠겨 있어요/);
+        assert.match(await A.textContent('.ev-screen'), /‘2차시’는 아직 잠겨 있어요/);
         assert.equal(await A.isVisible('#ev-flash'), false, '열었어요 알림이 남지 않음');
         assert.equal(await notice(A), '');
         await B.waitForFunction(() => document.getElementById('ev-notice').hidden, null, { timeout: 15000 });

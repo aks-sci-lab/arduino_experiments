@@ -208,12 +208,12 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
         assert.equal(await A.isVisible('.ev-retry'), true, '맞출 때까지 다시 한 줄');
         // 첫 도전이 ❌ 인 팀도 '🎯 도전 다시 하기' (최종 2회 판정 상 2), 성공하면 없어짐
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t2.challenge.push({ value: 10, pct: 70, diff: -30, ok: false, method: 'hand' }); s.dirty = true; });
-        await lesson('end', 0, 'end-think'); await A.waitForFunction(() => document.getElementById('ev-app').dataset.screen !== 't2-challenge');   // 선생님이 다음 응답 장으로 (마저 하기 끝)
+        await lesson('end', 0, 'end-force'); await A.waitForFunction(() => document.getElementById('ev-app').dataset.screen !== 't2-challenge');   // 선생님이 다음 응답 장으로 (마저 하기 끝)
         await lesson('end', 1, '', 'look'); await go(A, 'wait');
         await A.waitForFunction(() => /2차시 도전 다시 하기/.test((document.getElementById('ev-measure-back') || {}).textContent || ''));
         await shot(A, 'phone-10-retry-ch.png');
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t2.challenge.push({ value: 5, pct: 98, diff: -2, ok: true, method: 'hand' }); s.dirty = true; });
-        await lesson('end', 0, 'end-think'); await A.waitForFunction(() => document.getElementById('ev-app').dataset.screen !== 'wait');
+        await lesson('end', 0, 'end-force'); await A.waitForFunction(() => document.getElementById('ev-app').dataset.screen !== 'wait');
         await lesson('end', 1, '', 'look'); await go(A, 'wait');
         await A.waitForTimeout(800);
         assert.equal(await A.locator('#ev-measure-back').count(), 0, '성공하면 마저 하기 없음');
@@ -221,7 +221,7 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
 
         // ===== 교사 4K 150 %: 측정 장 '① 한 번 → ② 한 번 → 견줘요' =====
         const T = await ctx({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1.5 }, 'T', true);
-        for (const [stage, i, key, file, re] of [['t1', 3, 'do-t1', 'teacher-do-t1-4k150.png', /①[\s\S]*한 번 재요[\s\S]*②[\s\S]*한 번 재요[\s\S]*견줘요/], ['t2', 5, 'do-t2', 'teacher-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/]]) {
+        for (const [stage, i, key, file, re] of [['t1', 3, 'do-t1', 'teacher-do-t1-4k150.png', /①[\s\S]*‘펑’까지 재요[\s\S]*②[\s\S]*다시 재요[\s\S]*먼저 ‘펑’/], ['t2', 5, 'do-t2', 'teacher-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/]]) {
             await lesson(stage, i, key);
             await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present'); await T.reload();
             await T.waitForSelector('#pSlides .ls-title');

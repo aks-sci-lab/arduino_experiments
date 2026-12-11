@@ -24,12 +24,12 @@ test('가족 체험형 로켓: 설명 장에 그래프 안내 없음 + 들어가
     assert.equal(CC.EXPS.rocket.steps.think, '들어가기', '1단계 이름은 들어가기');
     // 들어가기 5장: 오늘 할 일 → 힘 → 가속도 → 압력 (장 하나에 물음 하나, 2026-12-11) → 핵심 개념 정리 표
     assert.match(think[0].body, /처음 생각/, '첫 장에 폰 안내(처음 생각 고르기)');
-    assert.equal(think.slice(1, 4).map(s => s.key).join(','), 'force,accel,pressure');
+    assert.equal(think.slice(1, 4).map(s => s.key).join(','), 'force,bubble,pressure');
     assert.ok(think.slice(1, 4).every(s => !s.opens), '풀이는 그 장의 정의만');
     const sum = think[4];
     assert.equal(sum.kind, 'concept');
-    assert.match(sum.title, /힘 · 가속도 · 압력/);
-    assert.match(sum.body, /쉬운 말[\s\S]*운동 상태[\s\S]*속도가[\s\S]*일정한/);
+    assert.match(sum.title, /힘 · 기체 발생 · 압력/);
+    assert.match(sum.body, /쉬운 말[\s\S]*운동 상태[\s\S]*빠르기[\s\S]*일정한 넓이/);
 });
 
 test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 표시 + 정리 처음→지금 비교 + 결과 비교 표(그래프·Chart.js 없음)', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
@@ -62,9 +62,9 @@ test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 �
         await A.goto(ROOT + 'projects/film-rocket.html?c=' + c.classCode + '&s=' + c.space);
         await go(A, 'enter'); await A.fill('#ev-name', '과학가족'); await A.click('#ev-start');
         // 2026-12-11 장 하나에 물음 하나: 장마다 그 물음만 → 고르면 ✅ 보냈어요 → 풀이를 열면 그 정의
-        const defs = { force: /힘의 과학적 정의[\s\S]*운동 상태를 바꾸는 원인/, accel: /가속도의 과학적 정의[\s\S]*속도가 변하는 정도/, pressure: /압력의 과학적 정의[\s\S]*일정한 넓이에 작용하는 힘/ };
+        const defs = { force: /힘의 과학적 정의[\s\S]*운동 상태를 바꾸는 원인/, bubble: /기체 발생의 과학적 정의[\s\S]*새로운 기체/, pressure: /압력의 과학적 정의[\s\S]*일정한 넓이에 작용하는 힘/ };
         const open = [];
-        for (const [i, [key, k]] of [['force', 'have'], ['accel', 'fast'], ['pressure', 'push']].entries()) {
+        for (const [i, [key, k]] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'block']].entries()) {
             Object.assign(doc(), { lesson: { on: true, stage: 'think', i: i + 1, key, reveal: false, mode: 'phone' } });
             await A.waitForSelector('.ev-think1[data-c="' + key + '"] .ev-choices', { timeout: 15000 });
             assert.equal(await A.locator('.ev-think1 .ev-choices').count(), 1, key + ' 물음 하나');
@@ -76,25 +76,37 @@ test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 �
             assert.match(await A.textContent('.ev-screen'), defs[key]);
         }
 
-        // 정리: 처음 생각, 지금 생각(end-think) → 3문제 다시 풀기 → 풀이 전엔 sent, 풀이 열면 end-compare(힘·가속도·압력 정의 3종 모두 보임)
-        Object.assign(doc(), { lesson: { on: true, stage: 'end', i: 0, key: 'end-think', reveal: false, mode: 'phone' } });
+        // 정리: 다시 풀기 세 장 (2026-12-12 점검: 장 하나에 물음 하나) — 장마다 그 말 하나 → ✅ 보냈어요 → 풀이를 열면 그 말의 처음 생각 → 지금 생각
         // (정리에서는 1·2차시를 건너뛴 팀도 지나간 점수 퀴즈를 띄우지 않음 — 2026-12-09 전체 기능 가상 수업)
-        await go(A, 'end-force'); await A.click('.ev-choice[data-k="ok"]');
-        // 가속도는 다시 풀기에서 또 틀림 → 비교 화면 '🔁 한 번 더 봐요' (2026-12-09 오개념 짚기)
-        await go(A, 'end-accel'); await A.click('.ev-choice[data-k="fast"]');   // (수업 중에는 한 번 고르면 다음 문제로)
-        await go(A, 'end-pressure'); await A.click('.ev-choice[data-k="ok"]');
-        await go(A, 'sent');
-        assert.match(await A.textContent('.ev-screen'), /처음 생각 → 지금 생각 비교가 나와요/);
+        // 기체 발생은 다시 풀기에서 또 틀림 → '🔁 한 번 더 봐요' (2026-12-09 오개념 짚기)
+        const endPick = { force: 'ok', bubble: 'air', pressure: 'ok' };
+        for (const [i, key] of ['force', 'bubble', 'pressure'].entries()) {
+            Object.assign(doc(), { lesson: { on: true, stage: 'end', i, key: 'end-' + key, reveal: false, mode: 'phone' } });
+            await go(A, 'end-' + key);
+            assert.equal(await A.locator('.ev-choices').count(), 1, key + ' 물음 하나');
+            await A.click('.ev-choice[data-k="' + endPick[key] + '"]');
+            await go(A, 'sent');
+            assert.match(await A.textContent('.ev-screen'), /처음 생각 → 지금 생각 비교가 나와요/);
+            doc().lessonOpen.push('end-' + key);
+            Object.assign(doc(), { lesson: { on: true, stage: 'end', i, key: 'end-' + key, reveal: true, mode: 'look' } });
+            await go(A, 'end-cmp-' + key);
+            assert.equal(await A.locator('.ev-cmp').count(), 1, key + ': 그 말 하나만');
+            assert.equal(await A.locator('.ev-cmp.spark').count(), key === 'bubble' ? 0 : 1, key + ' ✨');
+            assert.equal(await A.locator('.ev-cmp.again').count(), key === 'bubble' ? 1 : 0, key + ' 🔁');
+            assert.equal(await A.locator('.ev-cmp .ev-easy').count(), key === 'bubble' ? 1 : 0, '쉬운 말은 또 틀린 말에만');
+            assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px 가로 스크롤 없음');
+        }
+        // 예전 장(end-think, 세 문제를 한 장에서)으로 띄운 수업 자료도 그대로: 풀이 뒤 세 말 비교
         doc().lessonOpen.push('end-think');
         Object.assign(doc(), { lesson: { on: true, stage: 'end', i: 0, key: 'end-think', reveal: true, mode: 'look' } });
         await go(A, 'end-compare');
         const cmpTxt = await A.textContent('.ev-screen');
         assert.match(cmpTxt, /힘[\s\S]*운동 상태를 바꾸는 원인/);
-        assert.match(cmpTxt, /가속도[\s\S]*속도가 변하는 정도/);
+        assert.match(cmpTxt, /기체 발생[\s\S]*새로운 기체/);
         assert.match(cmpTxt, /압력[\s\S]*일정한 넓이에 작용하는 힘/);
         assert.equal(await A.locator('.ev-cmp.spark').count(), 2, '힘·압력 ✨ 바뀐 생각');
         assert.equal(await A.locator('.ev-cmp.again').count(), 1, '또 틀린 말 하나');
-        assert.match(await A.textContent('.ev-cmp.again'), /가속도[\s\S]*🔁 한 번 더 봐요[\s\S]*속도가 변하는 정도/);
+        assert.match(await A.textContent('.ev-cmp.again'), /기체 발생[\s\S]*🔁 한 번 더 봐요[\s\S]*새로운 기체/);
         assert.equal(await A.isVisible('.ev-cmp.again .ev-again'), true);
         const defsVisible = await A.evaluate(() => [...document.querySelectorAll('.ev-cmp [data-lesson-answer]')].every(e => e.offsetParent && getComputedStyle(e).visibility === 'visible'));
         assert.equal(defsVisible, true, '정리 비교 화면에서 3개 정의 모두 실제로 보임');
@@ -115,7 +127,7 @@ test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 �
         await A.evaluate(() => window.__filmRocket.show('t2-graph'));
         await go(A, 't2-graph');
         assert.equal(await A.locator('#ev-chart').count(), 0, '2차시 그래프 캔버스 없음');
-        assert.match(await A.textContent('.ev-screen'), /0 mL[\s\S]*10 mL[\s\S]*오늘의 핵심 개념 · 힘과 가속도/);
+        assert.match(await A.textContent('.ev-screen'), /0 mL[\s\S]*10 mL[\s\S]*오늘의 핵심 개념 · 힘과 반작용/);
         // 그래프 도구(Chart.js)를 아예 받지 않음
         assert.deepEqual(chartReqs, [], 'Chart.js 요청 없음');
         assert.equal(await A.evaluate(() => typeof window.Chart), 'undefined');

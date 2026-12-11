@@ -171,7 +171,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         }
         await go(C, 't2-var');
         await shot(C, 'phone-build-answer-first.png');
-        await C.click('.ev-choice[data-k="mass"]'); await C.waitForSelector('[data-guess]');
+        await C.waitForSelector('[data-plan-slot="1"]'); await C.waitForSelector('[data-guess]');
         await C.click('[data-guess] [data-dir="down"]'); await C.click('#ev-plan-send');
         await go(C, 't2-build');
         assert.equal(await C.getAttribute('[data-build="body"]', 'aria-pressed'), 'true', '만들던 칸은 그대로');
@@ -181,25 +181,31 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
 
         // ===== 정리 · 결과 카드 · 마친 수업 (6차에서 못 본 장면) =====
         await A2.evaluate(() => { const s = window.__filmRocket.state(); Object.assign(s.t2, { changed: 'fins', plan: [3, 0], value: 0, trials: [{ value: 3, pct: 90 }, { value: 3, pct: 95 }, { value: 0, pct: 70 }, { value: 0, pct: 72 }] }); s.build = { steps: { body: true, fins: true, nose: true, clay: true }, done: true }; s.dirty = true; });
-        await lesson('end', 0, 'end-think', []);
+        await lesson('end', 0, 'end-force', []);
         await A2.waitForFunction(() => /^(end-|q-)/.test(document.getElementById('ev-app').dataset.screen), null, { timeout: 10000 });
-        await lesson('end', 1, 'end-cause', []);
+        // 2026-12-12: 정리 문장은 차시마다 한 장 — 폰도 그 차시 문장 하나
+        await lesson('end', 3, 'end-cause-t1', []);
         for (let k = 0; k < 4 && (await screen(A2)) !== 'end-sentence'; k++) {
             if (/^q-/.test(await screen(A2))) await A2.click('.ev-choice[data-k="ok"]');
             await A2.waitForTimeout(1200);
         }
         await go(A2, 'end-sentence');
+        assert.equal(await A2.locator('[data-concl]').count(), 1, '1차시 장 = 1차시 문장 하나');
         await A2.locator('[data-concl="t1"] [data-dir="up"]').click();   // 숫자(9.2초 → 4.3초 짧아짐)와 반대
         assert.equal(await A2.locator('[data-concl="t1"] .ev-numcheck').isVisible(), true);
         await shot(A2, 'phone-end-sentence-clash.png');
         await A2.locator('[data-concl="t1"] [data-dir="down"]').click();
+        await A2.click('#ev-concl-send'); await go(A2, 'sent');
+        await lesson('end', 4, 'end-cause-t2', []);
+        await go(A2, 'end-sentence');
+        assert.equal(await A2.locator('[data-concl]').count(), 1, '2차시 장 = 2차시 문장 하나');
         await A2.locator('[data-concl="t2"] [data-dir="down"]').click();
         await A2.click('#ev-concl-send'); await go(A2, 'sent');
         await A2.evaluate(() => window.__filmRocket.sendNow());
         await T.reload(); await T.waitForSelector('#pSlides .ls-title');   // 띄운 장(정리 문장)에서 이어서
         await T.waitForFunction(() => /별빛가족/.test((document.querySelector('#pSlides .ls-answers') || {}).textContent || ''), null, { timeout: 25000 });
         await shot(T, 'teacher-end-cause-4k150.png');
-        await lesson('end', 2, 'card', []);
+        await lesson('end', 5, 'card', []);
         await go(A2, 'end-card');
         await T.reload(); await T.waitForSelector('#pSlides .ls-title');
         assert.match(await A2.evaluate(() => window.__filmRocket.foundLine('t1')), /물의 온도 30 °C→10 °C → 짧아짐/);

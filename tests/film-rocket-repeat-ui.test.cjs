@@ -49,13 +49,13 @@ test('로켓: 다시 재기 바로 가기·반복 측정·끊긴 채 새로고�
         await A.goto(famUrl); await go('enter');
         await A.fill('#ev-name', '무지개 팀'); await A.click('#ev-start'); await go('think-intro');
         await next(); await go('think-all');   // 2026-12-09 처음 생각 세 가지 한 화면
-        for (const [c, k] of [['force', 'have'], ['accel', 'fast'], ['pressure', 'ok']]) await A.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
+        for (const [c, k] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'ok']]) await A.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
         await next(); await go('t1-intro');
         await next(); await go('q-gas'); await A.click('.ev-choice[data-k="ok"]'); await A.waitForSelector('.ev-ok'); await next();
         await go('t1-safe');
         for (const k of ['goggle', 'face', 'away', 'wait']) await A.check('[data-safe="' + k + '"]');
         await next(); await go('q-pressure'); await A.click('.ev-choice[data-k="ok"]'); await A.waitForSelector('.ev-ok'); await next();
-        await go('t1-var'); await A.click('.ev-choice[data-k="tablet"]'); await A.click('[data-guess] [data-dir="up"]'); await next();
+        await go('t1-var'); await A.waitForSelector('[data-plan-slot="1"]'); await A.click('[data-guess] [data-dir="up"]'); await next();
         await go('q-control'); await A.click('.ev-choice[data-k="ok"]'); await A.waitForSelector('.ev-ok'); await next();
         await go('t1-cond');
         assert.equal(await A.textContent('#ev-count'), '0');

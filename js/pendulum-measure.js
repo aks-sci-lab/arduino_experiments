@@ -19,7 +19,6 @@
     var CONFIG = window.PENDULUM_CONFIG || {};
     // 저장 공간: 링크(QR)의 ?s= (수업 공간), 없으면 조 코드 공간 — 사이트 저장소(Firestore, js/lab-store.js)
     var SERVER = PC ? PC.resolveServer(location.search) : { url: '' };
-    var charts = { gyro: null, acc: null };
 
     // ---------- 저장(새로고침해도 조건·설정 유지) ----------
     function load(key) { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; } }
@@ -223,65 +222,27 @@
             return { x: (s.t - t0) / 1000, y: v };
         });
     }
-    function makeChart(canvas, title, unit) {
-        if (typeof Chart === 'undefined') return null;
-        return new Chart(canvas, {
-            type: 'line',
-            data: { datasets: [] },
-            options: {
-                animation: false, responsive: true, maintainAspectRatio: false, parsing: false, normalized: true,
-                interaction: { mode: 'nearest', axis: 'x', intersect: false },
-                plugins: {
-                    title: { display: true, text: title },
-                    legend: { labels: { boxWidth: 12 } },
-                    tooltip: {
-                        callbacks: {
-                            title: function (items) { return items.length ? '시간 ' + items[0].parsed.x.toFixed(3) + ' s' : ''; },
-                            label: function (it) { return it.dataset.label + ': ' + it.parsed.y.toFixed(3) + ' ' + unit; }
-                        }
-                    }
-                },
-                scales: {
-                    x: { type: 'linear', title: { display: true, text: '시간 (s)' } },
-                    y: { title: { display: true, text: unit } }
-                }
-            }
-        });
-    }
-    function line(label, data, color, pts) {
-        return { label: label, data: data, borderColor: color, backgroundColor: color, borderWidth: 1.2, pointRadius: pts, pointHoverRadius: 4, tension: 0 };
-    }
     function drawCharts(samples, result, t0) {
-        if (!charts.gyro) charts.gyro = makeChart($('chartGyro'), '시간–회전 속도', '°/s');
-        if (!charts.acc) charts.acc = makeChart($('chartAcc'), '시간–가속도 (중력 포함)', 'm/s²');
-        if (!charts.gyro || !charts.acc) return;
-        var pts = samples.length > 2500 ? 0 : 1.5;
-        charts.gyro.data.datasets = [
-            line('α', series(samples, 'alpha', t0), COLORS.z, pts),
-            line('β', series(samples, 'beta', t0), COLORS.x, pts),
-            line('γ', series(samples, 'gamma', t0), COLORS.y, pts)
-        ];
-        charts.acc.data.datasets = [
-            line('ax', series(samples, 'ax', t0), COLORS.x, pts),
-            line('ay', series(samples, 'ay', t0), COLORS.y, pts),
-            line('az', series(samples, 'az', t0), COLORS.z, pts)
-        ];
-        if (result && result.axis === 'amag') charts.acc.data.datasets.push(line('|a|', series(samples, 'amag', t0), COLORS.mag, pts));
+        // 공통 그래프(js/lab-chart.js). 범례 이름을 누르면 그 선을 숨기기/보이기
+        var dots = samples.length > 2500 ? 0 : 1.5;
+        function line(label, key, color) { return { label: label, pts: series(samples, key, t0), color: color, width: 1.2, dots: dots }; }
+        var gyro = [line('α', 'alpha', COLORS.z), line('β', 'beta', COLORS.x), line('γ', 'gamma', COLORS.y)];
+        var acc = [line('ax', 'ax', COLORS.x), line('ay', 'ay', COLORS.y), line('az', 'az', COLORS.z)];
+        if (result && result.axis === 'amag') acc.push(line('|a|', 'amag', COLORS.mag));
         // 가속도로 계산할 때는 쓴 축만 보여 작은 변화가 잘 보이게 (다른 축은 범례를 눌러 다시 켬)
         if (result && result.kind === 'acc' && !result.error) {
             var keyOf = { ax: 'ax', ay: 'ay', az: 'az', amag: '|a|' };
-            charts.acc.data.datasets.forEach(function (d) { if (d.label !== keyOf[result.axis]) d.hidden = true; });
+            acc.forEach(function (d) { if (d.label !== keyOf[result.axis]) d.hidden = true; });
         }
         if (result && result.crossings && result.crossings.length) {
             // 0 통과 시점: 계산에 쓴 축의 평균 높이(그래프의 가운데 줄)에 주황 점
-            var target = result.kind === 'acc' ? charts.acc : charts.gyro;
-            target.data.datasets.push({
-                type: 'scatter', label: '0 통과 (' + result.axisLabel + ')',
-                data: result.crossings.map(function (c) { return { x: c, y: result.offset }; }),
-                borderColor: COLORS.mark, backgroundColor: COLORS.mark, pointRadius: 5, pointHoverRadius: 7, pointStyle: 'circle', showLine: false, order: -1
+            (result.kind === 'acc' ? acc : gyro).push({
+                label: '0 통과 (' + result.axisLabel + ')', color: COLORS.mark, line: false, dots: 5,
+                pts: result.crossings.map(function (c) { return { x: c, y: result.offset }; })
             });
         }
-        charts.gyro.update('none'); charts.acc.update('none');
+        LabChart.draw($('chartGyro'), { x: { label: '시간 (s)' }, y: { label: '회전 속도 (°/s)' }, series: gyro, legend: true, title: '시간–회전 속도', file: '진자-회전속도' });
+        LabChart.draw($('chartAcc'), { x: { label: '시간 (s)' }, y: { label: '가속도 (m/s², 중력 포함)' }, series: acc, legend: true, title: '시간–가속도 (중력 포함)', file: '진자-가속도' });
     }
 
     // ---------- 계산·결과 ----------
@@ -535,7 +496,6 @@
         }
         $('dataDetails').addEventListener('toggle', renderDataTable);
         if (typeof DeviceMotionEvent === 'undefined') warn('이 기기·브라우저에는 동작 센서가 없어요. 폰으로 열거나, 아래 "🧪 시뮬레이션"으로 연습하세요.');
-        if (typeof Chart === 'undefined') warn('그래프 도구를 불러오지 못했어요(인터넷 연결 확인). 계산과 CSV 저장은 그대로 돼요.');
         // ?sim=1 이면 시뮬레이션 칸을 펼쳐 둠 (수업 시연용)
         if (/[?&]sim=1/.test(location.search)) $('simDetails').open = true;
     }

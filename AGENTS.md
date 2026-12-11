@@ -41,6 +41,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 
 - 빌드 도구 없음: 순수 HTML/CSS/JS. 외부 라이브러리는 CDN(jsdelivr, gstatic)만. Firebase 설정값은 기존 파일(`js/phone-accel-cloud.js` 등) 것을 그대로.
 - 모든 페이지는 `<meta name="viewport">` 바로 다음에 `css/lab-base.css`·`js/lab-ui.js`(defer 없이). 색·글꼴·간격은 그 변수만(`--c-primary` 등).
+- **실험 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)로** (2026-12-11 사용자 '그래프 기능을 따로 구현해 두고 필요할 때 호출해 쓰는 방식', '실험 저장소에는 공통 파일 사용을 허용'): `lab-ui.js` 바로 다음 줄에서 불러옴. 페이지마다 그리기 함수·Chart.js 를 새로 만들지 않음. 쓰는 법은 파일 맨 위 설명.
 - 375px 에서 가로 스크롤 없음, 단추 44px 이상(행사형 56px). 길게 스크롤하지 말고 작은 탭(`.subtabs`·`data-subtab`).
 - 조 공유·저장은 `ClassShare.init` 만 쓴다(저장소를 직접 부르지 않음). 새 실험 이름은 `js/class-cloud.js` `EXPS` 와 `js/lab-store.js` `GENERIC_EXPS` 를 함께.
 - 새 Firestore 칸: `expireAt`(+183일), 규칙, `firestore.indexes.json`(무료 요금제라 `ttl: false`), `tools/firestore-cleanup.cjs` 목록.
@@ -71,6 +72,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `js/class-board.js` — 📺 전자칠판 연결(로그인 없이 연결 번호 → 선생님 폰 승인)
 - `js/lab-store.js` — 수업 연결·조 공유·폰→노트북 저장소
 - `js/class-share.js` — 수업 참여 · 조 공유 공통 부품
+- `js/lab-chart.js` — 공통 그래프(LabChart): 값 말풍선 · 범례 숨기기 · ⤢ 그래프 펼치기(그림·CSV 저장)
 - `projects/pendulum-measure.html` — 스마트폰 진자 1단계
 - `projects/heart-rate.html` — 스마트폰 카메라 심박수 한 화면 측정 페이지
 - `projects/data-lab.html` — 데이터 가공 실험실

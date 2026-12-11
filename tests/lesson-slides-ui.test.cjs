@@ -58,7 +58,7 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
         assert.equal(await T.isVisible('.ls-note div'), false, '선생님 말은 바로 안 보임');
         await T.keyboard.press('ArrowRight');   // 2026-11-27 분량 조절: '폰에서 이렇게 해요'는 첫 장에 합침
         s = await slide(T);
-        assert.match(s.title, /힘/);
+        assert.match(s.title, /축구공/);
         assert.equal(s.rev, false, '물음 먼저, 풀이는 숨김');
         assert.doesNotMatch(await T.textContent('.ls-slide'), /운동 상태를 바꾸는 원인/, '답이 먼저 보이지 않음');
         await T.keyboard.press('PageDown');
@@ -78,7 +78,7 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
         assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true, '마지막 장 다음은 열기 확인');
         assert.match(await T.textContent('#btnPNext'), /1차시/);
         s = await slide(T);
-        assert.match(s.title, /힘 · 가속도 · 압력/, '핵심 개념 정리 장이 그대로 떠 있음 (학생 화면 단독 아님)');
+        assert.match(s.title, /힘 · 기체 발생 · 압력/, '핵심 개념 정리 장이 그대로 떠 있음 (학생 화면 단독 아님)');
         assert.equal(s.frame, 'block', '학생 화면은 옆 칸에만');
         assert.equal(await T.isVisible('#btnPMode'), false, '📖 설명 단추 없음 (설명 장이 떠 있음)');
         // 빨리 한 번 더 → 를 눌러도 열리지 않음 (열기는 Enter·단추로만)
@@ -99,7 +99,7 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
         // 우리 팀 실험 계획 🔮 (2026-11-27: 변인 통제 물음 + 계획 표를 폰 응답 장 하나로): 바꿀 것 하나 + 예측 물음, 풀이 = 변인 통제
         for (let i = 0; i < 12 && !/실험 계획/.test((await slide(T)).title); i++) await T.keyboard.press('ArrowRight');
         assert.match((await slide(T)).title, /우리 팀 실험 계획/);
-        assert.match(await T.textContent('#pSlides .ls-slide'), /바꿀 것은[\s\S]*하나[\s\S]*① → ② 로 바꾸면/);
+        assert.match(await T.textContent('#pSlides .ls-slide'), /바꿀 것은[\s\S]*하나[\s\S]*½ 알에서 1 알로 늘리면/);
         // 1차시 마지막 장(🎯 도전) 다음 → 학생 화면 없이 '2차시를 열까요?'
         for (let i = 0; i < 30 && !(await T.isVisible('#btnPNext.ct-pnext-open')); i++) await T.keyboard.press('ArrowRight');
         assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true);
@@ -107,8 +107,8 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
         assert.match((await slide(T)).title, /도전/, '1차시 마지막 장 그대로');
         assert.equal(app.db.docs.get('labClasses/' + r.space).stage, 2, '▶ 가 초록 열기로 바뀌기만 하고 아직 열지 않음');
         // 1차시 첫 장에서 ← → 들어가기 마지막 장(핵심 개념 정리), → 로 다시 1차시 첫 장 (열린 단계)
-        for (let i = 0; i < 40 && !/힘 · 가속도 · 압력/.test(((await slide(T)) || {}).title || ''); i++) await T.keyboard.press('ArrowLeft');
-        assert.match((await slide(T)).title, /힘 · 가속도 · 압력/, '첫 장 ← 는 앞 단계 마지막 장');
+        for (let i = 0; i < 40 && !/힘 · 기체 발생 · 압력/.test(((await slide(T)) || {}).title || ''); i++) await T.keyboard.press('ArrowLeft');
+        assert.match((await slide(T)).title, /힘 · 기체 발생 · 압력/, '첫 장 ← 는 앞 단계 마지막 장');
         await T.keyboard.press('ArrowRight');
         assert.match((await slide(T)).title, /펑/, '열린 다음 단계는 바로 첫 장');
         assert.equal(app.db.docs.get('labClasses/' + r.space).stage, 2);

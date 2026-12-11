@@ -4,7 +4,9 @@
 .ls-slide { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
     background: var(--c-card); border: 1px solid var(--c-line); border-radius: var(--r-card);
     padding: calc(3vh * var(--ls-scale)) calc(4vh * var(--ls-scale)); font-family: var(--font); color: var(--c-text);
-    font-size: calc(3.8vh * var(--ls-scale)); line-height: 1.45; }
+    font-size: calc(3.8vh * var(--ls-scale)); line-height: 1.45;
+    /* 한국어 낱말 가운데서 줄이 바뀌지 않게 (2026-12-12 가족 로켓 점검 '처음 생·각') — 너무 긴 낱말만 어디서든 끊음 */
+    word-break: keep-all; overflow-wrap: anywhere; }
 .ls-slide .ls-kicker { margin: 0; font-size: 0.8em; font-weight: 700; color: var(--c-primary); }
 .ls-kicker span { color: var(--c-muted); font-weight: 600; }
 .ls-slide .ls-title, .ct-wrap .ls-slide h2.ls-title { margin: 0.25em 0 0.45em; font-size: 1.65em; line-height: 1.2; color: var(--c-text); }

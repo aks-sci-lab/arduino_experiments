@@ -21,7 +21,16 @@ test('로켓 계산: 변인별 까닭 보기·우리 숫자·오차·요약 20�
     assert.ok(M.becauseFor('t2', 'fins').some(t => /공기 저항/.test(t)));
     assert.deepEqual(M.becauseFor('t1', 'nope'), M.BECAUSE.t1._);
     for (const part of ['t1', 't2']) for (const k of Object.keys(M.BECAUSE[part])) for (const t of M.BECAUSE[part][k]) assert.equal(M.cleanShort(t), t, '보기는 40자 안: ' + t);
-    assert.match(M.whyExample('t2', 'mass'), /무거우면/); assert.doesNotMatch(M.whyExample('t2', 'mass'), /따뜻/);
+    // 2026-12-12 점검: 보기 글에 결과(방향)를 담지 않음 — 바꾸는 것만, 결과는 ○○
+    assert.match(M.whyExample('t2', 'mass'), /위 통에 물이 있으면 ○○/); assert.doesNotMatch(M.whyExample('t2', 'mass'), /따뜻|덜 올라|무거우면 덜/);
+    // 결과에 맞춘 까닭 보기 (정리 문장): 고른 결과마다 다른 보기 + 오차 · 아직 안 골랐으면 빈 목록
+    assert.deepEqual(M.becauseFor('t1', 'tablet', ''), []);
+    assert.notDeepEqual(M.becauseFor('t1', 'tablet', 'down'), M.becauseFor('t1', 'tablet', 'up'));
+    for (const d of ['down', 'up', 'same']) for (const k of [['t1', 'tablet'], ['t2', 'mass']]) {
+        const l = M.becauseFor(k[0], k[1], d); assert.ok(l.some(t => /오차/.test(t)) && l.includes('잘 모르겠어요'), k + d);
+        for (const t of l) assert.equal(M.cleanShort(t), t, '보기는 40자 안: ' + t);
+        assert.equal(/빨라져서/.test(l.join()), false, '가족 로켓에서 가속도 말(빨라져서) 없음');
+    }
     assert.equal(M.teamQuestion('t1', 'temp'), '물을 따뜻하게 하면 뚜껑이 더 빨리 열릴까?');
     // 우리 숫자
     const p = { changed: 'temp', trials: [{ value: 20, y: 14 }, { value: 20, y: 14.4 }, { value: 40, y: 9.8 }] };
@@ -45,7 +54,7 @@ test('로켓 계산: 변인별 까닭 보기·우리 숫자·오차·요약 20�
     const sm = M.summary(st, {});
     assert.ok(Object.keys(sm).length <= 20, '요약 ' + Object.keys(sm).length + '칸');
     assert.equal(sm['1차시 증거'], '물의 온도 20 °C→40 °C: 14.2초→9.8초');
-    assert.equal(sm['2차시 증거'], '몸체 질량 0 mL→10 mL: 120%→90%');
+    assert.equal(sm['2차시 증거'], '위 통의 물 0 mL→10 mL: 120%→90%');
     assert.equal(sm['1차시 예측'], '짧아짐(따뜻하면 거품이 빨리 나서)');
     assert.equal(sm['1차시 결과'], '짧아짐');
     for (const v of Object.values(sm)) if (typeof v === 'string') assert.ok(v.length <= 40, v);
@@ -65,9 +74,9 @@ test('로켓 설명 장: 압력을 ‘펑’ 장면에 잇는 장 (풀이 그림
     assert.equal(t1.filter(s => /펑/.test(s.title)).length, 1, "'펑' 장은 하나");
     const s = t1[i];
     assert.ok(s.ask && s.reveal && s.revealImg && s.img);
-    assert.match(s.reveal, /이산화 탄소[\s\S]*압력[\s\S]*붙잡는 힘/, '기체 → 압력 → 붙잡는 힘보다 커지면 펑');
-    assert.doesNotMatch(LessonSlides.render(s, false), /③ 펑/, '풀이 전에는 답 그림 없음');
-    assert.match(LessonSlides.render(s, true), /③ 펑/);
+    assert.match(s.reveal, /이산화 탄소[\s\S]*압력[\s\S]*버티는 힘/, '기체 → 압력 → 붙잡는 힘보다 커지면 펑');
+    assert.doesNotMatch(LessonSlides.render(s, false), /③ 뚜껑이 못 버티면/, '풀이 전에는 답 그림 없음');
+    assert.match(LessonSlides.render(s, true), /③ 뚜껑이 못 버티면/);
 });
 
 test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫자·결과판 💬·반복 막대·우리 팀 물음', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
@@ -100,12 +109,12 @@ test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫
 
         // ④ 우리 팀 물음: 바꿀 것 고르기 화면에는 없고, 고른 뒤 조건·결과 화면 위에
         await show(A, 't1-var');
-        await A.click('.ev-choice[data-k="tablet"]'); await A.waitForSelector('[data-guess="t1"]');
+        await A.waitForSelector('[data-plan-slot="1"]'); await A.waitForSelector('[data-guess="t1"]');
         assert.equal(await A.locator('.ev-teamq').count(), 0, '고르는 화면에는 물음 줄 없음');
-        assert.match(await A.getAttribute('[data-guess="t1"] .ev-why-in', 'placeholder'), /많이 넣으면 기체가/, '예측 까닭 보기 글도 발포비타민 팀용');
+        assert.match(await A.getAttribute('[data-guess="t1"] .ev-why-in', 'placeholder'), /알약이 많으면 ○○/, '예측 까닭 보기 글도 발포비타민 팀용');
         await A.click('[data-guess="t1"] [data-dir="up"]');
         await show(A, 't1-cond');
-        assert.match(await A.textContent('.ev-teamq'), /우리 팀 물음 · 발포비타민을 더 넣으면 뚜껑이 더 빨리 열릴/);
+        assert.match(await A.textContent('.ev-teamq'), /우리 팀 물음 · 발포비타민 양을 바꾸면 ‘펑’까지 걸리는 시간은 어떻게 될까/);
 
         // ① 한 가지 값(10 mL)으로만 3번 → 정리 문장 '아직 말할 수 없어요', 결과 고르기 없음
         // (아래 정리 문장·결과판 확인은 물의 양으로 잰 예전 기록으로 — 2026-12-11 1차시 바꿀 것은 발포비타민 양으로 바뀜)
@@ -146,16 +155,16 @@ test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫
 
         // ① 2차시: 몸체 질량 팀 결과 안내는 질량만, 예측 까닭 보기 글도 2차시 것
         await show(A, 't2-var');
-        await A.click('.ev-choice[data-k="mass"]'); await A.waitForSelector('[data-guess="t2"]');
+        await A.waitForSelector('[data-plan-slot="1"]'); await A.waitForSelector('[data-guess="t2"]');
         const ph = await A.getAttribute('[data-guess="t2"] .ev-why-in', 'placeholder');
-        assert.match(ph, /무거우면/); assert.doesNotMatch(ph, /따뜻|거품/, '2차시 보기 글');
+        assert.match(ph, /위 통에 물이 있으면/); assert.doesNotMatch(ph, /따뜻|거품/, '2차시 보기 글');
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t2.trials = [{ value: 0, pct: 60, method: 'film' }]; s.last2 = s.t2.trials[0]; });
         await show(A, 't2-result');
         const hint = await A.locator('.ev-screen .ev-card p').first().textContent();   // 아래 줄은 운영계획서의 설계 정의 (그대로)
         assert.match(hint, /다음은 ②/);   // (2026-12-06 첫 발 뒤 바로 정해 둔 ② 로)
         assert.match(await A.textContent('#ev-change'), /이제 ② [0-9]+ mL 로 발사하기/);
         assert.doesNotMatch(hint, /무게|물·발포비타민/, '잠긴 조건을 권하지 않음');
-        assert.match(await A.textContent('.ev-teamq'), /몸체를 무겁게 하면/);
+        assert.match(await A.textContent('.ev-teamq'), /위 통의 물을 늘리면 로켓 높이는 어떻게 될까/);
 
         // ② 요약 → 교사 결과판 💬 (진행 화면·크게 보기)
         await A.evaluate(() => window.__filmRocket.sendNow());
@@ -170,7 +179,7 @@ test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫
         await T.waitForFunction(() => /🔧 물의 양 10 mL→15 mL: 12초→15초/.test((document.getElementById('board') || {}).textContent || ''), null, { timeout: 20000 });
         const talk = await T.textContent('#board .ct-talk');
         assert.match(talk, /예측 길어짐 → 결과 길어짐 · 왜냐하면 물이 많으면 발포비타민이 묽어져/);
-        assert.match(talk, /2차시: 🔧 몸체 질량 0 mL: 60% · 결과 아직 말할 수 없음/);
+        assert.match(talk, /2차시: 🔧 위 통의 물 0 mL: 60% · 결과 아직 말할 수 없음/);
         await T.click('#btnBoardBig');
         assert.match(await T.textContent('#boardBigBody'), /💬 생각/, '크게 보기에도 💬');
         assert.match(await T.textContent('#boardBigBody .ct-talk'), /🔧 물의 양/);

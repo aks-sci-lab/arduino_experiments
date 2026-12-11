@@ -68,17 +68,17 @@ test('로켓 폰은 응답만: 대기 → 응답 장 → 보냄 → 대기, 새�
         // 새로고침해도 지금 응답 장으로
         await A.reload(); await go(A, 'think-all', 20000);
         assert.equal(await A.locator('.ev-think1 .ev-choices').count(), 1, '물음 하나');
-        await A.click('.ev-think1[data-c="force"] .ev-choice[data-k="have"]');
+        await A.click('.ev-think1[data-c="force"] .ev-choice[data-k="alive"]');
         await go(A, 'sent');
         assert.match(await A.textContent('.ev-screen'), /보냈어요[\s\S]*앞 화면을 봐요/);
         await B.click('.ev-think1[data-c="force"] .ev-choice[data-k="ok"]');
         await go(B, 'sent');
-        assert.deepEqual([(await A.evaluate(() => window.__filmRocket.state().think.first.force)), (await B.evaluate(() => window.__filmRocket.state().think.first.force))], ['have', 'ok'], '처음 생각은 그대로 저장');
+        assert.deepEqual([(await A.evaluate(() => window.__filmRocket.state().think.first.force)), (await B.evaluate(() => window.__filmRocket.state().think.first.force))], ['alive', 'ok'], '처음 생각은 그대로 저장');
         // 프로젝터에 두 팀 답이 모임
         await T.waitForFunction(() => /답한 팀 2 \/ 2/.test((document.querySelector('#pSlides .ls-answers') || {}).textContent || ''), null, { timeout: 25000 });
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'projector-answers.png') });
         // 풀이 → 다음 장 '가속도' · '압력' (장 하나에 물음 하나, 2026-12-11) — 폰도 그 물음 하나씩
-        for (const key of ['accel', 'pressure']) {
+        for (const key of ['bubble', 'pressure']) {
             await T.keyboard.press('ArrowRight'); await T.keyboard.press('ArrowRight');
             for (const P of [A, B]) {
                 await P.waitForSelector('.ev-think1[data-c="' + key + '"] .ev-choices', { timeout: 15000 });
@@ -143,7 +143,7 @@ test('로켓 폰은 응답만: 대기 → 응답 장 → 보냄 → 대기, 새�
         await C.goto(ROOT + 'projects/film-rocket.html'); await go(C, 'enter');
         await C.fill('#ev-name', '집에서'); await C.click('#ev-start'); await go(C, 'think-intro');
         await C.locator('.ev-screen .ev-next:not([disabled])[data-go]').last().click(); await go(C, 'think-all');
-        for (const c of ['force', 'accel', 'pressure']) await C.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="ok"]');
+        for (const c of ['force', 'bubble', 'pressure']) await C.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="ok"]');
         await C.waitForTimeout(500);
         assert.equal(await scr(C), 'think-all', '보냈어요 화면 없음');
         assert.ok(await navShown(C) > 0, '다음 단추 그대로');

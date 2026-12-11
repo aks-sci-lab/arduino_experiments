@@ -58,7 +58,7 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
         assert.match(T.url(), /#exp=rocket$/);
         assert.match(await T.textContent('#stageTabs'), /들어가기[\s\S]*1차시[\s\S]*2차시[\s\S]*정리/);
         const base = await titles(T);
-        assert.equal(base[1], '‘힘’은 무엇일까요?');   // 2026-12-11 들어가기 5장 (오늘 할 일 → 힘 → 가속도 → 압력 → 핵심 개념)
+        assert.equal(base[1], '⚽ 축구공을 차면?');   // 2026-12-11 들어가기 5장 (오늘 할 일 → 힘(축구공) → 기체 발생(거품) → 압력(풍선) → 핵심 개념)
         assert.equal(await prevTitle(T), base[0], '미리보기 = 고른 장');
 
         // ① 글 고치기: 둘째 장(힘) 제목·본문
@@ -101,7 +101,7 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
         assert.equal(doc.stages.think[0].kind, 'how');
         assert.match(doc.stages.think[0].add, /^my-/, '새 장은 새 key');
         assert.equal(doc.stages.think[0].body, '<p>1차시 → 2차시</p>');
-        assert.deepEqual(doc.stages.think[2], { ref: 'k:force', of: '‘힘’은 무엇일까요?', set: { title: '힘이란 무엇일까? (고침)', body: '<p>공을 <b>세게</b> 차 봐요</p>' } });
+        assert.deepEqual(doc.stages.think[2], { ref: 'k:force', of: '⚽ 축구공을 차면?', set: { title: '힘이란 무엇일까? (고침)', body: '<p>공을 <b>세게</b> 차 봐요</p>' } });
         assert.equal(doc.stages.think[3].hide, true);
 
         // 다시 열어도(다른 컴퓨터라고 보고) 고친 자료 그대로, 고르기 카드에 ✏️

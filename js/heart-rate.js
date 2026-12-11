@@ -29,35 +29,7 @@
     // ---------- 그래프 (작은 선 그래프, 외부 라이브러리 없음) ----------
     // series: [{ pts:[{x,y}], color, width, dots, dash, label }], o: { xlabel, ylabel, xmin, xmax, ymin, ymax, marks:[{x, color}] }
     function plot(cv, series, o) {
-        o = o || {};
-        const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 300, Hh = cv.clientHeight || 150;
-        cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
-        const c = cv.getContext('2d');
-        c.setTransform(dpr, 0, 0, dpr, 0, 0);
-        c.clearRect(0, 0, W, Hh);
-        const all = series.flatMap(s => s.pts).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
-        const L = o.ylabel ? 52 : 10, R = 10, T = 10, B = o.xlabel ? 34 : 10;
-        if (!all.length) { c.fillStyle = '#5f6b7a'; c.font = '13px sans-serif'; c.fillText(o.empty || '자료 없음', L + 6, Hh / 2); return; }
-        let x0 = o.xmin != null ? o.xmin : Math.min(...all.map(p => p.x)), x1 = o.xmax != null ? o.xmax : Math.max(...all.map(p => p.x));
-        let y0 = o.ymin != null ? o.ymin : Math.min(...all.map(p => p.y)), y1 = o.ymax != null ? o.ymax : Math.max(...all.map(p => p.y));
-        if (x1 <= x0) { x1 = x0 + 1; x0 -= 0; }
-        if (y1 <= y0) { y1 += 1; y0 -= 1; }
-        if (o.ymin == null && o.ymax == null) { const pad = (y1 - y0) * 0.08; y0 -= pad; y1 += pad; }
-        const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (Hh - T - B);
-        c.strokeStyle = '#e3e7ec'; c.fillStyle = '#5f6b7a'; c.font = '11px sans-serif'; c.lineWidth = 1;
-        const ticks = (a, b, n) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / n))), m = [1, 2, 5, 10].find(k => (b - a) / (st * k) <= n) * st; const out = []; for (let v = Math.ceil(a / m) * m; v <= b + 1e-9; v += m) out.push(+v.toFixed(6)); return out; };
-        if (o.yticks !== false) ticks(y0, y1, 5).forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - R, Y(v)); c.stroke(); if (o.ylabel) { c.textAlign = 'right'; c.fillText(String(v), L - 4, Y(v) + 4); c.textAlign = 'left'; } });
-        ticks(x0, x1, 6).forEach(v => { c.beginPath(); c.moveTo(X(v), T); c.lineTo(X(v), Hh - B); c.stroke(); if (o.xlabel) c.fillText(String(v), X(v) - 8, Hh - B + 14); });
-        if (o.xlabel) { c.fillText(o.xlabel, W - R - c.measureText(o.xlabel).width, Hh - 4); }
-        if (o.ylabel) { c.save(); c.translate(12, (Hh - B + T) / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(o.ylabel, 0, 0); c.restore(); }
-        (o.bands || []).forEach(b => { c.fillStyle = b.color; c.fillRect(X(b.x0), T, X(b.x1) - X(b.x0), Hh - T - B); });
-        series.forEach(s => {
-            c.strokeStyle = s.color || '#1565c0'; c.fillStyle = s.color || '#1565c0'; c.lineWidth = s.width || 2; c.setLineDash(s.dash || []);
-            const ps = s.pts.filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
-            if (!s.noLine) { c.beginPath(); ps.forEach((p, i) => (i ? c.lineTo(X(p.x), Y(p.y)) : c.moveTo(X(p.x), Y(p.y)))); c.stroke(); }
-            c.setLineDash([]);
-            if (s.dots) ps.forEach(p => { c.beginPath(); c.arc(X(p.x), Y(p.y), s.dots, 0, 2 * Math.PI); c.fill(); });
-        });
+        return LabChart.mini(cv, series, o);   // 공통 그래프(js/lab-chart.js) — series·o 모양은 예전 그대로
     }
     const COLORS = ['#c62828', '#1565c0', '#2f9e44', '#ae3ec9', '#e8590c', '#0c8599', '#5c940d', '#495057'];
 
@@ -255,7 +227,7 @@
             let best = null; out.forEach(p => { if (!best || Math.abs(p.x - x) < Math.abs(best.x - x)) best = p; });
             if (best) dots.push({ x, y: best.y });
         });
-        plot($('wave'), [{ pts: out, color: '#c62828', width: 2 }, { pts: dots, color: '#1565c0', dots: 4, noLine: true }], { xmin: -6, xmax: 0, xlabel: '초 (지금 = 0)', yticks: false, empty: '손가락을 올리면 파형이 나와요' });
+        plot($('wave'), [{ pts: out, color: '#c62828', width: 2 }, { pts: dots, color: '#1565c0', dots: 4, noLine: true }], { xmin: -6, xmax: 0, xlabel: '초 (지금 = 0)', yticks: false, live: true, empty: '손가락을 올리면 파형이 나와요' });
     }
 
     // ---------- 노출 고정 ----------

@@ -22,7 +22,7 @@ test('로켓 계산: ①·② 한 번씩이면 바로 결과를 말함 (2026-12-
     assert.doesNotMatch(one.text, /평균/, '한 번씩이면 평균이라는 말 없음');
     const st = { quiz: {}, think: { first: {}, last: {} }, t1: { trials: [] }, t2: { changed: 'mass', trials: [{ value: 0, pct: 80 }, { value: 10, pct: 55 }] }, concl: { t2: { dir: 'down', why: '무거워서' } } };
     const sm = M.summary(st, {});
-    assert.equal(sm['2차시 결과'], '낮아짐');
+    assert.equal(sm['2차시 결과'], '덜 높이');
     assert.equal(sm['2차시 까닭'], '무거워서');
     assert.equal(M.tabletLabel(2), '½ 알'); assert.equal(M.tabletLabel(4), '1 알'); assert.equal(M.tabletLabel(6), '1 ½ 알');
 });
@@ -113,14 +113,14 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await go(A, 'wait');
         // ⑧ 응답 장('힘')을 보는 중에 교사 화면 새로고침 · 두 번째 창(다른 배율) → 같은 장에서 이어 보임, 폰 답 칸 그대로 (문서를 되돌려 쓰지 않음)
         await T.keyboard.press('ArrowRight'); await go(A, 'think-all');   // 첫 장 → '힘' (2026-11-27 '폰에서 이렇게 해요'는 첫 장에 합침)
-        await T.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''));
+        await T.waitForFunction(() => /축구공/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''));
         await T.waitForTimeout(800);
         const L0 = JSON.stringify(app.db.docs.get('labClasses/' + c.space).lesson);
         await T.reload();
-        await T.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
+        await T.waitForFunction(() => /축구공/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         const T2 = await ctx({ viewport: { width: 2560, height: 1440 } }, 'T2', true);
         await T2.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present');
-        await T2.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
+        await T2.waitForFunction(() => /축구공/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         await A.waitForTimeout(2000);
         assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 'think-all', '새로고침·두 번째 창에도 폰 답 칸 그대로');
         const L1 = app.db.docs.get('labClasses/' + c.space).lesson;
@@ -165,7 +165,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await go(A, 't1-safe');
         for (const k of ['goggle', 'face', 'away', 'wait']) await A.check('[data-safe="' + k + '"]');
         await next(A); await go(A, 't1-var');   // ⑤ q-pressure 를 건너뜀
-        await A.click('.ev-choice[data-k="tablet"]'); await A.click('[data-guess] [data-dir="down"]');
+        await A.waitForSelector('[data-plan-slot="1"]'); await A.click('[data-guess] [data-dir="down"]');
         await next(A); await go(A, 't1-cond');   // ⑤ q-control 을 건너뜀
         // ⑦ 교사 설정 2·4 (¼ 알 단위) → 폰 '½ 알', 교사 화면 고르기도 같은 이름
         assert.match(await A.textContent('.ev-pick2-card.on b'), /½ 알/);
@@ -180,6 +180,15 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await T.setViewportSize({ width: 1920, height: 1080 });
         assert.equal(await T.locator('#pSlides .ls-answers').count(), 0, '도전 장에는 빈 답 모음 칸 없음');
         await A.click('.ev-screen [data-go="t1-ch-cond"]'); await go(A, 't1-ch-cond');
+        // 2026-12-12 점검: 도전은 계획한 ① · ② 두 값이 아니라 + / − (¼ 알씩) — 목표에 맞추려면 두 값 밖의 양도 골라야 함
+        assert.equal(await A.locator('.ev-pick2-card').count(), 0, '도전에는 ① · ② 카드 없음');
+        assert.equal(await A.locator('.ev-stepper:not(.locked) .ev-pm').count(), 2, '도전은 + / −');
+        if (process.env.ROCKET_SHOTS) await A.screenshot({ path: path.join(process.env.ROCKET_SHOTS, 'phone-challenge-stepper.png'), fullPage: true });
+        const v0 = await A.evaluate(() => window.__filmRocket.state().t1.value);
+        await A.click('.ev-stepper:not(.locked) [data-pm="' + (v0 < 4 ? 1 : -1) + '"]');
+        assert.notEqual(await A.evaluate(() => window.__filmRocket.state().t1.value), v0, '+ / − 로 값이 바뀜');
+        // 같게 할 조건 🔒 = 앞 화면 계획 장 '🔒 같게 둘 것'과 같은 목록 (조각 크기 없음, 뚜껑 닫는 법 있음)
+        assert.deepEqual(await A.$$eval('.ev-stepper.locked .ev-sname', e => e.map(x => x.textContent.replace('🔒 ', ''))), ['물의 양', '물의 온도', '뚜껑 닫는 법']);
         await next(A); await go(A, 't1-ch-measure');   // 도전도 '몇 초?' 예측 없이
         // 다른 장(앞 장) → 측정 화면이라 그대로 → 도전 측정을 마치면 결과, 보기 장으로 가면 대기, 대기 화면에 우리 팀 결과 보기
         await T.keyboard.press('ArrowLeft'); await A.waitForTimeout(1500);

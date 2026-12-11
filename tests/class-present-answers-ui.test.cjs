@@ -18,9 +18,9 @@ test('응답 장 팀 답 모으기: 처음 생각·퀴즈 첫 답·다시 풀기
     const groups = [{ code: '1-1-1111', jo: 1 }, { code: '1-2-1111', jo: 2 }, { code: '1-3-1111', jo: 3 }];
     const teams = [{ jo: 1, name: '별빛' }, { jo: 2, name: '달님<b>' }, { jo: 3, name: '해님' }];
     const rows = [
-        { group: '1-1-1111', sentAt: '2026-11-23T01:00:00Z', data: JSON.stringify({ think: { first: { force: 'have' } }, quiz: { gas: { tries: 2, picks: ['heavy', 'ok'] } } }) },
-        { group: '1-1-1111', sentAt: '2026-11-23T01:05:00Z', data: JSON.stringify({ think: { first: { force: 'ok', accel: 'fast', pressure: 'ok' } }, quiz: { gas: { tries: 1, picks: ['ok'] }, end_force: { tries: 2, picks: ['have', 'ok'], correct: true }, end_accel: { tries: 1, picks: ['ok'] }, end_pressure: { tries: 1, picks: ['ok'] } }, t1: { changed: 'temp' }, concl: { t1: { dir: 'down', why: '<i>빨리</i>' } } }) },
-        { group: '1-2-1111', sentAt: '2026-11-23T01:02:00Z', data: JSON.stringify({ think: { first: { force: 'have' } } }) },
+        { group: '1-1-1111', sentAt: '2026-11-23T01:00:00Z', data: JSON.stringify({ think: { first: { force: 'alive' } }, quiz: { gas: { tries: 2, picks: ['boil', 'ok'] } } }) },
+        { group: '1-1-1111', sentAt: '2026-11-23T01:05:00Z', data: JSON.stringify({ think: { first: { force: 'ok', bubble: 'air', pressure: 'ok' } }, quiz: { gas: { tries: 1, picks: ['ok'] }, end_force: { tries: 2, picks: ['have', 'ok'], correct: true }, end_bubble: { tries: 1, picks: ['ok'] }, end_pressure: { tries: 1, picks: ['ok'] } }, t1: { changed: 'temp' }, concl: { t1: { dir: 'down', why: '<i>빨리</i>' } } }) },
+        { group: '1-2-1111', sentAt: '2026-11-23T01:02:00Z', data: JSON.stringify({ think: { first: { force: 'alive' } } }) },
         { group: '9-9-9999', data: '{}' }, { group: '1-3-1111', data: 'not json' }
     ];
     const data = A.payloads(rows, groups);
@@ -29,8 +29,8 @@ test('응답 장 팀 답 모으기: 처음 생각·퀴즈 첫 답·다시 풀기
     // 2026-12-11 장 하나에 물음 하나 ("질문 하나에 답 하나로 진행해"): 힘 장은 힘 한 칸
     assert.equal(f.groups.length, 1);
     assert.equal(f.answered, 2); assert.equal(f.total, 3);
-    assert.equal(A.tally('rocket', 'accel', teams, data, M).answered, 1, '가속도 장은 가속도를 고른 팀만');
-    assert.deepEqual(f.groups[0].options.map(o => [o.k, o.n]).filter(x => x[1]), [['have', 1], ['ok', 1]]);
+    assert.equal(A.tally('rocket', 'bubble', teams, data, M).answered, 1, '기체 발생 장은 기체 발생을 고른 팀만');
+    assert.deepEqual(f.groups[0].options.map(o => [o.k, o.n]).filter(x => x[1]), [['alive', 1], ['ok', 1]]);
     const g = A.tally('rocket', 'gas', teams, data, M);
     assert.equal(g.answered, 1, '퀴즈는 처음 고른 답');
     const hidden = A.render(f, false), shown = A.render(f, true);
@@ -51,6 +51,20 @@ test('응답 장 팀 답 모으기: 처음 생각·퀴즈 첫 답·다시 풀기
     assert.match(em, /<p class="ls-ans-miss">🤔 <b>아직 헷갈리는 말<\/b> · 힘 1팀/);
     assert.match(em, /<details class="ct-teach ls-who"><summary>🔧 선생님용: 어느 팀\?<\/summary><div><p><b>힘<\/b> 별빛<\/p>/);
     assert.equal(em.replace(/<details[\s\S]*<\/details>/, '').includes('별빛'), false, '팀 이름은 접기 안에만');
+    // 2026-12-12 점검: 정리도 장 하나에 물음 하나 — 다시 풀기 한 장 = 그 말 하나, 정리 문장 한 장 = 그 차시 문장 하나
+    const ef = A.tally('rocket', 'end-force', teams, data, M);
+    assert.equal(ef.groups.length, 1); assert.equal(ef.answered, et.answered);
+    assert.deepEqual(ef.miss, [{ word: '힘', n: 1, names: ['별빛'] }]);
+    assert.match(A.render(ef, true), /아직 헷갈리는 말<\/b> · 힘 1팀/);
+    assert.deepEqual(A.tally('rocket', 'end-bubble', teams, data, M).miss, [], '또 틀린 팀이 없으면 헷갈리는 말 없음');
+    const e1 = A.tally('rocket', 'end-cause-t1', teams, data, M), e2 = A.tally('rocket', 'end-cause-t2', teams, data, M);
+    assert.equal(e1.list.length, 1); assert.match(e1.list[0].text, /^1차시 /);
+    assert.equal(e2.list.length, 0, '2차시 문장을 쓴 팀만');
+    // 값 하나만 재서 고를 것 없이 보낸 팀도 '답한 팀'에 셈 (폰은 ✅ 보냈어요, 칠판도 같게) — 까닭을 짧게
+    const one = { '3': { think: { first: {} }, t1: { changed: 'tablet', trials: [{ value: 2, y: 5 }] }, t2: { changed: 'mass', trials: [] }, concl: { t1: { sent: true }, t2: { sent: true } } } };
+    const o1 = A.tally('rocket', 'end-cause-t1', teams, one, M), o2 = A.tally('rocket', 'end-cause-t2', teams, one, M);
+    assert.equal(o1.answered, 1); assert.match(o1.list[0].text, /^1차시 발포비타민 양 → 🤔 아직 말할 수 없음 \(값 하나만 잼\)$/);
+    assert.equal(o2.answered, 1); assert.match(o2.list[0].text, /^2차시 위 통의 물 → 🤔 아직 말할 수 없음 \(아직 안 잼\)$/);
     assert.equal(A.tally('rocket', 'nope', teams, data, M), null);
     assert.equal(A.tally('qdot', 'force', teams, data, M), null, '지금은 로켓만');
 });
@@ -98,12 +112,12 @@ test('발표 보기: 응답 장에 팀 답이 실시간으로 모임·풀이 뒤
         assert.equal(await T.locator('#pJoined').evaluate(el => /별빛|달님/.test(el.querySelector('summary') ? el.querySelector('summary').textContent : el.textContent.replace(/<details[\s\S]*$/, ''))), false, '띠 겉에는 팀 이름 없음');
         // ① 안내 장 → '힘' 응답 장 → 답한 팀 0 / 2
         await T.keyboard.press('ArrowRight');   // 2026-11-27 분량 조절: 들어가기 첫 장 다음이 바로 '힘'
-        await T.waitForFunction(() => /‘힘’은 무엇일까요/.test(document.querySelector('#pSlides .ls-title').textContent));   // 2026-12-11 장 하나에 물음 하나
+        await T.waitForFunction(() => /축구공을 차면/.test(document.querySelector('#pSlides .ls-title').textContent));   // 2026-12-11 장 하나에 물음 하나
         await T.waitForSelector('#pSlides .ls-answers');
         assert.match(await T.textContent('#pSlides .ls-answers'), /📱 지금 폰으로 답해요 · 답한 팀 0 \/ 2 \(아직 2팀\)/);
         // 두 팀이 폰에서 처음 생각을 고르면 → 프로젝터에 모임 (정답 표시는 아직)
         // 2026-12-11: 폰도 그 장의 물음(힘) 하나만
-        for (const [P, k] of [[phones[0], 'have'], [phones[1], 'ok']]) {
+        for (const [P, k] of [[phones[0], 'alive'], [phones[1], 'ok']]) {
             await go(P, 'think-all');
             assert.equal(await P.locator('.ev-think1 .ev-choices').count(), 1, '폰에는 물음 하나');
             await P.click('.ev-think1[data-c="force"] .ev-choice[data-k="' + k + '"]');
@@ -120,7 +134,7 @@ test('발표 보기: 응답 장에 팀 답이 실시간으로 모임·풀이 뒤
         await T.keyboard.press('ArrowRight');
         await T.waitForSelector('#pSlides .ls-reveal');
         await T.waitForSelector('#pSlides .ls-bar.ok');
-        assert.match(await T.textContent('#pSlides .ls-bar.ok'), /✅ 물체의 모양이나 움직임을 바꾸는 원인/);
+        assert.match(await T.textContent('#pSlides .ls-bar.ok'), /✅ 힘은 공의 모양이나 움직임을 바꿔요/);
         assert.ok(await T.evaluate(() => { const s = document.querySelector('#pSlides .ls-slide'); return s.scrollHeight <= s.clientHeight + 1; }), '답 모음이 들어가도 한 화면');
         // ② 🏆 결과판 · 🧩 모아 보기로 바꾸기, → 는 설명으로 돌아감
         assert.equal(await T.isVisible('#btnPBoard'), true);
@@ -135,7 +149,7 @@ test('발표 보기: 응답 장에 팀 답이 실시간으로 모임·풀이 뒤
         await T.keyboard.press('ArrowRight');
         await T.waitForSelector('#pPanel', { state: 'hidden' });
         assert.equal(await T.isVisible('#pSlides .ls-slide'), true, '→ 를 누르면 하던 설명으로');
-        assert.match(await T.textContent('#pSlides .ls-title'), /‘힘’은 무엇일까요/);
+        assert.match(await T.textContent('#pSlides .ls-title'), /축구공을 차면/);
         // 4K 3840×2160 에서도 띠 한 줄 (새 단추 포함)
         await T.setViewportSize({ width: 3840, height: 2160 }); await T.waitForTimeout(300);
         assert.ok(await T.evaluate(() => { const bs = [...document.querySelectorAll('#presentPane .ct-pbtns > button')].filter(b => b.offsetParent), t = bs.map(b => Math.round(b.getBoundingClientRect().top)); return Math.max(...t) - Math.min(...t) <= 2; }), '4K 띠 한 줄');
