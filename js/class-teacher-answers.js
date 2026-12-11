@@ -50,14 +50,7 @@
             var g = choiceGroup('', c.opts, function (p) { return p.think && p.think.first && p.think.first[key]; }, list);
             return { kind: 'choice', groups: [g], answered: g.answered, total: total };
         }
-        // 합친 장 (2026-11-27 분량 조절): 2차시 '로켓은 왜 솟고, 무거우면?' = 작용 반작용 + 질량 퀴즈 두 칸
-        if (key === 'action' && M.QUIZ && M.QUIZ.mass) {
-            var qs = ['action', 'mass'].map(function (k) {
-                return choiceGroup(M.QUIZ[k].word || '', M.QUIZ[k].opts, function (p) { var z = p.quiz && p.quiz[k]; return z && z.picks && z.picks[0]; }, list);
-            });
-            var both = list.filter(function (p) { return ['action', 'mass'].every(function (k) { var z = p.quiz && p.quiz[k]; return z && z.picks && z.picks.length; }); }).length;
-            return { kind: 'choice', groups: qs, answered: both, total: total };
-        }
+        // (2026-12-11 '로켓은 왜 솟아오를까요?'·'위 필름통에 물을 넣으면?' 두 장으로 나눔 — 퀴즈 하나씩 아래 일반 경로)
         // 🔮 우리 팀 실험 계획 (plan-t1·plan-t2): 예측 칸마다 팀 수·막대(정답 없음) + 팀마다 바꾼 것 ① → ② · 까닭
         var pm = /^plan-(t[12])$/.exec(key);
         if (pm) {
@@ -143,11 +136,16 @@
                     '<details class="ct-teach ls-who"><summary>🔧 선생님용: 어느 팀?</summary><div>' + t.miss.map(function (m) { return '<p><b>' + esc(m.word) + '</b> ' + m.names.map(esc).join(', ') + '</p>'; }).join('') + '</div></details>';
             }
             // 계획 장: 막대 아래 팀마다 바꾼 것 · 예측 · 까닭
-            if (t.list && t.list.length) body += '<ul class="ls-ans-list' + (t.list.length > 3 ? ' two' : '') + '">' + t.list.map(function (x) { return '<li><b>' + esc(x.name) + '</b> ' + esc(x.text) + '</li>'; }).join('') + '</ul>';
+            if (t.list && t.list.length) body += listHtml(t.list);
         } else {
-            body = t.list.length ? '<ul class="ls-ans-list' + (t.list.length > 3 ? ' two' : '') + '">' + t.list.map(function (x) { return '<li><b>' + esc(x.name) + '</b> ' + esc(x.text) + '</li>'; }).join('') + '</ul>' : '';
+            body = t.list.length ? listHtml(t.list) : '';
         }
         return head + body;
+    }
+    /* 팀마다 낸 글 (2026-12-11 선생님 '응답한 팀 이름이 여기 나올 필요 없어'): 앞 화면에는 글만, 팀 이름은 '🔧 선생님용' 접기 안에만 */
+    function listHtml(list) {
+        return '<ul class="ls-ans-list' + (list.length > 3 ? ' two' : '') + '">' + list.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('') + '</ul>' +
+            '<details class="ct-teach ls-who"><summary>🔧 선생님용: 어느 팀?</summary><div>' + list.map(function (x) { return '<p><b>' + esc(x.name) + '</b> ' + esc(x.text) + '</p>'; }).join('') + '</div></details>';
     }
     return { supports: supports, payloads: payloads, tally: tally, render: render, esc: esc };
 });

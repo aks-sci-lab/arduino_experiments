@@ -968,19 +968,19 @@
     // — 단계를 열자마자·① 을 반복해 재는 동안에는 띄우지 않음
     function stillRows(c, joined, part, cur) {
         if (!part) return [];
-        var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
+        var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|mass|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
         return joined.filter(function (r) { return (r.kinds && r.kinds[part] || 0) === 1 && (past || (cur && r.doneStage === cur)); });
     }
     function zeroRows(c, joined, part) {
         var L = c && c.lesson, k = L && L.on ? L.key || '' : '';
-        var parts = /^(end-|card)/.test(k) ? ['t1', 't2'] : part === 't1' && /^(ch-t1|build|action|plan-t2|do-t2|ch-t2)/.test(k) ? ['t1'] : part === 't2' && k === 'ch-t2' ? ['t2'] : [];
-        if (/^(build|action|plan-t2|do-t2|ch-t2)/.test(k) && part === 't2') parts = ['t1'];
+        var parts = /^(end-|card)/.test(k) ? ['t1', 't2'] : part === 't1' && /^(ch-t1|build|action|mass|plan-t2|do-t2|ch-t2)/.test(k) ? ['t1'] : part === 't2' && k === 'ch-t2' ? ['t2'] : [];
+        if (/^(build|action|mass|plan-t2|do-t2|ch-t2)/.test(k) && part === 't2') parts = ['t1'];
         return joined.filter(function (r) { return parts.some(function (p) { return !(r.kinds && r.kinds[p]); }) && parts.length; });
     }
     // 📏 두 값은 쟀지만 한 번만 잰 값이 있는 팀 (요약 '값 가짓수' 뒤 '*', 6차 중 6) — 측정 시간이 끝난 뒤에만
     function repRows(c, joined, part, cur) {
         if (!part) return [];
-        var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
+        var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|mass|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
         return joined.filter(function (r) { return r.kinds && r.kinds.rep && r.kinds.rep[part] && (past || (cur && r.doneStage === cur)); });
     }
     // 🆕 수업 중에 새로 들어온 팀 (다른 팀보다 5분 넘게 늦게, 들어온 지 5분 안) — 앞 내용을 놓쳤을 수 있음
@@ -1185,15 +1185,7 @@
             answersFetch();
         }
         if (respSlide()) respFetch();
-        // 첫 단계 첫 장에는 학생 연결 QR 을 장 안 오른쪽 위에 (2026-12-11 처음 하는 선생님 점검: 첫 장이 '팀 이름으로 들어와요'인데 QR 은 📱 단추를 눌러야 보임.
-        //   늘 떠 있는 QR 칸은 2026-11-23 선생님 결정으로 뺐으므로 첫 장에만)
-        var si1 = c && CC.stageInfo(c.exp, c.stage, c.flow);
-        if (c && !c.done && si1 && si1.gate && lesson.gate === si1.gate[0] && lesson.i === 0) {
-            var qb = document.createElement('button'); qb.type = 'button'; qb.className = 'ct-slideqr'; qb.setAttribute('aria-label', '학생 연결 QR 크게 보기');
-            qb.innerHTML = '<span class="ct-slideqr-img"></span><b>📱 ' + esc(c.classCode || '') + '</b>';
-            box.appendChild(qb); paintQr(qb.querySelector('.ct-slideqr-img'), studentLink(c), 'M');
-            qb.addEventListener('click', function () { $('btnBig').click(); });
-        }
+        // (2026-12-11 선생님 '이 qr 빼기': 첫 장 오른쪽 위 QR 이 그림을 가려서 뺌 — 학생 연결은 아래 막대 '📱 QR' 단추로)
         LSx.fit(box);
         renderPresentBar();
         lessonSync();

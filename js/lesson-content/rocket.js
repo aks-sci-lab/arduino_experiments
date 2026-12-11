@@ -18,6 +18,89 @@
         '<rect x="44" y="34" width="112" height="18" rx="4" fill="#ffb74d"/>' +
         '<g fill="#1e88e5"><circle cx="75" cy="80" r="7"/><circle cx="110" cy="70" r="7"/><circle cx="130" cy="100" r="7"/><circle cx="90" cy="110" r="7"/><circle cx="70" cy="140" r="7"/><circle cx="120" cy="140" r="7"/><circle cx="100" cy="90" r="7"/></g>' +
         '<g stroke="#e53935" stroke-width="4"><path d="M75 70 L75 56 M69 62 L75 56 L81 62"/><path d="M110 60 L110 56"/><path d="M125 64 L125 56 M119 62 L125 56 L131 62"/></g></svg>';
+    // 2026-12-11 선생님 '발로 차기·손으로 누르기는 행위가 달라 → 축구공 한 장면': 발이 닿는 순간 찌그러지며 앞으로
+    // 2026-12-11 선생님 '실제 이미지처럼' — 그림자·질감을 넣은 그림
+    var SVG_KICK = '<svg viewBox="0 0 240 170" role="img" aria-label="발이 축구공을 차는 순간 공이 찌그러지며 앞으로 나가는 그림">' +
+        '<defs>' +
+        '<linearGradient id="kGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc36b"/><stop offset="1" stop-color="#3f8f3a"/></linearGradient>' +
+        '<linearGradient id="kSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f2fd"/><stop offset="1" stop-color="#ffffff"/></linearGradient>' +
+        '<radialGradient id="kBall" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eceff1"/><stop offset="1" stop-color="#b0bec5"/></radialGradient>' +
+        '<linearGradient id="kSock" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1565c0"/><stop offset=".5" stop-color="#42a5f5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient>' +
+        '<linearGradient id="kShoe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#546e7a"/><stop offset="1" stop-color="#1c262b"/></linearGradient>' +
+        '<linearGradient id="kSkin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9976b"/><stop offset=".5" stop-color="#f3c39c"/><stop offset="1" stop-color="#c9855a"/></linearGradient>' +
+        '<clipPath id="kClip"><path d="M100 76 Q103 110 100 144 Q124 150 146 142 Q160 110 146 78 Q124 70 100 76 Z"/></clipPath>' +
+        '</defs>' +
+        '<rect width="240" height="132" fill="url(#kSky)"/>' +
+        '<rect y="128" width="240" height="42" fill="url(#kGrass)"/>' +
+        '<g stroke="#2e7d32" stroke-width="1.4" stroke-linecap="round" opacity=".8"><path d="M14 136 l3 -7 M22 140 l-2 -8 M60 138 l2 -7 M170 137 l3 -8 M196 141 l-2 -7 M222 136 l2 -7"/></g>' +
+        '<ellipse cx="124" cy="150" rx="26" ry="5" fill="#1b5e20" opacity=".35"/>' +
+        '<path d="M8 0 L36 0 L52 40 L30 50 Z" fill="url(#kSkin)" stroke="#a8683f" stroke-width="1.2"/>' +
+        '<path d="M30 48 L52 38 L88 96 L64 112 Z" fill="url(#kSock)" stroke="#0d3c7a" stroke-width="1.2"/>' +
+        '<path d="M34 54 L54 44 M40 64 L60 54" stroke="#ffffff" stroke-width="3" opacity=".9"/>' +
+        '<path d="M60 104 Q62 92 84 92 Q96 94 102 106 L104 120 Q104 130 92 130 L66 128 Q56 124 60 104 Z" fill="url(#kShoe)" stroke="#0f1418" stroke-width="1.5"/>' +
+        '<path d="M70 104 l14 -6 M72 110 l14 -6 M76 116 l14 -6" stroke="#cfd8dc" stroke-width="1.4"/>' +
+        '<g fill="#90a4ae"><rect x="66" y="128" width="4" height="4" rx="1"/><rect x="78" y="129" width="4" height="4" rx="1"/><rect x="90" y="129" width="4" height="4" rx="1"/></g>' +
+        '<path d="M100 76 Q103 110 100 144 Q124 150 146 142 Q160 110 146 78 Q124 70 100 76 Z" fill="url(#kBall)" stroke="#37474f" stroke-width="2"/>' +
+        '<g clip-path="url(#kClip)" fill="#263238">' +
+        '<path d="M120 98 l9 -7 l10 6 l-3 11 h-12 z"/>' +
+        '<path d="M106 122 l8 -5 l7 6 l-3 9 h-9 z"/>' +
+        '<path d="M140 124 l8 -4 l6 7 l-4 8 h-8 z"/>' +
+        '<path d="M100 84 l6 -2 l4 7 l-6 6 l-5 -2 z"/><path d="M140 74 l8 2 l2 8 l-8 2 l-4 -6 z"/>' +
+        '</g>' +
+        '<g stroke="#455a64" stroke-width="1" fill="none" clip-path="url(#kClip)"><path d="M129 91 l-2 -14 M139 97 l10 -8 M136 108 l6 12 M124 108 l-4 10 M117 98 l-10 -8"/></g>' +
+        '<path d="M110 84 Q118 78 128 80" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8" fill="none"/>' +
+        '<g stroke="#e53935" stroke-width="4" stroke-linecap="round" fill="none"><path d="M164 94 L196 94"/><path d="M168 110 L214 110 M204 100 L216 110 L204 120"/><path d="M164 126 L192 126"/></g>' +
+        '<text x="124" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">발이 닿는 순간</text></svg>';
+    // 거품 = 새로 생긴 기체 (2026-12-11 선생님 '가속도 단계 → 거품이 발생하는 것을 기체가 발생하는 것으로')
+    var SVG_FIZZ = '<svg viewBox="0 0 260 200" role="img" aria-label="물컵 바닥의 발포비타민에서 거품이 올라오는 그림과, 거품이 이는 탄산음료 병">' +
+        '<path d="M33 70 L42 178 L118 178 L127 70 Z" fill="#bbdefb"/><path d="M28 36 L42 180 L118 180 L132 36" fill="none" stroke="#455a64" stroke-width="4"/>' +
+        '<rect x="62" y="164" width="36" height="10" rx="4" fill="#ffcc80" stroke="#ef6c00" stroke-width="2"/>' +
+        '<g fill="#fff" stroke="#1e88e5" stroke-width="2"><circle cx="72" cy="150" r="5"/><circle cx="88" cy="140" r="6"/><circle cx="76" cy="122" r="5"/><circle cx="92" cy="106" r="7"/><circle cx="70" cy="92" r="6"/><circle cx="86" cy="78" r="5"/></g>' +
+        '<text x="80" y="198" text-anchor="middle" font-size="14" fill="#455a64">발포비타민</text>' +
+        '<path d="M190 40 L210 40 L210 62 Q228 74 228 96 L228 178 L172 178 L172 96 Q172 74 190 62 Z" fill="#a1887f" stroke="#455a64" stroke-width="3"/><rect x="188" y="30" width="24" height="12" rx="3" fill="#e53935"/>' +
+        '<g fill="#fff" opacity=".9"><circle cx="190" cy="150" r="4"/><circle cx="206" cy="132" r="4"/><circle cx="196" cy="112" r="3"/><circle cx="212" cy="96" r="3"/></g>' +
+        '<text x="200" y="198" text-anchor="middle" font-size="14" fill="#455a64">탄산음료</text></svg>';
+    // 과자 봉지 (2026-12-11 선생님 '바늘·손바닥으로 풍선 누르기는 겪어 본 적이 없음 → 실제로 겪는 경험')
+    var BAG = '<path d="M36 62 Q110 44 184 62 L188 150 Q110 170 32 150 Z" fill="#fff59d" stroke="#f57f17" stroke-width="4"/>' +
+        '<path d="M36 62 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7 l9 -7 l9 7" fill="none" stroke="#f57f17" stroke-width="3"/>';
+    var HAND = '<rect x="78" y="10" width="64" height="38" rx="16" fill="#ffcc80" stroke="#8d6e63" stroke-width="3"/><path d="M166 6 L166 42 M157 32 L166 42 L175 32" stroke="#e53935" stroke-width="4" fill="none"/>';
+    var SVG_BAG = '<svg viewBox="0 0 220 180" role="img" aria-label="빵빵한 과자 봉지를 손으로 꾹 누르는 그림">' + BAG + HAND +
+        '<text x="110" y="116" text-anchor="middle" font-size="22" font-weight="700" fill="#e65100">과자</text></svg>';
+    var SVG_BAG_PUSH = '<svg viewBox="0 0 220 180" role="img" aria-label="봉지 안 기체 알갱이가 봉지 안쪽 모든 곳을 미는 그림">' + BAG + HAND +
+        '<g fill="#1e88e5"><circle cx="70" cy="96" r="6"/><circle cx="104" cy="84" r="6"/><circle cx="140" cy="100" r="6"/><circle cx="88" cy="128" r="6"/><circle cx="124" cy="132" r="6"/><circle cx="156" cy="124" r="6"/></g>' +
+        '<g stroke="#e53935" stroke-width="4" fill="none"><path d="M110 76 L110 58 M103 65 L110 58 L117 65"/><path d="M110 146 L110 162 M103 155 L110 162 L117 155"/><path d="M52 108 L38 108 M45 101 L38 108 L45 115"/><path d="M168 108 L182 108 M175 101 L182 108 L175 115"/></g></svg>';
+    // 격파 (2026-12-11 선생님 '작용 반작용은 교육과정 밖 → 송판도 부러지지만 손도 아프다는 것을 먼저 예로')
+    // 2026-12-11 선생님 '실제 이미지처럼' — 그림자·질감을 넣은 그림
+    var SVG_BREAK = '<svg viewBox="0 0 240 180" role="img" aria-label="주먹으로 송판을 격파하면 송판이 부러지고 주먹도 위로 밀리는 그림">' +
+        '<defs>' +
+        '<linearGradient id="brkSkin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9a97c"/><stop offset=".45" stop-color="#f6cda6"/><stop offset="1" stop-color="#d28d61"/></linearGradient>' +
+        '<linearGradient id="brkSleeve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dde2"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#c9ced4"/></linearGradient>' +
+        '<linearGradient id="brkWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0cd94"/><stop offset=".55" stop-color="#d9a868"/><stop offset="1" stop-color="#a8733d"/></linearGradient>' +
+        '<linearGradient id="brkBlock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b0bac0"/><stop offset="1" stop-color="#78858c"/></linearGradient>' +
+        '<radialGradient id="brkFlash"><stop offset="0" stop-color="#fff59d" stop-opacity=".95"/><stop offset="1" stop-color="#fff59d" stop-opacity="0"/></radialGradient>' +
+        '</defs>' +
+        '<ellipse cx="120" cy="172" rx="104" ry="6" fill="#000" opacity=".12"/>' +
+        '<g><rect x="22" y="128" width="46" height="42" rx="3" fill="url(#brkBlock)" stroke="#5f6b71" stroke-width="1.5"/><rect x="30" y="138" width="12" height="22" rx="2" fill="#5f6b71" opacity=".45"/><rect x="48" y="138" width="12" height="22" rx="2" fill="#5f6b71" opacity=".45"/></g>' +
+        '<g><rect x="172" y="128" width="46" height="42" rx="3" fill="url(#brkBlock)" stroke="#5f6b71" stroke-width="1.5"/><rect x="180" y="138" width="12" height="22" rx="2" fill="#5f6b71" opacity=".45"/><rect x="198" y="138" width="12" height="22" rx="2" fill="#5f6b71" opacity=".45"/></g>' +
+        '<circle cx="120" cy="114" r="30" fill="url(#brkFlash)"/>' +
+        '<g stroke="#ffb300" stroke-width="2.5" stroke-linecap="round"><path d="M92 104 l-10 -4 M90 118 l-12 2 M148 104 l10 -4 M150 118 l12 2"/></g>' +
+        '<path d="M26 120 L112 128 L108 134 L113 139 L110 144 L26 134 Z" fill="url(#brkWood)" stroke="#7a4f27" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M214 120 L128 128 L132 133 L127 138 L131 144 L214 134 Z" fill="url(#brkWood)" stroke="#7a4f27" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<g fill="none" stroke="#a0682f" stroke-width=".9" opacity=".7"><path d="M30 124 Q60 125 90 129 T108 132"/><path d="M30 129 Q55 131 80 133 Q95 135 106 138"/><path d="M210 124 Q180 125 150 129 T132 132"/><path d="M210 129 Q185 131 160 133 Q145 135 134 138"/></g>' +
+        '<g fill="#e8bd80" stroke="#7a4f27" stroke-width="1"><path d="M110 132 l6 -6 l-2 7 z"/><path d="M129 134 l-5 -7 l0 8 z"/><path d="M116 150 l4 -3 l1 5 z"/></g>' +
+        '<path d="M96 0 L144 0 L140 46 Q120 52 100 46 Z" fill="url(#brkSleeve)" stroke="#9aa3ab" stroke-width="1.4"/>' +
+        '<path d="M106 8 Q110 26 106 42 M132 10 Q128 28 133 42" stroke="#b7bec5" stroke-width="1.2" fill="none"/>' +
+        '<path d="M103 44 Q120 50 137 44 L137 56 Q120 60 103 56 Z" fill="url(#brkSkin)" stroke="#a8683f" stroke-width="1.2"/>' +
+        '<path d="M98 58 Q97 54 103 54 L137 54 Q143 54 142 60 L142 96 Q142 112 126 114 L114 114 Q98 112 98 96 Z" fill="url(#brkSkin)" stroke="#a8683f" stroke-width="1.5"/>' +
+        '<g fill="none" stroke="#b8774b" stroke-width="1.3" stroke-linecap="round"><path d="M108 100 Q109 108 112 112"/><path d="M117 100 Q118 109 120 113"/><path d="M126 100 Q126 109 128 113"/><path d="M134 98 Q135 106 137 109"/></g>' +
+        '<g fill="#f9d9b8" opacity=".8"><ellipse cx="110" cy="109" rx="3.2" ry="2"/><ellipse cx="119" cy="111" rx="3.2" ry="2"/><ellipse cx="127" cy="111" rx="3.2" ry="2"/><ellipse cx="135" cy="107" rx="2.8" ry="1.8"/></g>' +
+        '<path d="M99 66 Q112 62 118 74 Q120 84 108 86 Q100 86 99 80 Z" fill="#f2bf95" stroke="#a8683f" stroke-width="1.3"/>' +
+        '<path d="M104 78 q5 2 10 -2" stroke="#b8774b" stroke-width="1.1" fill="none"/>' +
+        '<g stroke="#e53935" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M76 100 L76 58 M67 68 L76 58 L85 68"/></g>' +
+        '<text x="6" y="48" font-size="14" font-weight="700" fill="#c62828">손도 밀려요</text>' +
+        '<g stroke="#2e7d32" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M164 70 L164 110 M155 100 L164 110 L173 100"/></g>' +
+        '<text x="152" y="62" font-size="14" font-weight="700" fill="#2e7d32">송판 ↓</text>' +
+        '</svg>';
     var SVG_ACTION = '<svg viewBox="0 0 200 220" role="img" aria-label="기체가 뚜껑과 컵 로켓을 위로 밀면(작용), 필름통은 같은 크기의 힘으로 바닥 쪽으로 밀리는(반작용) 그림">' +
         '<rect x="64" y="142" width="72" height="62" rx="6" fill="#eceff1" stroke="#455a64" stroke-width="3"/>' +
         '<rect x="68" y="176" width="64" height="24" fill="#90caf9"/>' +
@@ -36,19 +119,33 @@
             '</g>';
     };
     var SW = function (x, y) { return '<g transform="translate(' + x + ' ' + y + ')"><circle cx="0" cy="0" r="11" fill="#fff" stroke="#455a64" stroke-width="3"/><path d="M0 0 L0 -7 M0 0 L5 3" stroke="#e53935" stroke-width="2.5"/><rect x="-3" y="-17" width="6" height="5" fill="#455a64"/></g>'; };
-    // ① 한 번 · ② 한 번 (2026-12-06 선생님 '평균내는 과정은 생략하고 목표만 성취하도록')
-    var SVG_SAME3 = '<svg viewBox="0 10 150 85" role="img" aria-label="① 필름통을 한 번 재는 그림">' + CAN(10, '①', '#90caf9') + SW(100, 46) +
-        '<text x="100" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#1565c0">한 번</text></svg>';
-    var SVG_CHG3 = '<svg viewBox="0 10 150 85" role="img" aria-label="하나만 바꾼 ② 필름통을 한 번 재는 그림">' + CAN(10, '②', '#ef9a9a') + SW(100, 46) +
-        '<text x="100" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#c62828">한 번</text></svg>';
-    var SVG_BARS = '<svg viewBox="0 0 150 110" role="img" aria-label="① 결과와 ② 결과를 견주는 막대 그림"><rect x="10" y="100" width="130" height="3" fill="#90a4ae"/>' +
-        '<rect x="30" y="40" width="34" height="60" rx="3" fill="#90caf9"/><rect x="86" y="60" width="34" height="40" rx="3" fill="#ef9a9a"/>' +
-        '<text x="47" y="32" text-anchor="middle" font-size="15" font-weight="700" fill="#1565c0">①</text><text x="103" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="#c62828">②</text>' +
-        '<text x="75" y="20" text-anchor="middle" font-size="18" font-weight="700" fill="#455a64">↔</text></svg>';
+    /* '이제 폰으로 재요' (2026-12-11 선생님 '직관적으로 너무 와닿지 않아'): ①·② 통이 물 색만 달라 무엇을 바꾸는지 안 보였음
+       → 바꾸는 것(발포비타민 양)을 알약 그림으로, 재는 것(넣고 닫은 때부터 ‘펑’까지)을 ⏱ ?초로, 견주기는 두 초시계로. 결과 방향은 그리지 않음 */
+    var TAB = function (cx, cy, half) {   // 옆에서 본 발포비타민 알약 (half: ½ 알)
+        var w = half ? 18 : 36;
+        return '<rect x="' + (cx - w / 2) + '" y="' + (cy - 6) + '" width="' + w + '" height="12" rx="5" fill="#ffcc80" stroke="#ef6c00" stroke-width="3"/>';
+    };
+    var SW2 = function (x, y, lbl, col) {   // 큰 초시계 + 아래 '?초'
+        return '<g transform="translate(' + x + ' ' + y + ')"><circle r="20" fill="#fff" stroke="#455a64" stroke-width="3.5"/><rect x="-4" y="-29" width="8" height="7" fill="#455a64"/>' +
+            '<path d="M0 0 L0 -12 M0 0 L8 5" stroke="#e53935" stroke-width="3"/></g>' +
+            '<text x="' + x + '" y="' + (y + 44) + '" text-anchor="middle" font-size="17" font-weight="700" fill="' + (col || '#455a64') + '">' + lbl + '</text>';
+    };
+    var DROPCAN = function (half, tag, col) {
+        return '<svg viewBox="0 0 160 116" role="img" aria-label="필름통에 발포비타민 ' + tag + '을 넣고 닫은 뒤 ‘펑’까지 시간을 재는 그림">' +
+            TAB(40, 10, half) + '<text x="64" y="16" font-size="16" font-weight="700" fill="' + col + '">' + tag + '</text>' +
+            '<path d="M40 19 L40 29 M35 24 L40 29 L45 24" stroke="#ef6c00" stroke-width="2.5" fill="none"/>' +
+            '<rect x="20" y="40" width="40" height="58" rx="5" fill="#eceff1" stroke="#455a64" stroke-width="3"/><rect x="17" y="32" width="46" height="10" rx="3" fill="#ffb74d"/>' +
+            '<rect x="23" y="70" width="34" height="26" fill="#90caf9"/>' + SW2(118, 56, '?초', col) + '</svg>';
+    };
+    var SVG_T1A = DROPCAN(true, '½ 알', '#1565c0');
+    var SVG_T1B = DROPCAN(false, '1 알', '#c62828');
+    var SVG_T1C = '<svg viewBox="0 0 160 116" role="img" aria-label="① 의 시간과 ② 의 시간을 견주는 두 초시계 그림">' +
+        '<text x="40" y="18" text-anchor="middle" font-size="18" font-weight="700" fill="#1565c0">①</text><text x="120" y="18" text-anchor="middle" font-size="18" font-weight="700" fill="#c62828">②</text>' +
+        SW2(40, 56, '?초', '#1565c0') + SW2(120, 56, '?초', '#c62828') + '<text x="80" y="63" text-anchor="middle" font-size="22" font-weight="700" fill="#455a64">↔</text></svg>';
     var SAFE = '<p class="ls-aside">🥽 폰에서 <b>안전 4가지</b>를 체크하고 시작해요 · 안 열리면 들여다보지 말고 선생님을 불러요</p>';
-    var AVG = SAFE + '<p class="ls-aside">⏱ 초시계 또는 🎥 녹화(‘펑’ 장면 고르기) · 어느 쪽이 더 빨리 열렸나요? → 🎯 목표 시간 도전</p>';
-    // 1차시: 그림 카드 3칸 흐름 (① 한 번 → ② 하나만 바꿔 한 번 → 견주기)
-    var HOW_T1 = { flow: [{ n: '①', img: SVG_SAME3, t: '<b>①</b> 로<br>한 번 재요' }, { n: '②', img: SVG_CHG3, t: '하나만 바꿔 <b>②</b> 로<br>한 번 재요' }, { n: '📊', img: SVG_BARS, t: '<b>① ↔ ②</b><br>견줘요' }], body: AVG };
+    var AVG = SAFE + '<p class="ls-aside">⏱ 초시계 또는 🎥 녹화 · ½ 알 → 1 알 은 예시예요, 우리 팀 계획대로 → 🎯 목표 시간 도전</p>';
+    // 1차시: 그림 카드 3칸 흐름 (① 재기 → 발포비타민 양만 바꿔 ② 재기 → 견주기)
+    var HOW_T1 = { flow: [{ n: '①', img: SVG_T1A, t: '넣고 닫자마자<br>⏱ ‘펑’까지 재요' }, { n: '②', img: SVG_T1B, t: '<b>발포비타민 양만</b><br>바꿔 다시 재요' }, { n: '📊', img: SVG_T1C, t: '어느 쪽이<br>먼저 ‘펑’?' }], body: AVG };
     var KID = function (x, h) {   // 아이 (발끝 y=150, 키 h)
         var top = 150 - h;
         return '<circle cx="' + x + '" cy="' + (top + 10) + '" r="10" fill="#ffcc80"/><rect x="' + (x - 9) + '" y="' + (top + 20) + '" width="18" height="' + (h * 0.42) + '" rx="6" fill="#42a5f5"/>' +
@@ -69,7 +166,7 @@
         '<text x="240" y="205" text-anchor="middle" font-size="16" font-weight="700" fill="#455a64">2~3 m · 폰은 세로로</text></svg>';
     var PCT = SAFE + '<p class="ls-aside">🚀 ① 로 한 발 → ② 로 한 발 → 어느 쪽이 더 높이? → 🎯 도전</p>' +
         '<p class="ls-aside">📏 자 대신 <b>발사대와 같은 거리에 선 아이 키</b>와 견줘요 · 녹화가 안 되면 눈으로 높다·비슷·낮다</p>' +
-        '<p class="ls-easy">🧒 쉬운 말 · % = 아이 키를 100 으로 볼 때 얼마만큼인지 · 정수리 = 머리 꼭대기</p>';
+        '<p class="ls-easy">🧒 쉬운 말 · % = 아이 키를 100으로 놓고 견준 로켓 높이 · 정수리 = 머리 꼭대기</p>';
     // 2차시: 장면 그림 하나 (아이·로켓·찍는 부모님·2~3 m·세 점)
     var HOW_T2 = { flow: [{ img: SVG_SCENE2 }],
         body: '<p class="ls-bigq"><span class="ls-dot g">1</span> 발끝 <span class="ls-dot b">2</span> 정수리 <span class="ls-dot r">3</span> 로켓 꼭대기 → <b>아이 키의 ○%</b></p>' + PCT };
@@ -87,7 +184,7 @@
     var SVG_B1 = BUILD_SVG('일회용 컵을 뒤집어 놓은 그림', CUP + '<text x="60" y="104" text-anchor="middle" font-size="13" fill="#6d4c41">뒤집은 컵</text>');
     var SVG_B2 = BUILD_SVG('뒤집은 컵 위에 필름통 하나를 테이프로 붙인 그림', CUP + TOPCAN(0));
     var SVG_B3 = BUILD_SVG('위 필름통에 물을 넣어 질량을 맞추는 그림', CUP + TOPCAN(0.5) + '<text x="100" y="44" font-size="15" font-weight="700" fill="#1565c0">+💧</text>');
-    var BUILD = { flow: [{ n: '1', img: SVG_B1, t: '일회용 컵<br>뒤집기' }, { n: '2', img: SVG_B2, t: '위에<br>필름통 붙이기' }, { n: '3', img: SVG_B3, t: '위 통에 물<br>= 질량' }],
+    var BUILD = { flow: [{ n: '1', img: SVG_B1, t: '일회용 컵<br>뒤집기' }, { n: '2', img: SVG_B2, t: '위에<br>필름통 붙이기' }, { n: '3', img: SVG_B3, t: '위 통의 물로<br>질량 맞추기' }],
         body: '<p class="ls-aside">🧰 발사용 필름통(뚜껑 위로 · 쟁반 고정) · 일회용 컵 1개 · 위에 붙일 필름통 1개 · 마스킹테이프 · 스포이트 (위 통 물은 처음엔 0 mL)</p><p>🎨 꾸미기는 집에 가서 해요 — 오늘은 날게 하는 것만!</p>' };
 
     // '펑' 장면 (2026-11-21 비계 4): 물음 그림은 기체가 조금 있는 닫힌 통만, 풀이 그림은 세 칸 (조금 → 많이 + 미는 화살표 → 펑)
@@ -113,74 +210,84 @@
     if (!LC) LC = window.LessonContent = { _wait: {}, add: function (k, d) { this._wait[k] = d; return d; } };
     /* ⏱ 차시 시간표 (2026-12-06 선생님 '시간에 맞춰서 분량을 줄여 / 평균내는 과정은 생략하고 목표만 성취하도록', 고른 범위 '①→② 한 번씩 보고 도전')
        장마다 min = 계획 분. 측정·도전 분은 최종 가상 수업 시간 모형(docs/virtual-class/scenario/film-rocket-final.md 3장)의 가장 느린 팀(초3·폰 서툰 팀)에 맞춤:
-         1차시 33분 = 들어가기 11 (입장 3 · 처음 생각 힘·가속도·압력 한 장씩 2·2·2 · 핵심 개념 2) + 펑 3 · 안전 1 · 계획 🔮 4 · 📱 재기 9 (안전 + ① 한 번 + ② 한 번 ≈ 6~9분) · 🎯 도전 5
-         2차시 45분 = 🛠 만들기 10 (날게 하는 것만 — 뒤집은 컵 + 위 필름통, 2026-12-11 날개·앞코 장과 안전 장 두 개는 빼고 측정·도전 장에 더함, 🎨 꾸미기는 집에서 하는 나중 과제) · 날개·앞코 2 · 솟고·질량 3 · 안전 1 · 계획 🔮 4 · 📱 쏘기 9 (① 한 발 + ② 한 발 ≈ 6~8분) · 🎯 도전 7 (맞출 때까지, 한 발 3~4분 → 두 번) · 처음·지금 생각 4 · 정리 문장 3 · 결과 카드 2
-         (2026-12-06 최종 2회 판정 film-rocket-final2-verdict.md: 2회 실제 2차시 49분 = 만들기 14.8·도전 2 4.8(실패 팀 다시 못 함) → 꾸미기를 빼 만들기 10, 도전 2 7분. 만들기를 1차시로 옮기지는 않음 — 선생님 결정)
-         두 차시 합 78분 → 90분 수업에 여유 12분 (초3·폰 서툰 팀, 늦게 온 팀, 풀이 이야기)
+         1차시 34분 = 들어가기 11 (입장 3 · 처음 생각 힘·기체 발생·압력 한 장씩 2·2·2 · 핵심 개념 2) + 펑 3 · 두 가지를 함께 바꾸면 2 · 계획 🔮 3 · 📱 재기 10 · 🎯 도전 5
+         2차시 45분 = 🛠 만들기 10 · 솟는 까닭(격파) 2 · 위 통의 물(질량) 2 · 계획 🔮 3 · 📱 쏘기 10 · 🎯 도전 9 · 처음·지금 생각 4 · 정리 문장 3 · 결과 카드 2
+         (2026-12-11 선생님 6가지: 가속도 장 → 기체 발생, 압력 = 과자 봉지, 펑 오답 보기, 변인 통제 장을 계획 장 앞에 따로, 측정 그림, 한 장 한 물음으로 질량 장 따로)
+         두 차시 합 79분 → 90분 수업에 여유 11분 (초3·폰 서툰 팀, 늦게 온 팀, 풀이 이야기)
        (2026-12-09 행사 뒤로 미룬 것: 처음 생각 세 장(힘·가속도·압력 각 3분)을 한 장 5분으로 → 1차시 4분 줄임,
         처음·지금 생각 3 → 4분 (최종 판정 1회 6-2 권장 '⑲ 4분, 오개념 확인 한 마디 포함' — 2차시 45분 안))
        같은 조건 반복·평균·흔들림 장('같은 조건인데 시간이 달라요!')은 뺌 — 시험 tests/film-rocket-short-ui.test.cjs 가 합을 확인 */
     LC.add('rocket', {
         title: '발포비타민 필름통 로켓',
         stages: {
-            // 1 들어가기 (처음 생각 → 풀이 열기로 하나씩 수업 → 힘·가속도·압력 과학적 정의 한눈에 정리)
+            // 1 들어가기 (처음 생각 → 풀이 열기로 하나씩 수업 → 힘·기체 발생·압력 과학적 정의 한눈에 정리)
             think: [
                 { kind: 'why', min: 3, title: '오늘은 필름통 로켓을 쏘아 올려요 🚀',
-                  body: '<p><b>1차시</b> ⏱ 뚜껑이 열리는 <b>시간</b> · <b>2차시</b> 🚀 로켓 만들고 <b>높이</b></p><p>📱 팀 이름으로 들어와 <b>처음 생각</b>을 골라요 (점수 없어요)</p>' +
+                  body: '<p><b>1차시</b> ⏱ 뚜껑이 열리는 <b>시간</b> 재기 · <b>2차시</b> 🚀 로켓이 올라가는 <b>높이</b> 재기</p><p>📱 팀 이름으로 들어와 <b>처음 생각</b>을 골라요 (점수 없어요)</p>' +
                         '<p class="ls-easy">🧒 쉬운 말 · 1차시 = 첫 번째 시간</p>',
                   img: SVG_ROCKET,
-                  note: '가족마다 폰 1대로 팀 이름을 정하고 들어오게 하세요(아래 띠의 📱 QR). 세 가지 말(힘·가속도·압력)의 처음 생각을 한 장에 하나씩 고르고 풀이로 과학적 정의를 배우고, 끝에 같은 문제를 다시 풀어 생각이 바뀐 것(✨)을 봐요.' },
-                // 처음 생각: 장 하나에 물음 하나 (2026-12-11 선생님 "질문 하나에 답 하나로 진행해" — 2026-12-09 에 한 장으로 합쳤던 것을 되돌림)
-                //  장마다 폰도 그 물음 하나만, 막대도 그 물음만 (js/film-rocket.js followTarget0 · js/class-teacher-answers.js)
-                { kind: 'ask', min: 2, title: '‘힘’은 무엇일까요?', key: 'force', mode: 'phone',
-                  body: '<p>멈춰 있던 공을 <b>발로 차면</b> 어떻게 되나요? 찰흙을 <b>손으로 누르면</b>?</p>',
-                  ask: '📱 내 생각은? (점수 없음)',
-                  reveal: '<p><b>힘</b> = 물체의 <b>모양</b>이나 <b>운동 상태</b>를 바꾸는 원인</p><p>공은 움직이기 시작했고(운동 상태), 찰흙은 모양이 바뀌었어요.</p><p class="ls-easy">🧒 쉬운 말 · 원인 = 왜 그렇게 됐는지의 까닭 · 운동 상태 = 움직이는 빠르기와 방향</p>',
-                  note: '폰에서 ‘처음 생각’을 먼저 고르게 한 뒤(점수 없음) 넘겨서 풀이를 보여 주세요. “힘이 세다·빠졌다”처럼 물체가 가진 것으로 생각하는 아이가 많아요.' },
-                { kind: 'ask', min: 2, title: '‘가속도’는 무엇일까요?', key: 'accel', mode: 'phone',
-                  body: '<p>자동차가 <b>시속 100 km 로 곧장 똑같이</b> 달리고 있어요.</p><p class="ls-easy">🧒 쉬운 말 · 시속 = 한 시간 동안 가는 거리</p>',
-                  ask: '📱 내 생각은? (점수 없음)',
-                  reveal: '<p><b>가속도</b> = 속도가 <b>변하는</b> 정도</p><p>곧장 같은 빠르기로 달리면 가속도는 0. <b>빠르기가 바뀔 때</b> 가속도가 있어요.</p><p class="ls-easy">🧒 쉬운 말 · 가속도 = 빨라지거나 느려지는 정도</p>',
-                  note: '“빠를수록 가속도가 크다”는 생각을 바로잡는 장면이에요. 빠르기와 빠르기의 ‘변화’를 나눠 말해 주세요.' },
-                { kind: 'ask', min: 2, title: '‘압력’은 무엇일까요?', key: 'pressure', mode: 'phone',
-                  body: '<p>같은 힘으로 <b>바늘 끝</b>과 <b>손바닥</b>을 풍선에 눌러요.</p>',
-                  ask: '📱 내 생각은? (점수 없음)',
-                  reveal: '<p><b>압력</b> = 일정한 <b>넓이</b>에 작용하는 힘</p><p>같은 힘이라도 넓이가 좁은 바늘 끝은 압력이 커서 더 잘 들어가요.</p><p class="ls-easy">🧒 쉬운 말 · 일정한 넓이 = 똑같은 크기의 넓이</p>',
-                  note: '“누르는 힘의 크기”와 압력을 헷갈리기 쉬워요. ‘넓이’라는 말을 꼭 짚어 주세요.' },
+                  note: '가족마다 폰 1대로 팀 이름을 정하고 들어오게 하세요(아래 띠의 📱 QR). 세 가지 말(힘·기체 발생·압력)의 처음 생각을 한 장에 하나씩 고르고 풀이로 과학적 정의를 배우고, 끝에 같은 문제를 다시 풀어 생각이 바뀐 것(✨)을 봐요.' },
+                // 처음 생각: 장 하나에 물음 하나 (2026-12-11 선생님 "질문 하나에 답 하나로 진행해")
+                //  2026-12-11 선생님 '학생 질문지는 어린 학생들이 가지는 오개념 위주로' → 보기 = 흔한 오개념 둘 + 맞는 것 하나 (js/film-rocket-math.js CONCEPTS)
+                { kind: 'ask', min: 2, title: '⚽ 축구공을 차면?', key: 'force', mode: 'phone',
+                  body: '<p>멈춰 있던 <b>축구공</b>을 발로 뻥! 차요.</p>',
+                  img: SVG_KICK,
+                  ask: '📱 힘에 대해 맞는 말은?',
+                  reveal: '<p><b>힘</b> = 물체의 <b>모양</b>이나 <b>운동 상태</b>를 바꾸는 원인</p><p>공이 <b>찌그러지고</b>(모양) <b>날아가요</b>(운동 상태). 발이 떨어진 뒤에는 공을 미는 것이 없어요.</p><p class="ls-easy">🧒 쉬운 말 · 원인 = 어떤 일이 일어나게 한 까닭 · 운동 상태 = 움직이는 빠르기와 방향</p>',
+                  note: '보기 두 개는 흔한 생각이에요: “힘은 사람·동물만 낸다”, “굴러가는 동안 무언가 계속 민다”. “발이 떨어진 뒤에도 공을 미는 것이 있나요?” 하고 물어 보세요. 사람이 아닌 것도 힘을 내는지는 1차시(기체가 뚜껑을 밈)와 2차시(기체가 로켓을 밈)에서 직접 봐요. 공이 찌그러지는 순간은 아주 짧아 눈으로는 안 보여요 — 그림으로 보여 주세요.' },
+                // 기체 발생: 낱말 뜻(발포) → 성분(탄산수소나트륨) → 탄산음료 거품과 견주어 기체의 정체 짐작 (2026-12-11 선생님)
+                { kind: 'ask', min: 2, title: '🫧 ‘발포’비타민의 거품 속에는?', key: 'bubble', mode: 'phone',
+                  body: '<p><b>발포</b> = 거품을 일으킴 · 성분표에 <b>탄산수소나트륨</b></p><p>🥤 <b>탄산</b>음료의 거품 = <b>이산화 탄소</b></p><p class="ls-aside">⚠ 흔히 ‘탄산가스’라고 하지만 틀린 이름이에요. 탄산은 이산화 탄소가 물에 녹아 생긴 물질이고, 기체는 <b>이산화 탄소</b>예요</p>',
+                  img: SVG_FIZZ,
+                  ask: '📱 거품 속 기체는 무엇일까요?',
+                  reveal: '<p><b>기체 발생</b> = 물질이 반응해 처음에 없던 <b>새로운 기체</b>가 생기는 것</p><p>물속에서 탄산수소나트륨이 반응해 <b>이산화 탄소</b>가 <b>새로</b> 생겨요.</p><p class="ls-aside">탄산음료 거품은 미리 녹여 둔 이산화 탄소가 나오는 거예요</p>' +
+                          '<p class="ls-easy">🧒 쉬운 말 · 기체 발생 = 물질이 바뀌면서 기체가 새로 생기는 것 · 탄산수소나트륨 = 베이킹 소다(빵을 부풀리는 가루) · 이산화 탄소 = 발포비타민에서 나오는 거품 속 기체</p>',
+                  note: '발포비타민 포장의 성분표를 보여 주세요(제품마다 조금 달라요: 탄산수소나트륨·탄산나트륨 + 시트르산). ‘탄산’이라는 같은 말에서 기체를 짐작하게 하되, ‘탄산가스’는 바른 이름이 아니에요(탄산 = 이산화 탄소가 물에 녹아 생긴 물질, 기체는 이산화 탄소). 또 탄산음료는 미리 녹여 둔 이산화 탄소가 나오는 것이고 발포비타민은 물속에서 반응해 새로 생긴다는 점을 꼭 나눠 말해요. “알약 속 공기”를 고른 팀: 마른 알약만 두면 거품이 날까요? “수증기”를 고른 팀: 컵을 만져 보면 차가워요.' },
+                { kind: 'ask', min: 2, title: '과자 봉지를 꾹 누르면?', key: 'pressure', mode: 'phone',
+                  body: '<p><b>빵빵한 과자 봉지</b>를 손으로 꾹 누르면 손을 <b>밀어내요</b>.</p>',
+                  img: SVG_BAG,
+                  ask: '📱 봉지는 왜 손을 밀어낼까요?',
+                  reveal: '<p><b>압력</b> = 일정한 <b>넓이</b>에 작용하는 힘</p><p>봉지 안 <b>기체</b>가 봉지 안쪽 <b>모든 곳</b>을 밀어요. 꾹 누르면 기체가 좁은 곳에 모여 같은 넓이를 더 세게 밀어요.</p><p class="ls-easy">🧒 쉬운 말 · 일정한 넓이 = 정해 둔 같은 넓이</p>',
+                  revealImg: SVG_BAG_PUSH,   // 안쪽 모든 곳을 미는 화살표 = 답 → 풀이 뒤에
+                  note: '보기 두 개는 흔한 생각이에요: “봉지 안은 비어 있다(기체는 아무것도 아니다)”, “비닐이 혼자 버틴다”. 구멍 난 봉지는 누르면 납작해진다는 것과 견주면 기체가 민다는 것이 잘 보여요. 1차시 ‘펑’에서 기체가 뚜껑 안쪽을 미는 것과 이어져요.' },
                 // 정리 표 (선생님이 '들어가기에서 수업'하기로 한 장 — 80자 기준에서 뺌)
-                { kind: 'concept', min: 2, title: '📘 오늘의 핵심 개념: 힘 · 가속도 · 압력', mode: 'look', summary: true,
+                { kind: 'concept', min: 2, title: '📘 오늘의 핵심 개념: 힘 · 기체 발생 · 압력', mode: 'look', summary: true,
                   body: '<table class="ls-defs"><thead><tr><th>개념</th><th>과학적 정의</th><th>🧒 쉬운 말</th></tr></thead><tbody>' +
-                        '<tr><th><b>힘</b></th><td>물체의 <b>모양</b>이나 <b>운동 상태</b>를 바꾸는 원인</td><td>원인 = 왜 그렇게 됐는지의 까닭<br>운동 상태 = 움직이는 빠르기와 방향</td></tr>' +
-                        '<tr><th><b>가속도</b></th><td>속도가 <b>변하는</b> 정도</td><td>빨라지거나 느려지는 정도</td></tr>' +
-                        '<tr><th><b>압력</b></th><td>일정한 <b>넓이</b>에 작용하는 힘</td><td>일정한 넓이 = 똑같은 크기의 넓이</td></tr>' +
+                        '<tr><th><b>힘</b></th><td>물체의 <b>모양</b>이나 <b>운동 상태</b>를 바꾸는 원인</td><td>원인 = 어떤 일이 일어나게 한 까닭<br>운동 상태 = 움직이는 빠르기와 방향</td></tr>' +
+                        '<tr><th><b>기체 발생</b></th><td>물질이 반응해 처음에 없던 <b>새로운 기체</b>가 생기는 것</td><td>물질이 바뀌면서 기체가 새로 생기는 것</td></tr>' +
+                        '<tr><th><b>압력</b></th><td>일정한 <b>넓이</b>에 작용하는 힘</td><td>일정한 넓이 = 정해 둔 같은 넓이</td></tr>' +
                         '</tbody></table>' +
-                        '<p>1차시에서는 <b>압력</b>, 2차시에서는 <b>힘·가속도·질량</b>으로 로켓의 비밀을 밝혀 봐요!</p>',
+                        '<p>1차시에서는 <b>기체 발생·압력</b>, 2차시에서는 <b>힘·반작용·질량</b>으로 로켓의 비밀을 밝혀 봐요!</p>',
                   note: '들어가기에서 세 가지 과학적 정의(쉬운 말 포함)를 한눈에 정리해 주세요. 다 정리한 뒤 ‘▶ 1차시 열기’로 넘어가면 돼요.' }
             ],
-            // 2 1차시 열리는 시간 (22분, 5장 — 들어가기 11분과 합쳐 1차시 33분)
+            // 2 1차시 열리는 시간 (23분, 5장 — 들어가기 11분과 합쳐 1차시 34분)
             t1: [
-                // '펑' 물음 두 장(기체 발생 + 그 순간)을 하나로 (2026-11-27 분량 조절)
                 { kind: 'why', min: 3, title: '뚜껑은 왜 ‘펑’ 하고 열릴까요?', key: 'gas', mode: 'phone',
                   body: '<p>닫힌 필름통에 물 + 발포비타민 → 잠시 뒤 <b>‘펑!’</b></p>',
                   img: SVG_POP_ASK,
-                  ask: '통 안에 무엇이 쌓여 뚜껑을 밀까요? 언제 열릴까요?',
-                  reveal: '<p><b>이산화 탄소</b>(기체)가 쌓이면 통 안 <b>압력</b>이 커져요. 기체가 뚜껑을 미는 힘이 <b>붙잡는 힘보다 커지면</b> 뚜껑이 ‘펑!’ 열려요</p><p class="ls-easy">🧒 쉬운 말 · 이산화 탄소 = 발포비타민에서 나오는 거품 속 기체</p>',
+                  ask: '뚜껑이 ‘펑’ 열리는 까닭은?',
+                  reveal: '<p>새로 생긴 <b>이산화 탄소</b>가 닫힌 통 안에 계속 쌓여요. 기체가 뚜껑 안쪽을 미는 <b>압력</b>이 커져, 뚜껑이 버티는 힘보다 세게 밀면 ‘펑!’</p><p class="ls-aside">물은 끓지 않아요 · 기체는 위쪽만이 아니라 통 안쪽 모든 곳을 밀어요</p>',
                   revealImg: SVG_POP,   // 미는 화살표·펑 = 답 → 풀이 뒤에
-                  note: '폰은 ‘기체 발생과 압력’ 퀴즈(팀 점수)예요. 다 푼 것을 띠(⏳)로 확인한 뒤 넘겨 풀이를 보여 주세요. 들어가기의 ‘압력 = 일정한 넓이에 작용하는 힘’을 떠올려 “같은 넓이를 더 세게 민다”와 “붙잡는 힘보다 커지면 열린다”를 이어 말하게 해 보세요.' },
-                // 우리 팀 계획 + 🔮 예측 = 폰 응답 장: 바꿀 것은 '발포비타민 양' 하나 (2026-12-11 선생님 '물의 양 대신 발포비타민의 양으로 하고 어느정도 오차를 허용하는게 좀 더 현실적')
-                { kind: 'ask', min: 4, title: '우리 팀 실험 계획 🔮', key: 'plan-t1', mode: 'phone', opens: ['control'],
-                  body: '<p>바꿀 것은 <b>발포비타민 양</b> 하나만 🔒</p><p>📱 ① 퀴즈 → ② 우리 계획·예측</p><p class="ls-aside">💧 물의 양 · 🌡 물 온도는 늘 같게</p>',
-                  ask: '① → ② 로 바꾸면 시간이 길어질까요, 짧아질까요? 왜?',
-                  reveal: '<p><b>변인 통제</b>: 하나만 바꿔야 결과가 달라진 <b>원인</b>을 알 수 있어요</p><p class="ls-easy">🧒 쉬운 말 · 변인 통제 = 한 가지만 바꾸고 나머지는 똑같이 하기</p><p class="ls-aside">💊 알을 더 넣으면 통 안 부피도 조금 달라져요. 완전히 같게 할 수 없는 이 차이는 <b>오차</b>로 봐요</p>',
-                  note: '모든 팀이 ‘발포비타민 양’(예: ½ 알 → 1 알)만 바꿔요. 알을 더 넣으면 통 안 물과 기체가 차지하는 부피도 조금 달라져요. 완전히 같게 둘 수는 없으니 이 정도는 <b>오차</b>로 받아들이고, 결론에서 ‘오차가 생긴 까닭’으로 말해 보게 해요. 필름통은 쟁반 위에 뚜껑이 위로 가게 두고, 물은 5~15 mL로, 매번 뚜껑 테두리 물기를 닦고 끝까지 닫아야 오차가 줄어요.<br>👥 팀 사이 물음: “같은 것을 바꾼 두 팀의 예측이 달라요. 누구 까닭이 더 그럴듯할까요?”' },
-                // 📱 측정 장 (2026-11-23 '폰은 응답만'): 이 장을 띄운 동안 팀 폰이 측정 화면 — '이렇게 재요'를 그림 흐름으로 이 장 안에 (2026-11-27)
+                  note: '폰은 ‘기체 발생과 압력’ 퀴즈(팀 점수)예요. 틀린 보기 둘은 흔한 생각이에요: “물이 끓어서”, “가벼운 기체가 떠올라 뚜껑을 들어서”. 들어가기의 거품(새 기체)과 과자 봉지(기체가 안쪽을 민다)를 떠올리게 해 주세요.' },
+                // 변인 통제 (2026-12-11 선생님 '계획 장 앞의 정의 퀴즈는 수업 흐름에 맞지 않아'): 정의를 묻지 않고, 두 가지를 함께 바꾼 이야기로 '왜 하나만?'을 먼저 → 다음 장에서 우리 계획
+                { kind: 'ask', min: 2, title: '두 가지를 함께 바꾸면? 🤔', key: 'control', mode: 'phone',
+                  body: '<p>어떤 팀이 <b>물의 양</b>과 <b>발포비타민 양</b>을 함께 바꿨더니 열리는 시간이 달라졌어요.</p>',
+                  ask: '무엇 때문에 달라졌을까요?',
+                  reveal: '<p><b>둘 다 바꿔서 알 수 없어요.</b> 까닭을 알려면 <b>한 가지만</b> 바꾸고 나머지는 같게 해요 = <b>변인 통제</b></p><p class="ls-easy">🧒 쉬운 말 · 변인 통제 = 한 가지만 바꾸고 나머지는 똑같이 하기</p>',
+                  note: '폰은 ‘변인 통제’ 퀴즈(팀 점수)예요. “발포비타민 때문”을 고른 팀이 많으면 “물 때문이 아니라는 것은 어떻게 알죠?” 하고 되물어 주세요. 다음 장에서 우리 팀은 발포비타민 양 하나만 바꿔요.' },
+                // 우리 팀 계획 + 🔮 예측 = 폰 응답 장 (물음 하나): 바꿀 것은 '발포비타민 양' 하나 (2026-12-11 선생님 '물의 양 대신 발포비타민의 양으로 하고 어느정도 오차를 허용')
+                { kind: 'ask', min: 3, title: '우리 팀 실험 계획 🔮', key: 'plan-t1', mode: 'phone',
+                  body: '<p>바꿀 것은 <b>발포비타민 양</b> 하나뿐이에요</p><p class="ls-aside">🔒 같게 둘 것: 💧 물의 양 · 🌡 물 온도 · 뚜껑 닫는 법</p>',
+                  ask: '① → ② 로 바꾸면 열리는 시간이 길어질까요, 짧아질까요? 왜?',
+                  note: '모든 팀이 ‘발포비타민 양’(예: ½ 알 → 1 알)만 바꿔요. 알을 더 넣으면 통 안에서 기체가 모일 자리도 조금 달라져요. 똑같이 맞출 수 없어 생기는 차이는 <b>오차</b>로 받아들이고, 결론에서 ‘오차가 생긴 까닭’으로 말해 보게 해요. 필름통은 쟁반 위에 뚜껑이 위로 가게 두고, 물은 5~15 mL로, 매번 뚜껑 테두리 물기를 닦고 끝까지 닫아야 오차가 줄어요.<br>👥 팀 사이 물음: “같은 것을 바꾼 두 팀의 예측이 달라요. 누구 까닭이 더 그럴듯할까요?”' },
+                // 📱 측정 장 (2026-11-23 '폰은 응답만'): 이 장을 띄운 동안 팀 폰이 측정 화면 — '이렇게 재요'를 그림 흐름으로 이 장 안에
                 { kind: 'how', min: 10, title: '📱 이제 폰으로 재요', key: 'do-t1', mode: 'phone',
                   flow: HOW_T1.flow, body: HOW_T1.body,
                   note: '이 장을 띄워 둔 동안 팀 폰이 1차시 측정 화면이 돼요(안전 → 조건 → 재기 → 결과 비교). 다음 장으로 넘기면 측정 중이 아닌 팀은 👀 대기, 재는 중인 팀은 그 측정을 마친 뒤 바뀌어요. 손으로 누르는 초시계는 늦기 쉬워 녹화가 더 정확하다는 점도 견주어 볼 수 있어요.' },
                 // 🎯 도전 장 (2026-11-23 가상 수업 4차): 이 장을 띄운 동안 팀 폰이 1차시 도전 화면
                 { kind: 'how', min: 5, title: '🎯 도전: 목표 시간에 맞춰 열기', key: 'ch-t1', mode: 'phone',
                   body: '<p>우리 <b>결과 표</b>를 보고 조건을 골라 목표 시간에 ‘펑!’</p><p>🔁 맞출 때까지 여러 번 해도 돼요</p>',
-                  ask: '목표에 가까운 조건은? 압력으로 까닭을 말해요.',
+                  ask: '어떤 조건을 골랐나요? ‘압력’을 넣어 까닭을 말해요.',
                   note: '목표 시간·허용 오차는 팝업 ‘🔧 선생님용’의 예비 실험 값에서 정해요. 차이가 허용 범위 안이면 성공이에요.' }
             ],
             // 3 2차시 로켓 높이 (36분, 7장 — 정리 9분과 합쳐 2차시 45분)
@@ -189,16 +296,23 @@
                 { kind: 'how', min: 10, title: '🛠 로켓을 만들어요', key: 'build', mode: 'phone',
                   flow: BUILD.flow, body: BUILD.body,
                   note: '폰에서 세 단계를 하나씩 체크하고 ‘✅ 다 만들었어요’를 눌러요. 프로젝터에 다 만든 팀 수가 모여요. 일회용 컵을 뒤집고 그 위 가운데에 필름통 하나를 마스킹테이프로 단단히 붙여요. 위 필름통에 넣는 물이 로켓의 질량이에요(처음엔 0 mL, 뚜껑을 꼭 닫아 물이 새지 않게). 발사용 필름통은 뚜껑이 위로 가게 쟁반 바닥에 고정해 두면 물이 거의 안 튀어요.' },
-                // 쏘는 힘(작용 반작용) + 질량 물음을 하나로: 뚜껑 위 필름통 + 뒤집은 컵 로켓
-                { kind: 'why', min: 3, title: '로켓은 왜 솟고, 무거우면 어떻게 될까요?', key: 'action', mode: 'phone', opens: ['mass'],
-                  body: '<p>필름통 위에 <b>컵 로켓</b>을 씌워요 → 뚜껑이 열리면 <b>위로!</b></p><p class="ls-aside">⚖️ 위 필름통에 물을 넣으면 로켓이 무거워져요</p>',
-                  ask: '기체가 컵을 위로 밀 때, 필름통은 어떻게 될까요? 무거우면?',
-                  reveal: '<p>통 안에 생긴 <b>기체</b>가 로켓을 <b>위로 밀어 올려</b>(힘→가속도) 솟고, 필름통은 <b>아래로 밀려요</b>(<b>반작용</b>). <b>질량</b>이 크면 <b>가속도가 작아져</b> 덜 올라요.</p><p class="ls-easy">🧒 쉬운 말 · 반작용 = 내가 밀면 나도 반대쪽으로 밀리는 것 · 질량 = 물체에 든 양, 무거울수록 커요</p>',
-                  revealImg: SVG_ACTION,   // 컵 ↑ (힘) · 통 ↓ (반작용) = 답 → 풀이 뒤에
-                  note: '폰은 ‘작용 반작용’ → ‘질량과 가속도’ 퀴즈(팀 점수)를 차례로 풀어요. 컵 로켓이 솟는 까닭은 통 안에 생긴 기체가 뚜껑을 밀어 열고 컵 로켓을 위로 밀어 올리기 때문(힘 → 가속도)이고, 작용 반작용은 짝 힘(컵 ↑ · 필름통 ↓)으로 짚어 주세요. 필름통을 똑바로 세우므로 물이 사방으로 덜 튀고 안전해요.' },
-                { kind: 'ask', min: 4, title: '우리 팀 실험 계획 🔮', key: 'plan-t2', mode: 'phone',
-                  body: '<p>바꿀 것은 <b>하나</b>, 나머지는 똑같이 🔒</p><p class="ls-aside">바꿀 것은 <b>몸체 질량</b>(위 필름통의 물) 하나 · 발사용 통의 물과 발포비타민은 늘 같게</p>',
-                  ask: '① → ② 로 바꾸면 로켓이 높아질까요, 낮아질까요? 왜?',
+                // 솟아오르는 까닭(작용 반작용) — 2026-12-11 질량 물음은 다음 장으로 따로 (한 장 한 물음), '가속도' 말은 가족 로켓에서 뺌
+                { kind: 'why', min: 2, title: '로켓은 왜 솟아오를까요?', key: 'action', mode: 'phone',
+                  body: '<p>🥋 <b>격파</b>하면 송판이 부러지고 <b>손도 아파요</b>. 손이 송판을 밀 때 송판도 손을 밀어요.</p><p class="ls-aside">필름통 위에 컵 로켓을 씌워요 → 뚜껑이 열리면 위로!</p>',
+                  img: SVG_BREAK,
+                  ask: '기체가 컵 로켓을 위로 밀 때 아래 필름통은 어떻게 될까요?',
+                  reveal: '<p>통 안에 생긴 <b>기체</b>가 컵 로켓을 <b>위로 밀어 올리고</b>, 필름통은 같은 때에 <b>아래로 밀려요</b>(<b>반작용</b>).</p><p class="ls-easy">🧒 쉬운 말 · 반작용 = 내가 밀면 나도 반대쪽으로 밀리는 것</p>',
+                  revealImg: SVG_ACTION,   // 컵 ↑ · 통 ↓ = 답 → 풀이 뒤에
+                  note: '작용 반작용은 초·중 교육과정 밖이라 낱말보다 격파 장면(송판도 손을 밀어 손이 아파요)으로 먼저 느끼게 해 주세요. 폰은 ‘작용 반작용’ 퀴즈(팀 점수)예요. 틀린 보기 둘은 흔한 생각이에요: “안 움직이면 힘을 안 받는다”, “반작용은 나중에 생긴다”. 손바닥 위에 필름통을 올리고 쏘아 보이면(선생님 시범) 손이 아래로 눌리는 것을 느낄 수 있어요.' },
+                // 질량 (2026-12-11 사용자 점검 13: 재기 전에 '무거우면 덜 올라간다'를 정답으로 주지 않음 → 무엇이 바뀌는지만 묻고, 높이는 재어 보고)
+                { kind: 'ask', min: 2, title: '위 필름통에 물을 넣으면? ⚖️', key: 'mass', mode: 'phone',
+                  body: '<p>로켓 위 필름통에 <b>물</b>을 넣고 뚜껑을 닫아요 💧</p>',
+                  ask: '로켓의 무엇이 달라질까요?',
+                  reveal: '<p>위 통의 물도 로켓과 함께 날아가요 → 로켓의 <b>질량</b>이 커져요.</p><p class="ls-easy">🧒 쉬운 말 · 질량 = 물체를 이루는 물질의 양, 무거울수록 커요</p><p>질량이 달라지면 높이가 어떻게 될지는 <b>재어 보고</b> 알아봐요 🔮</p>',
+                  note: '폰은 ‘질량’ 퀴즈(팀 점수)예요. 틀린 보기 둘은 흔한 생각이에요: “통 안에 든 물은 로켓이 아니다”, “물이 기체를 더 만든다(위 통 물은 발포비타민과 만나지 않아요)”. 높이가 어떻게 될지는 정답으로 말하지 말고 다음 장 예측으로 넘겨요.' },
+                { kind: 'ask', min: 3, title: '우리 팀 실험 계획 🔮', key: 'plan-t2', mode: 'phone',
+                  body: '<p>바꿀 것은 <b>몸체 질량</b>(위 필름통의 물) 하나예요</p><p class="ls-aside">🔒 같게 둘 것: 발사용 통의 물 · 발포비타민 양</p>',
+                  ask: '① → ② 로 바꾸면 로켓이 더 높이 올라갈까요, 덜 올라갈까요? 왜?',
                   note: '모든 팀이 ‘몸체 질량’(위 필름통의 물, 예: 0 mL → 10 mL)만 바꿔요. 발사용 통의 물의 양과 발포비타민 양은 1차시 기본값 그대로 같게 둬요. 위 필름통 뚜껑을 꼭 닫아 물이 새지 않게 해 주세요.<br>👥 팀 사이 물음: “위 필름통에 물을 더 넣은 팀과 덜 넣은 팀, 어느 로켓이 더 높이 올라갔을까요? 왜 그럴까요?”' },
                 // 📱 측정 장: 2차시 발사·촬영·세 곳 누르기 — '이렇게 찍고 재요'와 '%로 재는 까닭'을 그림 흐름으로 이 장 안에
                 { kind: 'how', min: 10, title: '📱 이제 폰으로 쏘아요', key: 'do-t2', mode: 'phone',
@@ -207,24 +321,24 @@
                 { kind: 'how', min: 9, title: '🎯 도전: 딱 아이 키만큼!', key: 'ch-t2', mode: 'phone',
                   body: '<p>우리 <b>결과 표</b>를 보고 조건을 골라 <b>아이 키만큼</b> 쏘아 올려요.</p><p>🔁 맞출 때까지 여러 번 해도 돼요</p>',
                   ask: '목표보다 높았다면 다음엔 무엇을 바꿀까요?',
-                  note: '목표 %·허용 오차는 팝업 ‘🔧 선생님용’의 예비 실험 값에서 정해요. 힘·가속도 개념으로 까닭을 말하게 해 주세요.' }
+                  note: '목표 %·허용 오차는 팝업 ‘🔧 선생님용’의 예비 실험 값에서 정해요. 우리 결과 표의 숫자와 ‘기체가 로켓을 미는 것·로켓의 질량’으로 까닭을 말하게 해 주세요.' }
             ],
             // 4 정리
             end: [
                 { kind: 'ask', min: 4, title: '처음 생각, 지금 생각', key: 'end-think', mode: 'phone',
-                  body: '<p>폰에서 처음에 골랐던 세 문제(힘·가속도·압력)를 <b>다시 풀어</b> 봐요.</p>',
+                  body: '<p>폰에서 처음에 골랐던 세 문제(힘·기체 발생·압력)를 <b>다시 풀어</b> 봐요.</p>',
                   ask: '오늘 실험을 하고 나서 생각이 바뀐 말이 있나요? 무엇 때문에 바뀌었나요?',
-                  reveal: '<ul><li><b>힘</b> = 모양·운동 상태를 바꾸는 원인</li><li><b>가속도</b> = 속도가 변하는 정도</li><li><b>압력</b> = 일정한 넓이에 작용하는 힘</li></ul><p>바뀌어 맞게 된 생각에 ✨</p>',
+                  reveal: '<ul><li><b>힘</b> = 모양·운동 상태를 바꾸는 원인</li><li><b>기체 발생</b> = 처음에 없던 새로운 기체가 생기는 것</li><li><b>압력</b> = 일정한 넓이에 작용하는 힘</li></ul><p>맞게 바뀐 생각에 ✨</p>',
                   note: '폰에서 다시 풀기를 마친 뒤 풀이를 보여 주세요(다시 풀기는 팀 점수). 풀이를 열면 가족 폰에도 처음 생각 → 지금 생각 비교와 세 개념 정의가 나와요. 풀이 뒤 프로젝터에 ‘🤔 아직 헷갈리는 말’(다시 풀기에서 또 틀린 팀 수)이 나오면 “아직 헷갈리는 것 하나 손?” 하고 그 말을 한 번 더 짚어 주세요(어느 팀인지는 아래 ‘🔧 선생님용’ 접기에만). 가족 폰에는 또 틀린 말에 ‘🔁 한 번 더 봐요’가 붙어요.' },
                 { kind: 'ask', min: 3, title: '무엇이 결과를 바꿨나요?', key: 'end-cause', mode: 'phone',
                   body: '<p>우리 팀 <b>결과 비교 표</b>를 다시 봐요.</p>',
                   ask: '“○○를 바꿨더니 □□가 달라졌다. 왜냐하면 ….” 문장으로 말해 볼까요?',
-                  reveal: '<p>예) “위 필름통에 물을 <b>더 넣었더니</b> 로켓이 <b>덜 높이</b> 올라갔다. 왜냐하면 질량이 커져 가속도가 작아졌기 때문이다.”</p><p>하나만 바꿔서 <b>원인</b>을 말해요.</p>',
-                  note: '폰 ‘✍️ 우리 팀 정리 문장’ 화면에서 결과(짧아졌어요·길어졌어요…)와 까닭을 고르게 한 뒤 넘기세요. 교사 결과판 💬 생각 열에 팀마다 모여요. 원인(바꾼 것) → 결과(잰 것) → 까닭(개념) 순서로 두세 팀 발표.' },
+                  reveal: '<p>예) “위 필름통의 물을 ○○ mL 로 바꿨더니 로켓이 □□ 올라갔다. 왜냐하면 ….”</p><p>빈칸은 <b>우리 팀 숫자</b>로 · 하나만 바꿔서 <b>원인</b>을 말해요.</p>',
+                  note: '폰 ‘✍️ 우리 팀 정리 문장’ 화면에서 결과(짧아졌어요·길어졌어요…)와 까닭을 고르게 한 뒤 넘기세요. 교사 결과판 💬 생각 열에 팀마다 모여요. 원인(바꾼 것) → 결과(잰 것) → 까닭(개념) 순서로 두세 팀이 발표하게 해 주세요.' },
                 // 폰 = 결과 카드 화면 (가상 수업 5차 상 4: look 이라 폰이 👀 만이었음)
                 { kind: 'how', min: 2, title: '오늘의 결과 카드', key: 'card', mode: 'phone',
                   body: '<ol><li>폰에서 <b>결과 카드</b>를 만들어 저장해요 🖼</li><li>팀 점수 ⭐ 와 핵심 개념을 확인해요</li><li>필름통을 정리하고 바닥의 물을 닦아요</li></ol><p class="ls-aside">🏠 집에서 해 볼 것: 로켓 꾸미기 🎨</p>',
-                  note: '결과 카드에는 팀 점수와 오늘 배운 세 개념(힘·가속도·압력)이 함께 나와요. 사용한 발포비타민은 모아 버려 주세요.' }
+                  note: '결과 카드에는 팀 점수와 오늘 배운 세 개념(힘·기체 발생·압력)이 함께 나와요. 사용한 발포비타민은 모아 버려 주세요.' }
             ]
         }
     });

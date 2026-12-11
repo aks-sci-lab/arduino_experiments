@@ -545,10 +545,4 @@ button.ct-rp-cell { cursor: pointer; }
 .cb-board-act { display: inline-flex; gap: var(--sp-2); }
 .cb-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1100; max-width: min(92vw, 560px); background: #1f2933; color: #fff; border-radius: 999px; padding: var(--sp-3) var(--sp-5); font-size: var(--fs-sm); box-shadow: var(--shadow); }
 
-/* 첫 단계 첫 장의 학생 연결 QR (2026-12-11 처음 하는 선생님 점검) */
 #pSlides { position: relative; }
-.ct-slideqr { position: absolute; top: var(--sp-3, 12px); right: var(--sp-3, 12px); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px;
-    width: clamp(140px, 16vw, 300px); padding: 8px; background: #fff; border: 2px solid var(--c-primary); border-radius: 12px; min-height: 44px; cursor: pointer; }
-.ct-slideqr-img { display: block; width: 100%; aspect-ratio: 1; }
-.ct-slideqr-img svg, .ct-slideqr-img img { width: 100%; height: 100%; display: block; }
-.ct-slideqr b { font-size: clamp(1rem, 1.4vw, 1.6rem); color: var(--c-text, #222); }

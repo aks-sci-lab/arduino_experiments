@@ -221,7 +221,7 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
 
         // ===== 교사 4K 150 %: 측정 장 '① 한 번 → ② 한 번 → 견줘요' =====
         const T = await ctx({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1.5 }, 'T', true);
-        for (const [stage, i, key, file, re] of [['t1', 3, 'do-t1', 'teacher-do-t1-4k150.png', /①[\s\S]*한 번 재요[\s\S]*②[\s\S]*한 번 재요[\s\S]*견줘요/], ['t2', 5, 'do-t2', 'teacher-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/]]) {
+        for (const [stage, i, key, file, re] of [['t1', 3, 'do-t1', 'teacher-do-t1-4k150.png', /①[\s\S]*‘펑’까지 재요[\s\S]*②[\s\S]*다시 재요[\s\S]*먼저 ‘펑’/], ['t2', 5, 'do-t2', 'teacher-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/]]) {
             await lesson(stage, i, key);
             await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present'); await T.reload();
             await T.waitForSelector('#pSlides .ls-title');
