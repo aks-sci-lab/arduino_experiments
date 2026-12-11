@@ -253,6 +253,12 @@
     function classExport(space, fetchImpl, live) { return post('lab:' + space, live ? { action: 'classExport', live: true } : { action: 'classExport' }, fetchImpl, 60000); }
     function deleteClass(space, fetchImpl) { return post('lab:' + space, { action: 'deleteClass' }, fetchImpl, 60000); }
     function reopenCode(space, fetchImpl) { return post('lab:' + space, { action: 'reopenCode' }, fetchImpl, 20000); }
+    // 📺 전자칠판 연결 (js/class-board.js): 전자칠판 = 번호 받기·내 수업·끊기, 선생님 = 번호로 연결·목록·끊기
+    function boardStart(fetchImpl) { return post('lab:', { action: 'boardStart' }, fetchImpl, 20000); }
+    function boardMine(code, fetchImpl) { return post('lab:', code ? { action: 'boardMine', code: String(code) } : { action: 'boardMine' }, fetchImpl, 20000); }
+    function boardLink(space, o, fetchImpl) { return post('lab:' + space, o && o.board ? { action: 'boardLink', board: String(o.board) } : { action: 'boardLink', code: String(o && o.code || '') }, fetchImpl, 20000); }
+    function boardList(fetchImpl) { return post('lab:', { action: 'boardList' }, fetchImpl, 20000); }
+    function boardEnd(o, fetchImpl) { o = o || {}; var b = { action: 'boardEnd' }; if (o.board) b.board = String(o.board); if (o.code) b.code = String(o.code); return post('lab:', b, fetchImpl, 20000); }
     // 지워지는 날 (만든 때 + 183일): '2027년 5월 20일'
     function expireText(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
 
@@ -263,6 +269,7 @@
         studentUrl: studentUrl, readClassParam: readClassParam,
         studentState: studentState, submissionText: submissionText, checkCustom: checkCustom, agoText: agoText, stepName: stepName, summarize: summarize,
         ping: ping, createClass: createClass, joinInfo: joinInfo, joinTeam: joinTeam, teamRelease: teamRelease, classInfo: classInfo, classSetup: classSetup, classStage: classStage, classDone: classDone, classLesson: classLesson, answerSave: answerSave, answerMine: answerMine, answerList: answerList, mediaSave: mediaSave, mediaGet: mediaGet, gateSteps: gateSteps, stageInfo: stageInfo, canFlow: canFlow, flowOf: flowOf, STEPS_HD: STEPS_HD, HD_OF: HD_OF, FLOW_NAMES: FLOW_NAMES, STAGE_ALL: STAGE_ALL, heartbeat: heartbeat, leaveSeat: leaveSeat, classStatus: classStatus,
-        myClasses: myClasses, classExport: classExport, deleteClass: deleteClass, reopenCode: reopenCode, expireText: expireText
+        myClasses: myClasses, classExport: classExport, deleteClass: deleteClass, reopenCode: reopenCode, expireText: expireText,
+        boardStart: boardStart, boardMine: boardMine, boardLink: boardLink, boardList: boardList, boardEnd: boardEnd
     };
 });

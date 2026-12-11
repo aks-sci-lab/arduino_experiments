@@ -15,12 +15,16 @@
     // 첫 화면 = 진행 화면(학생과 함께 보는 화면). 수업 만들기·내려받기·보고서 AI·계정은 ⚙ 설정 안 (2026-11-20 선생님 결정)
     state.view = 'main';
     var tabs = LabUI.initTabs('#ctTabs', { key: 'class-teacher-settings', onShow: function (t) { if (state.view === 'settings') window.dispatchEvent(new CustomEvent('lab-teacher-tab', { detail: t })); } });
+    // 📺 전자칠판 연결 (js/class-board.js): 로그인하지 않은 전자칠판이 선생님 폰 승인으로 그 수업 하나만 — ⚙ 설정·수업 만들기·지우기·내려받기·AI 없음
+    function isBoard() { return !!(state.user && state.user.board); }
+    function signed() { return !!(state.user && (state.user.google || state.user.board)); }
     function setView(v, tab) {
+        if (isBoard()) v = 'main';
         state.view = v;
-        var ok = !!(state.user && state.user.google);
+        var ok = signed();
         $('viewMain').hidden = !ok || v !== 'main';
         $('viewSettings').hidden = !ok || v !== 'settings';
-        $('btnSettings').hidden = !ok || v !== 'main';
+        $('btnSettings').hidden = !ok || v !== 'main' || isBoard();
         $('btnMain').hidden = !ok || v !== 'settings';
         if (v === 'settings') { if (tab) tabs.show(tab); window.dispatchEvent(new CustomEvent('lab-teacher-tab', { detail: tabs.current() })); stopWatch(); renderDlFor(); }
         renderSub();
@@ -210,7 +214,7 @@
         if (sec) { sec.classList.add('ct-rp-hl'); setTimeout(function () { sec.classList.remove('ct-rp-hl'); }, 1600); try { sec.scrollIntoView({ block: 'nearest' }); } catch (x) { /* 무시 */ } }
     });
     function renderSub() {
-        var ok = !!(state.user && state.user.google), main = ok && state.view === 'main', sub = state.sub, c = watched();
+        var ok = signed(), main = ok && state.view === 'main', sub = state.sub, c = watched();
         if (sub !== 'list' && !c) sub = 'list';
         $('viewList').hidden = sub !== 'list';
         $('viewClass').hidden = sub === 'list';
@@ -276,7 +280,9 @@
     // ---------- 구글 로그인 ----------
     function renderLogin() {
         var u = state.user, el = $('loginNow');
-        var ok = !!(u && u.google);
+        var ok = signed();
+        document.documentElement.classList.toggle('ct-board-on', isBoard());
+        if (window.ClassBoard) window.ClassBoard.renderBadge(isBoard() ? u : null);
         el.className = 'ct-status warn';
         el.innerHTML = '🔐 수업을 만들고 보려면 선생님 구글 계정으로 로그인하세요. (학생은 로그인하지 않아요)';
         $('loginCard').hidden = ok;
@@ -486,6 +492,7 @@
 
     // 내 수업 목록 (Firestore: 주인 = 이 계정)
     async function loadClasses() {
+        if (isBoard()) { state.loaded = true; renderList(); route(); return; }   // 전자칠판: 연결된 수업 하나 (state.classes 는 연결할 때 채움)
         if (!state.user || !state.user.google) { renderList(); renderWatchSel(); return; }
         $('listMsg').className = 'note'; $('listMsg').textContent = '⏳ 내 수업을 불러오는 중…';
         var r = await CC.myClasses();
@@ -513,7 +520,7 @@
     }
     function renderList() {
         window.dispatchEvent(new CustomEvent('lab-classes', { detail: state.user && state.user.google ? state.classes : [] }));   // ③ 보고서 AI (js/class-teacher-ai.js)
-        var el = $('classList'), ok = !!(state.user && state.user.google);
+        var el = $('classList'), ok = signed();
         var sorted = state.classes.slice().sort(function (a, b) { return String(b.created).localeCompare(String(a.created)); });
         var live = sorted.filter(function (c) { return !c.done; }), done = sorted.filter(function (c) { return c.done; });
         $('noClass').hidden = !ok || !!state.classes.length || !state.loaded;
@@ -793,7 +800,7 @@
     async function refresh() {
         clearTimeout(state.timer);
         var c = watched(), msg = $('watchMsg');
-        if (!state.user || !state.user.google) { msg.textContent = '맨 위에서 구글 로그인을 해 주세요.'; $('groups').innerHTML = ''; $('watchSum').innerHTML = ''; return; }
+        if (!signed()) { msg.textContent = '맨 위에서 구글 로그인을 해 주세요.'; $('groups').innerHTML = ''; $('watchSum').innerHTML = ''; return; }
         if (!c) { msg.textContent = '① 수업 만들기에서 수업을 먼저 만들어 주세요.'; $('groups').innerHTML = ''; $('watchSum').innerHTML = ''; return; }
         if (document.hidden) { state.timer = setTimeout(refresh, POLL_MS); return; }
         if (state.refreshing) { state.again = true; return; }
@@ -1482,5 +1489,31 @@
         document.documentElement.classList.add('ct-demo-on');
         document.title = '🧪 ' + document.title;
     }
-    LS.onUser(function (u) { state.user = u && u.google ? u : null; renderLogin(); loadClasses(); });
+    // 📺 전자칠판(js/class-board.js)이 쓰는 문: 연결됨 → 그 수업 하나로 발표 보기, 끊김 → 처음 화면. 선생님 폰은 지금 수업 목록을 빌려 줌
+    window.ClassTeacherHost = {
+        classes: function () { return state.user && state.user.google ? state.classes.slice() : []; },
+        current: function () { return watched(); },
+        signedIn: function () { return !!(state.user && state.user.google); },
+        login: function () { $('btnLogin').click(); },
+        boardOn: function (u, cls) {
+            state.user = { uid: u.uid, board: true, until: u.until, google: false };
+            state.classes = [cls]; state.loaded = true;
+            renderLogin(); renderList();
+            var h = parseHash();
+            if (h.space === cls.space) route(); else go(cls.space, firstSub(cls));
+        },
+        noUser: function () { if (isBoard()) return; state.user = null; renderLogin(); loadClasses(); },
+        boardOff: function () {
+            if (!isBoard()) return;
+            stopWatch(); closePresent();
+            state.user = null; state.classes = []; state.watching = null; state.shown = null; state.sub = 'list'; state.loaded = false;
+            if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+            renderLogin(); renderList();
+        }
+    };
+    LS.onUser(function (u) {
+        if (u && !u.google && u.anonymous && window.ClassBoard && !(LS.demo && LS.demo.on)) { window.ClassBoard.resume(u); return; }   // 전자칠판으로 연결했던 화면이면 그대로 다시
+        if (isBoard()) return;
+        state.user = u && u.google ? u : null; renderLogin(); loadClasses();
+    });
 })();

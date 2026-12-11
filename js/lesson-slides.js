@@ -381,7 +381,7 @@
             var LS = root && root.LabStore;
             if (!LS || LessonSlides.noEdits || !/^[a-z0-9]+$/.test(String(exp || ''))) return def;
             return Promise.resolve(LS.currentUser()).then(function (u) {
-                return u && u.google ? LS.call('lab:', { action: 'lessonEditGet', exp: exp }, 8000) : null;
+                return u && (u.google || window.LAB_BOARD_ON) ? LS.call('lab:', { action: 'lessonEditGet', exp: exp }, 8000) : null;   // 📺 전자칠판: 연결한 선생님이 고친 자료 (js/class-board.js)
             }).then(function (r) {
                 if (!(r && r.ok && r.edit)) return def;
                 var m = applyEdit(def, r.edit), ids = imgIds(m);
