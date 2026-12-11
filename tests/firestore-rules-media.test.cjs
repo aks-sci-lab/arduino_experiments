@@ -58,7 +58,8 @@ test('규칙: 도전 장면 사진·영상 (에뮬레이터)', { skip, timeout: 
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~video').set(doc({ part: 't2', kind: 'video', data: 'data:video/webm;base64,' + 'A'.repeat(900001) })), '큰 영상');
         await RUT.assertSucceeds(fsOf('s1').doc(P + '1~t2~gif').set(doc({ part: 't2', kind: 'gif', data: GIF })));
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~gif').set(doc({ part: 't2', kind: 'gif', data: 'data:image/gif;base64,' + 'A'.repeat(900001) })), '큰 gif');
-        await RUT.assertFails(fsOf('s1').doc(P + '1~t2~gif').set(doc({ part: 't2', kind: 'gif', data: VIDEO })), 'gif 문서에 영상');
+        await RUT.assertFails(fsOf('s1').doc(P + '1~t2~gif').set(doc({ part: 't2', kind: 'gif', data: 'data:text/html;base64,PHNjcmlwdD4=' })), 'gif 문서에 html');
+        await RUT.assertFails(fsOf('s1').doc(P + '1~t2~gif').set(doc({ part: 't2', kind: 'gif', data: PHOTO })), 'gif 문서에 jpeg');
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~photo').set(doc({ part: 't2', data: 'data:image/gif;base64,R0lGOD' })), 'photo 문서에 gif');
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~photo').set(doc({ part: 't2', data: 'data:text/html;base64,PHNjcmlwdD4=' })), 'html');
         await RUT.assertFails(fsOf('s1').doc(P + '1~t2~photo').set(doc({ part: 't2', data: 'data:image/svg+xml;base64,PHN2Zz4=' })), 'svg');
