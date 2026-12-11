@@ -680,6 +680,33 @@
             var rows = await db.query('lessonEdits/' + auth.uid + '/exps', []);
             return { ok: true, edits: rows.map(function (r) { return { exp: r.id, updatedAt: iso(r.data.updatedAt) }; }) };
         }
+        // ---------- 📝 평가 계획서·채점 기준표 (선생님 구글 계정에 실험·방법마다 하나, 본인만) ----------
+        // 내용 모양은 화면(js/assess-plan.js normalize)이 맞추고, 여기서는 JSON 글 크기만 봄. 교사 자료라 expireAt 없음
+        var ASSESS_ID_RE = /^[a-z0-9]{1,20}(-hd)?$/, ASSESS_CHARS = 60000;
+        function assessId(b) { var e = String(b.id || ''); if (!ASSESS_ID_RE.test(e)) fail('평가 계획서 이름이 올바르지 않습니다.'); return e; }
+        function assessPath(auth, id) { return 'assessPlans/' + auth.uid + '/plans/' + id; }
+        async function assessPlanGet(b, auth) {
+            needGoogle(auth);
+            var d = await db.get(assessPath(auth, assessId(b)));
+            var plan = null;
+            if (d) { try { plan = JSON.parse(String(d.plan || 'null')); } catch (e) { plan = null; } }
+            return { ok: true, plan: plan, updatedAt: d ? iso(d.updatedAt) : '' };
+        }
+        async function assessPlanSave(b, auth) {
+            needGoogle(auth);
+            var id = assessId(b);
+            if (!b.plan || typeof b.plan !== 'object' || Array.isArray(b.plan)) fail('평가 계획서 모양이 올바르지 않습니다.');
+            var json = JSON.stringify(b.plan);
+            if (json.length > ASSESS_CHARS) fail('평가 계획서가 너무 깁니다. 설명을 조금 줄여 주세요.');
+            await db.set(assessPath(auth, id), { v: 1, id: id, plan: json, updatedAt: db.stamp() });
+            return { ok: true };
+        }
+        async function assessPlanReset(b, auth) { needGoogle(auth); await db.del(assessPath(auth, assessId(b))); return { ok: true }; }
+        async function assessPlanList(b, auth) {
+            needGoogle(auth);
+            var rows = await db.query('assessPlans/' + auth.uid + '/plans', []);
+            return { ok: true, plans: rows.map(function (r) { return { id: r.id, updatedAt: iso(r.data.updatedAt) }; }) };
+        }
         // 교사: 행사 설정만 고치기 (예비 실험 값·목표)
         async function classSetup(b, auth) {
             var c = await ownedClass(b, auth);
@@ -1156,6 +1183,10 @@
                 if (a === 'lessonEditSave') return await lessonEditSave(body, auth);
                 if (a === 'lessonEditReset') return await lessonEditReset(body, auth);
                 if (a === 'lessonEditList') return await lessonEditList(body, auth);
+                if (a === 'assessPlanGet') return await assessPlanGet(body, auth);
+                if (a === 'assessPlanSave') return await assessPlanSave(body, auth);
+                if (a === 'assessPlanReset') return await assessPlanReset(body, auth);
+                if (a === 'assessPlanList') return await assessPlanList(body, auth);
                 if (a === 'pageEditGet') return await pageEditGet(body, auth);
                 if (a === 'pageEditSave') return await pageEditSave(body, auth);
                 if (a === 'pageEditReset') return await pageEditReset(body, auth);
@@ -1497,7 +1528,7 @@
         var st = demoState;
         // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
         var a = String(body && body.action || '');
-        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|pageEditSave|pageEditReset)$/.test(a))
+        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset)$/.test(a))
             return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있어요 (만들기·저장·지우기는 진짜 화면에서).' });
         return st.core.handle(body, auth).then(function (r) {
             if (a === 'classLesson' && r && r.ok && r.lesson && r.lesson.q) demoAnswers(st.db, body.space || '', r.lesson);

@@ -358,6 +358,16 @@ service cloud.firestore {
                             request.resource.data.stages is map && request.resource.data.stages.size() <= 20 &&
                             request.resource.data.updatedAt == request.time;
     }
+    // 📝 평가 계획서·채점 기준표 (2026-12-09, projects/assess.html, js/lab-store.js assessPlan…): 교사 구글 계정에 실험(·가설연역 -hd)마다 하나.
+    // 본인만 읽고 쓰고 지움. 내용은 JSON 글 하나(60000자 아래). 교사 자료라 expireAt 없음
+    match /assessPlans/{uid}/plans/{id} {
+      allow read, delete: if isGoogle() && request.auth.uid == uid;
+      allow create, update: if isGoogle() && request.auth.uid == uid && id.matches('^[a-z0-9]{1,20}(-hd)?$') &&
+                            request.resource.data.keys().hasOnly(['v', 'id', 'plan', 'updatedAt']) &&
+                            request.resource.data.v == 1 && request.resource.data.id == id &&
+                            request.resource.data.plan is string && request.resource.data.plan.size() <= 60000 &&
+                            request.resource.data.updatedAt == request.time;
+    }
     // 그 자료에 바꿔 넣은 그림 하나 (② 2026-11-23): 선생님 기기에서 줄인 WebP·JPEG·PNG data URL(약 300KB 아래), 본인만. SVG·주소는 받지 않음
     match /lessonEdits/{uid}/imgs/{id} {
       allow read, delete: if isGoogle() && request.auth.uid == uid;
