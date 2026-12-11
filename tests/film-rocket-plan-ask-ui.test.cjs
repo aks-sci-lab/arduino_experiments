@@ -84,12 +84,12 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         for (const P of [A, B]) { await P.click('.ev-choice[data-k="ok"]'); await go(P, 'sent'); }
         // ---- ③ 1차시 '우리 팀 실험 계획 🔮' — 폰은 계획·예측 하나 ----
         await toSlide(T, /우리 팀 실험 계획/);
-        assert.match(await T.textContent('#pSlides .ls-slide'), /① → ② 로 바꾸면 열리는 시간이 길어질까요, 짧아질까요\? 왜\?/);
+        assert.match(await T.textContent('#pSlides .ls-slide'), /발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요\? 왜\?/);
         await go(A, 't1-var');
-        assert.match(await A.textContent('.ev-seqline'), /앞 화면 물음: ① → ② 로 바꾸면 열리는 시간이 길어질까요, 짧아질까요\?/);
+        assert.match(await A.textContent('.ev-seqline'), /앞 화면 물음: 발포비타민 양을 바꾸면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요\?/);
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-plan-t1-var-line.png') });
         assert.equal(await A.isVisible('.ev-ok'), false, '풀이 전에는 ⭕ 안 보임');
-        await A.click('.ev-choice[data-k="tablet"]');   // (2026-11-29 물의 온도는 바꿀 것에서 뺌)
+        await A.waitForSelector('[data-plan-slot="1"]');   // (2026-11-29 물의 온도는 바꿀 것에서 뺌)
         await A.waitForSelector('[data-guess]');
         assert.equal(await A.isDisabled('#ev-plan-send'), true, '예측을 골라야 보내기');
         await A.click('[data-guess] [data-dir="down"]');
@@ -100,7 +100,7 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         await A.click('#ev-plan-send'); await go(A, 'sent');
         assert.match(await A.textContent('.ev-sentlist'), /✅ 보냈어요: 계획 · 발포비타민 양 .*→.* · 🔮 짧아질 것 같아요/);
         await go(B, 't1-var');
-        await B.click('.ev-choice[data-k="tablet"]'); await B.waitForSelector('[data-guess]');
+        await B.waitForSelector('[data-plan-slot="1"]'); await B.waitForSelector('[data-guess]');
         await B.click('[data-guess] [data-dir="up"]'); await B.click('#ev-plan-send'); await go(B, 'sent');
         for (const P of [A, B]) await P.evaluate(() => window.__filmRocket.sendNow());
         // 프로젝터: 예측 칸마다 팀 수·막대, 팀마다 바꾼 것 ① → ② · 예측 · 까닭 (정답 ✅ 없음)
@@ -162,8 +162,8 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         // ---- 2차시 계획 🔮 ----
         await toSlide(T, /우리 팀 실험 계획/);
         await go(A, 't2-var');
-        assert.match(await A.textContent('.ev-seqline'), /앞 화면 물음: ① → ② 로 바꾸면 로켓이 더 높이 올라갈까요, 덜 올라갈까요\?/);
-        await A.click('.ev-choice[data-k="mass"]'); await A.waitForSelector('[data-guess]');
+        assert.match(await A.textContent('.ev-seqline'), /앞 화면 물음: 위 필름통의 물을 바꾸면 로켓은 더 높이 올라갈까요, 덜 올라갈까요\?/);
+        await A.waitForSelector('[data-plan-slot="1"]'); await A.waitForSelector('[data-guess]');
         await A.click('[data-guess] [data-dir="down"]'); await A.click('#ev-plan-send'); await go(A, 'sent');
         await A.evaluate(() => window.__filmRocket.sendNow());
         await T.waitForFunction(() => /답한 팀 1 \/ 2/.test((document.querySelector('#pSlides .ls-answers') || {}).textContent || ''), null, { timeout: 25000 });
