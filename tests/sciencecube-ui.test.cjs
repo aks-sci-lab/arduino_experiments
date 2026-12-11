@@ -74,6 +74,17 @@ test('선생님이 만든 실험: 사이언스큐브 전압 센서 연결 → �
         assert.ok(cmds.includes('S'), '그다음 값을 묻는다');
         assert.match(await page.textContent('#sensorReadouts'), /전압[\s\S]*V/);
         assert.equal(await page.isVisible('#btnSensorDisconnect'), true);
+        // 측정 주기: 1초마다(기본) → 0.1초마다로 바꾸면 값을 더 자주 묻는다
+        assert.deepEqual(await page.$$eval('#selRate option', os => os.map(o => o.value)), ['1000', '500', '200', '100']);
+        assert.equal(await page.isDisabled('#selRate'), false);
+        const before = await page.evaluate(() => window.__sc.commands.filter(c => c === 'S').length);
+        await wait(1000);
+        const slow = await page.evaluate(() => window.__sc.commands.filter(c => c === 'S').length) - before;
+        await page.selectOption('#selRate', '100');
+        const mid = await page.evaluate(() => window.__sc.commands.filter(c => c === 'S').length);
+        await wait(1000);
+        const fast = await page.evaluate(() => window.__sc.commands.filter(c => c === 'S').length) - mid;
+        assert.ok(slow <= 2 && fast >= 6, '1초에 묻는 횟수: 1초마다 ' + slow + '번, 0.1초마다 ' + fast + '번');
         // 기록 → 값이 바뀌면 따라감 → 표에 넣기
         await page.click('#btnRec');
         await page.evaluate(() => { window.__sc.value = 2.5; });
