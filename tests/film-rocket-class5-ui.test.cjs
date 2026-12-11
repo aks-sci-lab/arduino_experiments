@@ -75,10 +75,9 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         await toSlide(T, /펑/); await go(A, 'q-gas'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');
         await T.keyboard.press('ArrowRight');   // 풀이
         await T.waitForFunction(() => document.querySelector('#pSlides .ls-slide').dataset.revealed === '1');
-        await T.keyboard.press('ArrowRight');   // 안전 장 (응답 아님)
-        const F = await join(url, '늦은가족');
-        await go(F, 'wait');
+        await T.keyboard.press('ArrowRight');   // 다음 = 계획 장 (2026-12-11 안전 장을 빼서 바로 응답 장)
         await toSlide(T, /우리 팀 실험 계획/);
+        const F = await join(url, '늦은가족');
         await go(F, 'q-gas');
         await F.click('.ev-choice[data-k="ok"]');
         await go(F, 'q-control');
@@ -86,61 +85,68 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         await F.click('.ev-choice[data-k="ok"]');
         // 중 7: 수업(설명 화면을 쓰는 반)에서는 ⭐ 점수 숨김
         assert.equal(await F.isVisible('#ev-score'), false);
-        // 계획: A 는 물의 양 15 → 5 로 줄임 (2026-11-29 온도는 바꿀 것에서 뺌) + 예측
+        // 계획: A 는 발포비타민 ¾ 알 → ¼ 알 로 줄임 (2026-12-11 1차시 바꿀 것 = 발포비타민 양) + 예측
         await go(A, 'q-control'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 't1-var');
-        await A.click('.ev-choice[data-k="water"]'); await A.waitForSelector('[data-plan-slot="1"]');
+        await A.click('.ev-choice[data-k="tablet"]'); await A.waitForSelector('[data-plan-slot="1"]');
         await A.click('[data-plan-slot="0"] [data-pm="1"]'); await A.click('[data-plan-slot="1"] [data-pm="-1"]'); await A.click('[data-plan-slot="1"] [data-pm="-1"]');
-        assert.deepEqual(await A.evaluate(() => window.__filmRocket.state().t1.plan), [15, 5]);
+        assert.deepEqual(await A.evaluate(() => window.__filmRocket.state().t1.plan), [3, 1]);
         await A.click('[data-guess] [data-dir="up"]'); await A.click('#ev-plan-send'); await go(A, 'sent');
         // 측정 장: 이미 계획했으면 안전 → 조건 (중 5 의 1차시 쪽도 '이어서 · 0번' 없음), 측정 화면에도 ⭐ 숨김
         await toSlide(T, /이제 폰으로 재요/);
         await go(A, 't1-safe'); for (const k of ['goggle', 'face', 'away', 'wait']) await A.check('[data-safe="' + k + '"]');
         await A.locator('.ev-screen .ev-next[data-go]').last().click(); await go(A, 't1-cond');
         assert.equal(await A.isVisible('#ev-score'), false, '측정 화면에도 점수 숨김');
-        // 잰 값 넣기 (15 mL: 9·10, 5 mL: 15·16) → 결과 표·정리 문장은 계획 ① → ② 차례 · '줄였더니'
-        await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = [{ value: 15, y: 9 }, { value: 15, y: 10 }, { value: 5, y: 15 }, { value: 5, y: 16 }]; s.t1.value = 15; });
+        // 잰 값 넣기 (¾ 알: 9·10, ¼ 알: 15·16) → 결과 표·정리 문장은 계획 ① → ② 차례 · '줄였더니'
+        await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = [{ value: 3, y: 9 }, { value: 3, y: 10 }, { value: 1, y: 15 }, { value: 1, y: 16 }]; s.t1.value = 3; });
         await A.evaluate(() => window.__filmRocket.show('t1-graph')); await go(A, 't1-graph');
-        assert.match(await A.textContent('#ev-mini'), /15 mL[\s\S]*5 mL/, '표는 ① → ② 차례');
-        assert.match(await A.textContent('.ev-spread'), /15 mL과\(와\) 5 mL의 범위가 겹치지 않아요/);
+        assert.match(await A.textContent('#ev-mini'), /¾ 알[\s\S]*¼ 알/, '표는 ① → ② 차례');
+        assert.match(await A.textContent('.ev-spread'), /¾ 알과 ¼ 알의 범위가 겹치지 않아요/);
         // 중 4: 도전 장 → 폰 도전 첫 화면에 우리 결과 표
         await toSlide(T, /도전: 목표 시간/);
         await go(A, 't1-challenge');
-        assert.match(await A.textContent('#ev-mini-ch'), /15 mL[\s\S]*5 mL/, '도전 화면에 결과 표');
+        assert.match(await A.textContent('#ev-mini-ch'), /¾ 알[\s\S]*¼ 알/, '도전 화면에 결과 표');
 
         // ===== 2차시: 🛠 만들기 (상 1) =====
-        for (let k = 0; k < 10 && !(await T.isVisible('#pAsk')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
+        for (let k = 0; k < 10 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
         await T.keyboard.press('Enter');
         await T.waitForFunction(() => /로켓을 만들어요/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         await go(F, 't2-build'); await go(A, 't2-build');
-        for (const k of ['body', 'fins', 'nose', 'clay']) await A.click('[data-build="' + k + '"]');
+        for (const k of ['body', 'top', 'mass']) await A.click('[data-build="' + k + '"]');
         await A.click('#ev-build-done'); await go(A, 'sent');
-        await F.click('[data-build="body"]'); await F.click('[data-build="fins"]');   // 두 칸만 하고 장이 넘어감
+        await F.click('[data-build="body"]'); await F.click('[data-build="top"]');   // 두 칸만 하고 장이 넘어감
         await F.evaluate(() => window.__filmRocket.sendNow());
-        await T.keyboard.press('ArrowRight');   // '날개와 앞코는 왜?' (look)
         await F.waitForTimeout(800);
-        assert.equal(await F.getAttribute('#ev-app', 'data-screen'), 't2-build', '만들던 팀은 장이 넘어가도 만들기 화면 그대로');
-        // 만들기 장을 놓치고 들어온 팀(G): 대기 화면에 '🛠 마저 만들기' → 만들기 화면
-        const G = await join(url, '번개팀'); await go(G, 'wait');
-        assert.equal(await G.isVisible('#ev-build-back'), true, "'🛠 마저 만들기' 단추");
-        await G.click('#ev-build-back'); await go(G, 't2-build');
-        await G.close();
+        assert.equal(await F.getAttribute('#ev-app', 'data-screen'), 't2-build', '만들던 팀은 만들기 화면 그대로');
         // 교사 📋 진행 상황 '챙길 팀'
         await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #rpSum:not([hidden])');
         await T.waitForFunction(() => /늦은가족[^<]*🛠 만들기 미완/.test(document.getElementById('rpCare').textContent), null, { timeout: 25000 });
         await T.keyboard.press('Escape');
         // (6차 상 2: 응답 장이 오면 만들던 팀도 답 칸을 먼저 → 답하면 만들기로 돌아감)
-        await toSlide(T, /로켓은 왜 솟고/);
+        await toSlide(T, /로켓은 왜 솟아오를까요/);
         await go(F, 'q-action'); await F.click('.ev-choice[data-k="ok"]');
-        await go(F, 'q-mass'); await F.click('.ev-choice[data-k="ok"]');
-        await go(F, 't2-build');
+        await go(F, 't2-build');   // 2026-12-11 질량 물음은 다음 장 따로
         assert.equal(await F.getAttribute('[data-build="body"]', 'aria-pressed'), 'true', '만들던 칸은 그대로');
-        await F.click('[data-build="nose"]'); await F.click('[data-build="clay"]'); await F.click('#ev-build-done');
+        // 만들기 장을 놓치고 들어온 팀(G): 퀴즈에 답한 뒤 '🛠 마저 만들기' → 만들기 화면 (2026-12-11 날개 장을 빼서 응답 장에서 확인)
+        const G = await join(url, '번개팀');
+        for (let k = 0; k < 6; k++) {
+            await G.waitForFunction(() => /^(q-|sent|wait|t2-build)/.test(document.getElementById('ev-app').dataset.screen));
+            if (!/^q-/.test(await G.getAttribute('#ev-app', 'data-screen'))) break;
+            await G.click('.ev-choice[data-k="ok"]'); await G.waitForTimeout(600);
+        }
+        if (await G.getAttribute('#ev-app', 'data-screen') !== 't2-build') {
+            assert.equal(await G.isVisible('#ev-build-back'), true, "'🛠 마저 만들기' 단추");
+            await G.click('#ev-build-back'); await go(G, 't2-build');
+        }
+        await G.close();
+        await F.click('[data-build="mass"]'); await F.click('#ev-build-done');
         await go(F, 'sent');
 
         // 중 5: 2차시 계획 → 측정 장 첫 진입은 '이어서 · 0번' 없이 조건, 안전 체크는 한 번
-        await go(A, 'q-action'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 'q-mass'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');
+        await go(A, 'q-action'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');
+        await toSlide(T, /위 필름통에 물을 넣으면/);
+        await go(A, 'q-mass'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');
         await toSlide(T, /우리 팀 실험 계획/);
-        await go(A, 't2-var'); await A.click('.ev-choice[data-k="fins"]'); await A.waitForSelector('[data-guess]');
+        await go(A, 't2-var'); await A.click('.ev-choice[data-k="mass"]'); await A.waitForSelector('[data-guess]');
         await A.click('[data-guess] [data-dir="down"]'); await A.click('#ev-plan-send'); await go(A, 'sent');
         await toSlide(T, /이제 폰으로 쏘아요/);
         await go(A, 't2-cond');
@@ -182,7 +188,7 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
             const bad = await T.evaluate(() => {
                 const def = LessonContent.get('rocket'), box = document.getElementById('pSlides'), A = window.ClassTeacherAnswers, M = window.FilmRocketMath, out = [];
                 const teams = [1, 2, 3, 4, 5, 6].map(j => ({ jo: j, name: '팀 이름 ' + j })), data = {};
-                teams.forEach((t, j) => { data[t.jo] = { quiz: { action: { picks: ['suck'] }, mass: { picks: ['ok'] }, end_force: { picks: ['ok'] }, end_accel: { picks: ['ok'] }, end_pressure: { picks: ['ok'] } }, t1: { changed: ['water', 'temp', 'tablet', 'piece'][j % 4] }, guess: { t1: { dir: ['down', 'up', 'same'][j % 3], why: '거품이 빨리 나서 그래요' } } }; });
+                teams.forEach((t, j) => { data[t.jo] = { quiz: { action: { picks: ['suck'] }, mass: { picks: ['ok'] }, end_force: { picks: ['ok'] }, end_bubble: { picks: ['ok'] }, end_pressure: { picks: ['ok'] } }, t1: { changed: ['water', 'temp', 'tablet', 'piece'][j % 4] }, guess: { t1: { dir: ['down', 'up', 'same'][j % 3], why: '거품이 빨리 나서 그래요' } } }; });
                 Object.keys(def.stages).forEach(k => def.stages[k].forEach((sl, i) => {
                     const tl = sl.key && A.tally('rocket', sl.key, teams, data, M); if (!tl || !tl.answered) return;
                     box.innerHTML = LessonSlides.render(sl, false, { i, n: 9 });
@@ -190,7 +196,8 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
                     LessonSlides.fit(box);
                     const s = box.querySelector('.ls-slide');
                     if (s.scrollHeight > s.clientHeight + 1) out.push(sl.key + ' 넘침');
-                    box.querySelectorAll('.ls-answers *').forEach(e => { if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < innerHeight * 0.02) out.push(sl.key + ' ' + (e.className || e.tagName)); });
+                    box.querySelectorAll('.ls-answers *').forEach(e => { if (e.closest('.ls-who')) return;   // 2026-12-11 팀 이름은 접어 둔 '🔧 선생님용'에만 (학생에게 안 보임)
+                        if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < innerHeight * 0.02) out.push(sl.key + ' ' + (e.className || e.tagName)); });
                     box.querySelectorAll('.ls-bar-t').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) out.push(sl.key + ' 줄임'); });
                 }));
                 return [...new Set(out)];
@@ -200,7 +207,7 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         await T.setViewportSize({ width: 1920, height: 1080 });
 
         // ===== 상 4: 결과 카드 장 → 폰 결과 카드, 설명을 닫아도 결과 카드 =====
-        for (let k = 0; k < 20 && !(await T.isVisible('#pAsk')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(120); }
+        for (let k = 0; k < 20 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(120); }
         await T.keyboard.press('Enter');
         await T.waitForFunction(() => /처음 생각, 지금 생각/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         await toSlide(T, /오늘의 결과 카드/);

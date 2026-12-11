@@ -17,12 +17,12 @@ const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){
 const CHART_STUB = 'window.__charts = []; window.Chart = class Chart { constructor(c, cfg) { window.__charts.push(cfg); this.data = (cfg && cfg.data) || { datasets: [] }; this.options = {}; } update() {} destroy() {} resize() {} };';
 
 test('로켓 계산: ①·② 한 번씩이면 바로 결과를 말함 (2026-12-06 반복·평균 뺌)', () => {
-    const one = M.evidence('t2', { changed: 'mass', trials: [{ value: 0, pct: 80 }, { value: 2, pct: 55 }] });
+    const one = M.evidence('t2', { changed: 'mass', trials: [{ value: 0, pct: 80 }, { value: 10, pct: 55 }] });
     assert.equal(one.one, false); assert.equal(one.norep, false, '값마다 1발이어도 결과를 말함');
     assert.doesNotMatch(one.text, /평균/, '한 번씩이면 평균이라는 말 없음');
-    const st = { quiz: {}, think: { first: {}, last: {} }, t1: { trials: [] }, t2: { changed: 'mass', trials: [{ value: 0, pct: 80 }, { value: 2, pct: 55 }] }, concl: { t2: { dir: 'down', why: '무거워서' } } };
+    const st = { quiz: {}, think: { first: {}, last: {} }, t1: { trials: [] }, t2: { changed: 'mass', trials: [{ value: 0, pct: 80 }, { value: 10, pct: 55 }] }, concl: { t2: { dir: 'down', why: '무거워서' } } };
     const sm = M.summary(st, {});
-    assert.equal(sm['2차시 결과'], '낮아짐');
+    assert.equal(sm['2차시 결과'], '덜 높이');
     assert.equal(sm['2차시 까닭'], '무거워서');
     assert.equal(M.tabletLabel(2), '½ 알'); assert.equal(M.tabletLabel(4), '1 알'); assert.equal(M.tabletLabel(6), '1 ½ 알');
 });
@@ -81,18 +81,18 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await noHScroll(P, '2차시 결과');
         // '정해 둔 ②' 로 바로 맞춰지고, 일부러 지난번(0개)으로 되돌리면 여전히 막음
         await P.click('#ev-change'); await go(P, 't2-cond');
-        assert.match(await P.textContent('.ev-pick2-card.on b'), /1개/, '정해 둔 ② 로 자동 맞춤');
+        assert.match(await P.textContent('.ev-pick2-card.on b'), /5 mL/, '정해 둔 ② 로 자동 맞춤');
         await P.click('[data-pick-plan="0"]');
         await next(P); await P.waitForTimeout(200);
         assert.equal(await P.getAttribute('#ev-app', 'data-screen'), 't2-cond'); assert.match(await P.textContent('#ev-must'), /값을 하나 바꿔요/);
         // ② 한 발 → ① ↔ ② 견주기 + 예측과 같았나 + 🎯 도전
-        await P.evaluate(() => { const s = window.__filmRocket.state(); s.t2.mustChange = null; s.t2.value = 1; window.__filmRocket.show('t2-hand'); });
+        await P.evaluate(() => { const s = window.__filmRocket.state(); s.t2.mustChange = null; s.t2.value = 5; window.__filmRocket.show('t2-hand'); });
         await go(P, 't2-hand'); await P.click('.ev-choice[data-k="same"]'); await go(P, 't2-result');
         assert.equal(await P.getAttribute('.ev-pair', 'data-dir'), 'down');
         assert.match(await P.textContent('.ev-pair'), /① 이 더 높이 올랐어요[\s\S]*예측과 같았어요/);
         assert.equal(await P.isVisible('[data-go="t2-challenge"]'), true, '② 뒤 바로 도전');
         // 예전 자료(같은 값 여러 발) → 그래프 표에 ↕ 범위·오차 판정 그대로
-        await P.evaluate(() => { const s = window.__filmRocket.state(); s.t2.trials = [{ value: 0, pct: 110, method: 'hand' }, { value: 0, pct: 100, method: 'hand' }, { value: 2, pct: 70, method: 'hand' }, { value: 2, pct: 72, method: 'hand' }]; window.__filmRocket.show('t2-graph'); });
+        await P.evaluate(() => { const s = window.__filmRocket.state(); s.t2.trials = [{ value: 0, pct: 110, method: 'hand' }, { value: 0, pct: 100, method: 'hand' }, { value: 5, pct: 70, method: 'hand' }, { value: 5, pct: 72, method: 'hand' }]; window.__filmRocket.show('t2-graph'); });
         await go(P, 't2-graph');
         assert.match(await P.textContent('#ev-mini'), /↕ 범위[\s\S]*100%~110%/);
         assert.match(await P.textContent('#ev-mini'), /차이가 오차보다 큰가요\?[\s\S]*겹치지 않아요/);
@@ -113,14 +113,14 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await go(A, 'wait');
         // ⑧ 응답 장('힘')을 보는 중에 교사 화면 새로고침 · 두 번째 창(다른 배율) → 같은 장에서 이어 보임, 폰 답 칸 그대로 (문서를 되돌려 쓰지 않음)
         await T.keyboard.press('ArrowRight'); await go(A, 'think-all');   // 첫 장 → '힘' (2026-11-27 '폰에서 이렇게 해요'는 첫 장에 합침)
-        await T.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''));
+        await T.waitForFunction(() => /축구공/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''));
         await T.waitForTimeout(800);
         const L0 = JSON.stringify(app.db.docs.get('labClasses/' + c.space).lesson);
         await T.reload();
-        await T.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
+        await T.waitForFunction(() => /축구공/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         const T2 = await ctx({ viewport: { width: 2560, height: 1440 } }, 'T2', true);
         await T2.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present');
-        await T2.waitForFunction(() => /힘/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
+        await T2.waitForFunction(() => /축구공/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         await A.waitForTimeout(2000);
         assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 'think-all', '새로고침·두 번째 창에도 폰 답 칸 그대로');
         const L1 = app.db.docs.get('labClasses/' + c.space).lesson;
@@ -129,7 +129,8 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         // ② 수업 중 폰: 응답 장은 물음과 답 칸만 → 고르면 '✅ 보냈어요' + 낸 답, 대기 화면은 👀·팀 이름·우리가 낸 답만
         assert.equal(await A.isVisible('#ev-score'), false, '응답 장에 점수 없음');
         assert.equal(await A.isVisible('.ev-foot'), false, '선생님 연결·도움말 없음');
-        for (const cc of ['force', 'accel', 'pressure']) await A.click('.ev-think1[data-c="' + cc + '"] .ev-choice[data-k="ok"]');   // 2026-12-09 한 화면에서 차례로
+        assert.equal(await A.locator('.ev-think1 .ev-choices').count(), 1, '그 장의 물음 하나만 (2026-12-11)');
+        await A.click('.ev-think1[data-c="force"] .ev-choice[data-k="ok"]');
         await go(A, 'sent');
         assert.match(await A.textContent('.ev-sentlist'), /✅ 보냈어요: 힘 · /);
         await T.keyboard.press('ArrowLeft'); await go(A, 'wait');   // 장을 넘기면 그때부터 씀
@@ -157,7 +158,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         assert.doesNotMatch(await T.textContent('#pPanel'), /🔌|✓ 기다림/);
         await T.click('#btnPBoard');
         // 1차시 열기 → 측정 장(do-t1)까지
-        await T.click('#btnPOpen'); await T.click('#btnPAskYes');
+        await T.click('#btnPExit'); await T.click('#btnStageNext'); await T.click('#btnRunPopClose');
         await T.waitForFunction(() => /뚜껑은 왜/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         const toSlide = async re => { for (let k = 0; k < 20 && !re.test(await T.textContent('#pSlides .ls-title')); k++) await T.keyboard.press('ArrowRight'); assert.match(await T.textContent('#pSlides .ls-title'), re); };
         await toSlide(/이제 폰으로 재요/);
@@ -185,8 +186,8 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 't1-ch-measure', '측정 화면은 장이 바뀌어도 그대로');
         await A.click('#ev-m-sw'); await A.click('#ev-sw1'); await A.waitForTimeout(300); await A.click('#ev-sw2'); await A.click('#ev-sw3');
         await go(A, 't1-ch-result');   // (오차 장을 뺀 뒤 앞 장은 측정 장 → 결과 그대로)
-        for (let k = 0; k < 6 && !/시작하기 전에/.test(await T.textContent('#pSlides .ls-title')); k++) { await T.click('#btnPPrev'); await T.waitForTimeout(300); }   // (풀이를 연 장은 ← 한 번에 풀이부터 닫힘)
-        await go(A, 'wait');   // 안전 장(보기) → 대기
+        for (let k = 0; k < 12 && !/핵심 개념/.test(await T.textContent('#pSlides .ls-title')); k++) { await T.click('#btnPPrev'); await T.waitForTimeout(300); }   // (풀이를 연 장은 ← 한 번에 풀이부터 닫힘)
+        await go(A, 'wait');   // 보기 장 → 대기 (2026-12-11 1차시 안전 장을 빼서 들어가기 '핵심 개념' 장)
         assert.equal((await A.evaluate(() => window.__filmRocket.state().t1.challenge.length)), 1, '도전 기록은 저장');
         assert.equal(await A.locator('.ev-myres').count(), 0, '대기 화면에 결과 보기 접기 없음 (선생님 결정: 우리가 낸 답만)');
         // 교사 설정 화면: 발포비타민은 '알' 이름으로 고름 (팝업의 🔧 선생님용 탭에서 바로)

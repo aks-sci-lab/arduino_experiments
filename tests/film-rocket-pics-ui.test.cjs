@@ -23,15 +23,15 @@ function rocketDef() {
 test('설명 장: ① 한 번 → ② 한 번 → 견줘요 (2026-12-06 평균 뺌), 계획 장 보기에서 물의 온도 빠짐', () => {
     const all = Object.values(rocketDef().stages).flat();
     const d1 = all.find(s => s.key === 'do-t1'), d2 = all.find(s => s.key === 'do-t2');
-    assert.match(d1.flow[0].t, /①[\s\S]*한 번 재요/);
-    assert.match(d1.flow[1].t, /하나만 바꿔[\s\S]*②[\s\S]*한 번 재요/);
-    assert.match(d1.flow[2].t, /① ↔ ②[\s\S]*견줘요/);
-    assert.match(d1.flow[0].img, /①/); assert.match(d1.flow[1].img, /②/);
+    assert.match(d1.flow[0].t, /넣고 닫자마자[\s\S]*‘펑’까지 재요/);
+    assert.match(d1.flow[1].t, /발포비타민 양만[\s\S]*다시 재요/);
+    assert.match(d1.flow[2].t, /어느 쪽이[\s\S]*먼저 ‘펑’/);
+    assert.match(d1.flow[0].img, /½ 알/); assert.match(d1.flow[1].img, /1 알/);   // 2026-12-11 ① ② 번호는 흐름 칸 머리에
     assert.match(d1.flow[2].img, /①[\s\S]*②/, '막대 그림 위에도');
     for (const s of [d1, d2]) assert.doesNotMatch(JSON.stringify(s), /평균|3번/, s.key + ' 평균·3번 없음');
     assert.match(d2.body, /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/);
     const plan = all.find(s => s.key === 'plan-t1');
-    assert.doesNotMatch(plan.body.replace(/물 온도는 늘 같게/, ''), /온도/, '바꿀 것 보기에 물의 온도 없음');
+    assert.doesNotMatch(plan.body.replace(/<p class="ls-aside">🔒 같게 둘 것[^<]*<\/p>/, ''), /온도/, '바꿀 것 보기에 물의 온도 없음 (같게 둘 것 줄에는 있음)');
     // 교사 예비 실험 값 칸에서도 물의 온도 범위를 뺌
     assert.doesNotMatch(fs.readFileSync(path.join(REPO, 'js', 'class-teacher.js'), 'utf8'), /\['tempMin'/);
 });
@@ -69,7 +69,7 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         await P.goto(ROOT + 'projects/film-rocket.html'); await go(P, 'enter');
         await P.fill('#ev-name', '그림가족'); await P.click('#ev-start'); await go(P, 'think-intro');
         await P.evaluate(() => window.__filmRocket.show('t1-var')); await go(P, 't1-var');
-        assert.deepEqual(await P.$$eval('.ev-screen > .ev-choices [data-k]', e => e.map(b => b.dataset.k)), ['water', 'tablet', 'piece']);
+        assert.deepEqual(await P.$$eval('.ev-screen > .ev-choices [data-k]', e => e.map(b => b.dataset.k)), ['tablet']);
         // 발포비타민: ① ½ 알(4조각 원에 2칸) → ② 를 + 하면 칸이 늘어남
         await P.click('.ev-choice[data-k="tablet"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
         assert.equal(await filled(P, 0), 2, '① ½ 알 = 4조각 중 2칸');
@@ -82,8 +82,8 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         await shot(P, 'phone-plan-tablet.png');
         // 🔒 같게 할 조건: 물 온도는 '같은 물' 로
         assert.match(await P.textContent('.ev-stepper.locked[data-var="temp"]'), /같은 물/);
-        // 물의 양: 필름통 물 높이가 ① < ②
-        await P.click('.ev-choice[data-k="water"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
+        // 물의 양 그림 (1차시 바꿀 것에서는 빠졌지만 예전 기록은 그대로 그림): 필름통 물 높이가 ① < ②
+        await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.changed = 'water'; s.t1.plan = null; window.__filmRocket.show('t1-var'); }); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
         const h0 = await waterH(P, '[data-plan-slot="0"]'), h1 = await waterH(P, '[data-plan-slot="1"]');
         assert.ok(h1 > h0, '② 물이 더 높게: ' + h0 + ' → ' + h1);
         await P.click('[data-plan-slot="0"] [data-pm="-1"]');
@@ -123,14 +123,14 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         await P.evaluate(() => window.__filmRocket.show('t1-cond')); await P.waitForSelector('#ev-app[data-screen="t1-cond"]');
         assert.match(await P.textContent('[data-pick-plan="1"]'), new RegExp(plan2[1] + ' mL'), '바꾼 계획의 ②');
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = []; });
-        // 2차시: 몸체 질량 = 점토 공, 날개 = 날개 그림
+        // 2차시: 몸체 질량 = 컵 위 필름통의 물 (2026-12-11 점토 대신)
         await P.evaluate(() => window.__filmRocket.show('t2-var')); await go(P, 't2-var');
         await P.click('.ev-choice[data-k="mass"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
-        const clay = slot => P.$$eval('[data-plan-slot="' + slot + '"] .ev-pic circle[fill="#a1887f"]', e => e.length);
-        assert.equal(await clay(0), 0); assert.ok(await clay(1) >= 1, '② 점토 공');
+        const topW = slot => P.$$eval('[data-plan-slot="' + slot + '"] .ev-pic rect[fill="#42a5f5"]', e => e.length);
+        assert.equal(await topW(0), 0, '① 위 필름통 빈 통'); assert.ok(await topW(1) >= 1, '② 위 필름통에 물');
         await P.locator('.ev-pics').scrollIntoViewIfNeeded();
         await shot(P, 'phone-plan-mass.png');
-        await P.click('.ev-choice[data-k="fins"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
+        await P.click('.ev-choice[data-k="mass"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
         assert.equal(await noScroll(P), 0);
         // ===== 예전 기록: 물의 온도로 잰 1차시도 그대로 보임 =====
         await P.evaluate(() => { const s = window.__filmRocket.state(); Object.assign(s.t1, { changed: 'temp', plan: [20, 30], value: 30, guess: { dir: 'down', why: '' }, trials: [{ value: 20, y: 14 }, { value: 20, y: 13 }, { value: 30, y: 11 }, { value: 30, y: 10.5 }] }); window.__filmRocket.show('t1-graph'); });
@@ -148,7 +148,7 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         // ===== 교사 4K 150 %: 설명 장 '이제 폰으로 재요' · '쏘아요' =====
         const c = await app.post({ action: 'createClass', ban: 6, mode: 'team', nTeams: 3, exp: 'rocket', stage: 4 });
         const T = await ctx({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1.5 }, 'T', true);
-        for (const [stage, key, file, re] of [['t1', 'do-t1', 'slide-do-t1-4k150.png', /①[\s\S]*한 번 재요[\s\S]*②[\s\S]*한 번 재요/], ['t2', 'do-t2', 'slide-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발/]]) {
+        for (const [stage, key, file, re] of [['t1', 'do-t1', 'slide-do-t1-4k150.png', /①[\s\S]*‘펑’까지 재요[\s\S]*②[\s\S]*다시 재요/], ['t2', 'do-t2', 'slide-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발/]]) {
             await app.post({ action: 'classLesson', space: c.space, lesson: { on: true, stage, i: stage === 't1' ? 3 : 5, key, reveal: false, mode: 'phone' }, open: [] });
             await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present'); await T.reload();
             await T.waitForSelector('#pSlides .ls-title');

@@ -22,16 +22,13 @@ function lessonOf(exp) {
 }
 const plain = h => String(h || '').replace(/<[^>]+>/g, '');
 
-test('설명 장 내용: 로켓 2차시 날개·앞코 물음(풀이에 공기 저항) · 양자점 선생님용 몰비·시감도 노트', () => {
+test('설명 장 내용: 로켓 2차시 만들기 = 컵 + 위 필름통(날개·앞코 장 없음) · 양자점 선생님용 몰비·시감도 노트', () => {
     const t2 = lessonOf('rocket').stages.t2;
-    const i = t2.findIndex(s => /날개와 앞코는 왜 달까요/.test(s.title));
-    assert.ok(i >= 0, '2차시에 날개·앞코 장');
-    const s = t2[i];
-    assert.equal(s.kind, 'ask', '물음 장(풀이는 다음 키에)');
-    assert.match(plain(s.body), /공기 저항/);
-    assert.match(plain(s.reveal), /앞코[\s\S]*공기 저항을 줄여요[\s\S]*꼬리 날개/);
-    assert.doesNotMatch(plain(s.body) + plain(s.ask), /줄여요/, '답이 물음보다 먼저 보이지 않음');
-    assert.ok(t2.findIndex(x => x.kind === 'safety') > i, '발사 안전 장보다 앞');
+    // 2026-12-11 로켓 몸체 = 뒤집은 컵 + 위 필름통(물로 질량) → 날개·앞코 장과 안전 장은 뺌 (안전은 측정 장·폰 체크)
+    assert.equal(t2.findIndex(s => /날개와 앞코/.test(s.title)), -1, '날개·앞코 장 없음');
+    const b = t2.find(s => s.key === 'build');
+    assert.match(plain(b.flow.map(f => f.t).join(' ')), /컵[\s\S]*필름통[\s\S]*물/, '만들기 = 컵 · 위 필름통 · 물');
+    assert.doesNotMatch(JSON.stringify(t2), /점토|소주컵|앞코/);
 
     const notes = Object.values(lessonOf('qdot').stages).flat().map(x => plain(x.note)).join('\n');
     assert.match(notes, /몰비로는 약 1 : 3\.2/);

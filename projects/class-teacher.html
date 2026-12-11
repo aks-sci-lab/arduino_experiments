@@ -175,11 +175,6 @@
 
         <!-- 🎬 발표 보기: 학생이 지금 보는 실험 페이지를 발표용(?present=1)으로 크게. 학생으로 참여하지 않음 -->
         <section id="presentPane" class="ct-present lay-side" hidden>
-            <div id="pAsk" class="ct-pask" role="alertdialog" aria-labelledby="pAskText" hidden>
-                <span id="pAskText"></span>
-                <button id="btnPAskYes" class="good">열기 (Enter)</button>
-                <button id="btnPAskNo" class="secondary">아니요 (Esc)</button>
-            </div>
             <!-- 프로젝터 = 정보의 중심 (2026-11-23): 설명 장(응답 장은 팀 답이 모임) · 🧩 모아 보기 · 🏆 결과판 · 학생 화면.
                  나란히 보기 (2026-11-23 "학생 화면은 수업화면 옆에 같이 보이도록"): 왼쪽 설명 장(또는 🧩·🏆) | 오른쪽 학생 화면 (지금 띄운 장을 따라감).
                  학생 화면 칸은 실험에 맞는 비율 (로켓 = 폰 9 : 19.5, 7단계 = 폭 26 % 세로 칸), 남는 폭은 설명 장으로. 왼쪽 위에는 늘 작은 QR·수업 코드 ("큐알코드는 왼쪽 위에 계속 배치") -->
@@ -195,7 +190,6 @@
                     <span class="ct-psep" aria-hidden="true"></span>
                     <span class="ct-pslot ct-pslot-lay"><button id="btnPLayout" class="secondary" hidden>⇔ 나란히</button><button id="btnPMode" class="secondary" hidden>📖 설명</button></span>
                     <span class="ct-psep" aria-hidden="true"></span>
-                    <button id="btnPOpen" class="good">▶ 다음 단계</button>
                     <button id="btnPBack" class="secondary" title="마지막으로 연 단계를 다시 잠그기" aria-label="단계 하나 되돌리기">↩</button>
                     <span class="ct-psep" aria-hidden="true"></span>
                     <button id="btnPGather" class="secondary" title="모아 보기 (팀·조 답을 프로젝터에)" hidden>🧩 모아 보기</button>
@@ -204,7 +198,7 @@
                     <button id="btnPFull" class="secondary" aria-label="전체 화면" title="전체 화면">⛶</button>
                     <button id="btnPBoardEnd" class="secondary" title="이 전자칠판 연결 끊기" hidden>🔌 끊기</button>
                     <button id="btnPExit" class="secondary" title="진행 상황을 팝업으로 보기 (단계 목록·팀·조 상태·학생 자세히) — 발표 화면은 그대로" aria-haspopup="dialog">📋 진행 상황</button>
-                    <details class="ct-pmore ct-pkeys"><summary aria-label="넘기는 키 안내" title="넘기는 키 안내">❔</summary><div><p id="pHint" class="note">→ · PageDown · Space = 다음 장(물음이면 풀이), 학생 화면에서는 아래로 한 화면, 끝이면 다음 탭 · ← · PageUp = 반대로 (발표용 리모컨도 돼요). 단계 끝에서 한 번 더 누르면 다음 단계를 열지 물어요(여는 것은 Enter 나 ‘열기’ 단추로만, → 를 또 눌러도 열리지 않아요). 설명 장이 있는 실험은 단계마다 설명부터 나오고, 학생 화면이 옆에서 함께 따라가요(⇔ 나란히 / ⬜ 설명만, 마지막 장 다음은 다음 단계 첫 장 — 잠긴 단계면 열지 물어요, 첫 장에서 ← 는 앞 단계 마지막 장). 물음(❓)은 한 번 더 넘겨야 풀이가 열려요. ‘📱 지금 폰으로 답해요’ 장에는 팀 답이 모여요(정답 표시는 풀이를 연 뒤).</p></div></details>
+                    <details class="ct-pmore ct-pkeys"><summary aria-label="넘기는 키 안내" title="넘기는 키 안내">❔</summary><div><p id="pHint" class="note">→ · PageDown · Space = 다음 장(물음이면 풀이), 학생 화면에서는 아래로 한 화면, 끝이면 다음 탭 · ← · PageUp = 반대로 (발표용 리모컨도 돼요). 단계 마지막 장에서는 ▶ 단추가 초록 ‘▶ 다음 단계 열기’로 바뀌고, 한 번 더 넘기면 그 단계가 열려 학생 폰도 함께 넘어가요(잘못 열었으면 바로 뜨는 ‘↩ 되돌리기’). 설명 장이 있는 실험은 단계마다 설명부터 나오고, 학생 화면이 옆에서 함께 따라가요(⇔ 나란히 / ⬜ 설명만, 마지막 장 다음은 다음 단계 첫 장 — 잠긴 단계면 열고 넘어가요, 첫 장에서 ← 는 앞 단계 마지막 장). 물음(❓)은 한 번 더 넘겨야 풀이가 열려요. ‘📱 지금 폰으로 답해요’ 장에는 팀 답이 모여요(정답 표시는 풀이를 연 뒤).</p></div></details>
                 </span>
             </div>
         </section>
@@ -343,7 +337,7 @@
             <!-- 가족 행사(팀 이름으로 입장): 조를 미리 나누지 않음. 예비 실험으로 정한 값 (js/class-teacher.js 의 teamSetupHtml) -->
             <div id="teamBox" class="ct-team" hidden>
                 <p class="note">👨‍👩‍👧 <b>팀 이름으로 입장</b>: 조를 미리 나누지 않아요. 가족이 QR 로 들어와 팀 이름(별명)을 정하면 빈 자리 하나를 차지해요. 이름·학번은 받지 않아요.</p>
-                <details class="ct-key" open><summary>🧪 예비 실험 값 (가족 화면의 고르기 범위·목표)</summary><div id="teamSetup"></div></details>
+                <details class="ct-key" id="teamSetupBox"><summary>🧪 예비 실험 값·목표 — 기본값 그대로 써도 돼요 (눌러서 고치기)</summary><div id="teamSetup"></div></details>
             </div>
             <label class="ct-field" id="rowAi">🤖 AI 질문 한도 (조마다, 이 수업에서 몇 번까지. 0 이면 끔)
                 <input type="number" id="inAiLimit" min="0" max="200" inputmode="numeric" value="20">

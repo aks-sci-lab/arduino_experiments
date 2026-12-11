@@ -1,0 +1,88 @@
+// 🎬 발표 보기: ▶ 하나로 넘기기와 단계 열기 (2026-12-11 선생님 "수업 진행과 차시 열기가 이원화 되어서 불편해", "다음을 누르면 그냥 화면이 넘어가")
+//  · 띠에 따로 있던 초록 '▶ 다음 단계' 단추와 '열까요?' 확인 줄이 없음
+//  · 다음 단계가 잠긴 끝(설명 마지막 장)에 오면 ▶ 가 초록 '▶ ○○ 열기' → 0.7초 안에 누른 것은 무시, 그 뒤 ▶ 한 번에 열고 그 단계 첫 장
+//  · 연 뒤 알림의 '↩ 되돌리기' → 다시 잠그고 앞 단계 마지막 장
+//  · 로켓 처음 생각은 장 하나에 물음 하나 ("질문 하나에 답 하나로 진행해"): 옆 폰 화면·막대도 그 물음만
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
+const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
+let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
+const REPO = path.join(__dirname, '..');
+const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){return "<svg data-fake=1 viewBox=\\"0 0 10 10\\"><rect width=10 height=10 /></svg>"}}};';
+
+test('발표 보기: ▶ 하나로 다음 장 → 다음 단계 열기, 되돌리기, 장 하나에 물음 하나', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+    const app = loadLabStore(), api = labServer(app);
+    const stat = http.createServer((req, res) => {
+        const p = path.join(REPO, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+        fs.readFile(p, (e, d) => { if (e) { res.writeHead(404); return res.end(); }
+            res.writeHead(200, { 'Content-Type': ({ '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(p)] || 'text/plain') + '; charset=utf-8' }); res.end(d); });
+    });
+    await new Promise(r => api.listen(0, r)); await new Promise(r => stat.listen(0, r));
+    const API = 'http://127.0.0.1:' + api.address().port + '/exec', ROOT = 'http://127.0.0.1:' + stat.address().port + '/';
+    const browser = await chromium.launch(), errors = [];
+    const SHOTS = process.env.PRESENT_SHOTS;
+    try {
+        const c = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+        await c.route('**/js/pendulum-config.js', r => r.fulfill({ contentType: 'text/javascript', body: configJs(API, { pollSeconds: 3 }) }));
+        await c.route(/cdn\.jsdelivr|cdnjs/, r => r.fulfill({ contentType: 'text/javascript', body: /qrcode/.test(r.request().url()) ? QR : '' }));
+        await c.route(/gstatic/, r => r.abort());
+        await c.addInitScript(() => localStorage.setItem('lab-store:fake-user', JSON.stringify({ uid: 'teacher-1', google: true, teacher: true })));
+        const T = await c.newPage();
+        T.on('pageerror', e => errors.push(e.message)); T.on('dialog', d => { errors.push('dialog: ' + d.message()); d.dismiss(); });
+        const title = () => T.evaluate(() => { const s = document.querySelector('#presentPane.ls-on #pSlides .ls-title'); return s ? s.textContent : ''; });
+        const stage = space => app.db.docs.get('labClasses/' + space).stage;
+        const F = () => T.frames().find(f => /present=1/.test(f.url()));
+
+        const r = await app.post({ action: 'createClass', ban: 5, mode: 'team', nTeams: 3, exp: 'rocket', stage: 1 });
+        await T.goto(ROOT + 'projects/class-teacher.html#class=' + r.space + '&view=present');
+        await T.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 15000 });
+        assert.equal(await T.locator('#btnPOpen, #pAsk').count(), 0, '따로 있던 단계 열기 단추·확인 줄 없음');
+        assert.equal(await T.textContent('#btnPNext'), '▶');
+
+        // 장 하나에 물음 하나 ("질문 하나에 답 하나로 진행해"): 힘 → 가속도 → 압력 장마다 옆 폰 화면도 그 물음 하나, 막대도 그 물음만
+        const q = async () => { const f = F(); if (!f) return ''; const h = f.locator('.ev-think1 h2'); return (await h.count()) ? (await h.first().textContent()) : ''; };
+        for (const [word, key] of [['축구공', 'force'], ['거품', 'bubble'], ['과자 봉지', 'pressure']]) {   // 2026-12-11 힘·기체 발생·압력
+            for (let i = 0; i < 12 && !new RegExp(word).test(await title()); i++) await T.click('#btnPNext');
+            assert.match(await title(), new RegExp(word), word + ' 장');
+            for (let i = 0; i < 40 && !new RegExp(word).test(await q()); i++) await T.waitForTimeout(250);
+            assert.match(await q(), new RegExp(word), '옆 폰 화면도 ' + word + ' 물음');
+            assert.equal(await F().locator('.ev-think1 .ev-choices').count(), 1, '물음 하나');
+            assert.equal(await T.locator('#pSlides .ls-answers .ls-bar').count(), 3, '막대도 그 물음 보기 셋만');
+            if (SHOTS && key === 'bubble') await T.screenshot({ path: SHOTS + '/1-기체발생-장-하나에-물음-하나.png' });
+        }
+        assert.equal([...app.db.docs.keys()].filter(k => k.startsWith('labClasses/' + r.space + '/teams/')).length, 0, '발표용은 팀 자리를 잡지 않음');
+
+        // 들어가기 마지막 장까지 → ▶ 가 초록 '1차시 … 열기'
+        for (let i = 0; i < 30 && !(await T.isVisible('#btnPNext.ct-pnext-open')); i++) await T.click('#btnPNext');
+        assert.match(await T.textContent('#btnPNext'), /1차시.*열기/);
+        assert.equal(stage(r.space), 1, '바뀌기만 하고 아직 열지 않음');
+        const last = await title();
+        await T.click('#btnPNext');   // 바뀐 지 0.7초 안: 무시 (빨리 두 번 눌러 잘못 열리지 않게)
+        assert.equal(await title(), last); assert.equal(stage(r.space), 1, '빨리 두 번 누르면 열리지 않음');
+        if (SHOTS) await T.screenshot({ path: SHOTS + '/2-단계끝-초록열기.png' });
+        await T.waitForTimeout(750);
+        await T.click('#btnPNext');
+        await T.waitForFunction(() => /2/.test(document.getElementById('pStage').textContent) && !document.getElementById('btnPNext').classList.contains('ct-pnext-open'), null, { timeout: 10000 });
+        assert.equal(stage(r.space), 2, '▶ 한 번에 1차시 열림');
+        assert.match(await title(), /펑/, '그 단계 첫 장');
+        await T.waitForSelector('#pToast:not([hidden]) #btnPUndo');
+        assert.match(await T.textContent('#pToast'), /열었어요/);
+        if (SHOTS) await T.screenshot({ path: SHOTS + '/3-열고-되돌리기알림.png' });
+        // ↩ 되돌리기 → 다시 잠그고 들어가기 마지막 장
+        await T.click('#btnPUndo');
+        await T.waitForFunction(() => /되돌렸어요/.test(document.getElementById('pToast').textContent), null, { timeout: 10000 });
+        assert.equal(stage(r.space), 1, '되돌리면 다시 잠김');
+        assert.equal(await title(), last, '앞 단계 마지막 장으로');
+        assert.match(await T.textContent('#btnPNext'), /1차시.*열기/);
+        // 키(→)로도 같게
+        await T.waitForTimeout(750);
+        await T.keyboard.press('ArrowRight');
+        await T.waitForFunction(() => /펑/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 10000 });
+        for (let i = 0; i < 40 && stage(r.space) !== 2; i++) await T.waitForTimeout(100);
+        assert.equal(stage(r.space), 2, '→ 로도 열림');
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close(); api.close(); stat.close();
+    }
+});

@@ -179,7 +179,7 @@ test('진행 방법 화면: 수업 없이 고르기·기억, 가설연역 수업
         // 발표 보기도 6단계 (단계를 열어 이미 발표 보기)
         await T.waitForSelector('#presentPane:not([hidden])');
         await T.waitForFunction(() => { const d = document.getElementById('presentFrame').contentDocument; return d && d.querySelector('nav.steps button[data-step="design"].cs-locked'); }, null, { timeout: 15000 });
-        assert.match(await T.textContent('#pStage'), /② 가설 설정.*\(2 \/ 6\)/);
+        assert.match(await T.textContent('#pStage'), /2\/6 ② 가설 설정/);
         assert.equal(await T.evaluate(() => document.getElementById('presentFrame').contentDocument.querySelectorAll('nav.steps button[data-step]').length), 6);
         assert.equal(await T.evaluate(() => !!document.getElementById('presentFrame').contentDocument.querySelector('.flow-pick:not([hidden])')), false);
 

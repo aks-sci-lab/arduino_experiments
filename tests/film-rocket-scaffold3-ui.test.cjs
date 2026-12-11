@@ -74,7 +74,7 @@ test('로켓: 예측을 골라야 다음·늦게 고른 팀 5점', { skip: !chro
 
         // ① 🔮 예측: 1·2차시 — 고르기 전 [다음 →] 꺼짐, 예측 칸은 스크롤 없이 보임
         // (1차시를 하는 중에는 2차시를 아직 안 엶 — 띠 없이 보통 화면. 2차시는 그다음에 엶)
-        for (const [scr, k, nextScr] of [['t1-var', 'tablet', 'q-control'], ['t2-var', 'water', 't2-cond']]) {
+        for (const [scr, k, nextScr] of [['t1-var', 'tablet', 'q-control'], ['t2-var', 'mass', 't2-cond']]) {
             if (scr === 't2-var') { app.db.docs.get('labClasses/' + c2.space).stage = 3; await C.waitForFunction(() => !/🔒/.test([...document.querySelectorAll('button')].filter(b => /2차시/.test(b.textContent))[0].textContent), null, { timeout: 15000 }); }
             await C.evaluate(s => { window.scrollTo(0, 0); window.__filmRocket.show(s); }, scr); await go(C, scr);
             assert.equal(await C.isDisabled('.ev-screen .ev-next[data-go]'), true, scr + ': 바꿀 것 고르기 전 꺼짐');

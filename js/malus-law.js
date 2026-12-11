@@ -791,61 +791,15 @@
     // o.curves: [{ color, dash, width, pts: [{x, y, gap}] }]  선 (gap: 이 점에서 선을 끊는다)
     function drawChart(cv, o) {
         if (cv.hidden) return;
-        const dpr = window.devicePixelRatio || 1;
-        const W = cv.clientWidth || 600, H = cv.clientHeight || 280;
-        cv.width = W * dpr; cv.height = H * dpr;
-        const g = cv.getContext('2d');
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        g.clearRect(0, 0, W, H);
-        const L = 54, R = 12, T0 = o.legend ? 26 : 12, B = 40;
-        const series = o.series || [], curves = o.curves || [];
-        const all = series.flatMap(s => s.pts).concat(curves.flatMap(c => c.pts));
-        let xmin = o.xmin, xmax = o.xmax, ymin = o.ymin, ymax = o.ymax;
-        if (xmin == null) xmin = all.length ? Math.min(...all.map(p => p.x)) : 0;
-        if (xmax == null) xmax = all.length ? Math.max(...all.map(p => p.x)) : 1;
-        if (ymin == null) ymin = all.length ? Math.min(0, ...all.map(p => p.y - (p.e || 0))) : 0;
-        if (ymax == null) ymax = all.length ? Math.max(...all.map(p => p.y + (p.e || 0))) * 1.05 : 1;
-        if (o.symmetric) { const m = Math.max(Math.abs(ymin), Math.abs(ymax), 1e-4) * 1.1; ymin = -m; ymax = m; }
-        if (xmax === xmin) xmax = xmin + 1;
-        if (ymax === ymin) ymax = ymin + 1;
-        const X = x => L + (x - xmin) / (xmax - xmin) * (W - L - R);
-        const Y = y => H - B - (y - ymin) / (ymax - ymin) * (H - T0 - B);
-        g.font = '12px sans-serif'; g.fillStyle = '#555'; g.strokeStyle = '#e5e5e5'; g.lineWidth = 1;
-        const ticks = (a, b, n) => { const out = []; for (let i = 0; i <= n; i++) out.push(a + (b - a) * i / n); return out; };
-        g.textAlign = 'center';
-        for (const t of ticks(xmin, xmax, 6)) {
-            g.beginPath(); g.moveTo(X(t), T0); g.lineTo(X(t), H - B); g.stroke();
-            g.fillText(Math.abs(xmax - xmin) >= 10 ? t.toFixed(0) : t.toFixed(2), X(t), H - B + 15);
-        }
-        g.textAlign = 'right';
-        for (const t of ticks(ymin, ymax, 5)) {
-            g.beginPath(); g.moveTo(L, Y(t)); g.lineTo(W - R, Y(t)); g.stroke();
-            g.fillText(Math.abs(ymax - ymin) < 0.05 ? t.toFixed(4) : t.toFixed(2), L - 6, Y(t) + 4);
-        }
-        g.strokeStyle = '#999'; g.strokeRect(L, T0, W - L - R, H - T0 - B);
-        g.fillStyle = '#333'; g.textAlign = 'center';
-        g.fillText(o.xl || '', L + (W - L - R) / 2, H - 6);
-        g.save(); g.translate(13, T0 + (H - T0 - B) / 2); g.rotate(-Math.PI / 2); g.fillText(o.yl || '', 0, 0); g.restore();
-        if (o.legend) { g.textAlign = 'left'; g.fillStyle = '#666'; g.font = '11px sans-serif'; g.fillText(o.legend, L, 16); }
-        if (o.message) { g.textAlign = 'center'; g.fillStyle = '#999'; g.font = '13px sans-serif'; g.fillText(o.message, L + (W - L - R) / 2, T0 + (H - T0 - B) / 2); }
-        g.save(); g.beginPath(); g.rect(L, T0, W - L - R, H - T0 - B); g.clip();
-        for (const c of curves) {
-            g.setLineDash(c.dash || []); g.strokeStyle = c.color; g.globalAlpha = 0.75; g.lineWidth = c.width || 2;
-            g.beginPath();
-            c.pts.forEach((p, i) => (i && !p.gap) ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y)));
-            g.stroke();
-            g.setLineDash([]); g.globalAlpha = 1;
-        }
-        for (const s of series) {
-            for (const p of s.pts) {
-                if (p.e) { g.strokeStyle = s.color; g.globalAlpha = 0.5; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(p.x), Y(p.y - p.e)); g.lineTo(X(p.x), Y(p.y + p.e)); g.stroke(); g.globalAlpha = 1; }
-                g.beginPath(); g.arc(X(p.x), Y(p.y), 4, 0, 2 * Math.PI);
-                // 결측 처리한 점은 속이 빈 원으로 표시
-                if (p.hollow) { g.strokeStyle = s.color; g.lineWidth = 1.5; g.stroke(); }
-                else { g.fillStyle = s.color; g.fill(); }
-            }
-        }
-        g.restore();
+        // 공통 그래프(js/lab-chart.js). o.series = 점(오차 막대 e, 속 빈 점 hollow), o.curves = 선(gap 에서 끊음)
+        const auto = o.ymin == null && o.ymax == null && !o.symmetric;
+        LabChart.draw(cv, {
+            x: { min: o.xmin, max: o.xmax, label: o.xl },
+            y: { min: o.ymin, max: o.ymax, label: o.yl, symmetric: !!o.symmetric, zero: auto },
+            series: (o.curves || []).map(c => ({ pts: c.pts, color: c.color, dash: c.dash, width: c.width || 2, alpha: 0.75, tip: false }))
+                .concat((o.series || []).map(sr => ({ label: sr.label, pts: sr.pts, color: sr.color, line: false, dots: 4, legend: false }))),
+            legend: o.legend || undefined, message: o.message
+        });
     }
 
     // ---------- 내보내기 ----------

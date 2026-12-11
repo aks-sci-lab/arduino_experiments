@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/lab-base.css">
     <script src="../js/lab-ui.js"></script>
+    <script src="../js/lab-chart.js"></script>
     <link rel="stylesheet" href="../css/class-share.css">
     <title>전자기 유도 측정기</title>
     <style>
@@ -684,33 +685,12 @@
         { cv: $('chart'), mode: 'live' },
         { cv: $('chartResult'), mode: 'result' }
     ];
-    charts.forEach(c => { c.ctx = c.cv.getContext('2d'); });
-    function fit() {
-        const dpr = window.devicePixelRatio || 1;
-        charts.forEach(({ cv, ctx }) => {
-            const r = cv.getBoundingClientRect();
-            if (!r.width) return;   // 숨은 단계: 보일 때 다시 맞춤
-            cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        });
-    }
-    window.addEventListener('resize', fit); fit();
-
-    function niceRange(lo, hi) {
-        if (!isFinite(lo) || !isFinite(hi) || lo === hi) { lo = -1; hi = 1; }
-        const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
-        // 0을 항상 포함
-        return [Math.min(lo, 0), Math.max(hi, 0)];
-    }
+    function fit() { charts.forEach(draw); }   // 단계가 바뀌어 보이게 되면 바로 다시 그림
+    // 크기 바뀜·숨은 단계는 공통 그래프(js/lab-chart.js)가 알아서 다시 그림
 
     function draw(chart) {
-        const { cv, ctx, mode } = chart;
-        const W = cv.clientWidth, H = cv.clientHeight;
-        if (!W) return;   // 숨은 단계는 그리지 않음
-        ctx.clearRect(0, 0, W, H);
-        const L = 50, R = 50, T = 12, B = 28;
-        const pw = W - L - R, ph = H - T - B;
-
+        // 공통 그래프(js/lab-chart.js): 왼쪽 축 전압, 오른쪽 축 전류
+        const { cv, mode } = chart;
         const showRec = !recording && rec.length > 3;
         let pts, tLo, tHi, marks = lastResult;
         const view = mode === 'result' ? viewedTrial() : null;
@@ -718,8 +698,7 @@
             pts = view.pts; tLo = pts[0].t; tHi = pts[pts.length - 1].t; marks = view.trial;
         } else if (mode === 'result') {
             if (!showRec) {
-                ctx.fillStyle = '#5f6b7a'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(recording ? '측정 중…' : '5. 데이터에서 측정을 마치면 그래프가 나타납니다', W / 2, H / 2);
+                LabChart.draw(cv, { series: [], tools: false, empty: recording ? '측정 중…' : '5. 데이터에서 측정을 마치면 그래프가 나타납니다' });
                 return;
             }
             pts = rec; tLo = rec[0].t; tHi = rec[rec.length - 1].t;
@@ -733,66 +712,26 @@
             tLo = tHi - LIVE_WINDOW;
         }
         const vis = pts.filter(p => p.t >= tLo - 1e-9 && p.t <= tHi + 1e-9);
-        let [vLo, vHi] = niceRange(Math.min(...vis.map(p => p.v)), Math.max(...vis.map(p => p.v)));
-        let [iLo, iHi] = niceRange(Math.min(...vis.map(p => p.i)), Math.max(...vis.map(p => p.i)));
-        if (!vis.length) { vLo = -1; vHi = 1; iLo = -1; iHi = 1; }
-
-        const X = t => L + (t - tLo) / (tHi - tLo || 1) * pw;
-        const Yv = v => T + (1 - (v - vLo) / (vHi - vLo)) * ph;
-        const Yi = i => T + (1 - (i - iLo) / (iHi - iLo)) * ph;
-
-        // 격자 + 눈금
-        ctx.font = '11px sans-serif'; ctx.lineWidth = 1;
-        for (let g = 0; g <= 4; g++) {
-            const y = T + ph * g / 4;
-            ctx.strokeStyle = '#eee'; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
-            ctx.fillStyle = COL_V; ctx.textAlign = 'right';
-            ctx.fillText((vHi - (vHi - vLo) * g / 4).toFixed(1), L - 5, y + 4);
-            ctx.fillStyle = COL_I; ctx.textAlign = 'left';
-            ctx.fillText((iHi - (iHi - iLo) * g / 4).toFixed(2), L + pw + 5, y + 4);
-        }
-        ctx.fillStyle = '#555'; ctx.textAlign = 'center';
-        const nT = W < 500 ? 3 : 5;   // 휴대폰 폭에서는 시간 눈금을 줄임
-        for (let g = 0; g <= nT; g++) {
-            const t = tLo + (tHi - tLo) * g / nT;
-            ctx.fillText(t.toFixed(1) + ' s', X(t), H - 8);
-        }
-        // 0 기준선
-        ctx.strokeStyle = '#999'; ctx.setLineDash([4, 3]);
-        ctx.beginPath(); ctx.moveTo(L, Yv(0)); ctx.lineTo(L + pw, Yv(0)); ctx.stroke(); ctx.setLineDash([]);
-
-        ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
-        // 결과 그래프: 전압 넓이(∫ε dt)를 옅게 칠함
-        if (mode === 'result' && vis.length > 1) {
-            ctx.fillStyle = 'rgba(214, 51, 132, 0.15)';
-            ctx.beginPath(); ctx.moveTo(X(vis[0].t), Yv(0));
-            for (const p of vis) ctx.lineTo(X(p.t), Yv(p.v));
-            ctx.lineTo(X(vis[vis.length - 1].t), Yv(0)); ctx.closePath(); ctx.fill();
-        }
-        const line = (key, Y, color) => {
-            ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
-            let started = false;
-            for (const p of vis) {
-                const x = X(p.t), y = Y(p[key]);
-                if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-        };
-        line('v', Yv, COL_V); line('i', Yi, COL_I);
-        ctx.restore();
-
+        const result = mode === 'result';
+        const labels = [];
         // 결과 그래프: 최대 양·음의 기전력 위치 표시
-        if (mode === 'result' && marks && Number.isFinite(marks.tMax) && Number.isFinite(marks.tMin)) {
-            const mark = (t, v, label, above) => {
-                const x = X(t), y = Yv(v);
-                ctx.fillStyle = COL_V; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#1f2933'; ctx.font = '12px sans-serif';
-                ctx.textAlign = x > L + pw - 80 ? 'right' : (x < L + 80 ? 'left' : 'center');
-                ctx.fillText(label, x, above ? Math.max(T + 12, y - 8) : Math.min(T + ph - 4, y + 16));
-            };
-            mark(marks.tMax, marks.maxV, `+${marks.maxV.toFixed(1)} mV`, true);
-            mark(marks.tMin, marks.minV, `${marks.minV.toFixed(1)} mV`, false);
+        if (result && marks && Number.isFinite(marks.tMax) && Number.isFinite(marks.tMin)) {
+            labels.push({ x: marks.tMax, y: marks.maxV, text: `+${marks.maxV.toFixed(1)} mV`, color: COL_V });
+            labels.push({ x: marks.tMin, y: marks.minV, text: `${marks.minV.toFixed(1)} mV`, color: COL_V, below: true });
         }
+        LabChart.draw(cv, {
+            x: { min: tLo, max: tHi > tLo ? tHi : tLo + 1, label: '시간 (s)' },
+            y: { label: '전압 (mV)', color: COL_V, zero: true, pad: 0.1 },
+            y2: { label: '전류 (mA)', color: COL_I, zero: true, pad: 0.1 },
+            series: [
+                // 결과 그래프는 전압 넓이(∫ε dt)를 옅게 칠함
+                { label: '전압', color: COL_V, width: 1.6, area: result ? 'zero' : undefined, pts: vis.map(p => ({ x: p.t, y: p.v })) },
+                { label: '전류', color: COL_I, width: 1.6, y2: true, pts: vis.map(p => ({ x: p.t, y: p.i })) }
+            ],
+            hlines: [{ y: 0, color: '#999', dash: [4, 3], width: 1 }],
+            labels,
+            tools: result, title: '마지막 측정의 전압·전류', file: '전자기유도'
+        });
     }
 
     function updateReadouts() {

@@ -1,6 +1,6 @@
 // 발포비타민 필름통 로켓 (가족 행사, 행사형 화면) — Playwright, 가짜 저장소(tests/fake-lab-store.cjs), 크롬 가짜 카메라
 //  교사(1280): 로그인 → 실험 '필름통 로켓' → 팀 이름으로 입장 + 예비 실험 값(목표 12초) → 수업 만들기
-//  가족 A(iPhone 13): 팀 이름 입장 → 생각 열기 → 1차시 안전 확인 → 퀴즈(맞힘 10점) → 한 가지만 바꾸기(물의 양) → 퀴즈(두 번째 5점)
+//  가족 A(iPhone 13): 팀 이름 입장 → 생각 열기 → 1차시 안전 확인 → 퀴즈(맞힘 10점) → 한 가지만 바꾸기(발포비타민 양) → 퀴즈(두 번째 5점)
 //     → 예측 → 🎥 녹화(시계 겹침)·장면 고르기 → ⏱ 초시계 → 그래프 → 왜? → 퀴즈 → 도전(목표와 ○초 차이)
 //  가족 B: 같은 팀 이름은 안내 → 다른 이름으로 입장 → 퀴즈
 //  교사 결과판: 두 팀 이름·점수·시간 도전 차이, 크게 보기
@@ -61,7 +61,7 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         assert.equal(await T.isVisible('#teamBox'), true, '팀 이름 입장 칸');
         assert.equal(await T.isVisible('#rowN'), false, '학생 수 칸은 숨김');
         await T.fill('#inTeams', '6');
-        await T.fill('#ts-targetTime', '12'); await T.fill('#ts-tolTime', '3');
+        await T.click('#teamSetupBox summary'); await T.fill('#ts-targetTime', '12'); await T.fill('#ts-tolTime', '3');
         assert.equal(await T.locator('#ts-repeats').count(), 0, '반복 횟수 칸 없음 (2026-12-06 한 번씩)');
         assert.match(await T.textContent('#preview'), /최대 6팀 · 1차시 목표 12초\(±3초\)/);
         await T.click('#btnCreate');
@@ -87,11 +87,11 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         assert.equal(teams0[0].name.includes('<'), false);
         await next(A); await go(A, 'think-all');   // 2026-12-09 처음 생각 세 가지 한 화면
         assert.equal(await A.isDisabled('.ev-screen .ev-next'), true, '고르기 전 다음 단추 꺼짐');
-        await A.click('.ev-think1[data-c="force"] .ev-choice[data-k="have"]');   // 흔한 생각
+        await A.click('.ev-think1[data-c="force"] .ev-choice[data-k="alive"]');   // 흔한 생각
         await A.waitForSelector('.ev-def');
         assert.match(await A.textContent('.ev-think1[data-c="force"] .ev-def'), /힘 = 물체의 모양이나 운동 상태를 바꾸는 원인/);
-        await A.click('.ev-think1[data-c="accel"] .ev-choice[data-k="fast"]');
-        assert.match(await A.textContent('.ev-think1[data-c="accel"] .ev-def'), /가속도 = 속도가 변하는 정도/);
+        await A.click('.ev-think1[data-c="bubble"] .ev-choice[data-k="air"]');
+        assert.match(await A.textContent('.ev-think1[data-c="bubble"] .ev-def'), /기체 발생 = 물질이 반응해/);
         await A.click('.ev-think1[data-c="pressure"] .ev-choice[data-k="ok"]');
         assert.match(await A.textContent('.ev-think1[data-c="pressure"] .ev-def'), /압력 = 일정한 넓이에 작용하는 힘/);
         await next(A); await go(A, 't1-intro');
@@ -106,11 +106,11 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         await next(A); await go(A, 'q-pressure');
         await quiz(A, false);                         // 10점 → 20점
         await go(A, 't1-var');
-        await A.click('.ev-choice[data-k="water"]');
+        await A.click('.ev-choice[data-k="tablet"]');
         await A.waitForSelector('.ev-stepper.locked');
         assert.match(await A.textContent('.ev-screen'), /🔒 물의 온도/);
         assert.equal(await A.isDisabled('.ev-screen .ev-next[data-go]'), true, '🔮 예측을 골라야 다음');
-        // ① 10→15 mL, ② 15→20 mL 로 미리 계획
+        // ① ½→¾ 알, ② ¾→1 알 로 미리 계획 (2026-12-11 1차시 바꿀 것 = 발포비타민 양)
         await A.click('[data-plan-slot="0"] [data-pm="1"]');
         await A.click('[data-plan-slot="1"] [data-pm="1"]');
         await A.click('[data-guess] [data-dir="up"]');
@@ -118,7 +118,7 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         await quiz(A, true);                          // 두 번째에 맞힘 5점 → 25점
         await go(A, 't1-cond');
         assert.match(await A.textContent('#ev-score'), /25점/);
-        assert.match(await A.textContent('.ev-pick2-card.on b'), /15 mL/);
+        assert.match(await A.textContent('.ev-pick2-card.on b'), /¾ 알/);
         // 2026-11-23 '몇 초?' 예측은 뺌 — 조건 다음은 바로 측정 (🔮 방향 예측은 위에서 고름)
         await next(A); await go(A, 't1-measure');
         assert.match(await A.textContent('.ev-screen'), /‘펑’까지 시간 재기/);
@@ -138,23 +138,23 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         const st1 = await A.evaluate(() => window.__filmRocket.state());
         assert.equal(st1.t1.trials.length, 1);
         assert.equal(st1.t1.trials[0].method, 'video');
-        assert.equal(st1.t1.trials[0].value, 15);
+        assert.equal(st1.t1.trials[0].value, 3);
         assert.ok(st1.t1.trials[0].y > 0.8 && st1.t1.trials[0].y < 2.5, '시계 시작부터 펑까지 약 1.5초: ' + st1.t1.trials[0].y);
         // (2026-12-06) 같은 조건 반복 없음 → '다음은 ②'
         assert.equal(await A.locator('#ev-again').count(), 0);
         assert.match(await A.textContent('.ev-screen'), /다음은 ②/);
-        // 정해 둔 ② (20 mL) 로 바로 맞춰짐 → 초시계 한 번 → 그래프
+        // 정해 둔 ② (1 알) 로 바로 맞춰짐 → 초시계 한 번 → 그래프
         await A.click('#ev-change'); await go(A, 't1-cond');
-        assert.match(await A.textContent('.ev-pick2-card.on b'), /20 mL/, '정해 둔 ② 로 자동 맞춤');
+        assert.match(await A.textContent('.ev-pick2-card.on b'), /1 알/, '정해 둔 ② 로 자동 맞춤');
         await next(A); await go(A, 't1-measure');
         await A.click('#ev-m-sw'); await A.click('#ev-sw1'); await A.waitForTimeout(300); await A.click('#ev-sw2'); await A.click('#ev-sw3');
         await go(A, 't1-result');
-        assert.match(await A.textContent('.ev-pair'), /① 15 mL[\s\S]*② 20 mL/);
+        assert.match(await A.textContent('.ev-pair'), /① ¾ 알[\s\S]*② 1 알/);
         await noScroll(A, '① ↔ ② 결과');
         await A.click('[data-go="t1-challenge"]'); await go(A, 't1-challenge');
         assert.match(await A.textContent('.ev-screen h2'), /12초/);
         await A.click('.ev-screen [data-go="t1-ch-cond"]'); await go(A, 't1-ch-cond');
-        assert.match(await A.textContent('#ev-mini'), /15 mL/, '도전 조건 화면에 지난 결과 표');
+        assert.match(await A.textContent('#ev-mini'), /¾ 알/, '도전 조건 화면에 지난 결과 표');
         await next(A); await go(A, 't1-ch-measure');
         await A.click('#ev-m-sw'); await A.click('#ev-sw1'); await A.waitForTimeout(400); await A.click('#ev-sw2'); await A.click('#ev-sw3');
         await go(A, 't1-ch-result');
@@ -182,7 +182,7 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         await B.click('#ev-start');
         await go(B, 'think-intro');
         // 생각 열기 → 1차시 퀴즈 하나 (두 번째에 맞힘 5점)
-        await next(B); await go(B, 'think-all'); for (const c of ['force', 'accel', 'pressure']) await B.click('.ev-think1[data-c="' + c + '"] .ev-choice >> nth=1');
+        await next(B); await go(B, 'think-all'); for (const c of ['force', 'bubble', 'pressure']) await B.click('.ev-think1[data-c="' + c + '"] .ev-choice >> nth=1');
         await next(B); await go(B, 't1-intro'); await next(B); await go(B, 'q-gas'); await quiz(B, true); await go(B, 't1-safe');
         for (const k of ['goggle', 'face', 'away', 'wait']) await B.check('[data-safe="' + k + '"]');
         await next(B); await go(B, 'q-pressure'); await quiz(B, true);
@@ -286,7 +286,7 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         const next = () => P.locator('.ev-screen .ev-next:not([disabled])[data-go]').last().click();
         await P.goto(ROOT + 'projects/film-rocket.html');
         await go('enter'); await P.fill('#ev-name', '혼자 가족'); await P.click('#ev-start'); await go('think-intro');
-        await next(); await go('think-all'); for (const [c, k] of [['force', 'have'], ['accel', 'fast'], ['pressure', 'push']]) await P.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
+        await next(); await go('think-all'); for (const [c, k] of [['force', 'alive'], ['bubble', 'air'], ['pressure', 'empty']]) await P.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + k + '"]');
         await P.click('[data-stage="t2"]'); await go('t2-intro');
         await next(); await go('t2-build'); await P.click('#ev-build-done');   // 2026-11-27 🛠 만들기 (혼자 하는 화면은 체크 없이도 다음)
         await go('q-action'); await P.click('.ev-choice[data-k="ok"]'); await next();
@@ -296,7 +296,7 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         for (const [slot, n] of [[0, 2], [1, 2]]) for (let k = 0; k < n; k++) await P.click('[data-plan-slot="' + slot + '"] [data-pm="1"]');   // ① 2개 → ② 3개
         await P.click('[data-guess] [data-dir="up"]'); await next();
         await go('t2-cond');   // ①·② 카드 (2026-11-29): 덜 잰 ① 이 골라져 있음
-        assert.match(await P.textContent('.ev-pick2-card.on b'), /2개/);
+        assert.match(await P.textContent('.ev-pick2-card.on b'), /10 mL/);
         assert.equal(await P.locator('.ev-screen .ev-pick2 ~ * .ev-pm, .ev-screen .ev-pick2 .ev-pm').count(), 0, '+/− 없음');
         await next(); await go('t2-safe');
         for (const k of ['goggle', 'face', 'away', 'wait']) await P.check('[data-safe="' + k + '"]');
@@ -323,16 +323,16 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         await P.click('[data-var="child"] [data-pm="1"]');
         assert.match(await P.textContent('#ev-cm'), /로켓 높이 약 1\d\d cm/);
         // 눈으로 한 번 (무게 3개)
-        await P.click('#ev-change'); await go('t2-cond'); assert.match(await P.textContent('.ev-pick2-card.on b'), /3개/, '② 로 골라져 있음');
+        await P.click('#ev-change'); await go('t2-cond'); assert.match(await P.textContent('.ev-pick2-card.on b'), /15 mL/, '② 로 골라져 있음');
         await next(); await go('t2-film'); /* 안전 체크는 한 번 (가상 수업 5차 중 5) */ await P.click('[data-go="t2-hand"]'); await go('t2-hand');
         await P.click('.ev-choice[data-k="low"]'); await go('t2-result');
-        assert.match(await P.textContent('.ev-pair'), /① 2개[\s\S]*11[67]%[\s\S]*② 3개[\s\S]*70%[\s\S]*① 이 더 높이 올랐어요/);
+        assert.match(await P.textContent('.ev-pair'), /① 10 mL[\s\S]*11[67]%[\s\S]*② 15 mL[\s\S]*70%[\s\S]*① 이 더 높이 올랐어요/);
         await P.click('[data-go="t2-challenge"]'); await go('t2-challenge');
         await P.click('#ev-ch2'); await go('t2-ch-cond'); await next(); await go('t2-film');   // 안전 체크는 한 번 (가상 수업 5차 중 5)
         await P.click('[data-go="t2-hand"]'); await P.click('.ev-choice[data-k="same"]'); await go('t2-ch-result');
         assert.match(await P.textContent('.ev-screen h2'), /성공/);
         await P.click('#ev-end'); await go('end-intro'); await next();
-        for (const id of ['end-force', 'end-accel', 'end-pressure']) {
+        for (const id of ['end-force', 'end-bubble', 'end-pressure']) {
             await go(id);
             assert.equal(await P.isVisible('.ev-def'), false, '맞히기 전에는 정의를 안 보여 줌');
             await P.click('.ev-choice[data-k="ok"]'); await P.waitForSelector('.ev-def'); await next();
@@ -342,7 +342,7 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         // ✍️ 정리 문장: 값마다 한 발씩이어도 결과·까닭 고르기 (2026-12-06 '아직 말할 수 없어요' 뺌)
         await next(); await go('end-sentence');
         assert.doesNotMatch(await P.textContent('.ev-concl[data-concl="t2"]'), /아직 말할 수 없어요/);
-        assert.match(await P.textContent('.ev-concl[data-concl="t2"]'), /늘렸더니 높이가/);
+        assert.match(await P.textContent('.ev-concl[data-concl="t2"]'), /늘렸더니 로켓이/);
         await P.click('.ev-concl[data-concl="t2"] [data-dir="down"]');
         await P.click('.ev-concl[data-concl="t2"] [data-why] >> nth=0');
         const cs = await P.evaluate(() => window.__filmRocket.state().concl.t2);
