@@ -46,14 +46,7 @@
         var list = withP.map(function (x) { return x.p || {}; });
         var total = teams.length;
         var c = (M.CONCEPTS || []).filter(function (x) { return x.key === key; })[0];
-        if (c && key === 'force') {   // 들어가기: 처음 생각 세 가지 한 장 (2026-12-09) — 세 칸, 셋 다 고른 팀 수
-            var g3 = (M.CONCEPTS || []).map(function (cc) {
-                return choiceGroup(cc.word, cc.opts, function (p) { return p.think && p.think.first && p.think.first[cc.key]; }, list);
-            });
-            var a3 = list.filter(function (p) { return (M.CONCEPTS || []).every(function (cc) { return p.think && p.think.first && p.think.first[cc.key]; }); }).length;
-            return { kind: 'choice', groups: g3, answered: a3, total: total };
-        }
-        if (c) {   // (예전에 고친 수업 자료의 따로 장) 처음 생각 하나
+        if (c) {   // 처음 생각 하나 (장 하나에 물음 하나, 2026-12-11)
             var g = choiceGroup('', c.opts, function (p) { return p.think && p.think.first && p.think.first[key]; }, list);
             return { kind: 'choice', groups: [g], answered: g.answered, total: total };
         }

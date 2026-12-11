@@ -392,7 +392,8 @@ service cloud.firestore {
     }
     match /labClassCodes/{code} {
       // 찾기 기간(joinUntil, 만든 뒤 2일 또는 주인이 다시 연 뒤 2일)이 지나면 못 읽음: 코드를 훑어 공간 id 를 알아내지 못하게
-      allow get: if signedIn() && code.matches('^[0-9]{1,2}-[0-9]{4}$') && resource.data.joinUntil > request.time;
+      //  주인 교사는 기간이 지나도 읽음 (2026-12-11 선생님 '지우려고 하니까 권한 없음' — 만든 지 2일 넘은 수업을 지울 때 이 문서를 읽어야 함)
+      allow get: if signedIn() && code.matches('^[0-9]{1,2}-[0-9]{4}$') && (resource.data.joinUntil > request.time || resource.data.owner == request.auth.uid);
       allow create: if isGoogle() && code.matches('^[0-9]{1,2}-[0-9]{4}$') && request.resource.data.owner == request.auth.uid &&
                     request.resource.data.keys().hasOnly(['space', 'owner', 'joinUntil', 'expireAt']) && okExpire(request.resource.data);
       // 찾기 기간이 끝난 코드는 다른 선생님이 다시 쓸 수 있음

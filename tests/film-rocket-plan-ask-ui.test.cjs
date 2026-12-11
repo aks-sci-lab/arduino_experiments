@@ -24,7 +24,7 @@ function rocketDef() {
 test('로켓 설명 장 분량: 20장 안팎, 한 장 글 80자 안(쉬운 말·작은 줄·선생님용·그림 빼고), 이렇게 재요는 측정 장 안 그림 흐름', () => {
     const def = rocketDef(), st = def.stages;
     assert.equal(Object.keys(st).join(','), 'think,t1,t2,end', '단계 키 그대로');
-    assert.equal(Object.keys(st).map(k => st[k].length).join(','), '3,5,7,3');   // (2026-12-06 흔들림 장 뺌 → 20장, 2026-12-09 처음 생각 세 장 → 한 장 = 18장)
+    assert.equal(Object.keys(st).map(k => st[k].length).join(','), '5,4,5,3');   // (2026-12-06 20장, 2026-12-11 처음 생각은 다시 한 장에 물음 하나(+2) · 날개·앞코 장과 안전 장 둘을 뺌(-3) = 17장)
     const all = Object.values(st).flat();
     const text = h => String(h || '').replace(/<p class="ls-(easy|aside)">[\s\S]*?<\/p>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').length;
     const over = all.filter(s => !s.summary).map(s => [s.title, text(s.body) + text(s.ask), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80);
@@ -39,7 +39,7 @@ test('로켓 설명 장 분량: 20장 안팎, 한 장 글 80자 안(쉬운 말·
     // 같은 것을 두 번 묻지 않기: 🔮 예측은 계획 장에서만, 측정 장에는 예측 글 없음
     assert.ok(!/예측/.test(all.find(x => x.key === 'do-t1').body + (all.find(x => x.key === 'do-t1').ask || '')));
     assert.match(all.find(x => x.key === 'plan-t1').body, /① 퀴즈 → ② 우리 계획·예측/, '계획 장에 폰 순서');
-    assert.equal(JSON.stringify(all.filter(x => x.opens).map(x => [x.key, x.opens])), JSON.stringify([['force', ['accel', 'pressure']], ['plan-t1', ['control']], ['action', ['mass']]]));
+    assert.equal(JSON.stringify(all.filter(x => x.opens).map(x => [x.key, x.opens])), JSON.stringify([['plan-t1', ['control']], ['action', ['mass']]]));
 });
 
 test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPhone 13) → 프로젝터 모음', { skip: !chromium && 'playwright 없음', timeout: 300000 }, async () => {
@@ -102,17 +102,17 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         await A.click('#ev-plan-send'); await go(A, 'sent');
         assert.match(await A.textContent('.ev-sentlist'), /✅ 보냈어요: 계획 · 발포비타민 양 .*→.* · 🔮 짧아질 것 같아요/);
         await B.click('.ev-choice[data-k="ok"]'); await go(B, 't1-var');
-        await B.click('.ev-choice[data-k="water"]'); await B.waitForSelector('[data-guess]');
+        await B.click('.ev-choice[data-k="tablet"]'); await B.waitForSelector('[data-guess]');
         await B.click('[data-guess] [data-dir="up"]'); await B.click('#ev-plan-send'); await go(B, 'sent');
         for (const P of [A, B]) await P.evaluate(() => window.__filmRocket.sendNow());
         // 프로젝터: 예측 칸마다 팀 수·막대, 팀마다 바꾼 것 ① → ② · 예측 · 까닭 (정답 ✅ 없음)
         await T.waitForFunction(() => /답한 팀 2 \/ 2/.test((document.querySelector('#pSlides .ls-answers') || {}).textContent || ''), null, { timeout: 25000 });
         const ans = await answers(T);
         assert.match(ans, /별빛가족 발포비타민 양 [^·]+→[^·]+ · 짧아질 것 같아요 · 왜냐하면 따뜻하면 빨리 녹아서/);
-        assert.match(ans, /달님가족 물의 양 [^·]+→[^·]+ · 길어질 것 같아요/);
+        assert.match(ans, /달님가족 발포비타민 양 [^·]+→[^·]+ · 길어질 것 같아요/);
         // 바꿀 것별 묶음: 고른 변인마다 예측 칸 수·막대
         const grp = await T.$$eval('#pSlides .ls-ans-g', els => els.map(g => [g.querySelector('.ls-ans-title').textContent, [...g.querySelectorAll('.ls-bar')].map(b => b.querySelector('.ls-bar-n').textContent).join(',')]));
-        assert.deepEqual(grp, [['발포비타민 양 · 1팀', '1,0,0'], ['물의 양 · 1팀', '0,1,0']]);
+        assert.deepEqual(grp, [['발포비타민 양 · 2팀', '1,1,0']]);   // (2026-12-11 1차시 바꿀 것은 발포비타민 양 하나)
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'projector-plan-t1.png') });
         // 풀이 열기 → 변인 통제 퀴즈 ⭕ 도 열림 (opens), 프로젝터에 정답 ✅ 없음 (예측에는 정답이 없음)
         await T.keyboard.press('ArrowRight');
@@ -130,16 +130,16 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
 
         // ---- ③ 2차시 🛠 만들기 ----
         // 1차시 마지막 장 다음 = '2차시를 열까요?' (#209) → Enter → 2차시 첫 장(🛠 만들기)
-        for (let k = 0; k < 20 && !(await T.isVisible('#pAsk')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
-        assert.match(await T.textContent('#pAskText'), /2차시/);
+        for (let k = 0; k < 20 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
+        assert.match(await T.textContent('#btnPNext'), /2차시/);
         await T.keyboard.press('Enter');
         await T.waitForFunction(() => /로켓을 만들어요/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         assert.equal(app.db.docs.get('labClasses/' + c.space).stage, 3);
-        assert.equal(await T.locator('#pSlides .ls-flow .ls-step').count(), 4, '만들기 그림 4칸');
+        assert.equal(await T.locator('#pSlides .ls-flow .ls-step').count(), 3, '만들기 그림 3칸 (2026-12-11 컵·위 필름통·물)');
         await go(A, 't2-build'); await go(B, 't2-build');
         await A.waitForTimeout(500);   // 측정 화면(조건)에서 넘어옴 — 측정 중이 아님
         assert.equal(await A.isDisabled('#ev-build-done'), true, '네 단계를 다 체크해야');
-        for (const k of ['body', 'fins', 'nose', 'clay']) await A.click('[data-build="' + k + '"]');
+        for (const k of ['body', 'top', 'mass']) await A.click('[data-build="' + k + '"]');
         assert.equal(await A.isDisabled('#ev-build-done'), false);
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-build.png') });
         await A.click('#ev-build-done'); await go(A, 'sent');

@@ -69,7 +69,7 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         await P.goto(ROOT + 'projects/film-rocket.html'); await go(P, 'enter');
         await P.fill('#ev-name', '그림가족'); await P.click('#ev-start'); await go(P, 'think-intro');
         await P.evaluate(() => window.__filmRocket.show('t1-var')); await go(P, 't1-var');
-        assert.deepEqual(await P.$$eval('.ev-screen > .ev-choices [data-k]', e => e.map(b => b.dataset.k)), ['water', 'tablet', 'piece']);
+        assert.deepEqual(await P.$$eval('.ev-screen > .ev-choices [data-k]', e => e.map(b => b.dataset.k)), ['tablet']);
         // 발포비타민: ① ½ 알(4조각 원에 2칸) → ② 를 + 하면 칸이 늘어남
         await P.click('.ev-choice[data-k="tablet"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
         assert.equal(await filled(P, 0), 2, '① ½ 알 = 4조각 중 2칸');
@@ -82,8 +82,8 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         await shot(P, 'phone-plan-tablet.png');
         // 🔒 같게 할 조건: 물 온도는 '같은 물' 로
         assert.match(await P.textContent('.ev-stepper.locked[data-var="temp"]'), /같은 물/);
-        // 물의 양: 필름통 물 높이가 ① < ②
-        await P.click('.ev-choice[data-k="water"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
+        // 물의 양 그림 (1차시 바꿀 것에서는 빠졌지만 예전 기록은 그대로 그림): 필름통 물 높이가 ① < ②
+        await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.changed = 'water'; s.t1.plan = null; window.__filmRocket.show('t1-var'); }); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
         const h0 = await waterH(P, '[data-plan-slot="0"]'), h1 = await waterH(P, '[data-plan-slot="1"]');
         assert.ok(h1 > h0, '② 물이 더 높게: ' + h0 + ' → ' + h1);
         await P.click('[data-plan-slot="0"] [data-pm="-1"]');
@@ -123,14 +123,14 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         await P.evaluate(() => window.__filmRocket.show('t1-cond')); await P.waitForSelector('#ev-app[data-screen="t1-cond"]');
         assert.match(await P.textContent('[data-pick-plan="1"]'), new RegExp(plan2[1] + ' mL'), '바꾼 계획의 ②');
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = []; });
-        // 2차시: 몸체 질량 = 점토 공, 날개 = 날개 그림
+        // 2차시: 몸체 질량 = 컵 위 필름통의 물 (2026-12-11 점토 대신)
         await P.evaluate(() => window.__filmRocket.show('t2-var')); await go(P, 't2-var');
         await P.click('.ev-choice[data-k="mass"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
-        const clay = slot => P.$$eval('[data-plan-slot="' + slot + '"] .ev-pic circle[fill="#a1887f"]', e => e.length);
-        assert.equal(await clay(0), 0); assert.ok(await clay(1) >= 1, '② 점토 공');
+        const topW = slot => P.$$eval('[data-plan-slot="' + slot + '"] .ev-pic rect[fill="#42a5f5"]', e => e.length);
+        assert.equal(await topW(0), 0, '① 위 필름통 빈 통'); assert.ok(await topW(1) >= 1, '② 위 필름통에 물');
         await P.locator('.ev-pics').scrollIntoViewIfNeeded();
         await shot(P, 'phone-plan-mass.png');
-        await P.click('.ev-choice[data-k="fins"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
+        await P.click('.ev-choice[data-k="mass"]'); await P.waitForSelector('.ev-pics [data-plan-slot="1"] svg');
         assert.equal(await noScroll(P), 0);
         // ===== 예전 기록: 물의 온도로 잰 1차시도 그대로 보임 =====
         await P.evaluate(() => { const s = window.__filmRocket.state(); Object.assign(s.t1, { changed: 'temp', plan: [20, 30], value: 30, guess: { dir: 'down', why: '' }, trials: [{ value: 20, y: 14 }, { value: 20, y: 13 }, { value: 30, y: 11 }, { value: 30, y: 10.5 }] }); window.__filmRocket.show('t1-graph'); });

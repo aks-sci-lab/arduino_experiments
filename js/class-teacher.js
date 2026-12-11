@@ -116,6 +116,8 @@
             behind.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('↩ 앞 단계 (' + esc(r.step) + ')'); });
             off.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔌 끊김 ' + esc(CC.agoText(r.state.ago))); });
             still.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔧 한 가지 값만 잼'); });
+            // 측정 장이 지났는데 하나도 안 잰 팀 (2026-12-11 점검: 잰 것 0 인 팀이 '챙길 팀 없음'으로 보임)
+            zeroRows(c, joined, part).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🚫 아직 하나도 안 잼'); });
             // (2026-12-06 같은 조건 반복을 빼서 '📏 한 번만 잰 값' 은 띄우지 않음)
             newRows(rows, Date.now()).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🆕 새로 들어옴'); });
             rows.filter(function (r) { return r.free; }).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔁 새 폰 기다림'); });
@@ -338,7 +340,7 @@
         ['h', '💧 물의 양 (mL)'], ['waterMin', '최소', 5], ['waterMax', '최대', 20], ['waterStep', '간격', 5], ['waterBase', '기본(같게 할 값)', 10],
         ['h', '💊 발포비타민 양 (알)'], ['tabletMin', '최소', 1, 'tablet'], ['tabletMax', '최대', 4, 'tablet'], ['tabletBase', '기본', 2, 'tablet'],
         ['pieces'],
-        ['h', '🎯 1차시 (열리는 시간)'], ['targetTime', '목표 시간 (초)', 15], ['tolTime', '‘맞췄다’ 허용 오차 (초)', 2],   // (2026-12-06 같은 조건 반복 횟수 칸은 뺌 — ① 한 번 · ② 한 번)
+        ['h', '🎯 1차시 (뚜껑 열리는 시간)'], ['targetTime', '목표 시간 (초)', 15], ['tolTime', '‘맞췄다’ 허용 오차 (초)', 2],   // (2026-12-06 같은 조건 반복 횟수 칸은 뺌 — ① 한 번 · ② 한 번)
         ['h', '🚀 2차시 (아이 키만큼)'], ['targetPct', '목표 (아이 키의 %)', 100], ['tolPct', '‘맞췄다’ 허용 오차 (%)', 10]
     ];
     var PIECE_NAMES = { whole: '한 덩어리', half: '2조각', quarter: '4조각', powder: '가루' };
@@ -607,6 +609,7 @@
         setStage(si.n + 1).then(function (ok) {
             // 📋 진행 상황 팝업(발표 보기 위)에서 열었으면: 발표 화면도 그 단계 설명 첫 장부터 (띠의 ▶ 다음 단계와 같게)
             if (ok && from === 'present' && state.sub === 'present' && watched() === c && pres.space) {
+                if (pres.undo && pres.undo.space === c.space) presentToast('✅ ‘' + CC.stepName(c.exp, nx, c.flow) + '’ 를 열었어요 · 학생 폰도 넘어갔어요', presentUndo);
                 // 띠의 ▶·Enter(openNext)로 열었으면 그 단계 첫 장이 이미 떠 있다 → 저장이 끝난 뒤 다시 첫 장을 띄우지 않고 지금 장을 그대로 맞춤
                 //  (2026-12-10: 저장이 끝나기 전에 연 풀이가 닫히고 넘긴 장이 첫 장으로 되돌아가던 문제, tests/present-open-next-ui.test.cjs)
                 if (lesson.on && lesson.gate === nx) lessonRender(); else lessonStart(nx, 0);
@@ -879,7 +882,7 @@
         if (!pres.space) return;
         lessonOff();   // 학생 화면의 👀 띠를 내림 (수업 문서 lesson.on = false)
         setPanel('');
-        pres.space = ''; pres.ask = false; setFrame('about:blank'); $('pAsk').hidden = true;
+        pres.space = ''; pres.ask = false; setFrame('about:blank');
         lesson.def = null;
         if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () { /* 무시 */ });
     }
@@ -888,15 +891,14 @@
         var c = watched(); if (!c || !pres.space) return;
         var si = CC.stageInfo(c.exp, c.stage, c.flow), name = stepNames(c);
         // 띠는 얇게 (2026-11-23): 짧은 말, 뜻은 title 에
-        $('pStage').innerHTML = si ? (si.all ? '✅ 모두 열림' : '🔓 <b>' + esc(name(si.cur)) + '</b> (' + si.n + ' / ' + si.gate.length + ')') : '';
+        // 단계 번호를 앞에 (2026-12-11 점검: 1920 화면에서 '(2 /…' 로 잘림)
+        $('pStage').innerHTML = si ? (si.all ? '✅ 모두 열림' : '<b>' + si.n + '/' + si.gate.length + '</b> ' + esc(name(si.cur))) : '';
         $('pStage').title = si ? (si.all ? '학생 화면: 모든 단계 열림' : '학생 화면: ‘' + name(si.cur) + '’ 까지 열림') : '';
         var j = '';
         try { j = presentStatus(c, si); } catch (e) { j = ''; }
         if ($('pJoined').getAttribute('data-sig') !== j) { var wasOpen = !!$('pJoined').querySelector('details[open]'); $('pJoined').innerHTML = j; $('pJoined').setAttribute('data-sig', j); if (wasOpen && $('pJoined').querySelector('details')) $('pJoined').querySelector('details').open = true; }
-        $('btnPOpen').disabled = !si || si.all || state.stageBusy;
-        $('btnPOpen').textContent = si && !si.all ? '▶ 다음 단계: ' + name(si.gate[si.n]) : '▶ 다음 단계';
-        $('btnPOpen').title = si && !si.all ? '다음 단계 열기: ' + name(si.gate[si.n]) : '모든 단계가 열려 있어요';
         if (pres.ask && (!si || si.all)) askOpen(false);
+        paintNext(c, si);
         // 나란히 ↔ 설명만 (2026-11-23): 왼쪽(설명 장·🧩·🏆)이 떠 있으면 ⇔ 나란히 / ⬜ 설명만.
         // '📱 학생 크게'(설명을 닫고 학생 화면만)는 2026-11-23 선생님 "학생 화면만 크게 보이는 기능은 필요 없어"로 뺌 — 설명 장은 마지막 장 다음 → 로 학생 화면이 되고, 📖 설명 은 그때만 보임
         var left = lesson.on || !!pres.panel, pm = $('btnPMode'), pl = $('btnPLayout');
@@ -969,6 +971,12 @@
         var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
         return joined.filter(function (r) { return (r.kinds && r.kinds[part] || 0) === 1 && (past || (cur && r.doneStage === cur)); });
     }
+    function zeroRows(c, joined, part) {
+        var L = c && c.lesson, k = L && L.on ? L.key || '' : '';
+        var parts = /^(end-|card)/.test(k) ? ['t1', 't2'] : part === 't1' && /^(ch-t1|build|action|plan-t2|do-t2|ch-t2)/.test(k) ? ['t1'] : part === 't2' && k === 'ch-t2' ? ['t2'] : [];
+        if (/^(build|action|plan-t2|do-t2|ch-t2)/.test(k) && part === 't2') parts = ['t1'];
+        return joined.filter(function (r) { return parts.some(function (p) { return !(r.kinds && r.kinds[p]); }) && parts.length; });
+    }
     // 📏 두 값은 쟀지만 한 번만 잰 값이 있는 팀 (요약 '값 가짓수' 뒤 '*', 6차 중 6) — 측정 시간이 끝난 뒤에만
     function repRows(c, joined, part, cur) {
         if (!part) return [];
@@ -996,8 +1004,9 @@
             var still = stillRows(c, joined, part, cur);
             // 띠에는 작은 숫자만, 팀 이름은 펼친 안에만 (2026-11-23)
             var offN = joined.filter(function (r) { return r.off; }).length;
-            var h = '<span title="들어온 팀 · ⏳ 기다리는 팀 · 🔌 연결 끊김">👨‍👩‍👧 <b>' + joined.length + '</b>팀' + (rows.length > joined.length ? '/' + rows.length : '') +
-                (cur ? ' · ⏳ <b>' + wait.length + '</b>' : '') + (offN ? ' · 🔌 <b>' + offN + '</b>' : '') + '</span>';
+            // '⏳ 0' 은 뜻을 알 수 없었음 (2026-12-11 처음 하는 선생님 점검) → '이 단계 다 함 N'
+            var h = '<span title="들어온 팀 · 이 단계를 다 한 팀 · 🔌 연결 끊김">👨‍👩‍👧 <b>' + joined.length + '</b>팀' + (rows.length > joined.length ? '/' + rows.length : '') +
+                (cur ? ' · ✅ 다 함 <b>' + wait.length + '</b>' : '') + (offN ? ' · 🔌 <b>' + offN + '</b>' : '') + '</span>';
             var more = (cur && doing.length ? '<p>▶ 하는 중 ' + doing.length + ': ' + names(doing.map(function (r) { return r.name + ' · ' + r.step; })) + '</p>' : '') +
                 (still.length ? '<p>🔧 아직 한 가지 값으로만 잰 팀 ' + still.length + ': ' + names(still.map(function (r) { return r.name; })) + '</p>' : '') +
                 (joined.filter(function (r) { return r.off; }).length ? '<p>🔌 연결 끊김: ' + names(joined.filter(function (r) { return r.off; }).map(function (r) { return r.name; })) + '</p>' : '');
@@ -1010,14 +1019,41 @@
         return '<span title="들어온 학생">🧑‍🎓 ' + s.joined + ' / ' + s.total + '명</span>' +
             (joinedG.length && hasData(st.exp) ? ' <details class="ct-pmore"><summary>📤 ' + s.submittedGroups + '/' + s.groups.length + '조</summary><div><p>' + (notSent.length ? '아직 안 보낸 조: ' + names(notSent.map(function (g) { return g.jo + '조'; })) : '모든 조가 보냈어요') + '</p></div></details>' : '');
     }
+    /* ▶ 하나로 넘기기 + 단계 열기 (2026-12-11 선생님 "수업 진행과 차시 열기가 이원화 되어서 불편해", "다음을 누르면 그냥 화면이 넘어가"):
+       따로 있던 초록 '▶ 다음 단계' 단추와 '열까요?' 확인 줄을 없앰. 다음 단계가 잠긴 끝(설명 마지막 장 · 학생 화면 마지막 탭)에 오면
+       ▶ 단추가 초록 '▶ ○○ 열기' 로 바뀌고, 그다음 ▶(→ · Space · PageDown · 밀기)에 바로 열고 그 단계 첫 장으로 넘어감 (학생 폰도 함께).
+       바뀐 지 0.7초 안에 누른 것은 무시(빨리 두 번 눌러 잘못 열리지 않게), 연 뒤 몇 초 동안 '↩ 되돌리기' 알림. 앞질러 열기는 📋 진행 상황 팝업 */
+    var ARM_MS = 700;
+    function edgeGate(c, si) {
+        if (!c || !si || si.all || !pres.space || pres.panel) return '';
+        if (pres.ask) return si.gate[si.n];
+        if (!lesson.on) return '';
+        var k = si.gate.indexOf(lesson.gate), s = lesson.list[lesson.i];
+        if (k < 0 || k !== si.n - 1 || !si.gate[si.n]) return '';
+        if (lesson.i + 1 < lesson.list.length || (s && s.reveal && !lesson.rev)) return '';
+        return si.gate[si.n];
+    }
+    function paintNext(c, si) {
+        var nb = $('btnPNext'), g = edgeGate(c, si), name = c ? stepNames(c) : null;
+        if (g && pres.armGate !== g) { pres.armGate = g; pres.armAt = Date.now(); }
+        if (!g) pres.armGate = '';
+        nb.classList.toggle('good', !!g); nb.classList.toggle('secondary', !g); nb.classList.toggle('ct-pnext-open', !!g);
+        nb.textContent = g ? '▶ ' + name(g) + ' 열기' : '▶';
+        nb.title = g ? '다음 단계 열기: ' + name(g) + ' — 학생 폰도 함께 넘어가요 (→)' : '다음 (→)';
+        nb.setAttribute('aria-label', g ? '다음 단계 열기: ' + name(g) : '다음');
+        nb.disabled = !!g && !!state.stageBusy;
+    }
+    // 학생 화면(설명 장 없이)의 마지막 탭에서 ▶: 한 번은 ▶ 를 초록 '열기'로 바꾸고 알림, 한 번 더 누르면 엶
     function askOpen(on) {
         var c = watched(), si = c && CC.stageInfo(c.exp, c.stage, c.flow);
         pres.ask = !!(on && si && !si.all);
-        $('pAsk').hidden = !pres.ask;
-        if (pres.ask) { $('pAskText').innerHTML = '▶ <b>' + esc(stepNames(c)(si.gate[si.n])) + '</b> 단계를 열까요? 학생 폰도 함께 넘어가요.'; $('btnPAskYes').focus(); }
+        paintNext(c, si);
+        if (pres.ask) presentToast('▶ 한 번 더 넘기면 ‘' + stepNames(c)(si.gate[si.n]) + '’ 를 열어요');
     }
     function openNext() {
         var c = watched(), si = c && CC.stageInfo(c.exp, c.stage, c.flow), nx = si && !si.all ? si.gate[si.n] : '';
+        if (!nx || state.stageBusy) return;
+        pres.undo = { space: c.space, n: si.n, gate: lesson.on ? lesson.gate : '' };
         askOpen(false); $('btnStageNext').click();
         // 새로 연 단계는 설명 화면부터 (2026-11-27). 그 단계에 설명 장이 없으면 하던 설명을 닫고 그 단계 학생 화면으로
         if (nx && !lessonStart(nx, 0) && lesson.on) { lessonOff(); setTimeout(function () { frameToGate(nx); }, 600); }
@@ -1149,6 +1185,15 @@
             answersFetch();
         }
         if (respSlide()) respFetch();
+        // 첫 단계 첫 장에는 학생 연결 QR 을 장 안 오른쪽 위에 (2026-12-11 처음 하는 선생님 점검: 첫 장이 '팀 이름으로 들어와요'인데 QR 은 📱 단추를 눌러야 보임.
+        //   늘 떠 있는 QR 칸은 2026-11-23 선생님 결정으로 뺐으므로 첫 장에만)
+        var si1 = c && CC.stageInfo(c.exp, c.stage, c.flow);
+        if (c && !c.done && si1 && si1.gate && lesson.gate === si1.gate[0] && lesson.i === 0) {
+            var qb = document.createElement('button'); qb.type = 'button'; qb.className = 'ct-slideqr'; qb.setAttribute('aria-label', '학생 연결 QR 크게 보기');
+            qb.innerHTML = '<span class="ct-slideqr-img"></span><b>📱 ' + esc(c.classCode || '') + '</b>';
+            box.appendChild(qb); paintQr(qb.querySelector('.ct-slideqr-img'), studentLink(c), 'M');
+            qb.addEventListener('click', function () { $('btnBig').click(); });
+        }
         LSx.fit(box);
         renderPresentBar();
         lessonSync();
@@ -1256,10 +1301,26 @@
          (다음 단계에 설명 장이 없으면 예전처럼 그 단계 학생 화면)
        ← 첫 장 앞: 앞 단계 설명의 마지막 장 (없으면 머묾) */
     var toastT = 0;
-    function presentToast(msg) {
+    // act 가 있으면 알림에 '↩ 되돌리기' 단추 (6초)
+    function presentToast(msg, act) {
         var t = $('pToast'); if (!t) return;
-        t.textContent = msg; t.hidden = false;
-        clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2500);
+        t.textContent = msg; t.hidden = false; t.classList.toggle('has-act', !!act);
+        if (act) {
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'secondary'; b.id = 'btnPUndo'; b.textContent = '↩ 되돌리기';
+            b.addEventListener('click', function () { t.hidden = true; act(); });
+            t.appendChild(b);
+        }
+        clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, act ? 6000 : 2500);
+    }
+    // 방금 연 단계 되돌리기: 다시 잠그고 하던 장(앞 단계 마지막 장)으로
+    function presentUndo() {
+        var u = pres.undo, c = watched(); pres.undo = null;
+        if (!u || !c || c.space !== u.space) return;
+        setStage(u.n).then(function (ok) {
+            if (!ok) return;
+            if (!(u.gate && lessonStart(u.gate, -1, true))) { lessonOff(); frameToGate(CC.stageInfo(c.exp, c.stage, c.flow).cur); }
+            presentToast('↩ 되돌렸어요 · 학생 폰도 앞 단계로');
+        });
     }
     function lessonEdge(dir) {
         var c = watched(), si = c && CC.stageInfo(c.exp, c.stage, c.flow);
@@ -1300,8 +1361,10 @@
     $('btnPQr').addEventListener('click', function () { $('btnBig').click(); });
     // 그 단계 안의 작은 탭 → 다음 단계(열려 있으면) → 잠겨 있으면 열기 확인
     function presentMove(dir) {
-        // '다음 단계를 열까요?' 가 떠 있는 동안 → 는 무시 (빨리 두 번 눌러 잘못 열리지 않게): 열기는 Enter·단추로만, ← 는 닫기
-        if (pres.ask) { if (dir < 0) askOpen(false); return; }
+        // 다음 단계가 잠긴 끝: ▶ 가 초록 '열기'로 바뀐 지 0.7초가 지났으면 바로 열기 (paintNext), ← 는 그냥 앞으로
+        var c0 = watched(), si0 = c0 && CC.stageInfo(c0.exp, c0.stage, c0.flow);
+        if (dir > 0 && edgeGate(c0, si0)) { if (Date.now() - (pres.armAt || 0) >= ARM_MS) openNext(); return; }
+        if (pres.ask) { askOpen(false); return; }
         if (pres.panel) { setPanel(''); return; }   // 🏆·🧩 를 띄운 동안 → ← 는 하던 설명·학생 화면으로 돌아감
         // 설명 장: ← 는 앞 장(첫 장이면 앞 단계 마지막 장) · → 는 다음 장(마지막 장 다음은 다음 단계 첫 장·열기 확인, lessonEdge)
         if (lesson.on) { if (!lessonMove(dir)) lessonEdge(dir); return; }
@@ -1348,7 +1411,8 @@
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
         var dir = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 }[e.key];
         if (e.key === 'Escape' && pres.ask) { e.preventDefault(); askOpen(false); return; }
-        if (e.key === 'Enter' && pres.ask) { e.preventDefault(); openNext(); return; }
+        // Enter: ▶ 가 초록 '열기'로 바뀐 뒤면 바로 열기 (발표용 리모컨·키보드)
+        if (e.key === 'Enter' && (pres.ask || edgeGate(watched(), watched() && CC.stageInfo(watched().exp, watched().stage, watched().flow))) && !(tag === 'BUTTON' && t.id !== 'btnPNext')) { e.preventDefault(); openNext(); return; }
         if (!dir) return;
         if (tag === 'BUTTON' && e.key === ' ' && !(t.closest && t.closest('nav'))) return;   // 단추 누르기는 그대로
         e.preventDefault(); e.stopImmediatePropagation();
@@ -1380,9 +1444,6 @@
     })();
     $('btnPNext').addEventListener('click', function () { presentMove(1); });
     $('btnPPrev').addEventListener('click', function () { presentMove(-1); });
-    $('btnPOpen').addEventListener('click', function () { askOpen(true); });
-    $('btnPAskYes').addEventListener('click', openNext);
-    $('btnPAskNo').addEventListener('click', function () { askOpen(false); });
     $('btnPExit').addEventListener('click', function () { if (watched()) runPop(true); });
     $('btnRunPopClose').addEventListener('click', function () { runPop(false); });
     $('btnRunPopList').addEventListener('click', function () { runPop(false); $('doneMsg').textContent = ''; go('', 'list'); });
