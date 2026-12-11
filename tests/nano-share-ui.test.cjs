@@ -85,8 +85,8 @@ test('Nano 페이지: 수업 참여 → 같은 조 보내기·자동 불러오�
         const t = await openPage(browser, app, base + '/projects/class-teacher.html', 1280, false);
         const tp = t.page;
         await tp.click('#btnLogin');   // 가짜 구글 로그인 (js/lab-store.js, 시험)
-        await tp.waitForSelector('#btnSettings:not([hidden])'); await tp.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await tp.click('#ctTabs button[data-tab="make"]');
-        await tp.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await tp.click('#ctTabs button[data-tab="make"]');
+        await tp.waitForSelector('#btnSettings:not([hidden])'); await tp.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await tp.evaluate(() => window.ctMake.open());
+        await tp.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await tp.evaluate(() => window.ctMake.open());
         await tp.fill('#inBan', '2'); await tp.fill('#inN', '8'); await tp.fill('#inSize', '4');
         await tp.selectOption('#inExp', 'nano');
         await tp.waitForSelector('#btnCreate:not([disabled])');

@@ -27,6 +27,7 @@
     <!-- 로그인 전: 이것만 -->
     <section class="ct-card ct-login" id="loginCard">
         <p id="loginNow" class="ct-status">⏳ 로그인 상태를 확인하는 중…</p>
+        <p id="loginNew" class="ct-preview" hidden></p>
         <p class="note">선생님은 <b>구글 로그인 한 번</b>으로 씁니다. 학생은 로그인하지 않고 QR 로 들어와요. 학생 자료는 만든 날부터 6개월 뒤 저절로 지워져요.</p>
         <div class="ct-row"><button id="btnLogin" class="good" hidden>🔐 구글 계정으로 로그인</button></div>
         <p id="loginMsg" class="note" role="status" aria-live="polite"></p>
@@ -63,9 +64,9 @@
         <section class="ct-card">
             <div class="ct-row ct-listhead">
                 <h2 style="margin:0">📚 내 수업</h2>
-                <button id="btnGoMake" class="good ct-big">➕ 새 수업 만들기</button>
+                <button id="btnGoMake" class="good ct-big">✨ 실험 골라 새 수업</button>
             </div>
-            <p id="noClass" class="ct-status" hidden>아직 만든 수업이 없어요. <b>➕ 새 수업 만들기</b>를 눌러 주세요.</p>
+            <p id="noClass" class="ct-status" hidden>아직 만든 수업이 없어요. <a href="../index.html?role=teacher">메인 실험 목록</a>에서 실험을 누르면 새 수업을 만들 수 있어요.</p>
             <div id="classList" class="ct-classes"></div>
             <details id="doneBox" class="ct-key" hidden><summary id="doneSum">✅ 마친 수업</summary><div id="doneList" class="ct-classes"></div></details>
             <p id="listMsg" class="note" role="status" aria-live="polite"></p>
@@ -210,50 +211,13 @@
     <!-- ⚙ 설정 (첫 화면에 안 보임) -->
     <div id="viewSettings" hidden>
         <nav class="subtabs sticky" id="ctTabs" aria-label="설정">
-            <button data-tab="make">➕ 수업 만들기·내 수업</button>
+            <button data-tab="make">📖 수업 자료</button>
             <button data-tab="dl">📥 자료 내려받기</button>
             <button data-tab="ai">🤖 보고서 AI</button>
             <button data-tab="account">👤 계정</button>
         </nav>
         <div class="tab-panel" data-tab="make">
         <p class="ct-row"><a class="ct-editlink" href="lesson-editor.html" style="display:inline-flex;align-items:center;min-height:44px;font-weight:700">📖 수업 자료 편집</a> <span class="note">🎬 발표 보기의 설명 장을 내 계정에 고쳐 두기 (글·장 순서·숨기기)</span></p>
-        <section class="ct-card">
-            <h2>➕ 새 수업 만들기</h2>
-            <div class="ct-grid3">
-                <label class="ct-field">반 <input type="number" id="inBan" min="1" max="99" inputmode="numeric" value="1"></label>
-                <label class="ct-field" id="rowN">학생 수 <input type="number" id="inN" min="1" max="60" inputmode="numeric" value="24"></label>
-                <label class="ct-field" id="rowSize">조별 인원 <input type="number" id="inSize" min="1" max="10" inputmode="numeric" value="4"></label>
-                <label class="ct-field" id="rowTeams" hidden>팀 수 (최대) <input type="number" id="inTeams" min="1" max="40" inputmode="numeric" value="12"></label>
-            </div>
-            <label class="ct-field">실험
-                <select id="inExp"></select>
-            </label>
-            <!-- 진행 방법 (보고서 실험 중 가설연역을 붙인 실험만, ClassCloud.canFlow). 만든 뒤에는 바꿀 수 없음 (docs/inquiry-types-design.md) -->
-            <fieldset class="ct-field ct-flow" id="rowFlow" hidden>
-                <legend>진행 방법 <span class="note">(만든 뒤에는 바꿀 수 없어요)</span></legend>
-                <label><input type="radio" name="inFlow" value="report" checked> 📋 7단계 <span class="note">목적 → 이론 → 준비물 → 과정 → 데이터 → 결과 → 결론</span></label>
-                <label><input type="radio" name="inFlow" value="hd"> 🔍 가설연역 6단계 <span class="note">문제 인식 → 가설 설정 → 탐구 설계 → 탐구 수행 → 자료 해석 → 결론 도출</span></label>
-            </fieldset>
-            <!-- 가족 행사(팀 이름으로 입장): 조를 미리 나누지 않음. 예비 실험으로 정한 값 (js/class-teacher.js 의 teamSetupHtml) -->
-            <div id="teamBox" class="ct-team" hidden>
-                <p class="note">👨‍👩‍👧 <b>팀 이름으로 입장</b>: 조를 미리 나누지 않아요. 가족이 QR 로 들어와 팀 이름(별명)을 정하면 빈 자리 하나를 차지해요. 이름·학번은 받지 않아요.</p>
-                <details class="ct-key" id="teamSetupBox"><summary>🧪 예비 실험 값·목표 — 기본값 그대로 써도 돼요 (눌러서 고치기)</summary><div id="teamSetup"></div></details>
-            </div>
-            <label class="ct-field" id="rowAi">🤖 AI 질문 한도 (조마다, 이 수업에서 몇 번까지. 0 이면 끔)
-                <input type="number" id="inAiLimit" min="0" max="200" inputmode="numeric" value="20">
-            </label>
-            <label class="ct-field" id="rowAiSeat">🙋 학생 한 명 AI 질문 한도 (기기마다, 비우거나 0 이면 조 한도만)
-                <input type="number" id="inAiSeat" min="0" max="200" inputmode="numeric" placeholder="예: 5">
-            </label>
-            <label class="ct-field" id="customRow" hidden>선생님이 만든 실험의 번호 (주소 <code>custom-lab.html?id=</code> 뒤의 글자)
-                <input type="text" id="inCustom" autocomplete="off" spellcheck="false" placeholder="예: aB3xY9…">
-            </label>
-            <p id="expNote" class="note"></p>
-            <p id="customCheck" class="note" role="status" aria-live="polite" hidden></p>
-            <p id="preview" class="ct-preview"></p>
-            <div class="ct-row"><button id="btnCreate" class="good">✨ 수업 만들기</button></div>
-            <p id="createMsg" class="note" role="status" aria-live="polite"></p>
-        </section>
 
     </div>
         <div class="tab-panel" data-tab="dl">
@@ -343,6 +307,54 @@
     </div>
     <div id="ctWrapEnd"></div>
     <div id="boardToast" class="cb-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- ✨ 새 수업 만들기 팝업 (2026-12-11 선생님 "새 수업 만들기를 따로 두지 않고 실험을 누르면 팝업") — 메인 실험 카드 → '새 수업 만들기' → ?new=실험 으로 열림.
+         아래에서 올라오는 팝업: 바깥 누르기·Esc·손잡이 끌어 내리기로 닫힘. 만들면 그 수업의 큰 QR 화면으로 -->
+    <div id="makeSheet" class="ct-sheet" hidden>
+        <div class="ct-sheet-scrim" data-sheet-close></div>
+        <section class="ct-sheet-box" role="dialog" aria-modal="true" aria-labelledby="makeTitle">
+            <div class="ct-sheet-handle" aria-hidden="true"></div>
+            <div class="ct-sheet-head">
+                <h2 id="makeTitle">✨ 새 수업 만들기</h2>
+                <button type="button" class="ct-sheet-x" data-sheet-close aria-label="닫기">✕</button>
+            </div>
+            <p id="makeExp" class="ct-sheet-exp" hidden></p>
+            <label class="ct-field" id="rowExp">실험
+                <select id="inExp"></select>
+            </label>
+            <div class="ct-grid3">
+                <label class="ct-field">반 <input type="number" id="inBan" min="1" max="99" inputmode="numeric" value="1"></label>
+                <label class="ct-field" id="rowN">학생 수 <input type="number" id="inN" min="1" max="60" inputmode="numeric" value="24"></label>
+                <label class="ct-field" id="rowSize">조별 인원 <input type="number" id="inSize" min="1" max="10" inputmode="numeric" value="4"></label>
+                <label class="ct-field" id="rowTeams" hidden>팀 수 (최대) <input type="number" id="inTeams" min="1" max="40" inputmode="numeric" value="12"></label>
+            </div>
+            <!-- 진행 방법 (보고서 실험 중 가설연역을 붙인 실험만, ClassCloud.canFlow). 만든 뒤에는 바꿀 수 없음 (docs/inquiry-types-design.md) -->
+            <fieldset class="ct-field ct-flow" id="rowFlow" hidden>
+                <legend>진행 방법 <span class="note">(만든 뒤에는 바꿀 수 없어요)</span></legend>
+                <label><input type="radio" name="inFlow" value="report" checked> 📋 7단계 <span class="note">목적 → 이론 → 준비물 → 과정 → 데이터 → 결과 → 결론</span></label>
+                <label><input type="radio" name="inFlow" value="hd"> 🔍 가설연역 6단계 <span class="note">문제 인식 → 가설 설정 → 탐구 설계 → 탐구 수행 → 자료 해석 → 결론 도출</span></label>
+            </fieldset>
+            <!-- 가족 행사(팀 이름으로 입장): 조를 미리 나누지 않음. 예비 실험으로 정한 값 (js/class-teacher.js 의 teamSetupHtml) -->
+            <div id="teamBox" class="ct-team" hidden>
+                <p class="note">👨‍👩‍👧 <b>팀 이름으로 입장</b>: 조를 미리 나누지 않아요. 가족이 QR 로 들어와 팀 이름(별명)을 정하면 빈 자리 하나를 차지해요. 이름·학번은 받지 않아요.</p>
+                <details class="ct-key" id="teamSetupBox"><summary>🧪 예비 실험 값·목표 — 기본값 그대로 써도 돼요 (눌러서 고치기)</summary><div id="teamSetup"></div></details>
+            </div>
+            <label class="ct-field" id="rowAi">🤖 AI 질문 한도 (조마다, 이 수업에서 몇 번까지. 0 이면 끔)
+                <input type="number" id="inAiLimit" min="0" max="200" inputmode="numeric" value="20">
+            </label>
+            <label class="ct-field" id="rowAiSeat">🙋 학생 한 명 AI 질문 한도 (기기마다, 비우거나 0 이면 조 한도만)
+                <input type="number" id="inAiSeat" min="0" max="200" inputmode="numeric" placeholder="예: 5">
+            </label>
+            <label class="ct-field" id="customRow" hidden>선생님이 만든 실험의 번호 (주소 <code>custom-lab.html?id=</code> 뒤의 글자)
+                <input type="text" id="inCustom" autocomplete="off" spellcheck="false" placeholder="예: aB3xY9…">
+            </label>
+            <p id="expNote" class="note"></p>
+            <p id="customCheck" class="note" role="status" aria-live="polite" hidden></p>
+            <p id="preview" class="ct-preview"></p>
+            <div class="ct-row ct-sheet-act"><button id="btnMakeCancel" class="secondary">그만두기</button><button id="btnCreate" class="good ct-big">✨ 수업 만들고 QR 열기</button></div>
+            <p id="createMsg" class="note" role="status" aria-live="polite"></p>
+        </section>
+    </div>
 </main>
 
 <!-- 팀 결과판 크게 보기 (프로젝터) -->

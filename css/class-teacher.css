@@ -546,3 +546,25 @@ button.ct-rp-cell { cursor: pointer; }
 .cb-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1100; max-width: min(92vw, 560px); background: #1f2933; color: #fff; border-radius: 999px; padding: var(--sp-3) var(--sp-5); font-size: var(--fs-sm); box-shadow: var(--shadow); }
 
 #pSlides { position: relative; }
+/* ✨ 새 수업 만들기 팝업 — 아래에서 올라오는 팝업 (리빌딩 1단계 팝업 모양: 폭 560px, 둥근 모서리 22px, 손잡이, 어두운 바탕) */
+.ct-sheet { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: flex-end; justify-content: center; }
+.ct-sheet[hidden] { display: none; }
+.ct-sheet-scrim { position: absolute; inset: 0; background: rgba(15, 23, 42, .45); animation: ct-fade .2s ease-out; }
+.ct-sheet-box { position: relative; width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--c-card, #fff); border-radius: 22px 22px 0 0; padding: var(--sp-2) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 30px rgba(15, 23, 42, .2); animation: ct-up .24s ease-out; }
+.ct-sheet-box.dragging { animation: none; transition: none; }
+.ct-sheet-handle { width: 44px; height: 5px; border-radius: 3px; background: #cbd5e1; margin: 2px auto var(--sp-2); cursor: grab; touch-action: none; }
+.ct-sheet-handle::before { content: ''; display: block; height: 28px; margin-top: -12px; }
+.ct-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.ct-sheet-head h2 { margin: 0; font-size: 1.2rem; }
+.ct-sheet .ct-sheet-x { min-width: var(--tap, 44px); min-height: var(--tap, 44px); padding: 0; border: 0; border-radius: 50%; background: var(--c-fill, #f1f5f9); font-size: 1.1rem; cursor: pointer; color: var(--c-text, #1e293b); box-shadow: none; }
+.ct-sheet-exp { display: flex; align-items: center; gap: var(--sp-2); font-weight: 700; font-size: 1.05rem; background: var(--c-primary-soft); border-radius: var(--r-ctl); padding: var(--sp-2) var(--sp-3); margin: var(--sp-2) 0; }
+.ct-sheet-exp .ic { font-size: 1.6rem; }
+.ct-sheet-act { flex-wrap: nowrap; justify-content: flex-end; position: sticky; bottom: calc(-1 * var(--sp-4)); background: var(--c-card, #fff); padding: var(--sp-2) 0; margin-bottom: 0; }
+.ct-sheet-act button { min-height: 48px; }
+.ct-sheet-act #btnCreate { flex: 1 1 auto; min-width: 0; }
+.ct-sheet-act #btnMakeCancel { flex: 0 0 auto; }
+.ct-sheet .ct-field input, .ct-sheet .ct-field select { font-size: 16px; }
+html.ct-sheet-on { overflow: hidden; }
+@keyframes ct-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ct-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ct-sheet-box, .ct-sheet-scrim { animation: none; } }

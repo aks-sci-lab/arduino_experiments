@@ -88,7 +88,7 @@ test('교사 화면: 플랑크 수업이면 조별 h 표·그래프·CSV 가 나
         await T.click('#btnLogin');
         await T.waitForSelector('#btnSettings:not([hidden])');
         await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); });
-        await T.click('#ctTabs button[data-tab="make"]');
+        await T.evaluate(() => window.ctMake.open());
         await T.fill('#inBan', '2'); await T.fill('#inN', '4'); await T.fill('#inSize', '2');
         await T.selectOption('#inExp', 'planck');
         await T.click('#btnCreate');
