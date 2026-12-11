@@ -61,7 +61,7 @@ test('발표 보기: 발표용 iframe 은 참여하지 않고 단계 잠금은 �
         assert.equal(await sel(frame), 'purpose');
         assert.equal(await frame.evaluate(() => document.documentElement.classList.contains('lab-present')), true);
         assert.equal(await frame.evaluate(() => [...document.querySelectorAll('.cs-bar, .cs-share, .cs-phonecard')].filter(e => e.getClientRects().length).length), 0, '수업 참여 띠·조 공유·폰 QR 없음');
-        assert.match(await T.textContent('#pStage'), /1 목적.*\(1 \/ 7\)/);
+        assert.match(await T.textContent('#pStage'), /1\/7 1 목적/);
 
         // 학생 폰 한 대 참여
         const S = await ctx(devices['iPhone 13'], 'S');
@@ -84,7 +84,7 @@ test('발표 보기: 발표용 iframe 은 참여하지 않고 단계 잠금은 �
         await T.keyboard.press('PageDown');   // 이미 끝까지 내려가 있어 바로 열기 확인
         assert.equal(await T.isVisible('#pAsk'), true);
         await T.keyboard.press('Enter');
-        await T.waitForFunction(() => /2 이론.*\(2 \/ 7\)/.test(document.getElementById('pStage').textContent));
+        await T.waitForFunction(() => /2\/7 2 이론/.test(document.getElementById('pStage').textContent));
         await S.waitForFunction(() => document.querySelector('nav.steps button[aria-selected="true"]').dataset.step === 'theory', null, { timeout: 15000 });
         await T.waitForFunction(() => document.getElementById('presentFrame').contentDocument.querySelector('nav.steps button[aria-selected="true"]').dataset.step === 'theory', null, { timeout: 15000 });
 

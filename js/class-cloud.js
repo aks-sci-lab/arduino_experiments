@@ -49,7 +49,7 @@
         // 가족 행사 (행사형 화면): 조를 미리 나누지 않고 가족이 팀 이름을 정해 들어옴 (team: true → 수업 만들 때 '팀 수'·예비 실험 값)
         // 교사 연수 (2026-12-09): 전자칠판 설명 장 + 참여 교사 노트북(projects/training.html). 단계 = 시작·1부·2부·3부·마무리
         training: { name: '교사 연수: 웹앱 하나로 끝내는 과학실험 수업', icon: '🧑‍🏫', page: 'projects/training.html', steps: { intro: '시작', p1: '1부 학생으로 체험', p2: '2부 교사 눈으로', p3: '3부 만들어 보기', wrap: '마무리' }, gate: ['intro', 'p1', 'p2', 'p3', 'wrap'], ready: true, noData: true },   // noData: 측정값이 없음 → 📋 '측정값 보낸 조'·'점' 을 보이지 않음
-        rocket: { name: '발포비타민 필름통 로켓 (가족 행사)', icon: '🚀', page: 'projects/film-rocket.html', steps: { enter: '입장', think: '들어가기', t1: '1차시 열리는 시간', t2: '2차시 로켓 높이', end: '정리' }, gate: ['think', 't1', 't2', 'end'], ready: true, team: true }
+        rocket: { name: '발포비타민 필름통 로켓 (가족 행사)', icon: '🚀', page: 'projects/film-rocket.html', steps: { enter: '입장', think: '들어가기', t1: '1차시 · 뚜껑 열리는 시간', t2: '2차시 · 로켓 높이', end: '정리' }, gate: ['think', 't1', 't2', 'end'], ready: true, team: true }
     };
     var CUSTOM_RE = /^custom:([A-Za-z0-9_-]{1,40})$/;
     var CUSTOM_STEPS = Object.assign({ live: '한 화면' }, STEPS7);

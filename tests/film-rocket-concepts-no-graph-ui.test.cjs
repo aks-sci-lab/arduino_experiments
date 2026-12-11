@@ -18,7 +18,7 @@ test('가족 체험형 로켓: 설명 장에 그래프 안내 없음 + 들어가
     const think = LessonContent.get('rocket').stages.think;
     // 불러온 설명 장 전부(제목·본문·물음·풀이·선생님용)에 그래프 안내가 없음
     const allSlides = Object.values(LessonContent.get('rocket').stages).flat();
-    assert.ok(allSlides.length >= 18);   // (2026-12-06 흔들림 장을 빼 20장, 2026-12-09 처음 생각 세 장을 한 장으로 18장)
+    assert.ok(allSlides.length >= 15);   // (2026-12-11 날개·앞코 장과 안전 장 둘을 빼서 15장)   // (2026-12-06 흔들림 장을 빼 20장, 2026-12-09 처음 생각 세 장을 한 장으로 18장)
     const withGraph = allSlides.filter(sl => /그래프/.test([sl.title, sl.body, sl.ask, sl.reveal, sl.note].join(' '))).map(sl => sl.title);
     assert.deepEqual(withGraph, [], '발표 설명 장에서 그래프 안내 제거');
     assert.equal(CC.EXPS.rocket.steps.think, '들어가기', '1단계 이름은 들어가기');
@@ -104,7 +104,7 @@ test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 �
         await A.evaluate(() => {
             const s = window.__filmRocket.state();
             s.t1.changed = 'water'; s.t1.plan = [10, 15]; s.t1.trials = [{ value: 10, y: 12 }, { value: 10, y: 13 }, { value: 15, y: 8 }, { value: 15, y: 9 }];
-            s.t2.changed = 'mass'; s.t2.plan = [0, 2]; s.t2.trials = [{ value: 0, pct: 120 }, { value: 0, pct: 115 }, { value: 2, pct: 75 }, { value: 2, pct: 80 }];
+            s.t2.changed = 'mass'; s.t2.plan = [0, 2]; s.t2.trials = [{ value: 0, pct: 120 }, { value: 0, pct: 115 }, { value: 10, pct: 75 }, { value: 10, pct: 80 }];
             window.__filmRocket.show('t1-graph');
         });
         await go(A, 't1-graph');
@@ -113,7 +113,7 @@ test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 �
         await A.evaluate(() => window.__filmRocket.show('t2-graph'));
         await go(A, 't2-graph');
         assert.equal(await A.locator('#ev-chart').count(), 0, '2차시 그래프 캔버스 없음');
-        assert.match(await A.textContent('.ev-screen'), /0개[\s\S]*2개[\s\S]*오늘의 핵심 개념 · 힘과 가속도/);
+        assert.match(await A.textContent('.ev-screen'), /0 mL[\s\S]*10 mL[\s\S]*오늘의 핵심 개념 · 힘과 가속도/);
         // 그래프 도구(Chart.js)를 아예 받지 않음
         assert.deepEqual(chartReqs, [], 'Chart.js 요청 없음');
         assert.equal(await A.evaluate(() => typeof window.Chart), 'undefined');

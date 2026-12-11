@@ -428,6 +428,8 @@
         if (PRESENT || !(share && share.lessonUsed && share.lessonUsed())) return '';   // 발표용 옆 화면은 팀이 아님
         if (lessonNow().stage === 'end') return '';   // 정리(4분)에서는 지나간 퀴즈로 한 화면 더 돌지 않음 (2026-12-09 전체 기능 가상 수업)
         var at = lessonNow().key || '', inSeq = SEQ[at] || [];
+        // 만들기·측정·도전 장에서는 지나간 퀴즈를 끼우지 않음 (2026-12-11 점검: 2차시를 열자 만들기보다 1차시 퀴즈가 먼저 뜸)
+        if (at === 'build' || /^(do|ch)-/.test(at)) return '';
         if (st.miss && st.miss.at === at) return quizTried(st.miss.k) ? '' : 'q-' + st.miss.k;
         for (var i = 0; i < MISSABLE.length; i++) {
             var k = MISSABLE[i];
@@ -533,7 +535,7 @@
             (next ? '<button type="button" class="ev-next good" data-go="' + next + '"' + (extra || '') + '>' + (label || '다음 →') + '</button>' : '') + '</div>';
     }
     /* 값 그림 (2026-11-29 선생님 '발포비타민 양 조절을 더 직관적으로 — 물의 양 그림·조각 그림처럼'): ① · ② 를 숫자만이 아니라 그림으로
-       발포비타민 = 알을 4조각으로 나눈 원에 그만큼 칠함 · 물의 양 = 필름통에 물 높이 · 몸체 질량 = 점토 공 · 날개 = 날개 수 · 조각 크기 · 앞코 모양
+       발포비타민 = 알을 4조각으로 나눈 원에 그만큼 칠함 · 물의 양 = 필름통에 물 높이 · 몸체 질량 = 컵 위 필름통의 물 높이 · 조각 크기
        (색은 그림 전용, 글자 색 변수 규칙의 예외) */
     function varPic(key, v, def, big) {
         var h = big ? 84 : 44, svg = function (w, hh, body, label) { return '<svg class="ev-vpic" viewBox="0 0 ' + w + ' ' + hh + '" height="' + h + '" role="img" aria-label="' + esc(label) + '">' + body + '</svg>'; };
@@ -554,11 +556,11 @@
             return svg(44, 72, '<rect x="6" y="2" width="32" height="8" rx="3" fill="#ffb74d"/><rect x="8" y="10" width="28" height="56" rx="4" fill="#f5f5f5" stroke="#455a64" stroke-width="2.5"/>' +
                 '<rect x="10" y="' + (64 - fh) + '" width="24" height="' + fh + '" fill="#42a5f5"/><path d="M10 ' + (64 - fh) + ' q6 -3 12 0 t12 0" stroke="#1e88e5" stroke-width="1.5" fill="none"/>', '물 ' + lbl);
         }
-        if (key === 'mass') {     // 컵 사이 점토 공
-            var m = Math.max(0, Math.round(Number(v))), b = '';
-            if (!m) b = '<circle cx="22" cy="22" r="14" fill="none" stroke="#8d6e63" stroke-width="2" stroke-dasharray="4 3"/><text x="22" y="27" text-anchor="middle" font-size="13" fill="#6d4c41">0</text>';
-            for (var j = 0; j < m; j++) b += '<circle cx="' + (11 + (j % 5) * 18) + '" cy="' + (12 + Math.floor(j / 5) * 20) + '" r="8" fill="#a1887f" stroke="#6d4c41" stroke-width="1.5"/>';
-            return svg(m > 1 ? Math.min(5, m) * 18 + 4 : 44, m > 5 ? 44 : 30 + (m ? 0 : 14), b, '점토 ' + lbl);
+        if (key === 'mass') {     // 뒤집은 컵 위 필름통 (물이 값만큼 차오름 = 로켓 질량, 2026-12-11 선생님 '컵 위에 필름통을 한 개 더 놔두고 물의 양으로 무게 조절')
+            var mv = (def && def.values) || [v], mcap = Math.max.apply(null, mv.map(Number)) || 1, mh = Math.round(22 * Math.min(1, Number(v) / mcap));
+            return svg(44, 72, '<rect x="13" y="2" width="18" height="5" rx="2" fill="#ffb74d"/><rect x="14" y="7" width="16" height="24" rx="3" fill="#f5f5f5" stroke="#455a64" stroke-width="2"/>' +
+                (mh ? '<rect x="16" y="' + (29 - mh) + '" width="12" height="' + mh + '" fill="#42a5f5"/>' : '') +
+                '<path d="M10 70 L14 31 L30 31 L34 70 Z" fill="#fff3e0" stroke="#455a64" stroke-width="2"/>', '위 필름통 물 ' + lbl);
         }
         if (key === 'fins' || key === 'nose') {   // 로켓 몸통 + 날개 수 / 앞코 모양
             var body = '<rect x="20" y="16" width="20" height="42" rx="3" fill="#ef6c00"/>';
@@ -677,7 +679,8 @@
             if (!o || !o.done) return { part: part, ch: false };   // ① · ② 를 아직 다 못 잼
             // 🎯 도전 장이 지나갔는데 아직 도전을 안 한 팀 (2026-12-06 '시간에 잘린 팀' — 2차시 쏘기·도전에도)
             // (2026-12-06 최종 2회 판정 상 2: 첫 도전이 ❌ 인 팀도 — 맞출 때까지 다시)
-            if (st.seenCh && st.seenCh[part] && !(p.challenge || []).some(function (c) { return c.ok; })) return { part: part, ch: true };
+            // 다시 도전은 그 차시 동안만 (2026-12-11 처음 하는 선생님 점검: 2차시 화면에 '1차시 도전 다시 하기'가 크게 남음 — 2차시 도전은 정리 장까지)
+            if ((part === 't1' ? si === 1 : si >= 2) && st.seenCh && st.seenCh[part] && !(p.challenge || []).some(function (c) { return c.ok; })) return { part: part, ch: true };
         }
         return null;
     }
@@ -1188,7 +1191,8 @@
             var defs = ensureBase(part), p = st[part], d = p.changed ? defs[p.changed] : null;
             var plan = d ? ensurePlan(part) : null, okP = planOk(part), okG = hasGuess(part);
             // 물의 온도는 바꿀 것에서 뺌 (2026-11-29 선생님 결정) — 예전에 온도로 잰 기록은 그대로 보여 줌
-            var keys = part === 't1' ? ['water', 'tablet', 'piece'] : ['mass', 'water', 'tablet', 'fins'];
+            // 바꿀 것 (2026-12-11 선생님 '물의 양 대신 발포비타민의 양으로 하고 어느정도 오차를 허용하는게 좀 더 현실적'): 1차시 발포비타민 양 하나, 2차시 '2는 발사체의 물의 양만 조절' → 몸체 질량(위 필름통의 물) 하나
+            var keys = part === 't1' ? ['tablet'] : ['mass'];
             if (p.changed && keys.indexOf(p.changed) < 0 && defs[p.changed]) keys = keys.concat([p.changed]);
             var planHtml = d && plan && d.values.length > 1
                 ? '<div class="ev-plan" data-plan="' + part + '"><h3>🎯 어떻게 바꿔서 비교할까요? <small>(① → ②)</small></h3>' +
@@ -1203,7 +1207,7 @@
                 planHtml +
                 // 🔮 예측은 ① → ② 바로 아래, ①≠② 와 방향을 골라야 [다음 →]
                 (p.changed ? guessBlock(part, d) : '') +
-                (p.changed ? '<h3>같게 할 조건 🔒 <small>(①·② 둘 다 똑같이)</small></h3>' + Object.keys(defs).filter(function (k) { return k !== p.changed; }).map(function (k) {
+                (p.changed ? '<h3>같게 할 조건 🔒 <small>(①·② 둘 다 똑같이)</small></h3>' + Object.keys(defs).filter(function (k) { return k !== p.changed && !defs[k].gone; }).map(function (k) {
                     return stepper(k, defs[k].short || defs[k].name, lockedLabel(defs, k, p), { locked: true });
                 }).join('') : '') +
                 (p.trials.length && p.changed ? '<p class="ev-small">바꿀 조건을 바꾸면 지금까지 잰 값은 그대로 두고, 결과 비교 표는 새 조건으로 보여 줘요.</p>' : '') +
@@ -1304,7 +1308,7 @@
                 '<h2>' + esc(M.josa(d.short || d.name, '을를')) + ' 얼마로 할까요?</h2>' +
                 (challenge ? '<p class="ev-target">목표: <b>' + (part === 't1' ? esc(s.targetTime) + '초' : '아이 키만큼 (' + esc(s.targetPct) + '%)') + '</b> · 우리 결과 표를 보고 정해요</p>' : '') +
                 (plan ? pickCards(part, d, plan, challenge) : stepper(p.changed, d.short || d.name, d.label(p.value), { pic: varPic(p.changed, p.value, d, true) })) +
-                '<h3>같게 할 조건 🔒</h3>' + Object.keys(defs).filter(function (k) { return k !== p.changed; }).map(function (k) { return stepper(k, defs[k].short || defs[k].name, lockedLabel(defs, k, p), { locked: true }); }).join('') +
+                '<h3>같게 할 조건 🔒</h3>' + Object.keys(defs).filter(function (k) { return k !== p.changed && !defs[k].gone; }).map(function (k) { return stepper(k, defs[k].short || defs[k].name, lockedLabel(defs, k, p), { locked: true }); }).join('') +
                 (!challenge ? '<p class="ev-small">① 한 번, ② 한 번 재서 견줘요. <span id="ev-count" hidden>' + count + '</span></p>' : '') +
                 (challenge ? '<div id="ev-mini"></div>' : '') +
                 (!challenge && p.mustChange != null ? '<p class="ev-small" id="ev-must">🔧 지난번(<b>' + esc(d.label(p.mustChange)) + '</b>)과 <b>다른 값</b>으로 비교해요.' + (p.value === p.mustChange ? (plan ? ' 위에서 다른 쪽을 골라요.' : ' + 나 − 를 눌러요.') : ' 지금 <b>' + esc(d.label(p.value)) + '</b>로 준비됐어요!') + '</p>' : '') +
@@ -1585,7 +1589,7 @@
             '<p><b>힘</b>: ' + esc(M.DEF.force) + '</p>' +
             '<p><b>가속도</b>: ' + esc(M.DEF.accel) + '</p>' +
             '<p class="ev-easy">🧒 쉬운 말 · ' + esc(M.easyLine(['가속도', '반작용', '질량'])) + '</p>' +
-            '<p class="ev-small">기체가 뚜껑과 소주컵을 위로 밀어(<b>힘</b>) 솟고, 필름통은 아래로 밀려요(<b>반작용</b>). 같은 힘이라도 무거울수록 <b>가속도</b>가 작아 덜 높이 올라요.</p></div>';
+            '<p class="ev-small">통 안에 생긴 기체가 뚜껑과 컵 로켓을 위로 밀어 올려(<b>힘</b>) 솟고, 필름통은 아래로 밀려요(<b>반작용</b>). 같은 힘이라도 무거울수록 <b>가속도</b>가 작아 덜 높이 올라요.</p></div>';
     }
     function compareScreen(part, next, nextLabel) {
         return function () {
@@ -1640,7 +1644,7 @@
     // 2차시 결과 안내 (2026-11-21 비계 4): 지금 바꾸는 조건 안에서만 권함 — 잠긴 조건은 권하지 않음
     function t2Hint(high) {
         var p = st.t2, d = ensureBase('t2')[p.changed], name = d ? d.short || d.name : '바꿀 조건';
-        if (p.changed === 'mass') return high ? '두 컵 사이에 완두콩 크기 점토를 하나 더 넣어 볼까요?' : massNow() > 0 ? '두 컵 사이 점토를 하나 빼 볼까요?' : '점토를 다 뺀 가장 가벼운 로켓이에요. 이 높이도 좋은 결과예요!';
+        if (p.changed === 'mass') return high ? '위 필름통에 물을 조금 더 넣어 볼까요?' : massNow() > 0 ? '위 필름통의 물을 조금 덜어 볼까요?' : '위 필름통이 빈 가장 가벼운 로켓이에요. 이 높이도 좋은 결과예요!';
         return esc(name) + ' 값을 바꿔서 다시 쏘아 볼까요?';
     }
     function massNow() { var p = st.t2; return Number(p.changed === 'mass' ? p.value : p.base && p.base.mass) || 0; }
@@ -1692,7 +1696,8 @@
     // ===== 3 2차시: 아이 키만큼 오르는 로켓 =====
     /* 🛠 로켓 만들기 (2026-11-27 선생님 '학생이 로켓을 만드는 과정도 있어야해'): 네 단계를 하나씩 체크 → '다 만들었어요'.
        설명 장 'build' 를 띄운 동안 이 화면(응답 장), 다 만들면 ✅ 보냈어요 → 프로젝터 '다 만든 팀 N / M'. 수업 없이는 2차시 첫 화면 다음 */
-    var BUILD_STEPS = [['body', '🥤 일회용 <b>소주컵 2개</b>를 겹쳐 로켓 몸체를 만들어요'], ['fins', '🪽 바깥 컵 아래쪽에 <b>날개 3장</b>을 붙여요'], ['nose', '🔺 바깥 컵 위에 <b>뾰족한 앞코</b>를 씌워요'], ['clay', '⚖️ 두 컵 사이 정중앙에 <b>점토</b>는 처음엔 0개 (테이프 2조각으로 고정)']];
+    // 2026-12-11 선생님 '일회용 컵 위에 필름통을 한 개 더 놔두고 물의 양으로 무게 조절하게 바꿨어' → 세 단계 (날개·앞코·점토 없음)
+    var BUILD_STEPS = [['body', '🥤 일회용 <b>컵</b>을 뒤집어 로켓 몸체로 써요'], ['top', '🧪 뒤집은 컵 위에 <b>필름통 하나</b>를 테이프로 붙여요'], ['mass', '⚖️ 위 필름통에 <b>물</b>을 넣고 뚜껑을 닫아요 (처음엔 0 mL — 물이 많을수록 무거워요)']];
     SCREENS['t2-build'] = function () {
         var b = st.build = st.build || { steps: {} }, all = BUILD_STEPS.every(function (x) { return b.steps[x[0]]; });
         var html = '<p class="ev-kicker">2차시 · 🛠 만들기</p><h2>로켓을 만들어요</h2>' +
@@ -1701,7 +1706,7 @@
             '<div class="ev-choices ev-build">' + BUILD_STEPS.map(function (x, i) {
                 return '<button type="button" class="ev-choice' + (b.steps[x[0]] ? ' on' : '') + '" data-build="' + x[0] + '" aria-pressed="' + !!b.steps[x[0]] + '">' + (b.steps[x[0]] ? '✅ ' : (i + 1) + '. ') + x[1] + '</button>';
             }).join('') + '</div>' +
-            '<p class="ev-small">🧰 필름통(뚜껑 위로 · 쟁반 고정) · 소주컵 2개 · 색지 · 가위 · 마스킹테이프 · 점토</p>' +
+            '<p class="ev-small">🧰 발사용 필름통(뚜껑 위로 · 쟁반 고정) · 일회용 컵 1개 · 위에 붙일 필름통 1개 · 마스킹테이프 · 스포이트</p>' +
             '<p class="ev-small ev-keep ev-decor">🎨 꾸미기는 집에 가서 해요 — 오늘은 날게 하는 것만!</p>' +
             // 응답 장을 띄운 동안은 네 단계를 다 체크해야 보냄, 혼자 하는 화면은 언제든 다음으로
             '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next good" id="ev-build-done"' + (all || !following() ? '' : ' disabled') + '>✅ 다 만들었어요</button></div>';
@@ -1720,15 +1725,15 @@
     };
     SCREENS['t2-intro'] = function () {
         return { html: '<p class="ev-kicker">2차시</p><h2>🚀 아이 키만큼 오르는 로켓</h2>' +
-            card('<p>뚜껑이 위로 가게 세운 필름통 위에 <b>뒤집은 소주컵 로켓</b>을 씌워 쏘아 올려요! 목표는 <b>아이 키만큼</b> 올리기!</p><p>천장까지 날아가지 않게, 두 컵 사이 점토 질량과 물의 양을 조절해서 딱 맞춰 봐요.</p>') +
-            '<details class="ev-more"><summary>🧰 준비물</summary><p>필름통 · 일회용 소주컵 2개 · 발포비타민 · 물 · 계량스푼 · 스포이트 · 보안경 · 색지 · 가위 · 마스킹테이프 · 줄자 · 점토 · 쟁반 · 걸레</p></details>' +
+            card('<p>뚜껑이 위로 가게 세운 필름통 위에 <b>뒤집은 컵 로켓</b>(위에 필름통 하나)을 씌워 쏘아 올려요! 목표는 <b>아이 키만큼</b> 올리기!</p><p>천장까지 날아가지 않게, 위 필름통에 넣은 물(로켓 질량)이나 아래 통의 물의 양을 조절해서 딱 맞춰 봐요.</p>') +
+            '<details class="ev-more"><summary>🧰 준비물</summary><p>필름통 2개 · 일회용 컵 · 발포비타민 · 물 · 계량스푼 · 스포이트 · 보안경 · 마스킹테이프 · 쟁반 · 걸레</p></details>' +
             nav('t2-build', '다음 →') };
     };
     // 2026-11-23 가상 수업 4차: '✏️ 로켓 설계 기록' 은 바꿀 것 고르기와 겹쳐 흐름에서 뺌 (예전 주소 t2-base 는 show() 가 다음 화면 q-mass 로)
     SCREENS['q-action'] = quizScreen('action', 'q-mass', '발사 전');
     SCREENS['t2-base'] = function () {
         var defs = ensureBase('t2'), p = st.t2;
-        var keys = ['water', 'tablet', 'mass', 'fins', 'nose'];
+        var keys = ['water', 'tablet', 'mass'];   // (흐름에서 뺀 예전 화면)
         var html = '<h2>✏️ 로켓 설계 기록</h2><p>처음 로켓을 어떻게 만들었는지 적어요 (+/−, 고르기).</p>' +
             keys.map(function (k) { return stepper(k, defs[k].short || defs[k].name, defs[k].label(p.base[k]), {}); }).join('') +
             nav('q-mass', '설계 끝 →');

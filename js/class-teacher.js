@@ -116,6 +116,8 @@
             behind.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('↩ 앞 단계 (' + esc(r.step) + ')'); });
             off.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔌 끊김 ' + esc(CC.agoText(r.state.ago))); });
             still.forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔧 한 가지 값만 잼'); });
+            // 측정 장이 지났는데 하나도 안 잰 팀 (2026-12-11 점검: 잰 것 0 인 팀이 '챙길 팀 없음'으로 보임)
+            zeroRows(c, joined, part).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🚫 아직 하나도 안 잼'); });
             // (2026-12-06 같은 조건 반복을 빼서 '📏 한 번만 잰 값' 은 띄우지 않음)
             newRows(rows, Date.now()).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🆕 새로 들어옴'); });
             rows.filter(function (r) { return r.free; }).forEach(function (r) { (why[r.jo] = why[r.jo] || []).push('🔁 새 폰 기다림'); });
@@ -338,7 +340,7 @@
         ['h', '💧 물의 양 (mL)'], ['waterMin', '최소', 5], ['waterMax', '최대', 20], ['waterStep', '간격', 5], ['waterBase', '기본(같게 할 값)', 10],
         ['h', '💊 발포비타민 양 (알)'], ['tabletMin', '최소', 1, 'tablet'], ['tabletMax', '최대', 4, 'tablet'], ['tabletBase', '기본', 2, 'tablet'],
         ['pieces'],
-        ['h', '🎯 1차시 (열리는 시간)'], ['targetTime', '목표 시간 (초)', 15], ['tolTime', '‘맞췄다’ 허용 오차 (초)', 2],   // (2026-12-06 같은 조건 반복 횟수 칸은 뺌 — ① 한 번 · ② 한 번)
+        ['h', '🎯 1차시 (뚜껑 열리는 시간)'], ['targetTime', '목표 시간 (초)', 15], ['tolTime', '‘맞췄다’ 허용 오차 (초)', 2],   // (2026-12-06 같은 조건 반복 횟수 칸은 뺌 — ① 한 번 · ② 한 번)
         ['h', '🚀 2차시 (아이 키만큼)'], ['targetPct', '목표 (아이 키의 %)', 100], ['tolPct', '‘맞췄다’ 허용 오차 (%)', 10]
     ];
     var PIECE_NAMES = { whole: '한 덩어리', half: '2조각', quarter: '4조각', powder: '가루' };
@@ -888,7 +890,8 @@
         var c = watched(); if (!c || !pres.space) return;
         var si = CC.stageInfo(c.exp, c.stage, c.flow), name = stepNames(c);
         // 띠는 얇게 (2026-11-23): 짧은 말, 뜻은 title 에
-        $('pStage').innerHTML = si ? (si.all ? '✅ 모두 열림' : '🔓 <b>' + esc(name(si.cur)) + '</b> (' + si.n + ' / ' + si.gate.length + ')') : '';
+        // 단계 번호를 앞에 (2026-12-11 점검: 1920 화면에서 '(2 /…' 로 잘림)
+        $('pStage').innerHTML = si ? (si.all ? '✅ 모두 열림' : '<b>' + si.n + '/' + si.gate.length + '</b> ' + esc(name(si.cur))) : '';
         $('pStage').title = si ? (si.all ? '학생 화면: 모든 단계 열림' : '학생 화면: ‘' + name(si.cur) + '’ 까지 열림') : '';
         var j = '';
         try { j = presentStatus(c, si); } catch (e) { j = ''; }
@@ -969,6 +972,12 @@
         var L = c && c.lesson, past = !!(L && L.on && (L.key === 'ch-' + part || (part === 't1' && /^(build|action|plan-t2|do-t2|ch-t2|end-|card)/.test(L.key || '')) || (part === 't2' && /^(end-|card)/.test(L.key || ''))));
         return joined.filter(function (r) { return (r.kinds && r.kinds[part] || 0) === 1 && (past || (cur && r.doneStage === cur)); });
     }
+    function zeroRows(c, joined, part) {
+        var L = c && c.lesson, k = L && L.on ? L.key || '' : '';
+        var parts = /^(end-|card)/.test(k) ? ['t1', 't2'] : part === 't1' && /^(ch-t1|build|action|plan-t2|do-t2|ch-t2)/.test(k) ? ['t1'] : part === 't2' && k === 'ch-t2' ? ['t2'] : [];
+        if (/^(build|action|plan-t2|do-t2|ch-t2)/.test(k) && part === 't2') parts = ['t1'];
+        return joined.filter(function (r) { return parts.some(function (p) { return !(r.kinds && r.kinds[p]); }) && parts.length; });
+    }
     // 📏 두 값은 쟀지만 한 번만 잰 값이 있는 팀 (요약 '값 가짓수' 뒤 '*', 6차 중 6) — 측정 시간이 끝난 뒤에만
     function repRows(c, joined, part, cur) {
         if (!part) return [];
@@ -996,8 +1005,9 @@
             var still = stillRows(c, joined, part, cur);
             // 띠에는 작은 숫자만, 팀 이름은 펼친 안에만 (2026-11-23)
             var offN = joined.filter(function (r) { return r.off; }).length;
-            var h = '<span title="들어온 팀 · ⏳ 기다리는 팀 · 🔌 연결 끊김">👨‍👩‍👧 <b>' + joined.length + '</b>팀' + (rows.length > joined.length ? '/' + rows.length : '') +
-                (cur ? ' · ⏳ <b>' + wait.length + '</b>' : '') + (offN ? ' · 🔌 <b>' + offN + '</b>' : '') + '</span>';
+            // '⏳ 0' 은 뜻을 알 수 없었음 (2026-12-11 처음 하는 선생님 점검) → '이 단계 다 함 N'
+            var h = '<span title="들어온 팀 · 이 단계를 다 한 팀 · 🔌 연결 끊김">👨‍👩‍👧 <b>' + joined.length + '</b>팀' + (rows.length > joined.length ? '/' + rows.length : '') +
+                (cur ? ' · ✅ 다 함 <b>' + wait.length + '</b>' : '') + (offN ? ' · 🔌 <b>' + offN + '</b>' : '') + '</span>';
             var more = (cur && doing.length ? '<p>▶ 하는 중 ' + doing.length + ': ' + names(doing.map(function (r) { return r.name + ' · ' + r.step; })) + '</p>' : '') +
                 (still.length ? '<p>🔧 아직 한 가지 값으로만 잰 팀 ' + still.length + ': ' + names(still.map(function (r) { return r.name; })) + '</p>' : '') +
                 (joined.filter(function (r) { return r.off; }).length ? '<p>🔌 연결 끊김: ' + names(joined.filter(function (r) { return r.off; }).map(function (r) { return r.name; })) + '</p>' : '');
@@ -1149,6 +1159,15 @@
             answersFetch();
         }
         if (respSlide()) respFetch();
+        // 첫 단계 첫 장에는 학생 연결 QR 을 장 안 오른쪽 위에 (2026-12-11 처음 하는 선생님 점검: 첫 장이 '팀 이름으로 들어와요'인데 QR 은 📱 단추를 눌러야 보임.
+        //   늘 떠 있는 QR 칸은 2026-11-23 선생님 결정으로 뺐으므로 첫 장에만)
+        var si1 = c && CC.stageInfo(c.exp, c.stage, c.flow);
+        if (c && !c.done && si1 && si1.gate && lesson.gate === si1.gate[0] && lesson.i === 0) {
+            var qb = document.createElement('button'); qb.type = 'button'; qb.className = 'ct-slideqr'; qb.setAttribute('aria-label', '학생 연결 QR 크게 보기');
+            qb.innerHTML = '<span class="ct-slideqr-img"></span><b>📱 ' + esc(c.classCode || '') + '</b>';
+            box.appendChild(qb); paintQr(qb.querySelector('.ct-slideqr-img'), studentLink(c), 'M');
+            qb.addEventListener('click', function () { $('btnBig').click(); });
+        }
         LSx.fit(box);
         renderPresentBar();
         lessonSync();

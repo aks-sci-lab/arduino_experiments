@@ -99,7 +99,7 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
         // 우리 팀 실험 계획 🔮 (2026-11-27: 변인 통제 물음 + 계획 표를 폰 응답 장 하나로): 바꿀 것 하나 + 예측 물음, 풀이 = 변인 통제
         for (let i = 0; i < 12 && !/실험 계획/.test((await slide(T)).title); i++) await T.keyboard.press('ArrowRight');
         assert.match((await slide(T)).title, /우리 팀 실험 계획/);
-        assert.match(await T.textContent('#pSlides .ls-slide'), /바꿀 것 하나만[\s\S]*① → ② 로 바꾸면/);
+        assert.match(await T.textContent('#pSlides .ls-slide'), /바꿀 것은[\s\S]*하나[\s\S]*① → ② 로 바꾸면/);
         // 1차시 마지막 장(🎯 도전) 다음 → 학생 화면 없이 '2차시를 열까요?'
         for (let i = 0; i < 30 && !(await T.isVisible('#pAsk')); i++) await T.keyboard.press('ArrowRight');
         assert.equal(await T.isVisible('#pAsk'), true);
