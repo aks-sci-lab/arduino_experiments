@@ -56,7 +56,7 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
 
         // ===== 중 1·2: 1차시 gas 퀴즈를 놓친 팀이 2차시 '쏘는 힘 + 무게' 장에서 =====
         await lesson('t1', 0, 'gas', ['gas']);
-        await lesson('t2', 2, 'action', []);   // gas 는 풀이 열림, action 은 아직
+        await lesson('t2', 1, 'action', []);   // gas 는 풀이 열림, action 은 아직
         const F = await join('늦은가족');
         await go(F, 'q-gas');
         assert.match(await F.textContent('.ev-late'), /⏪ 지나간 문제예요 · 풀이를 본 뒤 골라서 5점이에요/);
@@ -66,7 +66,7 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         assert.equal(await F.evaluate(() => window.__filmRocket.state().quiz.gas.late), true);
         await F.click('.ev-choice[data-k="ok"]'); await go(F, 'q-mass'); await F.click('.ev-choice[data-k="ok"]'); await go(F, 'sent');
         // 2차시 계획 장: 놓친 1차시 변인 통제 퀴즈(아직 풀이 안 열림 · 차시가 지남)를 먼저 하나
-        await lesson('t2', 4, 'plan-t2', []);
+        await lesson('t2', 2, 'plan-t2', []);
         await go(F, 'q-control');
         assert.match(await F.textContent('.ev-late'), /⏪ 지나간 문제예요 · 지금 골라요/);
         await F.click('.ev-choice[data-k="ok"]');
@@ -81,12 +81,12 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         await F.evaluate(() => { const s = window.__filmRocket.state(); s.build.done = true; });
 
         // ===== 하 1: 눈으로 고르기(측정 중)를 마치면 그동안 띄운 🎯 도전 장으로 =====
-        await F.evaluate(() => { const s = window.__filmRocket.state(); Object.assign(s.t2, { changed: 'mass', plan: [0, 2], value: 2, guess: { dir: 'down', why: '' }, trials: [{ value: 0, pct: 90 }, { value: 0, pct: 95 }, { value: 2, pct: 60 }] }); s.t2.safe = { goggle: 1, face: 1, away: 1, wait: 1 }; s.sentKeys = Object.assign(s.sentKeys || {}, { 'plan-t2': true }); });
-        await lesson('t2', 5, 'do-t2', []);
+        await F.evaluate(() => { const s = window.__filmRocket.state(); Object.assign(s.t2, { changed: 'mass', plan: [0, 10], value: 10, guess: { dir: 'down', why: '' }, trials: [{ value: 0, pct: 90 }, { value: 0, pct: 95 }, { value: 10, pct: 60 }] }); s.t2.safe = { goggle: 1, face: 1, away: 1, wait: 1 }; s.sentKeys = Object.assign(s.sentKeys || {}, { 'plan-t2': true }); });
+        await lesson('t2', 3, 'do-t2', []);
         await F.waitForFunction(() => /^t2-(cond|film|result|graph|again)/.test(document.getElementById('ev-app').dataset.screen), null, { timeout: 10000 }).catch(async e => { throw new Error('측정 장: ' + await screen(F) + ' ' + JSON.stringify(await F.evaluate(() => window.__filmRocket.share().lessonNow()))); });
         await F.evaluate(() => window.__filmRocket.show('t2-hand'));
         await go(F, 't2-hand');
-        await lesson('t2', 6, 'ch-t2', []);
+        await lesson('t2', 4, 'ch-t2', []);
         await F.waitForTimeout(4500);
         assert.equal(await screen(F), 't2-hand', '측정 중에는 그대로');
         await F.click('.ev-choice[data-k="low"]');

@@ -90,7 +90,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         await A.close();
 
         // ===== 중 3: ① → ② 결과 비교 (오차 '한 번만 쟀어요' 없음, 2026-12-06) · 측정 장이 지나간 뒤 '⏱ 남은 측정 마저 하기' =====
-        await lesson('t1', 3, 'do-t1', []);
+        await lesson('t1', 2, 'do-t1', []);
         await A2.waitForFunction(() => /^t1-/.test(document.getElementById('ev-app').dataset.screen), null, { timeout: 10000 });
         await A2.evaluate(() => window.__filmRocket.show('t1-graph')); await go(A2, 't1-graph');
         assert.equal(await A2.locator('.ev-spread').count(), 0, '한 번 더 재라는 오차 안내 없음');
@@ -109,7 +109,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         const B = await ctx(devices['iPhone 13'], 'B'); await enter(B, '달님가족'); await joined(B);
         await B.evaluate(() => { const s = window.__filmRocket.state(); Object.assign(s.t1, { changed: 'water', plan: [10, 15], value: 15, trials: [{ value: 10, y: 12 }, { value: 10, y: 12.5 }, { value: 15, y: 15 }] }); s.dirty = true; });
         await B.evaluate(() => window.__filmRocket.sendNow());
-        await lesson('t1', 5, 'ch-t1', []);
+        await lesson('t1', 3, 'ch-t1', []);
         await T.reload(); await T.waitForSelector('#presentPane:not([hidden])');
         await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #rpSum:not([hidden])');
         await T.waitForFunction(() => /달님가족/.test(document.getElementById('rpCells').textContent), null, { timeout: 20000 });
@@ -119,7 +119,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         await T.keyboard.press('Escape');
 
         // ===== 중 2: 풀이 전 답 바꾸기 · 중 1: 끊긴 채 답하면 '연결되면 보낼게요' =====
-        await lesson('t2', 2, 'action', []);
+        await lesson('t2', 1, 'action', []);
         await B.waitForFunction(() => /^q-(gas|control|action)$/.test(document.getElementById('ev-app').dataset.screen));
         if (await screen(B) !== 'q-action') { await B.click('.ev-choice[data-k="ok"]'); }   // 지나간 퀴즈 하나 먼저 (5b 중 1)
         await go(B, 'q-action');
@@ -148,13 +148,13 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         const q = (await state(B)).quiz[ck];
         assert.deepEqual([q.tries, q.picks, q.correct], [1, ['ok'], true]);
         // 풀이가 열리면 바꾸기 단추 없음
-        await lesson('t2', 2, 'action', ['action', 'mass'], { reveal: true });
+        await lesson('t2', 1, 'action', ['action', 'mass'], { reveal: true });
         await B.waitForFunction(() => !document.getElementById('ev-change-ans'), null, { timeout: 10000 });
 
         // ===== 상 2: 만들기를 시작한 팀도 응답 장이 오면 답 칸 먼저 → 답하면 만들기 =====
         const C = await ctx(devices['iPhone 13'], 'C'); await enter(C, '할머니와나'); await joined(C);
         await lesson('t2', 0, 'build', []);
-        // 늦게 온 팀: 장마다 지나간 퀴즈 하나씩 먼저 (들어온 장에서 하나, 만들기 장에서 하나)
+        // 늦게 온 팀: 만들기 장에서는 지나간 퀴즈를 띄우지 않음 (2026-12-11), 응답 장에서 먼저
         for (let k = 0; k < 4; k++) {
             await C.waitForFunction(() => /^(q-|t2-build)/.test(document.getElementById('ev-app').dataset.screen));
             if (!/^q-/.test(await screen(C))) break;
@@ -162,10 +162,16 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         }
         await go(C, 't2-build');
         await C.click('[data-build="body"]');
-        await lesson('t2', 4, 'plan-t2', []);
+        await lesson('t2', 2, 'plan-t2', []);
+        // 지나간 퀴즈는 만들기 장에서는 띄우지 않고 (2026-12-11 처음 하는 선생님 점검: 만들다 끊김) 다음 응답 장에서 먼저
+        for (let k = 0; k < 6; k++) {
+            await C.waitForFunction(() => /^(q-|t2-var)/.test(document.getElementById('ev-app').dataset.screen));
+            if (!/^q-/.test(await screen(C))) break;
+            await C.click('.ev-choice[data-k="ok"]'); await C.waitForTimeout(600);
+        }
         await go(C, 't2-var');
         await shot(C, 'phone-build-answer-first.png');
-        await C.click('.ev-choice[data-k="fins"]'); await C.waitForSelector('[data-guess]');
+        await C.click('.ev-choice[data-k="mass"]'); await C.waitForSelector('[data-guess]');
         await C.click('[data-guess] [data-dir="down"]'); await C.click('#ev-plan-send');
         await go(C, 't2-build');
         assert.equal(await C.getAttribute('[data-build="body"]', 'aria-pressed'), 'true', '만들던 칸은 그대로');

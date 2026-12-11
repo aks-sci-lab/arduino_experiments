@@ -26,16 +26,17 @@ test('응답 장 팀 답 모으기: 처음 생각·퀴즈 첫 답·다시 풀기
     const data = A.payloads(rows, groups);
     assert.deepEqual(Object.keys(data).sort(), ['1', '2'], '모르는 조·깨진 자료는 빼고, 조마다 가장 최근 줄');
     const f = A.tally('rocket', 'force', teams, data, M);
-    // 2026-12-09 처음 생각 세 가지 한 장: 세 칸, 셋 다 고른 팀 = 답한 팀
-    assert.equal(f.groups.length, 3); assert.deepEqual(f.groups.map(x => x.title), ['힘', '가속도', '압력']);
-    assert.equal(f.answered, 1); assert.equal(f.total, 3);
+    // 2026-12-11 장 하나에 물음 하나 ("질문 하나에 답 하나로 진행해"): 힘 장은 힘 한 칸
+    assert.equal(f.groups.length, 1);
+    assert.equal(f.answered, 2); assert.equal(f.total, 3);
+    assert.equal(A.tally('rocket', 'accel', teams, data, M).answered, 1, '가속도 장은 가속도를 고른 팀만');
     assert.deepEqual(f.groups[0].options.map(o => [o.k, o.n]).filter(x => x[1]), [['have', 1], ['ok', 1]]);
     const g = A.tally('rocket', 'gas', teams, data, M);
     assert.equal(g.answered, 1, '퀴즈는 처음 고른 답');
     const hidden = A.render(f, false), shown = A.render(f, true);
     assert.doesNotMatch(hidden, /✅/, '풀이 전에는 정답 표시 없음');
     assert.match(shown, /✅/);
-    assert.match(hidden, /답한 팀 <b>1<\/b> \/ 3 <span class="ls-ans-left">\(아직 2팀\)/, '못 낸 팀은 수만');
+    assert.match(hidden, /답한 팀 <b>2<\/b> \/ 3 <span class="ls-ans-left">\(아직 1팀\)/, '못 낸 팀은 수만');
     assert.doesNotMatch(hidden, /별빛|달님|해님/, '고르기 모음에는 팀 이름 없음');
     const e = A.tally('rocket', 'end-cause', teams, data, M);
     assert.equal(e.kind, 'list'); assert.equal(e.list.length, 1);
@@ -97,19 +98,21 @@ test('발표 보기: 응답 장에 팀 답이 실시간으로 모임·풀이 뒤
         assert.equal(await T.locator('#pJoined').evaluate(el => /별빛|달님/.test(el.querySelector('summary') ? el.querySelector('summary').textContent : el.textContent.replace(/<details[\s\S]*$/, ''))), false, '띠 겉에는 팀 이름 없음');
         // ① 안내 장 → '힘' 응답 장 → 답한 팀 0 / 2
         await T.keyboard.press('ArrowRight');   // 2026-11-27 분량 조절: 들어가기 첫 장 다음이 바로 '힘'
-        await T.waitForFunction(() => /힘 · 가속도 · 압력/.test(document.querySelector('#pSlides .ls-title').textContent));   // 2026-12-09 처음 생각 세 가지 한 장
+        await T.waitForFunction(() => /‘힘’은 무엇일까요/.test(document.querySelector('#pSlides .ls-title').textContent));   // 2026-12-11 장 하나에 물음 하나
         await T.waitForSelector('#pSlides .ls-answers');
         assert.match(await T.textContent('#pSlides .ls-answers'), /📱 지금 폰으로 답해요 · 답한 팀 0 \/ 2 \(아직 2팀\)/);
         // 두 팀이 폰에서 처음 생각을 고르면 → 프로젝터에 모임 (정답 표시는 아직)
-        // 2026-12-09: 폰 한 화면에서 세 가지 (셋 다 고른 팀 = 답한 팀)
-        for (const [P, ks] of [[phones[0], ['have', 'fast', 'push']], [phones[1], ['ok', 'ok', 'ok']]]) {
-            await P.evaluate(() => window.__filmRocket.show('think-all')); await go(P, 'think-all');
-            for (const [i, c] of ['force', 'accel', 'pressure'].entries()) await P.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="' + ks[i] + '"]');
+        // 2026-12-11: 폰도 그 장의 물음(힘) 하나만
+        for (const [P, k] of [[phones[0], 'have'], [phones[1], 'ok']]) {
+            await go(P, 'think-all');
+            assert.equal(await P.locator('.ev-think1 .ev-choices').count(), 1, '폰에는 물음 하나');
+            await P.click('.ev-think1[data-c="force"] .ev-choice[data-k="' + k + '"]');
+            await go(P, 'sent');
         }
         for (const P of phones) await P.evaluate(() => window.__filmRocket.sendNow());
         await T.waitForFunction(() => /답한 팀 2 \/ 2/.test(document.querySelector('#pSlides .ls-answers').textContent), null, { timeout: 25000 });
         const bars = await T.$$eval('#pSlides .ls-bar', els => els.map(e => [e.querySelector('.ls-bar-t').textContent, e.querySelector('.ls-bar-n').textContent, e.classList.contains('ok')]));
-        assert.equal(bars.filter(b => b[1] === '1').length, 6, '세 칸 × 칸별 수: ' + JSON.stringify(bars));
+        assert.equal(bars.filter(b => b[1] === '1').length, 2, '칸별 수: ' + JSON.stringify(bars));
         assert.equal(bars.some(b => b[2]), false, '풀이 전에는 정답 표시 없음');
         assert.doesNotMatch(await T.textContent('#pSlides .ls-answers'), /별빛|달님/, '고르기 모음에 팀 이름 없음');
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'rocket-5-answers.png') });
@@ -132,7 +135,7 @@ test('발표 보기: 응답 장에 팀 답이 실시간으로 모임·풀이 뒤
         await T.keyboard.press('ArrowRight');
         await T.waitForSelector('#pPanel', { state: 'hidden' });
         assert.equal(await T.isVisible('#pSlides .ls-slide'), true, '→ 를 누르면 하던 설명으로');
-        assert.match(await T.textContent('#pSlides .ls-title'), /힘 · 가속도 · 압력/);
+        assert.match(await T.textContent('#pSlides .ls-title'), /‘힘’은 무엇일까요/);
         // 4K 3840×2160 에서도 띠 한 줄 (새 단추 포함)
         await T.setViewportSize({ width: 3840, height: 2160 }); await T.waitForTimeout(300);
         assert.ok(await T.evaluate(() => { const bs = [...document.querySelectorAll('#presentPane .ct-pbtns > button')].filter(b => b.offsetParent), t = bs.map(b => Math.round(b.getBoundingClientRect().top)); return Math.max(...t) - Math.min(...t) <= 2; }), '4K 띠 한 줄');
