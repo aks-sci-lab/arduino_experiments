@@ -89,8 +89,12 @@
     }
     // 페이지를 다시 열었을 때: 익명 로그인이 남아 있으면 연결된 수업이 있는지 봄
     async function resume(u) {
-        var r = null; try { r = await CC.boardMine(); } catch (e) { r = null; }
-        if (r && r.ok && r.board) return open(r);
+        // 저장소가 잠깐 답하지 못해도(느린 인터넷) 바로 로그인 화면으로 떨어지지 않게 세 번까지
+        for (var t = 0; t < 3; t++) {
+            var r = null; try { r = await CC.boardMine(); } catch (e) { r = null; }
+            if (r && r.ok) { if (r.board) return open(r); break; }
+            await new Promise(function (res) { setTimeout(res, 1500); });
+        }
         host().noUser();
     }
 

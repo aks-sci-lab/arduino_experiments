@@ -31,7 +31,7 @@ test('전자칠판 연결: 번호·QR → 폰 승인 → 발표 보기, 새로�
         await c.route(/gstatic/, r => r.abort());
         await c.addInitScript(t => { if (t && !localStorage.getItem('lab-store:fake-user')) localStorage.setItem('lab-store:fake-user', JSON.stringify({ uid: 'teacher-1', google: true, teacher: true })); }, !!teacher);
         const pg = await c.newPage();
-        pg.on('pageerror', e => errors.push(name + ': ' + e.message)); pg.on('dialog', d => d.accept());
+        pg.on('pageerror', e => errors.push(name + ': ' + e.message)); pg.on('console', m => { if (/BOARD-/.test(m.text())) errors.push(name + ' ' + m.text()); }); pg.on('dialog', d => d.accept());
         return pg;
     };
     const dump = async pg => pg.url() + ' | ' + await pg.evaluate(() => ['loginCard', 'viewMain', 'viewList', 'viewClass', 'presentPane', 'boardPair'].map(i => i + ':' + document.getElementById(i).hidden).join(',') + ' | ' + document.getElementById('bpMsg').textContent) + ' | ' + errors.join(';');
@@ -147,6 +147,6 @@ test('전자칠판 연결: 번호·QR → 폰 승인 → 발표 보기, 새로�
         assert.equal(await B.isVisible('#presentPane'), false);
         assert.equal((await app.post({ action: 'boardList' })).boards.length, 0);
         assert.equal(other.ok, true);
-        assert.deepEqual(errors, []);
+        assert.deepEqual(errors.filter(e => !/BOARD-/.test(e)), []);
     } finally { await browser.close(); api.close(); stat.close(); }
 });
