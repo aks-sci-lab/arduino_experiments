@@ -988,10 +988,14 @@
         return '<div class="ev-think1 ' + cls + '" data-c="' + c.key + '"><div data-lesson-answer="' + c.key + '">' + defBox(c.def, c.word + '의 과학적 정의', c.key).replace(' data-lesson-answer="' + c.key + '"', '') +
             '<p class="ev-ex">💡 ' + esc(c.ex) + '</p></div></div>';
     }
+    /* 🎬 발표용 옆 폰 화면 (2026-12-11 선생님 "폰으로 보기에 힘 말고 아무것도 안떠"): 발표용은 고를 수 없어 늘 '1 힘' 만 보였음
+       → 위 1 힘 · 2 가속도 · 3 압력 칸을 누르면 그 물음, 보기를 누르면 다음 물음 (저장하지 않음, 화면만) */
+    var presentThink = 0;
     SCREENS['think-all'] = function () {
-        var picked = function (c) { return changingNow(c.key) ? '' : st.think.first[c.key]; };
-        var view = M.CONCEPTS.filter(function (c) { return !picked(c); })[0] || null;
+        var picked = function (c) { return PRESENT ? '' : changingNow(c.key) ? '' : st.think.first[c.key]; };
+        var view = PRESENT ? M.CONCEPTS[presentThink] || M.CONCEPTS[0] : M.CONCEPTS.filter(function (c) { return !picked(c); })[0] || null;
         var steps = '<p class="ev-tsteps">' + M.CONCEPTS.map(function (c, i) {
+            if (PRESENT) return '<button type="button" class="ev-tstep' + (view === c ? ' on' : '') + '" data-ti="' + i + '" aria-pressed="' + (view === c) + '">' + (i + 1) + ' ' + esc(c.word) + '</button>';
             return '<span class="ev-tstep' + (picked(c) ? ' done' : '') + (view === c ? ' on' : '') + '">' + (i + 1) + ' ' + esc(c.word) + (picked(c) ? ' ✅' : '') + '</span>';
         }).join('') + '</p>';
         var html = '<p class="ev-kicker">내 생각 · 세 가지</p>' + steps;
@@ -1007,6 +1011,11 @@
         }
         return { html: html, mount: function (el) {
             var box = view && el.querySelector('.ev-think1[data-c="' + view.key + '"] .ev-choices');
+            if (PRESENT) {
+                el.querySelector('.ev-tsteps').addEventListener('click', function (e) { var b = e.target.closest('[data-ti]'); if (b) { presentThink = Number(b.dataset.ti) || 0; show(st.screen, { back: true }); } });
+                if (box) box.addEventListener('click', function (e) { if (e.target.closest('[data-k]')) { presentThink = (presentThink + 1) % M.CONCEPTS.length; show(st.screen, { back: true }); } });
+                return;
+            }
             if (box) box.addEventListener('click', function (e) {
                 var b = e.target.closest('[data-k]'); if (!b || (st.think.first[view.key] && !changingNow(view.key))) return;   // 처음 생각은 한 번만
                 st.changing = null; st.think.first[view.key] = b.dataset.k; st.thinkShow = view.key;

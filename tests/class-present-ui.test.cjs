@@ -74,15 +74,15 @@ test('발표 보기: 발표용 iframe 은 참여하지 않고 단계 잠금은 �
 
         // → : 글자를 화면 높이에 맞춰 키워 1단계가 한 화면보다 길면 먼저 아래로 내려감 → 끝에 닿으면 다음 단계 열기 확인 → Enter
         const press = async (key, until, max) => { for (let i = 0; i < (max || 25); i++) { if (await until()) return i; await T.keyboard.press(key); await T.waitForTimeout(80); } return await until() ? max : -1; };
-        const scrolls = await press('ArrowRight', () => T.isVisible('#pAsk'));
+        const scrolls = await press('ArrowRight', () => T.isVisible('#btnPNext.ct-pnext-open'));
         assert.ok(scrolls >= 1, '단계 끝에서 한 번 더 → 열기 확인');
-        assert.equal(await T.isVisible('#pAsk'), true, '단계 끝에서 한 번 더 → 열기 확인');
-        assert.match(await T.textContent('#pAskText'), /2 이론/);
+        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true, '단계 끝에서 한 번 더 → 열기 확인');
+        assert.match(await T.textContent('#btnPNext'), /2 이론/);
         assert.equal(app.db.docs.get('labClasses/' + q.space).stage, 1, '확인 전에는 열지 않음');
         await T.keyboard.press('Escape');
-        assert.equal(await T.isVisible('#pAsk'), false, 'Esc 로 취소');
+        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), false, 'Esc 로 취소');
         await T.keyboard.press('PageDown');   // 이미 끝까지 내려가 있어 바로 열기 확인
-        assert.equal(await T.isVisible('#pAsk'), true);
+        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true);
         await T.keyboard.press('Enter');
         await T.waitForFunction(() => /2 이론.*\(2 \/ 7\)/.test(document.getElementById('pStage').textContent));
         await S.waitForFunction(() => document.querySelector('nav.steps button[aria-selected="true"]').dataset.step === 'theory', null, { timeout: 15000 });
@@ -138,8 +138,8 @@ test('발표 보기: 발표용 iframe 은 참여하지 않고 단계 잠금은 �
         assert.ok(pb.width / pb.height > 0.45 && pb.width / pb.height < 0.56, '폰 틀 비율: ' + Math.round(pb.width) + '×' + Math.round(pb.height));
         assert.ok(pb.y + pb.height <= vh + 1 && pb.height >= vh * 0.75, '폰 틀이 화면 높이에 맞음');
         await T.keyboard.press('ArrowRight');
-        assert.equal(await T.isVisible('#pAsk'), true);
-        await T.click('#btnPAskYes');
+        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true);
+        await T.waitForTimeout(750); await T.click('#btnPNext');
         await T.waitForFunction(() => document.getElementById('presentFrame').contentDocument.getElementById('ev-app').getAttribute('data-screen') === 't1-intro', null, { timeout: 15000 });
         assert.equal(app.db.docs.get('labClasses/' + r.space).stage, 2);
         assert.equal([...app.db.docs.keys()].filter(k => k.startsWith('labClasses/' + r.space + '/teams/') || k.startsWith('labClasses/' + r.space + '/progress/')).length, 0, '발표용은 팀 자리를 잡지 않음');

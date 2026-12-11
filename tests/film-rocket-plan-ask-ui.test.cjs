@@ -130,8 +130,8 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
 
         // ---- ③ 2차시 🛠 만들기 ----
         // 1차시 마지막 장 다음 = '2차시를 열까요?' (#209) → Enter → 2차시 첫 장(🛠 만들기)
-        for (let k = 0; k < 20 && !(await T.isVisible('#pAsk')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
-        assert.match(await T.textContent('#pAskText'), /2차시/);
+        for (let k = 0; k < 20 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
+        assert.match(await T.textContent('#btnPNext'), /2차시/);
         await T.keyboard.press('Enter');
         await T.waitForFunction(() => /로켓을 만들어요/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         assert.equal(app.db.docs.get('labClasses/' + c.space).stage, 3);

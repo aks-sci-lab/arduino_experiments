@@ -74,9 +74,9 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
         await T.keyboard.press('ArrowLeft');
         assert.match((await slide(T)).title, /필름통 로켓/, '첫 장에서 ← 는 그대로 머묾 (말없이 학생 화면으로 가지 않음)');
         // 끝까지 → 학생 화면을 단독으로 띄우지 않고 '1차시를 열까요?' (2026-11-27 선생님 "핵심개념, 1단계, 2단계 뒤에 학생 화면이 나오는 기능은 필요 없어")
-        for (let i = 0; i < 30 && !(await T.isVisible('#pAsk')); i++) await T.keyboard.press('ArrowRight');
-        assert.equal(await T.isVisible('#pAsk'), true, '마지막 장 다음은 열기 확인');
-        assert.match(await T.textContent('#pAskText'), /1차시/);
+        for (let i = 0; i < 30 && !(await T.isVisible('#btnPNext.ct-pnext-open')); i++) await T.keyboard.press('ArrowRight');
+        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true, '마지막 장 다음은 열기 확인');
+        assert.match(await T.textContent('#btnPNext'), /1차시/);
         s = await slide(T);
         assert.match(s.title, /힘 · 가속도 · 압력/, '핵심 개념 정리 장이 그대로 떠 있음 (학생 화면 단독 아님)');
         assert.equal(s.frame, 'block', '학생 화면은 옆 칸에만');
@@ -85,7 +85,7 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
         await T.keyboard.press('ArrowRight'); await T.keyboard.press('PageDown');
         await T.waitForTimeout(300);
         assert.equal(app.db.docs.get('labClasses/' + r.space).stage, 1, '→ 를 거듭 눌러도 열리지 않음');
-        assert.equal(await T.isVisible('#pAsk'), true);
+        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true);
         assert.ok(await slide(T), '그동안에도 설명 장 그대로');
         await T.keyboard.press('Enter');
         await T.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 5000 });
@@ -101,12 +101,11 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
         assert.match((await slide(T)).title, /우리 팀 실험 계획/);
         assert.match(await T.textContent('#pSlides .ls-slide'), /바꿀 것 하나만[\s\S]*① → ② 로 바꾸면/);
         // 1차시 마지막 장(🎯 도전) 다음 → 학생 화면 없이 '2차시를 열까요?'
-        for (let i = 0; i < 30 && !(await T.isVisible('#pAsk')); i++) await T.keyboard.press('ArrowRight');
-        assert.equal(await T.isVisible('#pAsk'), true);
-        assert.match(await T.textContent('#pAskText'), /2차시/);
+        for (let i = 0; i < 30 && !(await T.isVisible('#btnPNext.ct-pnext-open')); i++) await T.keyboard.press('ArrowRight');
+        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true);
+        assert.match(await T.textContent('#btnPNext'), /2차시/);
         assert.match((await slide(T)).title, /도전/, '1차시 마지막 장 그대로');
-        await T.keyboard.press('Escape');
-        assert.equal(await T.isVisible('#pAsk'), false);
+        assert.equal(app.db.docs.get('labClasses/' + r.space).stage, 2, '▶ 가 초록 열기로 바뀌기만 하고 아직 열지 않음');
         // 1차시 첫 장에서 ← → 들어가기 마지막 장(핵심 개념 정리), → 로 다시 1차시 첫 장 (열린 단계)
         for (let i = 0; i < 40 && !/힘 · 가속도 · 압력/.test(((await slide(T)) || {}).title || ''); i++) await T.keyboard.press('ArrowLeft');
         assert.match((await slide(T)).title, /힘 · 가속도 · 압력/, '첫 장 ← 는 앞 단계 마지막 장');
@@ -167,7 +166,7 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
         assert.equal(await sel(), 'theory');
         // 이론 다음(준비물)은 잠김 → '열까요?' (설명 장 그대로) → 내용 없는 단계(준비물)는 예전처럼 학생 화면
         await T.keyboard.press('ArrowRight');
-        assert.equal(await T.isVisible('#pAsk'), true);
+        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true);
         assert.equal((await slide(T)).title, '이론 설명 1', '열지 물을 때도 설명 장 그대로');
         await T.keyboard.press('Enter');
         await T.waitForFunction(() => /3 준비물/.test(document.getElementById('pStage').textContent), null, { timeout: 15000 });

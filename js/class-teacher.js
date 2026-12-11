@@ -607,6 +607,7 @@
         setStage(si.n + 1).then(function (ok) {
             // 📋 진행 상황 팝업(발표 보기 위)에서 열었으면: 발표 화면도 그 단계 설명 첫 장부터 (띠의 ▶ 다음 단계와 같게)
             if (ok && from === 'present' && state.sub === 'present' && watched() === c && pres.space) {
+                if (pres.undo && pres.undo.space === c.space) presentToast('✅ ‘' + CC.stepName(c.exp, nx, c.flow) + '’ 를 열었어요 · 학생 폰도 넘어갔어요', presentUndo);
                 // 띠의 ▶·Enter(openNext)로 열었으면 그 단계 첫 장이 이미 떠 있다 → 저장이 끝난 뒤 다시 첫 장을 띄우지 않고 지금 장을 그대로 맞춤
                 //  (2026-12-10: 저장이 끝나기 전에 연 풀이가 닫히고 넘긴 장이 첫 장으로 되돌아가던 문제, tests/present-open-next-ui.test.cjs)
                 if (lesson.on && lesson.gate === nx) lessonRender(); else lessonStart(nx, 0);
@@ -879,7 +880,7 @@
         if (!pres.space) return;
         lessonOff();   // 학생 화면의 👀 띠를 내림 (수업 문서 lesson.on = false)
         setPanel('');
-        pres.space = ''; pres.ask = false; setFrame('about:blank'); $('pAsk').hidden = true;
+        pres.space = ''; pres.ask = false; setFrame('about:blank');
         lesson.def = null;
         if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () { /* 무시 */ });
     }
@@ -893,10 +894,8 @@
         var j = '';
         try { j = presentStatus(c, si); } catch (e) { j = ''; }
         if ($('pJoined').getAttribute('data-sig') !== j) { var wasOpen = !!$('pJoined').querySelector('details[open]'); $('pJoined').innerHTML = j; $('pJoined').setAttribute('data-sig', j); if (wasOpen && $('pJoined').querySelector('details')) $('pJoined').querySelector('details').open = true; }
-        $('btnPOpen').disabled = !si || si.all || state.stageBusy;
-        $('btnPOpen').textContent = si && !si.all ? '▶ 다음 단계: ' + name(si.gate[si.n]) : '▶ 다음 단계';
-        $('btnPOpen').title = si && !si.all ? '다음 단계 열기: ' + name(si.gate[si.n]) : '모든 단계가 열려 있어요';
         if (pres.ask && (!si || si.all)) askOpen(false);
+        paintNext(c, si);
         // 나란히 ↔ 설명만 (2026-11-23): 왼쪽(설명 장·🧩·🏆)이 떠 있으면 ⇔ 나란히 / ⬜ 설명만.
         // '📱 학생 크게'(설명을 닫고 학생 화면만)는 2026-11-23 선생님 "학생 화면만 크게 보이는 기능은 필요 없어"로 뺌 — 설명 장은 마지막 장 다음 → 로 학생 화면이 되고, 📖 설명 은 그때만 보임
         var left = lesson.on || !!pres.panel, pm = $('btnPMode'), pl = $('btnPLayout');
@@ -1010,14 +1009,41 @@
         return '<span title="들어온 학생">🧑‍🎓 ' + s.joined + ' / ' + s.total + '명</span>' +
             (joinedG.length && hasData(st.exp) ? ' <details class="ct-pmore"><summary>📤 ' + s.submittedGroups + '/' + s.groups.length + '조</summary><div><p>' + (notSent.length ? '아직 안 보낸 조: ' + names(notSent.map(function (g) { return g.jo + '조'; })) : '모든 조가 보냈어요') + '</p></div></details>' : '');
     }
+    /* ▶ 하나로 넘기기 + 단계 열기 (2026-12-11 선생님 "수업 진행과 차시 열기가 이원화 되어서 불편해", "다음을 누르면 그냥 화면이 넘어가"):
+       따로 있던 초록 '▶ 다음 단계' 단추와 '열까요?' 확인 줄을 없앰. 다음 단계가 잠긴 끝(설명 마지막 장 · 학생 화면 마지막 탭)에 오면
+       ▶ 단추가 초록 '▶ ○○ 열기' 로 바뀌고, 그다음 ▶(→ · Space · PageDown · 밀기)에 바로 열고 그 단계 첫 장으로 넘어감 (학생 폰도 함께).
+       바뀐 지 0.7초 안에 누른 것은 무시(빨리 두 번 눌러 잘못 열리지 않게), 연 뒤 몇 초 동안 '↩ 되돌리기' 알림. 앞질러 열기는 📋 진행 상황 팝업 */
+    var ARM_MS = 700;
+    function edgeGate(c, si) {
+        if (!c || !si || si.all || !pres.space || pres.panel) return '';
+        if (pres.ask) return si.gate[si.n];
+        if (!lesson.on) return '';
+        var k = si.gate.indexOf(lesson.gate), s = lesson.list[lesson.i];
+        if (k < 0 || k !== si.n - 1 || !si.gate[si.n]) return '';
+        if (lesson.i + 1 < lesson.list.length || (s && s.reveal && !lesson.rev)) return '';
+        return si.gate[si.n];
+    }
+    function paintNext(c, si) {
+        var nb = $('btnPNext'), g = edgeGate(c, si), name = c ? stepNames(c) : null;
+        if (g && pres.armGate !== g) { pres.armGate = g; pres.armAt = Date.now(); }
+        if (!g) pres.armGate = '';
+        nb.classList.toggle('good', !!g); nb.classList.toggle('secondary', !g); nb.classList.toggle('ct-pnext-open', !!g);
+        nb.textContent = g ? '▶ ' + name(g) + ' 열기' : '▶';
+        nb.title = g ? '다음 단계 열기: ' + name(g) + ' — 학생 폰도 함께 넘어가요 (→)' : '다음 (→)';
+        nb.setAttribute('aria-label', g ? '다음 단계 열기: ' + name(g) : '다음');
+        nb.disabled = !!g && !!state.stageBusy;
+    }
+    // 학생 화면(설명 장 없이)의 마지막 탭에서 ▶: 한 번은 ▶ 를 초록 '열기'로 바꾸고 알림, 한 번 더 누르면 엶
     function askOpen(on) {
         var c = watched(), si = c && CC.stageInfo(c.exp, c.stage, c.flow);
         pres.ask = !!(on && si && !si.all);
-        $('pAsk').hidden = !pres.ask;
-        if (pres.ask) { $('pAskText').innerHTML = '▶ <b>' + esc(stepNames(c)(si.gate[si.n])) + '</b> 단계를 열까요? 학생 폰도 함께 넘어가요.'; $('btnPAskYes').focus(); }
+        paintNext(c, si);
+        if (pres.ask) presentToast('▶ 한 번 더 넘기면 ‘' + stepNames(c)(si.gate[si.n]) + '’ 를 열어요');
     }
     function openNext() {
         var c = watched(), si = c && CC.stageInfo(c.exp, c.stage, c.flow), nx = si && !si.all ? si.gate[si.n] : '';
+        if (!nx || state.stageBusy) return;
+        pres.undo = { space: c.space, n: si.n, gate: lesson.on ? lesson.gate : '' };
         askOpen(false); $('btnStageNext').click();
         // 새로 연 단계는 설명 화면부터 (2026-11-27). 그 단계에 설명 장이 없으면 하던 설명을 닫고 그 단계 학생 화면으로
         if (nx && !lessonStart(nx, 0) && lesson.on) { lessonOff(); setTimeout(function () { frameToGate(nx); }, 600); }
@@ -1256,10 +1282,26 @@
          (다음 단계에 설명 장이 없으면 예전처럼 그 단계 학생 화면)
        ← 첫 장 앞: 앞 단계 설명의 마지막 장 (없으면 머묾) */
     var toastT = 0;
-    function presentToast(msg) {
+    // act 가 있으면 알림에 '↩ 되돌리기' 단추 (6초)
+    function presentToast(msg, act) {
         var t = $('pToast'); if (!t) return;
-        t.textContent = msg; t.hidden = false;
-        clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2500);
+        t.textContent = msg; t.hidden = false; t.classList.toggle('has-act', !!act);
+        if (act) {
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'secondary'; b.id = 'btnPUndo'; b.textContent = '↩ 되돌리기';
+            b.addEventListener('click', function () { t.hidden = true; act(); });
+            t.appendChild(b);
+        }
+        clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, act ? 6000 : 2500);
+    }
+    // 방금 연 단계 되돌리기: 다시 잠그고 하던 장(앞 단계 마지막 장)으로
+    function presentUndo() {
+        var u = pres.undo, c = watched(); pres.undo = null;
+        if (!u || !c || c.space !== u.space) return;
+        setStage(u.n).then(function (ok) {
+            if (!ok) return;
+            if (!(u.gate && lessonStart(u.gate, -1, true))) { lessonOff(); frameToGate(CC.stageInfo(c.exp, c.stage, c.flow).cur); }
+            presentToast('↩ 되돌렸어요 · 학생 폰도 앞 단계로');
+        });
     }
     function lessonEdge(dir) {
         var c = watched(), si = c && CC.stageInfo(c.exp, c.stage, c.flow);
@@ -1300,8 +1342,10 @@
     $('btnPQr').addEventListener('click', function () { $('btnBig').click(); });
     // 그 단계 안의 작은 탭 → 다음 단계(열려 있으면) → 잠겨 있으면 열기 확인
     function presentMove(dir) {
-        // '다음 단계를 열까요?' 가 떠 있는 동안 → 는 무시 (빨리 두 번 눌러 잘못 열리지 않게): 열기는 Enter·단추로만, ← 는 닫기
-        if (pres.ask) { if (dir < 0) askOpen(false); return; }
+        // 다음 단계가 잠긴 끝: ▶ 가 초록 '열기'로 바뀐 지 0.7초가 지났으면 바로 열기 (paintNext), ← 는 그냥 앞으로
+        var c0 = watched(), si0 = c0 && CC.stageInfo(c0.exp, c0.stage, c0.flow);
+        if (dir > 0 && edgeGate(c0, si0)) { if (Date.now() - (pres.armAt || 0) >= ARM_MS) openNext(); return; }
+        if (pres.ask) { askOpen(false); return; }
         if (pres.panel) { setPanel(''); return; }   // 🏆·🧩 를 띄운 동안 → ← 는 하던 설명·학생 화면으로 돌아감
         // 설명 장: ← 는 앞 장(첫 장이면 앞 단계 마지막 장) · → 는 다음 장(마지막 장 다음은 다음 단계 첫 장·열기 확인, lessonEdge)
         if (lesson.on) { if (!lessonMove(dir)) lessonEdge(dir); return; }
@@ -1348,7 +1392,8 @@
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
         var dir = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 }[e.key];
         if (e.key === 'Escape' && pres.ask) { e.preventDefault(); askOpen(false); return; }
-        if (e.key === 'Enter' && pres.ask) { e.preventDefault(); openNext(); return; }
+        // Enter: ▶ 가 초록 '열기'로 바뀐 뒤면 바로 열기 (발표용 리모컨·키보드)
+        if (e.key === 'Enter' && (pres.ask || edgeGate(watched(), watched() && CC.stageInfo(watched().exp, watched().stage, watched().flow))) && !(tag === 'BUTTON' && t.id !== 'btnPNext')) { e.preventDefault(); openNext(); return; }
         if (!dir) return;
         if (tag === 'BUTTON' && e.key === ' ' && !(t.closest && t.closest('nav'))) return;   // 단추 누르기는 그대로
         e.preventDefault(); e.stopImmediatePropagation();
@@ -1380,9 +1425,6 @@
     })();
     $('btnPNext').addEventListener('click', function () { presentMove(1); });
     $('btnPPrev').addEventListener('click', function () { presentMove(-1); });
-    $('btnPOpen').addEventListener('click', function () { askOpen(true); });
-    $('btnPAskYes').addEventListener('click', openNext);
-    $('btnPAskNo').addEventListener('click', function () { askOpen(false); });
     $('btnPExit').addEventListener('click', function () { if (watched()) runPop(true); });
     $('btnRunPopClose').addEventListener('click', function () { runPop(false); });
     $('btnRunPopList').addEventListener('click', function () { runPop(false); $('doneMsg').textContent = ''; go('', 'list'); });

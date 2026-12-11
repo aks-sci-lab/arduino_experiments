@@ -157,7 +157,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         assert.doesNotMatch(await T.textContent('#pPanel'), /🔌|✓ 기다림/);
         await T.click('#btnPBoard');
         // 1차시 열기 → 측정 장(do-t1)까지
-        await T.click('#btnPOpen'); await T.click('#btnPAskYes');
+        await T.click('#btnPExit'); await T.click('#btnStageNext'); await T.click('#btnRunPopClose');
         await T.waitForFunction(() => /뚜껑은 왜/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         const toSlide = async re => { for (let k = 0; k < 20 && !re.test(await T.textContent('#pSlides .ls-title')); k++) await T.keyboard.press('ArrowRight'); assert.match(await T.textContent('#pSlides .ls-title'), re); };
         await toSlide(/이제 폰으로 재요/);
