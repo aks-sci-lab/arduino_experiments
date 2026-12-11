@@ -60,6 +60,7 @@ test('설명 장: 끌어 놓기·복제·지우기 되돌리기·새 장 숨기�
             // ⋯ → 복제 (3번 장 바로 아래, 새 장)
             await T.click('#slideList button[data-op="more"][data-i="2"]');
             await T.waitForSelector('#slideMenu[open]');
+            await T.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));   // 올라오는 동안 재지 않음
             const sheet = await T.$eval('#slideMenu', e => { const r = e.getBoundingClientRect(); return { bottom: Math.round(innerHeight - r.bottom), w: r.width }; });
             assert.ok(sheet.bottom <= 1, name + ' 작은 창은 화면 아래에 붙음 ' + sheet.bottom);
             await S.shot(T, 'editor-' + name + '-1-더하기창.png');
