@@ -1,0 +1,149 @@
+{
+  "id": "hr-ump4bo-tpxclh-r1",
+  "exp": "heartrate",
+  "measuredAt": "2026-12-12T08:51:17.876Z",
+  "savedAt": "2026-12-12T08:51:18.563Z",
+  "device": "dv1nump4bo",
+  "summary": {
+    "심박수": 80.3,
+    "신뢰도": 0.57,
+    "노출": "steady",
+    "손목": "",
+    "FFT": 80,
+    "자기상관": 41,
+    "봉우리": 80
+  },
+  "data": {
+    "result": {
+      "ok": true,
+      "bpm": 80.3,
+      "level": "fair",
+      "conf": 0.57,
+      "method": "봉우리 간격",
+      "channel": "r",
+      "bpmFFT": 80,
+      "bpmAC": 40.8,
+      "bpmPeaks": 80.3,
+      "ibi": [
+        765,
+        759,
+        753,
+        752,
+        705
+      ],
+      "cv": 0.029,
+      "dur": 19.3,
+      "fpsMean": 58.9,
+      "reasons": [],
+      "mode": "steady",
+      "modeText": "노출 값이 측정 동안 바뀌지 않음 → 보정 없이 그대로 계산",
+      "doubled": false,
+      "acdc": 0.03268,
+      "alt": null,
+      "cutAt": null,
+      "doubleCheck": {
+        "switch": false,
+        "from": 80.31376124812483,
+        "f2": 2.669677734375,
+        "ratio": 0.233,
+        "snr": 127.9,
+        "cvBroad": 0.112,
+        "altHeight": 0.63,
+        "cv2": 0.144,
+        "sineLike": false
+      },
+      "expLag": null,
+      "expBeta": null,
+      "quality": {
+        "covered": true,
+        "R": 103.6,
+        "G": 14.4,
+        "B": null,
+        "rg": 7.2,
+        "level": "fair"
+      },
+      "light": {
+        "level": "ok",
+        "text": "밝기 좋아요",
+        "R": 103.6,
+        "acdc": 0.03268,
+        "exposureTime": 332.447,
+        "iso": 100
+      },
+      "exposure": {
+        "warn": false,
+        "wobble": false,
+        "available": true,
+        "text": "노출이 바뀌지 않았어요 (좋음)",
+        "varPct": 0
+      }
+    },
+    "lock": "unlocked",
+    "why": "잠갔는데 자동 노출로 돌아감",
+    "lockLog": {
+      "steps": [
+        {
+          "what": "잠그기 전",
+          "ms": 0,
+          "y": 80.3,
+          "r": 218.2,
+          "mode": "continuous",
+          "et": 332.44662,
+          "iso": 48
+        },
+        {
+          "what": "잠근 직후",
+          "ms": 327,
+          "y": 71.2,
+          "r": 187.2,
+          "mode": "none",
+          "et": 332.44662,
+          "iso": 100
+        }
+      ],
+      "before": {
+        "what": "잠그기 전",
+        "ms": 0,
+        "y": 80.3,
+        "r": 218.2,
+        "mode": "continuous",
+        "et": 332.44662,
+        "iso": 48
+      },
+      "target": 180,
+      "afterLock": {
+        "what": "잠근 직후",
+        "ms": 327,
+        "y": 71.2,
+        "r": 187.2,
+        "mode": "none",
+        "et": 332.44662,
+        "iso": 100
+      },
+      "adjusted": {
+        "what": "잠근 직후",
+        "ms": 327,
+        "y": 71.2,
+        "r": 187.2,
+        "mode": "none",
+        "et": 332.44662,
+        "iso": 100
+      }
+    },
+    "scene": {
+      "y": 76.3,
+      "exposureTime": 166.22331,
+      "iso": 48
+    },
+    "torch": false,
+    "facing": "user",
+    "palp": null,
+    "palpBpm": null,
+    "device": "Android 10 · Chrome 158",
+    "screen": [
+      360,
+      880,
+      3
+    ]
+  }
+}
