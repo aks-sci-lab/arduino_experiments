@@ -39,7 +39,7 @@ details > summary { cursor: pointer; font-weight: 600; min-height: var(--tap); d
 .ct-list .ct-item b { color: var(--c-primary); font-size: 1.1rem; }
 
 /* QR 크게 (진자 화면과 같은 모양) */
-.ct-bigqr { position: fixed; inset: 0; z-index: 1000; background: #fff; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; align-items: center; gap: var(--sp-2); padding: var(--sp-3); }
+.ct-bigqr { position: fixed; inset: 0; z-index: 1000; background: #fff; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; justify-items: center; align-items: center; gap: var(--sp-2); padding: var(--sp-3); }
 html.big-view .ct-bigqr { zoom: calc(1 / 1.35); }
 .ct-bigqr #bigQrImg { height: 100%; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .ct-bigqr #bigQrImg svg { height: 100%; width: auto; max-width: 100%; max-height: 100%; aspect-ratio: 1; }
@@ -546,3 +546,13 @@ button.ct-rp-cell { cursor: pointer; }
 .cb-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1100; max-width: min(92vw, 560px); background: #1f2933; color: #fff; border-radius: 999px; padding: var(--sp-3) var(--sp-5); font-size: var(--fs-sm); box-shadow: var(--shadow); }
 
 #pSlides { position: relative; }
+
+/* QR 화면의 들어온 학생(팀) 수 (2026-12-12) — '수업 코드' 줄 오른쪽 알약, 숫자만 크게 (줄 높이를 늘리지 않아 QR 이 밀리지 않음) */
+.ct-joinrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); }
+.ct-qrgrid .ct-joinrow { justify-content: center; }
+.ct-joined { display: inline-flex; align-items: baseline; gap: .3em; padding: .1em .7em; border-radius: 999px; background: var(--c-primary-soft); color: var(--c-text); font-weight: 700; line-height: 1.2; }
+.ct-joined[hidden] { display: none; }
+.ct-joined b { color: var(--c-primary); font-size: 1.5em; line-height: 1; }
+.ct-joined .ct-joined-of { color: var(--c-muted); font-weight: 600; white-space: nowrap; }
+.ct-bigqr .ct-joined { font-size: clamp(1.2rem, 3.5vh, 5rem); }
+@media (min-aspect-ratio: 5/4) and (min-width: 720px) { .ct-qrgrid .ct-joinrow { justify-content: flex-start; } }
