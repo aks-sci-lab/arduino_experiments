@@ -1377,7 +1377,12 @@
             if (!firebase.auth) await loadScript(base + 'firebase-auth-compat.js');
             if (!firebase.firestore) await loadScript(base + 'firebase-firestore-compat.js');
             // 따로 이름 붙인 앱: 페이지가 스스로 Firebase 를 켜도(구글 로그인 제출 등) 겹치지 않게
-            var app = firebase.apps.filter(function (a) { return a.name === APP_NAME; })[0] || firebase.initializeApp(FB_CONFIG, APP_NAME);
+            var app = firebase.apps.filter(function (a) { return a.name === APP_NAME; })[0];
+            if (!app) {
+                app = firebase.initializeApp(FB_CONFIG, APP_NAME);
+                // 학교 와이파이·통신사 망이 실시간 연결(스트리밍)을 모아 두었다 늦게 넘기면 폰이 장 넘김을 못 받음 → 그런 망이면 저절로 '롱 폴링'으로 (2026-12-12)
+                try { app.firestore().settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { /* 이미 켜진 앱 */ }
+            }
             return { auth: function () { return app.auth(); }, firestore: function () { return app.firestore(); }, raw: firebase };
         })();
         fbReady.catch(function () { fbReady = null; });
@@ -1504,6 +1509,9 @@
             subscribeDoc: function (path, cb) {
                 return fs.doc(path).onSnapshot(function (d) { cb(d.exists ? conv(d.data()) : null); }, function () { /* 끊기면 다음에 다시 */ });
             },
+            // 실시간 연결 다시 잇기: 폰 화면이 꺼졌다 켜지면(잠금·다른 앱) 듣던 연결이 소식 없이 멈춰 있을 수 있음 (2026-12-12 '새로고침 안 하면 안 넘어감').
+            // 네트워크를 껐다 켜면 Firestore 가 듣던 것을 모두 새로 붙이고 그동안 바뀐 것을 한 번에 알려 줌 (읽기는 바뀐 문서만큼)
+            restart: function () { return fs.disableNetwork().then(function () { return fs.enableNetwork(); }); },
             subscribe: function (coll, filters, cb) {
                 var key = coll + '|' + JSON.stringify(filters || []);
                 return liveQuery(coll, filters).then(function () { var L = live[key]; if (!L) return function () {}; L.cbs.push(cb); return function () { L.cbs = L.cbs.filter(function (x) { return x !== cb; }); }; });
@@ -1667,6 +1675,42 @@
             }) : null;
         } catch (e) { return null; }
     }
+    /* 수업 문서를 실시간 연결과 따로 한 번 읽기 (Firestore REST, 규칙 그대로): 실시간 듣기가 멈춰 있어도 지금 장을 알 수 있게.
+       class-share 가 화면이 다시 켜질 때·20초마다(보이는 동안) 부름. 반환 모양은 watchClassDoc 의 cb 와 같음, 못 읽으면 null */
+    function restVal(v) {
+        if (!v || typeof v !== 'object') return null;
+        if ('stringValue' in v) return v.stringValue;
+        if ('integerValue' in v) return Number(v.integerValue);
+        if ('doubleValue' in v) return Number(v.doubleValue);
+        if ('booleanValue' in v) return !!v.booleanValue;
+        if ('timestampValue' in v) return new Date(v.timestampValue);
+        if ('mapValue' in v) { var f = (v.mapValue && v.mapValue.fields) || {}; return Object.keys(f).reduce(function (o, k) { o[k] = restVal(f[k]); return o; }, {}); }
+        if ('arrayValue' in v) return ((v.arrayValue && v.arrayValue.values) || []).map(restVal);
+        return null;
+    }
+    var REST_BASE = 'https://firestore.googleapis.com/v1/projects/' + FB_CONFIG.projectId + '/databases/(default)/documents/';
+    async function classDocNow(url) {
+        if (DEMO_ON || fakeUrl()) return null;
+        try {
+            var space = spaceOf(url); if (!space) return null;
+            var fb = await firebaseReady(), u = fb.auth().currentUser || await waitUser(fb);
+            if (!u) return null;
+            var tok = await u.getIdToken();
+            var res = await withTimeout(fetch(REST_BASE + 'labClasses/' + space, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' }), 10000);
+            if (!res.ok) return null;
+            return classDocFromRest(await res.json());
+        } catch (e) { return null; }
+    }
+    function classDocFromRest(json) {
+        var d = restVal({ mapValue: { fields: (json || {}).fields || {} } });
+        return { stage: d.stage == null ? null : Number(d.stage), setup: d.setup || null, done: d.done === true, lesson: lessonOut(d.lesson),
+            lessonOpen: Array.isArray(d.lessonOpen) ? d.lessonOpen.slice(0, LESSON_OPEN_MAX).map(String) : [] };
+    }
+    /* 폰 화면이 다시 켜졌을 때 class-share 가 부름: 실시간 연결을 다시 이음 (Firestore 를 아직 안 켰거나 가짜 서버면 아무 일 없음) */
+    async function liveRestart() {
+        if (DEMO_ON || fakeUrl() || !browserDb || !browserDb.restart) return false;
+        try { await browserDb.restart(); return true; } catch (e) { return false; }
+    }
     async function watchClass(url, classCode, cb) {
         if (DEMO_ON) return null;
         if (fakeUrl()) return null;
@@ -1763,7 +1807,7 @@
         AI: AI, aiCsv: aiCsv, reportCsv: reportCsv,
         VERSION: VERSION, TTL_DAYS: TTL_DAYS, SPACE_RE: SPACE_RE, JOIN_DAYS: JOIN_DAYS,
         demo: { on: DEMO_ON, handle: demoHandle, user: DEMO_TEACHER },
-        core: core, memoryDb: memoryDb, firestoreDb: firestoreDb, lessonOut: lessonOut, call: call, watch: watch, watchClass: watchClass, watchClassDoc: watchClassDoc, STAGE_ALL: STAGE_ALL,
+        core: core, memoryDb: memoryDb, firestoreDb: firestoreDb, lessonOut: lessonOut, call: call, watch: watch, watchClass: watchClass, watchClassDoc: watchClassDoc, liveRestart: liveRestart, classDocNow: classDocNow, classDocFromRest: classDocFromRest, STAGE_ALL: STAGE_ALL,
         newSpace: newSpace, isSpace: isSpace, isLabUrl: isLabUrl, urlOf: urlOf, spaceOf: spaceOf, groupSpace: groupSpace, parseUrl: parseUrl, docKey: docKey,
         ensureUser: ensureUser, currentUser: currentUser, signInGoogle: signInGoogle, signOut: signOut, onUser: onUser, isTeacher: isTeacher,
         cleanTeamName: cleanTeamName, teamKey: teamKey, cleanSetup: cleanSetup, TEAM: TEAM,
