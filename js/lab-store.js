@@ -638,12 +638,13 @@
         var PAGE_KEY_RE = /^[a-z0-9-]{1,40}$/, PAGE_TAG_RE = /^[a-z][a-z0-9]{0,10}$/, PAGE_NEAR_RE = /^[A-Za-z][\w-]{0,60}$/, PAGE_OPS = 200, PAGE_TEXT = 400;
         function pageKey(b) { var k = String(b.page || ''); if (!PAGE_KEY_RE.test(k)) fail('페이지 이름이 올바르지 않습니다.'); return k; }
         function pageEditPath(uid, page) { return 'pageEdits/' + uid + '/pages/' + page; }
-        function cleanPageOp(x) {
+        function cleanPageOp(x, withImg) {
             if (!x || typeof x !== 'object') return null;
             var of = String(x.of == null ? '' : x.of).replace(/\s+/g, ' ').trim().slice(0, PAGE_TEXT), tag = String(x.tag || '');
             if (!of || !PAGE_TAG_RE.test(tag)) return null;
             var o = { of: of, tag: tag, near: PAGE_NEAR_RE.test(String(x.near || '')) ? String(x.near) : '', n: Math.max(0, Math.min(50, Math.round(Number(x.n)) || 0)) };
             if (x.hide === true) o.hide = true;
+            else if (withImg === true && PAGE_IMG_ID_RE.test(String(x.img || ''))) o.img = String(x.img);   // 🖼 그림 바꾸기 (사이트 전체 목록에는 없음)
             else if (typeof x.text === 'string') { o.text = x.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, PAGE_TEXT); if (!o.text.trim()) return null; }
             else return null;
             return o;
@@ -651,23 +652,58 @@
         function cleanPageOps(list) {
             if (!Array.isArray(list)) fail('고친 내용 모양이 올바르지 않습니다.');
             if (list.length > PAGE_OPS) fail('한 페이지에 고친 곳은 ' + PAGE_OPS + '곳까지예요.');
-            return list.map(cleanPageOp).filter(Boolean);
+            return list.map(pageOpImg).filter(Boolean);
+        }
+        function pageOpImg(x) { return cleanPageOp(x, true); }
+        // ---------- 🖼 실험 페이지 그림 바꾸기 (2026-12-15 선생님 '편집 3차'): 그림 하나 = pageEdits/{uid}/imgs/{id} { page, data, createdAt } ----------
+        // 선생님 기기에서 줄인 WebP·JPEG·PNG data URL(300KB 아래), 글 목록(ops)에는 { img: id } 만. 학생 화면은 수업 주인 선생님 그림을 하나씩 읽음
+        var PAGE_IMG_ID_RE = /^p[a-z0-9]{15}$/, PAGE_IMG_PER = 20;
+        function pageImgColl(uid) { return 'pageEdits/' + uid + '/imgs'; }
+        function pageImgIds(ops) { var ids = {}; (ops || []).forEach(function (o) { if (o && o.img) ids[o.img] = 1; }); return Object.keys(ids).slice(0, PAGE_IMG_PER); }
+        async function pageImgsFor(uid, page, ops) {
+            var out = {}, ids = pageImgIds(ops);
+            for (var i = 0; i < ids.length; i++) {
+                var d = await getOrNull(pageImgColl(uid) + '/' + ids[i]);
+                if (d && d.page === page && LESSON_IMG_DATA_RE.test(String(d.data || ''))) out[ids[i]] = String(d.data);
+            }
+            return out;
+        }
+        async function pageImgSave(b, auth) {
+            needGoogle(auth);
+            var page = pageKey(b), data = String(b.data || '');
+            if (!LESSON_IMG_DATA_RE.test(data)) fail('그림은 WebP·JPEG·PNG 만 올릴 수 있어요.');
+            if (data.length > LESSON_IMG.CHARS) fail('그림이 너무 커요 (300KB 아래로 줄여 주세요).');
+            var have = await db.query(pageImgColl(auth.uid), [['page', page]]);
+            if (have.length >= PAGE_IMG_PER) fail('한 페이지에 그림은 ' + PAGE_IMG_PER + '장까지예요. 안 쓰는 그림은 저장할 때 저절로 지워져요.');
+            var id = 'p' + randomChars(15);
+            await db.set(pageImgColl(auth.uid) + '/' + id, { page: page, data: data, createdAt: db.stamp() });
+            return { ok: true, id: id };
+        }
+        // 저장·되돌리기 때 이 페이지에서 안 쓰는 그림 지우기
+        async function pageImgClean(uid, page, ops) {
+            var used = {}; pageImgIds(ops).forEach(function (id) { used[id] = 1; });
+            var have = await db.query(pageImgColl(uid), [['page', page]]);
+            for (var i = 0; i < have.length; i++) if (!used[have[i].id]) await db.del(pageImgColl(uid) + '/' + have[i].id);
         }
         async function pageEditGet(b, auth) {
             needGoogle(auth);
-            var d = await db.get(pageEditPath(auth.uid, pageKey(b)));
-            return { ok: true, ops: d && Array.isArray(d.ops) ? d.ops.map(cleanPageOp).filter(Boolean) : [], updatedAt: d ? iso(d.updatedAt) : '' };
+            var page = pageKey(b), d = await db.get(pageEditPath(auth.uid, page));
+            var ops = d && Array.isArray(d.ops) ? d.ops.map(pageOpImg).filter(Boolean) : [];
+            return { ok: true, ops: ops, imgs: await pageImgsFor(auth.uid, page, ops), updatedAt: d ? iso(d.updatedAt) : '' };
         }
         async function pageEditSave(b, auth) {
             needGoogle(auth);
             var page = pageKey(b), ops = cleanPageOps(b.ops);
-            if (!ops.length) { await db.del(pageEditPath(auth.uid, page)); return { ok: true, ops: 0 }; }
-            await db.set(pageEditPath(auth.uid, page), { v: 1, page: page, ops: ops, updatedAt: db.stamp() });
+            if (!ops.length) await db.del(pageEditPath(auth.uid, page));
+            else await db.set(pageEditPath(auth.uid, page), { v: 1, page: page, ops: ops, updatedAt: db.stamp() });
+            await pageImgClean(auth.uid, page, ops);
             return { ok: true, ops: ops.length };
         }
         async function pageEditReset(b, auth) {
             needGoogle(auth);
-            await db.del(pageEditPath(auth.uid, pageKey(b)));
+            var page = pageKey(b);
+            await db.del(pageEditPath(auth.uid, page));
+            await pageImgClean(auth.uid, page, []);
             return { ok: true };
         }
         async function pageEditList(b, auth) {
@@ -714,7 +750,8 @@
             var page = pageKey(b), c = await findClass(b, true);
             if (!c || !c.owner) return { ok: true, ops: [] };
             var d = await getOrNull(pageEditPath(c.owner, page));
-            return { ok: true, ops: d && Array.isArray(d.ops) ? d.ops.map(cleanPageOp).filter(Boolean) : [] };
+            var ops = d && Array.isArray(d.ops) ? d.ops.map(pageOpImg).filter(Boolean) : [];
+            return { ok: true, ops: ops, imgs: await pageImgsFor(c.owner, page, ops) };
         }
         // 어느 실험에 고친 자료가 있는지 (편집 화면의 실험 고르기 카드에 '✏️ 고침' 표시)
         async function lessonEditList(b, auth) {
@@ -1350,6 +1387,7 @@
                 if (a === 'pageEditSave') return await pageEditSave(body, auth);
                 if (a === 'pageEditReset') return await pageEditReset(body, auth);
                 if (a === 'pageEditList') return await pageEditList(body, auth);
+                if (a === 'pageImgSave') return await pageImgSave(body, auth);
                 if (a === 'pageEditForClass') return await pageEditForClass(body);
                 if (a === 'answerSave') return await answerSave(body, auth);
                 if (a === 'mediaSave') return await mediaSave(body, auth);
@@ -1724,7 +1762,7 @@
         var st = demoState;
         // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
         var a = String(body && body.action || '');
-        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset|siteEditSave|gradeSave)$/.test(a))
+        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|pageImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset|siteEditSave|gradeSave)$/.test(a))
             return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있어요 (만들기·저장·지우기는 진짜 화면에서).' });
         return st.core.handle(body, auth).then(function (r) {
             if (a === 'classLesson' && r && r.ok && r.lesson && r.lesson.q) demoAnswers(st.db, body.space || '', r.lesson);

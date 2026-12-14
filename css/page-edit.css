@@ -5,7 +5,7 @@ html.pe-editing body { padding-bottom: 150px; }
 .pe-ui .pe-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0; }
 .pe-ui button, .pe-ui .pe-btn { min-height: 44px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--c-secondary, #555); background: #fff; color: #222;
     font: inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-.pe-ui button.good { background: var(--c-success); color: #fff; border-color: var(--c-success); }
+.pe-ui button.good, .pe-ui .pe-btn.good { background: var(--c-success); color: #fff; border-color: var(--c-success); }
 .pe-ui button.danger { color: var(--c-danger); border-color: var(--c-danger); }
 .pe-ui button:disabled { opacity: .5; cursor: default; }
 .pe-help { color: #555; font-size: 14px; }
@@ -73,3 +73,9 @@ html.pe-chat-open .pe-bar { right: min(440px, 100vw); }
 .pe-phone-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 html.pe-embed .pe-bar { display: none; }
 html.pe-embed.pe-editing body { padding-bottom: 0; }
+/* 🖼 그림 바꾸기 (2026-12-15): 파일 고르기 칸은 큰 단추 모양으로 */
+.pe-imgrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.pe-ui .pe-file { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+.pe-ui .pe-file input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.pe-ui .pe-file:focus-within { outline: 3px solid var(--c-primary, #1565c0); outline-offset: 2px; }
+html.pe-editing svg.pe-hover, html.pe-editing img.pe-hover { cursor: pointer !important; }
