@@ -1,0 +1,113 @@
+/* 공통 부품 (리빌딩 1단계, 2026-12-11) — 팝업 · 알림
+   쓰는 법은 docs/kit.md, 동작은 js/kit/popup.js. 색·글꼴·간격은 css/lab-base.css 변수만 쓴다.
+   - 팝업: 아래에서 올라오는 창. 고르기 · 확인 · 입력 (브라우저 기본 알림 창 대신)
+   - 알림: 아래에 잠깐 보이는 한 줄. 결과를 알려 주고, 지운 것은 '되돌리기' 단추로 되살림 */
+
+/* ---------- 팝업 ---------- */
+html.kit-open { overflow: hidden; }   /* 팝업이 떠 있는 동안 뒤 화면은 움직이지 않음 */
+.kit-layer {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    font-family: var(--font, system-ui, sans-serif); font-size: var(--fs-base, 1rem);
+}
+.kit-scrim {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0;
+    background: rgba(15, 23, 42, .45); cursor: default;
+    animation: kit-fade .2s ease-out;
+}
+.kit-popup {
+    position: relative; box-sizing: border-box;
+    width: 100%; max-width: 560px; max-height: 86%;
+    display: flex; flex-direction: column; gap: var(--sp-3, 12px);
+    padding: 0 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--c-card, #fff); color: var(--c-text, #1f2933);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, .25);
+    animation: kit-up .24s cubic-bezier(.2, .8, .2, 1);
+}
+.kit-popup:focus { outline: none; }
+/* 손잡이: 아래로 끌어 내리면 닫힘 (닫을 수 있는 팝업만) */
+.kit-handle {
+    flex: 0 0 auto; align-self: stretch; height: 28px; margin: 0 -20px -4px;
+    display: flex; align-items: center; justify-content: center;
+    position: sticky; top: 0; z-index: 1; background: var(--c-card, #fff); border-radius: 22px 22px 0 0;
+}
+.kit-handle::before { content: ""; width: 44px; height: 5px; border-radius: 3px; background: #cfd6de; }
+.kit-handle.can-drag { cursor: grab; touch-action: none; }
+.kit-popup.dragging { animation: none; transition: none; }
+.kit-popup.settling { transition: transform .18s ease-out; }
+.kit-title { margin: 0; font-size: var(--fs-h2, 1.125rem); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.kit-text { margin: 0; color: var(--c-muted, #5f6b7a); line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+.kit-body { display: flex; flex-direction: column; gap: var(--sp-2, 8px); min-width: 0; }
+
+/* 고르기: 한 줄에 하나, 손가락으로 누르기 좋은 높이 */
+.kit-list { display: flex; flex-direction: column; gap: var(--sp-2, 8px); margin: 0; padding: 0; list-style: none; }
+.kit-item {
+    box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; padding: 8px 16px;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    border: 1px solid var(--c-line, #e3e7ec); border-radius: 12px;
+    background: var(--c-card, #fff); color: var(--c-text, #1f2933);
+    font: inherit; font-weight: 600; text-align: left; line-height: 1.35; overflow-wrap: anywhere; cursor: pointer;
+}
+.kit-item small { font-size: var(--fs-sm, .875rem); font-weight: 400; color: var(--c-muted, #5f6b7a); }
+.kit-item.is-on { border-color: var(--c-primary, #1565c0); background: var(--c-primary-soft, #eef5ff); color: var(--c-primary-dark, #0d47a1); }
+.kit-item.danger { border-color: #f1c4c4; color: var(--c-danger, #c62828); }
+.kit-item:disabled { opacity: .5; cursor: default; }
+
+/* 입력 */
+.kit-field { display: flex; flex-direction: column; gap: 4px; }
+.kit-input {
+    box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 0 14px;
+    border: 1px solid var(--c-line, #e3e7ec); border-radius: 12px;
+    background: var(--c-card, #fff); color: var(--c-text, #1f2933);
+    font: inherit; font-size: 16px;   /* 16px 보다 작으면 아이폰이 화면을 확대함 */
+}
+.kit-input[aria-invalid="true"] { border-color: var(--c-danger, #c62828); }
+.kit-error { min-height: 1.3em; margin: 0; font-size: var(--fs-sm, .875rem); color: var(--c-danger, #c62828); }
+
+/* 아래 단추 줄: 왼쪽 그만두기, 오른쪽 하기 */
+.kit-actions { display: flex; gap: var(--sp-2, 8px); }
+.kit-btn {
+    box-sizing: border-box; flex: 1 1 0; min-width: 0; min-height: 48px; margin: 0; padding: 0 14px;
+    border: 1px solid var(--c-line, #e3e7ec); border-radius: 12px;
+    background: var(--c-card, #fff); color: var(--c-text, #1f2933);
+    font: inherit; font-weight: 700; cursor: pointer;
+}
+.kit-btn.primary { border-color: var(--c-primary, #1565c0); background: var(--c-primary, #1565c0); color: #fff; }
+.kit-btn.danger { border-color: var(--c-danger, #c62828); background: var(--c-danger, #c62828); color: #fff; }
+.kit-layer button:focus-visible, .kit-input:focus-visible, .kit-notice button:focus-visible { outline: 3px solid var(--c-primary, #1565c0); outline-offset: 2px; }
+
+.kit-layer.closing .kit-popup { animation: kit-down .16s ease-in forwards; }
+.kit-layer.closing .kit-scrim { animation: kit-fade .16s ease-in reverse forwards; }
+
+/* ---------- 알림 ---------- */
+.kit-notices {
+    position: fixed; left: 0; right: 0; bottom: calc(var(--kit-notice-bottom, 16px) + env(safe-area-inset-bottom, 0px)); z-index: 1100;
+    display: flex; flex-direction: column; align-items: center; gap: var(--sp-2, 8px);
+    padding: 0 var(--sp-4, 16px); pointer-events: none;
+    font-family: var(--font, system-ui, sans-serif);
+}
+.kit-notice {
+    box-sizing: border-box; max-width: min(520px, 100%); min-height: 44px;
+    display: flex; align-items: center; gap: 4px; padding: 0 8px 0 18px;
+    background: var(--c-text, #1f2933); color: #fff; border-radius: 28px;
+    font-size: .9375rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+    pointer-events: auto; animation: kit-fade .15s ease-out;
+}
+.kit-notice > span { padding: 10px 10px 10px 0; overflow-wrap: anywhere; }
+.kit-notice.warn { background: var(--c-err-text, #8a1c1c); }
+.kit-notice button {
+    flex: 0 0 auto; min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 22px;
+    background: transparent; color: #9cc8ff; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.kit-notice.closing { animation: kit-fade .15s ease-in reverse forwards; }
+
+@keyframes kit-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes kit-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes kit-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .kit-scrim, .kit-popup, .kit-notice, .kit-layer.closing .kit-popup, .kit-layer.closing .kit-scrim, .kit-notice.closing { animation: none; }
+    .kit-popup.settling { transition: none; }
+}
+@media print { .kit-layer, .kit-notices { display: none; } }
