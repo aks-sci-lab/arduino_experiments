@@ -35,6 +35,7 @@ done
 sort docs/HISTORY.md | uniq -d | grep -v '^\s*$'   # 똑같은 줄이 두 번 들어갔는지
 ```
 
+  **`AGENTS.md` 가 겹치면 이 도구를 쓰지 않는다**: `git checkout origin/main -- AGENTS.md` 로 main 것을 그대로 받고, 그 PR 의 새 파일은 '파일 목록' 한 줄 + `docs/STRUCTURE.md` 줄로, 진행 기록 줄은 `docs/history/` 파일로 옮긴다. 나누기(2026-12-09, #260) 전에 갈라진 브랜치는 예전의 긴 `AGENTS.md`(240KB)를 들고 있어서, 겹치지 않고 합쳐져도 예전 내용이 통째로 되살아날 수 있다(2026-12-15 #257 때 실제로 그랬음) → 합친 뒤 `wc -l AGENTS.md` 가 200줄 안인지 본다(`tests/history-files.test.cjs` 가 검사).
   진행 기록(`docs/HISTORY.md`) 외 파일이 충돌하면 이 도구를 쓰지 말고 손으로 보거나 PR 세션에 돌려보낸다. 합친 결과에서 서로 다른 PR 이 같은 설정을 다르게 넣었는지(예: `firestore.indexes.json` 의 `ttl`) 꼭 다시 본다.
 - 커밋 작성자는 저장소 기본값(`Claude <noreply@anthropic.com>`) 그대로 — `-c user.name=t` 같은 임시 이름을 쓰지 않는다.
 - 합친 뒤 전체 시험을 다시 돌리고 PR 을 만든다(설명에 원래 PR 번호들을 `aks-sci-lab/arduino_experiments#번호` 로).
