@@ -209,8 +209,8 @@
     // ---------- 고친 기록 (AI 가 보고 같은 방식으로 다른 곳도 권함) ----------
     function history() {
         var h = [];
-        st.ops.slice(-40).forEach(function (op) { h.push('이 페이지 ' + (op.hide ? '숨김: "' + op.of + '"' : '"' + op.of + '" → "' + op.text + '"')); });
-        Object.keys(ext().pages).forEach(function (pg) { (ext().pages[pg] || []).slice(-20).forEach(function (op) { h.push(pg + ' 페이지 ' + (op.hide ? '숨김: "' + op.of + '"' : '"' + op.of + '" → "' + op.text + '"')); }); });
+        st.ops.slice(-40).forEach(function (op) { h.push('이 페이지 ' + (op.hide ? '숨김: "' + op.of + '"' : op.img ? '그림 바꿈: "' + op.of + '"' : '"' + op.of + '" → "' + op.text + '"')); });
+        Object.keys(ext().pages).forEach(function (pg) { (ext().pages[pg] || []).slice(-20).forEach(function (op) { h.push(pg + ' 페이지 ' + (op.hide ? '숨김: "' + op.of + '"' : op.img ? '그림 바꿈: "' + op.of + '"' : '"' + op.of + '" → "' + op.text + '"')); }); });
         Object.keys(ext().lesson).forEach(function (k) { var x = ext().lesson[k]; if (x.hide) h.push('설명 장 숨김 ' + k); Object.keys(x.set || {}).forEach(function (f) { h.push('설명 장 ' + k + ' ' + (FIELD_NAME[f] || f) + ' → "' + String(x.set[f]).replace(/<[^>]*>/g, '').slice(0, 120) + '"'); }); });
         (ext().words || []).forEach(function (w) { h.push('사이트 전체 낱말 "' + w.from + '" → "' + w.to + '"'); });
         return h.slice(-80);
