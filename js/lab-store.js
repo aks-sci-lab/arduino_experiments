@@ -993,7 +993,7 @@
             (await db.query('labClasses/' + c.space + '/progress', [])).forEach(function (r) { paths.push('labClasses/' + c.space + '/progress/' + r.id); });
             (await db.query(itemsPath(c.space), [])).forEach(function (r) { paths.push(itemsPath(c.space) + '/' + r.id); });
             (await db.query('labSpaces/' + c.space + '/raw', [])).forEach(function (r) { paths.push('labSpaces/' + c.space + '/raw/' + r.id); });
-            for (var sub of ['aiAsk', 'reports', 'aiDesk', 'teams', 'answers', 'media']) (await db.query('labClasses/' + c.space + '/' + sub, [])).forEach(function (r) { paths.push('labClasses/' + c.space + '/' + sub + '/' + r.id); });
+            for (var sub of ['aiAsk', 'reports', 'aiDesk', 'teams', 'answers', 'media', 'grades']) (await db.query('labClasses/' + c.space + '/' + sub, [])).forEach(function (r) { paths.push('labClasses/' + c.space + '/' + sub + '/' + r.id); });
             for (var i = 0; i < paths.length; i++) await db.del(paths[i]);
             // 수업 코드 찾기 문서: 2일이 지난 것도 주인은 읽음(규칙). 다른 선생님이 그 코드를 다시 쓰고 있으면 못 읽어도 그대로 둠
             var look = await getOrNull('labClassCodes/' + c.classCode);
@@ -1197,6 +1197,28 @@
             return { ok: true };
         }
 
+        // ---------- 📝 보고서 채점 (2026-12-14, js/class-teacher-grade.js) — 수업 주인 교사만 읽고 씀 ----------
+        // 보고서 하나(조코드~uid)마다 채점 문서 하나. 내용은 JSON 글(data, 30000자 안, 모양은 js/assess-grade.js), 학생은 못 읽음
+        var GRADE_ID_RE = /^\d{1,2}-\d{1,2}-\d{4}~[A-Za-z0-9_-]{1,128}$/;
+        async function gradeList(b, auth) {
+            var c = await ownedClass(b, auth);
+            var rows = await db.query(classPath(c, 'grades'), []);
+            return { ok: true, grades: rows.map(function (r) { var d = r.data;
+                return { id: r.id, group: String(d.group || ''), jo: Number(d.jo) || 0, num: Number(d.num) || 0, status: d.status === 'done' ? 'done' : 'ai',
+                    total: Number(d.total) || 0, max: Number(d.max) || 0, data: String(d.data || ''), updatedAt: iso(d.updatedAt) }; }) };
+        }
+        async function gradeSave(b, auth) {
+            var c = await ownedClass(b, auth), id = String(b.id || '');
+            if (!GRADE_ID_RE.test(id)) fail('보고서 번호가 올바르지 않습니다.');
+            var data = String(b.data == null ? '' : b.data);
+            if (!data || data.length > 30000) fail('채점 내용이 너무 깁니다.');
+            var num = Math.floor(Number(b.num)); num = num >= 1 && num <= 99 ? num : 0;
+            var n = function (v) { v = Number(v); return isFinite(v) ? Math.max(0, Math.min(1000, Math.round(v * 10) / 10)) : 0; };
+            await db.set(classPath(c, 'grades') + '/' + id, { group: id.split('~')[0], jo: Math.max(0, Math.min(99, Math.floor(Number(b.jo) || 0))), num: num,
+                status: b.status === 'done' ? 'done' : 'ai', total: n(b.total), max: n(b.max), data: data, updatedAt: db.stamp(), expireAt: classExpire(c) });
+            return { ok: true };
+        }
+
         // ---------- 교사 등록 공용 무선 센서 도구 (Firestore bleSensors/{id}, 읽기 전체·쓰기 교사만) ----------
         var BLE_SENSOR_ID_RE = /^[a-z0-9_-]{2,40}$/;
         var BLE_EXP_RE = /^[a-z0-9_-]{1,30}$/;
@@ -1321,6 +1343,8 @@
                 if (a === 'reportSave') return await reportSave(body, auth);
                 if (a === 'reportGet') return await reportGet(body, auth);
                 if (a === 'reportList') return await reportList(body, auth);
+                if (a === 'gradeList') return await gradeList(body, auth);
+                if (a === 'gradeSave') return await gradeSave(body, auth);
                 if (a === 'reportReopen') return await reportReopen(body, auth);
                 if (a === 'devExport') return await devExport(body, auth);
                 if (a === 'bleSensorList') return await bleSensorList();
@@ -1664,7 +1688,7 @@
         var st = demoState;
         // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
         var a = String(body && body.action || '');
-        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset)$/.test(a))
+        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset|gradeSave)$/.test(a))
             return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있어요 (만들기·저장·지우기는 진짜 화면에서).' });
         return st.core.handle(body, auth).then(function (r) {
             if (a === 'classLesson' && r && r.ok && r.lesson && r.lesson.q) demoAnswers(st.db, body.space || '', r.lesson);
