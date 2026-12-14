@@ -26,9 +26,9 @@ test('페이지 글 고치기 → 저장 → 내 수업 학생 화면에만', { 
         await c.route(/api\.anthropic\.com/, r => {
             const body = JSON.parse(r.request().postData() || '{}');
             aiCalls.push({ headers: r.request().headers(), body });
-            const user = body.messages[0].content, list = JSON.parse(user.slice(user.indexOf('[{')));
+            const user = body.messages[0].content, at = user.indexOf('[이 페이지 글]'), list = JSON.parse(user.slice(user.indexOf('[{', at)));
             const note = list.find(x => /^관련 개념/.test(x.text)), btn = list.find(x => x.tag === 'button');
-            const j = { summary: '관련 개념 글을 짧게 바꿨어요.', changes: [{ id: note.id, text: '<b>관련 개념</b>: 광자, 에너지띠, 다이오드' }, { id: btn.id, hide: true }, { id: 9999, text: '없는 곳' }] };
+            const j = { summary: '관련 개념 글을 짧게 바꿨어요.', changes: [{ id: note.id, text: '<b>관련 개념</b>: 광자, 에너지띠, 다이오드' }, { id: btn.id, hide: true }, { id: 'p9999', text: '없는 곳' }] };
             r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ content: [{ type: 'text', text: '```json\n' + JSON.stringify(j) + '\n```' }] }) });
         });
         if (user) await c.addInitScript(u => { localStorage.setItem('lab-store:fake-user', JSON.stringify(u)); }, user);
@@ -63,22 +63,25 @@ test('페이지 글 고치기 → 저장 → 내 수업 학생 화면에만', { 
         await T.click('text=이 페이지의 탭 순서는');
         await T.click('.pe-pop[open] [data-act="hide"]');
         assert.match(await T.textContent('#peCount'), /고친 곳 2 · ● 저장 안 함/);
-        // 🤖 AI
+        // 💬 AI 채팅 (이 페이지)
         await T.click('#peAI');
-        await T.waitForSelector('.pe-ai[open]');
-        await T.fill('#peAiReq', '짧게');
-        await T.click('#peAiGo');
-        assert.match(await T.textContent('#peAiMsg'), /API 키/);
+        await T.waitForSelector('.pe-chat:not([hidden])');
+        await T.fill('#peChatIn', '짧게');
+        await T.click('#peSend');
+        assert.match(await T.textContent('#peLog .pe-msgb:last-child'), /API 키/);
         await T.selectOption('#peAiProv', 'claude');
         await T.fill('#peAiKey', 'sk-ant-pe-1');
-        await T.click('#peAiGo');
-        await T.waitForSelector('#peAiRes:not([hidden])');
+        await T.fill('#peChatIn', '짧게');
+        await T.click('#peSend');
+        await T.waitForSelector('.pe-card');
         assert.equal(aiCalls[0].headers['x-api-key'], 'sk-ant-pe-1');
-        assert.equal(await T.$$eval('#peAiDiff li', l => l.length), 2, '없는 id 는 버림');
+        assert.match(aiCalls[0].body.messages[0].content, /\[고친 기록\][\s\S]*1\. 오늘 알아낼 것/, 'AI 가 고친 기록을 봄');
+        assert.equal(await T.$$eval('.pe-card li', l => l.length), 2, '없는 id 는 버림');
         await shot(T, '2-AI-고친-안.png');
         // 단추 숨기기는 고르지 않음
-        await T.uncheck('#peAiDiff input[data-i="1"]');
-        await T.click('#peAiApply');
+        await T.uncheck('.pe-card input[data-i="1"]');
+        await T.click('.pe-card [data-go="apply"]');
+        await T.click('#peChatX');
         const note = await T.textContent('section[data-step="purpose"] p.note');
         assert.equal(note, '관련 개념: 광자, 에너지띠, 다이오드', '태그 없이 글자만');
         assert.equal(await T.evaluate(() => window.__x), undefined);

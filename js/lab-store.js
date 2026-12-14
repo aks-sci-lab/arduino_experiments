@@ -675,6 +675,40 @@
             var rows = await db.query('pageEdits/' + auth.uid + '/pages', []);
             return { ok: true, edits: rows.map(function (r) { return { page: r.id, n: Array.isArray(r.data.ops) ? r.data.ops.length : 0, updatedAt: iso(r.data.updatedAt) }; }) };
         }
+        // ---------- 🌐 사이트 전체 고치기 (2026-12-14 선생님 "전역 수정", js/edit-chat.js · js/site-edit.js) ----------
+        // 문서 하나 siteEdits/site = { words: [{from,to}] (모든 페이지 글자 바꾸기), pages: { 페이지: ops } }. 누구나 읽고(js/site-edit.js 가 REST 로),
+        // 쓰기는 사이트 관리 교사만(규칙 isTeacher). 교사 자료라 expireAt 없음
+        var SITE_WORDS = 100, SITE_WORD = 60, SITE_PAGES = 60;
+        function cleanSiteWords(list) {
+            if (!Array.isArray(list)) return [];
+            return list.slice(0, SITE_WORDS).map(function (w) {
+                if (!w || typeof w !== 'object') return null;
+                var from = String(w.from == null ? '' : w.from).replace(/\s+/g, ' ').trim().slice(0, SITE_WORD), to = String(w.to == null ? '' : w.to).replace(/[\u0000-\u001f]/g, ' ').slice(0, SITE_WORD);
+                return from.length >= 2 && from !== to ? { from: from, to: to } : null;
+            }).filter(Boolean);
+        }
+        function cleanSitePages(pages) {
+            var out = {};
+            if (!pages || typeof pages !== 'object' || Array.isArray(pages)) return out;
+            Object.keys(pages).slice(0, SITE_PAGES).forEach(function (k) {
+                if (!PAGE_KEY_RE.test(k) || !Array.isArray(pages[k])) return;
+                var ops = pages[k].slice(0, PAGE_OPS).map(cleanPageOp).filter(Boolean);
+                if (ops.length) out[k] = ops;
+            });
+            return out;
+        }
+        async function siteEditGet() {
+            var d = await getOrNull('siteEdits/site');
+            return { ok: true, words: cleanSiteWords(d && d.words), pages: cleanSitePages(d && d.pages), updatedAt: d ? iso(d.updatedAt) : '' };
+        }
+        async function siteEditSave(b, auth) {
+            needGoogle(auth);
+            if (auth.teacher === false) fail('사이트 관리 교사 계정만 사이트 전체를 고칠 수 있어요.');
+            var words = cleanSiteWords(b.words), pages = cleanSitePages(b.pages);
+            if (!words.length && !Object.keys(pages).length) { await db.del('siteEdits/site'); return { ok: true, words: 0, pages: 0 }; }
+            await db.set('siteEdits/site', { v: 1, words: words, pages: pages, updatedAt: db.stamp() });
+            return { ok: true, words: words.length, pages: Object.keys(pages).length };
+        }
         // 학생 화면: 이 수업을 만든 선생님이 이 페이지를 고쳐 뒀으면 그 목록 (없으면 빈 목록)
         async function pageEditForClass(b) {
             var page = pageKey(b), c = await findClass(b, true);
@@ -1289,6 +1323,8 @@
                 if (a === 'assessPlanReset') return await assessPlanReset(body, auth);
                 if (a === 'assessPlanList') return await assessPlanList(body, auth);
                 if (a === 'pageEditGet') return await pageEditGet(body, auth);
+                if (a === 'siteEditGet') return await siteEditGet(body, auth);
+                if (a === 'siteEditSave') return await siteEditSave(body, auth);
                 if (a === 'pageEditSave') return await pageEditSave(body, auth);
                 if (a === 'pageEditReset') return await pageEditReset(body, auth);
                 if (a === 'pageEditList') return await pageEditList(body, auth);
@@ -1664,7 +1700,7 @@
         var st = demoState;
         // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
         var a = String(body && body.action || '');
-        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset)$/.test(a))
+        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset|siteEditSave)$/.test(a))
             return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있어요 (만들기·저장·지우기는 진짜 화면에서).' });
         return st.core.handle(body, auth).then(function (r) {
             if (a === 'classLesson' && r && r.ok && r.lesson && r.lesson.q) demoAnswers(st.db, body.space || '', r.lesson);

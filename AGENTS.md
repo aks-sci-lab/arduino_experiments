@@ -70,6 +70,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `js/report-ai.js`, `css/report-ai.css`, `js/class-teacher-ai.js` — 보고서 쓰기 · AI 피드백
 - `projects/class-teacher.html` — 수업 연결
 - `js/class-board.js` — 📺 전자칠판 연결(로그인 없이 연결 번호 → 선생님 폰 승인)
+- `js/page-edit.js`, `js/edit-chat.js`, `js/site-edit.js` — ✏️ 페이지 편집 · 💬 AI 채팅(세 범위) · 🌐 사이트 전체 낱말 덮어쓰기
 - `js/lab-store.js` — 수업 연결·조 공유·폰→노트북 저장소
 - `js/class-share.js` — 수업 참여 · 조 공유 공통 부품
 - `js/lab-chart.js` — 공통 그래프(LabChart): 값 말풍선 · 범례 숨기기 · ⤢ 그래프 펼치기(그림·CSV 저장)
