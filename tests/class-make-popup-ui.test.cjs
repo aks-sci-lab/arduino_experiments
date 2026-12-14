@@ -80,6 +80,8 @@ test('교사: 실험 카드 팝업 → 새 수업 만들기(입력 팝업 → QR
         assert.equal(await L.isVisible('#rowExp'), false, '실험 고르기 칸 없음 (카드에서 골랐음)');
         assert.equal(await L.isVisible('#customRow'), false);
         assert.equal(await L.isVisible('#rowFlow'), true, '진행 방법 고르기');
+        // 팝업은 올라오는 움직임(0.24초) 뒤 260ms 에 반 칸으로 옮겨 감 — 움직임이 끝났어도 아직 옮기기 전일 수 있어 기다림
+        await L.waitForFunction(() => document.activeElement && document.activeElement.id === 'inBan', null, { timeout: 3000 }).catch(() => {});
         assert.equal(await L.evaluate(() => document.activeElement.id), 'inBan', '반 칸에 바로');
         await inView(L, '.ct-sheet-box', '노트북 입력');
         await layout(L, '노트북 입력 팝업', '#makeSheet');
