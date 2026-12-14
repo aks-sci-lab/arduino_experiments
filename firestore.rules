@@ -346,6 +346,13 @@ service cloud.firestore {
         (classOwner(space) == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['submitted']) && request.resource.data.submitted == false));
       allow delete: if isOwner(space);
     }
+    // 📝 보고서 채점 (2026-12-14, js/class-teacher-grade.js): 수업 주인 교사만 읽고 씀. 학생은 못 읽음
+    match /labClasses/{space}/grades/{rid} {
+      allow read, delete: if isOwner(space);
+      allow create, update: if isOwner(space) && request.resource.data.keys().hasOnly(['group', 'jo', 'num', 'status', 'total', 'max', 'data', 'updatedAt', 'expireAt']) &&
+                            request.resource.data.status in ['ai', 'done'] && request.resource.data.data is string && request.resource.data.data.size() <= 30000 &&
+                            request.resource.data.updatedAt == request.time && okExpire(request.resource.data);
+    }
     // 교사 화면 AI 켜짐 신호: 공간을 아는 학생은 읽기, 쓰기는 수업 주인만
     match /labClasses/{space}/aiDesk/{d} {
       allow get: if signedIn();
