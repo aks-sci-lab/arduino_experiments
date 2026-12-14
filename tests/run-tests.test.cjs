@@ -136,6 +136,13 @@ test('PR 자동 시험 설정: 네 묶음을 모두 --strict 로 돌리고, 나�
         assert.match(j, new RegExp('name: [^\\n]*\\(\\$\\{\\{ matrix\\.shard \\}\\}/' + d[1] + '\\)'), '일 이름의 분모도 같게');
     });
     assert.match(jobs.filter(j => /^heavy:/.test(j))[0], /run-tests\.cjs heavy --strict[^\n]*--jobs 1/, '카메라 화면 시험은 하나씩');
+    // 브라우저 설치: 다른 회사 apt 저장소가 잠깐 막혀도(403) 시험이 돌게 — 그 목록을 치우고 세 번까지 해 본다 (2026-12-15 PR 290)
+    const installs = jobs.filter(j => /playwright" install/.test(j));
+    assert.equal(installs.length, 2, '브라우저를 까는 일은 화면 · 카메라 화면 둘');
+    installs.forEach(j => {
+        assert.match(j, /for i in 1 2 3; do\n\s+"\$RUNNER_TEMP[^\n]*playwright" install --with-deps chromium && break\n/, '설치를 세 번까지');
+        assert.match(j, /grep -rl "packages\.microsoft\.com" \/etc\/apt\/sources\.list\.d[^\n]*\|\| true\n/, '다른 회사 apt 저장소 목록 치우기');
+    });
     // 마지막 '시험 통과' 가 앞의 일을 모두 기다린다
     const needs = /needs: \[([a-z, ]+)\]/.exec(yml);
     assert.ok(needs, "'시험 통과' 의 needs");
