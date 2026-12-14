@@ -432,6 +432,18 @@ service cloud.firestore {
                             request.resource.data.ops is list && request.resource.data.ops.size() <= 200 &&
                             request.resource.data.updatedAt == request.time;
     }
+    // 🖼 그 페이지에 바꿔 넣은 그림 하나 (2026-12-15): 선생님 기기에서 줄인 WebP·JPEG·PNG data URL(약 300KB 아래). 학생 화면이 읽으므로 로그인한 누구나 하나씩 읽기,
+    // 목록·지우기·쓰기는 본인 구글 계정만, 고쳐 쓰기 없음. SVG·주소는 받지 않음
+    match /pageEdits/{uid}/imgs/{id} {
+      allow get: if signedIn();
+      allow list, delete: if isGoogle() && request.auth.uid == uid;
+      allow create: if isGoogle() && request.auth.uid == uid && id.matches('^p[a-z0-9]{15}$') &&
+                    request.resource.data.keys().hasOnly(['page', 'data', 'createdAt']) &&
+                    request.resource.data.page is string && request.resource.data.page.matches('^[a-z0-9-]{1,40}$') &&
+                    request.resource.data.data is string && request.resource.data.data.size() <= 410000 &&
+                    request.resource.data.data.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$') &&
+                    request.resource.data.createdAt == request.time;
+    }
     // 🌐 사이트 전체 고치기 (2026-12-14, js/edit-chat.js · js/site-edit.js · js/lab-store.js siteEdit…): 문서 하나 siteEdits/site.
     // 모든 방문자(로그인 전 학생 포함)가 페이지를 열 때 REST 로 하나 읽어 글자를 바꿈(글자로만, HTML 아님). 목록 불가. 쓰기·지우기는 사이트 관리 교사만. 교사 자료라 expireAt 없음
     match /siteEdits/{id} {
