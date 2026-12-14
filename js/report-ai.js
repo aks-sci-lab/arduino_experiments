@@ -210,18 +210,20 @@
 
     // ---------- 브라우저에서 바로 부르기 (교사 화면) ----------
     // 요청 모양만 만든다 (시험하기 쉽게)
-    function chatRequest(provider, model, key, system, user, maxTokens) {
+    // images: [{ mime: 'image/jpeg', data: base64(머리 없이) }] — 편집 채팅에 올린 화면 사진 (2026-12-14, js/edit-chat.js). 없으면 글만
+    function chatRequest(provider, model, key, system, user, maxTokens, images) {
         var mt = maxTokens || LIMITS.answerTokens;   // 수업 자료 AI 고치기(js/lesson-ai.js)는 답이 길어 더 크게
+        var imgs = (images || []).filter(function (im) { return im && /^image\/(jpeg|png|webp)$/.test(im.mime) && typeof im.data === 'string' && im.data; }).slice(0, 4);
         if (provider === 'gemini') return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key),
             init: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-                systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }],
+                systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: imgs.map(function (im) { return { inline_data: { mime_type: im.mime, data: im.data } }; }).concat([{ text: user }]) }],
                 generationConfig: { maxOutputTokens: mt * 3, temperature: 0.4 } }) } };
         if (provider === 'claude') return { url: 'https://api.anthropic.com/v1/messages',
             init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-                body: JSON.stringify({ model: model, max_tokens: mt, temperature: 0.4, system: system, messages: [{ role: 'user', content: user }] }) } };
+                body: JSON.stringify({ model: model, max_tokens: mt, temperature: 0.4, system: system, messages: [{ role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image', source: { type: 'base64', media_type: im.mime, data: im.data } }; }).concat([{ type: 'text', text: user }]) : user }] }) } };
         if (provider === 'gpt') return { url: 'https://api.openai.com/v1/chat/completions',
             init: { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-                body: JSON.stringify({ model: model, max_completion_tokens: mt * 3, temperature: 0.4, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) } };
+                body: JSON.stringify({ model: model, max_completion_tokens: mt * 3, temperature: 0.4, messages: [{ role: 'system', content: system }, { role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image_url', image_url: { url: 'data:' + im.mime + ';base64,' + im.data } }; }).concat([{ type: 'text', text: user }]) : user }] }) } };
         throw new Error('알 수 없는 AI 회사');
     }
     function modelsRequest(provider, key) {
@@ -274,7 +276,7 @@
         if (!PROVIDERS[o.provider]) return Promise.resolve({ ok: false, error: 'AI 회사를 고르세요.' });
         if (!o.key) return Promise.resolve({ ok: false, error: '🔑 API 키를 넣어 주세요.' });
         if (!o.model) return Promise.resolve({ ok: false, error: '🤖 모델을 고르세요.' });
-        return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user, o.maxTokens), o.timeoutMs || 90000).then(function (r) {
+        return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user, o.maxTokens, o.images), o.timeoutMs || 90000).then(function (r) {
             if (r.error) return { ok: false, error: r.error, status: 0 };
             if (!r.ok) return { ok: false, error: friendlyHttp(o.provider, r.status, r.json), status: r.status };
             var t = parseAnswer(o.provider, r.json);
