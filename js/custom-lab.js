@@ -245,6 +245,7 @@
         sensor.fields = M.sensorFields(def.sensor);
         sensor.fields.forEach(f => { f.slotName = f.name; });   // 선생님이 고른 칸 이름 (예: 채널 1)
         sensor.isVernier = def.sensor.mode !== 'none' && M.SENSORS[def.sensor.mode].vendor === 'vernier';
+        sensor.isSciCube = def.sensor.mode !== 'none' && M.SENSORS[def.sensor.mode].vendor === 'sciencecube';
         if (sensor.fields.length) sensor.rate = M.SENSORS[def.sensor.mode].rates[0][0];
         if (!view.readOnly) {
             restoreData();
@@ -475,11 +476,13 @@
             sel.disabled = config.rates.length < 2;
             // 표에 같은 이름의 열이 있을 때만 "표에 넣기"를 쓴다
             $('btnToTable').hidden = !sensor.fields.some(f => columnIndexFor(f) >= 0);
-            const Conn = sensor.isVernier ? VernierSensor : CustomLabSensor;
+            const Conn = sensor.isVernier ? VernierSensor : sensor.isSciCube ? window.ScienceCubeSensor : CustomLabSensor;
             const reason = Conn.unsupportedReason();
             $('btnSensorConnect').disabled = !!reason;
             $('sensorStatus').textContent = reason ? '⚠ ' + reason
-                : sensor.isVernier ? 'Vernier Go Direct 센서의 전원 단추를 눌러 켜고 "센서 연결"을 누르세요.' : '센서 보드의 전원을 켜고 "센서 연결"을 누르세요.';
+                : sensor.isVernier ? 'Vernier Go Direct 센서의 전원 단추를 눌러 켜고 "센서 연결"을 누르세요.'
+                : sensor.isSciCube ? '사이언스큐브 센서의 전원을 켜고 "센서 연결"을 누른 뒤, 목록에서 SC 로 시작하는 이름을 고르세요.'
+                : '센서 보드의 전원을 켜고 "센서 연결"을 누르세요.';
             const pre = {};
             sensor.fields.forEach(f => { if (Number.isInteger(f.ch)) pre[f.key] = f.ch; });
             sensor.conn = Conn.create({
@@ -938,6 +941,10 @@
             });
             box.appendChild(el('label', {}, [cb, ' ' + f[1] + ' (' + f[2] + ')']));
         });
+        if (M.SENSORS[mode].vendor === 'sciencecube') {
+            $('edSensorHelp').textContent = '사이언스큐브 무선 센서는 센서 하나에 값 하나입니다. 학생이 "센서 연결"을 누르고 SC 로 시작하는 이름을 고르면, 센서에게 모델을 물어 다른 종류의 센서이면 알려 줍니다. 표에 같은 이름의 열을 두면 "지금 값을 표에 넣기"를 쓸 수 있습니다. PC·크롬북·안드로이드의 크롬·엣지에서만 됩니다 (아이패드 사파리 안 됨).';
+            return;
+        }
         if (M.SENSORS[mode].vendor === 'vernier') {
             $('edSensorHelp').textContent = '버니어 센서는 종류마다 채널(힘·온도·전압 등)이 달라, 여기서는 볼 칸 수만 고릅니다. 학생이 센서를 연결하면 센서가 알려 준 채널 목록에서 칸마다 채널을 고르고, 칸 이름은 그 채널 이름으로 바뀝니다. 표의 열 이름을 "채널 1" 그대로 두거나 센서가 쓰는 이름(예: Force)으로 바꾸면 "지금 값을 표에 넣기"를 쓸 수 있습니다. PC·안드로이드의 크롬·엣지에서만 됩니다 (아이폰 안 됨).';
             return;

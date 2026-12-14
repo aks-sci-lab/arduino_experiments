@@ -208,6 +208,30 @@
         .board-guide { margin-top: var(--sp-4); }
         .home-foot { margin: var(--sp-4) 0 var(--sp-2); text-align: center; }
         .home-foot kbd { background: var(--c-fill); border: 1px solid var(--c-line); border-radius: 4px; padding: 0 4px; font-family: inherit; }
+        /* 교사 화면: 실험 카드를 누르면 아래에서 올라오는 팝업 — 새 수업 만들기 / 바로 입장 (2026-12-11 선생님 결정) */
+        .exp-sheet { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: flex-end; justify-content: center; }
+        .exp-sheet[hidden] { display: none; }
+        .exp-sheet-scrim { position: absolute; inset: 0; background: rgba(15, 23, 42, .45); animation: exp-fade .2s ease-out; }
+        .exp-sheet-box { position: relative; width: 100%; max-width: 560px; background: var(--c-card, #fff); border-radius: 22px 22px 0 0; padding: var(--sp-2) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 30px rgba(15, 23, 42, .2); animation: exp-up .24s ease-out; }
+        .exp-sheet-box.dragging { animation: none; }
+        .exp-sheet-handle { width: 44px; height: 5px; border-radius: 3px; background: #cbd5e1; margin: 2px auto var(--sp-3); cursor: grab; touch-action: none; }
+        .exp-sheet-handle::before { content: ''; display: block; height: 28px; margin-top: -12px; }
+        .exp-sheet-head { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+        .exp-sheet-head .ic { font-size: 2.2rem; line-height: 1; }
+        .exp-sheet-head h2 { margin: 0; font-size: 1.2rem; }
+        .exp-sheet-head p { margin: 2px 0 0; }
+        .exp-opt { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: var(--sp-3); width: 100%; min-height: 64px; padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-card, #fff); font: inherit; text-align: left; color: var(--c-text); cursor: pointer; text-decoration: none; }
+        .exp-opt:hover, .exp-opt:focus-visible { border-color: var(--c-primary); box-shadow: var(--shadow); }
+        .exp-opt .ic { font-size: 1.6rem; }
+        .exp-opt b { display: block; font-size: 1.05rem; color: var(--c-text); }
+        .exp-opt small { color: var(--c-muted); }
+        .exp-opt::after { content: '›'; font-size: 1.6rem; color: var(--c-muted); }
+        .exp-opt.main { border: 2px solid var(--c-primary); background: var(--c-primary-soft); }
+        .exp-sheet-cancel { width: 100%; min-height: 48px; margin-top: var(--sp-1); border: 0; border-radius: 14px; background: var(--c-fill); font: inherit; font-weight: 600; cursor: pointer; color: var(--c-text); }
+        html.exp-sheet-on { overflow: hidden; }
+        @keyframes exp-up { from { transform: translateY(100%); } to { transform: none; } }
+        @keyframes exp-fade { from { opacity: 0; } to { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .exp-sheet-box, .exp-sheet-scrim { animation: none; } }
     </style>
 </head>
 <body>
@@ -254,7 +278,7 @@
 
         <!-- 교사: 수업 진행 화면 · QR · 사이트 관리 (+ 아래 실험 목록) -->
         <section id="homeTeacher" class="home-actions" hidden>
-                <a class="pick-card act-main" href="projects/class-teacher.html"><span class="ic" aria-hidden="true">🏫</span><b>수업 진행 화면</b><small>수업 만들기 · QR · 단계 열기 · 결과판</small></a>
+                <a class="pick-card act-main" href="projects/class-teacher.html"><span class="ic" aria-hidden="true">🏫</span><b>수업 진행 화면</b><small>내 수업 · QR · 단계 열기 · 결과판</small></a>
                 <a class="pick-card" href="qr.html"><span class="ic" aria-hidden="true">📱</span><b>QR 코드로 휴대폰에서 열기</b><small>실험 페이지 QR</small></a>
         <!-- (개발용 도구 링크 #devLinks 는 사이트 관리 교사 계정으로 로그인했을 때만 — firestore.rules isTeacher 와 같은 기준) -->
         <!-- 사이트 관리 도구 (로그인은 맨 위 줄로 옮김): 교사용/학생용 모드 · 개발 도구 -->
@@ -274,7 +298,7 @@
             <button data-tab="records">🗂 예전 기록</button>
         </nav>
         <div class="tab-panel" data-tab="labs">
-        <p class="note">수행할 실험을 고르세요. 카드 아래 작은 표시는 필요한 기기예요 (⚠ 는 이 기기·브라우저에서 안 되는 것).</p>
+        <p class="note" id="labsLead">수행할 실험을 고르세요. 카드 아래 작은 표시는 필요한 기기예요 (⚠ 는 이 기기·브라우저에서 안 되는 것).</p>
         <div id="labsList">
             <h2 class="group-title">📋 보고서 순서로 하는 실험 <small>목적 → 결론 7단계</small></h2>
             <div class="pick-grid report-grid">
@@ -369,6 +393,17 @@
         </div><!-- /homeLabs -->
         </main>
     </div>
+    <!-- 교사 화면: 실험 카드를 누르면 이 팝업 (js 아래 '실험 카드 팝업') -->
+    <div id="expSheet" class="exp-sheet" hidden>
+        <div class="exp-sheet-scrim" data-sheet-close></div>
+        <section class="exp-sheet-box" role="dialog" aria-modal="true" aria-labelledby="expSheetName">
+            <div class="exp-sheet-handle" aria-hidden="true"></div>
+            <div class="exp-sheet-head"><span class="ic" id="expSheetIc" aria-hidden="true"></span><div><h2 id="expSheetName"></h2><p class="note" id="expSheetSub"></p></div></div>
+            <a class="exp-opt main" id="expNew" href="#"><span class="ic" aria-hidden="true">✨</span><span><b>새 실험 수업 만들기</b><small>반·조를 정하면 학생 QR 화면이 열려요</small></span></a>
+            <a class="exp-opt" id="expGo" href="#"><span class="ic" aria-hidden="true">▶</span><span><b>바로 입장</b><small>수업 없이 실험 페이지 열기 (미리 보기·시범)</small></span></a>
+            <button type="button" class="exp-sheet-cancel" data-sheet-close>그만두기</button>
+        </section>
+    </div>
     <footer class="home-foot"><p class="note">센서 기반 실험실 · 크게 보기 <kbd>Alt</kbd>+<kbd>B</kbd> · 학생 이름·학번은 받지 않아요</p></footer>
     <script>LabUI.initTabs('#boardTabs', { key: 'home-board' }); window.homeTabs = LabUI.initTabs('#homeTabs', { start: 'labs' });</script>
 
@@ -406,6 +441,7 @@
             $('homeLabs').hidden = !(r === 'teacher' || (r === 'student' && solo));
             $('soloBtn').setAttribute('aria-expanded', String(solo));
             $('soloBtn').textContent = solo ? '▲ 실험 목록 접기' : '🧪 수업 없이 실험해 보기';
+            if (window.homeLead) window.homeLead(r);
         }
         document.querySelectorAll('[data-role]').forEach(function (b) {
             b.addEventListener('click', function () { setRole(b.dataset.role); if (b.dataset.role === 'student') $('joinCode').focus(); });
@@ -414,6 +450,65 @@
         $('soloBtn').addEventListener('click', function () { solo = !solo; applyRole(getRole()); if (solo) $('homeLabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
         applyRole(getRole());
 
+        // ----- 실험 카드 팝업 (교사 화면): 새 실험 수업 만들기 / 바로 입장 (2026-12-11 선생님 "새 수업 만들기를 따로 두지 않고 실험을 누르면 팝업") -----
+        // 새 수업 → projects/class-teacher.html?new=실험 (로그인·반·조 입력 팝업 → 큰 QR). 수업으로 열 수 없는 카드(데이터 가공 등)는 그대로 열림
+        var expSheet = (function () {
+            var el = $('expSheet'), box = el.querySelector('.exp-sheet-box'), last = null;
+            function expOf(href) {
+                var CC = window.ClassCloud; if (!CC || !href) return '';
+                var path = String(href).replace(/^.*?(projects\/)/, '$1').replace(/#.*$/, '');
+                var m = /^projects\/custom-lab\.html\?id=([A-Za-z0-9_-]{1,40})$/.exec(path);
+                if (m) return 'custom:' + m[1];
+                if (path === 'projects/pendulum-measure.html') return 'pendulum';
+                var keys = Object.keys(CC.EXPS);
+                for (var i = 0; i < keys.length; i++) if (CC.EXPS[keys[i]].page === path) return keys[i];
+                return '';
+            }
+            function open(card, exp, title) {
+                var e = window.ClassCloud.expInfo(exp);
+                $('expSheetIc').textContent = e.icon;
+                $('expSheetName').textContent = title || e.name;
+                $('expSheetSub').textContent = e.team ? '가족·팀 이름으로 입장하는 행사' : e.steps && e.steps.purpose ? '보고서 순서로 하는 실험' : '센서 값 바로 보기';
+                $('expNew').href = 'projects/class-teacher.html?new=' + encodeURIComponent(exp) + (/^custom:/.test(exp) && title ? '&t=' + encodeURIComponent(title) : '');
+                $('expGo').href = card.getAttribute('href');
+                last = card;
+                el.hidden = false; document.documentElement.classList.add('exp-sheet-on');
+                box.style.transform = '';
+                setTimeout(function () { try { $('expNew').focus({ preventScroll: true }); } catch (x) { /* 무시 */ } }, 50);
+            }
+            function close() {
+                if (el.hidden) return;
+                el.hidden = true; document.documentElement.classList.remove('exp-sheet-on');
+                if (last && last.focus) try { last.focus({ preventScroll: true }); } catch (x) { /* 무시 */ }
+            }
+            el.querySelectorAll('[data-sheet-close]').forEach(function (b) { b.addEventListener('click', close); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+            // 손잡이 끌어 내리기로 닫기
+            var h = el.querySelector('.exp-sheet-handle'), drag = null;
+            h.addEventListener('pointerdown', function (e) { drag = { y: e.clientY, t: Date.now() }; box.classList.add('dragging'); try { h.setPointerCapture(e.pointerId); } catch (x) { /* 무시 */ } });
+            h.addEventListener('pointermove', function (e) { if (drag) box.style.transform = 'translateY(' + Math.max(0, e.clientY - drag.y) + 'px)'; });
+            function end(e) {
+                if (!drag) return;
+                var dy = Math.max(0, e.clientY - drag.y), fast = dy > 30 && dy / Math.max(1, Date.now() - drag.t) > 0.6;
+                drag = null; box.classList.remove('dragging'); box.style.transform = '';
+                if (fast || dy > Math.min(120, box.offsetHeight * 0.35)) close();
+            }
+            h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+            // 교사 화면의 실험 카드·선생님이 만든 실험 링크 (새 탭 열기·Ctrl 누르기는 그대로)
+            $('labsList').addEventListener('click', function (e) {
+                if (getRole() !== 'teacher' || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                var a = e.target.closest && e.target.closest('a[href]');
+                if (!a || a.closest('#customTeacherTools') || /[?&]edit=/.test(a.getAttribute('href'))) return;
+                var exp = expOf(a.getAttribute('href'));
+                if (!exp) return;
+                e.preventDefault();
+                var b = a.querySelector('b'), title = b ? b.textContent : a.textContent.replace(/^➡️\s*/, '').replace(/\s*\(숨김\)$/, '');
+                open(a, exp, /^custom:/.test(exp) ? title : '');
+            });
+            return { open: open, close: close };
+        })();
+        function leadText(r) { $('labsLead').textContent = r === 'teacher' ? '실험을 누르면 새 수업을 만들거나 바로 들어가요. 카드 아래 작은 표시는 필요한 기기예요 (⚠ 는 이 기기·브라우저에서 안 되는 것).' : '수행할 실험을 고르세요. 카드 아래 작은 표시는 필요한 기기예요 (⚠ 는 이 기기·브라우저에서 안 되는 것).'; }
+        window.homeLead = leadText; leadText(getRole());
         // ----- 실험 카드의 필요 기기 표시 + 이 기기·브라우저에서 안 되는 것 ⚠ (들어가는 것은 막지 않음) -----
         var NEED = { pico: '📡 Pico 블루투스', 'pico-opt': '📡 Pico 블루투스(선택)', nano: '🔷 Nano 블루투스', serial: '🔌 USB 시리얼 · PC 크롬', camera: '📷 폰 카메라', phone: '📱 폰 센서', pc: '💻 노트북·PC', phone1: '📱 폰 한 대로 (측정·결과 모두)' };
         var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

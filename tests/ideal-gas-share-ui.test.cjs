@@ -66,8 +66,8 @@ test('교사 수업 → 학생 2명 같은 조 → 보내기·자동 불러오�
         const tp = t.page;
         await tp.goto(base + '/projects/class-teacher.html');
         await tp.click('#btnLogin');   // 가짜 구글 로그인 (js/lab-store.js, 시험)
-        await tp.waitForSelector('#btnSettings:not([hidden])'); await tp.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await tp.click('#ctTabs button[data-tab="make"]');
-        await tp.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await tp.click('#ctTabs button[data-tab="make"]');
+        await tp.waitForSelector('#btnSettings:not([hidden])'); await tp.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await tp.evaluate(() => window.ctMake.open());
+        await tp.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await tp.evaluate(() => window.ctMake.open());
         await tp.fill('#inBan', '2'); await tp.fill('#inN', '8'); await tp.fill('#inSize', '4');
         assert.ok(await tp.$eval('#inExp', s => [...s.options].some(o => o.value === 'idealgas' && !/준비 중/.test(o.textContent))), '실험 고르기에 이상기체가 준비됨');
         await tp.selectOption('#inExp', 'idealgas');

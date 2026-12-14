@@ -751,6 +751,30 @@
             // Firestore 는 수업 문서를 실시간으로 (읽기 한 번). 못 들으면(가짜 서버 등) 몇 초마다 확인
             PCF.labStore().then(function (L) { return L.watchClassDoc ? L.watchClassDoc(srv().url, function (d) { stageChanged(d.stage, d.setup, d); }) : null; })
                 .then(function (off) { gateSt.off = off || null; if (!off) poll(); }, function () { poll(); });
+            // 📱 폰 화면이 꺼졌다 켜지면(잠금·다른 앱에 갔다 옴) 실시간 듣기가 소식 없이 멈춰 있을 수 있음 (2026-12-12 선생님 '폰에서 새로고침 안 하면 화면이 안 넘어가').
+            //  다시 보이면 연결을 새로 잇고, 실시간 연결과 따로(REST) 지금 수업 문서를 읽어 맞춤 — 새로고침과 같은 결과.
+            //  화면이 켜져 있어도 망에 따라 실시간 소식이 안 올 수 있어서, 보이는 동안 20초마다 한 번 더 확인 (같으면 아무것도 안 바뀜)
+            if (PRESENT) return;   // 교사 발표 보기 옆 화면은 교사 화면이 장을 바로 알려 줌
+            var wakeAt = 0;
+            var recheck = function () {
+                return PCF.labStore().then(function (L) { return L && L.classDocNow ? L.classDocNow(srv().url) : null; })
+                    .then(function (d) { if (d) stageChanged(d.stage, d.setup, d); }, function () { /* 다음에 다시 */ });
+            };
+            var wake = function () {
+                if (document.hidden) return;
+                var now = Date.now(); if (now - wakeAt < 1500) return; wakeAt = now;
+                recheck();
+                PCF.labStore().then(function (L) { return L && L.liveRestart ? L.liveRestart() : false; }).catch(function () { return false; });
+            };
+            var backup = function () {
+                clearTimeout(gateSt.backup);
+                gateSt.backup = setTimeout(function () { if (gateSt.off && !document.hidden) recheck(); backup(); }, 20000);
+            };
+            backup();
+            document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+            window.addEventListener('pageshow', function (e) { if (e.persisted) wake(); });
+            window.addEventListener('online', wake);
+            if ('onresume' in document) document.addEventListener('resume', wake);
         }
         // 팀 이름으로 입장: 빈 조 자리 하나를 이 이름으로 잡는다 (이 폰은 한 팀만. 이미 팀이 있으면 그 팀으로)
         async function joinTeam(name) {

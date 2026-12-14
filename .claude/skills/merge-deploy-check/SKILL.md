@@ -16,7 +16,7 @@ description: 사용자가 승인한 PR 을 머지하고 사이트 배포·Firest
 
 ## 2. 여러 PR 을 한 PR 로 합칠 때 (같은 파일만 겹칠 때)
 
-- 각 PR 브랜치에 진행 기록(`docs/HISTORY.md`, 2026-12 전 PR 은 `AGENTS.md`)만 겹치면 통합 관리 세션 브랜치에서 합친다:
+- 2026-12-10 부터 진행 기록은 `docs/history/` 에 PR 마다 파일 하나라 겹치지 않는다. 그 전에 갈라진 PR 이 `docs/HISTORY.md` 맨 아래(2026-12 전 PR 은 `AGENTS.md`)에 한 줄을 더해 그것만 겹치면 통합 관리 세션 브랜치에서 합친 뒤, **그 줄을 `docs/history/날짜-짧은-이름.md` 로 옮긴다**(`tests/history-files.test.cjs` 가 검사):
 
 ```bash
 # 충돌 표시 <<<<<<< … ======= … >>>>>>> 사이의 위·아래를 차례로 이어 붙이는 작은 도구 (진행 기록 줄 두 개 다 남김)
@@ -68,4 +68,4 @@ for i in $(seq 1 50); do s=$(gh run list --repo aks-sci-lab/arduino_experiments 
 
 - 사용자에게 한국어로: 머지·배포 결과, 바뀐 것(쉬운 말), 선생님이 실제 기기로 확인할 것.
 - 관련 세션에 send_message: "머지됨·main 커밋 7자·다음 할 일" 또는 "끝, 쉬어도 됨". 같은 파일을 고치는 다른 세션에는 "시작 전에 최신 main 받기".
-- `docs/HISTORY.md` 맨 아래 진행 기록 한 줄(통합 관리 세션이 직접 한 일이면).
+- `docs/history/` 에 진행 기록 파일 하나(통합 관리 세션이 직접 한 일이면).

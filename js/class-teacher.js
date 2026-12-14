@@ -222,7 +222,9 @@
         $('viewList').hidden = sub !== 'list';
         $('viewClass').hidden = sub === 'list';
         $('classOut').hidden = sub !== 'qr';
-        var live = sub === 'run' || sub === 'present';
+        $('watchMsg').hidden = sub === 'qr';   // 큰 QR 화면은 들어온 수만 (🟢 받은 시각 줄이 QR 을 아래로 밀지 않게)
+        // 큰 QR 화면도 학생 신호를 받음: 들어온 학생(팀) 수를 바로 보이려고 (2026-12-12)
+        var live = sub === 'run' || sub === 'present' || sub === 'qr';
         $('runPane').hidden = sub !== 'run';
         if (!$('runPop').hidden) { if (sub === 'present') $('runPane').hidden = false; else runPop(false); }   // 팝업으로 띄운 진행 상황은 발표 보기 동안만
         $('presentPane').hidden = sub !== 'present';
@@ -248,7 +250,7 @@
         if (main && live) startWatch(); else stopWatch();
         if (main && sub === 'present' && c) openPresent(c); else closePresent();
     }
-    function isLive() { return state.sub === 'run' || state.sub === 'present'; }
+    function isLive() { return state.sub === 'run' || state.sub === 'present' || state.sub === 'qr'; }
     $('btnToList').addEventListener('click', function () { $('doneMsg').textContent = ''; go('', 'list'); });
     $('btnShowQr').addEventListener('click', function () { var c = watched(); if (c) go(c.space, 'qr'); });
     // 큰 QR → '다음 →' (2026-11-23 선생님 '발표 보기를 첫 화면으로'): 단계 열기가 있는 실험은 🎬 발표 보기(그 단계 설명 장부터), 없으면 진행 화면
@@ -277,7 +279,7 @@
     $('cornerQr').addEventListener('click', function () { $('btnBig').click(); });
     $('btnSettings').addEventListener('click', function () { setView('settings'); });
     $('btnMain').addEventListener('click', function () { setView('main'); });
-    $('btnGoMake').addEventListener('click', function () { setView('settings', 'make'); });
+    $('btnGoMake').addEventListener('click', function () { makeSheet.open(''); });
     function renderDlFor() { var c = watched(); $('dlFor').textContent = c ? '수업 ' + c.classCode + ' (' + c.ban + '반) 의 자료 — 다른 수업은 수업 목록에서 그 수업을 누른 뒤 오세요.' : '수업 목록에서 수업을 먼저 고르세요.'; }
 
     // ---------- 구글 로그인 ----------
@@ -385,7 +387,7 @@
         var o = inputs(), team = o.mode === 'team', g = team ? (o.nTeams >= 1 && o.nTeams <= 40 && o.nTeams % 1 === 0 ? [o.nTeams] : []) : CC.splitGroups(o.nStudents, o.groupSize);
         var ok = g.length && o.ban >= 1 && o.ban <= 99 && o.ban % 1 === 0 && !!o.exp && o.aiLimit >= 0 && o.aiLimit <= 200 && o.aiLimit % 1 === 0 && o.aiSeat >= 0 && o.aiSeat <= 200 && o.aiSeat % 1 === 0;
         $('btnCreate').disabled = !ok;
-        $('customRow').hidden = $('inExp').value !== 'custom';
+        $('customRow').hidden = $('inExp').value !== 'custom' || !!state.makeFixed;
         $('rowN').hidden = $('rowSize').hidden = $('rowAi').hidden = $('rowAiSeat').hidden = team; $('rowTeams').hidden = $('teamBox').hidden = !team;
         $('rowFlow').hidden = team || !CC.canFlow(o.exp);
         if (team) {
@@ -438,8 +440,77 @@
         state.classes = [r].concat(state.classes.filter(function (c) { return c.space !== r.space; }));
         state.watching = r.space; state.shown = null;
         renderList();
+        makeSheet.close(true);
         state.view = 'main'; go(r.space, 'qr');   // 만든 수업의 첫 화면(큰 QR)으로
     });
+    /* ---------- ✨ 새 수업 만들기 팝업 (2026-12-11 선생님 "새 수업 만들기를 따로 두지 않고 실험을 누르면 팝업") ----------
+       메인 실험 카드 → '새 수업 만들기' → 이 화면 ?new=실험 → 로그인·수업 목록을 받은 뒤 이 팝업이 그 실험으로 열림.
+       실험이 정해져 있으면 실험 고르기 칸은 숨기고 이름만 크게. 바깥 누르기·Esc·✕·손잡이 끌어 내리기로 닫힘 */
+    var makeSheet = (function () {
+        var el = $('makeSheet'), box = el.querySelector('.ct-sheet-box'), lastFocus = null;
+        function isOpen() { return !el.hidden; }
+        function open(exp) {
+            if (!state.user || !state.user.google) return false;
+            if (state.view !== 'main') setView('main');
+            var fixed = !!(exp && CC.expInfo(exp));
+            if (fixed) {
+                if (/^custom:/.test(exp)) { $('inExp').value = 'custom'; $('inCustom').value = exp.slice(7); }
+                else $('inExp').value = exp;
+                var e = CC.expInfo(exp);
+                $('makeExp').innerHTML = '<span class="ic" aria-hidden="true">' + esc(e.icon) + '</span><span>' + esc(state.newTitle && /^custom:/.test(exp) ? state.newTitle : e.name) + '</span>';
+            }
+            state.makeFixed = fixed;
+            $('makeExp').hidden = !fixed;
+            $('rowExp').hidden = fixed;
+            $('makeTitle').textContent = '✨ 새 수업 만들기';
+            $('createMsg').textContent = '';
+            renderPreview(); checkCustomNow();
+            lastFocus = document.activeElement;
+            el.hidden = false; document.documentElement.classList.add('ct-sheet-on');
+            box.style.transform = ''; box.scrollTop = 0;
+            setTimeout(function () { try { (fixed ? $('inBan') : $('inExp')).focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }, 260);
+            return true;
+        }
+        function close(done) {
+            if (!isOpen()) return;
+            el.hidden = true; document.documentElement.classList.remove('ct-sheet-on');
+            // ?new= 는 한 번만: 새로 고침·뒤로 가기로 다시 열리지 않게 주소에서 뺌
+            if (/[?&]new=/.test(location.search)) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])new=[^&#]*&?/, '$1').replace(/[?&]$/, '') + location.hash);
+            state.newExp = '';
+            if (!done && lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) { /* 무시 */ }
+        }
+        el.querySelectorAll('[data-sheet-close]').forEach(function (b) { b.addEventListener('click', function () { close(); }); });
+        $('btnMakeCancel').addEventListener('click', function () { close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) close(); });
+        // 손잡이를 끌어 내리면 닫힘 (높이의 35 %(최대 120px) 넘게, 또는 빠르게 튕기기)
+        var h = el.querySelector('.ct-sheet-handle'), drag = null;
+        h.addEventListener('pointerdown', function (e) { drag = { y: e.clientY, t: Date.now(), id: e.pointerId }; box.classList.add('dragging'); try { h.setPointerCapture(e.pointerId); } catch (x) { /* 무시 */ } });
+        h.addEventListener('pointermove', function (e) { if (!drag) return; var dy = Math.max(0, e.clientY - drag.y); box.style.transform = 'translateY(' + dy + 'px)'; });
+        function end(e) {
+            if (!drag) return;
+            var dy = Math.max(0, e.clientY - drag.y), fast = dy > 30 && dy / Math.max(1, Date.now() - drag.t) > 0.6;
+            drag = null; box.classList.remove('dragging'); box.style.transform = '';
+            if (fast || dy > Math.min(120, box.offsetHeight * 0.35)) close();
+        }
+        h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+        return { open: open, close: close, isOpen: isOpen };
+    })();
+    // 메인 실험 카드에서 온 ?new=실험 (&t=선생님이 만든 실험 이름)
+    (function () {
+        var m = /[?&]new=([^&#]*)/.exec(location.search), t = /[?&]t=([^&#]*)/.exec(location.search);
+        var exp = m ? decodeURIComponent(m[1]) : '';
+        if (!exp || !CC.expInfo(exp)) return;
+        state.newExp = exp; state.newTitle = t ? decodeURIComponent(t[1]).slice(0, 60) : '';
+        var e = CC.expInfo(exp), n = $('loginNew');
+        if (n) { n.hidden = false; n.textContent = '✨ 로그인하면 ‘' + (state.newTitle || e.name) + '’ 새 수업 만들기 팝업이 열려요.'; }
+    })();
+    function openPendingNew() {
+        if (!state.newExp || !state.user || !state.user.google || makeSheet.isOpen()) return;
+        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        state.sub = 'list'; state.watching = null; setView('main');
+        makeSheet.open(state.newExp);
+    }
+    window.ctMake = { open: function (exp) { return makeSheet.open(exp || ''); }, close: function () { makeSheet.close(); } };
     function studentLink(c) { return CC.studentUrl(siteRoot(), c.exp, c.classCode, c.space); }
     // level 'H': 오류 정정 높게 (멀리서 확대해 찍는 오른쪽 위 QR)
     function qrSvg(text, level) {
@@ -478,6 +549,7 @@
         paintQr($('qr'), link, 'M', '<p class="note">QR 을 만드는 도구를 불러오지 못했어요(인터넷 확인). 학생은 메인 페이지 → 학생으로 시작에서 수업 코드를 넣어도 돼요.</p>');
         paintQr($('cornerQrImg'), link, 'H');
         $('cornerCode').textContent = c.classCode;
+        renderJoined(state.last && state.lastSpace === c.space ? state.last : null);   // 다른 수업 숫자가 남지 않게
         state.shown = c;
     }
     $('btnCopy').addEventListener('click', async function () {
@@ -503,7 +575,7 @@
         $('listMsg').textContent = '';
         state.classes = r.classes;
         state.loaded = true;
-        renderList(); route();
+        renderList(); route(); openPendingNew();
     }
     function byId(space) { return state.classes.filter(function (c) { return c.space === space; })[0] || null; }
     function whenText(iso) {
@@ -814,7 +886,7 @@
         if (c !== watched()) return;
         if (!r.ok) msg.innerHTML = '<span class="err">⚠️ ' + esc(r.error) + '</span>' + (state.last ? ' (마지막으로 받은 내용을 보여 줘요)' : '');
         else {
-            state.last = r;
+            state.last = r; state.lastSpace = c.space;
             msg.textContent = '🟢 ' + new Date().toLocaleTimeString('ko-KR') + ' · 학생이 움직이면 바로 바뀌어요';
             render(r);
             liveFor(c);
@@ -1489,7 +1561,21 @@
         download(fileBase(x) + '.json', JSON.stringify(o, null, 1), 'application/json');
         $('dlMsg').textContent = '✅ ' + x.r.items.length + '개 회차를 JSON 으로 내려받았어요 (자료 원본 포함).';
     });
+    // 큰 QR 화면·QR 화면 가득에 '들어온 학생 N / 전체' (팀 수업은 '들어온 팀 N / 자리') — 받은 classStatus 를 그대로 씀(따로 읽지 않음)
+    function renderJoined(st) {
+        var h = '';
+        if (st && st.mode === 'team') {
+            // 팀 이름을 정해 자리를 차지한 팀 (선생님이 자리를 푼 팀은 빼고) / 최대 팀 수
+            var n = (st.teams || []).filter(function (t) { return !t.free; }).length, max = (st.groups || []).length;
+            h = '👨‍👩‍👧 들어온 팀 <b>' + n + '</b>' + (max ? '<span class="ct-joined-of"> / ' + max + '팀</span>' : '');
+        } else if (st) {
+            var s = CC.summarize(st);
+            h = '🧑‍🎓 들어온 학생 <b>' + s.joined + '</b><span class="ct-joined-of"> / ' + s.total + '명</span>';
+        }
+        ['outJoined', 'bigQrJoined'].forEach(function (id) { var e = $(id); if (!e) return; e.innerHTML = h; e.hidden = !h; });
+    }
     function render(st) {
+        renderJoined(st);
         renderPresentBar();
         if (st.mode === 'team') { renderBoard(st); renderPop(); return; }
         var s = CC.summarize(st);

@@ -69,7 +69,7 @@ description: 센서 기반 실험실에 새 실험 페이지(또는 기존 실�
 ## 8. 메인 카드·문서
 
 - `index.html` 실험 목록에 고르기 카드 `<a class="pick-card" href="projects/…"><span class="ic">…</span><b>…</b><small>…</small></a>`
-- `AGENTS.md` '파일 목록' 한 줄 + `docs/STRUCTURE.md` 자세한 줄 + `docs/HISTORY.md` 진행 기록 한 줄(다른 세션과 충돌 줄이기)
+- `AGENTS.md` '파일 목록' 한 줄 + `docs/STRUCTURE.md` 자세한 줄 + `docs/history/` 에 진행 기록 파일 하나(`날짜-짧은-이름.md`, 다른 세션과 겹치지 않음)
 
 ## 9. 시험
 

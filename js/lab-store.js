@@ -543,6 +543,7 @@
             if (x.add != null) {
                 if (!LESSON_NEW_KEY_RE.test(String(x.add)) || LESSON_KINDS.indexOf(String(x.kind)) < 0) return null;
                 o.add = String(x.add); o.kind = String(x.kind); fields(x, o);
+                if (x.hide === true) o.hide = true;   // 새 장도 숨겨 둠 (2026-12-11)
                 // 📱 응답 물음 (③): 고르기(답 2~6개·정답 번호 또는 -1) / 짧은 글
                 var r = x.resp;
                 if (r && typeof r === 'object' && (r.type === 'pick' || r.type === 'text')) {
@@ -686,6 +687,33 @@
             needGoogle(auth);
             var rows = await db.query('lessonEdits/' + auth.uid + '/exps', []);
             return { ok: true, edits: rows.map(function (r) { return { exp: r.id, updatedAt: iso(r.data.updatedAt) }; }) };
+        }
+        // ---------- 📝 평가 계획서·채점 기준표 (선생님 구글 계정에 실험·방법마다 하나, 본인만) ----------
+        // 내용 모양은 화면(js/assess-plan.js normalize)이 맞추고, 여기서는 JSON 글 크기만 봄. 교사 자료라 expireAt 없음
+        var ASSESS_ID_RE = /^[a-z0-9]{1,20}(-hd)?$/, ASSESS_CHARS = 60000;
+        function assessId(b) { var e = String(b.id || ''); if (!ASSESS_ID_RE.test(e)) fail('평가 계획서 이름이 올바르지 않습니다.'); return e; }
+        function assessPath(auth, id) { return 'assessPlans/' + auth.uid + '/plans/' + id; }
+        async function assessPlanGet(b, auth) {
+            needGoogle(auth);
+            var d = await db.get(assessPath(auth, assessId(b)));
+            var plan = null;
+            if (d) { try { plan = JSON.parse(String(d.plan || 'null')); } catch (e) { plan = null; } }
+            return { ok: true, plan: plan, updatedAt: d ? iso(d.updatedAt) : '' };
+        }
+        async function assessPlanSave(b, auth) {
+            needGoogle(auth);
+            var id = assessId(b);
+            if (!b.plan || typeof b.plan !== 'object' || Array.isArray(b.plan)) fail('평가 계획서 모양이 올바르지 않습니다.');
+            var json = JSON.stringify(b.plan);
+            if (json.length > ASSESS_CHARS) fail('평가 계획서가 너무 깁니다. 설명을 조금 줄여 주세요.');
+            await db.set(assessPath(auth, id), { v: 1, id: id, plan: json, updatedAt: db.stamp() });
+            return { ok: true };
+        }
+        async function assessPlanReset(b, auth) { needGoogle(auth); await db.del(assessPath(auth, assessId(b))); return { ok: true }; }
+        async function assessPlanList(b, auth) {
+            needGoogle(auth);
+            var rows = await db.query('assessPlans/' + auth.uid + '/plans', []);
+            return { ok: true, plans: rows.map(function (r) { return { id: r.id, updatedAt: iso(r.data.updatedAt) }; }) };
         }
         // 교사: 행사 설정만 고치기 (예비 실험 값·목표)
         async function classSetup(b, auth) {
@@ -1256,6 +1284,10 @@
                 if (a === 'lessonEditSave') return await lessonEditSave(body, auth);
                 if (a === 'lessonEditReset') return await lessonEditReset(body, auth);
                 if (a === 'lessonEditList') return await lessonEditList(body, auth);
+                if (a === 'assessPlanGet') return await assessPlanGet(body, auth);
+                if (a === 'assessPlanSave') return await assessPlanSave(body, auth);
+                if (a === 'assessPlanReset') return await assessPlanReset(body, auth);
+                if (a === 'assessPlanList') return await assessPlanList(body, auth);
                 if (a === 'pageEditGet') return await pageEditGet(body, auth);
                 if (a === 'pageEditSave') return await pageEditSave(body, auth);
                 if (a === 'pageEditReset') return await pageEditReset(body, auth);
@@ -1377,7 +1409,12 @@
             if (!firebase.auth) await loadScript(base + 'firebase-auth-compat.js');
             if (!firebase.firestore) await loadScript(base + 'firebase-firestore-compat.js');
             // 따로 이름 붙인 앱: 페이지가 스스로 Firebase 를 켜도(구글 로그인 제출 등) 겹치지 않게
-            var app = firebase.apps.filter(function (a) { return a.name === APP_NAME; })[0] || firebase.initializeApp(FB_CONFIG, APP_NAME);
+            var app = firebase.apps.filter(function (a) { return a.name === APP_NAME; })[0];
+            if (!app) {
+                app = firebase.initializeApp(FB_CONFIG, APP_NAME);
+                // 학교 와이파이·통신사 망이 실시간 연결(스트리밍)을 모아 두었다 늦게 넘기면 폰이 장 넘김을 못 받음 → 그런 망이면 저절로 '롱 폴링'으로 (2026-12-12)
+                try { app.firestore().settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { /* 이미 켜진 앱 */ }
+            }
             return { auth: function () { return app.auth(); }, firestore: function () { return app.firestore(); }, raw: firebase };
         })();
         fbReady.catch(function () { fbReady = null; });
@@ -1388,9 +1425,13 @@
         return new Promise(function (res) { var off = a.onAuthStateChanged(function (u) { off(); res(u); }); });
     }
     var teacherCache = {};
+    // ✏️ 이 브라우저에 선생님(구글)이 로그인해 있다는 표시 (2026-12-11): js/lab-ui.js 가 실험 페이지에 ✏️ 편집 단추를 보일지 정할 때만 씀.
+    // 저장소를 불러오지 않는 학생 화면이 Firebase 없이 알 수 있게 — 표시일 뿐 권한이 아님(편집 화면이 로그인을 다시 확인하고, 저장은 규칙이 막음)
+    function markTeacher(on) { try { if (on) localStorage.setItem('lab:teacher', '1'); else localStorage.removeItem('lab:teacher'); } catch (e) { /* 무시 */ } }
     function userInfo(fb, u) {
         if (!u) return null;
         var google = !u.isAnonymous && (u.providerData || []).some(function (p) { return p && p.providerId === 'google.com'; });
+        markTeacher(google);
         return { uid: u.uid, google: google, anonymous: !!u.isAnonymous, email: u.email || '', name: u.displayName || '' };
     }
     // 지금 사용자 (없으면 화면에 안 보이는 익명 로그인)
@@ -1408,7 +1449,7 @@
     }
     async function signInGoogle() {
         if (DEMO_ON) return Object.assign({}, DEMO_TEACHER);
-        if (fakeUrl()) { var t = { uid: 'teacher-1', google: true, email: 'teacher@example.com', name: '시험 선생님', teacher: true }; setFakeUser(t); notify(t); return t; }
+        if (fakeUrl()) { var t = { uid: 'teacher-1', google: true, email: 'teacher@example.com', name: '시험 선생님', teacher: true }; setFakeUser(t); markTeacher(true); notify(t); return t; }
         var fb = await firebaseReady();
         var p = new fb.raw.auth.GoogleAuthProvider();
         await fb.auth().signInWithPopup(p);
@@ -1416,8 +1457,8 @@
     }
     async function signOut() {
         if (DEMO_ON) return;
-        if (fakeUrl()) { setFakeUser(null); notify(null); return; }
-        var fb = await firebaseReady(); await fb.auth().signOut(); notify(null);
+        if (fakeUrl()) { setFakeUser(null); markTeacher(false); notify(null); return; }
+        var fb = await firebaseReady(); await fb.auth().signOut(); markTeacher(false); notify(null);
     }
     async function currentUser() {
         if (DEMO_ON) return Object.assign({}, DEMO_TEACHER);
@@ -1441,7 +1482,7 @@
     function onUser(cb) {
         userListeners.push(cb);
         if (DEMO_ON) { setTimeout(function () { cb(Object.assign({}, DEMO_TEACHER)); }, 0); return; }
-        if (fakeUrl()) { setTimeout(function () { cb(readFakeUser()); }, 0); return; }
+        if (fakeUrl()) { setTimeout(function () { var f = readFakeUser(); if (f) markTeacher(!!f.google); cb(f); }, 0); return; }
         firebaseReady().then(function (fb) { fb.auth().onAuthStateChanged(function (u) { cb(userInfo(fb, u)); }); }, function () { cb(null); });
     }
     function notify(u) { if (fakeUrl()) userListeners.forEach(function (cb) { try { cb(u); } catch (e) { /* 무시 */ } }); }
@@ -1504,6 +1545,9 @@
             subscribeDoc: function (path, cb) {
                 return fs.doc(path).onSnapshot(function (d) { cb(d.exists ? conv(d.data()) : null); }, function () { /* 끊기면 다음에 다시 */ });
             },
+            // 실시간 연결 다시 잇기: 폰 화면이 꺼졌다 켜지면(잠금·다른 앱) 듣던 연결이 소식 없이 멈춰 있을 수 있음 (2026-12-12 '새로고침 안 하면 안 넘어감').
+            // 네트워크를 껐다 켜면 Firestore 가 듣던 것을 모두 새로 붙이고 그동안 바뀐 것을 한 번에 알려 줌 (읽기는 바뀐 문서만큼)
+            restart: function () { return fs.disableNetwork().then(function () { return fs.enableNetwork(); }); },
             subscribe: function (coll, filters, cb) {
                 var key = coll + '|' + JSON.stringify(filters || []);
                 return liveQuery(coll, filters).then(function () { var L = live[key]; if (!L) return function () {}; L.cbs.push(cb); return function () { L.cbs = L.cbs.filter(function (x) { return x !== cb; }); }; });
@@ -1538,7 +1582,10 @@
     function demoOn() { return DEMO_ON; }
     var demoState = null;
     function demoPad(s) { return ('cdemo' + s + '000000000000000000000000').slice(0, 24); }
-    var DEMO_CLASSES = [
+    /* 예시 수업 목록 = 수업 실험 목록(js/class-cloud.js EXPS)에서 저절로: 단계를 하나씩 여는 실험(보고서 실험·행사형·연수)마다 하나.
+       새 실험은 여기에 줄을 더하지 않는다 (리빌딩 0단계 ③, 2026-12-10 — 여러 대화가 이 목록 같은 자리에 한 줄씩 더해 번번이 충돌했음).
+       DEMO_SET 은 2026-12-09 까지 손으로 넣은 수업의 반·인원·조 크기·코드와 순서를 그대로 지키려는 것. 새 실험은 기본값(18명 · 3명씩, 팀 실험은 6팀)으로 뒤에 붙는다 */
+    var DEMO_SET = [
         { exp: 'planck', ban: 2, n: 24, size: 3, code: '2-0001' },
         { exp: 'qdot', ban: 3, n: 18, size: 3, code: '3-0002' },
         { exp: 'thermal', ban: 1, n: 18, size: 3, code: '1-0003' },
@@ -1551,11 +1598,26 @@
         { exp: 'training', ban: 1, n: 24, size: 4, code: '1-0009' },
         { exp: 'vrocket', ban: 3, n: 18, size: 3, code: '3-0008' }
     ];
+    function demoClasses(CCl) {
+        var out = DEMO_SET.slice(), has = {}, used = {};
+        if (!CCl || !CCl.EXPS || !CCl.gateSteps) return out;   // 실험 목록을 못 읽는 곳(계산 시험 등)에서는 손으로 넣은 것만
+        out = out.filter(function (d) { return !!CCl.EXPS[d.exp]; });
+        out.forEach(function (d) { has[d.exp] = 1; used[d.code] = 1; });
+        var k = 0;
+        Object.keys(CCl.EXPS).forEach(function (exp) {
+            if (has[exp] || !CCl.gateSteps(exp)) return;   // 한 화면 실험(단계를 열지 않음)은 예시 수업 없음
+            var ban = 1 + k % 3, code;
+            do { k++; code = ban + '-' + ('0000' + (100 + k)).slice(-4); } while (used[code]);
+            used[code] = 1;
+            out.push(CCl.EXPS[exp].team ? { exp: exp, ban: ban, n: 6, size: 1, code: code, team: true } : { exp: exp, ban: ban, n: 18, size: 3, code: code });
+        });
+        return out;
+    }
     var DEMO_TEAMS = ['번개', '별똥별', '우주선', '해바라기', '돌고래', '무지개'];
     var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜져요', '파장이 짧을수록 커요', '잘 모르겠어요', '측정할 때 손이 떨림', '온도 때문에', '그래프가 직선이라서'];
     function demoSeed(db) {
         var now = db.now(), until = new Date(now.getTime() + TTL_DAYS * 86400000), CCl = typeof window !== 'undefined' ? window.ClassCloud : null;
-        DEMO_CLASSES.forEach(function (d, k) {
+        demoClasses(CCl).forEach(function (d, k) {
             var space = demoPad(d.exp), four = d.code.split('-')[1];
             var groups = splitGroups(d.n, d.size).map(function (m, i) { return { jo: i + 1, code: d.ban + '-' + (i + 1) + '-' + four, size: m }; });
             var rec = { owner: DEMO_TEACHER.uid, classCode: d.code, ban: d.ban, nStudents: d.n, groupSize: d.size, exp: d.exp, groups: groups, aiLimit: AI.LIMIT_DEFAULT,
@@ -1602,7 +1664,7 @@
         var st = demoState;
         // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
         var a = String(body && body.action || '');
-        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|pageEditSave|pageEditReset)$/.test(a))
+        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset)$/.test(a))
             return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있어요 (만들기·저장·지우기는 진짜 화면에서).' });
         return st.core.handle(body, auth).then(function (r) {
             if (a === 'classLesson' && r && r.ok && r.lesson && r.lesson.q) demoAnswers(st.db, body.space || '', r.lesson);
@@ -1666,6 +1728,42 @@
                     lessonOpen: Array.isArray(d.lessonOpen) ? d.lessonOpen.slice(0, LESSON_OPEN_MAX) : [] });
             }) : null;
         } catch (e) { return null; }
+    }
+    /* 수업 문서를 실시간 연결과 따로 한 번 읽기 (Firestore REST, 규칙 그대로): 실시간 듣기가 멈춰 있어도 지금 장을 알 수 있게.
+       class-share 가 화면이 다시 켜질 때·20초마다(보이는 동안) 부름. 반환 모양은 watchClassDoc 의 cb 와 같음, 못 읽으면 null */
+    function restVal(v) {
+        if (!v || typeof v !== 'object') return null;
+        if ('stringValue' in v) return v.stringValue;
+        if ('integerValue' in v) return Number(v.integerValue);
+        if ('doubleValue' in v) return Number(v.doubleValue);
+        if ('booleanValue' in v) return !!v.booleanValue;
+        if ('timestampValue' in v) return new Date(v.timestampValue);
+        if ('mapValue' in v) { var f = (v.mapValue && v.mapValue.fields) || {}; return Object.keys(f).reduce(function (o, k) { o[k] = restVal(f[k]); return o; }, {}); }
+        if ('arrayValue' in v) return ((v.arrayValue && v.arrayValue.values) || []).map(restVal);
+        return null;
+    }
+    var REST_BASE = 'https://firestore.googleapis.com/v1/projects/' + FB_CONFIG.projectId + '/databases/(default)/documents/';
+    async function classDocNow(url) {
+        if (DEMO_ON || fakeUrl()) return null;
+        try {
+            var space = spaceOf(url); if (!space) return null;
+            var fb = await firebaseReady(), u = fb.auth().currentUser || await waitUser(fb);
+            if (!u) return null;
+            var tok = await u.getIdToken();
+            var res = await withTimeout(fetch(REST_BASE + 'labClasses/' + space, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' }), 10000);
+            if (!res.ok) return null;
+            return classDocFromRest(await res.json());
+        } catch (e) { return null; }
+    }
+    function classDocFromRest(json) {
+        var d = restVal({ mapValue: { fields: (json || {}).fields || {} } });
+        return { stage: d.stage == null ? null : Number(d.stage), setup: d.setup || null, done: d.done === true, lesson: lessonOut(d.lesson),
+            lessonOpen: Array.isArray(d.lessonOpen) ? d.lessonOpen.slice(0, LESSON_OPEN_MAX).map(String) : [] };
+    }
+    /* 폰 화면이 다시 켜졌을 때 class-share 가 부름: 실시간 연결을 다시 이음 (Firestore 를 아직 안 켰거나 가짜 서버면 아무 일 없음) */
+    async function liveRestart() {
+        if (DEMO_ON || fakeUrl() || !browserDb || !browserDb.restart) return false;
+        try { await browserDb.restart(); return true; } catch (e) { return false; }
     }
     async function watchClass(url, classCode, cb) {
         if (DEMO_ON) return null;
@@ -1762,8 +1860,8 @@
     return {
         AI: AI, aiCsv: aiCsv, reportCsv: reportCsv,
         VERSION: VERSION, TTL_DAYS: TTL_DAYS, SPACE_RE: SPACE_RE, JOIN_DAYS: JOIN_DAYS,
-        demo: { on: DEMO_ON, handle: demoHandle, user: DEMO_TEACHER },
-        core: core, memoryDb: memoryDb, firestoreDb: firestoreDb, lessonOut: lessonOut, call: call, watch: watch, watchClass: watchClass, watchClassDoc: watchClassDoc, STAGE_ALL: STAGE_ALL,
+        demo: { on: DEMO_ON, handle: demoHandle, user: DEMO_TEACHER, classes: demoClasses },
+        core: core, memoryDb: memoryDb, firestoreDb: firestoreDb, lessonOut: lessonOut, call: call, watch: watch, watchClass: watchClass, watchClassDoc: watchClassDoc, liveRestart: liveRestart, classDocNow: classDocNow, classDocFromRest: classDocFromRest, STAGE_ALL: STAGE_ALL,
         newSpace: newSpace, isSpace: isSpace, isLabUrl: isLabUrl, urlOf: urlOf, spaceOf: spaceOf, groupSpace: groupSpace, parseUrl: parseUrl, docKey: docKey,
         ensureUser: ensureUser, currentUser: currentUser, signInGoogle: signInGoogle, signOut: signOut, onUser: onUser, isTeacher: isTeacher,
         cleanTeamName: cleanTeamName, teamKey: teamKey, cleanSetup: cleanSetup, TEAM: TEAM,
