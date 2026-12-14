@@ -56,7 +56,7 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         const T = await ctx({ viewport: { width: 1280, height: 900 } }, 'T');
         await T.goto(ROOT + 'projects/class-teacher.html');
         await T.click('#btnLogin');
-        await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.click('#ctTabs button[data-tab="make"]');
+        await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.evaluate(() => window.ctMake.open());
         await T.selectOption('#inExp', 'rocket');
         assert.equal(await T.isVisible('#teamBox'), true, '팀 이름 입장 칸');
         assert.equal(await T.isVisible('#rowN'), false, '학생 수 칸은 숨김');

@@ -60,7 +60,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         const T = await ctx({ viewport: { width: 375, height: 800 } }, 'T');
         await T.goto(ROOT + 'projects/class-teacher.html');
         await T.click('#btnLogin');
-        await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.click('#ctTabs button[data-tab="make"]');
+        await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.evaluate(() => window.ctMake.open());
         await T.fill('#inBan', '2'); await T.fill('#inN', '4'); await T.fill('#inSize', '2'); await T.fill('#inAiLimit', '2');
         await T.selectOption('#inExp', 'malus');
         assert.match(await T.textContent('#preview'), /AI 질문 조마다 2번/);
@@ -234,7 +234,7 @@ test('보고서 AI: 가짜 조 코드·수업 전체 상한·한 기기가 조�
         });
         const T = await c.newPage(); T.on('pageerror', e => errors.push(e.message)); T.on('dialog', d => d.accept());
         await T.goto(ROOT + 'projects/class-teacher.html');
-        await T.click('#btnLogin'); await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.click('#ctTabs button[data-tab="make"]');
+        await T.click('#btnLogin'); await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.evaluate(() => window.ctMake.open());
         // 수업 하나: 조 2개, 조마다 한도 1 → 수업 전체 상한 2
         await T.fill('#inBan', '3'); await T.fill('#inN', '4'); await T.fill('#inSize', '2'); await T.fill('#inAiLimit', '1');
         await T.selectOption('#inExp', 'malus'); await T.click('#btnCreate'); await T.waitForSelector('#classOut:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); const r = document.getElementById('btnToRun'); if (r && r.offsetParent) { const m = /class=([a-z0-9]{24})/.exec(location.hash); location.hash = '#class=' + m[1] + '&view=run'; } }); await T.click('#btnStageAll'); await T.waitForFunction(() => /모든 단계를 열었어요/.test(document.getElementById('stageMsg').textContent));

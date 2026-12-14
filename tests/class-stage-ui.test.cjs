@@ -122,7 +122,7 @@ test('선생님이 여는 단계: 교사 진행 화면 → 학생 폰 둘 저절
         assert.equal(await O.locator('.cs-locked').count(), 0, '예전 수업은 모두 열림');
 
         // ---- 필름통 로켓 팀 ----
-        await T.click('#btnRunPopSet'); await T.click('#ctTabs button[data-tab="make"]');
+        await T.click('#btnRunPopSet'); await T.evaluate(() => window.ctMake.open());
         await T.selectOption('#inExp', 'rocket'); await T.fill('#inTeams', '4');
         await T.click('#btnCreate');
         await T.waitForSelector('#viewMain:not([hidden]) #classOut:not([hidden])');
