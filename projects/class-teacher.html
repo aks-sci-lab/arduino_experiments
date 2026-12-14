@@ -99,7 +99,9 @@
                     <div id="qr" class="ct-qr ct-qr-xl" aria-label="학생 연결 QR 코드"></div>
                 </div>
                 <div class="ct-joincol">
-                    <p class="ct-joinlbl">수업 코드</p>
+                    <!-- 들어온 학생(팀) 수 — 학생이 들어오면 바로 바뀜 (2026-12-12 선생님 "처음 qr코드 화면에 접속자 수 뜨게").
+                         '수업 코드' 줄 오른쪽에 두어 QR·'다음' 단추가 4K 에서도 한 화면에 그대로 -->
+                    <p class="ct-joinlbl ct-joinrow"><span>수업 코드</span><span class="ct-joined" id="outJoined" role="status" aria-live="polite" hidden></span></p>
                     <p class="ct-code ct-code-xl" id="outCode"></p>
                     <ol class="ct-joinsteps" aria-label="노트북으로 들어오기">
                         <li><span aria-hidden="true">💻</span> 주소창에 <b class="ct-host" id="joinHost">aks-sci-lab.web.app</b></li>
@@ -358,6 +360,7 @@
 <div id="bigQr" class="ct-bigqr" hidden role="dialog" aria-label="QR 크게 보기">
     <div id="bigQrImg"></div>
     <p class="ct-code" id="bigQrCode"></p>
+    <p class="ct-joined" id="bigQrJoined" hidden></p>
     <button id="btnBigClose">닫기</button>
 </div>
 

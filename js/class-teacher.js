@@ -222,7 +222,9 @@
         $('viewList').hidden = sub !== 'list';
         $('viewClass').hidden = sub === 'list';
         $('classOut').hidden = sub !== 'qr';
-        var live = sub === 'run' || sub === 'present';
+        $('watchMsg').hidden = sub === 'qr';   // 큰 QR 화면은 들어온 수만 (🟢 받은 시각 줄이 QR 을 아래로 밀지 않게)
+        // 큰 QR 화면도 학생 신호를 받음: 들어온 학생(팀) 수를 바로 보이려고 (2026-12-12)
+        var live = sub === 'run' || sub === 'present' || sub === 'qr';
         $('runPane').hidden = sub !== 'run';
         if (!$('runPop').hidden) { if (sub === 'present') $('runPane').hidden = false; else runPop(false); }   // 팝업으로 띄운 진행 상황은 발표 보기 동안만
         $('presentPane').hidden = sub !== 'present';
@@ -248,7 +250,7 @@
         if (main && live) startWatch(); else stopWatch();
         if (main && sub === 'present' && c) openPresent(c); else closePresent();
     }
-    function isLive() { return state.sub === 'run' || state.sub === 'present'; }
+    function isLive() { return state.sub === 'run' || state.sub === 'present' || state.sub === 'qr'; }
     $('btnToList').addEventListener('click', function () { $('doneMsg').textContent = ''; go('', 'list'); });
     $('btnShowQr').addEventListener('click', function () { var c = watched(); if (c) go(c.space, 'qr'); });
     // 큰 QR → '다음 →' (2026-11-23 선생님 '발표 보기를 첫 화면으로'): 단계 열기가 있는 실험은 🎬 발표 보기(그 단계 설명 장부터), 없으면 진행 화면
@@ -478,6 +480,7 @@
         paintQr($('qr'), link, 'M', '<p class="note">QR 을 만드는 도구를 불러오지 못했어요(인터넷 확인). 학생은 메인 페이지 → 학생으로 시작에서 수업 코드를 넣어도 돼요.</p>');
         paintQr($('cornerQrImg'), link, 'H');
         $('cornerCode').textContent = c.classCode;
+        renderJoined(state.last && state.lastSpace === c.space ? state.last : null);   // 다른 수업 숫자가 남지 않게
         state.shown = c;
     }
     $('btnCopy').addEventListener('click', async function () {
@@ -814,7 +817,7 @@
         if (c !== watched()) return;
         if (!r.ok) msg.innerHTML = '<span class="err">⚠️ ' + esc(r.error) + '</span>' + (state.last ? ' (마지막으로 받은 내용을 보여 줘요)' : '');
         else {
-            state.last = r;
+            state.last = r; state.lastSpace = c.space;
             msg.textContent = '🟢 ' + new Date().toLocaleTimeString('ko-KR') + ' · 학생이 움직이면 바로 바뀌어요';
             render(r);
             liveFor(c);
@@ -1489,7 +1492,21 @@
         download(fileBase(x) + '.json', JSON.stringify(o, null, 1), 'application/json');
         $('dlMsg').textContent = '✅ ' + x.r.items.length + '개 회차를 JSON 으로 내려받았어요 (자료 원본 포함).';
     });
+    // 큰 QR 화면·QR 화면 가득에 '들어온 학생 N / 전체' (팀 수업은 '들어온 팀 N / 자리') — 받은 classStatus 를 그대로 씀(따로 읽지 않음)
+    function renderJoined(st) {
+        var h = '';
+        if (st && st.mode === 'team') {
+            // 팀 이름을 정해 자리를 차지한 팀 (선생님이 자리를 푼 팀은 빼고) / 최대 팀 수
+            var n = (st.teams || []).filter(function (t) { return !t.free; }).length, max = (st.groups || []).length;
+            h = '👨‍👩‍👧 들어온 팀 <b>' + n + '</b>' + (max ? '<span class="ct-joined-of"> / ' + max + '팀</span>' : '');
+        } else if (st) {
+            var s = CC.summarize(st);
+            h = '🧑‍🎓 들어온 학생 <b>' + s.joined + '</b><span class="ct-joined-of"> / ' + s.total + '명</span>';
+        }
+        ['outJoined', 'bigQrJoined'].forEach(function (id) { var e = $(id); if (!e) return; e.innerHTML = h; e.hidden = !h; });
+    }
     function render(st) {
+        renderJoined(st);
         renderPresentBar();
         if (st.mode === 'team') { renderBoard(st); renderPop(); return; }
         var s = CC.summarize(st);
