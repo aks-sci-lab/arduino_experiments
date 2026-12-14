@@ -40,3 +40,22 @@ test('작업 안내가 새 방식을 가리킴', () => {
     assert.match(agents, /docs\/history\//);
     assert.ok(!/`docs\/HISTORY\.md` 맨 아래에 한 줄/.test(agents), "AGENTS.md 에 예전 방식('docs/HISTORY.md 맨 아래에 한 줄')이 남아 있음");
 });
+
+// 2026-12-15: 나누기(#260) 전에 갈라진 PR 을 합치다 예전 AGENTS.md(240KB — 구조 표·예전 규칙·진행 기록)가 통째로 되살아났다.
+// 모든 대화가 먼저 읽는 파일이라 길어지면 대화마다 느려지고, 예전 규칙이 지금 규칙과 어긋난다 → 다시 길어지면 여기서 막는다.
+test('AGENTS.md 는 짧게 둔다: 진행 기록 · 구조 표 · 같은 제목 두 번 없음', () => {
+    const agents = fs.readFileSync(path.join(REPO, 'AGENTS.md'), 'utf8');
+    const lines = agents.split('\n'), kb = Buffer.byteLength(agents) / 1000;
+    const how = ' — 긴 설명은 docs/STRUCTURE.md · docs/ui-rules.md 로, 진행 기록은 docs/history/ 로 옮겨 주세요.'
+        + ' 오래된 브랜치에 main 을 합치다 겹쳤으면 main 의 AGENTS.md 를 그대로 받고 자기 줄(파일 목록 한 줄)만 더합니다.';
+    assert.ok(lines.length <= 200, 'AGENTS.md 가 ' + lines.length + '줄 (200줄 안이어야 함)' + how);
+    assert.ok(kb <= 30, 'AGENTS.md 가 ' + kb.toFixed(0) + 'KB (30KB 안이어야 함)' + how);
+    const records = lines.filter(l => /^\s*- 20\d\d-\d\d(-\d\d)?[~:]/.test(l));
+    assert.deepEqual(records.map(l => l.slice(0, 60)), [], 'AGENTS.md 에 진행 기록 줄이 있음' + how);
+    assert.ok(!/^#+ 진행 기록/m.test(agents), "AGENTS.md 에 '진행 기록' 제목이 있음" + how);
+    const long = lines.filter(l => l.length > 1500);
+    assert.deepEqual(long.map(l => l.slice(0, 60)), [], 'AGENTS.md 에 1500자를 넘는 줄(구조 표의 긴 설명)이 있음' + how);
+    const heads = lines.filter(l => /^#{1,3} /.test(l)).map(l => l.replace(/\s*\(.*$/, '').trim());
+    const twice = heads.filter((h, i) => heads.indexOf(h) !== i);
+    assert.deepEqual(twice, [], 'AGENTS.md 에 같은 제목이 두 번 나옴 (예전 내용이 덧붙었는지 확인)' + how);
+});

@@ -547,6 +547,15 @@
         device: device, setDevice: setDevice, deviceSwitch: deviceSwitchTidy, tidyHead: tidyHead, DEVICE_NAME: DEV_NAME, present: PRESENT };
 })();
 
+/* 🌐 사이트 전체 고치기 (2026-12-14, js/site-edit.js): 사이트 관리 교사가 💬 AI 채팅에서 '사이트 전체'로 바꾼 낱말을 모든 페이지에 덮어씀.
+   메인·실험 페이지에서 그 파일을 받음 (문서 하나를 10분에 한 번 읽음, 시험·내 컴퓨터에서는 읽지 않음) */
+(function () {
+    if (!/(\/|\/index\.html|\/projects\/[a-z0-9-]+\.html)$/i.test(location.pathname)) return;
+    var me = document.currentScript && document.currentScript.src || '', base = me.replace(/lab-ui\.js[^/]*$/, '');
+    if (!base || window.SiteEdit) return;
+    var s = document.createElement('script'); s.src = base + 'site-edit.js'; (document.head || document.documentElement).appendChild(s);
+})();
+
 /* ✏️ 실험 페이지 글 고치기 (2026-12-09, js/page-edit.js): 주소에 ?pedit=1(선생님 편집) 또는 ?c=(수업으로 연 학생 화면)일 때만
    page-edit.js 를 불러옴 — 수업 없이 연 화면·다른 페이지는 아무것도 더 받지 않음. 저장소(lab-store.js)가 없는 페이지는 함께 불러옴 */
 (function () {

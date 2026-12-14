@@ -409,6 +409,18 @@ service cloud.firestore {
                             request.resource.data.ops is list && request.resource.data.ops.size() <= 200 &&
                             request.resource.data.updatedAt == request.time;
     }
+    // 🌐 사이트 전체 고치기 (2026-12-14, js/edit-chat.js · js/site-edit.js · js/lab-store.js siteEdit…): 문서 하나 siteEdits/site.
+    // 모든 방문자(로그인 전 학생 포함)가 페이지를 열 때 REST 로 하나 읽어 글자를 바꿈(글자로만, HTML 아님). 목록 불가. 쓰기·지우기는 사이트 관리 교사만. 교사 자료라 expireAt 없음
+    match /siteEdits/{id} {
+      allow get: if id == 'site';
+      allow delete: if id == 'site' && isTeacher(request);
+      allow create, update: if id == 'site' && isTeacher(request) &&
+                            request.resource.data.keys().hasOnly(['v', 'words', 'pages', 'updatedAt']) &&
+                            request.resource.data.v == 1 &&
+                            request.resource.data.words is list && request.resource.data.words.size() <= 100 &&
+                            request.resource.data.pages is map && request.resource.data.pages.size() <= 60 &&
+                            request.resource.data.updatedAt == request.time;
+    }
     match /labClassCodes/{code} {
       // 찾기 기간(joinUntil, 만든 뒤 2일 또는 주인이 다시 연 뒤 2일)이 지나면 못 읽음: 코드를 훑어 공간 id 를 알아내지 못하게
       //  주인 교사는 기간이 지나도 읽음 (2026-12-11 선생님 '지우려고 하니까 권한 없음' — 만든 지 2일 넘은 수업을 지울 때 이 문서를 읽어야 함)
