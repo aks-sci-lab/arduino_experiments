@@ -2,3 +2,4 @@
   - 고친 것: 예전 부분을 지움(지운 진행 기록 193줄은 `docs/HISTORY.md` 에, 구조 표 줄은 `docs/STRUCTURE.md` 에 모두 있는 것을 줄마다 확인). 새 내용이던 #257 기록 한 줄은 `docs/history/2026-12-15-assess-plan.md` 로 옮김. 빠져 있던 📝 평가 계획서의 '파일 목록' 줄 · `docs/STRUCTURE.md` 줄을 더함.
   - 다시 생기지 않게: `tests/history-files.test.cjs` 에 'AGENTS.md 는 짧게 둔다'(200줄 · 30KB 안, 진행 기록 줄 · 1500자 넘는 줄 · 같은 제목 두 번 없음) — PR 자동 시험이 막음. `AGENTS.md` 작업 순서 7번과 스킬 `merge-deploy-check` 에 '겹치면 main 것을 그대로 받고 자기 줄만 더한다'.
   - 사이트 파일은 바꾸지 않음(문서 · 시험 · 스킬만).
+  - 함께 고친 것(이 PR 의 첫 자동 시험에서 드러남): '카메라 화면 시험 (3/3)' 이 시험은 하나도 돌지 않고 빨간 표시 — 브라우저를 까는 단계의 `apt-get update` 가 GitHub 러너에 미리 들어 있는 `packages.microsoft.com` 저장소의 `403 Forbidden` 에 멈춤(같은 때 다른 다섯 일은 통과). `.github/workflows/pr-tests.yml` 의 브라우저 설치를 그 저장소 목록을 치우고 세 번까지 해 보게 바꿈(`tests/run-tests.test.cjs` 가 검사), `docs/DEPLOY.md` 에 알아보는 법 한 줄.

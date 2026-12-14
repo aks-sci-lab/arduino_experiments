@@ -18,6 +18,7 @@ PR 을 올리거나 고칠 때마다 GitHub 이 시험을 모두 돌려 본다(`
 - 돌리는 것: 계산 시험(+파이썬 시험), 화면 시험(셋으로 나눠 함께), 카메라 화면 시험(카메라를 쓰는 시험, 셋으로 나눠 하나씩), 규칙 시험(Firestore 에뮬레이터). 모두 통과해야 마지막 **시험 통과** 가 초록(✔)이 된다.
 - GitHub 은 PR 을 그때의 `main` 과 합친 상태로 시험한다. 시험이 돈 뒤 `main` 이 바뀌었으면 PR 화면의 **Update branch** 를 누르면 다시 돈다.
 - 실패(✖)면: PR 화면 아래 실패한 줄의 **Details** → 빨간 ✖ 가 붙은 시험 파일 이름과 출력이 보인다. AI 대화에 "PR ○○ 시험 실패 고쳐 줘" 라고 하면 된다.
+- 실패한 줄의 Details 에 시험 이름 없이 `Failed to install browsers`·`403 Forbidden` 만 보이면 시험이 아니라 GitHub 쪽 준비(브라우저 설치)가 실패한 것이다. 2026-12-15 부터 자동으로 세 번까지 다시 해 보며, 그래도 실패하면 그 줄의 **Re-run failed jobs** 를 한 번 누른다.
 - 같은 시험을 PC 에서: `node tools/run-tests.cjs all` (하나만: `calc`·`ui`·`heavy`·`rules`).
 - 도구 버전(Playwright, firebase-tools 등)은 `pr-tests.yml` 맨 위 `env` 에서만 정한다.
 
