@@ -25,7 +25,9 @@ test('규칙: 사이트 전체 고치기 siteEdits (에뮬레이터)', { skip, t
         assert.equal((await A({ action: 'siteEditSave', words, pages })).ok, true, '관리 교사는 저장');
         const got = await A({ action: 'siteEditGet' });
         assert.deepEqual(got.words, words); assert.equal(got.pages['planck-led'].length, 1);
-        await assert.rejects(T2({ action: 'siteEditSave', words: [], pages: { 'planck-led': [] } }), /permission|insufficient/i, '다른 선생님은 못 씀');
+        const r2 = await T2({ action: 'siteEditSave', words: [{ from: '오차', to: '틀림' }] }).catch(e => ({ ok: false, error: String(e && e.message || e) }));
+        assert.equal(r2.ok, false, '다른 선생님은 못 씀');
+        assert.deepEqual((await A({ action: 'siteEditGet' })).words, words, '다른 선생님 시도 뒤에도 그대로');
         const ts = firebase.default.firestore.FieldValue.serverTimestamp();
         const d = (uid, prov, p) => ctx(uid, prov).firestore().doc(p);
         const ok = { v: 1, words: [], pages: {}, updatedAt: ts };
