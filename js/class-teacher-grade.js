@@ -23,7 +23,8 @@
     function msg(t, err) { var m = $('grMsg'); m.className = 'note' + (err ? ' err' : ''); m.textContent = t || ''; }
 
     // 같은 조·같은 번호 = 한 학생. 번호 없는 예전 보고서는 기기마다 따로
-    function seatsOf(reports, asks) {
+    function seatsOf(reports, asks, defs) {
+        defs = defs || [];
         var m = {}, order = [];
         reports.forEach(function (r) {
             var uid = String(r.id).split('~')[1] || '';
@@ -38,6 +39,11 @@
             var uids = L.map(function (x) { return String(x.id).split('~')[1] || ''; });
             s.paste = { n: 0, big: 0 }; L.forEach(function (x) { var p = x.paste || {}; s.paste.n += Number(p.n) || 0; s.paste.big += Number(p.big) || 0; });
             s.asks = asks.filter(function (q) { return q.group === s.group && q.uid && uids.indexOf(q.uid) >= 0; });
+            // 🎓 디펜스: 이 학생 보고서들 가운데 답이 가장 많은 것 (같으면 마친 것). 디펜스에서 막은 붙여넣기도 감점에 더함
+            var ids = L.map(function (x) { return x.id; }), AD = window.AssessDefense;
+            s.def = defs.filter(function (d) { return ids.indexOf(d.id) >= 0; }).sort(function (a, b) {
+                return (AD ? AD.answered(b) - AD.answered(a) : 0) || (b.status === 'done') - (a.status === 'done'); })[0] || null;
+            if (s.def) s.paste.n += Number(s.def.paste) || 0;
             return s;
         }).sort(function (a, b) { return a.jo - b.jo || (a.num || 99) - (b.num || 99); });
     }
@@ -62,8 +68,9 @@
         $('grPlan').innerHTML = (st.planMine ? '📝 내 평가 계획서' : '📝 기본 채점 기준표 (평가 계획서를 저장하지 않았어요 — ⚙ 설정 → 📝 평가 계획서)') +
             ' · 요소 ' + st.plan.items.length + '개 · 만점 ' + AP.total(st.plan) + '점 · 붙여넣기 1회 −' + esc(st.plan.deduct.per) + '점 (최대 −' + esc(st.plan.deduct.max) + ')';
         var a = await call(c.space, { action: 'aiList' }), r = await call(c.space, { action: 'reportList' }), g = await call(c.space, { action: 'gradeList' });
+        var df = await call(c.space, { action: 'defenseList' });
         if (!a.ok || !r.ok || !g.ok) { msg('⚠️ ' + (a.error || r.error || g.error), true); return; }
-        st.asks = a.asks; st.seats = seatsOf(r.reports, a.asks); st.grades = {};
+        st.asks = a.asks; st.seats = seatsOf(r.reports, a.asks, df.ok ? df.defenses : []); st.grades = {};
         g.grades.forEach(function (x) { var d = AG.unpack(x.data); if (d && d.grade) st.grades[x.id] = { status: x.status, grade: d.grade, cancel: Number(d.cancel) || 0, rep: d.rep || '', at: x.updatedAt }; });
         msg(st.seats.length ? '학생 ' + st.seats.length + '명 · 제출 ' + st.seats.filter(function (s) { return s.submitted; }).length + '명' : '아직 보고서가 없어요.');
         renderRows();
@@ -76,7 +83,7 @@
             st.seats.map(function (s) {
                 var g = gOf(s), t = g ? AG.totals(st.plan, g.grade, s.paste, g.cancel) : null, pn = s.paste.n + s.paste.big;
                 return '<tr class="' + (s.id === st.sel ? 'on' : '') + '"><td><button type="button" class="secondary ct-gr-pick" data-gr="' + esc(s.id) + '">' + esc(s.jo) + '조 ' + (s.num ? esc(s.num) + '번' : '(번호 없음)') + '</button></td>' +
-                    '<td>' + (s.submitted ? '✅ 제출' : '✏️ 쓰는 중') + (pn ? ' · ⚠️📋' + pn : '') + '</td><td>' + (rowState(s) || '–') + '</td>' +
+                    '<td>' + (s.submitted ? '✅ 제출' : '✏️ 쓰는 중') + (s.def ? ' · 🎓' + (s.def.status === 'done' ? '✅' : '…') : '') + (pn ? ' · ⚠️📋' + pn : '') + '</td><td>' + (rowState(s) || '–') + '</td>' +
                     '<td>' + (t ? t.total + ' / ' + t.max + (t.open ? ' (' + t.open + ' 남음)' : '') : '–') + '</td></tr>';
             }).join('') + '</tbody></table>' : '';
     }
@@ -85,10 +92,10 @@
     // ---------- AI 채점 ----------
     async function gradeOne(s) {
         if (!keyNow() || !modelNow()) return { ok: false, error: '위 🔑 API 키·모델을 먼저 넣어 주세요.' };
-        var pr = AG.buildPrompt(st.plan, s.rep, s.asks, expName(st.cls));
+        var pr = AG.buildPrompt(st.plan, s.rep, s.asks, expName(st.cls), s.def);
         var res = await RA.callAI({ provider: provNow(), model: modelNow(), key: keyNow(), system: pr.system, user: pr.user, maxTokens: pr.maxTokens, timeoutMs: 120000 });
         if (!res.ok) return { ok: false, error: res.error };
-        var p = AG.parseAnswer(res.text, st.plan, s.rep, s.asks);
+        var p = AG.parseAnswer(res.text, st.plan, s.rep, s.asks, s.def);
         if (!p.ok) return p;
         var old = gOf(s), cancel = old ? old.cancel : 0;
         var sv = await save(s, p.grade, cancel, 'ai');
@@ -151,7 +158,12 @@
             (pn ? ' · 감점에서 뺄 횟수 <input type="number" id="grCancel" min="0" max="' + pn + '" value="' + esc(cancel) + '" aria-label="감점에서 뺄 횟수"> <small>(학생 말을 듣고 정당한 입력이면)</small>' : '') + '</div>';
         var text = '<details class="ct-gr-text"><summary>📄 보고서 글 보기</summary>' + Object.keys(s.rep.sections || {}).map(function (k) {
             return '<h4>' + esc(secName(k)) + '</h4><p>' + esc(s.rep.sections[k] || '(비어 있음)').replace(/\n/g, '<br>') + '</p>'; }).join('') + '</details>';
-        el.innerHTML = head + '<div id="grTot" class="ct-gr-total"></div>' + items + marks + paste + text +
+        var AD = window.AssessDefense, hasDefItem = st.plan.items.some(function (it) { return it.kind === 'defense'; });
+        var def = s.def && AD ? '<details class="ct-gr-text ct-gr-def"' + (hasDefItem ? ' open' : '') + '><summary>🎓 AI 디펜스 — ' + (s.def.status === 'done' ? '✅ 마침' : '진행 중') + ' · 답 ' + AD.answered(s.def) + '개' +
+            (s.def.paste ? ' · 📋 막은 붙여넣기 ' + esc(s.def.paste) + '번' : '') + '</summary><ol>' + AD.turns(s.def).map(function (x) {
+                return '<li><b>🤖 ' + esc(x.q) + '</b><br>' + (x.a ? (x.how === 'say' ? '🎤 ' : '⌨️ ') + esc(x.a).replace(/\n/g, '<br>') : '<span class="note">(답 없음)</span>') + '</li>'; }).join('') + '</ol></details>' :
+            hasDefItem ? '<p class="note">🎓 이 학생은 아직 AI 디펜스를 하지 않았어요.</p>' : '';
+        el.innerHTML = head + '<div id="grTot" class="ct-gr-total"></div>' + items + marks + paste + def + text +
             '<div class="ct-row ct-gr-btns"><button type="button" id="grSave" class="secondary">💾 초안으로 저장</button><button type="button" id="grDone" class="good">✅ 확정</button>' +
             '<button type="button" id="grRedo" class="secondary">🤖 이 학생 다시 AI 채점</button></div><p id="grDMsg" class="note" role="status" aria-live="polite"></p>';
         showTotal();

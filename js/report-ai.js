@@ -333,6 +333,8 @@
 
     // ---------- 학생 화면 ----------
     var POLL_MS = 4000, SAVE_MS = 2500, WAIT_WARN_MS = 90000;
+    // 🎓 AI 디펜스(js/report-defense.js)는 수업에서 최종 제출한 뒤에만 이 파일 옆에서 불러옴
+    var SELF_SRC = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
     function init(opts) {
         opts = opts || {};
         if (typeof document === 'undefined') throw new Error('ReportAI.init 은 브라우저에서만');
@@ -415,6 +417,7 @@
             '<section class="tab-panel rai-sec" data-tab="submit"><p class="rai-note" id="rai-save"></p>' +
             '<div class="rai-row"><button type="button" class="rai-btn good" id="rai-submit">📤 최종 제출</button><button type="button" class="rai-btn secondary" id="rai-print">🖨️ 인쇄 (PDF)</button></div>' +
             '<p class="rai-note" id="rai-smsg" role="status" aria-live="polite"></p>' +
+            '<div class="rai-def" id="rai-def" hidden></div>' +
             '<p class="rai-note">최종 제출하면 더는 고칠 수 없어요(선생님이 다시 열어 주면 고칠 수 있어요). 인쇄 창에서 <b>PDF 로 저장</b>을 고르면 파일로 낼 수 있어요.</p></section>';
         var $m = function (sel) { return mount.querySelector(sel); };
         var tabs = window.LabUI && LabUI.initTabs ? LabUI.initTabs($m('#rai-tabs'), { key: 'report-ai:' + exp, onShow: function (t) { run.tab = t; renderCalc(); } }) : null;
@@ -596,6 +599,22 @@
             $m('#rai-p-' + key).value = ''; st.prompts[key] = ''; saveLocal();
             await poll(true);
         }
+        // 🎓 AI 디펜스: 처음 필요할 때 js/assess-defense.js · js/report-defense.js 를 불러 붙임
+        function loadJs(name) {
+            return new Promise(function (ok, bad) {
+                var src = SELF_SRC ? SELF_SRC.replace(/report-ai\.js(\?.*)?$/, name) : '../js/' + name;
+                var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+            });
+        }
+        function defense(desk) {
+            if (run.def) { run.def.refresh(desk); return; }
+            if (run.defLoading) return;
+            run.defLoading = true;
+            (window.AssessDefense ? Promise.resolve() : loadJs('assess-defense.js')).then(function () { return window.ReportDefense ? null : loadJs('report-defense.js'); }).then(function () {
+                run.def = window.ReportDefense.attach({ el: $m('#rai-def'), ctx: ctx, call: call });
+                run.def.refresh(desk);
+            }).catch(function () { run.defLoading = false; });
+        }
         async function saveVerify(id) {
             var c = ctx(); if (c.why) return;
             var t = mount.querySelector('textarea[data-vid="' + id + '"]'), m = mount.querySelector('[data-vmsg="' + id + '"]');
@@ -615,6 +634,7 @@
                 if (!run.loadedServer) await loadServer(c);
                 else if (st.submitted && Date.now() - (run.repCheck || 0) > 20000) await loadServer(c);
                 render();
+                if (st.submitted) defense(r.ok ? r.desk : null); else if (run.def) $m('#rai-def').hidden = true;
             } else renderStatus(), renderButtons();
             run.timer = setTimeout(function () { poll(false); }, POLL_MS);
         }

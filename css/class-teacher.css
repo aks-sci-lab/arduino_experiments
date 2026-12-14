@@ -603,3 +603,4 @@ html.ct-sheet-on { overflow: hidden; }
     .ct-gr-detail { max-height: calc(92vh - 140px); overflow: auto; padding-right: 4px; }
     .ct-gr-list { max-height: calc(92vh - 140px); overflow: auto; }
 }
+.ct-ai-def { margin: .4em 0; } .ct-ai-def li { margin: .3em 0; overflow-wrap: anywhere; } .ct-gr-def li { margin: .3em 0; }

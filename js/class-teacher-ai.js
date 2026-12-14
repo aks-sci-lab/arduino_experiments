@@ -5,10 +5,12 @@
    - 조마다 한도(수업 만들 때 정함, 기본 20): 답한(done) 질문 수로 셈. 넘으면 '한도 넘음'으로 답
    - 1분마다 '선생님 화면 켜짐' 신호(aiDesk/status) → 학생 화면에 🟢
    - 조별 보고서·AI 기록 보기, CSV(보고서·AI 기록)·JSON 내려받기 (프롬프트·답·검증 메모 포함)
+   - 🎓 AI 디펜스(2026-12-14, 켜 두면): 최종 제출한 학생이 시작한 디펜스마다 그 보고서·앞 답을 읽고 다음 질문을 만듦(js/assess-defense.js),
+     질문 AD.LIM.QN 개에 다 답하면 마침. 점수는 📝 채점(js/class-teacher-grade.js)에서
    계산·요청 모양·프롬프트는 js/report-ai.js 에 있다. */
 (function () {
     'use strict';
-    var RA = window.ReportAI, LS = window.LabStore, CC = window.ClassCloud;
+    var RA = window.ReportAI, LS = window.LabStore, CC = window.ClassCloud, AD = window.AssessDefense;
     var $ = function (id) { return document.getElementById(id); };
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var TICK_MS = 3000, BEAT_MS = 60000, MAX_CLASSES = 12;
@@ -55,6 +57,13 @@
         Object.keys(state.beats).forEach(function (k) { state.beats[k].at = 0; });   // 바로 켜짐/꺼짐 신호
         state.pauseUntil = 0; renderDesk(); tick();
     });
+    $('aiDefense').checked = get(ls, 'defense') === '1';
+    $('aiDefense').addEventListener('change', function () {
+        put(ls, 'defense', $('aiDefense').checked ? '1' : '0');
+        Object.keys(state.beats).forEach(function (k) { state.beats[k].at = 0; });   // 학생 화면에 바로 알림
+        renderDesk(); tick();
+    });
+    function defenseOn() { return !!(AD && $('aiDefense').checked); }
     $('aiTest').addEventListener('click', async function () {
         var m = $('aiTestMsg'), p = prov();
         m.className = 'note'; m.textContent = '⏳ 키를 시험하는 중…';
@@ -81,6 +90,7 @@
         el.className = 'ct-status ' + (why ? 'warn' : 'ok');
         el.innerHTML = why ? '⏸ AI 답하기 멈춤 — ' + esc(why) :
             '🟢 AI 답하기 켜짐 — ' + esc(RA.PROVIDERS[prov()].name) + ' · ' + esc($('aiModel').value.trim()) + ' · 내 수업 ' + n + '개의 질문을 받고 있어요. <b>이 화면(탭)을 닫으면 멈춰요.</b>' +
+            (defenseOn() ? '<br>🎓 AI 디펜스 받는 중' + (state.defAsked ? ' — 이번에 만든 디펜스 질문 ' + state.defAsked + '개' : '') : '') +
             (state.answered ? '<br>이번에 답한 질문 ' + state.answered + '개' : '') + (state.lastErr ? '<br><span class="err">마지막 오류: ' + esc(state.lastErr) + '</span>' : '');
     }
 
@@ -101,7 +111,7 @@
             for (var i = 0; i < list.length; i++) {
                 var c = list[i], b = state.beats[c.space];
                 if (on ? (!b || !b.on || now - b.at > BEAT_MS) : (b && b.on)) {
-                    var rb = await call(c.space, { action: 'aiDeskBeat', on: on, provider: prov(), model: $('aiModel').value.trim() });
+                    var rb = await call(c.space, { action: 'aiDeskBeat', on: on, defense: defenseOn(), provider: prov(), model: $('aiModel').value.trim() });
                     if (rb.ok) state.beats[c.space] = { on: on, at: now };
                 }
             }
@@ -120,6 +130,7 @@
             queue.sort(function (a, b) { return String(a.q.createdAt).localeCompare(String(b.q.createdAt)); });
             for (var k = 0; k < queue.length && ready() && !(state.pauseUntil && Date.now() < state.pauseUntil); k++) await answer(queue[k]);
             if (queue.length) { renderDesk(); if (state.view) renderView(); }
+            if (defenseOn()) await defenseWork(list);
         } finally { state.busy = false; }
     }
     // 선생님 요금 지키기: 규칙은 조 코드 '모양'만 보므로, 부르기 전에 여기서 세 번 막는다
@@ -179,6 +190,50 @@
         }
     }
 
+    // ---------- 🎓 AI 디펜스: 기다리는 디펜스마다 다음 질문 만들기 ----------
+    state.defFail = {}; state.defAsked = 0; state.defenses = {};
+    async function defenseWork(list) {
+        var now = Date.now(), queue = [];
+        for (var j = 0; j < list.length; j++) {
+            var r = await call(list[j].space, { action: 'defenseList' });
+            if (!r.ok) continue;
+            state.defenses[list[j].space] = r.defenses;
+            r.defenses.forEach(function (d) {
+                var stale = d.status === 'busy' && d.busyAt && now - Date.parse(d.busyAt) > 3 * 60000;
+                if (d.status === 'wait' || stale) queue.push({ c: list[j], d: d, qn: r.qn || AD.LIM.QN });
+            });
+        }
+        queue.sort(function (a, b) { return String(a.d.updatedAt).localeCompare(String(b.d.updatedAt)); });
+        var reps = {};
+        for (var k = 0; k < queue.length && ready() && defenseOn() && !(state.pauseUntil && Date.now() < state.pauseUntil); k++) {
+            var x = queue[k];
+            if (!reps[x.c.space]) { var rr = await call(x.c.space, { action: 'reportList' }); reps[x.c.space] = rr.ok ? rr.reports : []; }
+            await defenseAsk(x, reps[x.c.space]);
+        }
+        if (queue.length) { renderDesk(); if (state.view) renderView(); }
+    }
+    async function defenseAsk(x, reports) {
+        var c = x.c, d = x.d, qn = x.qn;
+        var cl = await call(c.space, { action: 'defenseClaim', id: d.id });
+        if (!cl.ok) return;
+        if (AD.answered(d) >= qn) { await call(c.space, { action: 'defenseNext', id: d.id, done: true, end: AD.END_TEXT }); return; }
+        var rep = reports.filter(function (r) { return r.id === d.id; })[0];
+        if (!rep || !rep.submitted) { await call(c.space, { action: 'defenseNext', id: d.id, status: 'error', error: '최종 제출한 보고서를 찾지 못했어요. 선생님께 말해 주세요.' }); return; }
+        var pr = AD.buildAsk(rep, d, await expNameFor(d.exp), qn);
+        var res = await RA.callAI({ provider: prov(), model: $('aiModel').value.trim(), key: keyNow(), system: pr.system, user: pr.user, maxTokens: pr.maxTokens });
+        var pq = res.ok ? AD.parseQuestion(res.text) : null;
+        if (pq && pq.ok) {
+            await call(c.space, { action: 'defenseNext', id: d.id, q: pq.q });
+            state.defAsked++; state.lastErr = ''; delete state.defFail[d.id];
+            return;
+        }
+        state.lastErr = res.ok ? pq.error : res.error;
+        if (!res.ok && (!res.status || res.status === 401 || res.status === 403 || res.status === 429 || res.status >= 500)) state.pauseUntil = Date.now() + 30000;   // 키·한도·인터넷 → 쉬었다 다시
+        else state.defFail[d.id] = (state.defFail[d.id] || 0) + 1;
+        if ((state.defFail[d.id] || 0) >= 3) await call(c.space, { action: 'defenseNext', id: d.id, status: 'error', error: 'AI 가 질문을 만들지 못했어요. 선생님께 말해 주세요.' });
+        else await call(c.space, { action: 'defenseNext', id: d.id, status: 'wait' });
+    }
+
     // ---------- 보기: 조별 보고서·AI 기록 ----------
     function renderViewSel() {
         var s = $('aiView');
@@ -194,9 +249,9 @@
         var c = viewClass(), m = $('aiViewMsg');
         if (!c) { $('aiGroups').innerHTML = ''; m.textContent = state.user ? '① 에서 수업을 먼저 만들어 주세요.' : '구글 로그인을 해 주세요.'; return; }
         m.className = 'note'; m.textContent = '⏳ 불러오는 중…';
-        var a = await call(c.space, { action: 'aiList' }), r = await call(c.space, { action: 'reportList' });
+        var a = await call(c.space, { action: 'aiList' }), r = await call(c.space, { action: 'reportList' }), df = await call(c.space, { action: 'defenseList' });
         if (!a.ok || !r.ok) { m.className = 'note err'; m.textContent = '⚠️ ' + (a.error || r.error); return; }
-        state.viewAsks = a.asks; state.reports = r.reports; state.viewLimit = a.limit;
+        state.viewAsks = a.asks; state.reports = r.reports; state.viewLimit = a.limit; state.viewDef = df.ok ? df.defenses : [];
         m.textContent = '🕘 ' + new Date().toLocaleTimeString('ko-KR') + ' 에 불러옴';
         renderView();
     }
@@ -242,7 +297,7 @@
                 var ex = r.external || {};
                 return '<div class="ct-ai-rep"><h3>📝 보고서 — ' + (r.num ? r.num + '번 · ' : '') + (r._other ? '<span class="note">(같은 학생의 앞 기기)</span> ' : '') + '기기 ' + esc(String(r.device || '').slice(-4).toUpperCase() || '?') + ' · ' + (r.submitted ? '✅ 최종 제출 ' + esc(r.submittedAt ? new Date(r.submittedAt).toLocaleString('ko-KR') : '') +
                         ' <button class="secondary" data-reopen-rep="' + esc(r.id) + '">🔓 다시 열기</button>' : '✏️ 쓰는 중 (마지막 저장 ' + esc(r.updatedAt ? new Date(r.updatedAt).toLocaleTimeString('ko-KR') : '') + ')') + '</h3>' +
-                    pasteLine(r) + Object.keys(r.sections).map(function (k) { return '<p><b>' + esc(secName(k)) + '</b><br>' + (esc(r.sections[k]).replace(/\n/g, '<br>') || '<span class="note">(비어 있음)</span>') + '</p>'; }).join('') +
+                    pasteLine(r) + defenseHtml(r.id) + Object.keys(r.sections).map(function (k) { return '<p><b>' + esc(secName(k)) + '</b><br>' + (esc(r.sections[k]).replace(/\n/g, '<br>') || '<span class="note">(비어 있음)</span>') + '</p>'; }).join('') +
                     (ex.prompt || ex.adopted || ex.verify ? '<p><b>외부 AI 기록</b><br>프롬프트: ' + esc(ex.prompt) + '<br>채택: ' + esc(ex.adopted) + '<br>검증·고친 점: ' + esc(ex.verify) + '</p>' : '') + '</div>';
             }).join('') : '<p class="note">아직 보고서를 저장한 기기가 없어요.</p>') +
             '<h3>🤖 AI 기록 (' + asks.length + '개)</h3>' +
@@ -255,11 +310,27 @@
                     (q.verify ? '<p>✍️ <b>검증·수정 메모</b>: ' + esc(q.verify).replace(/\n/g, '<br>') + '</p>' : '') + '</div>';
             }).join('') : '<p class="note">아직 AI 질문이 없어요.</p>');
     }
+    // 🎓 디펜스 기록 (보고서 하나에 하나). 점수는 📝 채점에서
+    function defenseHtml(rid) {
+        var d = (state.viewDef || []).filter(function (x) { return x.id === rid; })[0];
+        if (!d) return '';
+        var t = AD ? AD.turns(d) : [], st = { wait: '⏳ 질문 기다림', busy: '⏳ 질문 만드는 중', ask: '✍️ 학생이 답하는 중', done: '✅ 마침', error: '⚠️ ' + d.error }[d.status] || d.status;
+        return '<details class="ct-ai-def"><summary>🎓 AI 디펜스 — ' + esc(st) + ' · 답 ' + (AD ? AD.answered(d) : 0) + '개' + (d.paste ? ' · ⚠️📋 ' + d.paste : '') + '</summary><ol>' +
+            t.map(function (x) { return '<li><b>🤖 ' + esc(x.q) + '</b><br>' + (x.a ? (x.how === 'say' ? '🎤 ' : '⌨️ ') + esc(x.a).replace(/\n/g, '<br>') : '<span class="note">(아직 답 없음)</span>') + '</li>'; }).join('') + '</ol>' +
+            '<button class="secondary" data-def-reset="' + esc(d.id) + '">↺ 디펜스 처음부터 다시</button></details>';
+    }
     $('aiGroups').addEventListener('click', function (e) {
         var b = e.target.closest('button[data-aig]'); if (!b) return;
         state.viewGroup = b.dataset.aig; renderGroup(); $('aiGroupDetail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     $('aiGroupBody').addEventListener('click', async function (e) {
+        var rs = e.target.closest('button[data-def-reset]');
+        if (rs) {
+            if (!confirm('이 학생의 디펜스 기록을 지우고 처음부터 다시 하게 할까요? (질문·답이 지워져요)')) return;
+            var x = await call(state.view, { action: 'defenseReset', id: rs.dataset.defReset });
+            if (!x.ok) { alert(x.error); return; }
+            loadView(); return;
+        }
         var b = e.target.closest('button[data-reopen-rep]'); if (!b) return;
         if (!confirm('이 보고서를 학생이 다시 고칠 수 있게 열까요?')) return;
         var r = await call(state.view, { action: 'reportReopen', id: b.dataset.reopenRep });

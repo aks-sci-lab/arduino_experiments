@@ -69,6 +69,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `projects/lesson-editor.html` — 📖 수업 자료 편집
 - `js/report-ai.js`, `css/report-ai.css`, `js/class-teacher-ai.js` — 보고서 쓰기 · AI 피드백
 - `js/assess-grade.js`, `js/class-teacher-grade.js` — 📝 보고서 채점(AI 초안 → 선생님 확정)
+- `js/assess-defense.js`, `js/report-defense.js` — 🎓 AI 디펜스(학생 한 명씩 AI 가 질문, 교사 화면 ③ 이 질문 만듦)
 - `projects/class-teacher.html` — 수업 연결
 - `projects/assess.html`, `js/assess.js`, `js/assess-plan.js`, `css/assess.css` — 📝 평가 계획서 · 채점 기준표(교사)
 - `js/class-board.js` — 📺 전자칠판 연결(로그인 없이 연결 번호 → 선생님 폰 승인)
