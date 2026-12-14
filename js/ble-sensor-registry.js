@@ -128,6 +128,15 @@
         badge: '표준'
     };
 
+    // 사이언스큐브 온도 센서(블루투스 이름 SC…, WL100T) — js/sciencecube.js 를 페이지가 불러왔을 때만 목록에 넣는다
+    var BUILTIN_SC_TEMP = {
+        id: 'builtin:sc-temp',
+        kind: 'sciencecube',
+        mode: 'sc-temp',
+        name: '사이언스큐브 온도 센서 (SC)',
+        badge: '내장'
+    };
+
     // 실험 화면의 드롭다운에 띄울 무선 센서 목록 구성
     // 순서: 1) 해석 도구에서 이 실험에 체크해 등록한 센서들 2) 라즈베리파이 피코 환경 센서 3) (선택) Vernier·표준 BLE 자동
     async function loadOptionsFor(expId, opts) {
@@ -146,6 +155,7 @@
                 decoder: m.decoder
             };
         });
+        if (opts.includeScienceCube && root && root.ScienceCubeSensor) options.push(Object.assign({}, BUILTIN_SC_TEMP));
         if (opts.includePico !== false) options.push(Object.assign({}, BUILTIN_PICO));
         if (opts.includeAutoStd) options.push(Object.assign({}, BUILTIN_AUTO_STD));
         return { options: options, cloudCount: cloud.length, localCount: local.length, allMerged: merged };
@@ -466,12 +476,55 @@
         };
     }
 
+    // 사이언스큐브: js/sciencecube.js 의 연결을 이 목록의 핸들 모양({ deviceName, channelLabel, disconnect })으로 감싼다
+    function connectScienceCube(option, cb) {
+        var SC = root && root.ScienceCubeSensor;
+        if (!SC) return Promise.reject(new Error('사이언스큐브 연결 코드를 불러오지 못했습니다. 페이지를 새로고침하세요.'));
+        var reason = SC.unsupportedReason();
+        if (reason) return Promise.reject(new Error(reason));
+        var kind = SC.KINDS[option.mode || 'sc-temp'];
+        return new Promise(function (resolve, reject) {
+            var settled = false, conn = null, lastStatus = '', byUser = false;
+            var done = function (fn, arg) { if (!settled) { settled = true; fn(arg); } };
+            conn = SC.create({
+                mode: option.mode || 'sc-temp',
+                rate: String(Math.max(200, cb.intervalMs || 1000)),
+                onStatus: function (text) {
+                    lastStatus = text;
+                    // 연결된 뒤에는 ⚠ 알림만 넘긴다 (값을 받는 중이라는 글로 '✅ 연결됨' 줄을 덮지 않게)
+                    if (cb.onStatus && (!settled || /^⚠/.test(text))) cb.onStatus(text);
+                },
+                onModel: function (info) {
+                    done(resolve, {
+                        deviceName: '사이언스큐브 ' + (info.code || kind.model),
+                        channelLabel: kind.name + ' (' + kind.unit + ')',
+                        disconnect: function () { byUser = true; conn.disconnect(); conn.destroy(); }
+                    });
+                },
+                onSample: function (sample) {
+                    var v = sample.values[kind.key];
+                    if (typeof v === 'number' && isFinite(v)) cb.onValue && cb.onValue(v);
+                },
+                onState: function (connected) {
+                    if (connected) return;
+                    if (!settled) { conn.destroy(); done(reject, new Error((lastStatus || '연결하지 못했습니다.').replace(/^⚠ /, ''))); }
+                    else if (!byUser) cb.onDisconnect && cb.onDisconnect('연결 끊김');
+                }
+            });
+            conn.connect().then(function () {
+                // 장치를 고르지 않았을 때 등: 연결도 끊김도 없이 끝남
+                if (!settled && !conn.isConnected()) { conn.destroy(); done(reject, new Error((lastStatus || '연결하지 못했습니다.').replace(/^⚠ /, ''))); }
+            });
+        });
+    }
+
     async function connectTempSensor(option, cb) {
         cb = cb || {};
         if (!option) throw new Error('연결할 센서를 먼저 선택하세요.');
         if (option.kind === 'pico-env') return connectPicoEnv(cb);
         if (option.kind === 'decoder' && option.decoder) return connectDecodedProfile(option.decoder, cb);
         if (option.kind === 'auto-temp') return connectAutoTemp(cb);
+        if (option.kind === 'sciencecube') return connectScienceCube(option, cb);
         throw new Error('지원하지 않는 센서 형식입니다.');
     }
 
@@ -479,6 +532,7 @@
         LOCAL_KEY: LOCAL_KEY,
         BUILTIN_PICO: BUILTIN_PICO,
         BUILTIN_AUTO_STD: BUILTIN_AUTO_STD,
+        BUILTIN_SC_TEMP: BUILTIN_SC_TEMP,
         slugify: slugify,
         readLocal: readLocal,
         readCloud: readCloud,

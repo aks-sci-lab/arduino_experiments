@@ -100,12 +100,12 @@ test('CSV: BOM, 단위 붙은 머리글, 빈 행 제외, 따옴표 처리', () =
 });
 
 test('센서 기능 목록: 우리 보드 기능 + 버니어, 값 이름이 겹치지 않음', () => {
-    assert.deepStrictEqual(Object.keys(M.SENSORS), ['env', 'light', 'uv', 'voc', 'imu', 'iv', 'vernier']);
+    assert.deepStrictEqual(Object.keys(M.SENSORS), ['env', 'light', 'uv', 'voc', 'imu', 'iv', 'vernier', 'sc-temp', 'sc-volt', 'sc-current', 'sc-distance']);
     Object.values(M.SENSORS).forEach(s => {
         const keys = s.fields.map(f => f[0]);
         assert.strictEqual(new Set(keys).size, keys.length);
         // 우리 보드 기능은 펌웨어 명령이 있고, 시판 센서(버니어)는 공개 도구가 연결을 맡는다
-        assert.ok(s.rates.length >= 1 && (s.command || s.vendor === 'vernier'));
+        assert.ok(s.rates.length >= 1 && (s.command || s.vendor === 'vernier' || s.vendor === 'sciencecube'));
     });
 });
 
