@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/lab-base.css">
+    <script src="../js/lab-ui.js"></script>
+    <meta name="robots" content="noindex">
+    <title>평가 계획서 · 채점 기준표 (교사)</title>
+    <link rel="stylesheet" href="../css/assess.css">
+</head>
+<body>
+<!-- 📝 평가 계획서 · 채점 기준표 (2026-12-09 선생님 "실험 웹앱으로 할 수 있는 학생 평가 계획서 작성 및 실험 보고서 AI 채점")
+     실험(·진행 방법)마다 계획서 하나를 선생님 구글 계정에(js/lab-store.js assessPlan… → Firestore assessPlans/{uid}/plans/{exp 또는 exp-hd}).
+     모양·기본 틀·인쇄: js/assess-plan.js, 화면: js/assess.js. 다음 PR 의 AI 채점이 이 기준표를 씀 -->
+<main class="as-wrap">
+    <header class="as-head">
+        <a class="back" href="class-teacher.html">← 수업 진행</a>
+        <h1>📝 평가 계획서 · 채점 기준표</h1>
+    </header>
+
+    <section class="as-card" id="loginCard">
+        <p id="loginNow" class="as-status">⏳ 로그인 상태를 확인하는 중…</p>
+        <p class="note">계획서는 <b>선생님 구글 계정</b>에 실험마다 저장돼요. 학생은 읽지 않아요.</p>
+        <div class="as-row"><button id="btnLogin" class="as-btn good" hidden>🔐 구글 계정으로 로그인</button></div>
+        <p id="loginMsg" class="note" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- 1) 실험 고르기 -->
+    <section class="as-card" id="viewPick" hidden>
+        <h2>어느 실험의 평가 계획서를 쓸까요?</h2>
+        <div class="seg pick" id="flowSeg" role="group" aria-label="진행 방법">
+            <button type="button" data-flow="report" class="on">📋 7단계 (보고서 순서)</button>
+            <button type="button" data-flow="hd">🔍 가설연역 (6단계)</button>
+        </div>
+        <div id="pickGrid" class="pick-grid"></div>
+        <p id="pickMsg" class="note" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- 2) 고치기 -->
+    <div id="viewEdit" hidden>
+        <section class="as-card as-bar">
+            <div class="as-row">
+                <button id="btnBack" class="as-btn secondary">← 실험 고르기</button>
+                <b id="expTitle" class="as-exptitle"></b>
+                <span class="as-total">총 <b id="totalPts">0</b>점</span>
+                <span id="dirtyMsg" class="as-dirty" role="status" aria-live="polite"></span>
+            </div>
+            <div class="as-row">
+                <button id="btnSave" class="as-btn good">💾 내 계정에 저장</button>
+                <button id="btnPrint" class="as-btn info">🖨 인쇄 · PDF</button>
+                <button id="btnReset" class="as-btn danger">↩ 기본 틀로 되돌리기</button>
+            </div>
+            <p id="saveMsg" class="note" role="status" aria-live="polite"></p>
+        </section>
+
+        <nav class="subtabs" id="asTabs" aria-label="계획서 부분">
+            <button type="button" data-tab="info">① 기본 정보</button>
+            <button type="button" data-tab="rubric">② 채점 기준표</button>
+            <button type="button" data-tab="rule">③ 감점 · AI 규칙</button>
+            <button type="button" data-tab="preview">④ 미리보기</button>
+        </nav>
+
+        <section class="as-card tab-panel" data-tab="info">
+            <div class="as-form">
+                <label>계획서 제목<input id="fTitle" maxlength="120"></label>
+                <label>학년<input id="fGrade" maxlength="40" placeholder="예: 2학년"></label>
+                <label>과목<input id="fSubject" maxlength="40" placeholder="예: 물리학Ⅰ"></label>
+                <label>평가 영역<input id="fArea" maxlength="120"></label>
+                <label>반영 비율 (%)<input id="fWeight" type="number" min="0" max="100" inputmode="numeric"></label>
+                <label>시기<input id="fWhen" maxlength="120" placeholder="예: 4월 3주"></label>
+                <label class="wide">방법<textarea id="fMethod" rows="2" maxlength="300"></textarea></label>
+                <label class="wide">성취기준 (한 줄에 하나, 8개까지)<textarea id="fStandards" rows="4" placeholder="[12물리01-01] …"></textarea></label>
+            </div>
+        </section>
+
+        <section class="as-card tab-panel" data-tab="rubric">
+            <p class="note">카드를 <b>끌어서</b> 순서를 바꾸고(또는 ↑ ↓), <b>누르면</b> 고치는 창이 떠요. 학생 보고서 칸과 이어 둔 요소는 다음에 AI 채점이 그 칸 글을 읽어요.</p>
+            <ol id="itemList" class="as-items"></ol>
+            <div class="as-row"><button id="btnAdd" class="as-btn good">➕ 평가 요소 더하기</button></div>
+        </section>
+
+        <section class="as-card tab-panel" data-tab="rule">
+            <h3>📋 붙여넣기 감점</h3>
+            <p class="note">수업 중 보고서 칸의 붙여넣기는 막히고, 시도는 기록돼요. 감점은 채점할 때 선생님이 확인한 뒤 확정해요(빼 줄 수 있어요).</p>
+            <div class="as-form">
+                <label>1회마다 감점<input id="fPer" type="number" min="0" max="10" inputmode="numeric"></label>
+                <label>최대 감점<input id="fMax" type="number" min="0" max="20" inputmode="numeric"></label>
+                <label class="wide check"><input id="fBig" type="checkbox"> '한꺼번에 많이 입력'(30자 넘게 한 번에)도 감점에 셈</label>
+            </div>
+            <h3>🤖 학생 AI 사용 규칙 (모두 같음)</h3>
+            <ul class="as-rules">
+                <li>모든 학생이 선생님이 정한 같은 AI 를 웹앱 안에서만 써요 (교사 화면 ③ 🤖 보고서 AI).</li>
+                <li>질문 횟수: 수업을 만들 때 조 한도·학생 한 명 한도를 정해요.</li>
+                <li>AI 는 대신 써 주지 않고 피드백·질문만 줘요. 프롬프트도 채점 기준표의 'AI 활용' 요소로 평가해요.</li>
+                <li>붙여넣기는 막히고 시도는 위 기준으로 감점해요.</li>
+            </ul>
+        </section>
+
+        <section class="as-card tab-panel" data-tab="preview">
+            <iframe id="preview" class="as-preview" title="평가 계획서 미리보기"></iframe>
+        </section>
+    </div>
+</main>
+
+<!-- 평가 요소 고치기 창 -->
+<dialog id="itemDlg" class="as-dlg" aria-labelledby="dlgTitle">
+    <form method="dialog" id="itemForm">
+        <h2 id="dlgTitle">평가 요소 고치기</h2>
+        <div class="as-form">
+            <label class="wide">이름<input id="dName" maxlength="40" required></label>
+            <label>종류<select id="dKind"></select></label>
+            <label>배점<input id="dMax" type="number" min="0" max="20" inputmode="numeric"></label>
+            <fieldset class="wide" id="dSecsBox"><legend>이어 둔 보고서 칸 (AI 채점이 읽음)</legend><div id="dSecs" class="as-checks"></div></fieldset>
+            <label class="wide" id="dPointsBox">프롬프트를 볼 점 (한 줄에 하나)<textarea id="dPoints" rows="4"></textarea></label>
+        </div>
+        <h3>수준별 점수·설명</h3>
+        <div id="dLevels" class="as-levels"></div>
+        <div class="as-row">
+            <button type="button" id="dAddLv" class="as-btn secondary">➕ 수준 더하기</button>
+            <button type="button" id="dAuto" class="as-btn secondary">↻ 배점으로 점수 다시</button>
+        </div>
+        <div class="as-row as-dlg-foot">
+            <button type="button" id="dDel" class="as-btn danger">🗑 이 요소 빼기</button>
+            <span class="grow"></span>
+            <button type="button" id="dCancel" class="as-btn secondary">닫기</button>
+            <button type="submit" id="dOk" class="as-btn good" value="ok">✅ 적용</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="../js/pendulum-config.js"></script>
+<script src="../js/lab-store.js"></script>
+<script src="../js/class-cloud.js"></script>
+<script src="../js/vitamin-rocket-math.js"></script>
+<script src="../js/assess-plan.js"></script>
+<script src="../js/assess.js"></script>
+</body>
+</html>
