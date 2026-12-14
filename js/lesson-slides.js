@@ -325,7 +325,7 @@
     }
     function copy(o) { return JSON.parse(JSON.stringify(o)); }
     // 항목 하나 → 그릴 장 (숨긴 장은 null)
-    function entrySlide(e) { return e.base ? (e.hide ? null : mergeSlide(e.base, e.set)) : newSlide(e); }
+    function entrySlide(e) { return e.hide ? null : e.base ? mergeSlide(e.base, e.set) : newSlide(e); }
     function applyEdit(def, edit) {
         if (!edit || !edit.stages || typeof edit.stages !== 'object') return def;
         var R = resolveEdit(def, edit), out = { title: (def && def.title) || '', stages: {}, edited: true };
@@ -350,6 +350,7 @@
                     if (e.kind === 'vars' && e.vars) n.vars = cleanVars(e.vars);
                     ['img', 'revealImg'].forEach(function (f) { if (IMG_REF_RE.test(String(e[f] || ''))) n[f] = e[f]; });
                     var rp = cleanResp(e.resp); if (rp) n.resp = rp;
+                    if (e.hide === true) n.hide = true;   // 새 장도 숨겨 둘 수 있음 (2026-12-11)
                     return n;
                 }
                 var o = { ref: e.ref, of: plain(e.base.title) };
