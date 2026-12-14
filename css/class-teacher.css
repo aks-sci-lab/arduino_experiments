@@ -578,3 +578,28 @@ html.ct-sheet-on { overflow: hidden; }
 @keyframes ct-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes ct-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ct-sheet-box, .ct-sheet-scrim { animation: none; } }
+
+/* ③ 📝 보고서 채점 팝업 (js/class-teacher-grade.js) — 가로 넓으면 두 칸(학생 목록 | 한 명 보기), 좁으면 한 칸 */
+.ct-gr-dlg { width: min(1280px, 96vw); max-height: 92vh; border: 0; border-radius: var(--r-card); padding: var(--sp-4); box-shadow: 0 10px 40px rgba(0,0,0,.25); box-sizing: border-box; overflow: auto; }
+.ct-gr-dlg::backdrop { background: rgba(0,0,0,.45); }
+.ct-gr-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; }
+.ct-gr-head h2 { margin: 0; font-size: var(--fs-lg, 1.2rem); overflow-wrap: anywhere; }
+.ct-gr-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.ct-gr-list, .ct-gr-detail { min-width: 0; }
+.ct-gr-table tr.on td { background: var(--c-bg-soft, #eef4fb); }
+.ct-gr-pick { min-height: 44px; white-space: nowrap; }
+.ct-gr-item { border: 1px solid var(--c-line); border-radius: 10px; padding: var(--sp-2) var(--sp-3); margin: var(--sp-2) 0; }
+.ct-gr-ihead { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
+.ct-gr-ihead select { min-height: 44px; margin-left: auto; max-width: 100%; }
+.ct-gr-item p { margin: 6px 0; overflow-wrap: anywhere; }
+.ct-gr-quote { color: var(--c-muted, #555); font-style: italic; }
+.ct-gr-total { font-size: 1.2em; padding: var(--sp-2) 0; }
+.ct-gr-paste { margin: var(--sp-2) 0; }
+.ct-gr-paste input { width: 5em; min-height: 44px; }
+.ct-gr-text p, .ct-gr-marks li { overflow-wrap: anywhere; }
+.ct-gr-btns button { min-height: 44px; }
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    .ct-gr-body { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+    .ct-gr-detail { max-height: calc(92vh - 140px); overflow: auto; padding-right: 4px; }
+    .ct-gr-list { max-height: calc(92vh - 140px); overflow: auto; }
+}
