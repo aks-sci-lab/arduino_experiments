@@ -1,6 +1,6 @@
 # 공통 부품 쓰는 법 (`js/kit/`, `css/kit.css`)
 
-리빌딩 1단계(2026-12-11~)에서 만드는, 모든 화면이 함께 쓰는 부품이다. 지금은 **팝업 · 알림**이 있다(끌어 놓기 · 회차 목록은 다음 PR 들). 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)를 쓴다.
+리빌딩 1단계(2026-12-11~)에서 만드는, 모든 화면이 함께 쓰는 부품이다. 지금은 **팝업 · 알림 · 끌어 놓기**가 있다(회차 목록은 다음 PR). 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)를 쓴다.
 새 화면과 새 코드는 브라우저 기본 알림 창(`alert`·`confirm`·`prompt`) 대신 이 부품을 쓴다. 예전 화면은 실험 틀로 옮길 때 바꾼다.
 
 ## 붙이는 법
@@ -10,6 +10,7 @@
 <script src="../js/lab-ui.js"></script>
 <link rel="stylesheet" href="../css/kit.css">
 <script src="../js/kit/popup.js"></script>
+<script src="../js/kit/drag.js"></script>   <!-- 끌어 놓기를 쓰는 화면만 -->
 ```
 
 ## 팝업 — 고르기 · 확인 · 입력
@@ -41,6 +42,50 @@ LabKit.notice('인터넷이 끊겼어요', { kind: 'warn', ms: 0 }).close();   /
 - 한 번에 셋까지 보이고, 넷째가 오면 가장 오래된 것이 닫힌다.
 - 화면 아래에 붙어 있는 줄이 있는 페이지는 `:root { --kit-notice-bottom: 84px; }` 처럼 띄울 높이를 준다.
 
+## 끌어 놓기 — 순서 바꾸기 · 다른 칸으로 옮기기
+
+손가락 · 마우스로 잡고 끌어 옮긴다. 끄는 동안 카드는 손끝을 따라오고, 놓일 자리에는 점선 **빈자리 표시**가, 놓일 칸에는 파란 테두리가 보인다.
+같은 일을 **세 가지 방법**으로 할 수 있다 — 끌기, 눌러서 팝업에서 고르기, 키보드. (작은 폰 · 떨리는 손 · 화면 읽어 주기에서도 되게)
+
+```js
+// ① 목록 순서 바꾸기 — 손잡이를 잡고 끈다 (목록이 길어 손가락으로 화면을 밀어야 하는 곳)
+//    <li class="row"><button type="button" class="kit-grip"></button> 1번 장 </li>
+LabKit.drag(목록, { item: '.row', handle: '.kit-grip', onDrop: e => 저장(e.oldIndex, e.index) });
+
+// ② 카드를 다른 칸으로 — 카드를 통째로 잡고 끈다 (손가락은 0.3초 길게 누른 뒤. 그 전에 밀면 화면이 움직임)
+LabKit.drag(판, {
+    item: '.chip', zone: '.slot', list: '.cards', sort: false,
+    canDrop: (카드, 칸) => 칸.dataset.kind !== 'main' || 칸.querySelectorAll('.chip').length === 0,
+    onDrop: e => {
+        저장(e.item, e.to);
+        if (!e.undo) LabKit.notice(이름 + ' 카드를 ' + 칸이름 + ' 칸에 놓았어요', { undo: e.revert });
+    },
+});
+```
+
+| 옵션 | 뜻 (기본값) |
+|---|---|
+| `item` | 끌 수 있는 것 (꼭). 칸(또는 `list`) 바로 아래 자식 |
+| `handle` | 손잡이. 주면 손잡이만 잡고 끈다 — 줄의 다른 곳을 밀면 화면이 움직임. 모양은 `.kit-grip`(점 여섯 개, 44px) |
+| `zone` · `list` | 놓을 수 있는 칸, 칸 안에서 카드가 놓이는 곳. `zone` 을 안 주면 목록 하나에서 순서만 바꿈 |
+| `sort` | 칸 안에서 순서도 바꿈(`true`). `false` 면 칸만 옮기고 맨 뒤에 놓임 |
+| `tap` | 누르면 '어디로 옮길까요?' 팝업(`true`, `popup.js` 가 있을 때). 손잡이가 있으면 손잡이를 누를 때 |
+| `hold` | 손잡이 없이 손가락으로 끌 때 길게 누르는 시간(300ms). `0` 이면 바로 끌리지만 그 카드 위에서는 화면을 밀 수 없음 |
+| `name` · `zoneName` | 팝업 제목 · 읽어 주기에 쓸 이름. 안 주면 `data-name` → `aria-label` → 글 |
+| `canDrop(카드, 칸)` | `false` 면 그 칸에 놓을 수 없음 — 끌고 가면 빨간 점선, 팝업에서는 꺼진 줄 |
+| `onDrop(e)` | 옮긴 뒤 한 번. `e = { item, from, to, oldIndex, index, undo, revert() }`. `false` 를 돌려주면 제자리로 |
+
+- 돌려받는 것: `{ move(카드, 칸, 몇 번째), refresh(), destroy() }`. 목록을 다시 그려도 그대로 끌린다(표시는 스스로 다시 붙음).
+- **저장은 `onDrop` 에서.** 부품은 화면의 순서만 바꾼다. `e.revert()` 는 제자리로 되돌리고 `onDrop` 을 한 번 더 부른다(`e.undo === true`) — 그래서 저장 코드는 한 곳이면 된다.
+- **옮긴 뒤에는 알림 + '↶ 되돌리기'**: 잘못 놓아도 바로 되돌릴 수 있게 `LabKit.notice(…, { undo: e.revert })`.
+- 받지 않는 칸 위에서 놓으면 제자리로 돌아간다. 칸 밖에서 놓으면 빈자리 표시가 있던 곳에 놓인다(보이는 대로 놓임).
+- 끌어서 화면 가장자리에 가면 화면(또는 `overflow: auto` 인 목록 상자)이 따라 밀린다. 끄는 중 Esc 는 그만두기.
+- 키보드: 손잡이(없으면 카드)에서 ↑ ↓ ← → 로 한 칸씩, Home · End 로 맨 앞 · 맨 뒤, Enter 로 팝업.
+- 카드 안의 단추 · 입력칸은 그대로 눌린다(거기서는 끌기를 시작하지 않음). 카드를 눌렀을 때 다른 일을 해야 하면 `tap: false`.
+- **칸의 높이는 정해 둔다**(`min-height`). 카드가 빠져나가며 칸이 줄어들면 끄는 동안 화면이 출렁인다.
+- 손잡이에 글이 없으면 '○○ 옮기기' 라는 읽어 줄 이름을 붙여 준다. 줄의 이름은 `data-name` 으로 주는 것이 좋다.
+- 크게 보기(Alt+B)와 '움직임 줄이기'를 켠 기기에서도 된다.
+
 ## 이 부품으로 옮길 곳 (아직 옮기지 않음)
 
 같은 시안으로 페이지마다 따로 만든 팝업 · 알림이 있다. 모양(폭 560px · 둥근 모서리 22px · 줄 52px · 어두운 알림)은 이 부품과 같고 코드만 따로다. 그 화면을 고칠 때 이 부품으로 바꾼다.
@@ -51,8 +96,11 @@ LabKit.notice('인터넷이 끊겼어요', { kind: 'warn', ms: 0 }).close();   /
 | 수업 만들기 팝업 (`js/class-teacher.js` `#makeSheet`) | `.ct-sheet-box` + 손잡이 끌기 | `LabKit.popup({ body })` |
 | 📝 평가 계획서 (`projects/assess.html` `#itemDlg`) | `<dialog class="as-dlg">` | `LabKit.popup({ body })` |
 | 그 밖 | 브라우저 기본 알림 창 130곳 남짓 (지금 수는 `node tools/screen-contract.cjs` 가 셈) | `LabKit.confirm` · `ask` · `info` · `notice` |
+| 📖 수업 자료 편집의 장 순서 (`js/lesson-editor.js` `.le-grip`) | 그 화면만의 끌기 코드 (위아래만) | `LabKit.drag(목록, { handle })` |
+| 📝 평가 계획서의 평가 요소 순서 (`js/assess.js` `draggable="true"`) | 브라우저 기본 끌기 — 손가락으로는 잘 안 됨 | `LabKit.drag(목록, { handle })` |
 
 ## 시험
 
-- 계산: `tests/kit-popup.test.cjs`, 화면(기기 네 종류): `tests/kit-popup-ui.test.cjs`. 화면 사진은 `KIT_SHOTS=<폴더> node --test tests/kit-popup-ui.test.cjs`.
+- 계산: `tests/kit-popup.test.cjs` · `tests/kit-drag.test.cjs`, 화면(기기 네 종류): `tests/kit-popup-ui.test.cjs` · `tests/kit-drag-ui.test.cjs`. 화면 사진은 `KIT_SHOTS=<폴더> node --test tests/kit-drag-ui.test.cjs`.
+- 끌어 놓기를 쓰는 화면 시험: `tests/kit-page.cjs` 의 `hand`(폰 · 태블릿은 진짜 터치 입력, 노트북 · 전자칠판은 마우스) · `glide`(누른 채 여러 걸음으로 움직임). 손끝이 화면 밖이거나 가장자리(56px)면 화면이 밀리니, 끌 곳을 화면 가운데에 두고 시험한다.
 - 부품을 쓰는 화면 시험에서는 팝업이 올라오는 움직임이 끝난 뒤에 누르거나 잰다(`tests/kit-page.cjs` 의 `shown`).

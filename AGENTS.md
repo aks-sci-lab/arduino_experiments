@@ -99,7 +99,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `firestore.rules` — Firestore 보안 규칙
 - `tools/run-tests.cjs`, `.github/workflows/pr-tests.yml` — 시험 돌리기 도구 · PR 자동 시험
 - `tools/screen-contract.cjs`, `docs/screen-contract.md` — 화면 사진 · 화면 계약 도구와 지금 값 기록
-- `js/kit/`, `css/kit.css`, `docs/kit.md` — 공통 부품(팝업 · 알림)과 쓰는 법
+- `js/kit/`, `css/kit.css`, `docs/kit.md` — 공통 부품(팝업 · 알림 · 끌어 놓기)과 쓰는 법
 - `docs/history/` — 진행 기록, PR 마다 파일 하나
 - `.claude/skills/` — Claude Code 대화가 이 저장소에서 쓰는 작업 방법
 
