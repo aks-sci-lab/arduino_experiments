@@ -1,6 +1,6 @@
 # 공통 부품 쓰는 법 (`js/kit/`, `css/kit.css`)
 
-리빌딩 1단계(2026-12-11~)에서 만드는, 모든 화면이 함께 쓰는 부품이다. 지금은 **팝업 · 알림 · 끌어 놓기**가 있다(회차 목록은 다음 PR). 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)를 쓴다.
+리빌딩 1단계(2026-12-11~)에서 만드는, 모든 화면이 함께 쓰는 부품이다. 지금은 **팝업 · 알림 · 끌어 놓기 · 회차 목록(CSV)**이 있다. 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)를 쓴다.
 새 화면과 새 코드는 브라우저 기본 알림 창(`alert`·`confirm`·`prompt`) 대신 이 부품을 쓴다. 예전 화면은 실험 틀로 옮길 때 바꾼다.
 
 ## 붙이는 법
@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../css/kit.css">
 <script src="../js/kit/popup.js"></script>
 <script src="../js/kit/drag.js"></script>   <!-- 끌어 놓기를 쓰는 화면만 -->
+<script src="../js/kit/runs.js"></script>   <!-- 회차 목록 · CSV 를 쓰는 화면만 (popup.js 다음에) -->
 ```
 
 ## 팝업 — 고르기 · 확인 · 입력
@@ -86,6 +87,47 @@ LabKit.drag(판, {
 - 손잡이에 글이 없으면 '○○ 옮기기' 라는 읽어 줄 이름을 붙여 준다. 줄의 이름은 `data-name` 으로 주는 것이 좋다.
 - 크게 보기(Alt+B)와 '움직임 줄이기'를 켠 기기에서도 된다.
 
+## 회차 목록 — 저장한 회차를 카드 줄로
+
+저장한 회차를 **옆으로 넘기는 카드 한 줄**로 보여 준다(회차가 늘어도 화면이 아래로 길어지지 않음). 카드를 누르면 자세히(팝업), ⋯ 더 보기에서 CSV · 모두 지우기.
+
+```js
+var list = LabKit.runs(document.getElementById('runs'), {
+    title: '저장한 회차',
+    empty: '아직 저장한 회차가 없어요. 위에서 시간을 재면 여기에 쌓여요.',
+    name: (r, i) => (i + 1) + '회차',
+    card: r => ({ sub: r.temp + ' °C', value: r.t.toFixed(2), unit: 's', flag: r.mixed ? '⚠ 함께 바뀜' : '' }),
+    detail: r => [['물의 온도 (조작 변인)', r.temp + ' °C'], ['발사까지 걸린 시간 (종속 변인)', r.t.toFixed(2) + ' s']],
+    canDelete: r => r.mine,                        // 같은 조 다른 기기 것은 지울 수 없음
+    onDelete: r => { const 전 = runs; runs = runs.filter(x => x !== r); 저장(); list.set(runs); return () => { runs = 전; 저장(); list.set(runs); }; },
+    onClear: () => { const 전 = runs; runs = []; 저장(); list.set(runs); return () => { runs = 전; 저장(); list.set(runs); }; },
+    more: [{ label: '연습 회차 하나 넣기', run: 연습 }],
+    csv: { file: '발포 비타민 로켓', columns: [{ label: 'temp_C', key: 'temp' }, { label: 't_s', get: r => r.t }], onImport: 표 => 넣기(표.items) },
+});
+list.set(runs);   // 회차가 바뀔 때마다
+```
+
+- **부품은 보여 주기만 한다.** 회차를 간직하고 저장하고 보내는 것은 화면의 일. 바뀔 때마다 `list.set(회차들)`.
+- **지우기는 묻지 않는다.** `onDelete` · `onClear` 가 지운 뒤 '되살리는 함수'를 돌려주면 알림에 '↶ 되돌리기'가 붙는다(`false` 를 돌려주면 지우지 않은 것으로 봄).
+- 새 회차가 늘면 그 카드를 잠깐 물들이고 끝으로 밀어 보여 준다. 처음 채울 때(만들 때 `items` 로 주거나 첫 `set`)는 조용히.
+- `card` 는 `{ sub, value, unit, flag }` — 윗줄은 '이름 · sub', 큰 글씨는 값. `detail` 은 `[이름, 값]` 줄들.
+- 더 보기에는 준 것만 나온다: `more` 의 줄, `csv.onImport` 가 있으면 'CSV 파일 불러오기', `csv.columns` 가 있으면 'CSV 파일로 내려받기', `onClear` 가 있으면 '회차 모두 지우기'.
+- 돌려받는 것: `{ set(회차들), open(i), more(), items(), destroy() }`.
+- 마우스로는 카드 줄 아래 막대 · Shift+바퀴 · Tab 으로 넘긴다(바퀴를 가로채지 않음 — 화면을 내리다 걸리지 않게).
+
+### CSV 만 쓸 때
+
+| 하려는 일 | 쓰는 것 |
+|---|---|
+| 회차들 → CSV 글 | `LabKit.csv.table(columns, 회차들)` — `columns = [{ label: '첫 줄 이름', key 또는 get: (r, i) => 값 }]` |
+| 줄들 → CSV 글 | `LabKit.csv.make([['a', 'b'], [1, 2]])` |
+| CSV 글 → 값 | `LabKit.csv.parse(글)` → `{ head, rows, items }` (값은 모두 글, 숫자로 바꾸는 것은 화면이) |
+| 파일로 내려받기 | `LabKit.csv.save('파일 이름', 글)` — 맨 앞에 BOM 을 붙여 엑셀 · 한셀이 한글을 바로 읽음 |
+| 파일 고르기 | `LabKit.csv.pickFile()` → `Promise<{ name, text } | null>` |
+
+- `=` `+` `-` `@` 로 시작하는 글은 표 프로그램이 수식으로 읽지 않게 앞에 `'` 를 붙여 내보내고, 읽을 때 뗀다(숫자는 그대로).
+- `csv.onImport(표, 파일 이름)` 은 넣은 개수를 돌려준다. 이 실험의 파일이 아니면 까닭을 글로 돌려주면 경고 알림으로 보인다. 첫 줄 이름(`label`)은 예전에 내려받은 파일과 같게 둔다(예전 파일도 읽히게).
+
 ## 이 부품으로 옮길 곳 (아직 옮기지 않음)
 
 같은 시안으로 페이지마다 따로 만든 팝업 · 알림이 있다. 모양(폭 560px · 둥근 모서리 22px · 줄 52px · 어두운 알림)은 이 부품과 같고 코드만 따로다. 그 화면을 고칠 때 이 부품으로 바꾼다.
@@ -98,9 +140,11 @@ LabKit.drag(판, {
 | 그 밖 | 브라우저 기본 알림 창 130곳 남짓 (지금 수는 `node tools/screen-contract.cjs` 가 셈) | `LabKit.confirm` · `ask` · `info` · `notice` |
 | 📖 수업 자료 편집의 장 순서 (`js/lesson-editor.js` `.le-grip`) | 그 화면만의 끌기 코드 (위아래만) | `LabKit.drag(목록, { handle })` |
 | 📝 평가 계획서의 평가 요소 순서 (`js/assess.js` `draggable="true"`) | 브라우저 기본 끌기 — 손가락으로는 잘 안 됨 | `LabKit.drag(목록, { handle })` |
+| 보고서 실험 아홉 곳의 회차 표 (`js/vitamin-rocket.js` `renderRuns` 등) | 실험마다 따로 그린 표 + 줄마다 🗑 | `LabKit.runs` (실험 틀로 옮길 때) |
+| CSV 만들기 · 읽기 (`csvCell` · `toCsv` · `parseCsv` 가 파일 스무 개 남짓에 따로) | 실험마다 따로, 수식 막기가 있는 곳과 없는 곳이 섞임 | `LabKit.csv` |
 
 ## 시험
 
-- 계산: `tests/kit-popup.test.cjs` · `tests/kit-drag.test.cjs`, 화면(기기 네 종류): `tests/kit-popup-ui.test.cjs` · `tests/kit-drag-ui.test.cjs`. 화면 사진은 `KIT_SHOTS=<폴더> node --test tests/kit-drag-ui.test.cjs`.
+- 계산: `tests/kit-popup.test.cjs` · `tests/kit-drag.test.cjs` · `tests/kit-runs.test.cjs`, 화면(기기 네 종류): `tests/kit-popup-ui.test.cjs` · `tests/kit-drag-ui.test.cjs` · `tests/kit-runs-ui.test.cjs`. 화면 사진은 `KIT_SHOTS=<폴더> node --test tests/kit-drag-ui.test.cjs`.
 - 끌어 놓기를 쓰는 화면 시험: `tests/kit-page.cjs` 의 `hand`(폰 · 태블릿은 진짜 터치 입력, 노트북 · 전자칠판은 마우스) · `glide`(누른 채 여러 걸음으로 움직임). 손끝이 화면 밖이거나 가장자리(56px)면 화면이 밀리니, 끌 곳을 화면 가운데에 두고 시험한다.
 - 부품을 쓰는 화면 시험에서는 팝업이 올라오는 움직임이 끝난 뒤에 누르거나 잰다(`tests/kit-page.cjs` 의 `shown`).

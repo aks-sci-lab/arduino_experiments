@@ -1,8 +1,9 @@
-/* 공통 부품 (리빌딩 1단계, 2026-12-11) — 팝업 · 알림 · 끌어 놓기
-   쓰는 법은 docs/kit.md, 동작은 js/kit/popup.js · js/kit/drag.js. 색·글꼴·간격은 css/lab-base.css 변수만 쓴다.
+/* 공통 부품 (리빌딩 1단계, 2026-12-11) — 팝업 · 알림 · 끌어 놓기 · 회차 목록
+   쓰는 법은 docs/kit.md, 동작은 js/kit/popup.js · js/kit/drag.js · js/kit/runs.js. 색·글꼴·간격은 css/lab-base.css 변수만 쓴다.
    - 팝업: 아래에서 올라오는 창. 고르기 · 확인 · 입력 (브라우저 기본 알림 창 대신)
    - 알림: 아래에 잠깐 보이는 한 줄. 결과를 알려 주고, 지운 것은 '되돌리기' 단추로 되살림
-   - 끌어 놓기: 손잡이나 카드를 잡고 끌어 순서를 바꾸거나 다른 칸으로 옮김 */
+   - 끌어 놓기: 손잡이나 카드를 잡고 끌어 순서를 바꾸거나 다른 칸으로 옮김
+   - 회차 목록: 저장한 회차를 옆으로 넘기는 카드 줄. 누르면 자세히(팝업), ⋯ 더 보기에서 CSV · 모두 지우기 */
 
 /* ---------- 팝업 ---------- */
 html.kit-open { overflow: hidden; }   /* 팝업이 떠 있는 동안 뒤 화면은 움직이지 않음 */
@@ -138,11 +139,52 @@ html.kit-drag-on, html.kit-drag-on * { cursor: grabbing !important; -webkit-user
 /* 화면 읽어 주기에만 들리는 글 ('2번째로 옮겼어요') */
 .kit-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
+/* ---------- 회차 목록 ---------- */
+.kit-runs { display: flex; flex-direction: column; gap: var(--sp-2, 8px); min-width: 0; }
+.kit-runs-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3, 12px); min-height: 44px; }
+.kit-runs-title { min-width: 0; margin: 0; font-size: var(--fs-h2, 1.125rem); font-weight: 700; line-height: 1.35; }
+.kit-runs-count { margin-left: 8px; font-size: var(--fs-sm, .875rem); font-weight: 400; color: var(--c-muted, #5f6b7a); white-space: nowrap; }
+/* ⋯ 더 보기: 점 세 개 */
+.kit-runs-more {
+    flex: 0 0 auto; box-sizing: border-box; width: 44px; height: 44px; margin: 0; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid #cfd6de; border-radius: 22px; background: var(--c-card, #fff); color: var(--c-text, #1f2933); cursor: pointer;
+}
+.kit-runs-more::before { content: ""; width: 20px; height: 4px; background: radial-gradient(circle, currentColor 1.8px, transparent 2.2px) 0 0 / 8px 4px repeat-x; }
+.kit-runs-more[hidden], .kit-runs-strip[hidden], .kit-runs-empty[hidden] { display: none; }
+/* 카드 줄: 옆으로 넘김 (화면을 길게 늘이지 않음). 손가락으로 밀거나, 마우스는 아래 막대 · Shift+바퀴 · Tab */
+.kit-runs-strip {
+    display: flex; gap: 10px; margin: 0; padding: 3px 3px 8px; list-style: none;
+    overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+}
+.kit-runs-strip > li { flex: 0 0 auto; }
+.kit-run {
+    box-sizing: border-box; min-width: 132px; min-height: 64px; margin: 0; padding: 10px 14px;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    border: 1px solid var(--c-line, #e3e7ec); border-radius: 12px;
+    background: var(--c-card, #fff); color: var(--c-text, #1f2933); font: inherit; text-align: left; cursor: pointer;
+}
+.kit-run:hover { border-color: var(--c-primary, #1565c0); }
+.kit-run-top { font-size: var(--fs-sm, .875rem); color: var(--c-muted, #5f6b7a); white-space: nowrap; }
+.kit-run-val { font-size: 1.375rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kit-run-val small { font-size: var(--fs-sm, .875rem); font-weight: 600; }
+.kit-run-flag { font-size: var(--fs-sm, .875rem); color: var(--c-warn-text, #7a5b00); white-space: nowrap; }
+.kit-run.is-new { animation: kit-new 1.6s ease-out; }
+.kit-runs-more:focus-visible, .kit-run:focus-visible { outline: 3px solid var(--c-primary, #1565c0); outline-offset: 2px; }
+.kit-runs-empty { margin: 0; padding: 14px 4px; color: var(--c-muted, #5f6b7a); line-height: 1.5; }
+/* 자세히 팝업의 값 표: 왼쪽 이름, 오른쪽 값 */
+.kit-facts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; margin: 0; }
+.kit-facts dt { color: var(--c-muted, #5f6b7a); overflow-wrap: anywhere; }
+.kit-facts dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kit-file { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+
+@keyframes kit-new { from { border-color: var(--c-primary, #1565c0); background: var(--c-primary-soft, #eef5ff); } }
 @keyframes kit-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes kit-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
 @keyframes kit-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
     .kit-scrim, .kit-popup, .kit-notice, .kit-layer.closing .kit-popup, .kit-layer.closing .kit-scrim, .kit-notice.closing { animation: none; }
     .kit-popup.settling { transition: none; }
+    .kit-run.is-new { animation: none; }
 }
 @media print { .kit-layer, .kit-notices { display: none; } }
