@@ -41,7 +41,7 @@ description: 센서 기반 실험실에 새 실험 페이지(또는 기존 실�
 ## 4. 조 공유 (모든 실험)
 
 - `ClassShare.init({ exp, barMount, shareMount, getItems, onIncoming, getStep, getPoints, phone, onRole, onPhoneData, deleteItem, csvImport, ... })` 만 쓴다. **저장소(`LabStore`)를 페이지에서 직접 부르지 않는다**
-- 새 실험 이름(exp, 영문 소문자)은 **두 곳에 함께**: `js/class-cloud.js` 의 `EXPS`(이름·아이콘·페이지·steps·`ready: true`) + `js/lab-store.js` 의 `GENERIC_EXPS`
+- 새 실험 이름(exp, 영문 소문자 20자 안)은 **한 곳에만**: `js/class-cloud.js` 의 `EXPS` 에 한 줄(이름·아이콘·페이지·steps·`ready: true`). 저장소(`js/lab-store.js`)·예시 수업·편집 채팅은 그 목록을 읽어 쓴다(2026-12-15, `tests/exp-registry.test.cjs`) — `js/lab-store.js` 에 따로 적지 않는다
 - 받은 자료는 다른 기기·학생이 보낸 것이다: `cleanSample` 처럼 숫자는 숫자로, 글은 길이 제한, 화면에 넣을 때 `esc()`. 내 기록과 📥 받은 기록을 섞지 말고 따로 보관
 - 큰 원본은 27만 자 안으로(넘으면 고르게 솎고 '솎음' 표시, `js/heart-rate-raw.js` 참고). 사진·영상은 보내지 않는다
 

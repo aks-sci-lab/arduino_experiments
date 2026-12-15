@@ -10,12 +10,10 @@
     var PE = window.PageEdit, ed = PE && PE._ed;
     if (!ed || window.EditChat) return;
     var Store = window.LabStore, RA = window.ReportAI, st = ed.st, $ = ed.$, esc = ed.esc, norm = ed.norm, PAGE = ed.PAGE;
-    // 실험 페이지 → 수업 실험 이름 (설명 장 js/lesson-content/<exp>.js), 같은 실험의 다른 페이지
-    var EXP_OF = { 'planck-led': 'planck', 'pendulum-report': 'pendulum', 'pendulum-measure': 'pendulum', 'ideal-gas': 'idealgas', 'malus-law': 'malus',
-        'em-induction': 'eminduction', 'free-fall': 'freefall', 'quantum-dot': 'qdot', 'thermal-equilibrium': 'thermal', 'vitamin-rocket': 'vrocket',
-        'film-rocket': 'rocket', 'training': 'training', 'heart-rate': 'heartrate', 'data-lab': 'heartrate' };
-    var SIBLINGS = { 'pendulum-report': ['pendulum-measure'], 'pendulum-measure': ['pendulum-report'], 'heart-rate': ['data-lab'], 'data-lab': ['heart-rate'] };
-    var EXP = EXP_OF[PAGE] || '';
+    // 실험 페이지 → 수업 실험 이름 (설명 장 js/lesson-content/<exp>.js), 같은 실험의 다른 페이지 — 실험 목록(js/class-cloud.js EXPS)에서 읽는다 (리빌딩 2단계 ①)
+    var CC = window.ClassCloud;
+    var EXP = CC && CC.pageExp ? CC.pageExp(PAGE) : '';
+    var SIBLINGS = CC && CC.pageSiblings ? CC.pageSiblings(PAGE) : [];
     var FIELDS = ['title', 'body', 'ask', 'reveal', 'note'], FIELD_NAME = { title: '제목', body: '본문', ask: '물음', reveal: '풀이', note: '선생님용' };
     var SCOPES = { page: '📄 이 페이지', exp: '🧪 이 실험 전체', site: '🌐 사이트 전체' };
     var AIP = 'report-ai-teacher:';
@@ -240,7 +238,7 @@
         var wait = say('ai', '⏳ 범위 안 글을 모으는 중…');
         var page = PE.collectAll(document, 300), others = [], jobs = [glossary()];
         if (scope === 'exp') {
-            (SIBLINGS[PAGE] || []).forEach(function (pg) { jobs.push(loadOther(pg).then(function (o) { if (o) others.push({ page: pg, o: o }); })); });
+            SIBLINGS.forEach(function (pg) { jobs.push(loadOther(pg).then(function (o) { if (o) others.push({ page: pg, o: o }); })); });
             jobs.push(loadLesson());
         }
         if (scope === 'site') jobs.push(loadSite());

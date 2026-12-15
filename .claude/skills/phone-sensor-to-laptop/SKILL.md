@@ -11,7 +11,7 @@ description: 스마트폰 센서(가속도·회전 속도·카메라 밝기 등)
 |---|---|
 | 조 공유·수업 참여·📱 폰 연결 공통 부품 | `js/class-share.js`, `css/class-share.css`, 사용법 `docs/class-share.md` |
 | 저장소 (예전 Apps Script 요청을 같은 모양으로 Firestore 에) | `js/lab-store.js`, 규칙 `firestore.rules` |
-| 실험 이름 목록 (둘 다 같게) | `js/class-cloud.js` 의 `EXPS`, `js/lab-store.js` 의 `GENERIC_EXPS` |
+| 실험 이름 목록 (한 곳) | `js/class-cloud.js` 의 `EXPS` (저장소 `js/lab-store.js` 는 이 목록을 읽어 씀) |
 | 기기 판별 (폰·태블릿·노트북) | `js/lab-ui.js` 의 `LabUI.device()`·`deviceSwitch`, `css/lab-base.css` 의 `.hide-on-laptop` 등 |
 | 폰 측정 화면 예 (센서·권한·화면 켜짐·보정) | `projects/pendulum-measure.html`, `js/pendulum-measure.js` |
 | 원본 압축 예 | `js/pendulum-cloud.js` 의 `packSamples`, `js/heart-rate-raw.js` |
@@ -32,7 +32,7 @@ description: 스마트폰 센서(가속도·회전 속도·카메라 밝기 등)
 
 ```js
 const share = ClassShare.init({
-    exp: 'myexp',                       // EXPS·GENERIC_EXPS 에 함께 추가
+    exp: 'myexp',                       // js/class-cloud.js EXPS 에 한 줄 추가
     getItems: () => runs.map(toItem),   // 보낼 회차: { id, title, n, summary: {이름: 숫자}, data }
     onIncoming: items => { ... },       // 받은 회차는 내 기록과 따로 ('📥 노트북 AB12', '📱 폰 AB12')
     getStep: () => 현재단계, getPoints: () => 점수,
