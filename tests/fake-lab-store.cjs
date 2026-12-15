@@ -26,7 +26,7 @@ function loadLabStore(opts) {
     }
     return {
         db, calls, TEACHER,
-        // 예전 가짜 Apps Script 시험에서 옮길 때 쓰던 자리 (허용 목록은 js/lab-store.js 의 GENERIC_EXPS 가 진짜)
+        // 예전 가짜 Apps Script 시험에서 옮길 때 쓰던 자리 (허용 목록은 실험 목록 js/class-cloud.js EXPS 에서 저장소가 읽음)
         ctx: { GENERIC_EXPS: LabStore.GENERIC_EXPS, CLASS_EXPS: {}, isGenericExp: LabStore.isGenericExp, isClassExp: LabStore.isClassExp },
         handle,
         // 페이지가 보낸 글자({ body, auth }) 또는 시험이 직접 넣은 요청 내용

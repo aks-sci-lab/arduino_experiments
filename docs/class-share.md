@@ -162,7 +162,7 @@ saveRun(run); share.saved();
 | `qdot` | 탄소 양자점 형광 | `projects/quantum-dot.html` | 공용 (📱 폰 연결: 시료 하나 = 한 줄, 숫자만, 이원화) |
 | `custom:<실험 id>` | 선생님이 만든 실험 | `projects/custom-lab.html?id=…` | 공용 |
 
-새 실험 이름을 더하려면 **`js/lab-store.js` 의 `GENERIC_EXPS` 와 `js/class-cloud.js` 의 `EXPS` 를 같이** 고칩니다(시험 `tests/class-share.test.cjs` 가 둘이 같은지 확인). 서버 업데이트는 없습니다(사이트 배포로 끝).
+새 실험 이름을 더하려면 **`js/class-cloud.js` 의 `EXPS` 에 한 줄만** 더합니다(2026-12-15 부터 — 저장소 `js/lab-store.js` 는 그 목록을 읽어 씁니다. 저장 형식이 따로 있는 플랑크 · 진자(`own`)와 측정값이 없는 교사 연수(`noData`)가 아니면 공용 저장. 시험 `tests/exp-registry.test.cjs`). 서버 업데이트는 없습니다(사이트 배포로 끝).
 
 ## 저장소 요청 (참고, `LabStore.call('lab:공간', body)`)
 
