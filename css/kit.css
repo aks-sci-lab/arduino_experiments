@@ -1,7 +1,8 @@
-/* 공통 부품 (리빌딩 1단계, 2026-12-11) — 팝업 · 알림
-   쓰는 법은 docs/kit.md, 동작은 js/kit/popup.js. 색·글꼴·간격은 css/lab-base.css 변수만 쓴다.
+/* 공통 부품 (리빌딩 1단계, 2026-12-11) — 팝업 · 알림 · 끌어 놓기
+   쓰는 법은 docs/kit.md, 동작은 js/kit/popup.js · js/kit/drag.js. 색·글꼴·간격은 css/lab-base.css 변수만 쓴다.
    - 팝업: 아래에서 올라오는 창. 고르기 · 확인 · 입력 (브라우저 기본 알림 창 대신)
-   - 알림: 아래에 잠깐 보이는 한 줄. 결과를 알려 주고, 지운 것은 '되돌리기' 단추로 되살림 */
+   - 알림: 아래에 잠깐 보이는 한 줄. 결과를 알려 주고, 지운 것은 '되돌리기' 단추로 되살림
+   - 끌어 놓기: 손잡이나 카드를 잡고 끌어 순서를 바꾸거나 다른 칸으로 옮김 */
 
 /* ---------- 팝업 ---------- */
 html.kit-open { overflow: hidden; }   /* 팝업이 떠 있는 동안 뒤 화면은 움직이지 않음 */
@@ -102,6 +103,40 @@ html.kit-open { overflow: hidden; }   /* 팝업이 떠 있는 동안 뒤 화면�
     background: transparent; color: #9cc8ff; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer;
 }
 .kit-notice.closing { animation: kit-fade .15s ease-in reverse forwards; }
+
+/* ---------- 끌어 놓기 ---------- */
+/* 손잡이: 점 여섯 개. 손가락으로 잡기 좋게 44px, 여기서는 화면이 밀리지 않음(touch-action) */
+.kit-grip {
+    flex: 0 0 auto; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+    min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 10px;
+    background: none; color: var(--c-muted, #5f6b7a); cursor: grab; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.kit-grip::before {
+    content: ""; width: 12px; height: 18px;
+    background: radial-gradient(circle, currentColor 1.7px, transparent 2.2px) 0 0 / 6px 6px;
+}
+.kit-grip:hover { background: var(--c-bg, #f4f6f8); color: var(--c-text, #1f2933); }
+.kit-grip:focus-visible, .kit-drag-item:focus-visible { outline: 3px solid var(--c-primary, #1565c0); outline-offset: 2px; }
+/* 통째로 잡고 끄는 카드: 글이 골라지거나 길게 눌러 메뉴가 뜨지 않게 (손잡이가 있는 줄은 글을 고를 수 있게 그대로 둠) */
+.kit-drag-item:not(.kit-has-grip) { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.kit-drag-item.kit-drag-now { touch-action: none; }   /* 길게 누르지 않고 바로 끌리는 카드 (그 위에서는 화면이 밀리지 않음) */
+/* 끄는 동안: 카드는 화면에 떠서 손가락을 따라오고, 놓일 자리에는 점선 빈자리 */
+.kit-dragging {
+    position: fixed !important; box-sizing: border-box !important; margin: 0 !important; z-index: 900;
+    pointer-events: none; cursor: grabbing; transition: none !important; will-change: transform;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .28); opacity: .96;
+}
+.kit-dragging.kit-settling { transition: transform .15s ease !important; }
+.kit-drag-space {
+    box-sizing: border-box; flex: 0 0 auto; max-width: 100%; list-style: none; padding: 0;
+    border: 2px dashed var(--c-primary, #1565c0); border-radius: 12px; background: var(--c-primary-soft, #eef5ff); opacity: .75;
+}
+.kit-zone-over { outline: 2px solid var(--c-primary, #1565c0); outline-offset: -2px; background-color: var(--c-primary-soft, #eef5ff); }
+.kit-zone-no { outline: 2px dashed var(--c-danger, #c62828); outline-offset: -2px; }
+html.kit-drag-on, html.kit-drag-on * { cursor: grabbing !important; -webkit-user-select: none !important; user-select: none !important; }
+/* 화면 읽어 주기에만 들리는 글 ('2번째로 옮겼어요') */
+.kit-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 @keyframes kit-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes kit-down { from { transform: translateY(0); } to { transform: translateY(100%); } }

@@ -49,4 +49,22 @@ const still = page => page.evaluate(() => Promise.all(document.getAnimations().m
 const shown = async page => { await page.waitForSelector('.kit-layer:not(.closing) .kit-popup', { state: 'visible' }); await still(page); };
 const gone = page => page.waitForFunction(() => !document.querySelector('.kit-layer'));
 
-module.exports = { ORIGIN, DEVICES, pageHtml, openKit, frames, still, shown, gone };
+// 손 흉내: 마우스(노트북 · 전자칠판) 또는 진짜 터치 입력(폰 · 태블릿 — 브라우저가 '화면 밀기인지'를 정하는 것까지 거침)
+async function hand(page, touch) {
+    if (!touch) return {
+        touch: false,
+        down: async (x, y) => { await page.mouse.move(x, y); await page.mouse.down(); },
+        move: (x, y) => page.mouse.move(x, y),
+        up: () => page.mouse.up(),
+    };
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: Math.round(x), y: Math.round(y), id: 1 }] });
+    return { touch: true, down: (x, y) => send('touchStart', x, y), move: (x, y) => send('touchMove', x, y), up: () => send('touchEnd') };
+}
+// 누른 채 (x0, y0) → (x1, y1) 로 여러 걸음에 나눠 움직임 (걸음마다 화면을 그리게 둠)
+async function glide(page, h, x0, y0, x1, y1, steps) {
+    steps = steps || 8;
+    for (let k = 1; k <= steps; k++) { await h.move(x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps); await frames(page); }
+}
+
+module.exports = { ORIGIN, DEVICES, pageHtml, openKit, frames, still, shown, gone, hand, glide };
