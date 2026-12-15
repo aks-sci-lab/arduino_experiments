@@ -204,17 +204,31 @@
         if (!Number.isFinite(f2) || p2 < 8 * floor) return out;
         // (2') 넓은 대역(0.6~3.5 Hz) 그대로에서 2f1 간격(최소 0.6/f2)으로 봉우리를 찾아, 간격이 고르고 높이가 번갈아 크게 다르지 않으면
         //  → 눈으로 보이는 맥파 봉우리가 2f1 로 뛴다는 뜻이라 바로 두 배 (선생님 실측: 그래프 봉우리 0.75 초 간격인데 결과 39회)
-        //  중복맥파(진짜 f1)는 봉우리 간격이 0.35·0.65 주기로 번갈아 고르지 않아 여기서 걸리지 않음
+        //  중복맥파(진짜 f1)는 봉우리 간격이 0.35·0.65 주기로 번갈아 고르지 않아 여기서 걸리지 않음 — 60회/분 아래에서만 그렇다.
+        //  72회/분부터는 3배음(3f1)이 대역(3.5 Hz) 밖이라 f1 + 2f1 만 남아, 봉우리가 0.45·0.55 주기로 '짧게 · 길게' 번갈아 나온다.
+        //  그러면 간격 고르기(cv)가 0.10~0.11 로 문턱 0.12 아래이고 높이 비도 0.6 을 넘어, 작은 봉우리가 몇 개 더 잡히느냐(70%)에 따라
+        //  72~80회가 144~160회로 바뀌었다 (2026-12-15: 화면 시험의 어두운 곳 장면 72 → 142·145 로 GitHub 에서 30번에 2번, 시뮬레이션 75~80회 · 중복맥파 0.5 는 40번에 11~20번).
+        //  → 이웃한 두 간격의 차이를 봐서 '짧게 · 길게' 번갈아 나오면 넓은 대역 검사로는 두 배로 보지 않고 아래 (2)·(3)(박자 묶임)에 맡긴다.
+        //    zig = 이웃 간격 차이의 평균 ÷ 간격의 표준편차: 번갈아 나오면 2 에 가깝고(시험 장면 1.8~2.0), 고른 박동이 제멋대로 조금씩 어긋나면 1.2~1.6
+        //    zigAmp = 그 차이 ÷ 2f1 주기: 번갈아 나오는 폭(시험 장면 0.19~0.23, 고른 박동은 cv 0.11 이어도 0.15 쯤)
         {
             const pb = findPeaks(y, fs, 1 / f2), ibb = [];
             for (let i = 1; i < pb.length; i++) ibb.push(pb[i] - pb[i - 1]);
-            const okb = ibb.filter(x => x > 0.6 / f2 && x < 1.6 / f2);
+            const inb = x => x > 0.6 / f2 && x < 1.6 / f2;
+            const okb = ibb.filter(inb);
             const hs = pb.map(t => y[Math.min(y.length - 1, Math.round(t * fs))]);
             const odd = mean(hs.filter((_, i) => i % 2)), even = mean(hs.filter((_, i) => !(i % 2)));
             const alt = Math.min(odd, even) / Math.max(odd, even);
+            const zz = [];
+            for (let i = 0; i + 1 < ibb.length; i++) if (inb(ibb[i]) && inb(ibb[i + 1])) zz.push(Math.abs(ibb[i + 1] - ibb[i]));
+            const sdb = okb.length >= 3 ? std(okb) : NaN;
+            const zig = zz.length >= 3 && sdb > 0 ? mean(zz) / sdb : NaN, zigAmp = zz.length >= 3 ? mean(zz) * f2 : NaN;
             out.cvBroad = okb.length >= 3 ? round(std(okb) / mean(okb), 3) : null;
             out.altHeight = Number.isFinite(alt) ? round(alt, 2) : null;
-            if (okb.length >= Math.max(4, 0.7 * (y.length / fs) * f2) && std(okb) / mean(okb) < 0.12 && alt > 0.6) { out.switch = true; out.why = 'broad'; return out; }
+            out.zig = Number.isFinite(zig) ? round(zig, 2) : null;
+            out.zigAmp = Number.isFinite(zigAmp) ? round(zigAmp, 3) : null;
+            out.zigzag = zig >= 1.6 && zigAmp >= 0.15;
+            if (!out.zigzag && okb.length >= Math.max(4, 0.7 * (y.length / fs) * f2) && std(okb) / mean(okb) < 0.12 && alt > 0.6) { out.switch = true; out.why = 'broad'; return out; }
         }
         // (2) 2f1 둘레만 남겨 봉우리 간격이 고른지
         const y2 = bandpass(y, fs, [Math.max(BAND[0], 0.7 * f2), Math.min(BAND[1], 1.3 * f2)]);

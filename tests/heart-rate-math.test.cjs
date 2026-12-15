@@ -318,6 +318,68 @@ test('그래프에 보이는 봉우리 간격이 고르면 두 배로 (넓은 �
     }
 });
 
+// ---------- 중복맥파가 있는 72~80회/분이 두 배로 바뀌던 문제 (2026-12-15) ----------
+// 까닭: 72회/분부터는 3배음이 대역(3.5 Hz) 밖이라 봉우리가 0.45·0.55 주기로 '짧게 · 길게' 번갈아 나오는데, 넓은 대역 봉우리 검사가 이것을 '고른 2f1 박동'으로 봄
+//  (간격 고르기 cv 0.10~0.11 < 0.12). 고치기 전: 아래 가짜 신호 40개 가운데 75회 18개 · 80회 14개가 150 · 160회로 나왔고,
+//  화면 시험(tests/heart-rate-ui.test.cjs)의 어두운 곳 장면 72회가 GitHub 에서 142 · 145회로 30번에 2번 실패했다.
+test('중복맥파가 있는 72~80회/분이 두 배(144~160)로 바뀌지 않음 (짧게 · 길게 번갈아 나오는 봉우리)', () => {
+    let zigzag = 0, n = 0;
+    for (const [bpm, hrv, amp] of [[72, 0, 0.02], [75, 0, 0.02], [75, 0.03, 0.02], [80, 0, 0.02], [80, 0.03, 0.02], [80, 0, 0.008]]) for (let seed = 1; seed <= 40; seed++) {
+        const a = H.analyze(H.simulate({ bpm, dur: 30, seed, dicrotic: 0.5, noise: 0.002, hrv, amp }));
+        near(a.bpm, bpm, 3, `${bpm} hrv ${hrv} amp ${amp} seed ${seed}`);
+        assert.notEqual(a.doubled, true, `${bpm} seed ${seed} 두 배로 바뀜`);
+        n++; if (a.doubleCheck.zigzag) zigzag++;
+    }
+    assert.ok(zigzag >= 0.9 * n, `번갈아 나오는 봉우리로 알아봄 ${zigzag}/${n}`);
+});
+
+test('화면 시험 어두운 곳 장면에서 잡힌 회차 원본(72회/분): 두 배(144)로 바뀌지 않음', () => {
+    // tests/fixtures/heart-rate/fake-camera-dark-72.csv — 고치기 전 코드로는 144.1 (넓은 대역 봉우리 검사)
+    const fs = require('node:fs'), path = require('node:path');
+    const p = H.parseCsv(fs.readFileSync(path.join(__dirname, 'fixtures', 'heart-rate', 'fake-camera-dark-72.csv'), 'utf8'));
+    const a = H.analyzeRun('locked', p.frames);
+    near(a.bpm, 72, 3, '어두운 곳 72');
+    assert.notEqual(a.doubled, true);
+    assert.equal(a.doubleCheck.zigzag, true, `번갈아 나오는 봉우리 ${a.doubleCheck.zig} · ${a.doubleCheck.zigAmp}`);
+    assert.ok(a.doubleCheck.cvBroad < 0.12, '간격 고르기만으로는 못 가려냄 ' + a.doubleCheck.cvBroad);
+    assert.ok(a.doubleCheck.lock >= 0.9, '중복맥파는 박자가 묶여 있음 ' + a.doubleCheck.lock);
+    assert.equal(a.light.level, 'dim');
+});
+
+// 봉우리 줄을 직접 만들어 두 배 후보 검사만 부름: 2f1 간격(80회/분이면 0.75초)의 봉우리, 높이는 1 · 0.8 로 번갈아, 절반 빠르기(f1)와 박자가 묶여 있음
+//  zig: 봉우리를 번갈아 앞 · 뒤로 옮기는 폭(2f1 주기에 대한 비율) — 0 이면 고른 박동, 0.08 이면 0.46 · 0.54 주기로 번갈아(중복맥파 꼴)
+function peakTrain(o) {
+    o = Object.assign({ bpm2: 80, dur: 30, jit: 0.01, zig: 0, noise: 0.03, seed: 1 }, o);
+    let s = (o.seed >>> 0) || 1;
+    const rand = () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+    const fs = H.FS, T = 60 / o.bpm2, n = Math.round(o.dur * fs), beats = [], raw = [];
+    for (let k = 0, t = 0.2; t < o.dur; k++, t += T) beats.push({ t: t + (k % 2 ? o.zig : -o.zig) * T / 2 + o.jit * gauss(), h: k % 2 ? 0.8 : 1 });
+    for (let i = 0; i < n; i++) {
+        let v = 0;
+        for (const b of beats) { const d = (i / fs - b.t) / 0.07; if (Math.abs(d) < 5) v += b.h * Math.exp(-d * d); }
+        raw.push(v + o.noise * gauss());
+    }
+    const y = H.bandpass(H.detrend(raw, 2 * fs), fs);
+    return H.doubleCheck(y, fs, o.bpm2 / 120, H.spectrum(y, fs));
+}
+
+test('넓은 대역 봉우리 검사: 고른 봉우리는 두 배로, 짧게 · 길게 번갈아 나오는 봉우리는 두 배로 보지 않음', () => {
+    // 고른 봉우리 (조금씩 제멋대로 어긋남): 전과 같이 두 배
+    for (const bpm2 of [70, 80, 100]) for (const jit of [0.005, 0.015, 0.03]) for (let seed = 1; seed <= 10; seed++) {
+        const d = peakTrain({ bpm2, jit, seed });
+        assert.equal(d.switch, true, `고른 ${bpm2} jit ${jit} seed ${seed}`); assert.equal(d.why, 'broad');
+        assert.equal(d.zigzag, false, `zig ${d.zig} · ${d.zigAmp}`);
+    }
+    // 번갈아 나오는 봉우리 (0.46 · 0.54, 0.45 · 0.55 주기): 넓은 대역 검사로는 두 배로 보지 않고, 박자가 묶여 있으니 그대로 둠 (고치기 전에는 0.08 이 모두, 0.1 은 열에 넷이 두 배)
+    for (const zig of [0.08, 0.1]) for (const jit of [0.005, 0.015]) for (let seed = 1; seed <= 10; seed++) {
+        const d = peakTrain({ zig, jit, seed });
+        assert.equal(d.zigzag, true, `zig ${zig} jit ${jit} seed ${seed}: ${d.zig} · ${d.zigAmp}`);
+        assert.notEqual(d.why, 'broad');
+        assert.equal(d.switch, false, `zig ${zig} jit ${jit} seed ${seed} ${d.why}`);
+    }
+});
+
 // ---------- 선생님 실측 원본 4회차 (갤럭시 Z 플립6, 어두움·ISO 27 잠금, tests/fixtures/heart-rate/README.md) ----------
 // 정답에 가까운 값: 네 회차 모두 약 77~79 회/분 (통합 관리 세션 분석, 빨강 채널 봉우리·FFT). 앱은 r5·r6 을 37 로 절반 계산했었음
 test('선생님 실측 4회차: 모두 77~79 ± 3, 절반으로 떨어지지 않음', () => {
