@@ -44,7 +44,7 @@
 .tr-steps-row li small { color: var(--c-muted); }
 .tr-plan h2 small { font-weight: 400; }
 
-/* 1부 수업 코드 */
+/* 1·2교시 수업 코드 */
 .tr-join { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: end; }
 .tr-join label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: var(--fs-sm); }
 .tr-join input { min-height: var(--tap); font-size: 1.2rem; padding: 0 var(--sp-3); width: 9em; border: 1px solid var(--c-line); border-radius: 8px; }
@@ -54,13 +54,13 @@
 .tr-check { text-align: left; min-height: var(--tap); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-card); font-size: var(--fs-base); cursor: pointer; color: var(--c-text); }
 .tr-check[aria-pressed="true"] { background: var(--c-ok-bg); border-color: var(--c-success); color: var(--c-ok-text); }
 
-/* 2부 기준표 */
+/* 3교시 기준표 */
 .tr-table { width: 100%; border-collapse: collapse; margin: var(--sp-2) 0; }
 .tr-table caption { text-align: left; font-weight: 600; color: var(--c-muted); font-size: var(--fs-sm); padding-bottom: 4px; }
 .tr-table th, .tr-table td { border-bottom: 1px solid var(--c-line); padding: 6px var(--sp-2); text-align: left; }
 .tr-table th { background: var(--c-fill); }
 
-/* 3부 — 조각·칸 (끌어 놓기) */
+/* 4교시 — 조각·칸 (끌어 놓기) */
 .tr-task { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: var(--fs-sm); }
 .tr-task select, .tr-own, .tr-addrow input { min-height: var(--tap); font-size: var(--fs-base); border: 1px solid var(--c-line); border-radius: 8px; padding: 0 var(--sp-2); width: 100%; box-sizing: border-box; }
 .tr-own { margin-top: var(--sp-2); }
@@ -116,3 +116,11 @@ html.lab-present .tr-split > .card { margin-bottom: var(--sp-3); }
     .tr-split.tr-sort { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); }
     .tr-zones.four .tr-chip { font-size: .8rem; padding: 4px 10px; }
 }
+
+/* 2교시 막을까 관리할까 · 4교시 실습 A 링크 · 📄 설계서 칸 (2026-12-15 4교시로) */
+.tr-manage { margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: 8px; background: var(--c-ok-bg); color: var(--c-ok-text); font-size: var(--fs-sm); }
+.tr-links { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
+.tr-links .tr-btn { justify-content: flex-start; }
+textarea.tr-own { min-height: 0; padding: 6px var(--sp-2); font-family: var(--font); resize: vertical; line-height: 1.4; }
+.tr-sheet { margin-top: 2px; }
+.tab-panel[data-tab="sheet"] .tr-task { margin-bottom: var(--sp-2); }
