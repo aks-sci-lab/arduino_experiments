@@ -1,5 +1,6 @@
 // 공통 부품 팝업 · 알림 화면 시험 (리빌딩 1단계, 2026-12-11) — Playwright, js/kit/popup.js · css/kit.css
 // 기기 네 종류(폰·태블릿·노트북·전자칠판)에서 모양을, 노트북·폰에서 동작을 본다. 화면 사진은 KIT_SHOTS=<폴더> 를 줄 때만 저장.
+// 팝업 자리: 폰 · 태블릿은 아래에서 올라오는 창, 넓은 화면(노트북 · 전자칠판)은 화면 가운데 (2026-12-15).
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -31,8 +32,14 @@ const measure = page => page.evaluate(() => {
         inside: btns.every(e => { const b = e.getBoundingClientRect(); return b.left >= r.left - 0.5 && b.right <= r.right + 0.5; }),
         role: box.getAttribute('role'), modal: box.getAttribute('aria-modal'), named: !!(box.getAttribute('aria-labelledby') && document.getElementById(box.getAttribute('aria-labelledby'))),
         focusIn: box.contains(document.activeElement),
+        handle: getComputedStyle(box.querySelector('.kit-handle')).display !== 'none',
     };
 });
+// 넓은 화면(마우스를 쓰는 노트북 · 모니터, 전자칠판)에서는 가운데에, 폰 · 태블릿에서는 아래에 붙음
+const WIDE = { phone: false, tablet: false, laptop: true, board: true };
+const placed = (m, dev) => WIDE[dev]
+    ? Math.abs((m.top + m.bottom) / 2 - m.vh / 2) <= 1 && m.top >= 0 && m.bottom <= m.vh && !m.handle
+    : Math.abs(m.bottom - m.vh) <= 1 && m.handle;
 const active = page => page.evaluate(() => { const a = document.activeElement; return a ? (a.id || a.textContent || a.tagName).trim() : ''; });
 
 for (const dev of Object.keys(K.DEVICES)) {
@@ -46,9 +53,9 @@ for (const dev of Object.keys(K.DEVICES)) {
             await K.shown(page); await K.frames(page);
             let m = await measure(page);
             assert.deepEqual(m.layer, [0, 0, m.vw, m.vh], '팝업 바탕이 화면 전체를 덮음');
-            assert.ok(Math.abs(m.bottom - m.vh) <= 1, '아래에 붙음: ' + m.bottom + ' / ' + m.vh);
+            assert.ok(placed(m, dev), (WIDE[dev] ? '화면 가운데(손잡이 없음): ' : '아래에 붙음(손잡이 있음): ') + [m.top, m.bottom, m.vh, m.handle]);
             assert.ok(m.w <= 560.5 && m.w <= m.vw + 0.5, '폭 560px 안: ' + m.w);
-            assert.ok(Math.abs((m.left + m.right) / 2 - m.vw / 2) <= 1, '가운데');
+            assert.ok(Math.abs((m.left + m.right) / 2 - m.vw / 2) <= 1, '가로로 가운데');
             assert.equal(m.hOver, 0, '가로 스크롤 없음');
             assert.ok(m.minBtn >= 52, '고르기 줄 52px 이상: ' + m.minBtn);
             assert.ok(m.inside && m.locked && m.focusIn);
@@ -63,7 +70,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             await page.evaluate(() => { window.__r = LabKit.confirm('3회차를 지울까요?', { text: '지운 회차는 선생님 화면에서도 사라져요.', ok: '지우기', danger: true }); });
             await K.shown(page); await K.frames(page);
             m = await measure(page);
-            assert.ok(m.minBtn >= 48 && m.inside && Math.abs(m.bottom - m.vh) <= 1 && m.hOver === 0, JSON.stringify(m));
+            assert.ok(m.minBtn >= 48 && m.inside && placed(m, dev) && m.hOver === 0, JSON.stringify(m));
             await shot(page, dev, '2-확인');
             await page.click('.kit-btn.danger');
             assert.equal(await page.evaluate(() => window.__r), true);
@@ -84,7 +91,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             await page.evaluate(() => { window.__r = LabKit.pick('조를 골라요', Array.from({ length: 40 }, (x, i) => ({ label: (i + 1) + '조', value: i + 1 }))); });
             await K.shown(page); await K.frames(page);
             m = await measure(page);
-            assert.ok(m.h <= m.vh * 0.86 + 1 && m.top >= 0, '화면의 86 % 안: ' + m.h + ' / ' + m.vh);
+            assert.ok(m.h <= m.vh * 0.86 + 1 && m.top >= 0 && m.bottom <= m.vh + 1, '화면의 86 % 안: ' + m.h + ' / ' + m.vh);
             assert.ok(m.scrolls && m.hOver === 0, '팝업 안에서 스크롤');
             await shot(page, dev, '4-긴-목록');
             await page.keyboard.press('Escape');
@@ -236,7 +243,7 @@ test('입력: 처음 글 · Enter · 고칠 점 보이기 · 빈칸 · 그만두
     } finally { await ctx.close(); }
 });
 
-test('알림: 잠깐 보였다 사라짐 · 되돌리기 한 번만 · 셋까지 · 코드에서 닫기', { skip: SKIP, timeout: 120000 }, async () => {
+test('알림: 잠깐 보였다 사라짐 · 되돌리기 한 번만 · 되돌리기 알림은 하나만 · 누르면 닫힘 · 셋까지 · 코드에서 닫기', { skip: SKIP, timeout: 120000 }, async () => {
     const { ctx, page, errors } = await K.openKit(browser, 'laptop');
     try {
         await page.evaluate(() => { LabKit.notice('보냈어요', { ms: 250 }); });
@@ -252,6 +259,21 @@ test('알림: 잠깐 보였다 사라짐 · 되돌리기 한 번만 · 셋까지
         await page.evaluate(() => { const b = document.querySelector('.kit-notice button'); b.click(); b.click(); });
         assert.equal(await page.evaluate(() => window.__u), 1);
         await page.waitForFunction(() => !document.querySelector('.kit-notice'));
+
+        // 되돌리기가 있는 알림은 가장 새 것 하나만 (앞의 것은 닫힘 — 옛 되돌리기를 누르면 그 뒤에 한 일을 무시하고 옛 모습이 됨). 다른 알림은 그대로
+        await page.evaluate(() => { window.__u = []; LabKit.notice('보냈어요', { ms: 0 }); ['하나', '둘', '셋'].forEach(t => LabKit.notice(t + '를 옮겼어요', { undo: () => { window.__u.push(t); }, ms: 0 })); });
+        await page.waitForFunction(() => document.querySelectorAll('.kit-notice:not(.closing)').length === 2);
+        assert.deepEqual(await page.$$eval('.kit-notice:not(.closing)', es => es.map(e => e.querySelector('span').textContent)), ['보냈어요', '셋를 옮겼어요']);
+        await page.click('.kit-notice:not(.closing) button');
+        assert.deepEqual(await page.evaluate(() => window.__u), ['셋']);
+        // 알림(단추 밖)을 누르면 바로 닫힘 — 밑에 가려진 단추를 누르려고 기다리지 않게. 되돌리기는 불리지 않음
+        await page.evaluate(() => { LabKit.notice('넷을 옮겼어요', { undo: () => { window.__u.push('넷'); }, ms: 0 }); });
+        await page.waitForFunction(() => document.querySelectorAll('.kit-notice:not(.closing)').length === 2);
+        await page.click('.kit-notice:not(.closing) >> text=넷을 옮겼어요');
+        await page.waitForFunction(() => document.querySelectorAll('.kit-notice:not(.closing)').length === 1);
+        await page.click('.kit-notice:not(.closing) >> text=보냈어요');
+        await page.waitForFunction(() => !document.querySelector('.kit-notice'));
+        assert.deepEqual(await page.evaluate(() => window.__u), ['셋'], '알림을 눌러 닫을 때 되돌리기는 불리지 않음');
 
         // 한 번에 셋까지: 넷째가 오면 가장 오래된 것이 닫힘
         await page.evaluate(() => { window.__h = ['하나', '둘', '셋', '넷'].map(t => LabKit.notice(t, { ms: 0, kind: t === '넷' ? 'warn' : '' })); });
@@ -271,7 +293,7 @@ test('알림: 잠깐 보였다 사라짐 · 되돌리기 한 번만 · 셋까지
     } finally { await ctx.close(); }
 });
 
-for (const dev of ['phone', 'laptop']) {
+for (const dev of ['phone', 'tablet']) {   // 넓은 화면(노트북 · 전자칠판)의 가운데 창에는 손잡이가 없음 — 모양 시험에서 봄
     test('끌어 내려 닫기 (' + K.DEVICES[dev].name + '): 많이 내리면 닫히고 조금 내리면 제자리', { skip: SKIP, timeout: 120000 }, async () => {
         const { ctx, page, errors } = await K.openKit(browser, dev);
         try {
@@ -377,20 +399,102 @@ test('팝업이 떠 있는 동안 알림은 화면 위쪽: 팝업의 줄 · 단�
     }
 });
 
-test('크게 보기(Alt+B, 화면 1.35배)에서도 화면을 덮고 아래에 붙음', { skip: SKIP, timeout: 60000 }, async () => {
-    const { ctx, page, errors } = await K.openKit(browser, 'board');
+test('크게 보기(Alt+B, 화면 1.35배)에서도 화면을 덮고 제자리에: 전자칠판은 가운데, 태블릿은 아래', { skip: SKIP, timeout: 60000 }, async () => {
+    for (const dev of ['board', 'tablet']) {
+        const { ctx, page, errors } = await K.openKit(browser, dev);
+        try {
+            await page.evaluate(() => { document.documentElement.classList.add('big-view'); window.__r = LabKit.confirm('3회차를 지울까요?', { ok: '지우기', danger: true }); LabKit.notice('저장했어요', { ms: 0 }); });
+            await K.shown(page);
+            const m = await measure(page);
+            assert.ok(Math.abs(m.layer[2] - m.vw) <= 2 && Math.abs(m.layer[3] - m.vh) <= 2 && m.layer[0] === 0 && m.layer[1] === 0, dev + ' 바탕이 화면 전체: ' + m.layer + ' / ' + m.vw + '×' + m.vh);
+            if (WIDE[dev]) assert.ok(Math.abs((m.top + m.bottom) / 2 - m.vh / 2) <= 2 && !m.handle, dev + ' 화면 가운데: ' + [m.top, m.bottom, m.vh]);
+            else assert.ok(Math.abs(m.bottom - m.vh) <= 2 && m.handle, dev + ' 아래에 붙음: ' + m.bottom + ' / ' + m.vh);
+            assert.ok(m.w > 700 && m.w <= 560 * 1.35 + 1, dev + ' 팝업도 1.35배로 커짐: ' + m.w);
+            assert.ok(m.minBtn >= 48 * 1.35 - 1 && m.hOver === 0 && m.inside, JSON.stringify(m));
+            const n = await page.evaluate(() => { const r = document.querySelector('.kit-notice').getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, vw: document.documentElement.clientWidth, vh: innerHeight }; });
+            assert.ok(n.l >= 0 && n.r <= n.vw && n.b <= n.vh && Math.abs((n.l + n.r) / 2 - n.vw / 2) <= 2, JSON.stringify(n));
+            if (dev === 'board') await shot(page, 'board', '6-크게-보기');
+            await page.evaluate(() => LabKit.closeAll());
+            assert.deepEqual(errors, []);
+        } finally { await ctx.close(); }
+    }
+});
+
+// 뒤로 가기(안드로이드 뒤로 단추 · 옆으로 쓸기): 팝업이 떠 있으면 페이지를 떠나지 않고 맨 위 팝업만 닫는다 (2026-12-15 MCP 확인에서 찾음)
+test('뒤로 가기: 팝업만 닫히고 페이지는 그대로 · 겹친 팝업은 하나씩 · 단추로 닫으면 방문 기록이 남지 않음 · 끌 수 있음', { skip: SKIP, timeout: 120000 }, async () => {
+    const { ctx, page, errors } = await K.openKit(browser, 'tablet');
     try {
-        await page.evaluate(() => { document.documentElement.classList.add('big-view'); window.__r = LabKit.confirm('3회차를 지울까요?', { ok: '지우기', danger: true }); LabKit.notice('저장했어요', { ms: 0 }); });
+        const url = page.url();
+        const back = () => page.evaluate(() => { history.back(); });
+        const state = () => page.evaluate(() => [LabKit.isOpen(), document.querySelectorAll('.kit-layer:not(.closing)').length, !!(history.state && history.state.kitPopup)]);
+        const settled = want => page.waitForFunction(w => !!(history.state && history.state.kitPopup) === w, want);
+        await page.evaluate(() => { window.__mark = '그대로'; });   // 페이지를 떠났다 오면 사라지는 표시
+
+        // ① 뒤로 가기 → 팝업만 닫힘
+        await page.evaluate(() => { window.__r = LabKit.pick('더 보기', ['하나', '둘']); });
         await K.shown(page);
-        const m = await measure(page);
-        assert.ok(Math.abs(m.layer[2] - m.vw) <= 2 && Math.abs(m.layer[3] - m.vh) <= 2 && m.layer[0] === 0 && m.layer[1] === 0, '바탕이 화면 전체: ' + m.layer + ' / ' + m.vw + '×' + m.vh);
-        assert.ok(Math.abs(m.bottom - m.vh) <= 2, '아래에 붙음: ' + m.bottom + ' / ' + m.vh);
-        assert.ok(m.w > 700 && m.w <= 560 * 1.35 + 1, '팝업도 1.35배로 커짐: ' + m.w);
-        assert.ok(m.minBtn >= 48 * 1.35 - 1 && m.hOver === 0 && m.inside, JSON.stringify(m));
-        const n = await page.evaluate(() => { const r = document.querySelector('.kit-notice').getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, vw: document.documentElement.clientWidth, vh: innerHeight }; });
-        assert.ok(n.l >= 0 && n.r <= n.vw && n.b <= n.vh && Math.abs((n.l + n.r) / 2 - n.vw / 2) <= 2, JSON.stringify(n));
-        await shot(page, 'board', '6-크게-보기');
-        await page.evaluate(() => LabKit.closeAll());
+        assert.deepEqual(await state(), [true, 1, true], '팝업이 뜨면 방문 기록에 막이 한 칸');
+        await back(); await K.gone(page);
+        assert.equal(await page.evaluate(() => window.__r), null, '고르지 않고 닫힌 것으로');
+        assert.deepEqual([page.url(), await page.evaluate(() => window.__mark)], [url, '그대로'], '페이지를 떠나지 않음');
+        assert.deepEqual(await state(), [false, 0, false]);
+
+        // ② 단추 · Esc 로 닫으면 막이 칸을 되물림 (뒤로 가기를 한 번 더 눌러야 하는 일이 없게)
+        const len = await page.evaluate(() => history.length);
+        await page.evaluate(() => { window.__r = LabKit.confirm('보낼까요?'); });
+        await K.shown(page);
+        await page.click('.kit-btn.primary'); await K.gone(page);
+        await settled(false);
+        assert.equal(await page.evaluate(() => window.__r), true);
+        await page.evaluate(() => { window.__r = LabKit.info('알려 드려요'); });
+        await K.shown(page);
+        await page.keyboard.press('Escape'); await K.gone(page);
+        await settled(false);
+        assert.equal(await page.evaluate(() => history.length), len, '팝업을 여러 번 여닫아도 방문 기록이 늘지 않음 (막이 한 칸 자리만 씀)');
+
+        // ③ 겹친 팝업: 뒤로 가기 한 번에 맨 위 것만
+        await page.evaluate(() => { window.__a = LabKit.pick('아래 팝업', ['가', '나']); window.__b = LabKit.confirm('위 팝업'); });
+        await page.waitForFunction(() => document.querySelectorAll('.kit-layer').length === 2);
+        await back();
+        await page.waitForFunction(() => document.querySelectorAll('.kit-layer:not(.closing)').length === 1);
+        assert.equal(await page.evaluate(() => window.__b), false);
+        await settled(true);
+        assert.deepEqual(await state(), [true, 1, true], '아래 팝업이 남아 있으면 다시 막음');
+        await back(); await K.gone(page);
+        assert.deepEqual([await page.evaluate(() => window.__a), page.url(), await page.evaluate(() => window.__mark)], [null, url, '그대로']);
+
+        // ④ 닫자마자 다른 팝업을 띄워도(더 보기 → 확인) 뒤로 가기가 새 팝업을 닫음
+        await page.evaluate(() => { window.__r = 'x'; LabKit.pick('더 보기', ['모두 지우기']).then(() => { window.__r = LabKit.confirm('모두 지울까요?', { danger: true }); }); });
+        await K.shown(page);
+        await page.click('.kit-item');
+        await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return t && t.textContent === '모두 지울까요?'; });
+        await settled(true);
+        await back(); await K.gone(page);
+        assert.deepEqual([await page.evaluate(() => window.__r), page.url(), await page.evaluate(() => window.__mark)], [false, url, '그대로']);
+        await settled(false);
+
+        // ⑤ 단추로만 닫는 팝업(dismiss: false)은 뒤로 가기로 닫히지 않음
+        await page.evaluate(() => { window.__r = LabKit.confirm('꼭 골라요', { dismiss: false }); });
+        await K.shown(page);
+        await back();
+        await settled(false);
+        assert.deepEqual([(await state())[0], page.url()], [true, url], '팝업은 그대로, 페이지도 그대로');
+        await page.click('.kit-btn.primary'); await K.gone(page);
+
+        // ⑥ 새로 고친 뒤 남은 막이 칸은 되물림
+        await page.evaluate(() => { LabKit.pick('더 보기', ['하나']); });
+        await K.shown(page); await settled(true);
+        await page.reload();
+        await page.waitForFunction(() => !!(window.LabKit && document.body));
+        await settled(false);
+        assert.deepEqual([await page.evaluate(() => LabKit.isOpen()), page.url()], [false, url]);
+
+        // ⑦ 끄기: LabKit.backCloses = false 면 방문 기록을 건드리지 않음
+        const len2 = await page.evaluate(() => { LabKit.backCloses = false; return history.length; });
+        await page.evaluate(() => { window.__r = LabKit.pick('더 보기', ['하나']); });
+        await K.shown(page);
+        assert.deepEqual([await page.evaluate(() => history.length), (await state())[2]], [len2, false]);
+        await page.keyboard.press('Escape'); await K.gone(page);
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
 });

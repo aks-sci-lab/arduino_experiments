@@ -140,7 +140,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             await tap(r, CHIP('물의 양'));
             await K.shown(page);
             assert.equal(await page.isDisabled('.kit-item >> text=바꿀 것'), true, "한 장이 놓인 '바꿀 것' 칸은 고를 수 없음");
-            assert.match(await page.textContent('.kit-popup'), /여기에는 놓을 수 없어요/);
+            assert.match(await page.textContent('.kit-popup'), /'바꿀 것' 칸에는 한 장만 놓을 수 있어요/);
             await page.click('.kit-item >> text=같게 둘 것');
             await K.gone(page);
             await idle(page);
@@ -185,6 +185,11 @@ test('팝업 다섯 가지와 알림 세 가지: 누른 대로 결과 줄이 바
         await page.click('#kdPick'); await K.shown(page);
         await page.mouse.click(20, 20); await K.gone(page);
         assert.equal(await say(page), '고르지 않고 닫았어요.');
+        // 고르기: 뒤로 가기를 하면 페이지를 떠나지 않고 팝업만 닫힘
+        const url = page.url();
+        await page.click('#kdPick'); await K.shown(page);
+        await page.evaluate(() => { history.back(); }); await K.gone(page);
+        assert.deepEqual([page.url(), await say(page)], [url, '고르지 않고 닫았어요.']);
         // 확인: 시작하기 / 그만두기
         await page.click('#kdConfirm'); await K.shown(page);
         assert.equal(await page.locator('.kit-btn.danger').count(), 0, '되돌릴 수 있는 일은 빨간 단추가 아님');
@@ -234,6 +239,8 @@ test("'바꿀 것' 칸은 한 장만: 둘째 카드는 제자리로 돌아가고
             assert.equal(await page.locator(ZONE('main') + ' .kit-drag-space').count(), 0, '빈자리 표시는 그 칸에 생기지 않음');
         });
         assert.deepEqual(await where(page), { tray: ['물의 양', '발포 비타민 양', '통의 크기'], main: ['물의 온도'], ctl: [] });
+        await notice(page, "'바꿀 것' 칸에는 한 장만 놓을 수 있어요");   // 말없이 돌아가지 않고 까닭을 알림
+        assert.equal(await page.locator('.kit-notice.warn', { hasText: '한 장만' }).count(), 1, '경고 알림');
         // 같게 둘 것 칸은 여러 장 · 놓은 순서대로 (sort: false)
         await dragChip(r, '통의 크기', 'ctl');
         await dragChip(r, '물의 양', 'ctl');
@@ -294,6 +301,9 @@ test('회차 목록: CSV 로 내려받아 다시 불러오면 회차가 늘고 �
         // 모두 지우기 → 빈 목록 안내 → 되돌리기
         await more();
         await page.click('.kit-item >> text=회차 모두 지우기');
+        await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return !!t && t.textContent === '회차 6개를 모두 지울까요?'; });   // 한 번 물음
+        await K.still(page);
+        await page.click('.kit-layer:not(.closing) .kit-btn.danger');
         await K.gone(page);
         await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 0);
         assert.match(await page.locator('.kit-runs-empty').innerText(), /아직 저장한 회차가 없어요/);

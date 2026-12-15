@@ -1,7 +1,7 @@
 // 공통 부품: 회차 목록 · CSV (리빌딩 1단계 ③, 2026-12-15) — 모양은 css/kit.css, 쓰는 법은 docs/kit.md
 //
 // 저장한 회차를 옆으로 넘기는 카드 줄로 보여 준다. 카드를 누르면 자세히(팝업), ⋯ 더 보기에서 CSV · 모두 지우기.
-// 지우기는 묻지 않고 바로 지운 뒤 알림의 '↶ 되돌리기'. js/kit/popup.js 다음에 불러온다.
+// 회차 하나 지우기는 묻지 않고 바로 지운 뒤 알림의 '↶ 되돌리기'. 모두 지우기만 한 번 묻는다(빨간 확인). js/kit/popup.js 다음에 불러온다.
 //   var list = LabKit.runs(root, {
 //       title: '저장한 회차',
 //       empty: '아직 저장한 회차가 없어요. 위에서 재면 여기에 쌓여요.',
@@ -246,9 +246,14 @@
                 if (v === 'in') importCsv();
                 else if (v === 'out') { save(o.csv.file || title, table(o.csv.columns, items)); K.notice('CSV 파일로 내려받았어요'); }
                 else if (v === 'clear') {
-                    var n = items.length, undo = o.onClear();
-                    if (undo === false) return;
-                    K.notice('회차 ' + (n - items.length || n) + '개를 모두 지웠어요', typeof undo === 'function' ? { undo: undo } : {});
+                    // 모두 지우기는 한 번 묻는다 — 하나 지우기와 달리 잘못 누르면 잃는 것이 많고, 되돌리기 알림은 몇 초 뒤 사라짐
+                    var can = items.filter(canDelete).length;
+                    K.confirm('회차 ' + can + '개를 모두 지울까요?', { text: '지운 뒤에는 되돌리기 단추가 잠깐만 보여요.', ok: '모두 지우기', danger: true }).then(function (yes) {
+                        if (!yes || !alive) return;
+                        var n = items.length, undo = o.onClear();
+                        if (undo === false) return;
+                        K.notice('회차 ' + (n - items.length || n) + '개를 모두 지웠어요', typeof undo === 'function' ? { undo: undo } : {});
+                    });
                 } else { var m = (o.more || [])[Number(String(v).slice(1))]; if (m && typeof m.run === 'function') m.run(); }
             });
             return p;
