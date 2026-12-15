@@ -90,6 +90,8 @@ html.kit-open { overflow: hidden; }   /* 팝업이 떠 있는 동안 뒤 화면�
     padding: 0 var(--sp-4, 16px); pointer-events: none;
     font-family: var(--font, system-ui, sans-serif);
 }
+/* 팝업이 떠 있는 동안에는 알림을 화면 위쪽에 — 아래에 두면 팝업의 줄 · 단추를 가려서 못 누르거나 '되돌리기'를 잘못 누름 */
+html.kit-open .kit-notices { bottom: auto; top: calc(12px + env(safe-area-inset-top, 0px)); }
 .kit-notice {
     box-sizing: border-box; max-width: min(520px, 100%); min-height: 44px;
     display: flex; align-items: center; gap: 4px; padding: 0 8px 0 18px;

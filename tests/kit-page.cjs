@@ -37,7 +37,7 @@ async function openKit(browser, dev, o) {
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', x => errors.push(x.message));
     page.on('dialog', x => { errors.push('기본 알림 창이 뜸: ' + x.message()); x.dismiss().catch(() => {}); });
-    await page.goto(ORIGIN + '/kit-test.html?device=' + d.kind);
+    await page.goto(ORIGIN + '/' + (o.path || 'kit-test.html') + '?device=' + d.kind);   // path: 저장소의 진짜 페이지를 엶 (예: 'projects/kit-demo.html')
     await page.waitForFunction(() => !!(window.LabKit && document.body));
     return { ctx, page, errors, device: d };
 }
