@@ -85,6 +85,76 @@ test('옵션: 기기·실험 고르기, 잘못 쓰면 알려 줌', () => {
     assert.throws(() => SC.parseArgs(['--nope']), /모르는 옵션/);
 });
 
+test('옵션: 그 밖의 화면(--more)은 사진 찍을 때만, 견주기(--compare)는 폴더 둘 + --out 만', () => {
+    assert.equal(SC.parseArgs(['--shots', '/tmp/a', '--more']).more, true);
+    assert.throws(() => SC.parseArgs(['--more']), /--shots 와 함께/);
+    assert.throws(() => SC.parseArgs(['--write', '--shots', '/tmp/a', '--more']), /--more 없이/);
+    const o = SC.parseArgs(['--compare', '/tmp/a', '/tmp/b', '--out', '/tmp/c']);
+    assert.deepEqual(o.compare, ['/tmp/a', '/tmp/b']); assert.equal(o.out, '/tmp/c');
+    assert.throws(() => SC.parseArgs(['--compare', '/tmp/a']), /값이 없어요/);
+    assert.throws(() => SC.parseArgs(['--compare', '/tmp/a', '/tmp/b', '--shots', '/tmp/c']), /--out 하고만/);
+    assert.throws(() => SC.parseArgs(['--out', '/tmp/c']), /--compare 와 함께/);
+});
+
+test('그 밖의 화면 목록: 메인 · 교사 화면 예시 수업 · 수업 실험의 나머지 페이지 · 그 밖의 페이지 (보고서 실험 · 넘김 페이지는 뺌)', () => {
+    const more = SC.moreScreens(), names = more.map(m => m.name), files = more.map(m => m.page.split(/[?#]/)[0]);
+    assert.equal(new Set(names).size, names.length, '이름이 겹치지 않음 (사진 파일 이름)');
+    names.forEach(n => assert.match(n, /^[a-z0-9-]+$/, n));
+    files.forEach(f => assert.ok(fs.existsSync(path.join(REPO, f)), f + ' 파일'));
+    ['index', 'teacher-list', 'teacher-qr-planck', 'teacher-run-planck', 'teacher-present-planck', 'teacher-present-rocket', 'exp-rocket', 'exp-training', 'exp-env', 'exp-light', 'kit-demo', 'lesson-editor', 'assess'].forEach(n => assert.ok(names.includes(n), n));
+    const report = SC.reportExps().map(e => e.page.split('?')[0]);
+    report.forEach(f => assert.ok(!files.includes(f), '보고서 실험은 단계별 사진에 이미 있음: ' + f));
+    // projects/ 의 모든 페이지가 단계별 사진이나 그 밖의 화면 가운데 한 곳에는 들어감 (다른 페이지로 넘기기만 하는 페이지만 빠짐)
+    fs.readdirSync(path.join(REPO, 'projects')).filter(f => /\.html$/.test(f)).forEach(f => {
+        const file = 'projects/' + f, skip = SC.isRedirectPage(fs.readFileSync(path.join(REPO, file), 'utf8'));
+        assert.equal(report.includes(file) || files.includes(file), !skip, file);
+    });
+    assert.deepEqual(fs.readdirSync(path.join(REPO, 'projects')).filter(f => /\.html$/.test(f) && SC.isRedirectPage(fs.readFileSync(path.join(REPO, 'projects', f), 'utf8'))).sort(), ['figure-maker.html', 'light-lab.html', 'uv-lab.html'], '넘김 페이지는 이 셋뿐');
+    assert.equal(SC.isRedirectPage('<meta http-equiv="refresh" content="0; url=a.html">'), true);
+    assert.equal(SC.isRedirectPage('<script>setTimeout(() => location.replace(go.href), 2500);</script>'), true);
+    assert.equal(SC.isRedirectPage('<script>if (old) location.replace(x);</script>' + 'x'.repeat(3000)), false, '넘기기도 하는 보통 페이지는 찍음');
+    // 교사 화면 예시 수업 주소는 저장소(js/lab-store.js)가 만드는 예시 수업 공간 이름과 같아야 열림
+    const store = fs.readFileSync(path.join(REPO, 'js/lab-store.js'), 'utf8');
+    assert.match(store, /function demoPad\(s\) \{ return \('cdemo' \+ s \+ '0{24}'\)\.slice\(0, 24\); \}/);
+    assert.match(more.find(m => m.name === 'teacher-run-planck').page, /\?demo=1#class=cdemoplanck0{13}&view=run$/);
+    assert.equal(SC.pageUrl('projects/class-teacher.html?demo=1#class=x&view=run', 'laptop'), 'https://lab.test/projects/class-teacher.html?demo=1&device=laptop#class=x&view=run', '?device= 는 # 앞에');
+    assert.equal(SC.pageUrl('index.html', 'phone'), 'https://lab.test/index.html?device=phone');
+});
+
+test('늘 같은 사진: 무작위 값은 씨앗 하나에서 같은 차례로 나옴', () => {
+    const keep = Math.random, run = () => { SC.fixedRandom(SC.FIXED.seed); return [Math.random(), Math.random(), Math.random()]; };
+    try {
+        const a = run(), b = run();
+        assert.deepEqual(a, b);
+        a.forEach(v => assert.ok(v >= 0 && v < 1));
+        assert.equal(new Set(a).size, 3, '값은 서로 다름');
+        SC.fixedRandom(SC.FIXED.seed + 1); assert.notEqual(Math.random(), a[0], '씨앗이 다르면 다른 값');
+    } finally { Math.random = keep; }
+    assert.ok(!Number.isNaN(Date.parse(SC.FIXED.time)));
+});
+
+test('사진 견주기 판정: 같음 · 그리기 잡음(색 차이 · 점 수가 모두 작을 때만) · 다름', () => {
+    assert.equal(SC.classify({ n: 0, max: 0 }), 'same');
+    assert.equal(SC.classify({ n: 44, max: 1 }), 'noise');
+    assert.equal(SC.classify({ n: 300, max: 3 }), 'noise', '옅게 넓게');
+    assert.equal(SC.classify({ n: 301, max: 1 }), 'diff', '점이 많으면 다름 (넓은 곳의 색이 조금 바뀜)');
+    assert.equal(SC.classify({ n: 15, max: 18 }), 'noise', '몇 점만 (짙은 테두리의 둥근 모서리)');
+    assert.equal(SC.classify({ n: 30, max: 32 }), 'noise');
+    assert.equal(SC.classify({ n: 31, max: 18 }), 'diff', '색 차이가 3 을 넘으면 30점까지만');
+    assert.equal(SC.classify({ n: 5, max: 33 }), 'diff', '색 차이가 크면 점이 적어도 다름 (글자 · 선이 바뀜)');
+    assert.equal(SC.classify({ n: 305, max: 202 }), 'diff', '숫자 하나가 1px 옮겨 그려진 것도 다름');
+    assert.equal(SC.classify({ size: [390, 800, 390, 900] }), 'diff', '화면 길이가 달라짐');
+    assert.deepEqual(SC.NOISE, { faint: { max: 3, n: 300 }, few: { max: 32, n: 30 } }, '잡음 기준을 넓히지 않음 (넓히려면 까닭을 docs/history 에)');
+    const res = { a: '/a', b: '/b', total: 3, same: 1, noise: [{ file: 'p/x.png', n: 7, max: 1, box: [1, 2, 3, 4] }], diff: [{ file: 'p/y.png', n: 0, max: 0, box: null, size: [10, 20, 10, 30] }], onlyA: ['p/z.png'], onlyB: [], ok: false };
+    const t = SC.compareText(res);
+    assert.match(t, /함께 있는 사진 3장: 같음 1장 · 그리기 잡음 1장 · 다름 1장/);
+    assert.match(t, /그리기 잡음 \(같다고 봄 — 색 차이 3 이하 · 300점 이하, 또는 색 차이 32 이하 · 30점 이하\)/);
+    assert.match(t, /p\/y\.png — 사진 크기가 다름 \(10×20 → 10×30\)/);
+    assert.match(t, /p\/x\.png — 7점, 색 차이 최대 1, 자리 \(1,2\)~\(3,4\)/);
+    assert.match(t, /앞에만 있는 사진 1장/); assert.match(t, /달라진 화면이 있어요/);
+    assert.match(SC.compareText(Object.assign({}, res, { diff: [], onlyA: [], ok: true })), /화면이 달라지지 않았어요/);
+});
+
 test('기록 문서(docs/screen-contract.md)에 모든 실험과 기기가 있음 — 실험을 더했으면 --write 로 다시 씀', () => {
     const md = fs.readFileSync(path.join(REPO, 'docs/screen-contract.md'), 'utf8');
     Object.values(SC.DEVICES).forEach(d => assert.ok(md.includes('## ' + d.label), d.label));
