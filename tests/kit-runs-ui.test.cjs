@@ -91,6 +91,14 @@ const noNotes = page => page.evaluate(() => { document.querySelectorAll('.kit-no
 const items = page => page.evaluate(() => Array.from(document.querySelectorAll('.kit-item')).map(b => b.innerText.replace(/\s+/g, ' ').trim() + (b.disabled ? ' (꺼짐)' : '')));
 const pickItem = async (page, text) => { await page.locator('.kit-item', { hasText: text }).click(); await K.gone(page); };
 const openMore = async page => { await page.locator('.kit-runs-more').click(); await K.shown(page); };
+// 모두 지우기: 더 보기에서 고르면 한 번 묻는다(빨간 확인, 처음 초점은 '그만두기'). 물음의 제목과 초점이 있는 단추를 돌려줌
+const askClear = async page => {
+    await page.locator('.kit-item', { hasText: '회차 모두 지우기' }).click();
+    await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return !!t && /모두 지울까요/.test(t.textContent); });
+    await K.still(page);
+    return page.evaluate(() => { const l = document.querySelector('.kit-layer:not(.closing)'); return [l.querySelector('.kit-title').textContent, document.activeElement.textContent, !!l.querySelector('.kit-btn.danger')]; });
+};
+const answerClear = async (page, text) => { await page.locator('.kit-layer:not(.closing) .kit-btn', { hasText: text }).click(); await K.gone(page); };
 
 for (const dev of Object.keys(K.DEVICES)) {
     test('회차 목록: ' + K.DEVICES[dev].label, { skip: SKIP, timeout: 120000 }, async () => {
@@ -157,7 +165,7 @@ for (const dev of Object.keys(K.DEVICES)) {
     });
 }
 
-test('빈 목록 → 첫 회차 → 모두 지우기 → 되돌리기', { skip: SKIP, timeout: 60000 }, async () => {
+test('빈 목록 → 첫 회차 → 모두 지우기(한 번 물음) → 되돌리기', { skip: SKIP, timeout: 60000 }, async () => {
     const { ctx, page, errors } = await open('phone', { n: 0 });
     try {
         let m = await look(page);
@@ -179,9 +187,15 @@ test('빈 목록 → 첫 회차 → 모두 지우기 → 되돌리기', { skip: 
         assert.ok(m.scrolls && m.left >= m.max - 2, '늘어날 때마다 끝(새 회차)이 보임: ' + JSON.stringify(m));
         assert.equal(m.hOver, 0);
 
+        // 모두 지우기는 한 번 묻는다: 그만두면 그대로
+        await openMore(page);
+        assert.deepEqual(await askClear(page), ['회차 4개를 모두 지울까요?', '그만두기', true], "빨간 확인, 처음 초점은 '그만두기'");
+        await answerClear(page, '그만두기');
+        assert.deepEqual([await page.evaluate(() => window.__calls), (await cards(page)).length], [[], 4], '그만두면 지우지 않음');
         // 모두 지우기 → 되돌리기
         await openMore(page);
-        await pickItem(page, '회차 모두 지우기');
+        await askClear(page);
+        await answerClear(page, '모두 지우기');
         assert.match(await notice(page), /회차 4개를 모두 지웠어요\s*↶ 되돌리기/);
         assert.ok((await look(page)).emptyShown);
         await page.locator('.kit-notice button').last().click();
@@ -201,7 +215,8 @@ test('지울 수 없는 회차(같은 조 다른 기기 것)는 지우기 단추
         await page.locator('.kit-btn', { hasText: '닫기' }).click();
         await K.gone(page);
         await openMore(page);
-        await pickItem(page, '회차 모두 지우기');
+        assert.equal((await askClear(page))[0], '회차 4개를 모두 지울까요?', '지울 수 있는 것만 셈 (다른 기기 것 하나는 뺌)');
+        await answerClear(page, '모두 지우기');
         assert.match(await notice(page), /회차 4개를 모두 지웠어요/, '화면이 지운 만큼만 셈');
         assert.deepEqual(await cards(page), ['1회차 · 40 °C 18.60 s 다른 기기']);
         await openMore(page);

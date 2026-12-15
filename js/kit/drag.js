@@ -12,13 +12,14 @@
 //       hold: 300,                  // 손잡이 없이 손가락으로 끌 때 길게 누르는 시간(ms). 그 전에 밀면 화면이 움직임. 0 이면 바로 끌림
 //       name: 요소 => '물의 양',     // 팝업 제목·읽어 주기에 쓸 이름 (안 주면 data-name → aria-label → 글)
 //       zoneName: 칸 => '바꿀 것',
-//       canDrop: (요소, 칸) => true, // false 면 그 칸에는 놓을 수 없음
+//       canDrop: (요소, 칸) => true, // false 면 그 칸에는 놓을 수 없음. 글을 돌려주면 놓을 수 없고, 그 글(까닭)을 알림 · 팝업에 보여 줌
 //       onDrop: e => { ... }        // 옮긴 뒤. e = { item, from, to, oldIndex, index, undo, revert() }. false 를 돌려주면 제자리로
 //   });
 //   d.move(요소, 칸, 몇 번째)   d.refresh()   d.destroy()
 // e.revert() 는 제자리로 되돌리고 onDrop 을 한 번 더 부른다(e.undo === true) → LabKit.notice('옮겼어요', { undo: e.revert })
 // 키보드: 손잡이(없으면 카드)에서 ↑ ↓ ← → 로 한 칸씩, Home · End 로 맨 앞 · 맨 뒤, Enter 로 팝업. 끄는 중 Esc 는 그만두기.
 // 놓이는 곳은 늘 점선 빈자리 표시가 있는 곳: 받지 않는 칸 위에서는 표시가 제자리로 돌아가고, 칸 밖에서는 마지막 자리에 남는다.
+// 받지 않는 칸 위에서 손을 떼면 카드는 제자리로 돌아가고 까닭을 경고 알림으로 알려 준다 (js/kit/popup.js 가 있을 때).
 (function (root, factory) {
     var kit = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = kit;
@@ -130,7 +131,17 @@
         }
         function nameOf(item) { return label(item, o.name) || String(item.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30); }
         function zoneNameOf(zone) { return label(zone, o.zoneName); }
-        function allowed(item, zone) { return zone === zoneOf(item) || typeof o.canDrop !== 'function' || o.canDrop(item, zone) !== false; }
+        // 놓을 수 없는 까닭: 놓을 수 있으면 '', 없으면 글 (canDrop 이 준 글, 없으면 칸 이름으로 만든 글)
+        // here: 칸 이름 바로 아래에 보일 때(팝업의 줄) — 칸 이름을 되풀이하지 않음
+        function whyNot(item, zone, here) {
+            if (zone === zoneOf(item) || typeof o.canDrop !== 'function') return '';
+            var r = o.canDrop(item, zone);
+            if (typeof r === 'string' && r.trim()) return r.trim();
+            if (r !== false) return '';
+            var zn = here ? '' : zoneNameOf(zone);
+            return zn ? "'" + zn + "' 칸에는 놓을 수 없어요" : '여기에는 놓을 수 없어요';
+        }
+        function allowed(item, zone) { return !whyNot(item, zone); }
         // 카드 안의 단추·입력칸은 끌기·팝업을 시작하지 않고 그대로 쓰게 둠
         function busyPart(t, item) {
             var c = t && t.closest ? t.closest('button, a[href], input, select, textarea, label, summary, [contenteditable=""], [contenteditable="true"]') : null;
@@ -301,10 +312,12 @@
         function drop() {
             if (!cur || cur.done) return;
             place(); cur.lock = 0; hit();
+            var no = cur.no, why = no ? whyNot(cur.item, no) : '';   // 받지 않는 칸 위에서 뗌 → 제자리로 돌아간 뒤 까닭을 알림
             settle(function (c) {
                 var list = c.space.parentNode;
                 if (list) list.insertBefore(c.item, c.space);
                 clean(c);
+                if (why) refuse(why);
                 var zone = zoneOf(c.item), index = indexIn(c.item);
                 if (zone && (zone !== c.zone0 || index !== c.index0)) commit(c.item, c.zone0, c.index0, zone, index, false);
             });
@@ -317,6 +330,11 @@
         }
 
         // ---------- 옮긴 뒤: 알리고, 되돌릴 길을 줌 ----------
+        function refuse(why) {
+            say(why);
+            var K = win.LabKit;
+            if (K && typeof K.notice === 'function') K.notice(why, { kind: 'warn' });
+        }
         function relocate(item, zone, index) {
             var from = zoneOf(item), others = itemsIn(zone, item);
             flip(others.concat(from && from !== zone ? itemsIn(from, item) : [], [item]), function () { put(listOf(zone), item, others, clampIndex(index, others.length)); });
@@ -354,8 +372,8 @@
             if (!K || typeof K.pick !== 'function') return;
             var zone = zoneOf(item), zs = zones(), list = [], mine = itemsIn(zone), i = mine.indexOf(item), n = mine.length;
             if (zs.length > 1) zs.forEach(function (z, zi) {
-                var ok = allowed(item, z);
-                list.push({ label: zoneNameOf(z) || (zi + 1) + '번째 칸', value: 'z' + zi, disabled: !ok, detail: z === zone ? '지금 여기' : ok ? '' : '여기에는 놓을 수 없어요' });
+                var why = whyNot(item, z, true);
+                list.push({ label: zoneNameOf(z) || (zi + 1) + '번째 칸', value: 'z' + zi, disabled: !!why, detail: z === zone ? '지금 여기' : why });
             });
             if (o.sort !== false && n > 1) {
                 var y = axisOf(mine.map(rectOf)) === 'y';

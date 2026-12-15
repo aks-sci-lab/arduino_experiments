@@ -57,7 +57,7 @@
     });
     K.drag(board, {
         item: '.kd-chip', zone: '.kd-zone', list: '.kd-chips', sort: false,
-        canDrop: function (chip, zone) { return zone.getAttribute('data-zone') !== 'main' || !zone.querySelector('.kd-chip'); },
+        canDrop: function (chip, zone) { return zone.getAttribute('data-zone') !== 'main' || !zone.querySelector('.kd-chip') || "'바꿀 것' 칸에는 한 장만 놓을 수 있어요"; },
         onDrop: function (e) {
             if (!e.undo) K.notice("'" + e.item.getAttribute('data-name') + "' 카드를 '" + e.to.getAttribute('data-name') + "' 칸에 놓았어요", { undo: e.revert });
         },

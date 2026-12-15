@@ -38,7 +38,7 @@ const BODY = `<style>
 <h2 class="t-h">설명 장 순서</h2><ul class="t-list" id="list"></ul>
 <h2 class="t-h">변인 카드</h2><div class="t-board" id="board"></div>`;
 
-// o: { rows, refuse(재는 것 칸은 '열리는 시간'만 받음), sort, hold, tap, notice(옮긴 뒤 되돌리기 알림) }
+// o: { rows, refuse(재는 것 칸은 '열리는 시간'만 받음. 'why' 면 canDrop 이 까닭 글을 돌려줌), sort, hold, tap, notice(옮긴 뒤 되돌리기 알림) }
 const setup = (page, o) => page.evaluate(o => {
     const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     const list = document.getElementById('list'), board = document.getElementById('board');
@@ -60,7 +60,7 @@ const setup = (page, o) => page.evaluate(o => {
     };
     window.__d1 = window.LabKit.drag(list, { item: '.t-row', handle: '.kit-grip', onDrop: window.__rec });
     const bo = { item: '.t-chip', zone: '.t-zone', list: '.t-cards', onDrop: window.__rec };
-    if (o.refuse) bo.canDrop = (it, z) => !(z.dataset.z === 'dep' && it.dataset.name !== '열리는 시간');
+    if (o.refuse) bo.canDrop = (it, z) => !(z.dataset.z === 'dep' && it.dataset.name !== '열리는 시간') || (o.refuse === 'why' ? "'재는 것' 칸에는 열리는 시간 카드만 놓아요" : false);
     if (o.sort === false) bo.sort = false;
     if (o.hold != null) bo.hold = o.hold;
     if (o.tap === false) bo.tap = false;
@@ -280,6 +280,47 @@ test('놓을 수 없는 칸은 빨간 점선으로 알리고 받지 않음 · �
         isClean(await marks(page));
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
+});
+
+// 놓을 수 없는 칸에서 손을 떼면 말없이 돌아가지 않고 까닭을 알려 준다 (2026-12-15 MCP 확인에서 찾음)
+test('놓을 수 없는 칸에서 손을 떼면 까닭을 경고 알림으로: 기본 글 · canDrop 이 준 글 · 팝업의 줄에도 · 다른 데서 떼면 알림 없음', { skip: SKIP, timeout: 90000 }, async () => {
+    const warns = page => page.$$eval('.kit-notice.warn:not(.closing)', es => es.map(e => e.textContent));
+    const noWarn = page => page.evaluate(() => { document.querySelectorAll('.kit-notice').forEach(n => n.click()); }).then(() => page.waitForFunction(() => !document.querySelector('.kit-notice')));
+    for (const [dev, refuse, why, line] of [['tablet', true, "'재는 것' 칸에는 놓을 수 없어요", '여기에는 놓을 수 없어요'], ['laptop', 'why', "'재는 것' 칸에는 열리는 시간 카드만 놓아요", "'재는 것' 칸에는 열리는 시간 카드만 놓아요"]]) {
+        const r = await open(dev, { refuse }), { ctx, page, errors, hand } = r;
+        try {
+            // 받지 않는 칸 위에서 뗌 → 제자리 + 경고 알림 (화면 읽어 주기에도 같은 글)
+            await dragChip(r, '물의 양', 'dep', () => page.waitForFunction(() => document.querySelector('.t-zone[data-z=dep]').classList.contains('kit-zone-no')));
+            await page.waitForSelector('.kit-notice.warn');
+            assert.deepEqual(await warns(page), [why], dev);
+            assert.equal(await page.textContent('.kit-live'), why, dev + ' 화면 읽어 주기');
+            assert.deepEqual((await where(page)).tray, ['물의 양', '물의 온도', '비타민 양', '통의 크기']);
+            assert.deepEqual(await log(page), [], dev + ' 옮겨지지 않았으니 onDrop 도 부르지 않음');
+            isClean(await marks(page));
+            await noWarn(page);
+
+            // 받지 않는 칸을 지나 제자리 칸으로 돌아와서 뗌 → 알림 없음
+            await dragChip(r, '물의 양', 'dep', async (zx, zy) => {
+                await page.waitForFunction(() => document.querySelector('.t-zone[data-z=dep]').classList.contains('kit-zone-no'));
+                const [tx, ty] = await mid(page, ZONE('tray') + ' h3');
+                await K.glide(page, hand, zx, zy, tx, ty);
+                await page.waitForFunction(() => !document.querySelector('.kit-zone-no'));
+            });
+            await K.frames(page);
+            assert.deepEqual(await warns(page), [], dev + ' 받는 칸에서 떼면 알림 없음');
+
+            // 눌러서 옮기는 팝업: 그 칸의 줄은 꺼져 있고 까닭이 적혀 있음
+            await page.waitForTimeout(450);   // 끌기 바로 뒤 0.4초 안의 누르기는 부품이 무시함(끌기에 따라오는 누르기)
+            await tap(r, CHIP('물의 양'));
+            await K.shown(page);
+            const row = page.locator('.kit-item', { hasText: '재는 것' });
+            assert.equal(await row.isDisabled(), true);
+            assert.equal(await row.locator('small').textContent(), line, dev + ' 팝업의 줄');
+            await page.evaluate(() => window.LabKit.closeAll());
+            await K.gone(page);
+            assert.deepEqual(errors, []);
+        } finally { await ctx.close(); }
+    }
 });
 
 test('onDrop 이 false 를 돌려주면 제자리로 · e.revert() 는 한 번만 되돌리고 undo 로 알림 · move() 로도 옮김', { skip: SKIP, timeout: 60000 }, async () => {
