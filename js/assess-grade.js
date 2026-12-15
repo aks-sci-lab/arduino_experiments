@@ -5,11 +5,12 @@
    - AI 가 낸 인용이 학생 글에 실제로 있는지 코드가 확인 (없으면 ⚠)
    - AI 활용(프롬프트): 네 가지 중 '근거 제공'(초안·계산 결과를 함께 냄)·'검증'(검증·수정 메모)은 기록으로 코드가 셈,
      '구체성'·'생각을 묻기'만 AI 가 질문마다 표시
-   - 붙여넣기 감점은 AI 가 아니라 코드가 셈 (AssessPlan.pasteDeduct, 선생님이 회수를 뺄 수 있음) */
+   - 붙여넣기 감점은 AI 가 아니라 코드가 셈 (AssessPlan.pasteDeduct, 선생님이 회수를 뺄 수 있음)
+   - 🎓 AI 디펜스 요소(kind 'defense', 평가 PR 4): 마친 디펜스의 질문·답(js/assess-defense.js transcript)을 함께 보내 같은 방식으로 수준·까닭·인용(답에서) */
 (function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory(require('./assess-plan.js'));
-    else root.AssessGrade = factory(root.AssessPlan);
-})(typeof self !== 'undefined' ? self : this, function (AP) {
+    if (typeof module === 'object' && module.exports) module.exports = factory(require('./assess-plan.js'), require('./assess-defense.js'));
+    else root.AssessGrade = factory(root.AssessPlan, root.AssessDefense);
+})(typeof self !== 'undefined' ? self : this, function (AP, AD) {
     'use strict';
 
     var LIM = { text: 4000, why: 300, quote: 200, prompt: 600, asks: 30, data: 30000 };
@@ -35,14 +36,19 @@
     }
 
     // AI 에게 보낼 글. plan = AssessPlan.normalize 를 거친 계획서, report = { sections, external }, asks = 이 학생의 AI 질문
-    function buildPrompt(plan, report, asks, expName) {
+    // 디펜스가 채점할 만큼 있나 (답이 하나라도)
+    function hasDefense(defense) { return !!(AD && defense && AD.answered(defense) > 0); }
+    function buildPrompt(plan, report, asks, expName, defense) {
         plan = AP.normalize(plan);
         var flow = plan.flow, sec = (report && report.sections) || {}, ex = (report && report.external) || {};
-        var aiItems = plan.items.filter(function (it) { return it.kind === 'report' || it.kind === 'prompt'; });
+        var withDef = hasDefense(defense);
+        var aiItems = plan.items.filter(function (it) { return it.kind === 'report' || it.kind === 'prompt' || (it.kind === 'defense' && withDef); });
         var used = usedAsks(asks);
         var rub = aiItems.map(function (it) {
             if (it.kind === 'prompt') return '- key="' + it.key + '" ' + it.name + ' (배점 ' + it.max + '): 아래 [AI 질문]마다 "구체성"과 "생각을 묻기"만 true/false 로 표시. ' +
                 '구체성 = 무엇을 모르는지·무엇을 봐 달라는지 분명함. 생각을 묻기 = 답을 대신 써 달라 하지 않고 확인·반례·개념을 물음. (수준은 코드가 정하므로 level 은 비워도 됨)';
+            if (it.kind === 'defense') return '- key="' + it.key + '" ' + it.name + ' (배점 ' + it.max + ', 볼 것: 아래 [디펜스]의 학생 답만. quote 도 답에서. 보고서와 어긋나는 답·근거 없는 답은 낮게)\n' +
+                it.levels.map(function (l) { return '    · ' + l.label + ' (' + l.score + '점): ' + l.desc; }).join('\n');
             return '- key="' + it.key + '" ' + it.name + ' (배점 ' + it.max + ', 볼 항목: ' + (it.secs.length ? it.secs.map(function (k) { return secLabel(k, flow); }).join('·') : '보고서 전체') + ')\n' +
                 it.levels.map(function (l) { return '    · ' + l.label + ' (' + l.score + '점): ' + l.desc; }).join('\n');
         }).join('\n');
@@ -65,7 +71,7 @@
             '모양: {"items":[{"key":"요소 key","level":"수준 이름","reason":"까닭","quote":"인용"}],"prompts":[{"n":1,"specific":true,"thinking":false}]}'
         ].join('\n');
         var user = '실험: ' + str(expName || plan.exp, 80) + ' (' + (flow === 'hd' ? '가설연역 6단계' : '보고서 7단계') + ')\n\n[채점 기준표]\n' + rub +
-            '\n\n[학생 보고서]\n' + body + ext + qs + '\n\n위 채점 기준표의 key 마다 items 에 하나씩 넣어 JSON 으로 답해.';
+            '\n\n[학생 보고서]\n' + body + ext + qs + (withDef ? '\n\n[디펜스] (AI 가 보고서를 두고 묻고 학생이 답함)\n' + AD.transcript(defense) : '') + '\n\n위 채점 기준표의 key 마다 items 에 하나씩 넣어 JSON 으로 답해.';
         return { system: system, user: user, maxTokens: 2500 };
     }
 
@@ -99,7 +105,7 @@
     }
 
     // AI 답 → 채점 초안. 반환 { ok, grade: { items:{key:{li,score,why,quote,qok,by}}, marks:[...] }, error }
-    function parseAnswer(text, plan, report, asks) {
+    function parseAnswer(text, plan, report, asks, defense) {
         plan = AP.normalize(plan);
         var j = pickJson(text);
         if (!j || typeof j !== 'object') return { ok: false, error: 'AI 답에서 채점 결과(JSON)를 찾지 못했어요. 다시 해 보세요.' };
@@ -117,10 +123,11 @@
                 items[it.key] = { li: p.li, score: it.levels[p.li] ? it.levels[p.li].score : 0, why: p.why, quote: '', qok: false, by: 'ai' };
                 return;
             }
-            if (it.kind !== 'report') { items[it.key] = { li: -1, score: null, why: '', quote: '', qok: false, by: '' }; return; }
+            if (it.kind === 'defense' && !hasDefense(defense)) { items[it.key] = { li: -1, score: null, why: '디펜스를 아직 하지 않았어요 — 선생님이 골라 주세요.', quote: '', qok: false, by: '' }; return; }
+            if (it.kind !== 'report' && it.kind !== 'defense') { items[it.key] = { li: -1, score: null, why: '', quote: '', qok: false, by: '' }; return; }
             var x = got[it.key], li = x ? levelIndex(it, x.level) : -1;
             if (li < 0) { miss.push(it.name); items[it.key] = { li: -1, score: null, why: 'AI 가 이 요소의 수준을 내지 않았어요 — 선생님이 골라 주세요.', quote: '', qok: false, by: '' }; return; }
-            var texts = (it.secs.length ? it.secs : Object.keys(sec)).map(function (k) { return sec[k] || ''; });
+            var texts = it.kind === 'defense' ? AD.answers(defense) : (it.secs.length ? it.secs : Object.keys(sec)).map(function (k) { return sec[k] || ''; });
             var quote = str(norm(x.quote), LIM.quote);
             items[it.key] = { li: li, score: it.levels[li].score, why: str(norm(x.reason), LIM.why), quote: quote, qok: quote ? quoteFound(quote, texts) : false, by: 'ai' };
         });
@@ -174,5 +181,5 @@
     }
 
     return { LIM: LIM, TAG: TAG, wrapSafe: wrapSafe, promptAuto: promptAuto, usedAsks: usedAsks, buildPrompt: buildPrompt, pickJson: pickJson, parseAnswer: parseAnswer,
-        quoteFound: quoteFound, promptLevel: promptLevel, totals: totals, setLevel: setLevel, pack: pack, unpack: unpack, gradeCsv: gradeCsv, secLabel: secLabel };
+        hasDefense: hasDefense, quoteFound: quoteFound, promptLevel: promptLevel, totals: totals, setLevel: setLevel, pack: pack, unpack: unpack, gradeCsv: gradeCsv, secLabel: secLabel };
 });

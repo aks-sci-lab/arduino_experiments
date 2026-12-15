@@ -1064,7 +1064,7 @@
             (await db.query('labClasses/' + c.space + '/progress', [])).forEach(function (r) { paths.push('labClasses/' + c.space + '/progress/' + r.id); });
             (await db.query(itemsPath(c.space), [])).forEach(function (r) { paths.push(itemsPath(c.space) + '/' + r.id); });
             (await db.query('labSpaces/' + c.space + '/raw', [])).forEach(function (r) { paths.push('labSpaces/' + c.space + '/raw/' + r.id); });
-            for (var sub of ['aiAsk', 'reports', 'aiDesk', 'teams', 'answers', 'media', 'grades']) (await db.query('labClasses/' + c.space + '/' + sub, [])).forEach(function (r) { paths.push('labClasses/' + c.space + '/' + sub + '/' + r.id); });
+            for (var sub of ['aiAsk', 'reports', 'aiDesk', 'teams', 'answers', 'media', 'grades', 'defense']) (await db.query('labClasses/' + c.space + '/' + sub, [])).forEach(function (r) { paths.push('labClasses/' + c.space + '/' + sub + '/' + r.id); });
             for (var i = 0; i < paths.length; i++) await db.del(paths[i]);
             // 수업 코드 찾기 문서: 2일이 지난 것도 주인은 읽음(규칙). 다른 선생님이 그 코드를 다시 쓰고 있으면 못 읽어도 그대로 둠
             var look = await getOrNull('labClassCodes/' + c.classCode);
@@ -1158,7 +1158,7 @@
         function deskInfo(d) {
             if (!d) return { on: false, seenAt: '', fresh: false };
             var seen = d.seenAt instanceof Date ? d.seenAt.getTime() : Date.parse(String(d.seenAt || ''));
-            return { on: !!d.on, seenAt: iso(d.seenAt), provider: String(d.provider || ''), model: String(d.model || ''), fresh: !!d.on && isFinite(seen) && db.now().getTime() - seen < AI.DESK_MS };
+            return { on: !!d.on, seenAt: iso(d.seenAt), provider: String(d.provider || ''), model: String(d.model || ''), fresh: !!d.on && isFinite(seen) && db.now().getTime() - seen < AI.DESK_MS, defense: !!d.defense };
         }
         async function aiVerify(b, auth) {
             needUid(auth);
@@ -1203,7 +1203,7 @@
         // 교사: AI 켜짐 신호 (1분마다). 학생 화면은 2분 30초 안에 신호가 있으면 '선생님 화면 켜짐'
         async function aiDeskBeat(b, auth) {
             var c = await ownedClass(b, auth);
-            await db.set(classPath(c, 'aiDesk') + '/status', { on: !!b.on, provider: text(b.provider, 20), model: text(b.model, 60), seenAt: db.stamp(), expireAt: classExpire(c) });
+            await db.set(classPath(c, 'aiDesk') + '/status', { on: !!b.on, defense: !!b.on && !!b.defense, provider: text(b.provider, 20), model: text(b.model, 60), seenAt: db.stamp(), expireAt: classExpire(c) });
             return { ok: true };
         }
         // 학생: 보고서 글 저장 (기기마다 하나: 조코드~uid). submit 이면 최종 제출 — 그 뒤로는 학생이 못 고침
@@ -1265,6 +1265,102 @@
             var path = classPath(c, 'reports') + '/' + id;
             if (!(await db.get(path))) fail('그 보고서를 찾지 못했습니다.');
             await db.update(path, { submitted: false });
+            return { ok: true };
+        }
+
+        // ---------- 🎓 AI 디펜스 (2026-12-14, js/report-defense.js · js/class-teacher-ai.js · js/assess-defense.js) ----------
+        // 보고서(조코드~uid)마다 하나: labClasses/{공간}/defense/{조코드~uid}. 질문(qs)은 수업 주인 교사 화면만, 답(as)은 그 학생 기기만 씀.
+        // 점수는 여기 없음 — 📝 보고서 채점(grades, 교사만)에서. 상태: wait(질문 기다림) → busy(교사 화면이 만드는 중) → ask(학생 답 기다림) → … → done
+        var DEF = { QN: 5, Q: 400, A: 1500, END: 300 };
+        var DEF_ID_RE = /^\d{1,2}-\d{1,2}-\d{4}~[A-Za-z0-9_-]{1,128}$/;
+        function publicDefense(id, d, full) {
+            d = d || {};
+            var o = { id: id, group: String(d.group || ''), jo: Number(d.jo) || 0, num: Number(d.num) || 0, exp: String(d.exp || ''), status: String(d.status || 'wait'),
+                qs: Array.isArray(d.qs) ? d.qs.map(String) : [], as: Array.isArray(d.as) ? d.as.map(String) : [], how: String(d.how || ''), paste: Number(d.paste) || 0,
+                end: String(d.end || ''), error: String(d.error || ''), createdAt: iso(d.createdAt), updatedAt: iso(d.updatedAt), busyAt: iso(d.busyAt || '') };
+            if (full) o.uid = String(d.uid || '');
+            return o;
+        }
+        // 학생: 최종 제출한 보고서로 디펜스 시작 (이미 있으면 그대로)
+        async function defenseStart(b, auth) {
+            needUid(auth);
+            var c = await joinedClass(b), group = cleanGroup(b.group), g = groupIn(c, group), id = group + '~' + auth.uid;
+            var rep = await getOrNull(classPath(c, 'reports') + '/' + id);
+            if (!rep || !rep.submitted) fail('보고서를 최종 제출한 뒤에 디펜스를 할 수 있어요.');
+            var path = classPath(c, 'defense') + '/' + id, old = await getOrNull(path);
+            if (old) return { ok: true, defense: publicDefense(id, old, false) };
+            var num = Math.floor(Number(rep.num)); num = num >= 1 && num <= 99 ? num : 0;
+            await db.set(path, { uid: auth.uid, group: group, jo: Number(g.jo), num: num, exp: text(c.exp, 60), status: 'wait', qs: [], as: [], how: '', paste: 0,
+                createdAt: db.stamp(), updatedAt: db.stamp(), expireAt: classExpire(c) });
+            return { ok: true, defense: publicDefense(id, await db.get(path), false) };
+        }
+        // 학생: 내 디펜스 + 선생님 화면이 디펜스를 받는지
+        async function defenseMine(b, auth) {
+            needUid(auth);
+            var c = await joinedClass(b), group = cleanGroup(b.group), id = group + '~' + auth.uid;
+            var d = await getOrNull(classPath(c, 'defense') + '/' + id, { live: true });
+            var desk = await getOrNull(classPath(c, 'aiDesk') + '/status', { live: true });
+            return { ok: true, now: db.now().toISOString(), desk: deskInfo(desk), defense: d && d.uid === auth.uid ? publicDefense(id, d, false) : null };
+        }
+        // 학생: 지금 질문에 답 (how: 's' 말로 · 't' 써서, paste: 이 디펜스에서 막은 붙여넣기 시도 수)
+        async function defenseAnswer(b, auth) {
+            needUid(auth);
+            var c = await joinedClass(b), group = cleanGroup(b.group), id = group + '~' + auth.uid;
+            var path = classPath(c, 'defense') + '/' + id, d = await getOrNull(path);
+            if (!d || d.uid !== auth.uid) fail('디펜스를 찾지 못했어요. 다시 시작해 주세요.');
+            if (d.status !== 'ask') fail('지금은 답할 차례가 아니에요. 다음 질문을 기다려 주세요.');
+            var a = block(b.answer, DEF.A + 1).trim();
+            if (!a) fail('답을 말하거나 써 주세요.');
+            if (a.length > DEF.A) fail('답이 너무 길어요 (' + DEF.A + '자까지).');
+            var qs = Array.isArray(d.qs) ? d.qs : [], as = (Array.isArray(d.as) ? d.as : []).slice(0, qs.length);
+            while (as.length < qs.length) as.push('');
+            as[qs.length - 1] = a;
+            var how = String(d.how || '').slice(0, qs.length - 1); while (how.length < qs.length - 1) how += 't';
+            how += b.how === 's' ? 's' : 't';
+            var paste = Math.max(Number(d.paste) || 0, Math.min(1000, Math.floor(Number(b.paste) || 0)));
+            await db.update(path, { as: as, how: how, paste: paste, status: 'wait', updatedAt: db.stamp() });
+            return { ok: true };
+        }
+        // 교사: 이 수업의 디펜스 모두
+        async function defenseList(b, auth) {
+            var c = await ownedClass(b, auth);
+            var rows = await db.query(classPath(c, 'defense'), [], { live: true });
+            return { ok: true, qn: DEF.QN, defenses: rows.map(function (r) { return publicDefense(r.id, r.data, true); }).sort(function (a, x) { return a.jo - x.jo || a.num - x.num || a.createdAt.localeCompare(x.createdAt); }) };
+        }
+        // 교사: 질문 만들기 전에 잡기 (교사 화면 두 개가 같은 질문을 두 번 만들지 않게)
+        async function defenseClaim(b, auth) {
+            var c = await ownedClass(b, auth), id = String(b.id || '');
+            if (!DEF_ID_RE.test(id)) fail('디펜스 번호가 올바르지 않습니다.');
+            var path = classPath(c, 'defense') + '/' + id, d = await db.get(path);
+            if (!d) fail('그 디펜스를 찾지 못했습니다.');
+            var busyMs = d.busyAt instanceof Date ? d.busyAt.getTime() : Date.parse(String(d.busyAt || ''));
+            if (d.status !== 'wait' && !(d.status === 'busy' && isFinite(busyMs) && db.now().getTime() - busyMs > AI.STALE_MS)) return { ok: false, taken: true, error: '이미 다른 화면이 질문을 만드는 중이에요.' };
+            try { await db.update(path, { status: 'busy', busyAt: db.stamp(), updatedAt: db.stamp() }); }
+            catch (e) { return { ok: false, taken: true, error: friendlyError(e) }; }
+            return { ok: true };
+        }
+        // 교사: 다음 질문 쓰기 · 마치기 · 다시 기다리게 · 오류
+        async function defenseNext(b, auth) {
+            var c = await ownedClass(b, auth), id = String(b.id || '');
+            if (!DEF_ID_RE.test(id)) fail('디펜스 번호가 올바르지 않습니다.');
+            var path = classPath(c, 'defense') + '/' + id, d = await db.get(path);
+            if (!d) fail('그 디펜스를 찾지 못했습니다.');
+            var qs = Array.isArray(d.qs) ? d.qs.slice() : [];
+            if (b.status === 'wait') { await db.update(path, { status: 'wait', updatedAt: db.stamp() }); return { ok: true }; }
+            if (b.status === 'error') { await db.update(path, { status: 'error', error: text(b.error, 300), updatedAt: db.stamp() }); return { ok: true }; }
+            if (b.done) { await db.update(path, { status: 'done', end: text(b.end, DEF.END), error: '', updatedAt: db.stamp() }); return { ok: true }; }
+            var q = text(b.q, DEF.Q).trim();
+            if (!q) fail('질문이 비어 있어요.');
+            if (qs.length >= DEF.QN) fail('질문은 ' + DEF.QN + '개까지예요.');
+            qs.push(q);
+            await db.update(path, { qs: qs, status: 'ask', error: '', updatedAt: db.stamp() });
+            return { ok: true, n: qs.length };
+        }
+        // 교사: 디펜스 지우기 (학생이 처음부터 다시 하게)
+        async function defenseReset(b, auth) {
+            var c = await ownedClass(b, auth), id = String(b.id || '');
+            if (!DEF_ID_RE.test(id)) fail('디펜스 번호가 올바르지 않습니다.');
+            await db.del(classPath(c, 'defense') + '/' + id);
             return { ok: true };
         }
 
@@ -1418,6 +1514,13 @@
                 if (a === 'reportGet') return await reportGet(body, auth);
                 if (a === 'reportList') return await reportList(body, auth);
                 if (a === 'gradeList') return await gradeList(body, auth);
+                if (a === 'defenseStart') return await defenseStart(body, auth);
+                if (a === 'defenseMine') return await defenseMine(body, auth);
+                if (a === 'defenseAnswer') return await defenseAnswer(body, auth);
+                if (a === 'defenseList') return await defenseList(body, auth);
+                if (a === 'defenseClaim') return await defenseClaim(body, auth);
+                if (a === 'defenseNext') return await defenseNext(body, auth);
+                if (a === 'defenseReset') return await defenseReset(body, auth);
                 if (a === 'gradeSave') return await gradeSave(body, auth);
                 if (a === 'reportReopen') return await reportReopen(body, auth);
                 if (a === 'devExport') return await devExport(body, auth);
