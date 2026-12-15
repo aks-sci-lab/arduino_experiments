@@ -8,6 +8,8 @@
     <meta name="description" content="센서 기반 실험실 - 가속도, 환경, 조도, 자외선, VOC 측정">
     <title>센서 기반 실험실</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/kit.css">
+    <script src="js/kit/popup.js"></script>
     <style>
         .auth-bar {
             background-color: #ffffff;
@@ -145,6 +147,8 @@
         .home-actions .pick-card .ic { grid-row: span 2; font-size: 2rem; margin: 0; }
         .home-actions .act-main { border: 2px solid var(--c-primary); background: var(--c-primary-soft); }
         .home-actions .admin-box { grid-column: 1 / -1; margin: 0; }
+        .home-actions #editEntry[hidden] { display: none; }
+        .home-actions #editEntry { font: inherit; text-align: left; cursor: pointer; }
         .admin-box .note { margin: 0 0 var(--sp-2); }
         @media (max-width: 639px) {
             .home-head-right { width: 100%; justify-content: flex-start; }
@@ -153,6 +157,7 @@
         }
         @media (min-width: 900px) {
             .home-actions { grid-template-columns: 1.2fr 1fr 1.2fr; align-items: start; }
+            .home-actions:has(#editEntry:not([hidden])) { grid-template-columns: 1.2fr 1fr 1fr 1.2fr; }
             .home-actions .admin-box { grid-column: auto; min-height: 76px; }
         }
         /* 노트북(1000~1699, 125% 배율 1536 포함): 보고서 실험 5칸(5+4), 행사 1 + 센서 4 = 5칸 한 줄, 수업 도구는 다음 줄 */
@@ -280,6 +285,8 @@
         <section id="homeTeacher" class="home-actions" hidden>
                 <a class="pick-card act-main" href="projects/class-teacher.html"><span class="ic" aria-hidden="true">🏫</span><b>수업 진행 화면</b><small>내 수업 · QR · 단계 열기 · 결과판</small></a>
                 <a class="pick-card" href="qr.html"><span class="ic" aria-hidden="true">📱</span><b>QR 코드로 휴대폰에서 열기</b><small>실험 페이지 QR</small></a>
+                <!-- ✏️ 화면 편집 (2026-12-15 선생님 "편집 기능을 메인 메뉴부터 출발할 수 있게"): 구글 로그인한 선생님만, 폰에서는 숨김 → 팝업에서 설명 장 / 실험 페이지 고르기 -->
+                <button type="button" class="pick-card hide-on-phone" id="editEntry" hidden><span class="ic" aria-hidden="true">✏️</span><b>화면 편집</b><small>설명 장 · 실험 페이지 · 💬 AI 채팅</small></button>
         <!-- (개발용 도구 링크 #devLinks 는 사이트 관리 교사 계정으로 로그인했을 때만 — firestore.rules isTeacher 와 같은 기준) -->
         <!-- 사이트 관리 도구 (로그인은 맨 위 줄로 옮김): 교사용/학생용 모드 · 개발 도구 -->
         <details class="home-help admin-box" id="adminBox">
@@ -532,6 +539,25 @@
         });
         // ----- 개발용 도구 링크: 사이트 관리 교사 계정으로 로그인했을 때만 (firestore.rules isTeacher 와 같은 기준) -----
         window.homeDev = { fb: false, ls: false, show: function () { $('devLinks').hidden = !(this.fb || this.ls); } };
+        // ----- ✏️ 화면 편집: 무엇을 고칠지 → (실험 페이지면) 어느 실험 → 그 편집 화면 -----
+        var editBtn = $('editEntry');
+        if (editBtn) editBtn.addEventListener('click', async function () {
+            if (!window.LabKit) { location.href = 'projects/lesson-editor.html'; return; }
+            var what = await LabKit.pick('무엇을 고칠까요?', [
+                { label: '📖 수업 설명 장', detail: '전자칠판에 띄우는 설명 장 · 순서 · 그림 · 🤖 AI 부탁', value: 'lesson' },
+                { label: '✏️ 실험 페이지', detail: '학생 화면의 글 · 그림 · 숨기기 · 💬 AI 채팅', value: 'page' }
+            ], { text: '고친 것은 내 계정에 저장되고 내 수업 학생 화면에만 쓰여요.' });
+            if (what === 'lesson') { location.href = 'projects/lesson-editor.html'; return; }
+            if (what !== 'page') return;
+            var EX = (window.ClassCloud && ClassCloud.EXPS) || {}, seen = {}, items = [];
+            Object.keys(EX).forEach(function (k) {
+                var e = EX[k]; if (!e || !e.ready || !e.page || e.custom) return;
+                var pg = e.page.split('?')[0]; if (seen[pg]) return; seen[pg] = 1;
+                items.push({ label: (e.icon ? e.icon + ' ' : '') + e.name, value: e.page });
+            });
+            var page = await LabKit.pick('어느 실험 페이지를 고칠까요?', items);
+            if (page) location.href = page + (page.indexOf('?') >= 0 ? '&' : '?') + 'pedit=1';
+        });
         if (window.LabStore && LabStore.isTeacher) LabStore.isTeacher().then(function (y) { window.homeDev.ls = !!y; window.homeDev.show(); }, function () { /* 숨김 */ });
         box.addEventListener('submit', async function (e) {
             e.preventDefault();
@@ -600,6 +626,8 @@
         }
 
         function updateUIForUser() {
+            const editEntry = document.getElementById('editEntry');
+            if (editEntry) editEntry.hidden = !(currentUser && !currentUser.isAnonymous);
             if (window.homeDev) { window.homeDev.fb = !!currentUser && isTeacherUser; window.homeDev.show(); }
             const adminSum = document.getElementById('adminSum');
             if (adminSum) adminSum.textContent = currentUser ? '🛠 사이트 관리 (선생님) · 로그인됨' : '🛠 사이트 관리 (선생님) · 로그인 필요';
