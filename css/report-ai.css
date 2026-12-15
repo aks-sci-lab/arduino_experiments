@@ -76,3 +76,37 @@
 .rai-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2000; max-width: min(92vw, 560px); margin: 0;
   padding: var(--sp-2) var(--sp-3); border-radius: var(--r-ctl); background: var(--c-danger); color: #fff; font-size: var(--fs-sm); box-shadow: 0 4px 16px rgba(0,0,0,.25); }
 html.cs-solo .rai .rai-class-only { display: none; }
+
+/* 🎓 AI 디펜스 (js/report-defense.js, 2026-12-14): 제출·인쇄 탭 카드 + 팝업 한 장 */
+.rai .rai-def { margin-top: var(--sp-3); padding: var(--sp-3); border: 2px solid var(--c-primary); border-radius: var(--r-card); background: var(--c-primary-soft); }
+.rai .rai-def h3 { margin: 0 0 var(--sp-1); font-size: 1.05rem; }
+.rai-def-dlg { width: min(760px, 96vw); max-height: 94vh; padding: var(--sp-3) var(--sp-4); border: 0; border-radius: var(--r-card); box-shadow: var(--shadow); font-family: var(--font); color: var(--c-text); box-sizing: border-box; overflow: auto; }
+.rai-def-dlg::backdrop { background: rgba(0, 0, 0, .55); }
+.rai-def-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.rai-def-head h2 { margin: 0; font-size: 1.15rem; flex: 1 1 auto; }
+.rai-def-x { min-width: var(--tap); min-height: var(--tap); border: 0; border-radius: var(--r-ctl); background: var(--c-fill); font-size: 1.1rem; cursor: pointer; }
+.rai-def-dots { display: inline-flex; align-items: center; gap: 6px; }
+.rai-def-dots i { width: 14px; height: 14px; border-radius: 50%; background: var(--c-line); display: inline-block; }
+.rai-def-dots i.on { background: var(--c-success); }
+.rai-def-dots i.now { background: var(--c-primary); box-shadow: 0 0 0 3px var(--c-primary-soft); }
+.rai-def-rule { margin: var(--sp-2) 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-ctl); background: var(--c-warn-bg); color: var(--c-warn-text); font-size: var(--fs-sm); line-height: 1.5; }
+.rai-def-q { margin: var(--sp-2) 0; padding: var(--sp-3); border-left: 5px solid var(--c-primary); border-radius: var(--r-ctl); background: var(--c-fill); min-height: 64px; }
+.rai-def-q p { margin: 0; }
+.rai-def-n { color: var(--c-muted); font-size: var(--fs-sm); }
+.rai-def-qt { font-size: 1.2rem; font-weight: 700; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.rai-def-wait { color: var(--c-warn-text); }
+.rai-def-end { font-size: 1.1rem; font-weight: 700; color: var(--c-ok-text); }
+.rai-def-text { width: 100%; box-sizing: border-box; min-height: 120px; font: inherit; font-size: 1.05rem; padding: var(--sp-2); border: 1px solid var(--c-line); border-radius: var(--r-ctl); }
+.rai-def-btns { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); }
+.rai-def-btns .rai-btn { flex: 1 1 160px; min-height: var(--tap); border: 0; border-radius: var(--r-ctl); color: #fff; background: var(--c-primary); font: inherit; font-weight: 700; cursor: pointer; }
+.rai-def-btns .rai-btn.good { background: var(--c-success); }
+.rai-def-btns .rai-btn.secondary { background: var(--c-secondary); }
+.rai-def-btns .rai-btn.on { background: var(--c-danger); }
+.rai-def-btns .rai-btn:disabled { opacity: .5; cursor: not-allowed; }
+.rai-def-msg { min-height: 1.4em; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); }
+.rai-def-msg.rai-err { color: var(--c-danger); }
+.rai-def-dlg .rai-label { display: block; margin: var(--sp-1) 0; }
+.rai-def-dlg .rai-note { color: var(--c-muted); font-size: var(--fs-sm); font-weight: 400; }
+.rai-def-past { margin-top: var(--sp-2); font-size: var(--fs-sm); }
+.rai-def-past summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; }
+.rai-def-past li { margin: var(--sp-1) 0; line-height: 1.5; word-break: break-word; }

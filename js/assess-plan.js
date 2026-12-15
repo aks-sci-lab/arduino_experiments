@@ -11,7 +11,10 @@
     'use strict';
 
     var LIMITS = { items: 12, levels: 5, name: 40, desc: 300, standard: 300, standards: 8, field: 120, max: 20, points: 6 };
-    var KINDS = { report: '보고서 항목', prompt: 'AI 활용 (프롬프트)', other: '그 밖 (선생님이 직접)' };
+    var KINDS = { report: '보고서 항목', prompt: 'AI 활용 (프롬프트)', defense: '🎓 AI 디펜스 (질문 답변)', other: '그 밖 (선생님이 직접)' };
+    // 🎓 AI 디펜스 기본 기준 (2026-12-14 평가 PR 4 — 학생 한 명씩 AI 가 보고서를 두고 묻고, 채점은 보고서 채점과 함께 AI 초안 → 선생님 확정)
+    var DEFENSE_LEVELS = ['자기 데이터·숫자를 근거로 변인·오차·결론을 정확히 설명하고 꼬리 질문에도 앞뒤가 맞게 답함',
+        '대체로 맞게 답하나 근거가 약하거나 몇 질문에 모호하게 답함', '보고서 내용을 설명하지 못하거나 답이 보고서와 어긋남'];
     // AI 활용(프롬프트) 평가 기준 — 질문마다 몇 가지를 갖췄는지로 셈 (채점 PR 에서 AI 가 질문마다 표시, 선생님이 확인)
     var PROMPT_POINTS = [
         '구체성: 무엇을 모르는지·무엇을 봐 달라는지 분명히 밝힘',
@@ -108,6 +111,7 @@
         return { times: times, points: Math.min(Number(deduct.max) || 0, times * (Number(deduct.per) || 0)) };
     }
     // 기본 틀에서 항목 하나 새로 (화면 ➕)
+    function defenseItem() { return { key: 'defense', name: 'AI 디펜스 (질문 답변)', kind: 'defense', secs: [], max: 4, levels: makeLevels(4, DEFENSE_LEVELS) }; }
     function newItem(n) { return { key: 'my' + n, name: '새 평가 요소', kind: 'other', secs: [], max: 2, levels: makeLevels(2, ['', '', '']) }; }
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -131,9 +135,10 @@
             }).join('') + '</tbody></table>' +
             '<h2>감점</h2><p>붙여넣기 시도' + (p.deduct.big ? '·한꺼번에 많이 입력한 것' : '') + ' 1회마다 ' + p.deduct.per + '점, 최대 ' + p.deduct.max + '점 (웹앱이 기록, 교사가 확인 후 확정)</p>' +
             '<h2>AI 사용 규칙</h2><ul><li>모든 학생이 같은 AI(선생님이 정한 회사·모델)를 웹앱 안에서만 씀</li><li>질문 횟수는 수업마다 정한 한도 안에서</li>' +
-            '<li>AI 는 대신 써 주지 않고 피드백·질문만 줌. 프롬프트(질문)와 검증 메모도 평가함</li><li>붙여넣기는 막히고 시도는 기록되어 감점</li></ul></body></html>';
+            '<li>AI 는 대신 써 주지 않고 피드백·질문만 줌. 프롬프트(질문)와 검증 메모도 평가함</li><li>붙여넣기는 막히고 시도는 기록되어 감점</li>' +
+            (p.items.some(function (it) { return it.kind === 'defense'; }) ? '<li>🎓 AI 디펜스: 최종 제출 뒤 학생 한 명씩 AI 가 보고서를 두고 질문(꼬리 질문 포함)하고 학생이 말하거나 써서 답함. AI 가 초안을 매기고 교사가 확정</li>' : '') + '</ul></body></html>';
     }
 
     return { LIMITS: LIMITS, KINDS: KINDS, PROMPT_POINTS: PROMPT_POINTS, BASE: BASE, FLOW_SECS: FLOW_SECS,
-        defaultPlan: defaultPlan, registerRubric: registerRubric, hasPreset: function (e) { return !!PRESETS[String(e || '')]; }, normalize: normalize, total: total, pasteDeduct: pasteDeduct, newItem: newItem, makeLevels: makeLevels, planHtml: planHtml, esc: esc };
+        defaultPlan: defaultPlan, registerRubric: registerRubric, hasPreset: function (e) { return !!PRESETS[String(e || '')]; }, normalize: normalize, total: total, pasteDeduct: pasteDeduct, newItem: newItem, defenseItem: defenseItem, DEFENSE_LEVELS: DEFENSE_LEVELS, makeLevels: makeLevels, planHtml: planHtml, esc: esc };
 });

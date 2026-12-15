@@ -166,7 +166,23 @@
         $('dSecsBox').hidden = k !== 'report';
         $('dPointsBox').hidden = k !== 'prompt';
     }
-    $('dKind').addEventListener('change', kindShow);
+    $('dKind').addEventListener('change', function () {
+        // 🎓 디펜스로 바꿨는데 수준 설명이 비어 있으면 기본 기준을 채움
+        var lv = readLevels();
+        if ($('dKind').value === 'defense' && lv.every(function (l) { return !String(l.desc || '').trim(); })) {
+            var max = Number($('dMax').value) || 4; drawLevels(AP.makeLevels(max, AP.DEFENSE_LEVELS));
+        }
+        kindShow();
+    });
+    // 🎓 AI 디펜스 요소 더하기 (하나만)
+    $('btnAddDef').addEventListener('click', function () {
+        if (!st.plan) return;
+        var at = st.plan.items.map(function (x) { return x.kind; }).indexOf('defense');
+        if (at >= 0) { openItem(at); return; }
+        if (st.plan.items.length >= AP.LIMITS.items) { alert('평가 요소는 ' + AP.LIMITS.items + '개까지예요.'); return; }
+        var it = AP.defenseItem(); if (st.plan.items.some(function (x) { return x.key === it.key; })) it.key = 'defense2';
+        st.plan.items.push(it); setDirty(true); drawItems(); openItem(st.plan.items.length - 1);
+    });
     function drawLevels(levels) {
         $('dLevels').innerHTML = levels.map(function (l, j) {
             return '<div class="as-lv" data-j="' + j + '"><input class="lvLabel" maxlength="10" value="' + esc(l.label) + '" aria-label="수준 이름">' +

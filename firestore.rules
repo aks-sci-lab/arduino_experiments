@@ -353,12 +353,35 @@ service cloud.firestore {
                             request.resource.data.status in ['ai', 'done'] && request.resource.data.data is string && request.resource.data.data.size() <= 30000 &&
                             request.resource.data.updatedAt == request.time && okExpire(request.resource.data);
     }
+    // 🎓 AI 디펜스 (2026-12-14, js/report-defense.js · js/class-teacher-ai.js): 보고서마다 하나. 질문(qs)은 수업 주인 교사만, 답(as)은 그 학생 기기만.
+    // 점수는 여기 없음(📝 채점 grades 에서, 교사만). 학생은 자기 것만 읽음
+    match /labClasses/{space}/defense/{rid} {
+      allow get, list: if signedIn() && (resource.data.uid == request.auth.uid || classOwner(space) == request.auth.uid);
+      allow create: if signedIn() && exists(/databases/$(database)/documents/labClasses/$(space)) &&
+                    request.resource.data.keys().hasOnly(['uid', 'group', 'jo', 'num', 'exp', 'status', 'qs', 'as', 'how', 'paste', 'createdAt', 'updatedAt', 'expireAt']) &&
+                    request.resource.data.uid == request.auth.uid && rid == request.resource.data.group + '~' + request.auth.uid &&
+                    request.resource.data.status == 'wait' && request.resource.data.qs.size() == 0 && request.resource.data.as.size() == 0 && request.resource.data.how == '' &&
+                    request.resource.data.paste == 0 && request.resource.data.createdAt == request.time && okExpire(request.resource.data);
+      allow update: if signedIn() && request.resource.data.updatedAt == request.time && (
+        // 학생: 질문을 기다릴 때(ask) 답 칸만, 질문 수와 같은 수의 답
+        (resource.data.uid == request.auth.uid && resource.data.status == 'ask' && request.resource.data.status == 'wait' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['as', 'how', 'paste', 'status', 'updatedAt']) &&
+         request.resource.data.as is list && request.resource.data.as.size() == resource.data.qs.size() &&
+         shortStr(request.resource.data.how, 8) && request.resource.data.paste is int) ||
+        // 교사(수업 주인): 질문·상태만 (답은 못 고침). 잡기(busy)는 기다리는 것(또는 3분 넘게 멈춘 것)만
+        (classOwner(space) == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qs', 'status', 'busyAt', 'end', 'error', 'updatedAt']) &&
+         request.resource.data.status in ['wait', 'busy', 'ask', 'done', 'error'] && request.resource.data.qs is list && request.resource.data.qs.size() <= 5 &&
+         (request.resource.data.status != 'busy' || resource.data.status == 'wait' || resource.data.busyAt < request.time - duration.value(3, 'm')) &&
+         (!('end' in request.resource.data) || shortStr(request.resource.data.end, 300)) && (!('error' in request.resource.data) || shortStr(request.resource.data.error, 300))));
+      allow delete: if isOwner(space);
+    }
     // 교사 화면 AI 켜짐 신호: 공간을 아는 학생은 읽기, 쓰기는 수업 주인만
     match /labClasses/{space}/aiDesk/{d} {
       allow get: if signedIn();
       allow list, delete: if isOwner(space);
       allow create, update: if isOwner(space) && d == 'status' &&
-                            request.resource.data.keys().hasOnly(['on', 'provider', 'model', 'seenAt', 'expireAt']) && request.resource.data.on is bool &&
+                            request.resource.data.keys().hasOnly(['on', 'defense', 'provider', 'model', 'seenAt', 'expireAt']) && request.resource.data.on is bool &&
                             shortStr(request.resource.data.provider, 20) && shortStr(request.resource.data.model, 60) &&
                             request.resource.data.seenAt == request.time && okExpire(request.resource.data);
     }
