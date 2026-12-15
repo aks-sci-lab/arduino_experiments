@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/lab-base.css">
+    <script src="../js/lab-ui.js"></script>
+    <meta name="robots" content="noindex, nofollow">
+    <title>부품 모아 보기</title>
+    <link rel="stylesheet" href="../css/kit.css">
+    <link rel="stylesheet" href="../css/kit-demo.css">
+</head>
+<body>
+<!-- 부품 모아 보기 (리빌딩 1단계 ⑤, 2026-12-15): 모든 화면이 함께 쓸 공통 부품(js/kit/)을 폰 · 태블릿 · 전자칠판에서 손으로 써 보는 곳.
+     메인 페이지에 걸지 않는다(주소를 아는 사람만). 여기서 한 일은 저장하지 않는다. 동작은 js/kit-demo.js, 부품 쓰는 법은 docs/kit.md -->
+<main class="kd-wrap">
+    <header class="kd-head">
+        <a class="kd-back" href="../index.html">← 메인</a>
+        <h1>부품 모아 보기</h1>
+    </header>
+    <p class="note">모든 화면이 함께 쓸 부품을 손으로 써 보는 곳이에요. 여기서 누르고 옮긴 것은 저장되지 않아요.</p>
+
+    <div data-subtabs="부품 나눠 보기">
+        <h2 data-subtab="팝업 · 알림">팝업 · 알림</h2>
+        <section class="kd-card">
+            <h3>팝업 — 아래에서 올라오는 창</h3>
+            <p class="note">바깥을 누르거나 손잡이를 아래로 끌어 내리면 닫혀요.</p>
+            <div class="kd-row">
+                <button type="button" class="kd-btn" id="kdPick">고르기</button>
+                <button type="button" class="kd-btn" id="kdConfirm">확인</button>
+                <button type="button" class="kd-btn" id="kdDanger">되돌릴 수 없는 일 확인</button>
+                <button type="button" class="kd-btn" id="kdAsk">입력</button>
+                <button type="button" class="kd-btn" id="kdInfo">알려 주기</button>
+            </div>
+            <p class="kd-say" id="kdSay" role="status" aria-live="polite">단추를 눌러 보세요.</p>
+        </section>
+        <section class="kd-card">
+            <h3>알림 — 아래에 잠깐 보이는 한 줄</h3>
+            <div class="kd-row">
+                <button type="button" class="kd-btn" id="kdNote">알림</button>
+                <button type="button" class="kd-btn" id="kdUndo">되돌리기가 있는 알림</button>
+                <button type="button" class="kd-btn" id="kdWarn">경고 알림</button>
+            </div>
+        </section>
+
+        <h2 data-subtab="끌어 놓기">끌어 놓기</h2>
+        <div class="kd-two">
+        <section class="kd-card">
+            <h3>순서 바꾸기 — 손잡이를 잡고 끌기</h3>
+            <p class="note">왼쪽 손잡이를 잡고 위아래로 끌어요. 손잡이를 누르면 팝업에서 고를 수 있고, 키보드는 ↑ ↓ 예요.</p>
+            <ul class="kd-list" id="kdList"></ul>
+        </section>
+        <section class="kd-card">
+            <h3>칸으로 옮기기 — 카드를 잡고 끌기</h3>
+            <p class="note">카드를 잡고 끌어요(손가락은 살짝 길게 누른 뒤). 카드를 누르면 옮길 칸을 고를 수 있어요. '바꿀 것' 칸에는 한 장만 놓여요.</p>
+            <div class="kd-board" id="kdBoard"></div>
+        </section>
+        </div>
+
+        <h2 data-subtab="회차 목록">회차 목록</h2>
+        <section class="kd-card">
+            <h3>저장한 회차 — 옆으로 넘기는 카드 줄</h3>
+            <p class="note">카드를 누르면 자세히 볼 수 있고, 점 세 개 단추에 CSV 파일 불러오기 · 내려받기가 있어요.</p>
+            <div class="kd-row"><button type="button" class="kd-btn primary" id="kdAdd">연습 회차 하나 넣기</button></div>
+            <div id="kdRuns"></div>
+        </section>
+    </div>
+</main>
+<script src="../js/kit/popup.js"></script>
+<script src="../js/kit/drag.js"></script>
+<script src="../js/kit/runs.js"></script>
+<script src="../js/kit-demo.js"></script>
+</body>
+</html>

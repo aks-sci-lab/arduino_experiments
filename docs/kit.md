@@ -2,6 +2,7 @@
 
 리빌딩 1단계(2026-12-11~)에서 만드는, 모든 화면이 함께 쓰는 부품이다. 지금은 **팝업 · 알림 · 끌어 놓기 · 회차 목록(CSV)**이 있다. 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)를 쓴다.
 새 화면과 새 코드는 브라우저 기본 알림 창(`alert`·`confirm`·`prompt`) 대신 이 부품을 쓴다. 예전 화면은 실험 틀로 옮길 때 바꾼다.
+부품을 손으로 써 보는 곳은 **부품 모아 보기** `projects/kit-demo.html` 이다(아래 '부품 모아 보기').
 
 ## 붙이는 법
 
@@ -41,6 +42,7 @@ LabKit.notice('인터넷이 끊겼어요', { kind: 'warn', ms: 0 }).close();   /
 
 - **지우기는 묻지 말고 지운 뒤 '↶ 되돌리기'**: 되살릴 수 있는 것은 확인 팝업 대신 `notice(…, { undo })`. 되살릴 수 없는 것(수업 지우기, 최종 제출)만 `confirm(…, { danger: true })`.
 - 한 번에 셋까지 보이고, 넷째가 오면 가장 오래된 것이 닫힌다.
+- 팝업이 떠 있는 동안에는 알림이 화면 위쪽에 보인다(아래에 두면 팝업의 줄 · 단추를 가림). 팝업이 닫히면 다시 아래로.
 - 화면 아래에 붙어 있는 줄이 있는 페이지는 `:root { --kit-notice-bottom: 84px; }` 처럼 띄울 높이를 준다.
 
 ## 끌어 놓기 — 순서 바꾸기 · 다른 칸으로 옮기기
@@ -143,8 +145,19 @@ list.set(runs);   // 회차가 바뀔 때마다
 | 보고서 실험 아홉 곳의 회차 표 (`js/vitamin-rocket.js` `renderRuns` 등) | 실험마다 따로 그린 표 + 줄마다 🗑 | `LabKit.runs` (실험 틀로 옮길 때) |
 | CSV 만들기 · 읽기 (`csvCell` · `toCsv` · `parseCsv` 가 파일 스무 개 남짓에 따로) | 실험마다 따로, 수식 막기가 있는 곳과 없는 곳이 섞임 | `LabKit.csv` |
 
+## 부품 모아 보기 — 손으로 써 보는 곳 (`projects/kit-demo.html`)
+
+부품 세 가지를 폰 · 태블릿 · 전자칠판에서 직접 눌러 보고 끌어 보는 페이지다. 주소: `https://aks-sci-lab.web.app/projects/kit-demo.html`.
+
+- 메인 페이지에 걸지 않고 검색에도 걸리지 않게 했다(`noindex`). 로그인 · 저장소 · 인터넷을 쓰지 않고, 여기서 한 일은 저장하지 않는다(다시 열면 처음 모습).
+- 작은 탭 셋: **팝업 · 알림**(고르기 · 확인 · 되돌릴 수 없는 일 확인 · 입력 · 알려 주기, 알림 세 가지) / **끌어 놓기**(손잡이로 순서 바꾸기, 변인 카드를 칸으로 옮기기 — '바꿀 것' 칸은 한 장만) / **회차 목록**(연습 회차 넣기, 자세히, CSV).
+- 부품의 모양 · 움직임을 고칠 때는 여기서 먼저 본다. 새 부품이나 새 옵션이 생기면 여기에 써 볼 곳을 하나 더한다(`js/kit-demo.js`, 틀 모양은 `css/kit-demo.css`).
+- 부품을 쓰는 코드의 보기로도 읽는다 — `js/kit-demo.js` 는 부품 세 가지를 붙이는 가장 짧은 코드다.
+
 ## 시험
 
 - 계산: `tests/kit-popup.test.cjs` · `tests/kit-drag.test.cjs` · `tests/kit-runs.test.cjs`, 화면(기기 네 종류): `tests/kit-popup-ui.test.cjs` · `tests/kit-drag-ui.test.cjs` · `tests/kit-runs-ui.test.cjs`. 화면 사진은 `KIT_SHOTS=<폴더> node --test tests/kit-drag-ui.test.cjs`.
+- 부품 모아 보기: `tests/kit-demo.test.cjs`(페이지 규칙 — 불러오는 순서 · 걸지 않음 · 저장하지 않음) · `tests/kit-demo-ui.test.cjs`(기기 네 종류에서 진짜 페이지를 열어 세 탭을 한 번씩 써 봄). 진짜 페이지를 여는 법: `K.openKit(browser, 기기, { path: 'projects/kit-demo.html' })`.
+- 알림이 떠 있는 채로 다음 것을 누르는 시험은 알림을 글로 찾는다(`page.locator('.kit-notice', { hasText })`) — 앞 장면의 알림이 6초까지 남아 있다.
 - 끌어 놓기를 쓰는 화면 시험: `tests/kit-page.cjs` 의 `hand`(폰 · 태블릿은 진짜 터치 입력, 노트북 · 전자칠판은 마우스) · `glide`(누른 채 여러 걸음으로 움직임). 손끝이 화면 밖이거나 가장자리(56px)면 화면이 밀리니, 끌 곳을 화면 가운데에 두고 시험한다.
 - 부품을 쓰는 화면 시험에서는 팝업이 올라오는 움직임이 끝난 뒤에 누르거나 잰다(`tests/kit-page.cjs` 의 `shown`).

@@ -339,6 +339,44 @@ test('움직임 줄이기 설정이면 닫자마자 사라짐', { skip: SKIP, ti
     } finally { await ctx.close(); }
 });
 
+test('팝업이 떠 있는 동안 알림은 화면 위쪽: 팝업의 줄 · 단추를 가리지 않고, 팝업이 닫히면 다시 아래로', { skip: SKIP, timeout: 60000 }, async () => {
+    for (const dev of ['phone', 'laptop']) {
+        const { ctx, page, errors } = await K.openKit(browser, dev);
+        try {
+            // 되돌리기 알림이 떠 있는 채로 고르기 팝업을 엶 (카드를 옮기고 곧바로 다음 카드를 누른 때)
+            await page.evaluate(() => {
+                window.__undone = 0;
+                LabKit.notice('물의 온도 카드를 옮겼어요', { undo: () => { window.__undone++; } }); LabKit.notice('보냈어요', { ms: 0 }); LabKit.notice('인터넷이 끊겼어요', { kind: 'warn', ms: 0 });
+            });
+            await page.waitForFunction(() => document.querySelectorAll('.kit-notice').length === 3);
+            const where = () => page.evaluate(() => {
+                const ns = Array.from(document.querySelectorAll('.kit-notice')).map(n => n.getBoundingClientRect()), p = document.querySelector('.kit-layer:not(.closing) .kit-popup');
+                return { top: Math.min(...ns.map(r => r.top)), bottom: Math.max(...ns.map(r => r.bottom)), left: Math.min(...ns.map(r => r.left)), right: Math.max(...ns.map(r => r.right)), vh: innerHeight, vw: document.documentElement.clientWidth, popTop: p ? p.getBoundingClientRect().top : null };
+            });
+            const n0 = await where();
+            assert.ok(n0.bottom > n0.vh - 40 && n0.bottom <= n0.vh, dev + ' 팝업이 없으면 아래: ' + JSON.stringify(n0));
+            page.evaluate(() => LabKit.pick('어디로 옮길까요?', ['변인 카드 모음', '바꿀 것', '같게 둘 것', '위로 한 칸', '아래로 한 칸'])).catch(() => { });
+            await K.shown(page);
+            const n1 = await where();
+            assert.ok(n1.top >= 8 && n1.top < 40, dev + ' 팝업이 뜨면 위쪽: ' + JSON.stringify(n1));
+            assert.ok(n1.bottom <= n1.popTop, dev + ' 알림 셋이 팝업과 겹치지 않음: ' + JSON.stringify(n1));
+            assert.ok(n1.left >= 0 && n1.right <= n1.vw, JSON.stringify(n1));
+            // 팝업의 맨 아래 줄을 바로 누를 수 있음 (가리는 것이 없음)
+            const hit = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('.kit-item')).pop(), r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); });
+            assert.equal(hit, true, dev + ' 맨 아래 줄 위에 다른 것이 없음');
+            if (dev === 'phone') await shot(page, 'phone', '7-팝업-위의-알림');
+            // 위로 올라간 알림의 되돌리기도 그대로 눌림
+            await page.click('.kit-notice button');
+            assert.equal(await page.evaluate(() => window.__undone), 1);
+            await page.click('.kit-item >> text=같게 둘 것');
+            await K.gone(page);
+            const n2 = await where();
+            assert.ok(n2.bottom > n2.vh - 40 && n2.bottom <= n2.vh, dev + ' 팝업이 닫히면 다시 아래: ' + JSON.stringify(n2));
+            assert.deepEqual(errors, []);
+        } finally { await ctx.close(); }
+    }
+});
+
 test('크게 보기(Alt+B, 화면 1.35배)에서도 화면을 덮고 아래에 붙음', { skip: SKIP, timeout: 60000 }, async () => {
     const { ctx, page, errors } = await K.openKit(browser, 'board');
     try {

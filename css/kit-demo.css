@@ -1,0 +1,35 @@
+/* 부품 모아 보기 (projects/kit-demo.html) — 공통 부품을 써 보는 곳의 틀. 부품 모양은 css/kit.css */
+.kd-wrap { box-sizing: border-box; max-width: var(--w-step); margin: 0 auto; padding: var(--sp-3) var(--sp-4) var(--sp-5); }
+.kd-head { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; }
+.kd-head h1 { margin: 0; font-size: var(--fs-h1); }
+.kd-back { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.kd-wrap h2 { margin: var(--sp-3) 0 var(--sp-2); font-size: var(--fs-h2); }
+/* 작은 탭이 만들어지면 탭 이름과 같은 제목은 화면에서만 감춤 (화면 낭독기에는 남김) */
+.kd-wrap [data-subtabs-ready] h2[data-subtab] { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kd-wrap nav.subtabs { margin-bottom: var(--sp-3); }
+.kd-card { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 14px; padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-3); }
+.kd-card h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-base); }
+.kd-card .note { margin: 0 0 var(--sp-3); }
+.kd-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.kd-btn {
+    min-height: 48px; padding: 0 16px; border: 1px solid #cfd6de; border-radius: 12px;
+    background: var(--c-card); color: var(--c-text); font-size: var(--fs-base); font-weight: 600; cursor: pointer;
+}
+.kd-btn.primary { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+.kd-say { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--c-fill); border-radius: 10px; }
+/* 순서 바꾸기 목록 */
+.kd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.kd-item { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 12px 0 0; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-card); }
+.kd-item b { font-weight: 600; }
+/* 칸으로 옮기기 판: 칸의 높이를 정해 둠 (카드가 빠져도 화면이 출렁이지 않게) */
+.kd-board { display: flex; flex-wrap: wrap; gap: 10px; }
+.kd-zone { flex: 1 1 200px; min-width: 0; min-height: 124px; box-sizing: border-box; padding: 10px; border: 2px solid var(--c-line); border-radius: 14px; background: var(--c-card); }
+.kd-zone.tray { flex-basis: 100%; min-height: 108px; background: var(--c-bg); }
+.kd-zone h4 { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); }
+.kd-zone h4 small { font-weight: 400; color: var(--c-muted); }
+.kd-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); min-height: 48px; }
+.kd-chip { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border: 1px solid #cfd6de; border-radius: 24px; background: var(--c-card); font-weight: 700; }
+/* 넓은 가로 화면: 끌어 놓기 두 가지를 옆으로 나란히 (한 화면에 다 보이게) */
+@media (min-width: 1000px) and (orientation: landscape) {
+    .kd-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-3); align-items: start; }
+}
