@@ -156,7 +156,13 @@
         .edit-bar .edit-bar-t { flex: 1 1 auto; }
         .edit-bar .eb-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3); border-radius: 10px; border: 1.5px solid var(--c-primary); background: #fff; color: var(--c-primary); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
         .edit-bar .eb-btn.eb-done { background: var(--c-primary); color: #fff; }
-        html.home-edit #labsList a.pick-card { outline: 2px dashed var(--c-primary); outline-offset: 2px; }
+        html.home-edit #labsList a.pick-card { outline: 2px dashed var(--c-primary); outline-offset: 2px; position: relative; padding-bottom: 54px; }
+        /* 카드 글 고치기 ✏️ (편집 모드에서만, 카드 오른쪽 아래 44px) */
+        #labsList .card-edit { display: none; }
+        html.home-edit #labsList .card-edit { display: flex; position: absolute; right: 6px; bottom: 6px; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 50%; border: 1.5px solid var(--c-primary); background: #fff; font-size: 1.1rem; cursor: pointer; box-shadow: 0 1px 4px rgba(15, 23, 42, .15); }
+        html.home-edit #labsList .card-edit:hover, html.home-edit #labsList .card-edit:focus-visible { background: var(--c-primary-soft); }
+        .card-edit-form label { display: block; font-weight: 700; margin: var(--sp-2) 0 4px; }
+        .card-edit-form input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 var(--sp-3); font: inherit; font-size: 16px; border: 1.5px solid #cbd5e1; border-radius: 10px; }
         .admin-box .note { margin: 0 0 var(--sp-2); }
         @media (max-width: 639px) {
             .home-head-right { width: 100%; justify-content: flex-start; }
@@ -564,6 +570,7 @@
             if (editBtn) editBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
             $('editBar').hidden = !on;
             try { on ? sessionStorage.setItem(EDIT_KEY, '1') : sessionStorage.removeItem(EDIT_KEY); } catch (x) { /* 무시 */ }
+            if (on) cardEditBtns();
             if (on) { var t = document.querySelector('#homeTabs [data-tab="labs"]'); if (t && !t.classList.contains('on') && t.getAttribute('aria-selected') !== 'true') t.click(); }
             leadText(getRole());
         }
@@ -579,6 +586,7 @@
             if (!window.homeEdit.on() || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             var a = e.target.closest && e.target.closest('a[href]');
             if (!a || a.closest('#customTeacherTools')) return;
+            if (e.target.closest('.card-edit')) { e.preventDefault(); editCard(a); return; }
             var href = a.getAttribute('href').replace(/#.*$/, '');
             if (!/^projects\/[\w-]+\.html/.test(href)) return;
             e.preventDefault();
@@ -588,6 +596,75 @@
             }
             location.href = href + (href.indexOf('?') >= 0 ? '&' : '?') + 'pedit=1';
         });
+        // ----- 편집 모드: 메인 화면 카드 글 고치기 (2026-12-16 선생님 "이 카드도 편집할 수 있게") -----
+        // 메인 화면은 수업 없이 모든 사람이 같이 보므로 🌐 사이트 전체로 저장: siteEdits/site 의 pages.index (js/site-edit.js 가 모든 방문자 화면에 글자로 덮어씀).
+        // 저장은 사이트 관리 선생님만(규칙 isTeacher) — 다른 선생님에게는 ✏️ 를 누르면 안내만. 찾기는 page-edit 와 같은 '태그 + 원래 글 + 가까운 id + 몇 번째'.
+        function cardEditBtns() {
+            document.querySelectorAll('#labsList a.pick-card').forEach(function (a) {
+                if (a.querySelector('.card-edit') || /custom-lab\.html/.test(a.getAttribute('href') || '')) return;
+                var b = document.createElement('span');
+                b.className = 'card-edit'; b.setAttribute('role', 'button'); b.tabIndex = 0;
+                b.setAttribute('aria-label', '카드 글 고치기'); b.title = '카드 글 고치기'; b.textContent = '✏️';
+                b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); editCard(a); } });
+                a.appendChild(b);
+            });
+        }
+        function seOf(el) { return el.dataset.seOf != null ? el.dataset.seOf : el.textContent.replace(/\s+/g, ' ').trim().slice(0, 400); }
+        function cardSig(el) {
+            var tag = el.tagName.toLowerCase(), of = seOf(el);
+            var same = Array.prototype.filter.call($('labsList').querySelectorAll(tag), function (e) { return seOf(e) === of; });
+            return { tag: tag, near: 'labsList', of: of, n: Math.max(0, same.indexOf(el)) };
+        }
+        function sameSig(a, b) { return a.tag === b.tag && a.near === b.near && a.of === b.of && (a.n || 0) === (b.n || 0); }
+        function showText(el, text) {
+            if (el.dataset.seOf == null) el.dataset.seOf = seOf(el);
+            el.textContent = text == null ? el.dataset.seOf : text;
+        }
+        var cardBusy = false;
+        async function editCard(a) {
+            if (cardBusy || !window.LabKit) return;
+            if (!window.homeDev.ls) {
+                LabKit.info('사이트 관리 선생님만 고쳐요', { text: '메인 화면 카드는 모든 사람이 같이 보는 곳이라 사이트 관리 선생님 계정만 고칠 수 있어요. 실험 페이지 안의 글은 카드를 눌러 고쳐요.' });
+                return;
+            }
+            var tEl = a.querySelector('b'), dEl = a.querySelector('small');
+            if (!tEl) return;
+            var form = document.createElement('div'); form.className = 'card-edit-form';
+            function field(label, el, max) {
+                if (!el) return null;
+                var l = document.createElement('label'), i = document.createElement('input');
+                l.textContent = label; i.type = 'text'; i.maxLength = max; i.value = el.textContent.trim();
+                l.appendChild(i); form.appendChild(l); return i;
+            }
+            var tIn = field('카드 이름', tEl, 60), dIn = field('한 줄 설명', dEl, 120);
+            var orig = '원래: ' + seOf(tEl) + (dEl ? ' · ' + seOf(dEl) : '');
+            var hint = document.createElement('p'); hint.className = 'note'; hint.textContent = orig; form.appendChild(hint);
+            var pick = await LabKit.popup({ title: '✏️ 카드 글 고치기', text: '저장하면 모든 사람의 메인 화면에 바로 쓰여요.', body: form,
+                actions: [{ label: '원래 글로', value: 'reset' }, { label: '💾 저장', value: 'save', kind: 'primary' }] });
+            if (pick !== 'save' && pick !== 'reset') return;
+            cardBusy = true;
+            try {
+                var got = await LabStore.call('lab:', { action: 'siteEditGet' });
+                if (!got || !got.ok) throw new Error((got && got.error) || '읽기 실패');
+                var tSig = cardSig(tEl), dSig = dEl ? cardSig(dEl) : null;
+                var pages = Object.assign({}, got.pages || {});
+                var ops = (pages.index || []).filter(function (op) { return !sameSig(op, tSig) && !(dSig && sameSig(op, dSig)); });
+                var tNew = null, dNew = null;
+                if (pick === 'save') {
+                    var tv = tIn.value.replace(/\s+/g, ' ').trim(), dv = dIn ? dIn.value.replace(/\s+/g, ' ').trim() : '';
+                    if (tv && tv !== tSig.of) { ops.push(Object.assign({}, tSig, { text: tv })); tNew = tv; }
+                    if (dSig && dv && dv !== dSig.of) { ops.push(Object.assign({}, dSig, { text: dv })); dNew = dv; }
+                }
+                if (ops.length) pages.index = ops; else delete pages.index;
+                var r = await LabStore.call('lab:', { action: 'siteEditSave', words: got.words || [], pages: pages });
+                if (!r || !r.ok) throw new Error((r && r.error) || '저장 실패');
+                showText(tEl, tNew); if (dEl) showText(dEl, dNew);
+                if (window.SiteEdit && SiteEdit.clearCache) SiteEdit.clearCache();
+                LabKit.notice(pick === 'reset' ? '원래 글로 돌렸어요' : '저장했어요 — 모든 사람 메인 화면에 보여요');
+            } catch (err) {
+                LabKit.notice('⚠ 저장하지 못했어요: ' + (err && err.message || err), { kind: 'warn' });
+            } finally { cardBusy = false; }
+        }
         if (window.LabStore && LabStore.isTeacher) LabStore.isTeacher().then(function (y) { window.homeDev.ls = !!y; window.homeDev.show(); }, function () { /* 숨김 */ });
         box.addEventListener('submit', async function (e) {
             e.preventDefault();

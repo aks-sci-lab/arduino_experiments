@@ -69,6 +69,44 @@ test('메인 화면 ✏️ 화면 편집: 로그인한 선생님만 · 폰 숨�
         assert.equal(await L.isVisible('#editBar'), false);
         await L.click('#labsList a[href="projects/planck-led.html"]');
         await L.waitForSelector('#expSheet:not([hidden])');
+        // 카드 글 고치기 ✏️ (12-16 선생님 "이 카드도 편집할 수 있게"): 사이트 관리 선생님 → 🌐 사이트 전체 pages.index
+        const C = await open({ viewport: { width: 1366, height: 800 } }, T, 'C');
+        await C.waitForSelector('#editEntry:not([hidden])');
+        await C.evaluate(() => {   // 저장소 대신 기억만 (siteEdits/site 문서 하나)
+            window.__site = { words: [{ from: '가나', to: '다라' }], pages: { other: [{ tag: 'p', near: '', of: 'x', n: 0, text: 'y' }] } }; window.__calls = [];
+            LabStore.call = async (u, b) => { window.__calls.push(b.action); if (b.action === 'siteEditGet') return Object.assign({ ok: true }, JSON.parse(JSON.stringify(window.__site))); if (b.action === 'siteEditSave') { window.__site = { words: b.words, pages: b.pages }; return { ok: true }; } return { ok: false }; };
+        });
+        // 사이트 관리 선생님이 아니면 안내만
+        await C.evaluate(() => { window.homeDev.ls = false; });
+        await C.click('#editEntry');
+        const th = 'a[href="projects/thermal-equilibrium.html"]';
+        await C.click(th + ' .card-edit');
+        await C.waitForSelector('.kit-popup >> text=사이트 관리 선생님만');
+        assert.equal(await C.evaluate(() => location.pathname.endsWith('index.html')), true, '카드로 넘어가지 않음');
+        await C.keyboard.press('Escape'); await C.waitForSelector('.kit-popup', { state: 'detached' });
+        await C.evaluate(() => { window.homeDev.ls = true; });
+        await C.click(th + ' .card-edit');
+        await C.waitForSelector('.card-edit-form input');
+        const inputs = C.locator('.card-edit-form input');
+        assert.equal(await inputs.nth(0).inputValue(), '열평형 실험');
+        await inputs.nth(1).fill('비커 두 개 · 온도 센서 2대');
+        if (SHOTS) { await C.waitForTimeout(400); await C.screenshot({ path: path.join(SHOTS, '4-카드-글-고치기.png') }); }
+        await C.click('.kit-popup >> text=💾 저장');
+        await C.waitForFunction(() => /비커 두 개/.test(document.querySelector('a[href="projects/thermal-equilibrium.html"] small').textContent));
+        let site = await C.evaluate(() => window.__site);
+        assert.deepEqual(site.words, [{ from: '가나', to: '다라' }], '다른 낱말은 그대로');
+        assert.ok(site.pages.other, '다른 페이지는 그대로');
+        assert.deepEqual(site.pages.index, [{ tag: 'small', near: 'labsList', of: await C.evaluate(() => document.querySelector('a[href="projects/thermal-equilibrium.html"] small').dataset.seOf), n: 0, text: '비커 두 개 · 온도 센서 2대' }]);
+        assert.match(site.pages.index[0].of, /큰 비커/);
+        // 원래 글로 → 그 카드 것만 빠짐
+        await C.click(th + ' .card-edit');
+        await C.click('.kit-popup >> text=원래 글로');
+        await C.waitForFunction(() => /큰 비커/.test(document.querySelector('a[href="projects/thermal-equilibrium.html"] small').textContent));
+        site = await C.evaluate(() => window.__site);
+        assert.equal(site.pages.index, undefined); assert.ok(site.pages.other);
+        // 편집 모드가 아니면 ✏️ 안 보임
+        await C.click('#editDone');
+        assert.equal(await C.isVisible(th + ' .card-edit'), false);
         // 📖 설명 장 → 수업 자료 편집 화면
         const L2 = await open({ viewport: { width: 1366, height: 800 } }, T, 'L2');
         await L2.waitForSelector('#editEntry:not([hidden])');
