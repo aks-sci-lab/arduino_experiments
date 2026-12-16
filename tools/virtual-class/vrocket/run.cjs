@@ -211,7 +211,7 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
                         await TP.waitForTimeout(3000);
                         for (const gr of GROUPS) {
                             const pg = G[gr.jo].pg; await go(pg, 'result'); await pg.waitForTimeout(500);
-                            G[gr.jo].ctrl = (await pg.textContent('#ctrlList')).replace(/\s+/g, ' ');
+                            G[gr.jo].ctrl = (await pg.textContent('[data-key="control"] .kit-check')).replace(/\s+/g, ' ');
                             G[gr.jo].verdictData = await pg.getAttribute('#verdictBox [data-verdict]', 'data-verdict');
                             G[gr.jo].verdictText = (await pg.textContent('#verdictBox')).replace(/\s+/g, ' ').slice(0, 400);
                             G[gr.jo].sent = (await pg.textContent('#sentLine')).trim();

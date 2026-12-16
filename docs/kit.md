@@ -175,7 +175,7 @@ var lab = LabKit.frame({
 - 틀이 만드는 것은 예전 페이지가 손으로 적던 것과 같은 모양이다(`nav.steps` · `section.step-panel` · `.step-next` · `.lab-split`). 그래서 단계 열기(수업) · 진행 방법(가설연역) · 작은 탭(`data-subtab`) · 설명 장 답 가리기(`data-lesson-answer`) · 발표 보기 · 크게 보기가 그대로 움직인다.
 - 돌려받는 것: `lab.problems` · `lab.blocks('data')` · `lab.block('timer')` → `{ key, type, step, kind, side, hidden, el, part }` · `lab.slot('status' | 'seat' | 'bar')`(머리의 보내기 상태 · 내 자리 · 수업 띠 자리) · `lab.layout()` · `lab.show('data')` · `lab.current()` · `lab.share` · `lab.report` · `lab.stepper`.
 - 틀 페이지 안의 단추 · 카드(`.card`) · 소제목(`h2`) 기본 모양도 `css/kit.css` 가 정한다(실험마다 따로 그리지 않게). 종류가 정해진 단추(탭 · 고르기 · 부품)는 자기 규칙이 이긴다.
-- 아직 틀을 쓰는 실험 페이지는 없다. 3단계에서 발포 비타민 로켓(고등)을 먼저 옮기고, 선생님 승인 뒤 나머지를 옮긴다. '내 자리'를 머리의 단추와 팝업으로 바꾸는 일도 그때 한다(지금은 수업 띠가 머리 아래 `lab.slot('bar')` 에 예전 모양으로 들어감).
+- 틀을 쓰는 실험 페이지: **발포 비타민 로켓(고등)** `projects/vitamin-rocket.html` (시범 실험, 2026-12-21 — 새 실험을 옮길 때 이 페이지와 `js/vitamin-rocket.js` 맨 아래 '시작'을 본보기로). 나머지 실험은 선생님 승인 뒤에 옮긴다. '내 자리'를 머리의 단추와 팝업으로 바꾸는 일은 아직(수업 띠가 머리 아래 `lab.slot('bar')` 에 예전 모양으로 들어감).
 
 ## 기본 블록 — 여러 실험이 똑같이 쓰는 아홉 가지 (`js/kit/blocks.js`)
 
@@ -239,7 +239,7 @@ function 다시_그리기() {
 | 그 밖 | 브라우저 기본 알림 창 130곳 남짓 (지금 수는 `node tools/screen-contract.cjs` 가 셈) | `LabKit.confirm` · `ask` · `info` · `notice` |
 | 📖 수업 자료 편집의 장 순서 (`js/lesson-editor.js` `.le-grip`) | 그 화면만의 끌기 코드 (위아래만) | `LabKit.drag(목록, { handle })` |
 | 📝 평가 계획서의 평가 요소 순서 (`js/assess.js` `draggable="true"`) | 브라우저 기본 끌기 — 손가락으로는 잘 안 됨 | `LabKit.drag(목록, { handle })` |
-| 보고서 실험 아홉 곳의 회차 표 (`js/vitamin-rocket.js` `renderRuns` 등) | 실험마다 따로 그린 표 + 줄마다 🗑 | `LabKit.runs` (실험 틀로 옮길 때) |
+| 보고서 실험 여덟 곳의 회차 표 (발포 비타민 로켓(고등)은 2026-12-21 에 옮김) | 실험마다 따로 그린 표 + 줄마다 🗑 | `LabKit.runs` (실험 틀로 옮길 때) |
 | CSV 만들기 · 읽기 (`csvCell` · `toCsv` · `parseCsv` 가 파일 스무 개 남짓에 따로) | 실험마다 따로, 수식 막기가 있는 곳과 없는 곳이 섞임 | `LabKit.csv` |
 
 ## 부품 모아 보기 — 손으로 써 보는 곳 (`projects/kit-demo.html`)
