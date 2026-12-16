@@ -14,11 +14,14 @@
 //       exp: 'vrocket',                                   // 실험 이름 (js/class-cloud.js 의 EXPS). 없으면 data-lab 값
 //       steps: { flows: true, defaultFlow: 'hd', onShow: 단계 => { } },   // LabUI.initSteps 에 그대로 넘김 (key 는 실험 이름)
 //       share: { getItems, onIncoming, … },               // 있으면 ClassShare.init 에 (exp · barMount · getStep 은 틀이 채움)
-//       report: { sections, hdSections, … },              // 있으면 ReportAI.init 에 (exp 는 틀이 채움)
+//       report: { sections, hdSections, … },              // 있으면 ReportAI.init 에 (exp 는 틀이, mount 는 보고서 블록으로 채움)
+//       blocks: { runs: { title: '저장한 회차', … } },       // 블록 하나하나에 줄 설정 (이름표 → 그 블록 종류의 render 가 받음)
 //       layout: { order: { data: ['timer', 'runs'] }, hide: ['look'] },   // 단계 안에서 블록 순서 바꾸기 · 숨기기
 //   });
 //   lab.problems   약속을 어긴 곳(없어야 함)   lab.blocks('data')   lab.block('timer')   lab.slot('status')   lab.show('data')
-// 블록 종류 더하기: LabKit.block('이름', { kind: 'must' | 'optional' | 'extra', side: 'main' | 'side' | 'wide', render(el, ctx) })
+//   lab.block('runs').part   그 블록의 render 가 돌려준 것 (회차 목록이면 list.set 등)
+// 블록 종류 더하기: LabKit.block('이름', { kind: 'must' | 'optional' | 'extra', side: 'main' | 'side' | 'wide', render(el, ctx) → part })
+//   - render 의 ctx = { exp, key, step, hidden, lab, options }. always: true 면 숨긴 블록도 그림(자리만 잡아 두는 블록)
 //   - kind: must = 꼭 있는 블록(옮길 수는 있어도 숨길 수 없음) · optional = 숨길 수 있는 블록 · extra = 골라 넣는 블록
 //   - side: 넓은 가로 화면의 두 칸 가운데 설 자리. main 왼쪽 · side 오른쪽 · wide 두 칸 위나 아래에 길게. 블록 하나만 data-side 로 바꿀 수 있음
 //   - 숨길 수 있는 종류의 블록이라도 그 블록에 data-must 를 붙이면 숨길 수 없음 (안전 수칙 등)
@@ -43,7 +46,7 @@
     var KINDS = ['must', 'optional', 'extra'], SIDES = ['main', 'side', 'wide'];
     var KEY_RE = /^[a-z][a-z0-9-]{0,39}$/;
 
-    // 블록 종류 표. 기본 둘: 글 · 그림 칸(text), 측정 도구(tool). 나머지 기본 블록은 js/kit/blocks.js 가 더함
+    // 블록 종류 표. 여기에는 둘만: 글 · 그림 칸(text), 측정 도구(tool). 여러 실험이 함께 쓰는 기본 블록은 js/kit/blocks.js 가 더함
     var types = {};
     function block(name, spec) {
         if (spec === undefined) return types[name] || null;
@@ -54,6 +57,7 @@
             kind: KINDS.indexOf(spec.kind) >= 0 ? spec.kind : 'optional',
             side: SIDES.indexOf(spec.side) >= 0 ? spec.side : 'main',
             label: spec.label ? String(spec.label) : name,
+            always: !!spec.always,
             render: typeof spec.render === 'function' ? spec.render : null
         };
         return types[name];
@@ -240,11 +244,11 @@
             current: function () { return api.stepper ? api.stepper.current() : ''; },
             share: null, report: null, stepper: null
         };
-        function pub(b) { return { key: b.key, type: b.type, step: b.step, kind: b.kind, side: b.side, hidden: b.hidden, el: b.el }; }
+        function pub(b) { return { key: b.key, type: b.type, step: b.step, kind: b.kind, side: b.side, hidden: b.hidden, el: b.el, part: b.part || null }; }
         list.forEach(function (b) {
             var t = types[b.type];
-            if (b.hidden || !t || !t.render) return;
-            try { t.render(b.el, { exp: exp, key: b.key, step: b.step, lab: api, options: (def.blocks && def.blocks[b.key]) || {} }); }
+            if (!t || !t.render || (b.hidden && !t.always)) return;
+            try { b.part = t.render(b.el, { exp: exp, key: b.key, step: b.step, hidden: b.hidden, lab: api, options: (def.blocks && def.blocks[b.key]) || {} }) || null; }
             catch (e) { problems.push('블록을 그리다 오류: "' + b.key + '" — ' + (e && e.message || e)); }
         });
 
@@ -263,7 +267,10 @@
         else problems.push('단계 부품(js/lab-ui.js)을 불러오지 않았어요');
         if (win.LabUI && win.LabUI.autoSubtabs && doc.readyState !== 'loading') win.LabUI.autoSubtabs();
         if (def.report) {
-            if (win.ReportAI && win.ReportAI.init) api.report = win.ReportAI.init(Object.assign({ exp: exp }, def.report));
+            var ro = Object.assign({ exp: exp }, def.report);
+            if (!ro.mount) { var rb = list.filter(function (b) { return b.type === 'report' && !b.hidden; })[0]; if (rb) ro.mount = rb.el; }
+            if (!ro.mount) problems.push('보고서를 놓을 곳이 없어요 — 7. 결론에 data-block="report" 블록을 두거나 report.mount 를 줘요');
+            else if (win.ReportAI && win.ReportAI.init) api.report = win.ReportAI.init(ro);
             else problems.push('보고서 부품(js/report-ai.js)을 불러오지 않았어요');
         }
         // 고른 단계 탭이 옆으로 넘기는 줄 밖에 있으면 보이는 곳으로

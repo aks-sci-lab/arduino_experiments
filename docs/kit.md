@@ -1,6 +1,6 @@
 # 공통 부품 쓰는 법 (`js/kit/`, `css/kit.css`)
 
-리빌딩 1단계(2026-12-11~)에서 만드는, 모든 화면이 함께 쓰는 부품이다. 지금은 **팝업 · 알림 · 끌어 놓기 · 회차 목록(CSV) · 실험 틀(블록)**이 있다. 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)를 쓴다.
+리빌딩 1단계(2026-12-11~)에서 만드는, 모든 화면이 함께 쓰는 부품이다. 지금은 **팝업 · 알림 · 끌어 놓기 · 회차 목록(CSV) · 실험 틀(블록) · 기본 블록**이 있다. 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)를 쓴다.
 새 화면과 새 코드는 브라우저 기본 알림 창(`alert`·`confirm`·`prompt`) 대신 이 부품을 쓴다. 예전 화면은 실험 틀로 옮길 때 바꾼다.
 부품을 손으로 써 보는 곳은 **부품 모아 보기** `projects/kit-demo.html` 이다(아래 '부품 모아 보기').
 
@@ -154,23 +154,74 @@ var lab = LabKit.frame({
     exp: 'vrocket',                                          // 없으면 data-lab 값
     steps: { flows: true, defaultFlow: 'hd', onShow: s => { } },   // LabUI.initSteps 에 그대로 (key 는 실험 이름)
     share: { getItems, onIncoming, … },                      // 있으면 ClassShare.init 에 (exp · 띠 자리 · getStep 은 틀이 채움)
-    report: { sections, hdSections, … },                     // 있으면 ReportAI.init 에
+    report: { sections, hdSections, … },                     // 있으면 ReportAI.init 에 (mount 는 보고서 블록)
+    blocks: { runs: { title: '저장한 회차', … } },             // 블록 하나하나에 줄 설정 (이름표 → 그 블록의 render 가 받음)
     layout: { order: { data: ['runs', 'timer'] }, hide: ['look'] },   // 단계 안에서 순서 바꾸기 · 숨기기
 });
 </script>
 ```
 
 - **블록 약속**: 단계(`section[data-step]`) 바로 아래에는 블록만 둔다. 블록에는 종류 `data-block` 과 **이름표** `data-key`(영문 소문자 · 숫자 · 붙임표, 페이지 안에서 하나뿐)를 붙인다. 이름표는 바꾸지 않는다 — 순서를 바꾸거나 숨겨도 자료는 이 이름으로 이어진다.
-- **블록 종류**는 `LabKit.block('이름', { kind, side, label, render(el, ctx) })` 로 더한다. 기본은 `text`(글 · 그림 칸, 숨길 수 있음)와 `tool`(측정 도구, 꼭 있음) 둘이고, 나머지 기본 블록(물음 칸 · 변인 카드 · 측정 표 · 그래프 · 회차 목록 · 결과 견주기 · 보고서 항목)은 다음 PR 에서 더한다.
+- **블록 종류**는 `LabKit.block('이름', { kind, side, label, render(el, ctx) })` 로 더한다. 틀에는 `text`(글 · 그림 칸, 숨길 수 있음)와 `tool`(측정 도구, 꼭 있음) 둘만 있고, 여러 실험이 똑같이 쓰는 것은 기본 블록(`js/kit/blocks.js`, 아래)이 더한다.
   - `kind`: `must` 꼭 있는 블록(옮길 수는 있어도 숨길 수 없음) · `optional` 숨길 수 있는 블록 · `extra` 골라 넣는 블록. 숨길 수 있는 종류라도 그 블록에 `data-must` 를 붙이면 숨길 수 없다(안전 수칙 등).
   - `side`: 넓은 가로 화면의 두 칸에서 설 자리. `main` 왼쪽 · `side` 오른쪽 · `wide` 두 칸 위나 아래에 길게. 블록 하나만 `data-side` 로 바꿀 수 있다. 오른쪽 칸 블록이 하나도 없는 단계는 한 줄로 놓인다.
-  - `render(el, ctx)`: 틀이 블록을 놓은 뒤 한 번 부른다. `ctx = { exp, key, step, lab, options }` (`options` 는 `LabKit.frame({ blocks: { 이름표: { … } } })` 에 적은 것). 블록 하나가 오류를 내도 나머지 화면은 그대로 그린다.
+  - `render(el, ctx)`: 틀이 블록을 놓은 뒤 한 번 부른다. `ctx = { exp, key, step, hidden, lab, options }` (`options` 는 `LabKit.frame({ blocks: { 이름표: { … } } })` 에 적은 것). 돌려준 것은 `lab.block('이름표').part` 로 꺼내 쓴다. 블록 하나가 오류를 내도 나머지 화면은 그대로 그린다. 숨긴 블록은 그리지 않는다 — 종류에 `always: true` 를 주면 숨겨도 그린다(자리만 잡아 두는 블록).
 - **순서 바꾸기 · 숨기기**(`layout`): 단계 안에서만 옮긴다(다른 단계로는 옮기지 않음). 목록에 적힌 것이 먼저, 안 적힌 것은 페이지에 적힌 순서로 뒤에 놓인다. 숨긴 블록은 화면에서 빠지지만 문서에는 남는다(`.kit-off`). 지금은 코드의 목록만 읽는다 — 선생님이 화면에서 바꾸는 편집은 5단계에서 붙인다.
 - **약속을 어긴 곳**은 `lab.problems` 에 글로 쌓이고 콘솔에 한 번 찍힌다(화면은 되는 데까지 그림): 단계가 일곱 개가 아님, 이름표가 없거나 겹침, 모르는 블록 종류, 단계 밖에 놓인 것, 꼭 있는 블록을 숨기려 함, 다른 단계의 블록을 옮기려 함. 틀로 옮긴 페이지의 시험은 `lab.problems` 가 비어 있는지 본다.
 - 틀이 만드는 것은 예전 페이지가 손으로 적던 것과 같은 모양이다(`nav.steps` · `section.step-panel` · `.step-next` · `.lab-split`). 그래서 단계 열기(수업) · 진행 방법(가설연역) · 작은 탭(`data-subtab`) · 설명 장 답 가리기(`data-lesson-answer`) · 발표 보기 · 크게 보기가 그대로 움직인다.
-- 돌려받는 것: `lab.problems` · `lab.blocks('data')` · `lab.block('timer')` → `{ key, type, step, kind, side, hidden, el }` · `lab.slot('status' | 'seat' | 'bar')`(머리의 보내기 상태 · 내 자리 · 수업 띠 자리) · `lab.layout()` · `lab.show('data')` · `lab.current()` · `lab.share` · `lab.report` · `lab.stepper`.
+- 돌려받는 것: `lab.problems` · `lab.blocks('data')` · `lab.block('timer')` → `{ key, type, step, kind, side, hidden, el, part }` · `lab.slot('status' | 'seat' | 'bar')`(머리의 보내기 상태 · 내 자리 · 수업 띠 자리) · `lab.layout()` · `lab.show('data')` · `lab.current()` · `lab.share` · `lab.report` · `lab.stepper`.
 - 틀 페이지 안의 단추 · 카드(`.card`) · 소제목(`h2`) 기본 모양도 `css/kit.css` 가 정한다(실험마다 따로 그리지 않게). 종류가 정해진 단추(탭 · 고르기 · 부품)는 자기 규칙이 이긴다.
 - 아직 틀을 쓰는 실험 페이지는 없다. 3단계에서 발포 비타민 로켓(고등)을 먼저 옮기고, 선생님 승인 뒤 나머지를 옮긴다. '내 자리'를 머리의 단추와 팝업으로 바꾸는 일도 그때 한다(지금은 수업 띠가 머리 아래 `lab.slot('bar')` 에 예전 모양으로 들어감).
+
+## 기본 블록 — 여러 실험이 똑같이 쓰는 아홉 가지 (`js/kit/blocks.js`)
+
+`js/kit/frame.js` 다음에 불러온다(회차 목록을 쓰면 `js/kit/popup.js` · `js/kit/runs.js`, 그래프 칸을 쓰면 `js/lab-chart.js`, 글 쓰는 블록을 쓰면 `js/report-ai.js` 도). 실험만의 것(조건 고르기 · 초시계 같은 측정 도구)은 그 실험 페이지에 `tool` · `text` 블록으로 적는다.
+
+| `data-block` | 이름 | 종류 | 설 자리 | 하는 일 |
+|---|---|---|---|---|
+| `look` | 먼저 보기 그림 | 뺄 수 있음 | 왼쪽 | 페이지에 적은 그림 · 글 그대로 |
+| `ask` | 물음 칸 | 더할 수 있음 | 왼쪽 | 보고서 항목 한 칸을 그 자리에서 씀. `data-sec="보고서 항목"`(없으면 이름표) |
+| `vars` | 변인 카드 | 꼭 있음 | 왼쪽 | 바꿀 것 · 같게 둘 것 · 예상. `data-sec`(없으면 `design`) |
+| `compare` | 예상과 결과 견주기 | 뺄 수 있음 | 길게 | 변인 카드의 예상과 결과를 나란히. `data-sec`(없으면 `design`) |
+| `report` | 보고서 항목 | 꼭 있음 | 길게 | 보고서 쓰기 · AI 피드백. 7. 결론에 하나 — 틀이 `ReportAI.init` 의 `mount` 로 넘김 |
+| `runs` | 회차 목록 | 꼭 있음 | 길게 | 저장한 회차 카드 줄(`LabKit.runs`). 설정은 `blocks: { 이름표: { title, card, detail, onDelete, csv … } }` |
+| `graph` | 그래프 칸 | 더할 수 있음 | 오른쪽 | 공통 그래프(`LabChart`). `part.draw(spec)` |
+| `table` | 측정 표 | 꼭 있음 | 길게 | 줄과 칸이 있는 표. `part.set({ columns, rows, empty, flag, label })` |
+| `check` | 우리 조 점검 | 뺄 수 있음 | 왼쪽 | ✅ ⚠ 로 짚어 주는 목록. `part.set([{ state, text, note }])` |
+
+```html
+<section data-step="data">
+    <div class="card" data-block="tool" data-key="timer">… 이 실험만의 측정 도구 …</div>
+    <div class="card" data-block="graph" data-key="graph"><h2>질량 – 주기² 그래프</h2></div>
+    <div class="card" data-block="runs" data-key="runs"></div>
+</section>
+<section data-step="result">
+    <div class="card" data-block="check" data-key="control"><h2>🧪 변인 통제 점검</h2></div>
+    <div class="card" data-block="table" data-key="means"><h2>조건별 평균</h2></div>
+    <div data-block="compare" data-key="compare"></div>
+</section>
+<script>
+var lab = LabKit.frame({ exp: 'vrocket', blocks: { runs: { title: '저장한 회차', card: 회차 => ({ sub: '40 °C', value: '17.90', unit: 's' }) } }, report: { sections: [ … ] } });
+function 다시_그리기() {
+    lab.block('runs').part.set(회차들);                                          // LabKit.runs 가 돌려주는 것 그대로 (set · open · more)
+    lab.block('graph').part.draw({ x: { label: '질량 (g)' }, y: { label: '주기² (s²)' }, series: [ … ] });   // LabChart.draw 의 spec 그대로
+    lab.block('means').part.set({
+        columns: [{ label: '조건', key: 'label', head: true }, { label: '평균 (s)', get: 줄 => 줄.mean.toFixed(2), num: true }],
+        rows: 줄들, empty: '회차를 저장하면 같은 조건끼리 묶여요.', flag: 줄 => 줄.n < 3 ? 'warn' : '',
+    });
+    lab.block('control').part.set([
+        { state: 'ok', text: LabKit.rich('바꿀 것(조작 변인): **물의 온도**') },
+        { state: 'warn', text: '📏 조건 하나만 쟀어요', note: '② 조건으로도 재요' },
+    ]);
+}
+</script>
+```
+
+- **글 쓰는 블록 넷**(`ask` · `vars` · `compare` · `report`)은 자리만 잡는다. 안은 보고서 부품(`js/report-ai.js`)이 채우므로 글 · 저장 · AI 피드백 · 변인 카드를 다 고르기 전의 '다음' 잠금이 예전 그대로다. 블록에는 `class="card"` 를 붙이지 않는다(안에 들어오는 칸이 카드). 지금 진행 방법에 없는 물음 칸(7단계에서의 가설 등)은 자리도 차지하지 않는다. 물음 칸을 숨겨도(`layout.hide`) 그 항목은 7. 결론의 보고서에 남는다.
+- **측정 표**: 칸은 `{ label, key 또는 get(줄, i), num(숫자 칸 — 오른쪽 맞춤), head(줄 제목 칸) }`. 값이 없으면(`null` · `NaN`) `–`. `flag(줄)` 이 `ok` · `warn` · `bad` 를 주면 그 줄에 바탕색. 표가 화면보다 넓으면 표만 옆으로 넘긴다.
+- **우리 조 점검**: `state` 는 `ok` · `warn` · `bad` · `info`. `['warn', '글', '덧붙이는 글']` 처럼 배열로 줘도 된다. 상태는 색 띠로 보이니 글에도 ✅ ⚠ 를 함께 쓴다(색만으로 알리지 않게).
+- **글은 글자 그대로** 들어간다(HTML 로 읽지 않음 — 학생이 쓴 글이 섞여도 안전). 굵게 할 곳만 `LabKit.rich('보통 **굵게** 보통')`. 요소(`Node`)나 `[글, 요소, 글]` 묶음을 줘도 된다.
+- **그래프 칸**은 `LabChart.draw` 를 그대로 부른다(값 말풍선 · 범례 숨기기 · ⤢ 그래프 펼치기 포함). 폭이 바뀌면 공통 그래프가 스스로 다시 그리므로 숨은 단계에서 그려 두어도 된다.
 
 ## 이 부품으로 옮길 곳 (아직 옮기지 않음)
 
@@ -198,7 +249,7 @@ var lab = LabKit.frame({
 
 ## 시험
 
-- 계산: `tests/kit-popup.test.cjs` · `tests/kit-drag.test.cjs` · `tests/kit-runs.test.cjs` · `tests/kit-frame.test.cjs`, 화면(기기 네 종류): `tests/kit-popup-ui.test.cjs` · `tests/kit-drag-ui.test.cjs` · `tests/kit-runs-ui.test.cjs` · `tests/kit-frame-ui.test.cjs`(시험용 페이지 `tests/fixtures/frame/sample.html` — 사이트에는 올라가지 않음). 화면 사진은 `KIT_SHOTS=<폴더> node --test tests/kit-drag-ui.test.cjs`.
+- 계산: `tests/kit-popup.test.cjs` · `tests/kit-drag.test.cjs` · `tests/kit-runs.test.cjs` · `tests/kit-frame.test.cjs` · `tests/kit-blocks.test.cjs`, 화면(기기 네 종류): `tests/kit-popup-ui.test.cjs` · `tests/kit-drag-ui.test.cjs` · `tests/kit-runs-ui.test.cjs` · `tests/kit-frame-ui.test.cjs` · `tests/kit-blocks-ui.test.cjs`(시험용 페이지 `tests/fixtures/frame/sample.html` · `blocks.html` — 사이트에는 올라가지 않음). 화면 사진은 `KIT_SHOTS=<폴더> node --test tests/kit-drag-ui.test.cjs`.
 - 부품 모아 보기: `tests/kit-demo.test.cjs`(페이지 규칙 — 불러오는 순서 · 걸지 않음 · 저장하지 않음) · `tests/kit-demo-ui.test.cjs`(기기 네 종류에서 진짜 페이지를 열어 세 탭을 한 번씩 써 봄). 진짜 페이지를 여는 법: `K.openKit(browser, 기기, { path: 'projects/kit-demo.html' })`.
 - 알림이 떠 있는 채로 다음 것을 누르는 시험은 알림을 글로 찾는다(`page.locator('.kit-notice', { hasText })`) — 앞 장면의 알림이 6초까지 남아 있다.
 - 끌어 놓기를 쓰는 화면 시험: `tests/kit-page.cjs` 의 `hand`(폰 · 태블릿은 진짜 터치 입력, 노트북 · 전자칠판은 마우스) · `glide`(누른 채 여러 걸음으로 움직임). 손끝이 화면 밖이거나 가장자리(56px)면 화면이 밀리니, 끌 곳을 화면 가운데에 두고 시험한다.
