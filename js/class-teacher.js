@@ -1489,11 +1489,15 @@
         presentMove(dir);
     }
     document.addEventListener('keydown', presentKey, true);
+    // 옆 학생 화면(iframe) 안에 초점이 있어도 같은 키로 넘김. 같은 문서에 두 번 붙여도 한 번만 붙음
+    function frameKeys() { var d = frameDoc(); if (d) d.addEventListener('keydown', presentKey, true); return d; }
     $('presentFrame').addEventListener('load', function () {
-        var d = frameDoc(); if (!d) return;
-        d.addEventListener('keydown', presentKey, true);   // iframe 안을 누른 뒤에도 같은 키로
+        if (!frameKeys()) return;
         setTimeout(framePush, 0);   // 새로 연 학생 화면도 지금 장에 맞춤
     });
+    // 학생 화면은 다 열리기(load) 전에도 제목으로 초점을 가져감 → 그 순간에 키를 붙임
+    //  (load 만 기다리면 느린 와이파이에서 그 사이에 누른 → 키가 사라져 장이 안 넘어갔음, 2026-12-16 PR 304 자동 시험에서 찾음)
+    window.addEventListener('blur', function () { if (document.activeElement === $('presentFrame')) frameKeys(); });
     // 전자칠판 손가락 넘기기 (2026-12-08 선생님 '대부분 실험은 전자칠판으로 교사 설명'): 설명 장을 왼쪽으로 밀면 → , 오른쪽으로 밀면 ←
     //  (단추·선생님용 접기·답 모음 막대 위에서는 넘기지 않음, 마우스는 그대로 — 키·띠 단추로)
     (function () {

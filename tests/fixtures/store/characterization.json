@@ -1,0 +1,5660 @@
+{
+ "steps": [
+  {
+   "who": "NONE",
+   "body": {
+    "action": "ping"
+   },
+   "result": {
+    "ok": true,
+    "version": "firestore-1",
+    "store": "firestore"
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "nope"
+   },
+   "result": {
+    "ok": false,
+    "error": "알 수 없는 요청입니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "id": "mtest000001",
+    "group": "1-1-0001",
+    "L": 1,
+    "nPeriods": 10,
+    "T_mean": 2,
+    "T_std": 0.01,
+    "raw": [
+     "P1|1|1",
+     "P2|2|1"
+    ]
+   },
+   "result": {
+    "ok": true,
+    "id": "mtest000001",
+    "updated": false
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "id": "mtest000002",
+    "group": "1-1-0001",
+    "L": 0.5,
+    "nPeriods": 10,
+    "T_mean": 1.42,
+    "raw": []
+   },
+   "result": {
+    "ok": true,
+    "id": "mtest000002",
+    "updated": false
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "id": "bad id",
+    "group": "1-1-0001",
+    "L": 1,
+    "nPeriods": 10,
+    "T_mean": 2
+   },
+   "result": {
+    "ok": false,
+    "error": "측정 번호(id)가 올바르지 않습니다."
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "list",
+    "group": "1-1-0001"
+   },
+   "result": {
+    "ok": true,
+    "group": "1-1-0001",
+    "items": [
+     {
+      "group": "1-1-0001",
+      "timestamp": "2026-12-10T01:00:02.000Z",
+      "L": 1,
+      "amplitude": "",
+      "sensorAxis": "",
+      "nPeriods": 10,
+      "T_mean": 2,
+      "T_std": 0.01,
+      "note": "",
+      "id": "mtest000001",
+      "kind": "gyro",
+      "source": "sensor",
+      "T_sem": "",
+      "rate": "",
+      "device": "",
+      "measuredAt": "",
+      "rawInfo": "",
+      "hasRaw": true
+     },
+     {
+      "group": "1-1-0001",
+      "timestamp": "2026-12-10T01:00:04.000Z",
+      "L": 0.5,
+      "amplitude": "",
+      "sensorAxis": "",
+      "nPeriods": 10,
+      "T_mean": 1.42,
+      "T_std": "",
+      "note": "",
+      "id": "mtest000002",
+      "kind": "gyro",
+      "source": "sensor",
+      "T_sem": "",
+      "rate": "",
+      "device": "",
+      "measuredAt": "",
+      "rawInfo": "",
+      "hasRaw": false
+     }
+    ]
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "raw",
+    "group": "1-1-0001",
+    "id": "mtest000001"
+   },
+   "result": {
+    "ok": true,
+    "id": "mtest000001",
+    "raw": [
+     "P1|1|1",
+     "P2|2|1"
+    ]
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "raw",
+    "group": "1-1-0001",
+    "id": "mnone000009"
+   },
+   "result": {
+    "ok": false,
+    "error": "그 측정을 찾지 못했습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "exp": "planck",
+    "group": "1-2-0002",
+    "id": "pk-000001",
+    "device": "nb01ab",
+    "led": "빨강",
+    "ledKey": "red",
+    "lambda": 630,
+    "v0Current": 1.82,
+    "v0Glow": 1.75,
+    "nIV": 3,
+    "nGlow": 2,
+    "hCurrent": 6.5,
+    "errorPct": -1.9,
+    "r2": 0.99,
+    "hGlow": 6.3,
+    "curMode": "current",
+    "iMin": 1,
+    "sentAt": "2026-12-10 10:00",
+    "iv": [
+     [
+      1.6,
+      0.1
+     ],
+     [
+      1.8,
+      2.5,
+      0.25,
+      100
+     ],
+     [
+      1.9,
+      8,
+      null,
+      100,
+      1
+     ]
+    ],
+    "glow": [
+     1.74,
+     1.76
+    ]
+   },
+   "result": {
+    "ok": true,
+    "id": "pk-000001",
+    "updated": false
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "exp": "planck",
+    "group": "1-2-0002",
+    "id": "pk-000002",
+    "device": "nb01ab",
+    "lambda": 630
+   },
+   "result": {
+    "ok": false,
+    "error": "LED 이름이 없습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "exp": "planck",
+    "group": "1-2-0002",
+    "id": "pk-000003",
+    "device": "nb01ab",
+    "led": "파랑",
+    "lambda": 5000
+   },
+   "result": {
+    "ok": false,
+    "error": "LED 파장 값이 올바르지 않습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "list",
+    "exp": "planck",
+    "group": "1-2-0002"
+   },
+   "result": {
+    "ok": true,
+    "group": "1-2-0002",
+    "items": [
+     {
+      "group": "1-2-0002",
+      "timestamp": "2026-12-10T01:00:05.000Z",
+      "led": "빨강",
+      "lambda_nm": 630,
+      "V0_current": 1.82,
+      "V0_glow": 1.75,
+      "nIV": 3,
+      "nGlow": 2,
+      "h_current_e-34": 6.5,
+      "error_pct": -1.9,
+      "R2": 0.99,
+      "h_glow_e-34": 6.3,
+      "device": "nb01ab",
+      "id": "pk-000001",
+      "ledKey": "red",
+      "curMode": "current",
+      "iMin": 1,
+      "sentAt": "2026-12-10 10:00",
+      "ivData": "[[1.6,0.1],[1.8,2.5,0.25,100],[1.9,8,null,100,1]]",
+      "glowData": "[1.74,1.76]"
+     }
+    ]
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "exp": "freefall",
+    "group": "1-3-0003",
+    "id": "run-0001",
+    "device": "nb01ab",
+    "title": "1회차",
+    "n": 12,
+    "data": {
+     "x": [
+      1,
+      2,
+      3
+     ]
+    },
+    "summary": {
+     "g (m/s²)": 9.79,
+     "점 수": 12
+    }
+   },
+   "result": {
+    "ok": true,
+    "id": "run-0001",
+    "updated": false
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "exp": "heartrate",
+    "group": "1-3-0003",
+    "id": "nabcd12-run1",
+    "device": "nabcd12",
+    "title": "1회",
+    "n": 300,
+    "data": "{\"v\":1}",
+    "summary": {
+     "심박수": 72
+    }
+   },
+   "result": {
+    "ok": true,
+    "id": "nabcd12-run1",
+    "updated": false
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "exp": "nosuchexp",
+    "group": "1-3-0003",
+    "id": "run-0002",
+    "device": "nb01ab",
+    "title": "x",
+    "n": 1,
+    "data": "{}"
+   },
+   "result": {
+    "ok": false,
+    "error": "알 수 없는 실험입니다."
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "list",
+    "exp": "freefall",
+    "group": "1-3-0003"
+   },
+   "result": {
+    "ok": true,
+    "group": "1-3-0003",
+    "exp": "freefall",
+    "items": [
+     {
+      "exp": "freefall",
+      "group": "1-3-0003",
+      "id": "run-0001",
+      "device": "nb01ab",
+      "title": "1회차",
+      "n": 12,
+      "summary": {
+       "g (m/s²)": 9.79,
+       "점 수": 12
+      },
+      "sentAt": "",
+      "timestamp": "2026-12-10T01:00:07.000Z",
+      "data": "[object Object]"
+     }
+    ]
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "list",
+    "exp": "nosuchexp",
+    "group": "1-3-0003"
+   },
+   "result": {
+    "ok": false,
+    "error": "알 수 없는 실험입니다."
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "raw",
+    "exp": "freefall",
+    "group": "1-3-0003",
+    "id": "run-0001"
+   },
+   "result": {
+    "ok": false,
+    "error": "그 측정을 찾지 못했습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "createClass",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus"
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "createClass",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "nosuchexp"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 실험은 아직 수업 연결을 쓸 수 없습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "createClass",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "aiLimit": 2,
+    "title": "2반 말루스"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": null,
+    "flow": "",
+    "stage": 1,
+    "done": false,
+    "doneAt": "",
+    "lesson": null,
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "myClasses"
+   },
+   "result": {
+    "ok": true,
+    "classes": [
+     {
+      "ok": true,
+      "classCode": "2-3379",
+      "space": "c3gm24ijg88ytyicqdqqii2p",
+      "ban": 2,
+      "nStudents": 6,
+      "groupSize": 3,
+      "exp": "malus",
+      "groups": [
+       {
+        "jo": 1,
+        "code": "2-1-3379",
+        "size": 3
+       },
+       {
+        "jo": 2,
+        "code": "2-2-3379",
+        "size": 3
+       }
+      ],
+      "aiLimit": 2,
+      "aiSeat": 0,
+      "created": "2026-12-10T01:00:11.000Z",
+      "expireAt": "2027-06-11T01:00:12.000Z",
+      "mode": "",
+      "setup": null,
+      "flow": "",
+      "stage": 1,
+      "done": false,
+      "doneAt": "",
+      "lesson": null,
+      "lessonOpen": []
+     }
+    ]
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "myClasses"
+   },
+   "result": {
+    "ok": true,
+    "classes": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "joinInfo",
+    "class": "2-3379"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": null,
+    "flow": "",
+    "stage": 1,
+    "done": false,
+    "doneAt": "",
+    "lesson": null,
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "joinInfo",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": null,
+    "flow": "",
+    "stage": 1,
+    "done": false,
+    "doneAt": "",
+    "lesson": null,
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "joinInfo",
+    "class": "9-9999"
+   },
+   "result": {
+    "ok": false,
+    "error": "그 수업 코드를 찾지 못했습니다. 선생님이 보여 준 코드나 QR 을 다시 확인하세요."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "classInfo",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": null,
+    "flow": "",
+    "stage": 1,
+    "done": false,
+    "doneAt": "",
+    "lesson": null,
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "heartbeat",
+    "class": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 1,
+    "name": "김하나"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "heartbeat",
+    "class": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 2
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S3",
+   "body": {
+    "action": "heartbeat",
+    "class": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 2,
+    "num": 1
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S3",
+   "body": {
+    "action": "heartbeat",
+    "class": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 9,
+    "num": 1
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업에 없는 조·번호입니다."
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "heartbeat",
+    "class": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 1
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S3",
+   "body": {
+    "action": "leaveSeat",
+    "class": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 2,
+    "num": 1
+   },
+   "result": {
+    "ok": true,
+    "removed": true
+   }
+  },
+  {
+   "who": "S3",
+   "body": {
+    "action": "heartbeat",
+    "class": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 2,
+    "num": 2
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classStatus",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": null,
+    "flow": "",
+    "stage": 1,
+    "done": false,
+    "doneAt": "",
+    "lesson": null,
+    "lessonOpen": [],
+    "now": "2026-12-10T01:00:19.000Z",
+    "students": [
+     {
+      "jo": 1,
+      "num": 1,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:17.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     },
+     {
+      "jo": 1,
+      "num": 2,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:15.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     },
+     {
+      "jo": 2,
+      "num": 2,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:18.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     }
+    ],
+    "submissions": [
+     {
+      "code": "2-1-3379",
+      "jo": 1,
+      "rows": 0,
+      "labels": [],
+      "leds": [],
+      "devices": 0,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": null
+     },
+     {
+      "code": "2-2-3379",
+      "jo": 2,
+      "rows": 0,
+      "labels": [],
+      "leds": [],
+      "devices": 0,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": null
+     }
+    ]
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "classStatus",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classStage",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "stage": 3
+   },
+   "result": {
+    "ok": true,
+    "stage": 3
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "classStage",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "stage": 5
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classSetup",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "setup": {
+     "targetTime": 20
+    }
+   },
+   "result": {
+    "ok": true,
+    "setup": {
+     "targetTime": 20
+    }
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classLesson",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "lesson": {
+     "on": true,
+     "i": 2,
+     "key": "ml-purpose"
+    }
+   },
+   "result": {
+    "ok": true,
+    "lesson": {
+     "on": true,
+     "stage": "",
+     "i": 2,
+     "key": "ml-purpose",
+     "reveal": false,
+     "mode": "look"
+    },
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classLesson",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "lesson": {
+     "on": false
+    }
+   },
+   "result": {
+    "ok": true,
+    "lesson": {
+     "on": false,
+     "stage": "",
+     "i": 0,
+     "key": "",
+     "reveal": false,
+     "mode": "look"
+    },
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "classInfo",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": {
+     "targetTime": 20
+    },
+    "flow": "",
+    "stage": 3,
+    "done": false,
+    "doneAt": "",
+    "lesson": {
+     "on": false,
+     "stage": "",
+     "i": 0,
+     "key": "",
+     "reveal": false,
+     "mode": "look"
+    },
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "exp": "malus",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "class": "2-3379",
+    "id": "pzz9999-r1",
+    "device": "pzz9999",
+    "title": "1회차",
+    "n": 2,
+    "summary": {
+     "점": 2
+    },
+    "data": "{\"v\":1,\"run\":1,\"pts\":[{\"a\":0,\"i\":100,\"t\":1},{\"a\":90,\"i\":3,\"t\":2}]}"
+   },
+   "result": {
+    "ok": true,
+    "id": "pzz9999-r1",
+    "updated": false
+   }
+  },
+  {
+   "who": "S3",
+   "body": {
+    "action": "save",
+    "exp": "malus",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-2-3379",
+    "class": "2-3379",
+    "id": "pyy8888-r1",
+    "device": "pyy8888",
+    "title": "1회차",
+    "n": 3,
+    "summary": {
+     "점": 3
+    },
+    "data": "{\"v\":1}"
+   },
+   "result": {
+    "ok": true,
+    "id": "pyy8888-r1",
+    "updated": false
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "list",
+    "exp": "malus",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379"
+   },
+   "result": {
+    "ok": true,
+    "group": "2-1-3379",
+    "exp": "malus",
+    "items": [
+     {
+      "exp": "malus",
+      "group": "2-1-3379",
+      "id": "pzz9999-r1",
+      "device": "pzz9999",
+      "title": "1회차",
+      "n": 2,
+      "summary": {
+       "점": 2
+      },
+      "sentAt": "",
+      "timestamp": "2026-12-10T01:00:22.000Z",
+      "data": "{\"v\":1,\"run\":1,\"pts\":[{\"a\":0,\"i\":100,\"t\":1},{\"a\":90,\"i\":3,\"t\":2}]}"
+     }
+    ]
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "raw",
+    "exp": "malus",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "id": "pzz9999-r1"
+   },
+   "result": {
+    "ok": false,
+    "error": "그 측정을 찾지 못했습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classStatus",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": {
+     "targetTime": 20
+    },
+    "flow": "",
+    "stage": 3,
+    "done": false,
+    "doneAt": "",
+    "lesson": {
+     "on": false,
+     "stage": "",
+     "i": 0,
+     "key": "",
+     "reveal": false,
+     "mode": "look"
+    },
+    "lessonOpen": [],
+    "now": "2026-12-10T01:00:26.000Z",
+    "students": [
+     {
+      "jo": 1,
+      "num": 1,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:17.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     },
+     {
+      "jo": 1,
+      "num": 2,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:15.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     },
+     {
+      "jo": 2,
+      "num": 2,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:18.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     }
+    ],
+    "submissions": [
+     {
+      "code": "2-1-3379",
+      "jo": 1,
+      "rows": 1,
+      "labels": [
+       "1회차"
+      ],
+      "leds": [],
+      "devices": 1,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": {
+       "점": 2
+      }
+     },
+     {
+      "code": "2-2-3379",
+      "jo": 2,
+      "rows": 1,
+      "labels": [
+       "1회차"
+      ],
+      "leds": [],
+      "devices": 1,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": {
+       "점": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classExport",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": {
+     "targetTime": 20
+    },
+    "flow": "",
+    "stage": 3,
+    "done": false,
+    "doneAt": "",
+    "lesson": {
+     "on": false,
+     "stage": "",
+     "i": 0,
+     "key": "",
+     "reveal": false,
+     "mode": "look"
+    },
+    "lessonOpen": [],
+    "items": [
+     {
+      "exp": "malus",
+      "group": "2-1-3379",
+      "id": "pzz9999-r1",
+      "device": "pzz9999",
+      "title": "1회차",
+      "n": 2,
+      "summary": {
+       "점": 2
+      },
+      "sentAt": "",
+      "data": "{\"v\":1,\"run\":1,\"pts\":[{\"a\":0,\"i\":100,\"t\":1},{\"a\":90,\"i\":3,\"t\":2}]}",
+      "timestamp": "2026-12-10T01:00:22.000Z",
+      "expireAt": "2027-06-11T01:00:23.000Z"
+     },
+     {
+      "exp": "malus",
+      "group": "2-2-3379",
+      "id": "pyy8888-r1",
+      "device": "pyy8888",
+      "title": "1회차",
+      "n": 3,
+      "summary": {
+       "점": 3
+      },
+      "sentAt": "",
+      "data": "{\"v\":1}",
+      "timestamp": "2026-12-10T01:00:24.000Z",
+      "expireAt": "2027-06-11T01:00:25.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "classExport",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "answerSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 1,
+    "key": "my-q1",
+    "choice": 2
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님이 지금 띄운 물음이 아니에요. 앞 화면을 봐 주세요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classLesson",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "lesson": {
+     "on": true,
+     "stage": "1",
+     "i": 3,
+     "key": "my-q1",
+     "mode": "phone",
+     "q": {
+      "type": "pick",
+      "text": "편광판을 돌리면?",
+      "choices": [
+       "밝아진다",
+       "어두워진다",
+       "그대로"
+      ]
+     }
+    }
+   },
+   "result": {
+    "ok": true,
+    "lesson": {
+     "on": true,
+     "stage": "1",
+     "i": 3,
+     "key": "my-q1",
+     "reveal": false,
+     "mode": "phone",
+     "q": {
+      "type": "pick",
+      "text": "편광판을 돌리면?",
+      "choices": [
+       "밝아진다",
+       "어두워진다",
+       "그대로"
+      ]
+     }
+    },
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "classInfo",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": {
+     "targetTime": 20
+    },
+    "flow": "",
+    "stage": 3,
+    "done": false,
+    "doneAt": "",
+    "lesson": {
+     "on": true,
+     "stage": "1",
+     "i": 3,
+     "key": "my-q1",
+     "reveal": false,
+     "mode": "phone",
+     "q": {
+      "type": "pick",
+      "text": "편광판을 돌리면?",
+      "choices": [
+       "밝아진다",
+       "어두워진다",
+       "그대로"
+      ]
+     }
+    },
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "answerSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 1,
+    "key": "my-q1",
+    "choice": 2
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "answerSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 2,
+    "key": "my-q1",
+    "choice": 1
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S3",
+   "body": {
+    "action": "answerSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 1,
+    "key": "my-q1",
+    "choice": 0
+   },
+   "result": {
+    "ok": false,
+    "error": "이 자리는 다른 기기가 답했어요. 조·번호를 확인해 주세요."
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "answerSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 2,
+    "key": "my-q1",
+    "choice": 9
+   },
+   "result": {
+    "ok": false,
+    "error": "고를 답이 올바르지 않습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "answerMine",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 1,
+    "key": "my-q1"
+   },
+   "result": {
+    "ok": true,
+    "answer": {
+     "choice": 2
+    }
+   }
+  },
+  {
+   "who": "S3",
+   "body": {
+    "action": "answerMine",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 1,
+    "key": "my-q1"
+   },
+   "result": {
+    "ok": true,
+    "answer": null
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "answerList",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "key": "my-q1"
+   },
+   "result": {
+    "ok": true,
+    "answers": [
+     {
+      "seat": "1-1",
+      "jo": 1,
+      "num": 1,
+      "choice": 2,
+      "text": null,
+      "at": "2026-12-10T01:00:28.000Z"
+     },
+     {
+      "seat": "1-2",
+      "jo": 1,
+      "num": 2,
+      "choice": 1,
+      "text": null,
+      "at": "2026-12-10T01:00:29.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "answerList",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "key": "my-q1"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classLesson",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "lesson": {
+     "on": true,
+     "stage": "1",
+     "i": 4,
+     "key": "my-q2",
+     "reveal": true,
+     "q": {
+      "type": "text",
+      "text": "왜 어두워질까요?"
+     }
+    }
+   },
+   "result": {
+    "ok": true,
+    "lesson": {
+     "on": true,
+     "stage": "1",
+     "i": 4,
+     "key": "my-q2",
+     "reveal": true,
+     "mode": "look",
+     "q": {
+      "type": "text",
+      "text": "왜 어두워질까요?"
+     }
+    },
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "answerSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 2,
+    "key": "my-q2",
+    "text": "빛의 세기가 줄어요"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "answerSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "jo": 1,
+    "num": 2,
+    "key": "my-q1",
+    "choice": 0
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님이 지금 띄운 물음이 아니에요. 앞 화면을 봐 주세요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "answerList",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "key": "my-q2"
+   },
+   "result": {
+    "ok": true,
+    "answers": [
+     {
+      "seat": "1-2",
+      "jo": 1,
+      "num": 2,
+      "choice": null,
+      "text": "빛의 세기가 줄어요",
+      "at": "2026-12-10T01:00:33.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classStatus",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": {
+     "targetTime": 20
+    },
+    "flow": "",
+    "stage": 3,
+    "done": false,
+    "doneAt": "",
+    "lesson": {
+     "on": true,
+     "stage": "1",
+     "i": 4,
+     "key": "my-q2",
+     "reveal": true,
+     "mode": "look",
+     "q": {
+      "type": "text",
+      "text": "왜 어두워질까요?"
+     }
+    },
+    "lessonOpen": [],
+    "now": "2026-12-10T01:00:34.000Z",
+    "students": [
+     {
+      "jo": 1,
+      "num": 1,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:17.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     },
+     {
+      "jo": 1,
+      "num": 2,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:15.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     },
+     {
+      "jo": 2,
+      "num": 2,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:18.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     }
+    ],
+    "submissions": [
+     {
+      "code": "2-1-3379",
+      "jo": 1,
+      "rows": 1,
+      "labels": [
+       "1회차"
+      ],
+      "leds": [],
+      "devices": 1,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": {
+       "점": 2
+      }
+     },
+     {
+      "code": "2-2-3379",
+      "jo": 2,
+      "rows": 1,
+      "labels": [
+       "1회차"
+      ],
+      "leds": [],
+      "devices": 1,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": {
+       "점": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classLesson",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "lesson": {
+     "on": false
+    }
+   },
+   "result": {
+    "ok": true,
+    "lesson": {
+     "on": false,
+     "stage": "",
+     "i": 0,
+     "key": "",
+     "reveal": false,
+     "mode": "look"
+    },
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "aiAsk",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "section": "conclusion",
+    "sectionName": "결론",
+    "prompt": "검토해 줘",
+    "attach": [
+     "draft",
+     "calc",
+     "evil"
+    ],
+    "draft": "내 글",
+    "calc": "R² = 0.98",
+    "answer": "위조"
+   },
+   "result": {
+    "ok": true,
+    "id": "a3gppw6ndi4mzke8is44"
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "aiAsk",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "section": "conclusion",
+    "prompt": "  "
+   },
+   "result": {
+    "ok": false,
+    "error": "AI 에게 물을 내용(프롬프트)을 먼저 쓰세요."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "aiAsk",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "9-9-9999",
+    "section": "conclusion",
+    "prompt": "x"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업에 없는 조 코드입니다. 위 🏫 수업 참여에서 조·번호를 다시 고르세요."
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "aiMine",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "limit": 2,
+    "seat": 0,
+    "now": "2026-12-10T01:00:37.000Z",
+    "desk": {
+     "on": false,
+     "seenAt": "",
+     "fresh": false
+    },
+    "asks": []
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "aiList",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "aiList",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "classCode": "2-3379",
+    "limit": 2,
+    "seat": 0,
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "asks": [
+     {
+      "id": "a3gppw6ndi4mzke8is44",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "conclusion",
+      "sectionName": "결론",
+      "prompt": "검토해 줘",
+      "attach": [
+       "draft",
+       "calc"
+      ],
+      "status": "wait",
+      "answer": "",
+      "error": "",
+      "provider": "",
+      "model": "",
+      "used": null,
+      "limit": null,
+      "verify": "",
+      "createdAt": "2026-12-10T01:00:36.000Z",
+      "answeredAt": "",
+      "busyAt": "",
+      "device": "",
+      "draft": "내 글",
+      "calc": "R² = 0.98",
+      "uid": "anon-1"
+     }
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "aiClaim",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "a3gppw6ndi4mzke8is44"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "aiClaim",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "a3gppw6ndi4mzke8is44"
+   },
+   "result": {
+    "ok": false,
+    "taken": true,
+    "error": "이미 다른 화면이 답하는 중이에요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "aiAnswer",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "a3gppw6ndi4mzke8is44",
+    "status": "done",
+    "answer": "좋은 질문이에요",
+    "used": 1,
+    "limit": 2,
+    "provider": "claude",
+    "model": "m"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "aiMine",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "limit": 2,
+    "seat": 0,
+    "now": "2026-12-10T01:00:41.000Z",
+    "desk": {
+     "on": false,
+     "seenAt": "",
+     "fresh": false
+    },
+    "asks": [
+     {
+      "id": "a3gppw6ndi4mzke8is44",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "conclusion",
+      "sectionName": "결론",
+      "prompt": "검토해 줘",
+      "attach": [
+       "draft",
+       "calc"
+      ],
+      "status": "done",
+      "answer": "좋은 질문이에요",
+      "error": "",
+      "provider": "claude",
+      "model": "m",
+      "used": 1,
+      "limit": 2,
+      "verify": "",
+      "createdAt": "2026-12-10T01:00:36.000Z",
+      "answeredAt": "2026-12-10T01:00:40.000Z",
+      "busyAt": "2026-12-10T01:00:38.000Z",
+      "device": ""
+     }
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "aiDeskBeat",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "on": true,
+    "provider": "claude",
+    "model": "m"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "aiDeskBeat",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "on": true
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "aiMine",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "limit": 2,
+    "seat": 0,
+    "now": "2026-12-10T01:00:43.000Z",
+    "desk": {
+     "on": true,
+     "seenAt": "2026-12-10T01:00:42.000Z",
+     "provider": "claude",
+     "model": "m",
+     "fresh": true,
+     "defense": false
+    },
+    "asks": [
+     {
+      "id": "a3gppw6ndi4mzke8is44",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "conclusion",
+      "sectionName": "결론",
+      "prompt": "검토해 줘",
+      "attach": [
+       "draft",
+       "calc"
+      ],
+      "status": "done",
+      "answer": "좋은 질문이에요",
+      "error": "",
+      "provider": "claude",
+      "model": "m",
+      "used": 1,
+      "limit": 2,
+      "verify": "",
+      "createdAt": "2026-12-10T01:00:36.000Z",
+      "answeredAt": "2026-12-10T01:00:40.000Z",
+      "busyAt": "2026-12-10T01:00:38.000Z",
+      "device": ""
+     }
+    ]
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "aiVerify",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "a3gppw6ndi4mzke8is44",
+    "verify": "교과서로 확인"
+   },
+   "result": {
+    "ok": false,
+    "error": "그 질문을 찾지 못했습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "aiVerify",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "a3gppw6ndi4mzke8is44",
+    "verify": "교과서로 확인"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "aiAsk",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "section": "theory",
+    "prompt": "두 번째"
+   },
+   "result": {
+    "ok": true,
+    "id": "a3fyz4crufqxcyrngstn"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "aiAnswer",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "a3fyz4crufqxcyrngstn",
+    "status": "wait"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "aiAsk",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "section": "theory",
+    "prompt": "세 번째"
+   },
+   "result": {
+    "ok": true,
+    "id": "ai2j79hfgzu2yj78bizg"
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "aiMine",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "limit": 2,
+    "seat": 0,
+    "now": "2026-12-10T01:00:47.000Z",
+    "desk": {
+     "on": true,
+     "seenAt": "2026-12-10T01:00:42.000Z",
+     "provider": "claude",
+     "model": "m",
+     "fresh": true,
+     "defense": false
+    },
+    "asks": [
+     {
+      "id": "a3gppw6ndi4mzke8is44",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "conclusion",
+      "sectionName": "결론",
+      "prompt": "검토해 줘",
+      "attach": [
+       "draft",
+       "calc"
+      ],
+      "status": "done",
+      "answer": "좋은 질문이에요",
+      "error": "",
+      "provider": "claude",
+      "model": "m",
+      "used": 1,
+      "limit": 2,
+      "verify": "교과서로 확인",
+      "createdAt": "2026-12-10T01:00:36.000Z",
+      "answeredAt": "2026-12-10T01:00:40.000Z",
+      "busyAt": "2026-12-10T01:00:38.000Z",
+      "device": ""
+     },
+     {
+      "id": "a3fyz4crufqxcyrngstn",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "theory",
+      "sectionName": "",
+      "prompt": "두 번째",
+      "attach": [],
+      "status": "wait",
+      "answer": "",
+      "error": "",
+      "provider": "",
+      "model": "",
+      "used": null,
+      "limit": null,
+      "verify": "",
+      "createdAt": "2026-12-10T01:00:45.000Z",
+      "answeredAt": "",
+      "busyAt": "",
+      "device": ""
+     },
+     {
+      "id": "ai2j79hfgzu2yj78bizg",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "theory",
+      "sectionName": "",
+      "prompt": "세 번째",
+      "attach": [],
+      "status": "wait",
+      "answer": "",
+      "error": "",
+      "provider": "",
+      "model": "",
+      "used": null,
+      "limit": null,
+      "verify": "",
+      "createdAt": "2026-12-10T01:00:46.000Z",
+      "answeredAt": "",
+      "busyAt": "",
+      "device": ""
+     }
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "aiList",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "classCode": "2-3379",
+    "limit": 2,
+    "seat": 0,
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "asks": [
+     {
+      "id": "a3gppw6ndi4mzke8is44",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "conclusion",
+      "sectionName": "결론",
+      "prompt": "검토해 줘",
+      "attach": [
+       "draft",
+       "calc"
+      ],
+      "status": "done",
+      "answer": "좋은 질문이에요",
+      "error": "",
+      "provider": "claude",
+      "model": "m",
+      "used": 1,
+      "limit": 2,
+      "verify": "교과서로 확인",
+      "createdAt": "2026-12-10T01:00:36.000Z",
+      "answeredAt": "2026-12-10T01:00:40.000Z",
+      "busyAt": "2026-12-10T01:00:38.000Z",
+      "device": "",
+      "draft": "내 글",
+      "calc": "R² = 0.98",
+      "uid": "anon-1"
+     },
+     {
+      "id": "a3fyz4crufqxcyrngstn",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "theory",
+      "sectionName": "",
+      "prompt": "두 번째",
+      "attach": [],
+      "status": "wait",
+      "answer": "",
+      "error": "",
+      "provider": "",
+      "model": "",
+      "used": null,
+      "limit": null,
+      "verify": "",
+      "createdAt": "2026-12-10T01:00:45.000Z",
+      "answeredAt": "",
+      "busyAt": "",
+      "device": "",
+      "draft": "",
+      "calc": "",
+      "uid": "anon-1"
+     },
+     {
+      "id": "ai2j79hfgzu2yj78bizg",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "theory",
+      "sectionName": "",
+      "prompt": "세 번째",
+      "attach": [],
+      "status": "wait",
+      "answer": "",
+      "error": "",
+      "provider": "",
+      "model": "",
+      "used": null,
+      "limit": null,
+      "verify": "",
+      "createdAt": "2026-12-10T01:00:46.000Z",
+      "answeredAt": "",
+      "busyAt": "",
+      "device": "",
+      "draft": "",
+      "calc": "",
+      "uid": "anon-1"
+     }
+    ]
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "defenseStart",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379"
+   },
+   "result": {
+    "ok": false,
+    "error": "보고서를 최종 제출한 뒤에 디펜스를 할 수 있어요."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "reportSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "sections": {
+     "theory": "이론 글",
+     "conclusion": "결론"
+    },
+    "external": {
+     "prompt": "p",
+     "adopted": "a",
+     "verify": "v"
+    }
+   },
+   "result": {
+    "ok": true,
+    "submitted": false,
+    "updated": false
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "reportGet",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379"
+   },
+   "result": {
+    "ok": true,
+    "report": null
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "reportGet",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379"
+   },
+   "result": {
+    "ok": true,
+    "report": {
+     "id": "2-1-3379~anon-1",
+     "group": "2-1-3379",
+     "jo": 1,
+     "num": 0,
+     "exp": "malus",
+     "device": "",
+     "sections": {
+      "theory": "이론 글",
+      "conclusion": "결론"
+     },
+     "external": {
+      "prompt": "p",
+      "adopted": "a",
+      "verify": "v"
+     },
+     "paste": {
+      "n": 0,
+      "big": 0,
+      "log": []
+     },
+     "submitted": false,
+     "submittedAt": "",
+     "updatedAt": "2026-12-10T01:00:49.000Z"
+    }
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "reportSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "sections": {
+     "Bad Key": "x"
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": "보고서 항목 이름이 올바르지 않습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "reportSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "sections": {
+     "conclusion": "최종"
+    },
+    "submit": true
+   },
+   "result": {
+    "ok": true,
+    "submitted": true,
+    "updated": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "reportSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "sections": {
+     "conclusion": "고침"
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": "이미 최종 제출했어요. 고치려면 선생님께 다시 열어 달라고 하세요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "reportList",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "reports": [
+     {
+      "id": "2-1-3379~anon-1",
+      "group": "2-1-3379",
+      "jo": 1,
+      "num": 0,
+      "exp": "malus",
+      "device": "",
+      "sections": {
+       "conclusion": "최종"
+      },
+      "external": {
+       "prompt": "",
+       "adopted": "",
+       "verify": ""
+      },
+      "paste": {
+       "n": 0,
+       "big": 0,
+       "log": []
+      },
+      "submitted": true,
+      "submittedAt": "2026-12-10T01:00:51.000Z",
+      "updatedAt": "2026-12-10T01:00:50.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "reportList",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "gradeSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1",
+    "jo": 1,
+    "num": 1,
+    "status": "ai",
+    "total": 12,
+    "max": 18,
+    "data": "{\"v\":1}"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "gradeSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1",
+    "jo": 1,
+    "num": 1,
+    "status": "ai",
+    "total": 1,
+    "max": 18,
+    "data": "{}"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "gradeSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1",
+    "jo": 1,
+    "num": 1,
+    "status": "done",
+    "total": 14,
+    "max": 18,
+    "data": "{\"v\":1,\"t\":14}"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "gradeList",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "grades": [
+     {
+      "id": "2-1-3379~anon-1",
+      "group": "2-1-3379",
+      "jo": 1,
+      "num": 1,
+      "status": "done",
+      "total": 14,
+      "max": 18,
+      "data": "{\"v\":1,\"t\":14}",
+      "updatedAt": "2026-12-10T01:00:53.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "gradeList",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "defenseStart",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379"
+   },
+   "result": {
+    "ok": true,
+    "defense": {
+     "id": "2-1-3379~anon-1",
+     "group": "2-1-3379",
+     "jo": 1,
+     "num": 0,
+     "exp": "malus",
+     "status": "wait",
+     "qs": [],
+     "as": [],
+     "how": "",
+     "paste": 0,
+     "end": "",
+     "error": "",
+     "createdAt": "2026-12-10T01:00:54.000Z",
+     "updatedAt": "2026-12-10T01:00:55.000Z",
+     "busyAt": ""
+    }
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "defenseStart",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379"
+   },
+   "result": {
+    "ok": true,
+    "defense": {
+     "id": "2-1-3379~anon-1",
+     "group": "2-1-3379",
+     "jo": 1,
+     "num": 0,
+     "exp": "malus",
+     "status": "wait",
+     "qs": [],
+     "as": [],
+     "how": "",
+     "paste": 0,
+     "end": "",
+     "error": "",
+     "createdAt": "2026-12-10T01:00:54.000Z",
+     "updatedAt": "2026-12-10T01:00:55.000Z",
+     "busyAt": ""
+    }
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "defenseAnswer",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "answer": "먼저 답"
+   },
+   "result": {
+    "ok": false,
+    "error": "지금은 답할 차례가 아니에요. 다음 질문을 기다려 주세요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "defenseList",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "qn": 5,
+    "defenses": [
+     {
+      "id": "2-1-3379~anon-1",
+      "group": "2-1-3379",
+      "jo": 1,
+      "num": 0,
+      "exp": "malus",
+      "status": "wait",
+      "qs": [],
+      "as": [],
+      "how": "",
+      "paste": 0,
+      "end": "",
+      "error": "",
+      "createdAt": "2026-12-10T01:00:54.000Z",
+      "updatedAt": "2026-12-10T01:00:55.000Z",
+      "busyAt": "",
+      "uid": "anon-1"
+     }
+    ]
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "defenseList",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "defenseClaim",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "defenseClaim",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1"
+   },
+   "result": {
+    "ok": false,
+    "taken": true,
+    "error": "이미 다른 화면이 질문을 만드는 중이에요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "defenseNext",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1",
+    "q": "오차 1.2 % 는 어떻게 구했나요?"
+   },
+   "result": {
+    "ok": true,
+    "n": 1
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "defenseNext",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1",
+    "q": "남의 질문"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "defenseMine",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379"
+   },
+   "result": {
+    "ok": true,
+    "now": "2026-12-10T01:01:00.000Z",
+    "desk": {
+     "on": true,
+     "seenAt": "2026-12-10T01:00:42.000Z",
+     "provider": "claude",
+     "model": "m",
+     "fresh": true,
+     "defense": false
+    },
+    "defense": {
+     "id": "2-1-3379~anon-1",
+     "group": "2-1-3379",
+     "jo": 1,
+     "num": 0,
+     "exp": "malus",
+     "status": "ask",
+     "qs": [
+      "오차 1.2 % 는 어떻게 구했나요?"
+     ],
+     "as": [],
+     "how": "",
+     "paste": 0,
+     "end": "",
+     "error": "",
+     "createdAt": "2026-12-10T01:00:54.000Z",
+     "updatedAt": "2026-12-10T01:00:59.000Z",
+     "busyAt": "2026-12-10T01:00:56.000Z"
+    }
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "defenseMine",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379"
+   },
+   "result": {
+    "ok": true,
+    "now": "2026-12-10T01:01:02.000Z",
+    "desk": {
+     "on": true,
+     "seenAt": "2026-12-10T01:00:42.000Z",
+     "provider": "claude",
+     "model": "m",
+     "fresh": true,
+     "defense": false
+    },
+    "defense": null
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "defenseAnswer",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "answer": "측정값 평균과 이론값 차이를 이론값으로 나눴어요.",
+    "how": "s",
+    "paste": 2
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "defenseAnswer",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "answer": "또 답"
+   },
+   "result": {
+    "ok": false,
+    "error": "지금은 답할 차례가 아니에요. 다음 질문을 기다려 주세요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "defenseClaim",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "defenseNext",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1",
+    "done": true,
+    "end": "마쳤어요"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "defenseMine",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379"
+   },
+   "result": {
+    "ok": true,
+    "now": "2026-12-10T01:01:08.000Z",
+    "desk": {
+     "on": true,
+     "seenAt": "2026-12-10T01:00:42.000Z",
+     "provider": "claude",
+     "model": "m",
+     "fresh": true,
+     "defense": false
+    },
+    "defense": {
+     "id": "2-1-3379~anon-1",
+     "group": "2-1-3379",
+     "jo": 1,
+     "num": 0,
+     "exp": "malus",
+     "status": "done",
+     "qs": [
+      "오차 1.2 % 는 어떻게 구했나요?"
+     ],
+     "as": [
+      "측정값 평균과 이론값 차이를 이론값으로 나눴어요."
+     ],
+     "how": "s",
+     "paste": 2,
+     "end": "마쳤어요",
+     "error": "",
+     "createdAt": "2026-12-10T01:00:54.000Z",
+     "updatedAt": "2026-12-10T01:01:07.000Z",
+     "busyAt": "2026-12-10T01:01:05.000Z"
+    }
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "aiDeskBeat",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "on": true,
+    "defense": true,
+    "provider": "claude",
+    "model": "m"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "defenseReset",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "reportReopen",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "id": "2-1-3379~anon-1"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "reportSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "group": "2-1-3379",
+    "sections": {
+     "conclusion": "고침"
+    }
+   },
+   "result": {
+    "ok": true,
+    "submitted": false,
+    "updated": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "createClass",
+    "ban": 5,
+    "nStudents": 8,
+    "groupSize": 4,
+    "exp": "rocket"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 실험은 ‘팀 이름으로 입장’ 수업으로만 만들 수 있어요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "createClass",
+    "ban": 5,
+    "nTeams": 4,
+    "exp": "malus",
+    "mode": "team"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 실험은 팀 이름으로 입장할 수 없습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "createClass",
+    "ban": 5,
+    "nTeams": 4,
+    "exp": "rocket",
+    "mode": "team",
+    "setup": {
+     "targetTime": 20
+    }
+   },
+   "result": {
+    "ok": true,
+    "classCode": "5-1987",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "ban": 5,
+    "nStudents": 4,
+    "groupSize": 1,
+    "exp": "rocket",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "5-1-1987",
+      "size": 1
+     },
+     {
+      "jo": 2,
+      "code": "5-2-1987",
+      "size": 1
+     },
+     {
+      "jo": 3,
+      "code": "5-3-1987",
+      "size": 1
+     },
+     {
+      "jo": 4,
+      "code": "5-4-1987",
+      "size": 1
+     }
+    ],
+    "aiLimit": 20,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:01:12.000Z",
+    "expireAt": "2027-06-11T01:01:13.000Z",
+    "mode": "team",
+    "setup": {
+     "targetTime": 20
+    },
+    "flow": "",
+    "stage": 1,
+    "done": false,
+    "doneAt": "",
+    "lesson": null,
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "teamJoin",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "name": "해님",
+    "device": "dvaaa111"
+   },
+   "result": {
+    "ok": true,
+    "jo": 1,
+    "num": 1,
+    "name": "해님",
+    "group": "5-1-1987"
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "teamJoin",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "name": "달님"
+   },
+   "result": {
+    "ok": true,
+    "jo": 2,
+    "num": 1,
+    "name": "달님",
+    "group": "5-2-1987"
+   }
+  },
+  {
+   "who": "S3",
+   "body": {
+    "action": "teamJoin",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "name": "해님"
+   },
+   "result": {
+    "ok": false,
+    "error": "같은 이름의 팀이 벌써 있어요. 우리 팀이 맞으면 선생님께 팀 이름을 말해요 — 선생님이 팀 자리를 이 폰으로 넘겨 줄 수 있어요. 다른 팀이면 다른 이름을 정해 주세요 (예: 이름 뒤에 숫자).",
+    "sameName": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "teamJoin",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "name": "해님"
+   },
+   "result": {
+    "ok": true,
+    "again": true,
+    "jo": 1,
+    "num": 1,
+    "name": "해님",
+    "group": "5-1-1987"
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "classInfo",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "5-1987",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "ban": 5,
+    "nStudents": 4,
+    "groupSize": 1,
+    "exp": "rocket",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "5-1-1987",
+      "size": 1
+     },
+     {
+      "jo": 2,
+      "code": "5-2-1987",
+      "size": 1
+     },
+     {
+      "jo": 3,
+      "code": "5-3-1987",
+      "size": 1
+     },
+     {
+      "jo": 4,
+      "code": "5-4-1987",
+      "size": 1
+     }
+    ],
+    "aiLimit": 20,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:01:12.000Z",
+    "expireAt": "2027-06-11T01:01:13.000Z",
+    "mode": "team",
+    "setup": {
+     "targetTime": 20
+    },
+    "flow": "",
+    "stage": 1,
+    "done": false,
+    "doneAt": "",
+    "lesson": null,
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "mediaSave",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "jo": 1,
+    "part": "t1",
+    "kind": "gif",
+    "data": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "mediaSave",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "jo": 1,
+    "part": "t1",
+    "kind": "photo",
+    "data": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S2",
+   "body": {
+    "action": "mediaSave",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "jo": 1,
+    "part": "t1",
+    "kind": "photo",
+    "data": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+   },
+   "result": {
+    "ok": false,
+    "error": "우리 팀 폰에서만 보낼 수 있어요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "mediaGet",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "jo": 1,
+    "part": "t1",
+    "kind": "photo"
+   },
+   "result": {
+    "ok": true,
+    "media": {
+     "jo": 1,
+     "part": "t1",
+     "kind": "photo",
+     "data": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+     "at": "2026-12-10T01:01:18.000Z"
+    }
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "mediaGet",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "jo": 1,
+    "part": "t1",
+    "kind": "photo"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "save",
+    "exp": "rocket",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "group": "5-1-1987",
+    "class": "5-1987",
+    "id": "rk-000001",
+    "device": "dvaaa111",
+    "title": "1회",
+    "n": 1,
+    "summary": {
+     "시간 (s)": 21.3
+    },
+    "data": "{\"v\":1,\"t\":21.3}"
+   },
+   "result": {
+    "ok": true,
+    "id": "rk-000001",
+    "updated": false
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classSetup",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "setup": {
+     "targetTime": 25,
+     "pieces": "whole,half,bad",
+     "pieceBase": "half"
+    }
+   },
+   "result": {
+    "ok": true,
+    "setup": {
+     "targetTime": 25,
+     "pieces": "whole,half",
+     "pieceBase": "half"
+    }
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classSetup",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "setup": {
+     "targetTime": 99999
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": "행사 설정 값(targetTime)이 올바르지 않습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classStatus",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "5-1987",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "ban": 5,
+    "nStudents": 4,
+    "groupSize": 1,
+    "exp": "rocket",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "5-1-1987",
+      "size": 1
+     },
+     {
+      "jo": 2,
+      "code": "5-2-1987",
+      "size": 1
+     },
+     {
+      "jo": 3,
+      "code": "5-3-1987",
+      "size": 1
+     },
+     {
+      "jo": 4,
+      "code": "5-4-1987",
+      "size": 1
+     }
+    ],
+    "aiLimit": 20,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:01:12.000Z",
+    "expireAt": "2027-06-11T01:01:13.000Z",
+    "mode": "team",
+    "setup": {
+     "targetTime": 25,
+     "pieces": "whole,half",
+     "pieceBase": "half"
+    },
+    "flow": "",
+    "stage": 1,
+    "done": false,
+    "doneAt": "",
+    "lesson": null,
+    "lessonOpen": [],
+    "teams": [
+     {
+      "jo": 1,
+      "name": "해님",
+      "at": "2026-12-10T01:01:14.000Z"
+     },
+     {
+      "jo": 2,
+      "name": "달님",
+      "at": "2026-12-10T01:01:15.000Z"
+     }
+    ],
+    "now": "2026-12-10T01:01:22.000Z",
+    "students": [],
+    "submissions": [
+     {
+      "code": "5-1-1987",
+      "jo": 1,
+      "rows": 1,
+      "labels": [
+       "1회"
+      ],
+      "leds": [],
+      "devices": 1,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": {
+       "시간 (s)": 21.3
+      }
+     },
+     {
+      "code": "5-2-1987",
+      "jo": 2,
+      "rows": 0,
+      "labels": [],
+      "leds": [],
+      "devices": 0,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": null
+     },
+     {
+      "code": "5-3-1987",
+      "jo": 3,
+      "rows": 0,
+      "labels": [],
+      "leds": [],
+      "devices": 0,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": null
+     },
+     {
+      "code": "5-4-1987",
+      "jo": 4,
+      "rows": 0,
+      "labels": [],
+      "leds": [],
+      "devices": 0,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": null
+     }
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "teamRelease",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "jo": 1
+   },
+   "result": {
+    "ok": true,
+    "jo": 1,
+    "name": "해님"
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "teamRelease",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "jo": 2
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "S3",
+   "body": {
+    "action": "teamJoin",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "name": "해님",
+    "device": "dvccc333"
+   },
+   "result": {
+    "ok": true,
+    "takeover": true,
+    "jo": 1,
+    "num": 1,
+    "name": "해님",
+    "group": "5-1-1987",
+    "prev": {
+     "data": "{\"v\":1,\"t\":21.3}",
+     "sentAt": ""
+    }
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "mediaSave",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "jo": 1,
+    "part": "t1",
+    "kind": "photo",
+    "data": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+   },
+   "result": {
+    "ok": false,
+    "error": "우리 팀 폰에서만 보낼 수 있어요."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "teamJoin",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "name": "별님"
+   },
+   "result": {
+    "ok": true,
+    "jo": 3,
+    "num": 1,
+    "name": "별님",
+    "group": "5-3-1987"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classStatus",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "5-1987",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "ban": 5,
+    "nStudents": 4,
+    "groupSize": 1,
+    "exp": "rocket",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "5-1-1987",
+      "size": 1
+     },
+     {
+      "jo": 2,
+      "code": "5-2-1987",
+      "size": 1
+     },
+     {
+      "jo": 3,
+      "code": "5-3-1987",
+      "size": 1
+     },
+     {
+      "jo": 4,
+      "code": "5-4-1987",
+      "size": 1
+     }
+    ],
+    "aiLimit": 20,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:01:12.000Z",
+    "expireAt": "2027-06-11T01:01:13.000Z",
+    "mode": "team",
+    "setup": {
+     "targetTime": 25,
+     "pieces": "whole,half",
+     "pieceBase": "half"
+    },
+    "flow": "",
+    "stage": 1,
+    "done": false,
+    "doneAt": "",
+    "lesson": null,
+    "lessonOpen": [],
+    "teams": [
+     {
+      "jo": 1,
+      "name": "해님",
+      "at": "2026-12-10T01:01:14.000Z"
+     },
+     {
+      "jo": 2,
+      "name": "달님",
+      "at": "2026-12-10T01:01:15.000Z"
+     },
+     {
+      "jo": 3,
+      "name": "별님",
+      "at": "2026-12-10T01:01:23.000Z"
+     }
+    ],
+    "now": "2026-12-10T01:01:24.000Z",
+    "students": [],
+    "submissions": [
+     {
+      "code": "5-1-1987",
+      "jo": 1,
+      "rows": 1,
+      "labels": [
+       "1회"
+      ],
+      "leds": [],
+      "devices": 1,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": {
+       "시간 (s)": 21.3
+      }
+     },
+     {
+      "code": "5-2-1987",
+      "jo": 2,
+      "rows": 0,
+      "labels": [],
+      "leds": [],
+      "devices": 0,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": null
+     },
+     {
+      "code": "5-3-1987",
+      "jo": 3,
+      "rows": 0,
+      "labels": [],
+      "leds": [],
+      "devices": 0,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": null
+     },
+     {
+      "code": "5-4-1987",
+      "jo": 4,
+      "rows": 0,
+      "labels": [],
+      "leds": [],
+      "devices": 0,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": null
+     }
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classDone",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "done": true
+   },
+   "result": {
+    "ok": true,
+    "done": true,
+    "mediaDeleted": 2
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "classInfo",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "5-1987",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "ban": 5,
+    "nStudents": 4,
+    "groupSize": 1,
+    "exp": "rocket",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "5-1-1987",
+      "size": 1
+     },
+     {
+      "jo": 2,
+      "code": "5-2-1987",
+      "size": 1
+     },
+     {
+      "jo": 3,
+      "code": "5-3-1987",
+      "size": 1
+     },
+     {
+      "jo": 4,
+      "code": "5-4-1987",
+      "size": 1
+     }
+    ],
+    "aiLimit": 20,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:01:12.000Z",
+    "expireAt": "2027-06-11T01:01:13.000Z",
+    "mode": "team",
+    "setup": {
+     "targetTime": 25,
+     "pieces": "whole,half",
+     "pieceBase": "half"
+    },
+    "flow": "",
+    "stage": 1,
+    "done": true,
+    "doneAt": "2026-12-10T01:01:25.000Z",
+    "lesson": null,
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "classDone",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z",
+    "done": false
+   },
+   "result": {
+    "ok": true,
+    "done": false,
+    "mediaDeleted": 0
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "reopenCode",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "5-1987",
+    "joinUntil": "2026-12-12T01:01:26.000Z"
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "reopenCode",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonEditGet",
+    "exp": "malus"
+   },
+   "result": {
+    "ok": true,
+    "edit": null
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonEditSave",
+    "exp": "malus",
+    "edit": {
+     "v": 1,
+     "slides": []
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": "고친 자료 모양이 올바르지 않습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonImgSave",
+    "exp": "malus",
+    "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "w": 1,
+    "h": 1
+   },
+   "result": {
+    "ok": true,
+    "id": "iuq3vehm2f7kh3hj",
+    "ref": "my-img:iuq3vehm2f7kh3hj"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonImgSave",
+    "exp": "malus",
+    "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "w": 1,
+    "h": 1
+   },
+   "result": {
+    "ok": true,
+    "id": "iihpddt2zpu7n4dv",
+    "ref": "my-img:iihpddt2zpu7n4dv"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonEditSave",
+    "exp": "malus",
+    "edit": {
+     "v": 1,
+     "stages": {
+      "1": [
+       {
+        "ref": "k:ml-purpose",
+        "hide": true
+       },
+       {
+        "ref": "s:1:2",
+        "of": "편광이란",
+        "set": {
+         "title": "편광이란 (우리 반)",
+         "body": "빛이 한 방향으로만 진동하는 것",
+         "img": "my-img:iuq3vehm2f7kh3hj",
+         "bad": "x"
+        }
+       },
+       {
+        "add": "my-q1",
+        "kind": "ask",
+        "title": "편광판을 돌리면?",
+        "ask": "밝기가 어떻게 될까요?",
+        "resp": {
+         "type": "pick",
+         "choices": [
+          "밝아진다",
+          "어두워진다",
+          "그대로",
+          ""
+         ],
+         "answer": 1
+        }
+       },
+       {
+        "add": "my-q2",
+        "kind": "ask",
+        "title": "왜 어두워질까요?",
+        "resp": {
+         "type": "text"
+        },
+        "hide": true
+       },
+       {
+        "add": "Bad Key",
+        "kind": "ask",
+        "title": "x"
+       },
+       {
+        "add": "my-v1",
+        "kind": "vars",
+        "title": "변인",
+        "vars": {
+         "change": "각도",
+         "measure": "빛의 세기",
+         "predict": "cos² 에 비례",
+         "keep": [
+          "광원 밝기",
+          "거리"
+         ]
+        }
+       }
+      ],
+      "Bad Stage": [
+       {
+        "ref": "k:x"
+       }
+      ]
+     }
+    }
+   },
+   "result": {
+    "ok": true,
+    "imagesRemoved": 1
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "lessonEditSave",
+    "exp": "malus",
+    "edit": {
+     "v": 1,
+     "stages": {}
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonImgGet",
+    "id": "iihpddt2zpu7n4dv"
+   },
+   "result": {
+    "ok": false,
+    "error": "그 그림을 찾지 못했습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonEditGet",
+    "exp": "malus"
+   },
+   "result": {
+    "ok": true,
+    "edit": {
+     "v": 1,
+     "exp": "malus",
+     "stages": {
+      "1": [
+       {
+        "ref": "k:ml-purpose",
+        "hide": true
+       },
+       {
+        "ref": "s:1:2",
+        "of": "편광이란",
+        "set": {
+         "title": "편광이란 (우리 반)",
+         "body": "빛이 한 방향으로만 진동하는 것",
+         "img": "my-img:iuq3vehm2f7kh3hj"
+        }
+       },
+       {
+        "add": "my-q1",
+        "kind": "ask",
+        "title": "편광판을 돌리면?",
+        "ask": "밝기가 어떻게 될까요?",
+        "resp": {
+         "type": "pick",
+         "choices": [
+          "밝아진다",
+          "어두워진다",
+          "그대로"
+         ],
+         "answer": 1
+        }
+       },
+       {
+        "add": "my-q2",
+        "kind": "ask",
+        "title": "왜 어두워질까요?",
+        "hide": true,
+        "resp": {
+         "type": "text"
+        }
+       },
+       {
+        "add": "my-v1",
+        "kind": "vars",
+        "title": "변인",
+        "vars": {
+         "change": "각도",
+         "measure": "빛의 세기",
+         "predict": "cos² 에 비례",
+         "keep": [
+          "광원 밝기",
+          "거리"
+         ]
+        }
+       }
+      ]
+     },
+     "updatedAt": "2026-12-10T01:01:29.000Z"
+    }
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "lessonEditGet",
+    "exp": "malus"
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonEditList"
+   },
+   "result": {
+    "ok": true,
+    "edits": [
+     {
+      "exp": "malus",
+      "updatedAt": "2026-12-10T01:01:29.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "lessonEditList"
+   },
+   "result": {
+    "ok": true,
+    "edits": []
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonImgGet",
+    "id": "iuq3vehm2f7kh3hj"
+   },
+   "result": {
+    "ok": true,
+    "id": "iuq3vehm2f7kh3hj",
+    "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "w": 1,
+    "h": 1,
+    "exp": "malus"
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "lessonImgGet",
+    "id": "iuq3vehm2f7kh3hj"
+   },
+   "result": {
+    "ok": false,
+    "error": "그 그림을 찾지 못했습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "lessonImgSave",
+    "exp": "malus",
+    "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "w": 1,
+    "h": 1
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonImgSave",
+    "exp": "malus",
+    "data": "data:text/html;base64,AAAA",
+    "w": 1,
+    "h": 1
+   },
+   "result": {
+    "ok": false,
+    "error": "그림은 WebP·JPEG·PNG 만 올릴 수 있어요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "pageEditGet",
+    "page": "malus"
+   },
+   "result": {
+    "ok": true,
+    "ops": [],
+    "imgs": {},
+    "updatedAt": ""
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "pageImgSave",
+    "page": "malus",
+    "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+   },
+   "result": {
+    "ok": true,
+    "id": "pmjh7ydxam3qpx2u"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "pageImgSave",
+    "page": "malus",
+    "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+   },
+   "result": {
+    "ok": true,
+    "id": "pcmy4wd7hncv3gmv"
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "pageImgSave",
+    "page": "malus",
+    "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "pageEditSave",
+    "page": "malus",
+    "ops": [
+     {
+      "of": "말루스 법칙 실험",
+      "tag": "h1",
+      "n": 0,
+      "text": "말루스 법칙 실험 (우리 반)"
+     },
+     {
+      "of": "준비물",
+      "tag": "h2",
+      "near": "",
+      "n": 1,
+      "hide": true
+     },
+     {
+      "of": "편광판 그림",
+      "tag": "img",
+      "n": 0,
+      "img": "pmjh7ydxam3qpx2u"
+     },
+     {
+      "of": "",
+      "tag": "p",
+      "text": "원래 글이 없는 줄"
+     },
+     {
+      "of": "나쁜 태그",
+      "tag": "script",
+      "text": "x"
+     }
+    ]
+   },
+   "result": {
+    "ok": true,
+    "ops": 4
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "pageEditSave",
+    "page": "malus",
+    "ops": [
+     {
+      "of": "x",
+      "tag": "p",
+      "text": "y"
+     }
+    ]
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "pageEditSave",
+    "page": "malus",
+    "ops": "x"
+   },
+   "result": {
+    "ok": false,
+    "error": "고친 내용 모양이 올바르지 않습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "pageEditGet",
+    "page": "malus"
+   },
+   "result": {
+    "ok": true,
+    "ops": [
+     {
+      "of": "말루스 법칙 실험",
+      "tag": "h1",
+      "near": "",
+      "n": 0,
+      "text": "말루스 법칙 실험 (우리 반)"
+     },
+     {
+      "of": "준비물",
+      "tag": "h2",
+      "near": "",
+      "n": 1,
+      "hide": true
+     },
+     {
+      "of": "편광판 그림",
+      "tag": "img",
+      "near": "",
+      "n": 0,
+      "img": "pmjh7ydxam3qpx2u"
+     },
+     {
+      "of": "나쁜 태그",
+      "tag": "script",
+      "near": "",
+      "n": 0,
+      "text": "x"
+     }
+    ],
+    "imgs": {
+     "pmjh7ydxam3qpx2u": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+    },
+    "updatedAt": "2026-12-10T01:01:32.000Z"
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "pageEditGet",
+    "page": "malus"
+   },
+   "result": {
+    "ok": true,
+    "ops": [],
+    "imgs": {},
+    "updatedAt": ""
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "pageEditList"
+   },
+   "result": {
+    "ok": true,
+    "edits": [
+     {
+      "page": "malus",
+      "n": 4,
+      "updatedAt": "2026-12-10T01:01:32.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "pageEditForClass",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "page": "malus"
+   },
+   "result": {
+    "ok": true,
+    "ops": [
+     {
+      "of": "말루스 법칙 실험",
+      "tag": "h1",
+      "near": "",
+      "n": 0,
+      "text": "말루스 법칙 실험 (우리 반)"
+     },
+     {
+      "of": "준비물",
+      "tag": "h2",
+      "near": "",
+      "n": 1,
+      "hide": true
+     },
+     {
+      "of": "편광판 그림",
+      "tag": "img",
+      "near": "",
+      "n": 0,
+      "img": "pmjh7ydxam3qpx2u"
+     },
+     {
+      "of": "나쁜 태그",
+      "tag": "script",
+      "near": "",
+      "n": 0,
+      "text": "x"
+     }
+    ],
+    "imgs": {
+     "pmjh7ydxam3qpx2u": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+    }
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "pageEditForClass",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "page": "quantum-dot"
+   },
+   "result": {
+    "ok": true,
+    "ops": [],
+    "imgs": {}
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "siteEditGet"
+   },
+   "result": {
+    "ok": true,
+    "words": [],
+    "pages": {},
+    "updatedAt": ""
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "siteEditSave",
+    "words": [
+     {
+      "from": "실험실",
+      "to": "탐구실"
+     },
+     {
+      "from": "같은 말",
+      "to": "같은 말"
+     },
+     {
+      "from": "x",
+      "to": "y"
+     }
+    ],
+    "pages": {
+     "quantum-dot": [
+      {
+       "of": "탄소 양자점",
+       "tag": "h1",
+       "n": 0,
+       "text": "탄소 양자점 (우리 학교)"
+      }
+     ],
+     "Bad Page!": [
+      {
+       "of": "a",
+       "tag": "p",
+       "text": "b"
+      }
+     ]
+    }
+   },
+   "result": {
+    "ok": true,
+    "words": 1,
+    "pages": 1
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "siteEditGet"
+   },
+   "result": {
+    "ok": true,
+    "words": [
+     {
+      "from": "실험실",
+      "to": "탐구실"
+     }
+    ],
+    "pages": {
+     "quantum-dot": [
+      {
+       "of": "탄소 양자점",
+       "tag": "h1",
+       "near": "",
+       "n": 0,
+       "text": "탄소 양자점 (우리 학교)"
+      }
+     ]
+    },
+    "updatedAt": "2026-12-10T01:01:33.000Z"
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "siteEditSave",
+    "words": [],
+    "pages": {}
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "siteEditGet"
+   },
+   "result": {
+    "ok": true,
+    "words": [
+     {
+      "from": "실험실",
+      "to": "탐구실"
+     }
+    ],
+    "pages": {
+     "quantum-dot": [
+      {
+       "of": "탄소 양자점",
+       "tag": "h1",
+       "near": "",
+       "n": 0,
+       "text": "탄소 양자점 (우리 학교)"
+      }
+     ]
+    },
+    "updatedAt": "2026-12-10T01:01:33.000Z"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "assessPlanGet",
+    "id": "malus"
+   },
+   "result": {
+    "ok": true,
+    "plan": null,
+    "updatedAt": ""
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "assessPlanSave",
+    "id": "malus",
+    "plan": {
+     "v": 1,
+     "title": "말루스 평가 계획",
+     "items": [
+      {
+       "key": "a1",
+       "name": "가설",
+       "max": 6
+      }
+     ]
+    }
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "assessPlanSave",
+    "id": "malus",
+    "plan": {
+     "v": 1
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "assessPlanGet",
+    "id": "malus"
+   },
+   "result": {
+    "ok": true,
+    "plan": {
+     "v": 1,
+     "title": "말루스 평가 계획",
+     "items": [
+      {
+       "key": "a1",
+       "name": "가설",
+       "max": 6
+      }
+     ]
+    },
+    "updatedAt": "2026-12-10T01:01:34.000Z"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "assessPlanList"
+   },
+   "result": {
+    "ok": true,
+    "plans": [
+     {
+      "id": "malus",
+      "updatedAt": "2026-12-10T01:01:34.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "boardStart"
+   },
+   "result": {
+    "ok": true,
+    "code": "868510",
+    "until": "2026-12-10T01:11:37.000Z"
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "boardMine",
+    "code": "868510"
+   },
+   "result": {
+    "ok": true,
+    "board": null
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "boardLink",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "code": "868510"
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "boardLink",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "code": "000000"
+   },
+   "result": {
+    "ok": false,
+    "error": "그 번호를 찾지 못했어요. 전자칠판에 보이는 번호를 다시 확인해 주세요 (10분이 지나면 새 번호)."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "boardLink",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "code": "868510"
+   },
+   "result": {
+    "ok": true,
+    "board": "board-1",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "classCode": "2-3379",
+    "until": "2026-12-10T09:01:39.000Z"
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "boardMine",
+    "code": "868510"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": {
+     "targetTime": 20
+    },
+    "flow": "",
+    "stage": 3,
+    "done": false,
+    "doneAt": "",
+    "lesson": {
+     "on": false,
+     "stage": "",
+     "i": 0,
+     "key": "",
+     "reveal": false,
+     "mode": "look"
+    },
+    "lessonOpen": [],
+    "board": {
+     "space": "c3gm24ijg88ytyicqdqqii2p",
+     "until": "2026-12-10T09:01:39.000Z"
+    }
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "classStatus",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "classCode": "2-3379",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "ban": 2,
+    "nStudents": 6,
+    "groupSize": 3,
+    "exp": "malus",
+    "groups": [
+     {
+      "jo": 1,
+      "code": "2-1-3379",
+      "size": 3
+     },
+     {
+      "jo": 2,
+      "code": "2-2-3379",
+      "size": 3
+     }
+    ],
+    "aiLimit": 2,
+    "aiSeat": 0,
+    "created": "2026-12-10T01:00:11.000Z",
+    "expireAt": "2027-06-11T01:00:12.000Z",
+    "mode": "",
+    "setup": {
+     "targetTime": 20
+    },
+    "flow": "",
+    "stage": 3,
+    "done": false,
+    "doneAt": "",
+    "lesson": {
+     "on": false,
+     "stage": "",
+     "i": 0,
+     "key": "",
+     "reveal": false,
+     "mode": "look"
+    },
+    "lessonOpen": [],
+    "now": "2026-12-10T01:01:43.000Z",
+    "students": [
+     {
+      "jo": 1,
+      "num": 1,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:17.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     },
+     {
+      "jo": 1,
+      "num": 2,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:15.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     },
+     {
+      "jo": 2,
+      "num": 2,
+      "step": "",
+      "points": null,
+      "submitted": false,
+      "lastSeen": "2026-12-10T01:00:18.000Z",
+      "device": "",
+      "note": "",
+      "rep": 0
+     }
+    ],
+    "submissions": [
+     {
+      "code": "2-1-3379",
+      "jo": 1,
+      "rows": 1,
+      "labels": [
+       "1회차"
+      ],
+      "leds": [],
+      "devices": 1,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": {
+       "점": 2
+      }
+     },
+     {
+      "code": "2-2-3379",
+      "jo": 2,
+      "rows": 1,
+      "labels": [
+       "1회차"
+      ],
+      "leds": [],
+      "devices": 1,
+      "lastSent": "",
+      "hCurrent": "",
+      "errorPct": "",
+      "summary": {
+       "점": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "boardList"
+   },
+   "result": {
+    "ok": true,
+    "boards": [
+     {
+      "board": "board-1",
+      "space": "c3gm24ijg88ytyicqdqqii2p",
+      "until": "2026-12-10T09:01:39.000Z",
+      "at": "2026-12-10T01:01:40.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "lessonEditGet",
+    "exp": "malus"
+   },
+   "result": {
+    "ok": true,
+    "edit": {
+     "v": 1,
+     "exp": "malus",
+     "stages": {
+      "1": [
+       {
+        "ref": "k:ml-purpose",
+        "hide": true
+       },
+       {
+        "ref": "s:1:2",
+        "of": "편광이란",
+        "set": {
+         "title": "편광이란 (우리 반)",
+         "body": "빛이 한 방향으로만 진동하는 것",
+         "img": "my-img:iuq3vehm2f7kh3hj"
+        }
+       },
+       {
+        "add": "my-q1",
+        "kind": "ask",
+        "title": "편광판을 돌리면?",
+        "ask": "밝기가 어떻게 될까요?",
+        "resp": {
+         "type": "pick",
+         "choices": [
+          "밝아진다",
+          "어두워진다",
+          "그대로"
+         ],
+         "answer": 1
+        }
+       },
+       {
+        "add": "my-q2",
+        "kind": "ask",
+        "title": "왜 어두워질까요?",
+        "hide": true,
+        "resp": {
+         "type": "text"
+        }
+       },
+       {
+        "add": "my-v1",
+        "kind": "vars",
+        "title": "변인",
+        "vars": {
+         "change": "각도",
+         "measure": "빛의 세기",
+         "predict": "cos² 에 비례",
+         "keep": [
+          "광원 밝기",
+          "거리"
+         ]
+        }
+       }
+      ]
+     },
+     "updatedAt": "2026-12-10T01:01:29.000Z"
+    }
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "classLesson",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "lesson": {
+     "on": true,
+     "stage": "1",
+     "i": 1,
+     "key": "ml-purpose"
+    }
+   },
+   "result": {
+    "ok": true,
+    "lesson": {
+     "on": true,
+     "stage": "1",
+     "i": 1,
+     "key": "ml-purpose",
+     "reveal": false,
+     "mode": "look"
+    },
+    "lessonOpen": []
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "classStage",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "stage": 4
+   },
+   "result": {
+    "ok": true,
+    "stage": 4
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "deleteClass",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "boardEnd",
+    "board": "board-1"
+   },
+   "result": {
+    "ok": false,
+    "error": "내가 연결한 전자칠판만 끊을 수 있어요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "boardEnd",
+    "board": "board-1"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "classStatus",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "boardStart"
+   },
+   "result": {
+    "ok": true,
+    "code": "741305",
+    "until": "2026-12-10T01:11:51.000Z"
+   }
+  },
+  {
+   "who": "B1",
+   "body": {
+    "action": "boardEnd",
+    "code": "741305"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "boardList"
+   },
+   "result": {
+    "ok": true,
+    "boards": []
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonEditReset",
+    "exp": "malus"
+   },
+   "result": {
+    "ok": true,
+    "images": 1
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "lessonEditGet",
+    "exp": "malus"
+   },
+   "result": {
+    "ok": true,
+    "edit": null
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "pageEditReset",
+    "page": "malus"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "pageEditList"
+   },
+   "result": {
+    "ok": true,
+    "edits": []
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "siteEditSave",
+    "words": [],
+    "pages": {}
+   },
+   "result": {
+    "ok": true,
+    "words": 0,
+    "pages": 0
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "assessPlanReset",
+    "id": "malus"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "assessPlanList"
+   },
+   "result": {
+    "ok": true,
+    "plans": []
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "devSave",
+    "exp": "heartrate",
+    "id": "hr-abc-r1",
+    "device": "dvabc123",
+    "measuredAt": "2026-12-10 10:00",
+    "summary": {
+     "심박수": 72
+    },
+    "data": "{\"v\":1}"
+   },
+   "result": {
+    "ok": true,
+    "id": "hr-abc-r1",
+    "updated": false
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "devSave",
+    "exp": "heartrate",
+    "id": "hr-abc-r1",
+    "device": "dvabc123",
+    "data": {
+     "v": 2
+    }
+   },
+   "result": {
+    "ok": true,
+    "id": "hr-abc-r1",
+    "updated": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "devSave",
+    "exp": "heartrate",
+    "id": "hr-abc-r2",
+    "device": "dvabc123",
+    "data": "{}"
+   },
+   "result": {
+    "ok": false,
+    "error": "개발 데이터는 선생님 구글 로그인 기기에서만 보낼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "devSave",
+    "exp": "heartrate",
+    "id": "bad id",
+    "device": "dvabc123",
+    "data": "{}"
+   },
+   "result": {
+    "ok": false,
+    "error": "측정 번호(id)가 올바르지 않습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "devSave",
+    "exp": "malus",
+    "id": "ml-abc-r1",
+    "device": "dvabc123",
+    "data": "{}"
+   },
+   "result": {
+    "ok": false,
+    "error": "개발 데이터를 받지 않는 실험입니다."
+   }
+  },
+  {
+   "who": "ADMIN",
+   "body": {
+    "action": "devExport"
+   },
+   "result": {
+    "ok": true,
+    "more": false,
+    "items": [
+     {
+      "timestamp": "2026-12-10T01:01:55.000Z",
+      "exp": "heartrate",
+      "id": "hr-abc-r1",
+      "measuredAt": "",
+      "device": "dvabc123",
+      "summary": {},
+      "data": "{\"v\":2}"
+     }
+    ]
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "devExport"
+   },
+   "result": {
+    "ok": false,
+    "error": "관리자만 내보낼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "bleSensorSave",
+    "id": "Thermo-1",
+    "name": "온도 센서",
+    "json": {
+     "service": "0000181a-0000-1000-8000-00805f9b34fb",
+     "fields": [
+      {
+       "name": "온도",
+       "unit": "°C"
+      }
+     ]
+    },
+    "experiments": [
+     "thermal",
+     "Thermal",
+     "bad exp!"
+    ]
+   },
+   "result": {
+    "ok": true,
+    "id": "thermo-1",
+    "name": "온도 센서",
+    "experiments": [
+     "thermal"
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "bleSensorSave",
+    "id": "thermo-1",
+    "name": "",
+    "json": "{}"
+   },
+   "result": {
+    "ok": false,
+    "error": "센서 이름을 넣어 주세요."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "bleSensorSave",
+    "id": "thermo-1",
+    "name": "온도 센서",
+    "json": "{나쁜 JSON"
+   },
+   "result": {
+    "ok": false,
+    "error": "센서 규칙 JSON 형식이 올바르지 않습니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "bleSensorSave",
+    "id": "thermo-2",
+    "name": "x",
+    "json": "{}"
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "bleSensorList"
+   },
+   "result": {
+    "ok": true,
+    "sensors": [
+     {
+      "id": "thermo-1",
+      "name": "온도 센서",
+      "json": "{\"service\":\"0000181a-0000-1000-8000-00805f9b34fb\",\"fields\":[{\"name\":\"온도\",\"unit\":\"°C\"}]}",
+      "experiments": [
+       "thermal"
+      ],
+      "updatedAt": "2026-12-10T01:01:57.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "bleSensorDelete",
+    "id": "thermo-1"
+   },
+   "result": {
+    "ok": true,
+    "id": "thermo-1"
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "bleSensorDelete",
+    "id": "thermo-1"
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "deleteClass",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있습니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "deleteClass",
+    "space": "cb4ghsqg6vu5qawi3vpwii2z"
+   },
+   "result": {
+    "ok": true,
+    "deleted": 4
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "myClasses"
+   },
+   "result": {
+    "ok": true,
+    "classes": [
+     {
+      "ok": true,
+      "classCode": "2-3379",
+      "space": "c3gm24ijg88ytyicqdqqii2p",
+      "ban": 2,
+      "nStudents": 6,
+      "groupSize": 3,
+      "exp": "malus",
+      "groups": [
+       {
+        "jo": 1,
+        "code": "2-1-3379",
+        "size": 3
+       },
+       {
+        "jo": 2,
+        "code": "2-2-3379",
+        "size": 3
+       }
+      ],
+      "aiLimit": 2,
+      "aiSeat": 0,
+      "created": "2026-12-10T01:00:11.000Z",
+      "expireAt": "2027-06-11T01:00:12.000Z",
+      "mode": "",
+      "setup": {
+       "targetTime": 20
+      },
+      "flow": "",
+      "stage": 4,
+      "done": false,
+      "doneAt": "",
+      "lesson": {
+       "on": true,
+       "stage": "1",
+       "i": 1,
+       "key": "ml-purpose",
+       "reveal": false,
+       "mode": "look"
+      },
+      "lessonOpen": []
+     }
+    ]
+   }
+  }
+ ],
+ "docs": {
+  "labSpaces/g1-1-0001/raw/pendulum~1-1-0001~mtest000001": {
+   "group": "1-1-0001",
+   "id": "mtest000001",
+   "raw": [
+    "P1|1|1",
+    "P2|2|1"
+   ],
+   "expireAt": "2027-06-11T01:00:01.000Z"
+  },
+  "labSpaces/g1-1-0001/items/pendulum~1-1-0001~mtest000001": {
+   "exp": "pendulum",
+   "group": "1-1-0001",
+   "id": "mtest000001",
+   "L": 1,
+   "amplitude": "",
+   "sensorAxis": "",
+   "nPeriods": 10,
+   "T_mean": 2,
+   "T_std": 0.01,
+   "note": "",
+   "kind": "gyro",
+   "source": "sensor",
+   "T_sem": "",
+   "rate": "",
+   "device": "",
+   "measuredAt": "",
+   "rawInfo": "",
+   "hasRaw": true,
+   "timestamp": "2026-12-10T01:00:02.000Z",
+   "expireAt": "2027-06-11T01:00:01.000Z"
+  },
+  "labSpaces/g1-1-0001/items/pendulum~1-1-0001~mtest000002": {
+   "exp": "pendulum",
+   "group": "1-1-0001",
+   "id": "mtest000002",
+   "L": 0.5,
+   "amplitude": "",
+   "sensorAxis": "",
+   "nPeriods": 10,
+   "T_mean": 1.42,
+   "T_std": "",
+   "note": "",
+   "kind": "gyro",
+   "source": "sensor",
+   "T_sem": "",
+   "rate": "",
+   "device": "",
+   "measuredAt": "",
+   "rawInfo": "",
+   "hasRaw": false,
+   "timestamp": "2026-12-10T01:00:04.000Z",
+   "expireAt": "2027-06-11T01:00:03.000Z"
+  },
+  "labSpaces/g1-2-0002/items/planck~1-2-0002~pk-000001": {
+   "exp": "planck",
+   "group": "1-2-0002",
+   "led": "빨강",
+   "lambda_nm": 630,
+   "V0_current": 1.82,
+   "V0_glow": 1.75,
+   "nIV": 3,
+   "nGlow": 2,
+   "h_current_e-34": 6.5,
+   "error_pct": -1.9,
+   "R2": 0.99,
+   "h_glow_e-34": 6.3,
+   "device": "nb01ab",
+   "id": "pk-000001",
+   "ledKey": "red",
+   "curMode": "current",
+   "iMin": 1,
+   "sentAt": "2026-12-10 10:00",
+   "ivData": "[[1.6,0.1],[1.8,2.5,0.25,100],[1.9,8,null,100,1]]",
+   "glowData": "[1.74,1.76]",
+   "timestamp": "2026-12-10T01:00:05.000Z",
+   "expireAt": "2027-06-11T01:00:06.000Z"
+  },
+  "labSpaces/g1-3-0003/items/freefall~1-3-0003~run-0001": {
+   "exp": "freefall",
+   "group": "1-3-0003",
+   "id": "run-0001",
+   "device": "nb01ab",
+   "title": "1회차",
+   "n": 12,
+   "summary": {
+    "g (m/s²)": 9.79,
+    "점 수": 12
+   },
+   "sentAt": "",
+   "data": "[object Object]",
+   "timestamp": "2026-12-10T01:00:07.000Z",
+   "expireAt": "2027-06-11T01:00:08.000Z"
+  },
+  "labSpaces/g1-3-0003/items/heartrate~1-3-0003~nabcd12-run1": {
+   "exp": "heartrate",
+   "group": "1-3-0003",
+   "id": "nabcd12-run1",
+   "device": "nabcd12",
+   "title": "1회",
+   "n": 300,
+   "summary": {
+    "심박수": 72
+   },
+   "sentAt": "",
+   "data": "{\"v\":1}",
+   "timestamp": "2026-12-10T01:00:09.000Z",
+   "expireAt": "2027-06-11T01:00:10.000Z"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p": {
+   "owner": "teacher-1",
+   "classCode": "2-3379",
+   "ban": 2,
+   "nStudents": 6,
+   "groupSize": 3,
+   "exp": "malus",
+   "groups": [
+    {
+     "jo": 1,
+     "code": "2-1-3379",
+     "size": 3
+    },
+    {
+     "jo": 2,
+     "code": "2-2-3379",
+     "size": 3
+    }
+   ],
+   "aiLimit": 2,
+   "createdAt": "2026-12-10T01:00:11.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z",
+   "stage": 4,
+   "setup": {
+    "targetTime": 20
+   },
+   "lesson": {
+    "on": true,
+    "stage": "1",
+    "i": 1,
+    "key": "ml-purpose",
+    "reveal": false,
+    "mode": "look",
+    "at": "2026-12-10T01:01:47.000Z"
+   },
+   "lessonOpen": []
+  },
+  "labClassCodes/2-3379": {
+   "space": "c3gm24ijg88ytyicqdqqii2p",
+   "owner": "teacher-1",
+   "joinUntil": "2026-12-12T01:00:11.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/progress/1-1": {
+   "jo": 1,
+   "num": 1,
+   "group": "2-1-3379",
+   "step": "",
+   "points": "",
+   "submitted": false,
+   "device": "",
+   "lastSeen": "2026-12-10T01:00:17.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z",
+   "uid": "anon-2"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/progress/1-2": {
+   "jo": 1,
+   "num": 2,
+   "group": "2-1-3379",
+   "step": "",
+   "points": "",
+   "submitted": false,
+   "device": "",
+   "lastSeen": "2026-12-10T01:00:15.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z",
+   "uid": "anon-2"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/progress/2-2": {
+   "jo": 2,
+   "num": 2,
+   "group": "2-2-3379",
+   "step": "",
+   "points": "",
+   "submitted": false,
+   "device": "",
+   "lastSeen": "2026-12-10T01:00:18.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z",
+   "uid": "anon-3"
+  },
+  "labSpaces/c3gm24ijg88ytyicqdqqii2p/items/malus~2-1-3379~pzz9999-r1": {
+   "exp": "malus",
+   "group": "2-1-3379",
+   "id": "pzz9999-r1",
+   "device": "pzz9999",
+   "title": "1회차",
+   "n": 2,
+   "summary": {
+    "점": 2
+   },
+   "sentAt": "",
+   "data": "{\"v\":1,\"run\":1,\"pts\":[{\"a\":0,\"i\":100,\"t\":1},{\"a\":90,\"i\":3,\"t\":2}]}",
+   "timestamp": "2026-12-10T01:00:22.000Z",
+   "expireAt": "2027-06-11T01:00:23.000Z"
+  },
+  "labSpaces/c3gm24ijg88ytyicqdqqii2p/items/malus~2-2-3379~pyy8888-r1": {
+   "exp": "malus",
+   "group": "2-2-3379",
+   "id": "pyy8888-r1",
+   "device": "pyy8888",
+   "title": "1회차",
+   "n": 3,
+   "summary": {
+    "점": 3
+   },
+   "sentAt": "",
+   "data": "{\"v\":1}",
+   "timestamp": "2026-12-10T01:00:24.000Z",
+   "expireAt": "2027-06-11T01:00:25.000Z"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/answers/my-q1~1-1": {
+   "key": "my-q1",
+   "jo": 1,
+   "num": 1,
+   "uid": "anon-1",
+   "at": "2026-12-10T01:00:28.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z",
+   "choice": 2
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/answers/my-q1~1-2": {
+   "key": "my-q1",
+   "jo": 1,
+   "num": 2,
+   "uid": "anon-2",
+   "at": "2026-12-10T01:00:29.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z",
+   "choice": 1
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/answers/my-q2~1-2": {
+   "key": "my-q2",
+   "jo": 1,
+   "num": 2,
+   "uid": "anon-2",
+   "at": "2026-12-10T01:00:33.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z",
+   "text": "빛의 세기가 줄어요"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/aiAsk/a3gppw6ndi4mzke8is44": {
+   "uid": "anon-1",
+   "group": "2-1-3379",
+   "jo": 1,
+   "exp": "malus",
+   "section": "conclusion",
+   "sectionName": "결론",
+   "prompt": "검토해 줘",
+   "attach": [
+    "draft",
+    "calc"
+   ],
+   "draft": "내 글",
+   "calc": "R² = 0.98",
+   "device": "",
+   "status": "done",
+   "createdAt": "2026-12-10T01:00:36.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z",
+   "busyAt": "2026-12-10T01:00:38.000Z",
+   "answer": "좋은 질문이에요",
+   "error": "",
+   "provider": "claude",
+   "model": "m",
+   "answeredAt": "2026-12-10T01:00:40.000Z",
+   "used": 1,
+   "limit": 2,
+   "verify": "교과서로 확인"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/aiDesk/status": {
+   "on": true,
+   "defense": true,
+   "provider": "claude",
+   "model": "m",
+   "seenAt": "2026-12-10T01:01:10.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/aiAsk/a3fyz4crufqxcyrngstn": {
+   "uid": "anon-1",
+   "group": "2-1-3379",
+   "jo": 1,
+   "exp": "malus",
+   "section": "theory",
+   "sectionName": "",
+   "prompt": "두 번째",
+   "attach": [],
+   "draft": "",
+   "calc": "",
+   "device": "",
+   "status": "wait",
+   "createdAt": "2026-12-10T01:00:45.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/aiAsk/ai2j79hfgzu2yj78bizg": {
+   "uid": "anon-1",
+   "group": "2-1-3379",
+   "jo": 1,
+   "exp": "malus",
+   "section": "theory",
+   "sectionName": "",
+   "prompt": "세 번째",
+   "attach": [],
+   "draft": "",
+   "calc": "",
+   "device": "",
+   "status": "wait",
+   "createdAt": "2026-12-10T01:00:46.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/reports/2-1-3379~anon-1": {
+   "uid": "anon-1",
+   "group": "2-1-3379",
+   "jo": 1,
+   "num": 0,
+   "exp": "malus",
+   "device": "",
+   "sections": {
+    "conclusion": "고침"
+   },
+   "external": {
+    "prompt": "",
+    "adopted": "",
+    "verify": ""
+   },
+   "paste": {
+    "n": 0,
+    "big": 0,
+    "log": []
+   },
+   "submitted": false,
+   "updatedAt": "2026-12-10T01:01:11.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z"
+  },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/grades/2-1-3379~anon-1": {
+   "group": "2-1-3379",
+   "jo": 1,
+   "num": 1,
+   "status": "done",
+   "total": 14,
+   "max": 18,
+   "data": "{\"v\":1,\"t\":14}",
+   "updatedAt": "2026-12-10T01:00:53.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z"
+  },
+  "devlog/heartrate~hr-abc-r1": {
+   "exp": "heartrate",
+   "id": "hr-abc-r1",
+   "measuredAt": "",
+   "device": "dvabc123",
+   "summary": {},
+   "data": "{\"v\":2}",
+   "owner": "teacher-1",
+   "timestamp": "2026-12-10T01:01:55.000Z",
+   "expireAt": "2027-06-11T01:01:56.000Z"
+  }
+ }
+}
