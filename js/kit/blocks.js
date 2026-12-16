@@ -152,8 +152,9 @@
     // 그래프 칸 — 그리기는 공통 그래프(LabChart)가 함. 폭이 바뀌면 LabChart 가 스스로 다시 그림
     function graphPart(el, options) {
         if (!win.LabChart || !win.LabChart.draw) throw new Error('공통 그래프(js/lab-chart.js)를 불러오지 않았어요');
-        var box = make('div', 'kit-graph'), cv = make('canvas');
-        box.appendChild(cv); el.appendChild(box);
+        // 그래프 위아래에 글 · 고르기 칸을 둔 카드는 그래프가 들어갈 자리를 <div data-graph-spot></div> 로 짚어 둠. 없으면 카드 맨 아래
+        var box = make('div', 'kit-graph'), cv = make('canvas'), spot = el.querySelector('[data-graph-spot]');
+        box.appendChild(cv); (spot || el).appendChild(box);
         var last = null;
         var api = {
             el: box, canvas: cv,

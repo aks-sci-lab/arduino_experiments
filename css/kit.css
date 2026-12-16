@@ -276,7 +276,8 @@ html.kit-framed .cs-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)
 .kit-check > li[data-state="bad"] { border-left-color: var(--c-danger, #c62828); background: var(--c-err-bg, #fdecea); }
 .kit-check-note { display: block; color: var(--c-muted, #5f6b7a); font-size: var(--fs-sm, .875rem); }
 .kit-graph { min-width: 0; }
-.kit-graph > canvas { display: block; width: 100%; }
+/* 높이: 화면 높이의 0.42배, 240px 보다 작지 않고 460px 보다 크지 않게 (정해 두지 않으면 폰에서 150px 로 작아지고 넓은 화면에서는 폭의 절반으로 커짐) */
+.kit-graph > canvas { display: block; width: 100%; height: clamp(240px, 42vh, 460px); }
 /* 단추 기본 모양 (실험마다 따로 그리지 않게). 종류가 정해진 단추(탭 · 고르기 · 부품)는 자기 규칙이 이김 */
 :where(.kit-lab) button {
     padding: 0 var(--sp-4, 16px); border: 1px solid transparent; border-radius: var(--r-ctl, 6px);

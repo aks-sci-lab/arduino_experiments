@@ -202,6 +202,30 @@ test('숨긴 블록: 물음 칸 · 견주기는 화면에서 빠지고(글은 �
     } finally { await ctx.close(); }
 });
 
+test('그래프 칸: 짚어 둔 자리에 들어가고(없으면 카드 맨 아래) 높이는 화면 높이의 0.42배(240~460px)', { skip: SKIP }, async () => {
+    const where = async (dev, query) => {
+        const { ctx, page, errors } = await open(dev, query);
+        try {
+            await addRuns(page);
+            await show(page, 'data');
+            const m = await page.evaluate(() => {
+                const c = document.querySelector('[data-key="graph"] canvas').getBoundingClientRect(), n = document.getElementById('graphNote').getBoundingClientRect();
+                return { top: c.top, bottom: c.bottom, h: c.height, noteTop: n.top, noteBottom: n.bottom, vh: innerHeight, inSpot: !!document.querySelector('[data-graph-spot] > .kit-graph > canvas') };
+            });
+            assert.deepEqual(errors, []);
+            return m;
+        } finally { await ctx.close(); }
+    };
+    for (const dev of ['phone', 'laptop']) {
+        const a = await where(dev, '');
+        assert.ok(a.inSpot && a.bottom <= a.noteTop + 1, dev + ': 그래프가 짚어 둔 자리(풀이 글 위)에 있음');
+        const want = Math.min(460, Math.max(240, 0.42 * a.vh));
+        assert.ok(Math.abs(a.h - want) <= 1, dev + ': 그래프 높이 ' + a.h + ' (바라는 값 ' + want.toFixed(1) + ')');
+    }
+    const b = await where('phone', 'spot=0');
+    assert.ok(!b.inSpot && b.top >= b.noteBottom - 1, '자리를 짚어 두지 않으면 카드 맨 아래(풀이 글 아래)');
+});
+
 test('공통 그래프를 안 불러온 페이지: 그래프 칸만 알림에 적히고 나머지 화면은 그대로', { skip: SKIP }, async () => {
     const { ctx, page, errors } = await open('tablet', 'nograph=1');
     try {
