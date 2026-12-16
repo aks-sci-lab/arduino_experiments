@@ -45,6 +45,26 @@ const ballCenters = () => frames.map(f => {
     return n > 20 ? { x: sx / n, y: sy / n, t: f.time } : null;
 });
 
+// 시험 쪽 2차 함수 맞춤 y = a + bt + ct² 의 c (페이지 계산과 따로 — t 를 가운데로 옮긴 정규 방정식)
+function quadC(ts, ys) {
+    const n = ts.length, tm = ts.reduce((a, b) => a + b, 0) / n;
+    let s2 = 0, s3 = 0, s4 = 0, sy = 0, suy = 0, su2y = 0;
+    for (let i = 0; i < n; i++) { const u = ts[i] - tm, u2 = u * u; s2 += u2; s3 += u2 * u; s4 += u2 * u2; sy += ys[i]; suy += u * ys[i]; su2y += u2 * ys[i]; }
+    return (n * (s2 * su2y - s3 * suy) - sy * s2 * s2) / (n * (s2 * s4 - s3 * s3) - s2 * s2 * s2);
+}
+const median = a => { const b = a.slice().sort((p, q) => p - q), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+// 찍힌 모든 장에서 '한 번 떨어지는 구간'(y 가 계속 커짐)마다 g (m/s², 10 mm/px). 0.4초 · 10장이 안 되는 토막은 뺌
+function fallGs(cs) {
+    const out = []; let seg = [];
+    const flush = () => { if (seg.length >= 10 && seg[seg.length - 1].t - seg[0].t >= 0.4) out.push(2 * quadC(seg.map(c => c.t), seg.map(c => c.y * 10)) / 1000); seg = []; };
+    for (const c of cs) {
+        if (c && c.y <= 560 && (!seg.length || c.y > seg[seg.length - 1].y + 0.5)) { seg.push(c); continue; }
+        flush(); if (c && c.y <= 560) seg.push(c);
+    }
+    flush();
+    return out;
+}
+
 async function record(P, ms) {
     await P.click('#cam-on');
     await P.waitForSelector('#cam-live:not([hidden])');
@@ -124,7 +144,7 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
 
         await P.fill('#pixel-to-mm', '10');
         const { start, cs } = await tapBall(P, 12);
-        const pts = await P.evaluate(() => dataPoints.map(d => ({ f: d.frameIndex, t: d.time })));
+        const pts = await P.evaluate(() => dataPoints.map(d => ({ f: d.frameIndex, t: d.time, y: d.y })));
         assert.equal(pts.length, 12);
         pts.forEach((p, j) => { assert.equal(p.f, start + j); assert.equal(p.t, fr.t[start + j], 't = 그 프레임의 실제 시각'); });
         if (SHOTS) { await P.evaluate(() => displayFrame(dataPoints[dataPoints.length - 1].frameIndex)); await P.locator('#canvas').scrollIntoViewIfNeeded(); await P.screenshot({ path: path.join(SHOTS, '3-points.png') }); }
@@ -132,8 +152,16 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         assert.deepEqual(await smallButtons(P), [], '폰 44px');
         await P.click('#btn-strobo');
         await P.click('.steps button[data-step=result]');
-        const g = Number(/g = 2c\s*([\d.]+)/.exec(await P.textContent('#fit-result'))[1]);
-        assert.ok(Math.abs(g - 9.8) < 1.0, '자유낙하 g ' + g + ' (프레임 시각으로)');
+        const g = Number(/g = 2c\s*(-?[\d.]+)/.exec(await P.textContent('#fit-result'))[1]);
+        // g 를 9.8 과 바로 견주지 않는 까닭 (2026-12-16, 자동 시험에서 g 2.5 로 실패): 누른 12장은 0.2초쯤의 짧은 구간이라
+        //  한 장의 그림과 그 장의 시각이 몇 ms 만 어긋나도 g 가 1 넘게, 한 장(16 ms)만큼 어긋나면 7쯤 움직임 (컴퓨터가 바쁠수록 잦음)
+        //  ① 페이지의 g = 같은 점(프레임 시각 · 누른 자리)으로 시험이 따로 맞춘 g → 계산과 '프레임의 실제 시각을 씀'을 확인
+        //  ② 프레임 시각이 정말 실제 시각인지는 긴 구간으로: 찍힌 모든 장에서 낙하 한 번(0.4초 넘게)마다 g, 그 가운데값이 9.8
+        const own = 2 * quadC(pts.map(p => p.t), pts.map(p => p.y * 10)) / 1000;
+        assert.ok(Math.abs(g - own) < 0.02, '자유낙하 g ' + g + ' = 같은 점으로 따로 맞춘 ' + own.toFixed(3));
+        const falls = fallGs(cs);
+        assert.ok(falls.length >= 2, '낙하 구간 ' + falls.length + '번');
+        assert.ok(Math.abs(median(falls) - 9.8) < 0.3, '프레임 시각으로 구한 g (낙하마다 ' + falls.map(v => v.toFixed(2)).join(' · ') + ')');
 
         // 2차원 운동: 같은 장면, 종류만 바꿔 g·vₓ
         await P.click('.steps button[data-step=purpose]');
@@ -142,9 +170,9 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         await P.click('#btn-strobo');
         await P.click('.steps button[data-step=result]');
         const fit2 = await P.textContent('#fit-result');
-        const g2 = Number(/g = −2c\s*([\d.]+)/.exec(fit2)[1]);
+        const g2 = Number(/g = −2c\s*(-?[\d.]+)/.exec(fit2)[1]);
         const vx = Number(/vₓ\)\s*([\d.]+) m\/s/.exec(fit2)[1]);
-        assert.ok(Math.abs(g2 - 9.8) < 1.0, '2차원 g ' + g2);
+        assert.ok(Math.abs(g2 - own) < 0.02, '2차원 g ' + g2 + ' = 같은 점으로 따로 맞춘 ' + own.toFixed(3));
         assert.ok(Math.abs(vx - 3) < 0.3, 'vₓ ' + vx);
 
         // 보내기: 실제 fps·프레임 시각·촬영 정보 (그림은 안 보냄)
@@ -162,8 +190,12 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
 
         // 노트북: 받은 회차로 g
         await L.waitForFunction(() => /📱 폰/.test(document.getElementById('view-who').textContent), null, { timeout: 15000 });
-        const gL = Number(/g = −?2c\s*([\d.]+)/.exec(await L.textContent('#fit-result'))[1]);
-        assert.ok(Math.abs(gL - 9.8) < 1.0, '노트북 g ' + gL);
+        const gL = Number(/g = −?2c\s*(-?[\d.]+)/.exec(await L.textContent('#fit-result'))[1]);
+        // 보낼 때 t 는 0.1 ms, 자리는 0.01 mm 로 반올림 → 노트북 g 는 '받은 점'으로 따로 맞춘 값과 견줌 (폰의 g 와는 반올림만큼 다름)
+        const sent = rows.map(r => { const d = JSON.parse(r.data), it = d.cols.indexOf('t'), iy = d.cols.indexOf('y'); return { t: d.rows.map(v => v[it]), y: d.rows.map(v => v[iy]) }; });
+        sent.forEach(s => { assert.equal(s.t.length, 12); s.t.forEach((t, j) => assert.ok(Math.abs(t - pts[j].t) <= 0.00005 + 1e-9, '받은 시각 = 폰의 프레임 시각(반올림)')); });
+        const sentG = sent.map(s => Math.abs(2 * quadC(s.t, s.y) / 1000));
+        assert.ok(sentG.some(v => Math.abs(gL - v) < 0.02), '노트북 g ' + gL + ' = 받은 점으로 따로 맞춘 ' + sentG.map(v => v.toFixed(3)).join(' · '));
 
         // 🔁 다시 찍기 → 새 회차
         await P.click('.steps button[data-step=data]');

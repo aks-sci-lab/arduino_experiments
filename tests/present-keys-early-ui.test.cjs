@@ -44,7 +44,8 @@ test('발표 보기: 옆 학생 화면이 다 열리기 전에도 키로 장을 
         const ready = () => F().evaluate(() => document.readyState);
 
         const r = await app.post({ action: 'createClass', ban: 5, mode: 'team', nTeams: 3, exp: 'rocket', stage: 1 });
-        await T.goto(ROOT + 'projects/class-teacher.html#class=' + r.space + '&view=present');
+        // 바깥 페이지의 load 는 안쪽 학생 화면의 load 까지 기다림 → 그림을 붙잡은 동안에는 오지 않을 수 있으므로 load 를 기다리지 않고 엶
+        await T.goto(ROOT + 'projects/class-teacher.html#class=' + r.space + '&view=present', { waitUntil: 'domcontentloaded' });
         await T.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 15000 });
         const first = await slide();
         assert.ok(first, '설명 첫 장');
