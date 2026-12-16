@@ -1,6 +1,6 @@
 # 공통 부품 쓰는 법 (`js/kit/`, `css/kit.css`)
 
-리빌딩 1단계(2026-12-11~)에서 만드는, 모든 화면이 함께 쓰는 부품이다. 지금은 **팝업 · 알림 · 끌어 놓기 · 회차 목록(CSV)**이 있다. 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)를 쓴다.
+리빌딩 1단계(2026-12-11~)에서 만드는, 모든 화면이 함께 쓰는 부품이다. 지금은 **팝업 · 알림 · 끌어 놓기 · 회차 목록(CSV) · 실험 틀(블록)**이 있다. 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)를 쓴다.
 새 화면과 새 코드는 브라우저 기본 알림 창(`alert`·`confirm`·`prompt`) 대신 이 부품을 쓴다. 예전 화면은 실험 틀로 옮길 때 바꾼다.
 부품을 손으로 써 보는 곳은 **부품 모아 보기** `projects/kit-demo.html` 이다(아래 '부품 모아 보기').
 
@@ -13,6 +13,7 @@
 <script src="../js/kit/popup.js"></script>
 <script src="../js/kit/drag.js"></script>   <!-- 끌어 놓기를 쓰는 화면만 -->
 <script src="../js/kit/runs.js"></script>   <!-- 회차 목록 · CSV 를 쓰는 화면만 (popup.js 다음에) -->
+<script src="../js/kit/frame.js"></script>  <!-- 실험 틀을 쓰는 보고서 실험만 (lab-ui.js · popup.js 다음에) -->
 ```
 
 ## 팝업 — 고르기 · 확인 · 입력
@@ -135,6 +136,42 @@ list.set(runs);   // 회차가 바뀔 때마다
 - `=` `+` `-` `@` 로 시작하는 글은 표 프로그램이 수식으로 읽지 않게 앞에 `'` 를 붙여 내보내고, 읽을 때 뗀다(숫자는 그대로).
 - `csv.onImport(표, 파일 이름)` 은 넣은 개수를 돌려준다. 이 실험의 파일이 아니면 까닭을 글로 돌려주면 경고 알림으로 보인다. 첫 줄 이름(`label`)은 예전에 내려받은 파일과 같게 둔다(예전 파일도 읽히게).
 
+## 실험 틀 · 블록 — 보고서 실험의 뼈대 (`js/kit/frame.js`)
+
+보고서 실험 페이지의 뼈대를 틀이 그린다: **머리 한 줄**(← 메인 · 제목 · 보내기 상태 · 내 자리) → **단계 탭**(한 줄, 길면 탭 줄만 옆으로 넘김) → 단계 내용 → **이전 · 다음 단추 줄**(내용이 짧아도 길어도 화면 아래 같은 자리, 다음 단추는 오른쪽). 페이지에는 그 실험만의 내용을 일곱 단계 안에 **블록**으로 적는다.
+
+```html
+<main data-lab="vrocket">
+    <h1>🚀 발포 비타민 로켓</h1>                      <!-- 없으면 실험 목록의 그림 글자 + 이름 -->
+    <section data-step="purpose">
+        <div class="card" data-block="text" data-key="look">…</div>
+        <div class="card" data-block="text" data-key="ask">…</div>
+    </section>
+    … theory · materials · procedure · data · result · conclusion (일곱 단계 모두, 이 순서로)
+</main>
+<script>
+var lab = LabKit.frame({
+    exp: 'vrocket',                                          // 없으면 data-lab 값
+    steps: { flows: true, defaultFlow: 'hd', onShow: s => { } },   // LabUI.initSteps 에 그대로 (key 는 실험 이름)
+    share: { getItems, onIncoming, … },                      // 있으면 ClassShare.init 에 (exp · 띠 자리 · getStep 은 틀이 채움)
+    report: { sections, hdSections, … },                     // 있으면 ReportAI.init 에
+    layout: { order: { data: ['runs', 'timer'] }, hide: ['look'] },   // 단계 안에서 순서 바꾸기 · 숨기기
+});
+</script>
+```
+
+- **블록 약속**: 단계(`section[data-step]`) 바로 아래에는 블록만 둔다. 블록에는 종류 `data-block` 과 **이름표** `data-key`(영문 소문자 · 숫자 · 붙임표, 페이지 안에서 하나뿐)를 붙인다. 이름표는 바꾸지 않는다 — 순서를 바꾸거나 숨겨도 자료는 이 이름으로 이어진다.
+- **블록 종류**는 `LabKit.block('이름', { kind, side, label, render(el, ctx) })` 로 더한다. 기본은 `text`(글 · 그림 칸, 숨길 수 있음)와 `tool`(측정 도구, 꼭 있음) 둘이고, 나머지 기본 블록(물음 칸 · 변인 카드 · 측정 표 · 그래프 · 회차 목록 · 결과 견주기 · 보고서 항목)은 다음 PR 에서 더한다.
+  - `kind`: `must` 꼭 있는 블록(옮길 수는 있어도 숨길 수 없음) · `optional` 숨길 수 있는 블록 · `extra` 골라 넣는 블록. 숨길 수 있는 종류라도 그 블록에 `data-must` 를 붙이면 숨길 수 없다(안전 수칙 등).
+  - `side`: 넓은 가로 화면의 두 칸에서 설 자리. `main` 왼쪽 · `side` 오른쪽 · `wide` 두 칸 위나 아래에 길게. 블록 하나만 `data-side` 로 바꿀 수 있다. 오른쪽 칸 블록이 하나도 없는 단계는 한 줄로 놓인다.
+  - `render(el, ctx)`: 틀이 블록을 놓은 뒤 한 번 부른다. `ctx = { exp, key, step, lab, options }` (`options` 는 `LabKit.frame({ blocks: { 이름표: { … } } })` 에 적은 것). 블록 하나가 오류를 내도 나머지 화면은 그대로 그린다.
+- **순서 바꾸기 · 숨기기**(`layout`): 단계 안에서만 옮긴다(다른 단계로는 옮기지 않음). 목록에 적힌 것이 먼저, 안 적힌 것은 페이지에 적힌 순서로 뒤에 놓인다. 숨긴 블록은 화면에서 빠지지만 문서에는 남는다(`.kit-off`). 지금은 코드의 목록만 읽는다 — 선생님이 화면에서 바꾸는 편집은 5단계에서 붙인다.
+- **약속을 어긴 곳**은 `lab.problems` 에 글로 쌓이고 콘솔에 한 번 찍힌다(화면은 되는 데까지 그림): 단계가 일곱 개가 아님, 이름표가 없거나 겹침, 모르는 블록 종류, 단계 밖에 놓인 것, 꼭 있는 블록을 숨기려 함, 다른 단계의 블록을 옮기려 함. 틀로 옮긴 페이지의 시험은 `lab.problems` 가 비어 있는지 본다.
+- 틀이 만드는 것은 예전 페이지가 손으로 적던 것과 같은 모양이다(`nav.steps` · `section.step-panel` · `.step-next` · `.lab-split`). 그래서 단계 열기(수업) · 진행 방법(가설연역) · 작은 탭(`data-subtab`) · 설명 장 답 가리기(`data-lesson-answer`) · 발표 보기 · 크게 보기가 그대로 움직인다.
+- 돌려받는 것: `lab.problems` · `lab.blocks('data')` · `lab.block('timer')` → `{ key, type, step, kind, side, hidden, el }` · `lab.slot('status' | 'seat' | 'bar')`(머리의 보내기 상태 · 내 자리 · 수업 띠 자리) · `lab.layout()` · `lab.show('data')` · `lab.current()` · `lab.share` · `lab.report` · `lab.stepper`.
+- 틀 페이지 안의 단추 · 카드(`.card`) · 소제목(`h2`) 기본 모양도 `css/kit.css` 가 정한다(실험마다 따로 그리지 않게). 종류가 정해진 단추(탭 · 고르기 · 부품)는 자기 규칙이 이긴다.
+- 아직 틀을 쓰는 실험 페이지는 없다. 3단계에서 발포 비타민 로켓(고등)을 먼저 옮기고, 선생님 승인 뒤 나머지를 옮긴다. '내 자리'를 머리의 단추와 팝업으로 바꾸는 일도 그때 한다(지금은 수업 띠가 머리 아래 `lab.slot('bar')` 에 예전 모양으로 들어감).
+
 ## 이 부품으로 옮길 곳 (아직 옮기지 않음)
 
 같은 시안으로 페이지마다 따로 만든 팝업 · 알림이 있다. 모양(폭 560px · 둥근 모서리 22px · 줄 52px · 어두운 알림)은 이 부품과 같고 코드만 따로다. 그 화면을 고칠 때 이 부품으로 바꾼다.
@@ -161,7 +198,7 @@ list.set(runs);   // 회차가 바뀔 때마다
 
 ## 시험
 
-- 계산: `tests/kit-popup.test.cjs` · `tests/kit-drag.test.cjs` · `tests/kit-runs.test.cjs`, 화면(기기 네 종류): `tests/kit-popup-ui.test.cjs` · `tests/kit-drag-ui.test.cjs` · `tests/kit-runs-ui.test.cjs`. 화면 사진은 `KIT_SHOTS=<폴더> node --test tests/kit-drag-ui.test.cjs`.
+- 계산: `tests/kit-popup.test.cjs` · `tests/kit-drag.test.cjs` · `tests/kit-runs.test.cjs` · `tests/kit-frame.test.cjs`, 화면(기기 네 종류): `tests/kit-popup-ui.test.cjs` · `tests/kit-drag-ui.test.cjs` · `tests/kit-runs-ui.test.cjs` · `tests/kit-frame-ui.test.cjs`(시험용 페이지 `tests/fixtures/frame/sample.html` — 사이트에는 올라가지 않음). 화면 사진은 `KIT_SHOTS=<폴더> node --test tests/kit-drag-ui.test.cjs`.
 - 부품 모아 보기: `tests/kit-demo.test.cjs`(페이지 규칙 — 불러오는 순서 · 걸지 않음 · 저장하지 않음) · `tests/kit-demo-ui.test.cjs`(기기 네 종류에서 진짜 페이지를 열어 세 탭을 한 번씩 써 봄). 진짜 페이지를 여는 법: `K.openKit(browser, 기기, { path: 'projects/kit-demo.html' })`.
 - 알림이 떠 있는 채로 다음 것을 누르는 시험은 알림을 글로 찾는다(`page.locator('.kit-notice', { hasText })`) — 앞 장면의 알림이 6초까지 남아 있다.
 - 끌어 놓기를 쓰는 화면 시험: `tests/kit-page.cjs` 의 `hand`(폰 · 태블릿은 진짜 터치 입력, 노트북 · 전자칠판은 마우스) · `glide`(누른 채 여러 걸음으로 움직임). 손끝이 화면 밖이거나 가장자리(56px)면 화면이 밀리니, 끌 곳을 화면 가운데에 두고 시험한다.
