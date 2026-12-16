@@ -281,6 +281,20 @@
             nav.scrollLeft = Math.max(0, Math.min(left, nav.scrollWidth - nav.clientWidth));
         }
         tabIntoView();
+        // 좁은 화면: 진행 방법은 지금 고른 것 하나만 머리에 보이고(css/kit.css), 누르면 팝업에서 고름 → 머리가 한 줄로
+        var choosing = false;
+        root.addEventListener('click', function (e) {
+            var b = !choosing && e.target.closest ? e.target.closest('.kit-head .flow-pick button[data-flow]') : null;
+            if (!b || b.getAttribute('aria-pressed') !== 'true' || !win.LabKit || !win.LabKit.pick) return;
+            if (!win.matchMedia || !win.matchMedia('(max-width: 639px)').matches) return;
+            var all = kids(b.parentNode).filter(function (x) { return x.tagName === 'BUTTON' && x.hasAttribute('data-flow'); });
+            win.LabKit.pick('진행 방법', all.map(function (x) { return { label: x.textContent.trim(), detail: x.title || '', value: x.getAttribute('data-flow') }; })).then(function (v) {
+                var to = v == null ? null : all.filter(function (x) { return x.getAttribute('data-flow') === v; })[0];
+                if (!to || to === b) return;
+                choosing = true;   // 아래 누름이 이 듣개로 다시 올라와 팝업을 또 열지 않게
+                try { to.click(); } finally { choosing = false; }   // 단계 부품(js/lab-ui.js)의 고르기를 그대로 누름
+            });
+        });
         if (problems.length && win.console && win.console.error) win.console.error('실험 틀 약속을 어긴 곳 ' + problems.length + '개:\n- ' + problems.join('\n- '));
         root._kitFrame = api;
         return api;

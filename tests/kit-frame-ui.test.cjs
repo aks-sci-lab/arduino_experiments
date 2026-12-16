@@ -217,9 +217,24 @@ for (const dev of ['phone', 'laptop']) {
             let m = await measure(page);
             assert.ok(m.scrollW <= m.vw);
             assert.ok(m.h1.w >= 120, '제목이 눌려 사라지지 않음 (' + m.h1.w + ')');
-            if (dev === 'laptop') assert.ok(m.head.h <= 56, '넓은 화면: 고르기까지 한 줄');
-            await page.click('.flow-pick button[data-flow="hd"]');
+            assert.ok(m.head.h <= 56, '고르기까지 머리 한 줄 (' + m.head.h + ')');
+            if (dev === 'laptop') await page.click('.flow-pick button[data-flow="hd"]');
+            else {
+                // 좁은 화면: 지금 고른 방법 하나만 알약으로 보이고, 누르면 팝업에서 고름
+                assert.deepEqual(await page.$$eval('.kit-head > .flow-pick button', bs => bs.map(b => b.dataset.flow + ':' + (b.getBoundingClientRect().width > 40))), ['report:true', 'hd:false']);
+                const chip = await page.evaluate(() => { const r = document.querySelector('.flow-pick button[aria-pressed="true"]').getBoundingClientRect(); return { h: r.height, r: r.right, vw: innerWidth }; });
+                assert.ok(chip.h >= 44 && chip.r <= chip.vw, '알약 44px, 화면 안 ' + JSON.stringify(chip));
+                await page.click('.flow-pick button[aria-pressed="true"]');
+                await K.shown(page);
+                assert.deepEqual(await page.$$eval('.kit-popup .kit-item', is => is.map(i => i.querySelector('.kit-item-label, b, span').textContent.trim())), ['📋 7단계', '🔍 가설연역']);
+                await shot(page, dev, 'flow-pick-popup');
+                await page.locator('.kit-popup .kit-item', { hasText: '가설연역' }).click();
+                await K.gone(page);
+                assert.equal(await page.getAttribute('.flow-pick button[data-flow="hd"]', 'aria-pressed'), 'true');
+            }
             await K.frames(page);
+            m = await measure(page);
+            assert.ok(m.head.h <= 56, '방법을 바꾼 뒤에도 머리 한 줄 (' + m.head.h + ')');
             assert.deepEqual(await page.$$eval('nav.steps button', b => b.map(x => x.textContent)), ['①문제 인식', '②가설 설정', '③탐구 설계', '④탐구 수행', '⑤자료 해석', '⑥결론 도출']);
             for (const step of ['problem', 'design', 'perform', 'conclude']) {
                 await show(page, step);

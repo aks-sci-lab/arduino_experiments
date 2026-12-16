@@ -215,6 +215,17 @@ html.kit-framed .cs-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)
 .kit-head-slot:empty, .kit-bar:empty { display: none; }
 .kit-head-status { color: var(--c-ok-text, #1e6b34); font-size: var(--fs-sm, .875rem); font-weight: 600; white-space: nowrap; }
 .kit-lab > .kit-head > .flow-pick { flex: 0 0 auto; margin: 0; }
+/* 좁은 화면: 머리는 늘 한 줄. 진행 방법은 지금 고른 것 하나만 알약으로 보이고 누르면 팝업에서 고름(js/kit/frame.js), 보내기 상태는 자리가 모자라면 줄임(…) */
+@media (max-width: 639px) {
+    .kit-lab > .kit-head { flex-wrap: nowrap; }
+    .kit-lab > .kit-head > h1 { flex: 1 1 0; }
+    .kit-lab > .kit-head > .kit-head-status { flex: 0 1 auto; min-width: 0; }
+    .kit-lab > .kit-head > .kit-head-status > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .kit-lab > .kit-head > .flow-pick { flex-wrap: nowrap; }
+    .kit-lab > .kit-head > .flow-pick .flow-pick-label, .kit-lab > .kit-head > .flow-pick button[aria-pressed="false"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .kit-lab > .kit-head > .flow-pick button[aria-pressed="true"] { min-height: 44px; padding: 0 12px; border-radius: 22px; background: var(--c-card, #fff); border-color: var(--c-line, #e3e7ec); color: var(--c-text, #1f2933); font-weight: 600; white-space: nowrap; }
+    .kit-lab > .kit-head > .flow-pick button[aria-pressed="true"]::after { content: " ▾"; color: var(--c-muted, #5f6b7a); }
+}
 /* 단계 탭: 한 줄 알약. 화면보다 길면 탭 줄만 옆으로 넘김(페이지는 옆으로 움직이지 않음) */
 .kit-lab > nav.kit-steps {
     display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
