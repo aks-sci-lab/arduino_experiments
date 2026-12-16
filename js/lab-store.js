@@ -44,9 +44,18 @@
     var CELL_MAX = 45000;
     var SUMMARY_KEYS = 20, PLANCK_POINTS = 500;
     var JOIN_DAYS = 2;               // 수업 코드만으로 찾을 수 있는 기간 (규칙도 이 기간 뒤 읽기를 막음 — 코드는 99만 개라 훑기 쉬움). QR·링크는 수업이 지워질 때까지
-    var GENERIC_EXPS = { idealgas: 1, accel: 1, env: 1, light: 1, uv: 1, phoneaccel: 1, malus: 1, eminduction: 1, freefall: 1, nano: 1, heartrate: 1, qdot: 1, rocket: 1, thermal: 1, vrocket: 1 };   // qdot: 퀀텀닷 용액(PR #120), rocket: 필름통 로켓(가족 행사), thermal: 열평형 실험(큰 비커·작은 비커), vrocket: 발포 비타민 로켓(고등, 가설 검증)
-    var CLASS_EXPS = { planck: 1, pendulum: 1, training: 1 };   // training: 교사 연수(설명 장·응답만, 측정 자료 없음)
-    Object.keys(GENERIC_EXPS).forEach(function (k) { CLASS_EXPS[k] = 1; });
+    /* 실험 목록은 js/class-cloud.js 의 EXPS 한 곳에만 적는다 (리빌딩 2단계 ①, 2026-12-15 — 전에는 여기 GENERIC_EXPS · CLASS_EXPS 에도 따로 적어 새 실험마다 두 파일을 고쳤음).
+       브라우저에서는 이 파일이 class-cloud.js 보다 먼저 실리므로 실릴 때가 아니라 쓸 때 읽는다.
+       class-cloud.js 를 싣지 않는 페이지(projects/ble-explorer.html)는 수업 · 조 공유를 쓰지 않는다 (페이지 검사: tests/exp-registry.test.cjs) */
+    var expTable = null;
+    function expList() {
+        if (expTable) return expTable;
+        var CCl = typeof self !== 'undefined' && self.ClassCloud ? self.ClassCloud : null;
+        if (!CCl && typeof module === 'object' && module.exports) { try { CCl = require('./class-cloud.js'); } catch (e) { CCl = null; } }
+        if (CCl && CCl.EXPS) expTable = CCl.EXPS;
+        return expTable || {};
+    }
+    function expRow(e) { var t = expList(); return typeof e === 'string' && Object.prototype.hasOwnProperty.call(t, e) ? t[e] : null; }
     var CUSTOM_EXP_RE = /^custom:[A-Za-z0-9_-]{1,40}$/;
     var DEV_EXPS = { heartrate: 1, facehr: 1 };
     // 보고서 AI (js/report-ai.js). 한도는 교사 화면이 셈 (규칙은 크기·필드만)
@@ -102,8 +111,11 @@
         if (v.pieceBase && /^(whole|half|quarter|powder)$/.test(String(v.pieceBase))) out.pieceBase = String(v.pieceBase);
         return out;
     }
-    function isClassExp(e) { return !!CLASS_EXPS[e] || CUSTOM_EXP_RE.test(e); }
-    function isGenericExp(e) { return !!GENERIC_EXPS[e] || CUSTOM_EXP_RE.test(e); }
+    // 수업을 만들 수 있는 실험 = 등록된 실험 모두 + 선생님이 만든 실험
+    function isClassExp(e) { return !!expRow(e) || CUSTOM_EXP_RE.test(e); }
+    // 공용 저장 형식(rows · labels · summary)으로 측정값을 받는 실험 = 저장 형식이 따로 있는 실험(own: 플랑크 · 진자)도, 측정값이 없는 실험(noData: 교사 연수)도 아닌 것
+    function isGenericExp(e) { var x = expRow(e); return !!(x && !x.own && !x.noData) || CUSTOM_EXP_RE.test(e); }
+    function genericExps() { var o = {}; Object.keys(expList()).forEach(function (k) { if (isGenericExp(k)) o[k] = 1; }); return o; }
 
     // ---------- 공간 ----------
     function randomChars(n) {
@@ -2058,7 +2070,7 @@
         return { csv: '\ufeff' + lines.join('\r\n') + '\r\n', rows: sorted.length };
     }
 
-    return {
+    var api = {
         AI: AI, aiCsv: aiCsv, reportCsv: reportCsv,
         VERSION: VERSION, TTL_DAYS: TTL_DAYS, SPACE_RE: SPACE_RE, JOIN_DAYS: JOIN_DAYS,
         demo: { on: DEMO_ON, handle: demoHandle, user: DEMO_TEACHER, classes: demoClasses },
@@ -2067,6 +2079,9 @@
         ensureUser: ensureUser, currentUser: currentUser, signInGoogle: signInGoogle, signOut: signOut, onUser: onUser, isTeacher: isTeacher,
         cleanTeamName: cleanTeamName, teamKey: teamKey, cleanSetup: cleanSetup, TEAM: TEAM,
         friendlyError: friendlyError, isNetworkError: isNetworkError,
-        toCsv: toCsv, csvCell: csvCell, isClassExp: isClassExp, isGenericExp: isGenericExp, GENERIC_EXPS: GENERIC_EXPS
+        toCsv: toCsv, csvCell: csvCell, isClassExp: isClassExp, isGenericExp: isGenericExp
     };
+    // 예전 이름: 공용 저장 실험 목록 — 읽을 때마다 실험 목록(EXPS)에서 만든다
+    Object.defineProperty(api, 'GENERIC_EXPS', { enumerable: true, get: genericExps });
+    return api;
 });

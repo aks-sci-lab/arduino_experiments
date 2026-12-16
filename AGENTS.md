@@ -43,7 +43,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - 모든 페이지는 `<meta name="viewport">` 바로 다음에 `css/lab-base.css`·`js/lab-ui.js`(defer 없이). 색·글꼴·간격은 그 변수만(`--c-primary` 등).
 - **실험 그래프는 공통 그래프 `js/lab-chart.js`(`LabChart.draw`)로** (2026-12-11 사용자 '그래프 기능을 따로 구현해 두고 필요할 때 호출해 쓰는 방식', '실험 저장소에는 공통 파일 사용을 허용'): `lab-ui.js` 바로 다음 줄에서 불러옴. 페이지마다 그리기 함수·Chart.js 를 새로 만들지 않음. 쓰는 법은 파일 맨 위 설명.
 - 375px 에서 가로 스크롤 없음, 단추 44px 이상(행사형 56px). 길게 스크롤하지 말고 작은 탭(`.subtabs`·`data-subtab`).
-- 조 공유·저장은 `ClassShare.init` 만 쓴다(저장소를 직접 부르지 않음). 새 실험 이름은 `js/class-cloud.js` `EXPS` 와 `js/lab-store.js` `GENERIC_EXPS` 를 함께.
+- 조 공유·저장은 `ClassShare.init` 만 쓴다(저장소를 직접 부르지 않음). 새 실험 이름은 `js/class-cloud.js` `EXPS` 한 곳에 한 줄만(저장소 · 예시 수업 · 편집 채팅이 거기서 읽음, `tests/exp-registry.test.cjs`).
 - 새 Firestore 칸: `expireAt`(+183일), 규칙, `firestore.indexes.json`(무료 요금제라 `ttl: false`), `tools/firestore-cleanup.cjs` 목록.
 - 새 화면·새 코드는 브라우저 기본 알림 창(`alert`·`confirm`·`prompt`) 대신 공통 부품의 팝업 · 알림(`LabKit`, `docs/kit.md`)을 쓴다.
 - 화면 문구·주석은 한국어.

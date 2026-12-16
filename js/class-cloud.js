@@ -15,10 +15,18 @@
     var CLASS_RE = /^\d{1,2}-\d{4}$/;
     var IDLE_MS = 5 * 60 * 1000;   // 이만큼 신호가 없으면 '쉬는 중'
 
-    // 실험별 페이지와 단계 이름
-    // 실험별 페이지와 단계 이름. 저장소 js/lab-store.js 의 CLASS_EXPS 와 같게 둔다.
-    //   ready: 그 페이지가 '?c=' 수업 참여(js/class-share.js)를 붙였는지. 실험 페이지를 붙인 세션이 true 로 바꾼다 (docs/class-share.md)
-    //   'custom:<실험 id>' 는 선생님이 만든 실험 (projects/custom-lab.html?id=…)
+    /* 실험 등록 — 한 곳 (리빌딩 2단계 ①, 2026-12-15). 새 실험은 아래 EXPS 에 한 줄만 더한다.
+       저장소(js/lab-store.js 의 isClassExp · isGenericExp), 예시 수업 목록(LabStore.demo.classes), 편집 채팅의 '🧪 이 실험 전체'(js/edit-chat.js)가 이 목록에서 저절로 만든다 (tests/exp-registry.test.cjs)
+         name · icon · page   이름 · 그림 글자 · 실험 페이지
+         steps                단계 이름 (STEPS7 = 보고서 7단계, DASH = 한 화면, 그 밖 = 그 실험만의 단계)
+         ready                그 페이지가 '?c=' 수업 참여(js/class-share.js)를 붙였는지 (docs/class-share.md)
+         flows                가설연역 6단계로도 진행할 수 있음
+         gate                 교사가 하나씩 여는 단계 (보고서 7단계가 아닌 실험만 적음)
+         team                 조 대신 팀 이름으로 입장 (가족 행사)
+         noData               측정값이 없음 (교사 연수)
+         own                  측정값 저장 형식이 따로 있음 (플랑크 · 진자). own 도 noData 도 아니면 공용 저장 형식(rows · labels · summary)
+         also                 같은 실험의 다른 페이지 (편집 채팅이 함께 고침)
+       'custom:<실험 id>' 는 선생님이 만든 실험 (projects/custom-lab.html?id=…) */
     var STEPS7 = { purpose: '1 목적', theory: '2 이론', materials: '3 준비물', procedure: '4 과정', data: '5 데이터', result: '6 결과', conclusion: '7 결론' };
     // 가설연역 6단계 (js/lab-ui.js 의 LabUI.FLOWS.hd 와 같은 키·이름). 수업 문서 flow: 'hd' 면 7단계 대신 이 단계로 (docs/inquiry-types-design.md)
     var STEPS_HD = { problem: '① 문제 인식', hypothesis: '② 가설 설정', design: '③ 탐구 설계', perform: '④ 탐구 수행', interpret: '⑤ 자료 해석', conclude: '⑥ 결론 도출' };
@@ -27,8 +35,8 @@
     function flowOf(f) { return f === 'hd' ? 'hd' : 'report'; }
     var DASH = { live: '측정 중', record: '기록', more: '안내' };
     var EXPS = {
-        planck: { name: 'LED 로 플랑크 상수 측정', icon: '💡', page: 'projects/planck-led.html', steps: STEPS7, ready: true, flows: true },
-        pendulum: { name: '스마트폰 진자 (노트북 분석)', icon: '⏱️', page: 'projects/pendulum-report.html', steps: STEPS7, ready: true, flows: true },
+        planck: { name: 'LED 로 플랑크 상수 측정', icon: '💡', page: 'projects/planck-led.html', steps: STEPS7, ready: true, flows: true, own: true },
+        pendulum: { name: '스마트폰 진자 (노트북 분석)', icon: '⏱️', page: 'projects/pendulum-report.html', steps: STEPS7, ready: true, flows: true, own: true, also: ['projects/pendulum-measure.html'] },
         idealgas: { name: '이상기체 상태 방정식 검증', icon: '🎈', page: 'projects/ideal-gas.html', steps: STEPS7, ready: true, flows: true },
         malus: { name: '말루스 법칙 실험', icon: '🕶️', page: 'projects/malus-law.html', steps: STEPS7, ready: true, flows: true },
         eminduction: { name: '전자기 유도 전압·전류 측정', icon: '🧲', page: 'projects/em-induction.html', steps: STEPS7, ready: true, flows: true },
@@ -40,7 +48,7 @@
         nano: { name: '아두이노 Nano 33 BLE Sense', icon: '🔷', page: 'projects/arduino-nano-lab.html', steps: DASH, ready: true },
         phoneaccel: { name: '스마트폰 가속도 센서 실험', icon: '📱', page: 'projects/phone-accelerometer.html', steps: DASH, ready: true },
         // 서버 9판부터 공용 저장에 heartrate. 숨 참기 탐구 회차는 kind 'breath' 자료 (js/heart-rate-breath.js)
-        heartrate: { name: '스마트폰 카메라 심박수 (숨 참기 탐구)', icon: '❤️', page: 'projects/heart-rate.html', steps: { live: '심박수 재기', breath: '숨 참기 탐구' }, ready: true },
+        heartrate: { name: '스마트폰 카메라 심박수 (숨 참기 탐구)', icon: '❤️', page: 'projects/heart-rate.html', steps: { live: '심박수 재기', breath: '숨 참기 탐구' }, ready: true, also: ['projects/data-lab.html'] },
         // 탄소 양자점 형광 (시료 하나 = 한 줄, 저장은 Firestore)
         qdot: { name: '탄소 양자점 형광 실험', icon: '🌈', page: 'projects/quantum-dot.html', steps: STEPS7, ready: true, flows: true },
         // 열평형 실험 (큰 비커·작은 비커, 무선 온도 센서 2대, 중3 기본 + 고2 심화, 7단계·가설연역)
@@ -80,6 +88,26 @@
         if (!g) return null;
         var n = stage == null || !isFinite(Number(stage)) ? g.length : Math.max(1, Math.min(g.length, Math.round(Number(stage))));
         return { gate: g, n: n, all: n >= g.length, keys: g.slice(0, n), cur: g[n - 1] };
+    }
+    /* 페이지 파일 이름('planck-led') ↔ 실험 (js/edit-chat.js 의 '🧪 이 실험 전체'가 씀)
+       pageExp: 그 페이지의 실험 이름. 단계를 여는 실험(설명 장이 있는 실험)이거나 페이지가 둘 이상인 실험만 — 한 화면 센서 실험 · 그 밖의 페이지는 ''
+       pageSiblings: 같은 실험의 다른 페이지들 */
+    function pageKey(p) { return String(p == null ? '' : p).replace(/[?#].*$/, '').replace(/^.*\//, '').replace(/\.html$/i, '').toLowerCase(); }
+    function expPages(exp) {
+        var e = Object.prototype.hasOwnProperty.call(EXPS, exp) ? EXPS[exp] : null;
+        return e ? [e.page].concat(e.also || []).map(pageKey) : [];
+    }
+    function pageExp(page) {
+        var p = pageKey(page), keys = Object.keys(EXPS);
+        if (!p) return '';
+        for (var i = 0; i < keys.length; i++) {
+            if ((gateSteps(keys[i]) || EXPS[keys[i]].also) && expPages(keys[i]).indexOf(p) >= 0) return keys[i];
+        }
+        return '';
+    }
+    function pageSiblings(page) {
+        var p = pageKey(page), exp = pageExp(p);
+        return exp ? expPages(exp).filter(function (x) { return x !== p; }) : [];
     }
 
     function normalizeClass(s) {
@@ -268,7 +296,7 @@
         normalizeClass: normalizeClass, isClassCode: isClassCode, splitGroups: splitGroups, groupFor: groupFor,
         studentUrl: studentUrl, readClassParam: readClassParam,
         studentState: studentState, submissionText: submissionText, checkCustom: checkCustom, agoText: agoText, stepName: stepName, summarize: summarize,
-        ping: ping, createClass: createClass, joinInfo: joinInfo, joinTeam: joinTeam, teamRelease: teamRelease, classInfo: classInfo, classSetup: classSetup, classStage: classStage, classDone: classDone, classLesson: classLesson, answerSave: answerSave, answerMine: answerMine, answerList: answerList, mediaSave: mediaSave, mediaGet: mediaGet, gateSteps: gateSteps, stageInfo: stageInfo, canFlow: canFlow, flowOf: flowOf, STEPS_HD: STEPS_HD, HD_OF: HD_OF, FLOW_NAMES: FLOW_NAMES, STAGE_ALL: STAGE_ALL, heartbeat: heartbeat, leaveSeat: leaveSeat, classStatus: classStatus,
+        ping: ping, createClass: createClass, joinInfo: joinInfo, joinTeam: joinTeam, teamRelease: teamRelease, classInfo: classInfo, classSetup: classSetup, classStage: classStage, classDone: classDone, classLesson: classLesson, answerSave: answerSave, answerMine: answerMine, answerList: answerList, mediaSave: mediaSave, mediaGet: mediaGet, gateSteps: gateSteps, stageInfo: stageInfo, pageExp: pageExp, pageSiblings: pageSiblings, expPages: expPages, canFlow: canFlow, flowOf: flowOf, STEPS_HD: STEPS_HD, HD_OF: HD_OF, FLOW_NAMES: FLOW_NAMES, STAGE_ALL: STAGE_ALL, heartbeat: heartbeat, leaveSeat: leaveSeat, classStatus: classStatus,
         myClasses: myClasses, classExport: classExport, deleteClass: deleteClass, reopenCode: reopenCode, expireText: expireText,
         boardStart: boardStart, boardMine: boardMine, boardLink: boardLink, boardList: boardList, boardEnd: boardEnd
     };

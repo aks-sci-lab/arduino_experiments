@@ -1,7 +1,7 @@
 /* 공통 부품 (리빌딩 1단계, 2026-12-11) — 팝업 · 알림 · 끌어 놓기 · 회차 목록
    쓰는 법은 docs/kit.md, 동작은 js/kit/popup.js · js/kit/drag.js · js/kit/runs.js. 색·글꼴·간격은 css/lab-base.css 변수만 쓴다.
-   - 팝업: 아래에서 올라오는 창. 고르기 · 확인 · 입력 (브라우저 기본 알림 창 대신)
-   - 알림: 아래에 잠깐 보이는 한 줄. 결과를 알려 주고, 지운 것은 '되돌리기' 단추로 되살림
+   - 팝업: 아래에서 올라오는 창(넓은 화면에서는 가운데에 뜨는 창). 고르기 · 확인 · 입력 (브라우저 기본 알림 창 대신)
+   - 알림: 아래에 잠깐 보이는 한 줄. 결과를 알려 주고, 지운 것은 '되돌리기' 단추로 되살림. 누르면 바로 닫힘
    - 끌어 놓기: 손잡이나 카드를 잡고 끌어 순서를 바꾸거나 다른 칸으로 옮김
    - 회차 목록: 저장한 회차를 옆으로 넘기는 카드 줄. 누르면 자세히(팝업), ⋯ 더 보기에서 CSV · 모두 지우기 */
 
@@ -83,6 +83,16 @@ html.kit-open { overflow: hidden; }   /* 팝업이 떠 있는 동안 뒤 화면�
 .kit-layer.closing .kit-popup { animation: kit-down .16s ease-in forwards; }
 .kit-layer.closing .kit-scrim { animation: kit-fade .16s ease-in reverse forwards; }
 
+/* 넓은 화면에서는 화면 가운데에 (2026-12-15 MCP 확인에서 찾음): 마우스를 쓰는 노트북 · 모니터(폭 1000px 이상)와 전자칠판(폭 1600px 이상).
+   맨 아래에 뜨면 누른 단추에서 멀어 시선이 흩어지고, 칠판에서는 맨 아래 가장자리라 손이 닿기 어렵다. 손가락으로 쓰는 태블릿은 아래에서 올라오는 창 그대로.
+   가운데 창에는 끌어 내리는 손잡이가 없다 — 바깥 누르기 · Esc · 뒤로 가기 · 단추로 닫는다. */
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine), (min-width: 1600px) {
+    .kit-layer { justify-content: center; }
+    .kit-popup { padding: 20px; border-radius: 22px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); animation: kit-pop .18s ease-out; }
+    .kit-handle { display: none; }
+    .kit-layer.closing .kit-popup { animation: kit-fade .16s ease-in reverse forwards; }
+}
+
 /* ---------- 알림 ---------- */
 .kit-notices {
     position: fixed; left: 0; right: 0; bottom: calc(var(--kit-notice-bottom, 16px) + env(safe-area-inset-bottom, 0px)); z-index: 1100;
@@ -97,7 +107,7 @@ html.kit-open .kit-notices { bottom: auto; top: calc(12px + env(safe-area-inset-
     display: flex; align-items: center; gap: 4px; padding: 0 8px 0 18px;
     background: var(--c-text, #1f2933); color: #fff; border-radius: 28px;
     font-size: .9375rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
-    pointer-events: auto; animation: kit-fade .15s ease-out;
+    pointer-events: auto; cursor: pointer; animation: kit-fade .15s ease-out;   /* 누르면 바로 닫힘 */
 }
 .kit-notice > span { padding: 10px 10px 10px 0; overflow-wrap: anywhere; }
 .kit-notice.warn { background: var(--c-err-text, #8a1c1c); }
@@ -184,6 +194,7 @@ html.kit-drag-on, html.kit-drag-on * { cursor: grabbing !important; -webkit-user
 @keyframes kit-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes kit-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
 @keyframes kit-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kit-pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
     .kit-scrim, .kit-popup, .kit-notice, .kit-layer.closing .kit-popup, .kit-layer.closing .kit-scrim, .kit-notice.closing { animation: none; }
     .kit-popup.settling { transition: none; }

@@ -8,6 +8,8 @@
 //   LabKit.popup({ title, text, body: 요소, items, actions: [{ label, value, kind: 'primary' | 'danger' }], dismiss })   → Promise<value | null>
 //   LabKit.notice('3회차를 지웠어요', { undo: 되살리는 함수 })   → { close() }   (아래에 잠깐 보이는 알림, 되돌리기 단추)
 // 팝업은 바깥을 누르거나 Esc, 손잡이를 아래로 끌어 내리면 닫힌다(null). dismiss: false 면 단추로만 닫힌다.
+// 팝업이 떠 있을 때 뒤로 가기(안드로이드 뒤로 단추 · 옆으로 쓸기)를 하면 페이지를 떠나지 않고 맨 위 팝업만 닫힌다 (끄려면 LabKit.backCloses = false).
+// 알림은 누르면 바로 닫히고, 되돌리기가 있는 알림은 한 번에 하나만 보인다(새로 뜨면 앞의 것은 닫힘).
 // 돌려받은 Promise 에는 close(값) 이 붙어 있어 코드에서 닫을 수 있다.
 (function (root, factory) {
     var kit = factory(root);
@@ -18,6 +20,7 @@
     var doc = win ? win.document : null;
     var CLOSE_MS = 160, NOTICE_MAX = 3, NOTICE_MS = 3000, NOTICE_UNDO_MS = 6000;
     var stack = [], notices = [], noticeBox = null, seq = 0;
+    var guard = { on: false, skip: 0, bound: false };   // 뒤로 가기 막이 (아래 '뒤로 가기')
 
     // ---- 계산만 하는 것 (브라우저 없이도 시험) ----
     // 고르기 항목: 글만 줘도 되고 { label, detail, value, danger, disabled } 로 줘도 됨. value 가 없으면 label
@@ -50,6 +53,40 @@
     }
     function remove(node) { if (node && node.parentNode) node.parentNode.removeChild(node); }
 
+    // ---- 뒤로 가기: 팝업이 떠 있으면 페이지를 떠나지 않고 맨 위 팝업만 닫음 ----
+    // 첫 팝업이 뜰 때 방문 기록에 같은 주소로 한 칸을 더해 두고(막이), 뒤로 가기(popstate)가 오면 팝업을 닫는다.
+    // 단추 · Esc · 바깥 누르기로 모두 닫히면 더해 둔 칸을 history.back() 으로 되물린다(그때 오는 popstate 는 세어 두었다 넘김).
+    // 팝업이 떠 있는 동안 페이지가 주소(#…)를 바꾸면 칸이 어긋나므로, 그런 화면은 먼저 LabKit.closeAll() 을 부른다.
+    function backOn() {
+        if (!win || !win.history || typeof win.history.pushState !== 'function') return false;
+        return !(win.LabKit && win.LabKit.backCloses === false);
+    }
+    function arm() {
+        if (guard.on || guard.skip || !backOn()) return;   // skip > 0: 되물리는 중 — 그 popstate 가 온 뒤에 다시 봄
+        if (!guard.bound) { guard.bound = true; win.addEventListener('popstate', onPop); }
+        try { win.history.pushState({ kitPopup: true }, ''); guard.on = true; } catch (e) { /* 막힌 곳(일부 미리보기 창)에서는 그냥 둠 */ }
+    }
+    function disarm() {
+        if (!guard.on) return;
+        guard.on = false; guard.skip++;
+        try { win.history.back(); } catch (e) { guard.skip--; }
+    }
+    function onPop() {
+        if (guard.skip > 0) { guard.skip--; if (stack.length) arm(); return; }   // 우리가 되물린 것
+        if (!guard.on) return;                                                    // 팝업과 상관없는 이동
+        guard.on = false;
+        var top = stack[stack.length - 1];
+        if (top && top.back() && stack.length) arm();   // 맨 위만 닫고, 아래에 팝업이 더 있으면 다시 막음. 단추로만 닫는 팝업은 그대로 둠(한 번 더 누르면 떠남)
+    }
+    // 새로 고친 뒤 막이 칸이 남아 있으면 되물림 (뒤로 가기를 두 번 눌러야 떠나는 일이 없게)
+    function tidyBack() {
+        try {
+            if (!backOn() || !win.history.state || win.history.state.kitPopup !== true) return;
+            if (!guard.bound) { guard.bound = true; win.addEventListener('popstate', onPop); }
+            guard.skip++; win.history.back();
+        } catch (e) { /* 무시 */ }
+    }
+
     // 팝업 하나를 띄움. build(api, box) 가 안을 채우고, 처음 초점을 줄 요소를 돌려줄 수 있음
     function open(o, build) {
         if (!doc || !doc.body) throw new Error('LabKit: 화면이 준비된 뒤에 불러 주세요');
@@ -65,13 +102,14 @@
         else box.setAttribute('aria-label', o.label || '팝업');
         if (o.text) box.appendChild(el('p', 'kit-text', o.text));
 
-        var api = { el: box, layer: layer, close: close, result: result };
-        function close(value, instant) {
+        var api = { el: box, layer: layer, close: close, result: result,
+            back: function () { if (!canDismiss || done) return false; close(null, false, true); return true; } };   // 뒤로 가기로 닫기
+        function close(value, instant, byBack) {
             if (done) return;
             done = true;
             var i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
             doc.removeEventListener('keydown', onKey, true);
-            if (!stack.length) doc.documentElement.classList.remove('kit-open');
+            if (!stack.length) { doc.documentElement.classList.remove('kit-open'); if (!byBack) disarm(); }
             if (instant || reduced()) remove(layer);
             else { layer.classList.add('closing'); setTimeout(function () { remove(layer); }, CLOSE_MS); }
             try { if (opener && opener.focus && doc.contains(opener)) opener.focus(); } catch (e) { /* 무시 */ }
@@ -120,6 +158,7 @@
         doc.body.appendChild(layer);
         doc.documentElement.classList.add('kit-open');
         stack.push(api);
+        arm();
         doc.addEventListener('keydown', onKey, true);
         try { (first || box).focus({ preventScroll: true }); if (first && first.select && o.select !== false) first.select(); } catch (e) { box.focus(); }
         result.close = close; result.el = box;
@@ -216,7 +255,7 @@
             doc.body.appendChild(noticeBox);
         }
         var n = el('div', 'kit-notice' + (o.kind === 'warn' ? ' warn' : '')), timer = null, closed = false;
-        var me = { el: n, close: close };
+        var me = { el: n, close: close, undo: typeof o.undo === 'function' };
         function close() {
             if (closed) return;
             closed = true; clearTimeout(timer);
@@ -229,6 +268,10 @@
             b.addEventListener('click', function () { if (closed) return; close(); o.undo(); });
             n.appendChild(b);
         }
+        // 알림(단추 밖)을 누르면 바로 닫힘 — 밑에 가려진 단추를 누르려고 기다리지 않게
+        n.addEventListener('click', function (ev) { if (!(ev.target.closest && ev.target.closest('button'))) close(); });
+        // 되돌리기는 가장 새 것 하나만: 앞의 되돌리기를 남겨 두면 그 뒤에 한 일을 무시하고 옛 모습으로 돌아가 버림
+        if (me.undo) notices.filter(function (x) { return x.undo; }).forEach(function (x) { x.close(); });
         while (notices.length >= NOTICE_MAX) notices[0].close();   // 한 번에 셋까지, 오래된 것부터 닫음
         notices.push(me); noticeBox.appendChild(n);
         var ms = noticeMs(o);
@@ -238,6 +281,8 @@
 
     // 떠 있는 팝업을 모두 닫음 (단계가 바뀌거나 수업이 끝났을 때)
     function closeAll() { stack.slice().reverse().forEach(function (a) { a.close(null, true); }); }
+
+    if (win && doc) tidyBack();
 
     return { popup: popup, confirm: confirmBox, info: infoBox, pick: pickBox, ask: askBox, notice: noticeBar, closeAll: closeAll,
         isOpen: function () { return stack.length > 0; },

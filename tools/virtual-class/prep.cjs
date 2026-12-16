@@ -1,4 +1,4 @@
-// 수업 전 선생님 준비(노트북 1366): 📖 수업 자료 편집 🤖 AI 로 설명 장 고치기 → 💾, ✏️ 실험 페이지 글 고치기(직접 + 🤖) → 💾
+// 수업 전 선생님 준비(노트북 1366): 📖 수업 자료 편집 🤖 AI 로 설명 장 고치기 → 💾, ✏️ 실험 페이지 글 고치기(직접 + 💬 AI 채팅) → 💾
 // 가짜 AI(Claude 흉내). 실제 키·실제 AI 답의 질은 확인 못 함.
 'use strict';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
@@ -75,17 +75,20 @@ async function prep(S, T, opt, shot) {
         await shot(T, '준비-4-페이지글-직접');
         await T.click('.pe-pop[open] [data-act="text"]');
     }
-    await T.click('#peAI'); await T.waitForSelector('.pe-ai[open]');
-    if (await T.isVisible('#peAiProv')) await T.selectOption('#peAiProv', 'claude').catch(() => {});
-    if (await T.isVisible('#peAiKey')) await T.fill('#peAiKey', 'sk-ant-FAKE-for-virtual-class');
-    await T.fill('#peAiReq', opt.peReq || '학생이 읽기 쉽게 긴 안내 글을 짧게');
-    await T.click('#peAiGo');
-    const ok = await T.waitForSelector('#peAiRes:not([hidden])', { timeout: 15000 }).then(() => true).catch(() => false);
-    out.peAi = ok ? (await T.textContent('#peAiRes')).replace(/\s+/g, ' ').slice(0, 400) : 'AI 고친 안이 안 뜸';
+    // 💬 AI 채팅으로 고치기 (js/edit-chat.js — 2026-12-14 에 옛 🤖 AI 창 `.pe-ai` 를 대신함). 범위는 처음 그대로 '📄 이 페이지'
+    await T.waitForFunction(() => !!window.EditChat, null, { timeout: 15000 });
+    await T.click('#peAI'); await T.waitForSelector('.pe-chat:not([hidden])', { timeout: 8000 });
+    await T.evaluate(() => { const d = document.getElementById('peAiSet'); if (d) d.open = true; });
+    await T.selectOption('#peAiProv', 'claude').catch(() => {});
+    await T.fill('#peAiKey', 'sk-ant-FAKE-for-virtual-class');
+    await T.fill('#peChatIn', opt.peReq || '학생이 읽기 쉽게 긴 안내 글을 짧게');
+    await T.click('#peSend');
+    const ok = await T.waitForSelector('.pe-card:not(.done)', { timeout: 15000 }).then(() => true).catch(() => false);
+    out.peAi = ok ? (await T.textContent('.pe-card:not(.done)')).replace(/\s+/g, ' ').slice(0, 400) : 'AI 고친 안이 안 뜸: ' + (await T.textContent('#peLog').catch(() => '')).replace(/\s+/g, ' ').slice(-200);
     await shot(T, '준비-5-페이지글-AI안');
-    if (ok) await T.click('#peAiApply', { timeout: 3000 }).catch(() => {});
-    if (await T.isVisible('.pe-ai[open]')) { await T.keyboard.press('Escape'); await T.waitForTimeout(300); }
-    if (await T.isVisible('.pe-ai[open]')) await T.evaluate(() => document.querySelector('.pe-ai[open]').close());
+    if (ok) await T.click('.pe-card:not(.done) [data-go="apply"]', { timeout: 3000 }).catch(() => {});
+    out.peCount = (await T.textContent('#peCount').catch(() => '')).replace(/\s+/g, ' ').trim();
+    if (await T.isVisible('.pe-chat:not([hidden])')) { await T.click('#peChatX').catch(() => {}); await T.waitForTimeout(300); }
     await T.click('#peSave'); await T.waitForFunction(() => /저장했어요/.test(document.getElementById('peMsg').textContent), null, { timeout: 10000 }).catch(() => {});
     out.peMsg = (await T.textContent('#peMsg')).trim();
     await shot(T, '준비-6-페이지글-저장');
