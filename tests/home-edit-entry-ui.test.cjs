@@ -1,5 +1,5 @@
 // ✏️ 메인 화면에서 편집 시작 (2026-12-15 선생님 "편집 기능을 메인 메뉴부터 출발할 수 있게"):
-// 교사 화면 첫 줄 '✏️ 화면 편집' 카드 — 구글 로그인한 선생님만·폰에서는 숨김 → 팝업 '무엇을 고칠까요?' → 📖 설명 장(수업 자료 편집) / ✏️ 실험 페이지 → 실험 고르기 → ?pedit=1
+// 교사 화면 첫 줄 '✏️ 화면 편집' 카드 — 구글 로그인한 선생님만·폰에서는 숨김 → 누르면 편집 모드(12-16 선생님) → 실험 카드 → 그 페이지 ?pedit=1, 띠의 📖 설명 장
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
@@ -14,7 +14,7 @@ const fakeFirebase = user => `window.firebase = {
   firestore() { return { collection() { return { doc() { return { get: async () => ({ exists: true, data: () => ({ isTeacher: true }) }) }; }, where() { return this; }, orderBy() { return this; }, limit() { return this; }, get: async () => ({ docs: [], forEach() {}, empty: true, size: 0 }) }; } }; }
 };`;
 
-test('메인 화면 ✏️ 화면 편집: 로그인한 선생님만 · 폰 숨김 · 팝업으로 편집 화면까지', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+test('메인 화면 ✏️ 화면 편집: 로그인한 선생님만 · 폰 숨김 · 편집 모드에서 누른 실험부터 편집', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
     const stat = http.createServer((req, res) => {
         const p = path.join(ROOT_DIR, decodeURIComponent(new URL(req.url, 'http://x').pathname));
         fs.readFile(p, (e, d) => { if (e) { res.writeHead(404); return res.end(); }
@@ -55,23 +55,28 @@ test('메인 화면 ✏️ 화면 편집: 로그인한 선생님만 · 폰 숨�
         const box = await L.evaluate(() => { const a = document.querySelector('.act-main').getBoundingClientRect(), e = document.getElementById('editEntry').getBoundingClientRect(); return { sameRow: Math.abs(a.top - e.top) < 2, h: e.height }; });
         assert.ok(box.sameRow, '수업 진행 화면과 한 줄'); assert.ok(box.h >= 44);
         if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await L.screenshot({ path: path.join(SHOTS, '1-메인-편집-카드.png') }); }
-        // 팝업: 무엇을 고칠까요? → 실험 페이지 → 실험 고르기 → ?pedit=1
+        // 누르면 편집 모드: 띠 · 카드 점선 · 실험 카드 → 그 실험 페이지 ?pedit=1 (실험 수업 팝업은 안 뜸)
         await L.click('#editEntry');
-        await L.waitForSelector('.kit-popup', { state: 'visible' });
-        assert.match(await L.textContent('.kit-popup'), /무엇을 고칠까요[\s\S]*수업 설명 장[\s\S]*실험 페이지/);
-        if (SHOTS) { await L.waitForTimeout(400); await L.screenshot({ path: path.join(SHOTS, '2-무엇을-고칠까요.png') }); }
-        await L.click('.kit-popup >> text=✏️ 실험 페이지');
-        await L.waitForFunction(() => /어느 실험 페이지/.test(document.body.textContent));
-        const labels = await L.$$eval('.kit-popup .kit-item', l => l.map(b => b.textContent));
-        assert.ok(labels.some(t => /플랑크/.test(t)) && labels.some(t => /양자점/.test(t)), labels.join(' | '));
-        assert.equal(labels.filter(t => /조도 센서|자외선 센서/.test(t)).length, 0, '같은 페이지(환경 센서)는 한 번만');
-        if (SHOTS) { await L.waitForTimeout(400); await L.screenshot({ path: path.join(SHOTS, '3-실험-고르기.png') }); }
-        await Promise.all([L.waitForURL(/planck-led\.html\?pedit=1$/), L.click('.kit-popup >> text=LED 로 플랑크 상수 측정')]);
+        await L.waitForSelector('#editBar:not([hidden])');
+        assert.equal(await L.getAttribute('#editEntry', 'aria-pressed'), 'true');
+        assert.match(await L.textContent('#labsLead'), /편집할 실험 카드/);
+        if (SHOTS) { await L.waitForTimeout(600); await L.screenshot({ path: path.join(SHOTS, '2-편집-모드.png') }); }
+        await Promise.all([L.waitForURL(/planck-led\.html\?pedit=1$/), L.click('#labsList a[href="projects/planck-led.html"]')]);
+        assert.equal(await L.evaluate(() => sessionStorage.getItem('home-edit:v1')), '1');
+        // 돌아오면 편집 모드 그대로 → 끝내기 → 카드는 원래대로 실험 수업 팝업
+        await L.goBack(); await L.waitForSelector('#editBar:not([hidden])');
+        await L.click('#editDone');
+        assert.equal(await L.isVisible('#editBar'), false);
+        await L.click('#labsList a[href="projects/planck-led.html"]');
+        await L.waitForSelector('#expSheet:not([hidden])');
         // 📖 설명 장 → 수업 자료 편집 화면
         const L2 = await open({ viewport: { width: 1366, height: 800 } }, T, 'L2');
         await L2.waitForSelector('#editEntry:not([hidden])');
         await L2.click('#editEntry');
-        await Promise.all([L2.waitForURL(/projects\/lesson-editor\.html$/), L2.click('.kit-popup >> text=📖 수업 설명 장')]);
+        await Promise.all([L2.waitForURL(/projects\/lesson-editor\.html$/), L2.click('#editBar >> text=📖 수업 설명 장')]);
+        // 로그인 안 한 화면에서는 편집 모드가 켜지지 않음 (같은 탭 기억이 있어도)
+        await N.evaluate(() => { sessionStorage.setItem('home-edit:v1', '1'); window.homeEdit.auth(); });
+        assert.equal(await N.isVisible('#editBar'), false);
         assert.deepEqual(errors.filter(e => !/planck|lesson-editor/i.test(e)), []);
     } finally { await browser.close(); stat.close(); }
 });
