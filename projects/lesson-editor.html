@@ -99,7 +99,9 @@
             </span>
         </div>
         <label class="le-field">무엇을 고칠까요?
-            <textarea id="aiReq" rows="3" maxlength="1500" placeholder="예: 이 장을 80자 안으로 줄이고, 긴 설명은 선생님용으로 옮겨 줘"></textarea></label>
+            <textarea id="aiReq" rows="3" maxlength="1500" placeholder="예: 이 장을 80자 안으로 줄이고, 긴 설명은 선생님용으로 옮겨 줘 (캡처한 화면은 Ctrl+V 로 붙여요)"></textarea></label>
+        <!-- 📷 화면 사진 (2026-12-16 선생님 "편집기 ai 프롬프트에 사진 캡쳐해서 붙여넣을 수 있어?"): 붙여넣기 · 파일 고르기, 4장까지, AI 에게만 보내고 저장하지 않음 -->
+        <div class="le-photos"><button type="button" id="aiPhoto" class="le-btn">📷 화면 사진</button><input type="file" id="aiPhotoIn" accept="image/png,image/jpeg,image/webp" multiple hidden><span class="le-thumbs" id="aiThumbs"></span></div>
         <div class="le-chips" id="aiChips" aria-label="자주 하는 부탁"></div>
         <details id="aiSet" class="le-aiset">
             <summary id="aiSetSum">🔑 AI 설정</summary>

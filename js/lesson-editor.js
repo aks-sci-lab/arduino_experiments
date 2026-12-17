@@ -630,7 +630,9 @@
         ai.busy = true; $('aiGo').disabled = true; $('aiFix').disabled = true; $('aiApply').disabled = true;
         aiShow('ask'); $('aiMsg').textContent = '⏳ AI 가 고친 안을 쓰는 중… (10~60초)';
         var exp = st.exp, stage = st.stage, sel = st.sel, scope = ai.scope;
-        return RA.callAI({ provider: aiProv(), model: $('aiModel').value.trim(), key: aiKey(), system: pr.system, user: pr.user, maxTokens: pr.maxTokens, timeoutMs: 150000 }).then(function (r) {
+        var imgs = (ai.imgs || []).map(function (im) { return { mime: im.mime, data: im.data }; });
+        var user = imgs.length ? pr.user + '\n\n(선생님이 화면 사진 ' + imgs.length + '장을 함께 보냈어요. 사진에 동그라미·화살표 같은 표시가 있으면 그곳이 고칠 곳이에요. 사진 속 글을 장 목록에서 찾아 고쳐요.)' : pr.user;
+        return RA.callAI({ provider: aiProv(), model: $('aiModel').value.trim(), key: aiKey(), system: pr.system, user: user, images: imgs, maxTokens: pr.maxTokens, timeoutMs: 150000 }).then(function (r) {
             ai.busy = false; $('aiGo').disabled = false; $('aiFix').disabled = false; $('aiApply').disabled = false;
             if (st.exp !== exp || st.stage !== stage) { $('aiMsg').textContent = '실험·단계를 바꿔서 이 답은 버렸어요.'; return; }
             if (!r.ok) { $('aiMsg').textContent = '⚠ ' + r.error; return; }
@@ -646,6 +648,49 @@
         });
     }
     $('aiGo').addEventListener('click', function () { aiAsk(); });
+
+    // ---------- 📷 화면 사진 (2026-12-16 선생님 "편집기 ai 프롬프트에 사진 캡쳐해서 붙여넣을 수 있어?") ----------
+    // 💬 AI 채팅(js/edit-chat.js)과 같게: Ctrl+V 붙여넣기 · 파일 고르기, 4장까지, 긴 변 1280px JPEG 로 줄여 AI 에게만 (저장하지 않음)
+    ai.imgs = [];
+    function aiThumbs() {
+        var box = $('aiThumbs'); box.textContent = '';
+        ai.imgs.forEach(function (im, i) {
+            // 사진 전체가 단추(64px): 누르면 뺌 — 작은 ✕ 단추 대신 (단추 44px 규칙)
+            var b = document.createElement('button'), img = document.createElement('img'), x = document.createElement('span');
+            b.type = 'button'; b.className = 'le-thumb'; b.dataset.rm = String(i); b.title = '누르면 이 사진을 빼요'; b.setAttribute('aria-label', '붙인 사진 ' + (i + 1) + ' 빼기');
+            img.src = im.url; img.alt = ''; x.textContent = '✕'; x.setAttribute('aria-hidden', 'true');
+            b.appendChild(img); b.appendChild(x); box.appendChild(b);
+        });
+    }
+    function aiShrink(file) {
+        return new Promise(function (res, rej) {
+            var url = URL.createObjectURL(file), img = new Image();
+            img.onload = function () {
+                var k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+                var du = c.toDataURL('image/jpeg', 0.85);
+                res({ mime: 'image/jpeg', data: du.slice(du.indexOf(',') + 1), url: du });
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')); };
+            img.src = url;
+        });
+    }
+    function aiAddFiles(files) {
+        var list = Array.prototype.slice.call(files || []);
+        if (list.length && ai.imgs.length >= 4) { $('aiMsg').textContent = '사진은 4장까지예요.'; return; }
+        list.slice(0, 4 - ai.imgs.length).forEach(function (f) {
+            if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 15e6) { $('aiMsg').textContent = '⚠ PNG·JPEG·WebP 사진만 붙일 수 있어요.'; return; }
+            aiShrink(f).then(function (im) { if (ai.imgs.length < 4) { ai.imgs.push(im); aiThumbs(); } }, function () { $('aiMsg').textContent = '⚠ 사진을 읽지 못했어요.'; });
+        });
+    }
+    $('aiPhoto').addEventListener('click', function () { $('aiPhotoIn').click(); });
+    $('aiPhotoIn').addEventListener('change', function () { aiAddFiles($('aiPhotoIn').files); $('aiPhotoIn').value = ''; });
+    $('aiReq').addEventListener('paste', function (e) {
+        var fs = Array.prototype.filter.call((e.clipboardData && e.clipboardData.files) || [], function (f) { return /^image\//.test(f.type); });
+        if (fs.length) { e.preventDefault(); aiAddFiles(fs); }
+    });
+    $('aiThumbs').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (b) { ai.imgs.splice(Number(b.dataset.rm), 1); aiThumbs(); } });
     $('aiFix').addEventListener('click', function () { if (ai.plan) { $('aiReq').value = LA.fixRequest(ai.plan.req, ai.plan.problems); aiAsk(); } });
 
     var TYPE = { edit: '✏️ 고침', same: '그대로', 'new': '➕ 새 장', hide: '🙈 숨김', remove: '🗑 지움' };

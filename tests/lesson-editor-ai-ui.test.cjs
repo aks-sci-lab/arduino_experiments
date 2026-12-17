@@ -49,6 +49,7 @@ test('AI 에게 부탁하기 → 미리보기·점검 → 적용·되돌리기·
         assert.deepEqual(small, [], n + ' 작은 단추');
         assert.equal(await pg.evaluate(() => { const d = document.getElementById('aiDlg'); return d.scrollWidth - d.clientWidth; }), 0, n + ' 팝업 가로 넘침');
     };
+    const msgText = call => { const c = call.body.messages[0].content; return Array.isArray(c) ? c.filter(x => x.type === 'text').map(x => x.text).join('\n') : c; };
     const titles = pg => pg.$$eval('#slideList .le-ttl', els => els.map(e => e.textContent));
     const shot = async (pg, f) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await pg.screenshot({ path: path.join(SHOTS, f) }); } };
     try {
@@ -71,6 +72,16 @@ test('AI 에게 부탁하기 → 미리보기·점검 → 적용·되돌리기·
         await T.fill('#aiReq', '');
         await T.click('#aiChips [data-chip="0"]');
         assert.match(await T.inputValue('#aiReq'), /80자/);
+        // 📷 캡처한 화면 붙여넣기 (2026-12-16 선생님) → 작은 사진 · 누르면 뺌 · AI 에게 이미지로
+        const paste = () => T.evaluate(() => new Promise(res => {
+            const c = document.createElement('canvas'); c.width = 40; c.height = 30; const g = c.getContext('2d'); g.fillStyle = '#e11'; g.fillRect(0, 0, 40, 30);
+            c.toBlob(bl => { const dt = new DataTransfer(); dt.items.add(new File([bl], 'cap.png', { type: 'image/png' }));
+                document.getElementById('aiReq').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); res(); }, 'image/png');
+        }));
+        await paste(); await paste();
+        await T.waitForFunction(() => document.querySelectorAll('#aiThumbs .le-thumb').length === 2);
+        await T.click('#aiThumbs .le-thumb[data-rm="1"]');
+        await T.waitForFunction(() => document.querySelectorAll('#aiThumbs .le-thumb').length === 1);
         await shot(T, '1-부탁-팝업.png');
         await layout(T, '1366 부탁');
         await T.click('#aiGo');
@@ -78,11 +89,14 @@ test('AI 에게 부탁하기 → 미리보기·점검 → 적용·되돌리기·
         // 요청: 브라우저에서 바로, 키·받은 장·규칙
         assert.equal(aiCalls.length, 1);
         assert.equal(aiCalls[0].headers['x-api-key'], 'sk-ant-test-123');
+        const content = aiCalls[0].body.messages[0].content;
+        assert.ok(Array.isArray(content) && content[0].type === 'image' && content[0].source.media_type === 'image/jpeg', '붙인 사진이 AI 에게 감');
+        assert.match(content[content.length - 1].text, /화면 사진 1장/);
         assert.equal(aiCalls[0].headers['anthropic-dangerous-direct-browser-access'], 'true');
         assert.ok(aiCalls[0].body.max_tokens >= 4000);
         assert.match(aiCalls[0].body.system, /80자/);
-        assert.match(aiCalls[0].body.messages[0].content, /\[범위\] 이 장 하나/);
-        assert.match(aiCalls[0].body.messages[0].content, new RegExp(base[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+        assert.match(msgText(aiCalls[0]), /\[범위\] 이 장 하나/);
+        assert.match(msgText(aiCalls[0]), new RegExp(base[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
         assert.ok(!app.calls.some(c => JSON.stringify(c.body).includes('sk-ant-test')), '키는 저장소로 가지 않음');
         // 결과: 바뀐 곳·점검(80자 걸림)·🔁 다시 단추
         assert.match(await T.textContent('#aiSummary'), /응답 물음/);
@@ -98,7 +112,7 @@ test('AI 에게 부탁하기 → 미리보기·점검 → 적용·되돌리기·
         // 🔁 걸린 것 다시 → 부탁에 걸린 것이 붙어 감 → 통과
         await T.click('#aiFix');
         await T.waitForFunction(() => /통과/.test(document.getElementById('aiChecks').textContent));
-        assert.match(aiCalls[1].body.messages[0].content, /걸린 것[\s\S]*2번 장: 프로젝터 글이/);
+        assert.match(msgText(aiCalls[1]), /걸린 것[\s\S]*2번 장: 프로젝터 글이/);
         // 새 장 카드를 누르면 오른쪽 미리보기가 그 장
         await T.click('#aiDiff .le-dcard.t-new .le-dhead');
         await T.waitForFunction(() => /더 셀까/.test(document.querySelector('#aiPrevFrame').contentDocument.querySelector('.ls-title')?.textContent || ''));
@@ -124,7 +138,7 @@ test('AI 에게 부탁하기 → 미리보기·점검 → 적용·되돌리기·
         await T.click('#aiScope [data-scope="stage"]');
         await T.fill('#aiReq', '더 짧게'); await T.click('#aiGo');
         await T.waitForSelector('#aiResPane:not([hidden])');
-        assert.match(aiCalls[2].body.messages[0].content, /\[범위\] 이 단계 전체/);
+        assert.match(msgText(aiCalls[2]), /\[범위\] 이 단계 전체/);
         // 단계 전체에서 첫 장만 받은 답 → 나머지 기본 장은 숨김으로 보여 줌
         assert.ok(await T.$$eval('#aiDiff .le-dcard.t-hide', e => e.length) >= 1);
         await T.click('#aiClose');
