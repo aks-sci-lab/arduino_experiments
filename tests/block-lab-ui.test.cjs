@@ -92,6 +92,11 @@ test('블록 실험 실행: pendulum-blocks · thermal-blocks 열기·수식 자
         const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
         await ctx.route('**/js/pendulum-config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'window.PENDULUM_CONFIG={};' }));
         await ctx.route(/gstatic|accounts\.google|cdn\.jsdelivr|cdnjs/, r => r.abort());
+        // 시험용 headless 브라우저는 DeviceMotionEvent.requestPermission 이 늘 'denied' 라 허용으로 맞춰 둠 (accelerometer-ui-helpers.cjs 와 같음)
+        await ctx.addInitScript(() => {
+            if (typeof window.DeviceMotionEvent === 'undefined') window.DeviceMotionEvent = class extends Event {};
+            if (typeof window.DeviceMotionEvent.requestPermission === 'function') window.DeviceMotionEvent.requestPermission = async () => 'granted';
+        });
         const pg = await ctx.newPage();
         pg.on('pageerror', e => errors.push(e.message));
 
