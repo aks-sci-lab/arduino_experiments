@@ -1,0 +1,1 @@
+- 2026-12-17: OpenUI 패턴(블록 스키마 기반 AI 안내 자동 생성 `blocksPromptGuide` · 전체 JSON 대신 바뀐 블록만 적용하는 증분 패치 `applyPatchOps` · 변경 항목 배지 표시)을 `js/lab-blocks-math.js`·`js/lab-maker-ai.js`·`js/lab-maker.js`에 추가하고, 블록 실험 틀(`js/lab-shell.js`·`projects/block-lab.html`)의 무선 센서 블록에서 Pico 2 W 외에 버니어 Go Direct(`VernierSensor`)와 사이언스큐브(`ScienceCubeSensor`)도 선택해 연결할 수 있게 확장.

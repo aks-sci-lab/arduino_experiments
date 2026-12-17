@@ -93,3 +93,42 @@ test('블록 단위 AI 3방향 병합: 충돌 블록 1개만 AI 로 합치기 + 
     assert.equal(parsed.ok, true);
     assert.notEqual(parsed.project.id, proj.id, '불러올 때는 덮어쓰지 않고 새 id');
 });
+
+test('finishWithAI: OpenUI 증분 패치(ops) 모드 적용 및 오류 시 1회 자동 재시도', async () => {
+    const sys = AI.finishSystemPrompt();
+    assert.match(sys, /"ops"/);
+    assert.match(sys, /무선 센서 측정/);
+
+    const base = M.defaultSpec({ id: 'patch-exp', title: '열평형' });
+    base.menus[0].blocks.push({ k: 'th-intro', type: 'intro', heading: '원래 도입', body: '원래 설명' });
+    let calls = 0;
+    const res = await AI.finishWithAI({
+        spec: base,
+        request: '중3 수준으로 도입 글을 쉽게 고치고 안전 확인 블록을 넣어 줘',
+        callAI: async ({ user }) => {
+            calls++;
+            if (calls === 1) {
+                // 1차: 없는 블록 키를 잘못 보냄 → 자동 재시도
+                return { ok: true, text: JSON.stringify({ summary: '수정', ops: [{ op: 'updateBlock', k: 'wrong-k', patch: { heading: 'x' } }] }) };
+            }
+            assert.match(user, /wrong-k/);
+            return {
+                ok: true,
+                text: JSON.stringify({
+                    summary: '도입 설명을 쉽게 바꾸고 안전 확인 블록을 추가했어요',
+                    ops: [
+                        { op: 'updateBlock', k: 'th-intro', patch: { body: '뜨거운 물과 찬물이 만나면 온도가 같아져요.' } },
+                        { op: 'addBlock', menuKey: 'materials', block: { k: 'th-safe2', type: 'list', heading: '안전 확인', checkable: true, items: ['내열 장갑 착용'] } }
+                    ]
+                })
+            };
+        }
+    });
+    assert.equal(res.ok, true, res.error);
+    assert.equal(res.mode, 'patch');
+    assert.equal(calls, 2);
+    assert.equal(res.applied.length, 2);
+    assert.equal(res.spec.menus[0].blocks[0].body, '뜨거운 물과 찬물이 만나면 온도가 같아져요.');
+    assert.equal(res.spec.menus[2].blocks[0].k, 'th-safe2');
+});
+

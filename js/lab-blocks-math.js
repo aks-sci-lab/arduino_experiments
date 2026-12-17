@@ -27,19 +27,19 @@
         { key: 'conclusion', no: '7', label: '결론', devices: ['tablet', 'laptop'] }
     ];
     var BLOCK_KINDS = {
-        intro: { name: '현상 안내 · 우리 생각', group: '도입', icon: '👀', desc: '처음 현상 그림·물음, 우리 생각 칸, 접히는 실험 목적' },
-        theory: { name: '이론 카드 (작은 탭)', group: '도입', icon: '📘', desc: '개념 카드·공식·발표용 풀이 가림' },
-        list: { name: '목록 · 안전 체크', group: '도입', icon: '🧰', desc: '준비물·안전 확인·실험 순서 목록' },
-        vars: { name: '변인 카드 · 예상', group: '설계', icon: '🔬', desc: '조작·종속·통제 변인과 예상 방향(골라야 다음)' },
-        stopwatch: { name: '다단 초시계 측정', group: '측정', icon: '⏱️', desc: '시작·발사·착지 등 단계 누르기 초시계 + 조건 선택' },
-        tableInput: { name: '직접 표 입력', group: '측정', icon: '📝', desc: '조건과 측정값을 직접 적어 회차 저장 + 수식 자동 계산' },
-        sensor: { name: '무선 센서 측정', group: '측정', icon: '📡', desc: 'Pico 2 W · 버니어 Go Direct · 사이언스큐브 무선 센서' },
-        phoneSensor: { name: '휴대폰 센서 측정', group: '측정', icon: '📱', desc: '마이크 소리 · 빛 세기 · 움직임 센서 (+ 연습용 값)' },
-        runs: { name: '저장한 회차 · CSV', group: '분석', icon: '🗂️', desc: '옆으로 넘기는 회차 카드 줄(LabKit.runs)과 CSV 저장·불러오기' },
-        chart: { name: '공통 그래프 · 추세선', group: '분석', icon: '📈', desc: 'LabChart 산점도·오차 막대·직선/2차 맞춤·R²·펼치기' },
-        repeatStats: { name: '반복 오차 · 예상 비교', group: '분석', icon: '📊', desc: '같은 조건 반복 범위·오차 판정 + 내 예상 ↔ 결과' },
-        report: { name: '보고서 쓰기 · AI 피드백', group: '정리', icon: '✍️', desc: 'ReportAI 항목별 작성·피드백·최종 제출·AI 디펜스' },
-        custom: { name: 'AI 자유 칸', group: '자유', icon: '✨', desc: '블록에 없는 특수 화면·시뮬레이션·계산을 AI 로 마감' }
+        intro: { name: '현상 안내 · 우리 생각', group: '도입', icon: '👀', desc: '처음 현상 그림·물음, 우리 생각 칸, 접히는 실험 목적', props: ['heading', 'body', 'ask', 'hint', 'goals[]'] },
+        theory: { name: '이론 카드 (작은 탭)', group: '도입', icon: '📘', desc: '개념 카드·공식·발표용 풀이 가림', props: ['cards[{tab,title,body,ask,answerKey,formula,answer,bullets[]}]'] },
+        list: { name: '목록 · 안전 체크', group: '도입', icon: '🧰', desc: '준비물·안전 확인·실험 순서 목록', props: ['heading', 'items[]', 'checkable', 'ordered'] },
+        vars: { name: '변인 카드 · 예상', group: '설계', icon: '🔬', desc: '조작·종속·통제 변인과 예상 방향(골라야 다음)', props: ['heading'] },
+        stopwatch: { name: '다단 초시계 측정', group: '측정', icon: '⏱️', desc: '시작·발사·착지 등 단계 누르기 초시계 + 조건 선택', props: ['heading', 'startLabel', 'hint', 'stages[{key,label,btn}]'] },
+        tableInput: { name: '직접 표 입력', group: '측정', icon: '📝', desc: '조건과 측정값을 직접 적어 회차 저장 + 수식 자동 계산', props: ['heading'] },
+        sensor: { name: '무선 센서 측정', group: '측정', icon: '📡', desc: 'Pico 2 W · 버니어 Go Direct · 사이언스큐브 무선 센서', props: ['heading', 'driver(pico|godirect|sciencecube)', 'mode', 'field', 'valueKey', 'unit', 'simBase', 'hint'] },
+        phoneSensor: { name: '휴대폰 센서 측정', group: '측정', icon: '📱', desc: '움직임(가속도) · 기울기 · 마이크 소리 (+ 연습용 값)', props: ['heading', 'mode(motion|tilt|mic)', 'valueKey', 'unit', 'simBase', 'hint'] },
+        runs: { name: '저장한 회차 · CSV', group: '분석', icon: '🗂️', desc: '옆으로 넘기는 회차 카드 줄(LabKit.runs)과 CSV 저장·불러오기', props: ['heading', 'valueKey', 'empty'] },
+        chart: { name: '공통 그래프 · 추세선', group: '분석', icon: '📈', desc: 'LabChart 산점도·오차 막대·직선 맞춤·R²·펼치기', props: ['heading', 'xKey', 'yKey', 'fit(none|linear)', 'zero'] },
+        repeatStats: { name: '반복 오차 · 예상 비교', group: '분석', icon: '📊', desc: '같은 조건 반복 범위·오차 판정 + 내 예상 ↔ 결과', props: ['heading', 'condKey', 'valueKey', 'compareSlot'] },
+        report: { name: '보고서 쓰기 · AI 피드백', group: '정리', icon: '✍️', desc: 'ReportAI 항목별 작성·피드백·최종 제출·AI 디펜스', props: [] },
+        custom: { name: 'AI 자유 칸', group: '자유', icon: '✨', desc: '블록에 없는 특수 화면·시뮬레이션·계산을 AI 로 마감', props: ['heading', 'html', 'css', 'code'] }
     };
 
     // ---------- 1. 안전한 수학 수식 계산기 (eval 사용 안 함) ----------
@@ -418,9 +418,124 @@
         return { spec: merged, unresolved: unresolved, summary: plan.summary };
     }
 
+    // ---------- 5. 블록 스키마 기반 AI 안내 자동 생성 & 증분 패치 적용 (OpenUI 패턴 차용) ----------
+    function blocksPromptGuide() {
+        return Object.keys(BLOCK_KINDS).map(function (k) {
+            var b = BLOCK_KINDS[k];
+            var ps = (b.props || []).length ? ' | 칸: ' + b.props.join(', ') : '';
+            return '- ' + k + ' (' + b.name + '): ' + b.desc + ps;
+        }).join('\n');
+    }
+
+    function applyPatchOps(spec, ops) {
+        if (!spec || typeof spec !== 'object') return { ok: false, spec: null, applied: [], errors: ['현재 설계도가 비어 있어요.'] };
+        if (!Array.isArray(ops) || !ops.length) return { ok: false, spec: null, applied: [], errors: ['적용할 패치(ops) 목록이 비어 있어요.'] };
+        var next = clone(spec);
+        next.menus = Array.isArray(next.menus) ? next.menus : [];
+        next.conditions = Array.isArray(next.conditions) ? next.conditions : [];
+        next.formulas = Array.isArray(next.formulas) ? next.formulas : [];
+        var applied = [], errors = [];
+
+        function findBlock(k) {
+            for (var i = 0; i < next.menus.length; i++) {
+                var arr = next.menus[i].blocks || [];
+                for (var j = 0; j < arr.length; j++) if (arr[j] && arr[j].k === k) return { menu: next.menus[i], idx: j, block: arr[j] };
+            }
+            return null;
+        }
+        function findMenu(mk) {
+            for (var i = 0; i < next.menus.length; i++) if (next.menus[i].key === mk) return next.menus[i];
+            return null;
+        }
+
+        ops.forEach(function (it, idx) {
+            if (!it || typeof it !== 'object' || !it.op) { errors.push('ops[' + idx + ']: op 이름이 없어요.'); return; }
+            var op = String(it.op);
+            if (op === 'setMeta') {
+                ['title', 'subtitle', 'summary', 'icon', 'layout', 'defaultFlow'].forEach(function (f) {
+                    if (it[f] != null) next[f] = String(it[f]);
+                });
+                applied.push({ op: op, label: '📝 기본 정보 수정' });
+                return;
+            }
+            if (op === 'toggleMenu') {
+                var tm = findMenu(it.menuKey);
+                if (!tm) { errors.push('ops[' + idx + ']: 메뉴(' + it.menuKey + ')를 찾지 못했어요.'); return; }
+                if (typeof it.enabled === 'boolean') tm.enabled = it.enabled;
+                if (it.label) tm.label = String(it.label);
+                applied.push({ op: op, label: '🗂 메뉴 조정 (' + tm.label + ')' });
+                return;
+            }
+            if (op === 'updateBlock') {
+                var hit = findBlock(it.k);
+                if (!hit) { errors.push('ops[' + idx + ']: 블록(' + it.k + ')을 찾지 못했어요.'); return; }
+                if (!it.patch || typeof it.patch !== 'object') { errors.push('ops[' + idx + ']: patch 객체가 없어요.'); return; }
+                var keepK = hit.block.k, keepType = hit.block.type;
+                Object.keys(it.patch).forEach(function (pk) {
+                    if (pk === 'k' || pk === 'type') return;
+                    hit.block[pk] = clone(it.patch[pk]);
+                });
+                hit.block.k = keepK; hit.block.type = keepType;
+                applied.push({ op: op, label: '✏️ 블록 수정 (' + keepK + ')' });
+                return;
+            }
+            if (op === 'addBlock') {
+                var am = findMenu(it.menuKey);
+                if (!am) { errors.push('ops[' + idx + ']: 메뉴(' + it.menuKey + ')를 찾지 못했어요.'); return; }
+                var nb = it.block && typeof it.block === 'object' ? clone(it.block) : null;
+                if (!nb || !BLOCK_KINDS[nb.type]) { errors.push('ops[' + idx + ']: 알 수 없는 블록 종류예요.'); return; }
+                if (!nb.k) nb.k = 'b-' + nb.type + '-' + (idx + 1);
+                am.blocks = am.blocks || [];
+                var pos = it.index != null && isFinite(Number(it.index)) ? Math.max(0, Math.min(am.blocks.length, Math.round(Number(it.index)))) : am.blocks.length;
+                am.blocks.splice(pos, 0, nb);
+                applied.push({ op: op, label: '➕ 블록 추가 (' + nb.k + ')' });
+                return;
+            }
+            if (op === 'removeBlock') {
+                var rh = findBlock(it.k);
+                if (!rh) { errors.push('ops[' + idx + ']: 지울 블록(' + it.k + ')을 찾지 못했어요.'); return; }
+                rh.menu.blocks.splice(rh.idx, 1);
+                applied.push({ op: op, label: '🗑 블록 제거 (' + it.k + ')' });
+                return;
+            }
+            if (op === 'moveBlock') {
+                var mh = findBlock(it.k), dm = findMenu(it.menuKey);
+                if (!mh || !dm) { errors.push('ops[' + idx + ']: 옮길 블록이나 메뉴를 찾지 못했어요.'); return; }
+                var moved = mh.menu.blocks.splice(mh.idx, 1)[0];
+                dm.blocks = dm.blocks || [];
+                var mpos = it.index != null && isFinite(Number(it.index)) ? Math.max(0, Math.min(dm.blocks.length, Math.round(Number(it.index)))) : dm.blocks.length;
+                dm.blocks.splice(mpos, 0, moved);
+                applied.push({ op: op, label: '↕ 블록 이동 (' + it.k + ' → ' + dm.label + ')' });
+                return;
+            }
+            if (op === 'setCondition') {
+                var c = it.condition;
+                if (!c || !c.key || !c.label) { errors.push('ops[' + idx + ']: 조건에 key 와 label 이 필요해요.'); return; }
+                var ci = next.conditions.findIndex(function (x) { return x.key === c.key; });
+                if (ci >= 0) next.conditions[ci] = clone(c);
+                else next.conditions.push(clone(c));
+                applied.push({ op: op, label: '🎛 조건 설정 (' + c.label + ')' });
+                return;
+            }
+            if (op === 'setFormula') {
+                var f = it.formula;
+                if (!f || !f.key || !f.expr) { errors.push('ops[' + idx + ']: 수식에 key 와 expr 이 필요해요.'); return; }
+                if (!tokenize(f.expr)) { errors.push('ops[' + idx + ']: 허용하지 않는 수식(' + f.expr + ')이에요.'); return; }
+                var fi = next.formulas.findIndex(function (x) { return x.key === f.key; });
+                if (fi >= 0) next.formulas[fi] = clone(f);
+                else next.formulas.push(clone(f));
+                applied.push({ op: op, label: '🧮 수식 설정 (' + f.key + ')' });
+                return;
+            }
+            errors.push('ops[' + idx + ']: 지원하지 않는 op(' + op + ')예요.');
+        });
+        return { ok: errors.length === 0, spec: next, applied: applied, errors: errors };
+    }
+
     return {
         SCHEMA_VERSION: SCHEMA_VERSION, LAYOUTS: LAYOUTS, DEFAULT_MENUS: DEFAULT_MENUS, BLOCK_KINDS: BLOCK_KINDS,
         evalFormula: evalFormula, normalizeRun: normalizeRun, calcDerived: calcDerived, repeatGroups: repeatGroups,
-        defaultSpec: defaultSpec, validateSpec: validateSpec, classifyMerge: classifyMerge, applyAutoMerge: applyAutoMerge
+        defaultSpec: defaultSpec, validateSpec: validateSpec, classifyMerge: classifyMerge, applyAutoMerge: applyAutoMerge,
+        blocksPromptGuide: blocksPromptGuide, applyPatchOps: applyPatchOps
     };
 });

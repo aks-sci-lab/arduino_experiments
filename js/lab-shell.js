@@ -48,6 +48,8 @@
             '<script src="' + esc(base + 'js/accelerometer-protocol.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/custom-lab-math.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/custom-lab-sensor.js') + '"></script>\n' +
+            '<script src="' + esc(base + 'js/vernier-godirect.js') + '"></script>\n' +
+            '<script src="' + esc(base + 'js/sciencecube.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/lab-blocks-math.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/lab-shell.js') + '"></script>\n' +
             '<script id="lab-spec" type="application/json">' + safeJson + '</script>\n' +
@@ -357,7 +359,16 @@
                 var unit = b.unit || ((spec.fields && spec.fields[0] && spec.fields[0].unit) || '');
                 var lastVal = null, simTimer = null, bleCtl = null, realOff = null;
                 var isBle = b.type === 'sensor';
+                var defDriver = b.driver || 'pico';
+                var driverSelHtml = isBle
+                    ? '<div class="ls-conds"><label class="ls-field">무선 센서 종류<select data-s-driver>' +
+                      '<option value="pico"' + (defDriver === 'pico' ? ' selected' : '') + '>📡 Pico 2 W 환경 센서</option>' +
+                      '<option value="godirect"' + (defDriver === 'godirect' ? ' selected' : '') + '>🌡️ 버니어 Go Direct 무선 센서</option>' +
+                      '<option value="sciencecube"' + (defDriver === 'sciencecube' ? ' selected' : '') + '>🔬 사이언스큐브(SC) 무선 센서</option>' +
+                      '</select></label></div>'
+                    : '';
                 wrap.innerHTML = '<div class="card"><h2>' + esc(b.heading || (isBle ? '📡 무선 센서 측정' : '📱 휴대폰 센서 측정')) + '</h2>' +
+                    driverSelHtml +
                     condInputsHtml(conds3, b.k) +
                     '<div class="ls-meter" data-s-val>— ' + esc(unit) + '</div>' +
                     '<div class="ls-row">' +
@@ -367,6 +378,7 @@
                     '<p class="note" data-s-msg>' + esc(b.hint || '센서를 연결하거나 연습용 측정으로 흐름을 시험해 보세요.') + '</p></div>';
                 var vEl = wrap.querySelector('[data-s-val]'), saveBtn = wrap.querySelector('[data-s-save]'), sMsg = wrap.querySelector('[data-s-msg]');
                 var realBtn = wrap.querySelector('[data-s-real]'), simBtn = wrap.querySelector('[data-s-sim]');
+                var drvSel = wrap.querySelector('[data-s-driver]');
                 function setLiveValue(num) {
                     if (num == null || !isFinite(Number(num))) return;
                     lastVal = Number(Number(num).toFixed(2));
@@ -383,6 +395,56 @@
                     if (bleCtl || realOff) { stopReal(); sMsg.textContent = '센서 연결을 멈췄어요.'; return; }
                     stopSim();
                     if (isBle) {
+                        var drv = drvSel ? drvSel.value : defDriver;
+                        var onSampleCommon = function (sample) {
+                            var vals = sample && sample.values || {};
+                            var field = b.field || '';
+                            var picked = field && vals[field] != null ? vals[field] : null;
+                            if (picked == null) {
+                                var ks = Object.keys(vals);
+                                for (var i = 0; i < ks.length; i++) if (vals[ks[i]] != null) { picked = vals[ks[i]]; break; }
+                            }
+                            if (picked != null) setLiveValue(picked);
+                        };
+                        var onStateCommon = function (on) {
+                            realBtn.textContent = on ? '🔌 센서 연결 끊기' : '📡 블루투스 센서 연결';
+                            if (!on) bleCtl = null;
+                        };
+                        if (drv === 'godirect') {
+                            if (!window.VernierSensor) {
+                                sMsg.textContent = '⚠️ 버니어 Go Direct 연결 도구가 불러와지지 않았어요. 페이지를 새로고침해 주세요.';
+                                return;
+                            }
+                            var vr = window.VernierSensor.unsupportedReason && window.VernierSensor.unsupportedReason();
+                            if (vr) { sMsg.textContent = '⚠️ ' + vr; return; }
+                            try {
+                                bleCtl = window.VernierSensor.create({
+                                    rate: 'auto', slots: ['ch1'],
+                                    onStatus: function (txt) { sMsg.textContent = txt; },
+                                    onState: onStateCommon, onSample: onSampleCommon
+                                });
+                                bleCtl.connect();
+                            } catch (e) { bleCtl = null; sMsg.textContent = '⚠️ 버니어 센서를 연결하지 못했어요: ' + (e && e.message || e); }
+                            return;
+                        }
+                        if (drv === 'sciencecube') {
+                            if (!window.ScienceCubeSensor) {
+                                sMsg.textContent = '⚠️ 사이언스큐브 연결 도구가 불러와지지 않았어요. 페이지를 새로고침해 주세요.';
+                                return;
+                            }
+                            var sr = window.ScienceCubeSensor.unsupportedReason && window.ScienceCubeSensor.unsupportedReason();
+                            if (sr) { sMsg.textContent = '⚠️ ' + sr; return; }
+                            var scMode = /^sc-/.test(String(b.scMode || b.mode || '')) ? String(b.scMode || b.mode) : 'sc-temp';
+                            try {
+                                bleCtl = window.ScienceCubeSensor.create({
+                                    mode: scMode, rate: '1000',
+                                    onStatus: function (txt) { sMsg.textContent = txt; },
+                                    onState: onStateCommon, onSample: onSampleCommon
+                                });
+                                bleCtl.connect();
+                            } catch (e) { bleCtl = null; sMsg.textContent = '⚠️ 사이언스큐브 센서를 연결하지 못했어요: ' + (e && e.message || e); }
+                            return;
+                        }
                         if (!window.CustomLabSensor || !window.CustomLabMath) {
                             sMsg.textContent = '⚠️ 이 화면에 블루투스 센서 도구가 불러와지지 않았어요. 연습용 측정을 쓰거나 새로고침해 주세요.';
                             return;
@@ -390,24 +452,11 @@
                         var reason = window.CustomLabSensor.unsupportedReason && window.CustomLabSensor.unsupportedReason();
                         if (reason) { sMsg.textContent = '⚠️ ' + reason; return; }
                         var mode = b.mode || 'env';
-                        var field = b.field || '';
                         try {
                             bleCtl = window.CustomLabSensor.create({
                                 mode: mode,
                                 onStatus: function (txt) { sMsg.textContent = txt; },
-                                onState: function (on) {
-                                    realBtn.textContent = on ? '🔌 센서 연결 끊기' : '📡 블루투스 센서 연결';
-                                    if (!on) bleCtl = null;
-                                },
-                                onSample: function (sample) {
-                                    var vals = sample && sample.values || {};
-                                    var picked = field && vals[field] != null ? vals[field] : null;
-                                    if (picked == null) {
-                                        var ks = Object.keys(vals);
-                                        for (var i = 0; i < ks.length; i++) if (vals[ks[i]] != null) { picked = vals[ks[i]]; break; }
-                                    }
-                                    if (picked != null) setLiveValue(picked);
-                                }
+                                onState: onStateCommon, onSample: onSampleCommon
                             });
                             bleCtl.connect();
                         } catch (e) {
