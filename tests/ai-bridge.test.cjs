@@ -124,3 +124,64 @@ test('bridgeStatus · listModels: 꺼짐 → 구판 → 미연결 → 연결됨'
     assert.equal(models.ok, true);
     assert.deepEqual(models.models, ['claude']);
 });
+
+test('local AI 주소·요청·응답·오류: 이 컴퓨터 주소만 허용, OpenAI·Ollama 응답 모두 해석', async () => {
+    assert.equal(RA.cleanLocalUrl(''), 'http://127.0.0.1:11434/v1');
+    assert.equal(RA.cleanLocalUrl('http://localhost:1234/v1/'), 'http://localhost:1234/v1');
+    assert.equal(RA.cleanLocalUrl('http://[::1]:11434/v1'), 'http://[::1]:11434/v1');
+    // 외부 주소·사설망·https 는 빈 문자열로 거부
+    assert.equal(RA.cleanLocalUrl('https://evil.example.com/v1'), '');
+    assert.equal(RA.cleanLocalUrl('http://192.168.0.10:11434/v1'), '');
+    assert.equal(RA.validLocalUrl('http://127.0.0.1:11434/v1'), true);
+    assert.equal(RA.validLocalUrl('https://api.openai.com/v1'), false);
+
+    const req = RA.chatRequest('local', 'gemma3', 'http://127.0.0.1:11434/v1', '규칙', '질문', 800, [{ mime: 'image/png', data: 'abc' }]);
+    assert.equal(req.url, 'http://127.0.0.1:11434/v1/chat/completions');
+    assert.equal(req.init.targetAddressSpace, 'loopback');
+    assert.equal(req.init.credentials, 'omit');
+    assert.equal(req.init.headers.Authorization, undefined);
+    const body = JSON.parse(req.init.body);
+    assert.equal(body.model, 'gemma3');
+    assert.equal(body.messages[0].role, 'system');
+    assert.equal(body.messages[1].content[0].type, 'image_url');
+
+    const mreq = RA.modelsRequest('local', 'http://127.0.0.1:1234/v1');
+    assert.equal(mreq.url, 'http://127.0.0.1:1234/v1/models');
+    assert.equal(mreq.init.targetAddressSpace, 'loopback');
+
+    // OpenAI 호환 응답 + Ollama /api/tags 응답 모두 해석
+    assert.deepEqual(RA.parseModels('local', { data: [{ id: 'gemma3' }, { id: 'qwen2.5' }] }), ['gemma3', 'qwen2.5']);
+    assert.deepEqual(RA.parseModels('local', { models: [{ name: 'llama3.2:latest' }] }), ['llama3.2:latest']);
+    assert.equal(RA.parseAnswer('local', { choices: [{ message: { content: '준비' } }] }), '준비');
+    assert.equal(RA.parseAnswer('local', { message: { content: '올라마 답' } }), '올라마 답');
+
+    // 키 없이 기본 주소로 정상 호출
+    const ok = await RA.callAI({
+        provider: 'local', model: 'gemma3', key: '', system: 's', user: 'u',
+        fetch: async (url) => {
+            assert.equal(url, 'http://127.0.0.1:11434/v1/chat/completions');
+            return { ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: '로컬 답' } }] }) };
+        }
+    });
+    assert.deepEqual(ok, { ok: true, text: '로컬 답' });
+
+    // 외부 주소를 넣으면 fetch 호출 없이 거부
+    let called = false;
+    const bad = await RA.callAI({
+        provider: 'local', model: 'gemma3', key: 'https://evil.example.com/v1', system: 's', user: 'u',
+        fetch: async () => { called = true; throw new Error('should not call'); }
+    });
+    assert.equal(bad.ok, false);
+    assert.equal(bad.code, 'local-url');
+    assert.equal(called, false);
+
+    // 오프라인(꺼짐) 오류 안내
+    const off = await RA.listModels({
+        provider: 'local', key: 'http://127.0.0.1:11434/v1',
+        fetch: async () => { throw new TypeError('Failed to fetch'); }
+    });
+    assert.equal(off.ok, false);
+    assert.equal(off.code, 'local-off');
+    assert.match(off.error, /Ollama/);
+});
+

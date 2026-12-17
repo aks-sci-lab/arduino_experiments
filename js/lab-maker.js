@@ -328,13 +328,13 @@
         provSel.value = kget(ls, 'provider') || 'gemini';
     }
     function loadAiProv() {
-        var p = provSel.value, info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge;
+        var p = provSel.value, info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge, isLocal = !!info.local;
         $('lmAiModel').value = kget(ls, 'model:' + p) || info.models[0];
         $('lmAiModelList').innerHTML = info.models.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('');
-        $('lmAiKey').value = kget(ss, 'key:' + p) || kget(ls, 'key:' + p) || '';
+        $('lmAiKey').value = kget(ss, 'key:' + p) || kget(ls, 'key:' + p) || (isLocal ? RA.cleanLocalUrl('') : '');
         $('lmAiKey').placeholder = info.keyHint;
-        $('lmAiKeyWrap').hidden = isBridge;
-        $('lmAiBridgeBox').hidden = !isBridge;
+        $('lmAiKeyWrap').hidden = isBridge || isLocal;
+        $('lmAiBridgeBox').hidden = !(isBridge || isLocal);
         if (isBridge && window.AiBridgeUI) {
             if (st.bridgeCtl) st.bridgeCtl.destroy();
             st.bridgeCtl = window.AiBridgeUI.mount($('lmAiBridgeBox'), {
@@ -342,6 +342,14 @@
                 setToken: function (tok) { $('lmAiKey').value = tok || ''; kput(ss, 'key:bridge', tok || ''); kput(ls, 'key:bridge', tok || ''); },
                 getModel: function () { return $('lmAiModel').value.trim() || 'claude'; },
                 setModel: function (m) { $('lmAiModel').value = m; kput(ls, 'model:bridge', m); }
+            });
+        } else if (isLocal && window.AiBridgeUI && window.AiBridgeUI.mountLocal) {
+            if (st.bridgeCtl) st.bridgeCtl.destroy();
+            st.bridgeCtl = window.AiBridgeUI.mountLocal($('lmAiBridgeBox'), {
+                getUrl: function () { return $('lmAiKey').value.trim() || RA.cleanLocalUrl(''); },
+                setUrl: function (u) { $('lmAiKey').value = u || ''; kput(ss, 'key:local', u || ''); kput(ls, 'key:local', u || ''); },
+                getModel: function () { return $('lmAiModel').value.trim() || info.models[0]; },
+                setModel: function (m) { $('lmAiModel').value = m; kput(ls, 'model:local', m); }
             });
         } else if (st.bridgeCtl) { st.bridgeCtl.destroy(); st.bridgeCtl = null; $('lmAiBridgeBox').innerHTML = ''; }
     }

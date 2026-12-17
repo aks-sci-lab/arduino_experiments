@@ -68,7 +68,8 @@
             '.ab-cli-msg.ok{color:#1b5e20}.ab-cli-msg.err{color:#b71c1c}' +
             '.ab-more{margin-top:6px;font-size:.84rem;color:var(--c-muted,#52606d)}' +
             '.ab-more summary{cursor:pointer;padding:4px 0}' +
-            '.ab-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;background:var(--c-bg,#eef2f6);padding:1px 5px;border-radius:4px;word-break:break-all}';
+            '.ab-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;background:var(--c-bg,#eef2f6);padding:1px 5px;border-radius:4px;word-break:break-all}' +
+            '.ab-in{width:100%;max-width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--c-line,#cbd2d9);border-radius:8px;font:inherit;font-size:.9rem;box-sizing:border-box;background:var(--c-card,#fff);color:var(--c-text,#1f2933)}';
         document.head.appendChild(st);
     }
 
@@ -338,5 +339,169 @@
         return { refresh: function () { return load({ login: true }); }, destroy: destroy };
     }
 
-    root.AiBridgeUI = { mount: mount };
+    // ---------- 🏠 내 컴퓨터 로컬 AI (Ollama · LM Studio) 안내 부품 ----------
+    function mountLocal(box, opts) {
+        if (!box || !root.ReportAI) return { refresh: function () {}, destroy: function () {} };
+        ensureCss();
+        var RA = root.ReportAI;
+        opts = opts || {};
+        var getUrl = opts.getUrl || function () { return RA.LOCAL_DEFAULT_URL; };
+        var setUrl = opts.setUrl || function () {};
+        var getModel = opts.getModel || function () { return 'gemma3'; };
+        var setModel = opts.setModel || function () {};
+        var onChange = opts.onChange || function () {};
+        var presets = RA.LOCAL_PRESETS || [
+            { id: 'ollama', name: 'Ollama', url: 'http://127.0.0.1:11434/v1' },
+            { id: 'lmstudio', name: 'LM Studio', url: 'http://127.0.0.1:1234/v1' }
+        ];
+
+        var phoneHold = ON_PHONE;
+        var models = [];
+        var connected = false;
+        var busy = '';
+        var note = null;
+        var tests = {};
+        var alive = true;
+
+        function curUrl() { return String(getUrl() || RA.cleanLocalUrl('') || RA.LOCAL_DEFAULT_URL).trim(); }
+        function curModel() { return String(getModel() || '').trim(); }
+        function stepHtml(n, title, body, cls) {
+            return '<div class="ab-step ' + (cls || '') + '"><div class="ab-num">' + (cls === 'done' ? '✓' : n) + '</div><div class="ab-body"><b>' + title + '</b>' + body + '</div></div>';
+        }
+        function msgHtml(m) {
+            return m ? '<p class="ab-msg ' + (m.err ? 'err' : m.ok ? 'ok' : '') + '">' + esc(m.t) + '</p>' : '';
+        }
+
+        function draw() {
+            if (!alive || !box.isConnected) { destroy(); return; }
+            if (phoneHold) {
+                box.innerHTML = '<div class="ab-box"><p class="ab-note">📱 <b>🏠 내 컴퓨터 로컬 AI</b>는 교사 컴퓨터(Ollama · LM Studio)에서 쓰는 기능이에요. 휴대폰·태블릿에서는 위 <b>AI 회사</b>에서 Gemini·Claude·GPT 를 골라 주세요.</p>' +
+                    '<div class="ab-row"><button type="button" class="ab-btn" data-al="phone-anyway">그래도 이 기기에서 찾기</button></div></div>';
+                return;
+            }
+            var u = curUrl(), m = curModel();
+            var presetBtns = presets.map(function (pr) {
+                var on = u.replace(/\/+$/, '') === pr.url;
+                return '<button type="button" class="ab-btn' + (on ? ' primary' : '') + '" data-al="preset" data-url="' + esc(pr.url) + '"' + (busy ? ' disabled' : '') + '>' + esc(pr.name) + '</button>';
+            }).join('');
+            var one = stepHtml(1, connected ? '로컬 AI 에 연결했어요' : '로컬 AI 주소 고르기 (Ollama · LM Studio)',
+                '<p class="ab-note">API 키 없이 내 컴퓨터에 설치한 로컬 AI 로 바로 물어봐요. 자료가 외부 서버로 나가지 않아요.</p>' +
+                '<div class="ab-row">' + presetBtns + '</div>' +
+                '<div class="ab-row"><input type="text" class="ab-in" data-al-url value="' + esc(u) + '" placeholder="http://127.0.0.1:11434/v1" aria-label="로컬 AI 주소"></div>' +
+                '<div class="ab-row"><button type="button" class="ab-btn primary" data-al="load"' + (busy ? ' disabled' : '') + '>' + (busy === 'load' ? '불러오는 중…' : '↻ 연결 확인 · 모델 불러오기') + '</button></div>' +
+                '<details class="ab-more"><summary>연결이 안 될 때 확인하기</summary>' +
+                '<p class="ab-note">• <b>Ollama</b>: 브라우저 접속을 허용하려면 환경 변수 <span class="ab-mono">OLLAMA_ORIGINS=*</span> 로 켜 주세요.<br>' +
+                '• <b>LM Studio</b>: Developer → Local Server 에서 <b>Enable CORS</b> 를 켜고 서버를 시작해 주세요.<br>' +
+                '• 크롬·엣지가 "이 기기의 다른 앱·서비스에 접근"을 물으면 <b>[허용]</b>을 눌러 주세요.</p></details>',
+                connected ? 'done' : 'now');
+
+            var twoBody;
+            if (models.length) {
+                twoBody = '<p class="ab-note">설치된 모델 중 하나를 고르고 [시험]으로 확인해 보세요.</p><div class="ab-clis" role="radiogroup" aria-label="로컬 AI 모델">' +
+                    models.map(function (id) {
+                        var t = tests[id];
+                        return '<div class="ab-cli' + (m === id ? ' picked' : '') + '" data-al-pick="' + esc(id) + '" role="radio" aria-checked="' + (m === id) + '" tabindex="0">' +
+                            '<span class="ab-dot" aria-hidden="true"></span>' +
+                            '<span class="ab-cli-name"><b>' + esc(id) + '</b></span>' +
+                            '<button type="button" class="ab-btn" data-al="test" data-model="' + esc(id) + '"' + (busy ? ' disabled' : '') + '>' + (busy === 'test:' + id ? '시험 중…' : '시험') + '</button>' +
+                            (t ? '<span class="ab-cli-msg ' + (t.err ? 'err' : t.ok ? 'ok' : '') + '">' + esc(t.t) + '</span>' : '') + '</div>';
+                    }).join('') + '</div>';
+            } else {
+                twoBody = '<p class="ab-note">' + (connected ? '설치된 모델 목록이 비어 있어요. 위 <b>모델</b> 칸에 모델 이름을 직접 적을 수 있어요.' : '위 [↻ 연결 확인 · 모델 불러오기]를 누르면 설치된 모델 목록이 여기에 보여요.') + '</p>';
+            }
+            var two = stepHtml(2, '설치된 모델 고르기', twoBody, models.length ? 'now' : 'wait');
+            box.innerHTML = '<div class="ab-box">' + one + two + msgHtml(note) + '</div>';
+        }
+
+        function load(quiet) {
+            var u = curUrl();
+            if (!RA.validLocalUrl(u)) {
+                connected = false; models = [];
+                note = { t: '🔒 로컬 AI 주소는 이 컴퓨터 주소(http://127.0.0.1:… 또는 http://localhost:…)만 쓸 수 있어요.', err: true };
+                draw(); onChange();
+                return Promise.resolve({ ok: false });
+            }
+            busy = 'load';
+            if (!quiet) note = null;
+            draw();
+            return RA.listModels({ provider: 'local', key: u, localUrl: u }).then(function (r) {
+                busy = '';
+                if (!r.ok) {
+                    connected = false; models = [];
+                    note = { t: r.error || '로컬 AI 에 연결하지 못했어요.', err: true };
+                } else {
+                    connected = true;
+                    models = r.models || [];
+                    if (models.length && models.indexOf(curModel()) < 0) setModel(models[0]);
+                    note = models.length
+                        ? { t: '✓ 로컬 AI 연결됨 — 모델 ' + models.length + '개를 불러왔어요.', ok: true }
+                        : { t: '✓ 로컬 AI 는 켜져 있지만 설치된 모델이 아직 없어요.', ok: false };
+                }
+                draw(); onChange();
+                return r;
+            });
+        }
+
+        function onInput(ev) {
+            var inp = ev.target && ev.target.closest ? ev.target.closest('[data-al-url]') : null;
+            if (!inp) return;
+            setUrl(inp.value.trim());
+            onChange();
+        }
+        function onClick(ev) {
+            var b = ev.target && ev.target.closest ? ev.target.closest('[data-al]') : null;
+            if (b) {
+                var what = b.dataset.al;
+                if (what === 'phone-anyway') { phoneHold = false; draw(); load(false); return; }
+                if (what === 'preset') {
+                    var u = b.dataset.url || RA.LOCAL_DEFAULT_URL;
+                    setUrl(u); onChange(); load(false);
+                    return;
+                }
+                if (what === 'load') { load(false); return; }
+                if (what === 'test') {
+                    var id = b.dataset.model || curModel();
+                    setModel(id); onChange();
+                    busy = 'test:' + id;
+                    tests[id] = { t: '물어보는 중…' };
+                    draw();
+                    var t0 = Date.now();
+                    RA.callAI({ provider: 'local', model: id, key: curUrl(), localUrl: curUrl(),
+                        system: '한 단어로만 답한다.', user: '준비됐으면 "준비"라고만 답해.', timeoutMs: 60000 }).then(function (c) {
+                        var sec = ((Date.now() - t0) / 1000).toFixed(1);
+                        tests[id] = c.ok ? { t: '✓ 답했어요 (' + sec + '초): ' + c.text.slice(0, 30), ok: true } : { t: c.error, err: true };
+                        busy = ''; draw();
+                    });
+                    return;
+                }
+            }
+            var row = ev.target && ev.target.closest ? ev.target.closest('[data-al-pick]') : null;
+            if (row && !(ev.target && ev.target.closest && ev.target.closest('a,button'))) {
+                setModel(row.dataset.alPick); onChange(); draw();
+            }
+        }
+        function onKey(ev) {
+            var row = ev.target && ev.target.closest ? ev.target.closest('[data-al-pick]') : null;
+            if (row && (ev.key === 'Enter' || ev.key === ' ')) {
+                ev.preventDefault(); setModel(row.dataset.alPick); onChange(); draw();
+            }
+        }
+        box.addEventListener('input', onInput);
+        box.addEventListener('click', onClick);
+        box.addEventListener('keydown', onKey);
+
+        function destroy() {
+            if (!alive) return;
+            alive = false;
+            box.removeEventListener('input', onInput);
+            box.removeEventListener('click', onClick);
+            box.removeEventListener('keydown', onKey);
+        }
+
+        draw();
+        if (!phoneHold) load(true);
+        return { refresh: function () { return load(false); }, destroy: destroy };
+    }
+
+    root.AiBridgeUI = { mount: mount, mountLocal: mountLocal };
 })(typeof self !== 'undefined' ? self : this);

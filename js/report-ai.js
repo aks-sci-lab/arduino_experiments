@@ -27,6 +27,12 @@
     var BRIDGE_TOKEN_RE = /^wb_[A-Za-z0-9_-]{20,90}$/;
     var BRIDGE_MODEL_RE = /^[A-Za-z0-9._:@/-]{1,80}$/;
     var BRIDGE_DOWNLOAD = 'https://github.com/aks-sci-lab/webapp-ide/releases/download/ai-connect/WebappIDE-ai-connect.exe';
+    var LOCAL_DEFAULT_URL = 'http://127.0.0.1:11434/v1';
+    var LOCAL_URL_RE = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]):\d{2,5}(\/[A-Za-z0-9_./-]*)?$/i;
+    var LOCAL_PRESETS = [
+        { id: 'ollama', name: 'Ollama', url: 'http://127.0.0.1:11434/v1' },
+        { id: 'lmstudio', name: 'LM Studio', url: 'http://127.0.0.1:1234/v1' }
+    ];
     var PROVIDERS = {
         gemini: { name: 'Gemini (Google)', models: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash'],
             keyUrl: 'https://aistudio.google.com/app/apikey', keySite: 'Google AI Studio', keyHint: 'AIza로 시작' },
@@ -35,7 +41,9 @@
         gpt: { name: 'GPT (OpenAI)', models: ['gpt-6-luna', 'gpt-6-sol'],
             keyUrl: 'https://platform.openai.com/api-keys', keySite: 'OpenAI 플랫폼', keyHint: 'sk- 로 시작' },
         bridge: { name: '💻 내 컴퓨터 구독 AI (Claude·ChatGPT·Gemini)', models: ['claude', 'codex', 'gemini'],
-            keyUrl: BRIDGE_DOWNLOAD, keySite: 'AI 연결 프로그램', keyHint: '아래 [🔗 연결하기]로 자동 입력돼요', bridge: true }
+            keyUrl: BRIDGE_DOWNLOAD, keySite: 'AI 연결 프로그램', keyHint: '아래 [🔗 연결하기]로 자동 입력돼요', bridge: true },
+        local: { name: '🏠 내 컴퓨터 로컬 AI (Ollama · LM Studio)', models: ['gemma3', 'llama3.2', 'qwen2.5'],
+            keyUrl: 'https://ollama.com', keySite: 'Ollama', keyHint: LOCAL_DEFAULT_URL, local: true }
     };
     var LIMITS = { prompt: 1500, draft: 6000, calc: 4000, userMsg: 12000, answerTokens: 1200 };
 
@@ -242,6 +250,17 @@
         if (body !== undefined) init.body = body;
         return init;
     }
+    // ---------- 🏠 내 컴퓨터 로컬 AI (Ollama · LM Studio, OpenAI 호환 API) ----------
+    // 이 컴퓨터 주소(127.0.0.1 · localhost · [::1])만 허용한다. 빈 값이면 기본값(또는 시험용 window.LAB_AI_LOCAL_URL).
+    function validLocalUrl(u) {
+        var s = String(u || '').trim().replace(/\/+$/, '');
+        return LOCAL_URL_RE.test(s);
+    }
+    function cleanLocalUrl(u) {
+        var raw = u != null && String(u).trim() !== '' ? u : (typeof window !== 'undefined' && window.LAB_AI_LOCAL_URL ? window.LAB_AI_LOCAL_URL : LOCAL_DEFAULT_URL);
+        var s = String(raw || '').trim().replace(/\/+$/, '');
+        return LOCAL_URL_RE.test(s) ? s : '';
+    }
 
     // ---------- 브라우저에서 바로 부르기 (교사 화면) ----------
     // 요청 모양만 만든다 (시험하기 쉽게)
@@ -266,6 +285,14 @@
                 init: bridgeFetchInit('POST', { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
                     JSON.stringify({ cli: bm.cli, model: bm.model, effort: '', system: String(system || ''), prompt: promptText, timeoutMs: 180000 })) };
         }
+        if (provider === 'local') {
+            var base = cleanLocalUrl(bridgeUrl || key);
+            if (!base) throw new Error('로컬 AI 주소는 이 컴퓨터 주소(http://127.0.0.1:… 또는 http://localhost:…)만 쓸 수 있어요.');
+            return { url: base + '/chat/completions',
+                init: bridgeFetchInit('POST', { 'Content-Type': 'application/json' },
+                    JSON.stringify({ model: model, max_tokens: mt * 3, temperature: 0.4,
+                        messages: [{ role: 'system', content: String(system || '') }, { role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image_url', image_url: { url: 'data:' + im.mime + ';base64,' + im.data } }; }).concat([{ type: 'text', text: String(user || '') }]) : String(user || '') }] })) };
+        }
         throw new Error('알 수 없는 AI 회사');
     }
     function modelsRequest(provider, key, bridgeUrl) {
@@ -273,13 +300,22 @@
         if (provider === 'claude') return { url: 'https://api.anthropic.com/v1/models?limit=100', init: { method: 'GET', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } } };
         if (provider === 'gpt') return { url: 'https://api.openai.com/v1/models', init: { method: 'GET', headers: { Authorization: 'Bearer ' + key } } };
         if (provider === 'bridge') return { url: cleanBridgeUrl(bridgeUrl) + '/v1/status?login=1', init: bridgeFetchInit('GET', { Authorization: 'Bearer ' + key }) };
+        if (provider === 'local') {
+            var base = cleanLocalUrl(bridgeUrl || key);
+            if (!base) throw new Error('로컬 AI 주소는 이 컴퓨터 주소(http://127.0.0.1:… 또는 http://localhost:…)만 쓸 수 있어요.');
+            return { url: base + '/models', init: bridgeFetchInit('GET', {}) };
+        }
         throw new Error('알 수 없는 AI 회사');
     }
     function parseAnswer(provider, j) {
         if (!j) return '';
         if (provider === 'gemini') { var c = (j.candidates || [])[0]; return c && c.content ? (c.content.parts || []).map(function (p) { return p.thought ? '' : p.text || ''; }).join('').trim() : ''; }
         if (provider === 'claude') return (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('').trim();
-        if (provider === 'gpt') { var ch = (j.choices || [])[0]; var m = ch && ch.message && ch.message.content; return (typeof m === 'string' ? m : Array.isArray(m) ? m.map(function (x) { return x.text || ''; }).join('') : '').trim(); }
+        if (provider === 'gpt' || provider === 'local') {
+            var ch = (j.choices || [])[0];
+            var m = (ch && ch.message && ch.message.content) || (j.message && j.message.content);
+            return (typeof m === 'string' ? m : Array.isArray(m) ? m.map(function (x) { return x.text || ''; }).join('') : '').trim();
+        }
         if (provider === 'bridge') return typeof j.text === 'string' ? j.text.trim() : '';
         return '';
     }
@@ -294,6 +330,11 @@
             var use = ready.length ? ready : j.clis.filter(function (c) { return BRIDGE_CLIS.indexOf(c.id) >= 0 && c.installed; });
             return use.map(function (c) { return c.id; });
         }
+        if (provider === 'local') {
+            if (Array.isArray(j.data)) return j.data.map(function (m) { return String(m && (m.id || m.name) || ''); }).filter(Boolean);
+            if (Array.isArray(j.models)) return j.models.map(function (m) { return String(m && (m.name || m.id) || ''); }).filter(Boolean);
+            return [];
+        }
         return [];
     }
     // 오류를 쉬운 말로 (키 틀림·한도 넘음·인터넷·AI 연결)
@@ -307,6 +348,10 @@
             if (status === 429 || code === 'limit') return '⏳ 잠시 동안 너무 많이 물었어요. 잠깐 뒤 다시 해 보세요.' + (raw ? ' (' + raw.slice(0, 120) + ')' : '');
             if (code === 'timeout') return '⌛ 내 컴퓨터 AI 가 너무 오래 답하지 않아요 (시간 초과). 다시 해 보세요.';
             return raw ? '💻 내 컴퓨터 AI 오류: ' + raw.slice(0, 200) : '💻 내 컴퓨터 AI 가 답하지 못했어요 (' + status + ').';
+        }
+        if (provider === 'local') {
+            if (status === 404 || /not.?found|model/i.test(raw)) return '🤖 이 컴퓨터의 로컬 AI 에 그 모델이 아직 없어요. [↻ 모델 불러오기]로 설치된 모델을 골라 주세요.' + (raw ? ' (' + raw.slice(0, 120) + ')' : '');
+            return raw ? '🏠 로컬 AI 오류: ' + raw.slice(0, 200) : '🏠 로컬 AI 가 답하지 못했어요 (' + status + ').';
         }
         var site = PROVIDERS[provider] ? PROVIDERS[provider].keySite : 'AI 회사 사이트';
         var low = raw.toLowerCase();
@@ -332,6 +377,11 @@
                 return { ok: false, status: 0, code: aborted ? 'timeout' : 'bridge-off',
                     error: aborted ? '⌛ 내 컴퓨터 AI 가 너무 오래 답하지 않아요 (시간 초과). 다시 해 보세요.'
                         : '💻 이 컴퓨터의 "AI 연결"이 꺼져 있거나 브라우저가 막았어요. 바탕화면의 "AI 연결 켜기"를 켜고, 브라우저가 "이 기기의 다른 앱 접근"을 물으면 [허용]을 눌러 주세요.' };
+            }
+            if (provider === 'local') {
+                return { ok: false, status: 0, code: aborted ? 'timeout' : 'local-off',
+                    error: aborted ? '⌛ 내 컴퓨터 로컬 AI 가 너무 오래 답하지 않아요 (시간 초과). 더 가벼운 모델로 바꾸거나 다시 해 보세요.'
+                        : '🏠 이 컴퓨터의 로컬 AI(Ollama · LM Studio)가 꺼져 있거나 브라우저가 막았어요. 프로그램을 켠 뒤 다시 시도하고, 브라우저가 "이 기기의 다른 앱 접근"을 물으면 [허용]을 눌러 주세요.' };
             }
             return { ok: false, status: 0, error: aborted ? '⌛ AI 가 너무 오래 답하지 않아요 (시간 초과). 다시 해 보세요.' : '🌐 AI 회사에 연결하지 못했어요 — 인터넷·학교 방화벽을 확인하세요. (' + String(e && e.message || e).slice(0, 80) + ')' };
         }).then(function (r) { if (timer) clearTimeout(timer); return r; });
@@ -371,12 +421,16 @@
     }
     function callAI(o) {
         if (!PROVIDERS[o.provider]) return Promise.resolve({ ok: false, error: 'AI 회사를 고르세요.' });
+        var localBase = '';
         if (o.provider === 'bridge') {
             if (!validBridgeToken(o.key)) return Promise.resolve({ ok: false, code: 'unpaired', error: '🔗 내 컴퓨터 AI 와 먼저 연결해 주세요. 설정에서 [🔗 연결하기]를 누르면 돼요.' });
+        } else if (o.provider === 'local') {
+            localBase = cleanLocalUrl(o.localUrl || o.key);
+            if (!localBase) return Promise.resolve({ ok: false, code: 'local-url', error: '🔒 로컬 AI 주소는 이 컴퓨터 주소(http://127.0.0.1:… 또는 http://localhost:…)만 쓸 수 있어요.' });
         } else if (!o.key) return Promise.resolve({ ok: false, error: '🔑 API 키를 넣어 주세요.' });
         if (!o.model) return Promise.resolve({ ok: false, error: '🤖 모델을 고르세요.' });
-        var ms = o.timeoutMs || (o.provider === 'bridge' ? 180000 : 90000);
-        return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user, o.maxTokens, o.images, o.bridgeUrl), ms, o.provider).then(function (r) {
+        var ms = o.timeoutMs || (o.provider === 'bridge' || o.provider === 'local' ? 180000 : 90000);
+        return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user, o.maxTokens, o.images, o.provider === 'local' ? localBase : o.bridgeUrl), ms, o.provider).then(function (r) {
             if (r.error) return { ok: false, error: r.error, status: 0, code: r.code || '' };
             if (!r.ok) return { ok: false, error: friendlyHttp(o.provider, r.status, r.json), status: r.status, code: r.json && r.json.code || '' };
             // AI 연결 다리의 /v1/build 는 스트림 유지용 공백을 먼저 보내 HTTP 200 이어도 본문에 { error } 가 올 수 있다
@@ -391,11 +445,15 @@
     }
     function listModels(o) {
         if (!PROVIDERS[o.provider]) return Promise.resolve({ ok: false, error: 'AI 회사를 고르세요.' });
+        var localBase = '';
         if (o.provider === 'bridge') {
             if (!validBridgeToken(o.key)) return Promise.resolve({ ok: false, code: 'unpaired', error: '🔗 내 컴퓨터 AI 와 먼저 연결해 주세요.' });
+        } else if (o.provider === 'local') {
+            localBase = cleanLocalUrl(o.localUrl || o.key);
+            if (!localBase) return Promise.resolve({ ok: false, code: 'local-url', error: '🔒 로컬 AI 주소는 이 컴퓨터 주소(http://127.0.0.1:… 또는 http://localhost:…)만 쓸 수 있어요.' });
         } else if (!o.key) return Promise.resolve({ ok: false, error: '🔑 API 키를 넣어 주세요.' });
-        return fetchJson(o.fetch, modelsRequest(o.provider, o.key, o.bridgeUrl), 20000, o.provider).then(function (r) {
-            if (r.error) return { ok: false, error: r.error };
+        return fetchJson(o.fetch, modelsRequest(o.provider, o.key, o.provider === 'local' ? localBase : o.bridgeUrl), 20000, o.provider).then(function (r) {
+            if (r.error) return { ok: false, error: r.error, code: r.code || '' };
             if (!r.ok) return { ok: false, error: friendlyHttp(o.provider, r.status, r.json) };
             if (o.provider === 'bridge' && (!r.json || !r.json.paired)) return { ok: false, error: friendlyHttp('bridge', 401, { code: 'unpaired' }) };
             return { ok: true, models: parseModels(o.provider, r.json) };
@@ -1084,6 +1142,7 @@
     return { josa: josa, varsReady: varsReady, withVars: withVars, parseVars: parseVars, serializeVars: serializeVars, changedVars: changedVars, PROVIDERS: PROVIDERS, SECTIONS: SECTIONS, DEFAULT_SECTIONS: DEFAULT_SECTIONS, HD_SECTIONS: HD_SECTIONS, VERDICTS: VERDICTS, BASE_RULES: BASE_RULES, LIMITS: LIMITS,
         BRIDGE_DEFAULT_URL: BRIDGE_DEFAULT_URL, BRIDGE_DOWNLOAD: BRIDGE_DOWNLOAD, BRIDGE_CLIS: BRIDGE_CLIS,
         cleanBridgeUrl: cleanBridgeUrl, validBridgeToken: validBridgeToken, parseBridgeModel: parseBridgeModel, bridgePairUrl: bridgePairUrl, bridgeStatus: bridgeStatus, bridgeUnpair: bridgeUnpair,
+        LOCAL_DEFAULT_URL: LOCAL_DEFAULT_URL, LOCAL_PRESETS: LOCAL_PRESETS, validLocalUrl: validLocalUrl, cleanLocalUrl: cleanLocalUrl,
         sectionInfo: sectionInfo, buildPrompt: buildPrompt, chatRequest: chatRequest, modelsRequest: modelsRequest, parseAnswer: parseAnswer, parseModels: parseModels,
         friendlyHttp: friendlyHttp, callAI: callAI, textOf: textOf, listModels: listModels, printHtml: printHtml, init: init };
 });
