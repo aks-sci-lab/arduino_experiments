@@ -47,7 +47,7 @@ test('내 컴퓨터 구독 AI: 짝 맺기 → CLI 선택 → 시험 답 → 켜�
             paired = true;
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
             return res.end('<!doctype html><meta charset="utf-8"><button id="allow">허락</button><script>' +
-                'document.getElementById("allow").onclick=function(){if(window.opener){window.opener.postMessage({type:"webapp-ide-bridge-pair",state:' + JSON.stringify(st) + ',token:' + JSON.stringify(TOK) + '},' + JSON.stringify(target) + ');}window.close();};' +
+                'document.getElementById("allow").onclick=function(){if(window.opener){window.opener.postMessage({type:"webapp-ide-bridge-pair",state:' + JSON.stringify(st) + ',token:' + JSON.stringify(TOK) + '},' + JSON.stringify(target) + ');}setTimeout(function(){window.close();},50);};' +
                 '</script>');
         }
         if (req.method === 'GET' && u.pathname === '/v1/status') {
