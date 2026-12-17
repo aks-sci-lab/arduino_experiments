@@ -92,6 +92,11 @@ test('블록 실험 실행: pendulum-blocks · thermal-blocks 열기·수식 자
         const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
         await ctx.route('**/js/pendulum-config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'window.PENDULUM_CONFIG={};' }));
         await ctx.route(/gstatic|accounts\.google|cdn\.jsdelivr|cdnjs/, r => r.abort());
+        // 시험용 headless 브라우저는 DeviceMotionEvent.requestPermission 이 늘 'denied' 라 허용으로 맞춰 둠 (accelerometer-ui-helpers.cjs 와 같음)
+        await ctx.addInitScript(() => {
+            if (typeof window.DeviceMotionEvent === 'undefined') window.DeviceMotionEvent = class extends Event {};
+            if (typeof window.DeviceMotionEvent.requestPermission === 'function') window.DeviceMotionEvent.requestPermission = async () => 'granted';
+        });
         const pg = await ctx.newPage();
         pg.on('pageerror', e => errors.push(e.message));
 
@@ -132,6 +137,62 @@ test('블록 실험 실행: pendulum-blocks · thermal-blocks 열기·수식 자
         assert.equal(thRuns[0].values.T_theory, 40);
         assert.equal(thRuns[0].values.T_diff, -1.5);
         assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '열평형 375px 가로 스크롤');
+
+        // 3) 말루스 법칙 블록 설계도 + 블루투스 미지원 환경 안내 확인
+        await pg.goto(ROOT + 'projects/block-lab.html?exp=malus-blocks');
+        await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
+        assert.equal(await pickVars(pg), true);
+        await pg.click('nav.steps button[data-step="data"]');
+        await pg.waitForSelector('[data-s-real]', { state: 'visible' });
+        await pg.click('[data-s-real]');
+        assert.match(await pg.textContent('[data-s-msg]'), /연결할 수 없습니다|블루투스|크롬|장치 선택|센서 오류|연결하지 못했어요/);
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="angle"]', '60');
+        await pg.fill('[data-block-type="tableInput"] [data-val="I"]', '25');
+        await pg.click('[data-ti-save]');
+        const mlRuns = await pg.evaluate(() => window.app.classLab.getRuns());
+        assert.equal(mlRuns[0].values.cos2, 0.25);
+        assert.equal(mlRuns[0].values.I_ratio, 0.25);
+        assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '말루스 375px 가로 스크롤');
+
+        // 4) 이상기체 & 자유낙하 (h – t² 조건 Y축 그래프 포함) + 휴대폰 움직임 센서 이벤트
+        await pg.goto(ROOT + 'projects/block-lab.html?exp=idealgas-blocks');
+        await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
+        assert.equal(await pickVars(pg), true);
+        await pg.click('nav.steps button[data-step="data"]');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="V"]', '40');
+        await pg.fill('[data-block-type="tableInput"] [data-val="P"]', '101.5');
+        await pg.click('[data-ti-save]');
+        const igRuns = await pg.evaluate(() => window.app.classLab.getRuns());
+        assert.equal(igRuns[0].values.PV, 4060);
+
+        await pg.goto(ROOT + 'projects/block-lab.html?exp=freefall-blocks');
+        await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
+        assert.equal(await pickVars(pg), true);
+        await pg.click('nav.steps button[data-step="data"]');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="h"]', '1');
+        await pg.fill('[data-block-type="tableInput"] [data-val="t_fall"]', '0.452');
+        await pg.click('[data-ti-save]');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="h"]', '2');
+        await pg.fill('[data-block-type="tableInput"] [data-val="t_fall"]', '0.639');
+        await pg.click('[data-ti-save]');
+        await pg.click('nav.steps button[data-step="result"]');
+        await pg.waitForSelector('[data-ch-info]', { state: 'visible' });
+        assert.match(await pg.textContent('[data-ch-info]'), /R²/);
+        assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '자유낙하 375px 가로 스크롤');
+
+        // 5) 진자 화면의 phoneSensor 실제 폰 센서 켜기 → devicemotion 이벤트 수신·저장
+        await pg.goto(ROOT + 'projects/block-lab.html?exp=pendulum-blocks');
+        await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
+        assert.equal(await pickVars(pg), true);
+        await pg.click('nav.steps button[data-step="data"]');
+        await pg.click('[data-block-type="phoneSensor"] [data-s-real]');
+        await pg.waitForFunction(() => /멈추기/.test(document.querySelector('[data-block-type="phoneSensor"] [data-s-real]').textContent));
+        await pg.evaluate(() => {
+            const ev = new Event('devicemotion');
+            ev.accelerationIncludingGravity = { x: 0, y: 0, z: 9.81 };
+            window.dispatchEvent(ev);
+        });
+        assert.match(await pg.textContent('[data-block-type="phoneSensor"] [data-s-val]'), /9\.81/);
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

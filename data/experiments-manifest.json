@@ -31,6 +31,36 @@
       "summary": "큰 비커와 작은 비커의 물이 만나는 열평형 온도를 측정해 이론값과 비교해요.",
       "file": "data/experiments/thermal-blocks.json",
       "notes": "무선 온도 센서 블록 · 열량 보존 이론값 및 열손실 차이 자동 계산 · LabChart · 반복 오차 · 보고서 AI"
+    },
+    {
+      "id": "malus-blocks",
+      "version": "1.0.0",
+      "title": "말루스 법칙 실험 (블록형 시범)",
+      "icon": "🕶️",
+      "subtitle": "물리 · 편광판 각도와 빛의 세기",
+      "summary": "두 편광판 사이의 각도 θ를 바꾸어 빛의 세기를 재고 I/I₀ – cos²θ 직선을 검증해요.",
+      "file": "data/experiments/malus-blocks.json",
+      "notes": "Pico 조도 센서 블록 · cos²θ·상대 밝기 자동 수식 · 직선 추세선 · 반복 오차 · 보고서 AI"
+    },
+    {
+      "id": "idealgas-blocks",
+      "version": "1.0.0",
+      "title": "이상기체 상태 방정식 검증 (블록형 시범)",
+      "icon": "🎈",
+      "subtitle": "물리·화학 · 보일 법칙 (P – 1/V)",
+      "summary": "부피 V에 따른 기체 압력 P를 재어 P – 1/V 직선과 P·V 곱의 일정함을 확인해요.",
+      "file": "data/experiments/idealgas-blocks.json",
+      "notes": "Pico 기압 센서 블록 · 1/V·P·V 자동 수식 · 직선 추세선 · 반복 오차 · 보고서 AI"
+    },
+    {
+      "id": "freefall-blocks",
+      "version": "1.0.0",
+      "title": "자유낙하 궤적 분석 (블록형 시범)",
+      "icon": "🏀",
+      "subtitle": "물리 · 등가속도 운동과 중력가속도 g",
+      "summary": "여러 높이 h에서 낙하 시간 t를 재어 h – t² 그래프의 기울기로 중력가속도 g를 구해요.",
+      "file": "data/experiments/freefall-blocks.json",
+      "notes": "자유낙하 초시계 · t²·추정 g 자동 수식 · h–t² 직선 추세선 · 반복 오차 · 보고서 AI"
     }
   ]
 }

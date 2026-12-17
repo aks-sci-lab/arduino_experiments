@@ -1,0 +1,1 @@
+- 2026-12-17: 블록 실험 틀(`js/lab-shell.js` · `projects/block-lab.html`)에 실제 블루투스 무선 센서(Pico 2 W `CustomLabSensor`)와 실제 휴대폰 센서(움직임·기울기·마이크) 연결을 붙이고, 공식 블록 설계도 3종(`malus-blocks.json` 말루스 법칙 · `idealgas-blocks.json` 이상기체 · `freefall-blocks.json` 자유낙하)을 추가해 총 6종으로 확장.

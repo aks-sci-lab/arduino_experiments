@@ -111,10 +111,10 @@ test('블록 단위 3방향 병합: 원본만 바뀐 블록 자동 반영 · 나
     assert.ok(merged.spec.menus[5].blocks.find(b => b.k === 'b_new'));
 });
 
-test('공식 블록 설계도 매니페스트 전체(로켓·진자·열평형) 5중 검사 및 수식 계산 확인', () => {
+test('공식 블록 설계도 매니페스트 전체(6종) 5중 검사 및 수식 계산 확인', () => {
     const AI = require('../js/lab-maker-ai.js');
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/experiments-manifest.json'), 'utf8'));
-    assert.ok(manifest.experiments.length >= 3, '공식 설계도 3종 이상');
+    assert.ok(manifest.experiments.length >= 6, '공식 설계도 6종 이상');
     const byId = {};
     manifest.experiments.forEach(entry => {
         const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '..', entry.file), 'utf8'));
@@ -137,5 +137,20 @@ test('공식 블록 설계도 매니페스트 전체(로켓·진자·열평형) 
     const thVals = M.calcDerived({ conditions: { m_hot: 100, m_cold: 100, T_hot: 60, T_cold: 20 }, values: { T_eq: 38.5 } }, byId['thermal-blocks'].formulas);
     assert.equal(thVals.T_theory, 40);
     assert.equal(thVals.T_diff, -1.5);
+
+    // 말루스 법칙: θ=60°, I₀=200, I=50 → cos²60°=0.25, I/I₀=0.25
+    const mlVals = M.calcDerived({ conditions: { angle: 60, I0: 200 }, values: { I: 50 } }, byId['malus-blocks'].formulas);
+    assert.equal(mlVals.cos2, 0.25);
+    assert.equal(mlVals.I_ratio, 0.25);
+
+    // 이상기체: V=40 mL, P=101.5 kPa → 1/V=0.025, PV=4060
+    const igVals = M.calcDerived({ conditions: { V: 40, T_c: 22 }, values: { P: 101.5 } }, byId['idealgas-blocks'].formulas);
+    assert.equal(igVals.invV, 0.025);
+    assert.equal(igVals.PV, 4060);
+
+    // 자유낙하: h=2.0 m, t=0.639 s → t²≈0.408, g≈9.80 m/s²
+    const ffVals = M.calcDerived({ conditions: { h: 2.0, mass: 50 }, values: { t_fall: 0.639 } }, byId['freefall-blocks'].formulas);
+    assert.equal(ffVals.t2, 0.408);
+    assert.ok(Math.abs(ffVals.g_est - 9.8) < 0.05, 'g_est=' + ffVals.g_est);
 });
 

@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "id": "freefall-blocks",
+  "version": "1.0.0",
+  "title": "자유낙하 궤적 분석",
+  "icon": "🏀",
+  "subtitle": "물리 · 등가속도 직선 운동과 중력가속도 g",
+  "summary": "여러 높이 h에서 물체를 가만히 떨어뜨려 낙하 시간 t를 재고, h – t² 그래프의 기울기로 중력가속도 g를 구해요.",
+  "layout": "steps",
+  "defaultFlow": "report",
+  "conditions": [
+    { "key": "h", "label": "낙하 높이 h", "unit": "m", "options": [0.5, 1.0, 1.5, 2.0], "default": 1.0 },
+    { "key": "mass", "label": "물체의 질량", "unit": "g", "options": [10, 50, 100], "default": 50 }
+  ],
+  "fields": [
+    { "key": "t_fall", "label": "낙하 시간 t", "unit": "s" },
+    { "key": "t2", "label": "t²", "unit": "s²", "derived": true },
+    { "key": "g_est", "label": "추정 g", "unit": "m/s²", "derived": true }
+  ],
+  "formulas": [
+    { "key": "t2", "expr": "t_fall ^ 2", "digits": 3 },
+    { "key": "g_est", "expr": "2 * h / (t_fall ^ 2)", "digits": 2 }
+  ],
+  "report": {
+    "sections": ["theory", "method", "analysis", "conclusion"],
+    "vars": {
+      "vars": [
+        { "key": "h", "name": "낙하 높이 h" },
+        { "key": "mass", "name": "물체의 질량" },
+        { "key": "shape", "name": "물체의 모양(공기 저항)" }
+      ],
+      "choose": ["h", "mass"],
+      "measure": "낙하 시간 t (s) · 추정 중력가속도 g (m/s²)",
+      "predictQ": "{var}을(를) 늘리면 바닥까지 떨어지는 시간은 어떻게 될까요?",
+      "predict": [
+        { "key": "up", "label": "길어질 것이다" },
+        { "key": "down", "label": "짧아질 것이다" },
+        { "key": "same", "label": "비슷할 것이다" }
+      ]
+    }
+  },
+  "menus": [
+    {
+      "key": "purpose", "no": "1", "label": "목적", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "ff-intro", "type": "intro",
+          "heading": "👀 먼저 보기: 높은 곳에서 떨어뜨릴수록 시간은 얼마나 늘어날까?",
+          "body": "가만히 놓은 공은 떨어지는 동안 속력이 점점 빨라지는 등가속도 직선 운동을 해요.",
+          "ask": "낙하 높이를 2배로 늘리면 떨어지는 시간도 2배가 될까요? 물체의 질량이 다르면 어떨까요?",
+          "hint": "\"높이를 늘리면 시간이 …\"처럼 예상과 까닭을 써 보세요.",
+          "goals": [
+            "낙하 높이 h를 바꾸어 자유낙하 시간 t를 반복 측정한다.",
+            "h – t² 직선 그래프의 기울기(½ g)로 중력가속도 g를 구한다.",
+            "반응 시간과 공기 저항 등 오차 원인을 데이터로 설명한다."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "theory", "no": "2", "label": "이론", "enabled": true, "devices": ["tablet", "laptop", "board"],
+      "blocks": [
+        {
+          "k": "ff-theory", "type": "theory",
+          "cards": [
+            {
+              "tab": "자유낙하 공식", "title": "2-1. h = ½ g t²",
+              "body": "처음 속력 v₀ = 0 으로 가만히 놓은 물체는 중력가속도 g로 등가속도 운동을 해요.",
+              "ask": "가로축을 t², 세로축을 h로 그래프를 그리면 기울기는 무엇을 뜻할까요?",
+              "answerKey": "ff-eq",
+              "formula": "h = (1/2) g · t²   →   g = 2h / t²",
+              "answer": "기울기가 ½ g 이므로, 기울기에 2를 곱하면 중력가속도 g를 구할 수 있어요."
+            },
+            {
+              "tab": "질량과 공기 저항", "title": "2-2. 질량이 다른 두 공을 떨어뜨리면?",
+              "body": "공기 저항을 무시하면 질량과 관계없이 모든 물체의 가속도는 g로 같아요.",
+              "ask": "실제 교실에서 종이와 쇠구슬이 다르게 떨어지는 까닭은 무엇일까요?",
+              "answerKey": "ff-air",
+              "answer": "종이는 표면적이 넓어 공기 저항의 영향을 크게 받기 때문이에요. 구슬처럼 밀도가 크고 둥근 물체를 쓰면 오차를 줄일 수 있어요."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "materials", "no": "3", "label": "준비물", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "ff-mat", "type": "list", "heading": "🧰 준비물",
+          "items": ["질량이 다른 공(탁구공·고무공·쇠구슬)", "줄자(2 m 이상)", "바닥 보호 매트(또는 상자)", "스마트폰·태블릿(초시계 또는 소리·영상 측정)"]
+        },
+        {
+          "k": "ff-safe", "type": "list", "heading": "🦺 안전 확인", "checkable": true,
+          "items": ["공이 떨어지는 바닥에 보호 매트를 깔았어요", "발이나 주변 사람 근처로 떨어뜨리지 않아요", "의자 위에 올라가 떨어뜨리지 않아요"]
+        }
+      ]
+    },
+    {
+      "key": "procedure", "no": "4", "label": "과정", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "ff-vars", "type": "vars", "heading": "🔬 변인 통제와 예상" },
+        {
+          "k": "ff-steps", "type": "list", "heading": "📋 실험 순서", "ordered": true,
+          "items": [
+            "벽에 줄자를 세워 낙하 높이 h(0.5·1.0·1.5·2.0 m)를 표시한다.",
+            "공을 아래로 던지지 말고 가만히 놓으며 초시계 시작을 누르고, 바닥에 닿는 순간 저장한다.",
+            "같은 높이에서 3번 이상 반복해 측정한 뒤, 높이를 바꾸어 반복한다.",
+            "6. 결과에서 h – t² 직선 그래프의 기울기(½ g)로 g를 구하고 9.8 m/s²와 비교한다."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "data", "no": "5", "label": "데이터", "enabled": true, "devices": ["phone", "tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "ff-sw", "type": "stopwatch", "heading": "⏱️ 자유낙하 초시계",
+          "startLabel": "놓기 (시작)",
+          "hint": "공을 가만히 놓는 순간 시작을 누르고, 바닥에 닿는 순간 저장을 누르세요 (t²·추정 g 자동 계산).",
+          "stages": [
+            { "key": "t_fall", "label": "바닥 착지", "btn": "💥 착지 · 저장" }
+          ]
+        },
+        { "k": "ff-ti", "type": "tableInput", "heading": "📝 낙하 시간 직접 입력 (영상 프레임 등)" },
+        { "k": "ff-runs", "type": "runs", "heading": "🗂️ 저장한 회차", "valueKey": "t_fall" }
+      ]
+    },
+    {
+      "key": "result", "no": "6", "label": "결과", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "ff-chart", "type": "chart", "heading": "📈 낙하 높이(h) – t² 그래프 (기울기 = ½ g)", "xKey": "t2", "yKey": "h", "fit": "linear" },
+        { "k": "ff-stats", "type": "repeatStats", "heading": "📊 높이별 낙하 시간 반복 · 오차 판정", "condKey": "h", "valueKey": "t_fall" }
+      ]
+    },
+    {
+      "key": "conclusion", "no": "7", "label": "결론", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "ff-report", "type": "report" }
+      ]
+    }
+  ]
+}
