@@ -35,7 +35,9 @@
         proj.snapshots.unshift({
             at: new Date().toISOString(),
             label: String(label || '자동 저장').slice(0, 60),
-            spec: clone(proj.spec)
+            spec: clone(proj.spec),
+            // 새 판 병합의 기준(원본)도 함께 — 되돌린 뒤 '새 판 확인'이 바뀐 곳을 다시 찾도록
+            baseSpec: proj.baseSpec ? clone(proj.baseSpec) : null
         });
         if (proj.snapshots.length > MAX_SNAPS) proj.snapshots.length = MAX_SNAPS;
         return proj;
@@ -44,8 +46,10 @@
     function restoreSnapshot(proj, idx) {
         if (!proj || !Array.isArray(proj.snapshots) || !proj.snapshots[idx]) return false;
         var target = clone(proj.snapshots[idx].spec);
+        var targetBase = proj.snapshots[idx].baseSpec ? clone(proj.snapshots[idx].baseSpec) : null;
         addSnapshot(proj, '되돌리기 직전');
         proj.spec = target;
+        if (targetBase) proj.baseSpec = targetBase;
         proj.updatedAt = new Date().toISOString();
         return true;
     }

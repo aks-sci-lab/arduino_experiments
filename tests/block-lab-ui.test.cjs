@@ -225,3 +225,68 @@ test('블록 실험 실행: pendulum-blocks · thermal-blocks 열기·수식 자
     }
 });
 
+
+test('블록 실험 수업: 회차 저장 → 저절로 보냄 → 같은 조 다른 노트북이 받음, 수업 없이 열면 조 공유 칸 숨김', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+    const { loadLabStore } = require('./fake-lab-store.cjs');
+    const app = loadLabStore();
+    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+    const stat = http.createServer((req, res) => {
+        const p = path.join(REPO, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+        fs.readFile(p, (e, d) => {
+            if (e) { res.writeHead(404); return res.end(); }
+            res.writeHead(200, { 'Content-Type': (types[path.extname(p)] || 'text/plain') + '; charset=utf-8' });
+            res.end(d);
+        });
+    });
+    await new Promise(r => stat.listen(0, r));
+    const ROOT = 'http://127.0.0.1:' + stat.address().port + '/';
+    const browser = await chromium.launch();
+    const errors = [];
+    const open = async (url) => {
+        const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+        await ctx.route('**/js/pendulum-config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'window.PENDULUM_CONFIG={};' }));
+        await ctx.route(/gstatic|accounts\.google|cdn\.jsdelivr|cdnjs/, r => r.abort());
+        const pg = await ctx.newPage();
+        pg.on('pageerror', e => errors.push(e.message));
+        await pg.addInitScript(() => { window.LAB_STORE_FAKE_URL = 'https://script.google.com/macros/s/FAKE/exec'; });
+        await pg.route('https://script.google.com/**', async rt => {
+            const q = rt.request();
+            const out = q.method() === 'POST' ? await app.post(q.postData() || '{}') : await app.get(Object.fromEntries(new URL(q.url()).searchParams));
+            await rt.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(out) });
+        });
+        await pg.goto(url);
+        await pg.waitForSelector('nav.steps button[data-step]');
+        return pg;
+    };
+    const join = async (pg, num) => {
+        await pg.waitForSelector('#cs-cpick:not([hidden])');
+        await pg.selectOption('#cs-cjo', '1');
+        await pg.selectOption('#cs-cnum', String(num));
+        await pg.click('#cs-cjoin');
+        await pg.waitForSelector('#cs-cjoined:not([hidden])');
+    };
+    try {
+        // 수업 없이 연 화면: 조 공유 칸·'불러온 값 지우기' 없음
+        const solo = await open(ROOT + 'projects/block-lab.html?exp=thermal-blocks');
+        assert.equal(await solo.$('#cs-share'), null, '수업 없이 열면 조 공유 칸이 없어야 함');
+        assert.equal(await solo.$('#cs-clear'), null);
+
+        const cls = await app.post({ action: 'createClass', ban: 2, nStudents: 8, groupSize: 4, exp: 'custom:blk_thermal-blocks' });
+        assert.ok(cls.ok, cls.error);
+        const url = ROOT + 'projects/block-lab.html?exp=thermal-blocks&c=' + cls.classCode;
+        const A = await open(url);
+        await join(A, 1);
+        await A.waitForSelector('#cs-share', { state: 'attached' });
+        await A.evaluate(() => window.app.classLab.saveRun({ title: '1회', conditions: {}, values: { a: 1.5 } }));
+        await A.waitForFunction(() => /보냈습니다/.test(document.getElementById('cs-status').textContent));
+        assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '수업 375px 가로 스크롤');
+
+        const B = await open(url);
+        await join(B, 2);
+        await B.waitForFunction(() => window.app.classLab.getRuns().some(r => r.mine === false && r.title === '1회'));
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        stat.close();
+    }
+});

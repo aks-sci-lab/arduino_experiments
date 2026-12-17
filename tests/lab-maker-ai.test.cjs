@@ -85,8 +85,10 @@ test('블록 단위 AI 3방향 병합: 충돌 블록 1개만 AI 로 합치기 + 
     const proj = Store.makeProject(local, { baseSpec: base });
     Store.addSnapshot(proj, '병합 전');
     proj.spec.title = '바뀐 제목';
+    proj.baseSpec = Object.assign({}, base, { version: '1.1.0' });  // 병합하면 기준(원본)도 새 판으로 바뀜
     assert.equal(Store.restoreSnapshot(proj, 0), true);
     assert.equal(proj.spec.title, '로켓');
+    assert.equal(proj.baseSpec.version, base.version, '되돌리면 병합 기준(원본)도 그 시점으로');
 
     const backup = Store.exportBackup(proj);
     const parsed = Store.parseBackup(backup);
