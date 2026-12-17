@@ -1,0 +1,1 @@
+- 2026-12-17: 깃허브 코파일럿(Claude API) 작업용 참고 문서(`docs/COPILOT-HANDOVER.md`) 추가 및 `.github/copilot-instructions.md` 최신화 — 예전 검토·배포 전용 안내를 현재 블록 실험·제작기·리빌딩 규칙에 맞게 갱신.
