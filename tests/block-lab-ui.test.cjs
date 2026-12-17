@@ -138,14 +138,39 @@ test('블록 실험 실행: pendulum-blocks · thermal-blocks 열기·수식 자
         assert.equal(thRuns[0].values.T_diff, -1.5);
         assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '열평형 375px 가로 스크롤');
 
-        // 3) 말루스 법칙 블록 설계도 + 블루투스 미지원 환경 안내 확인
+        // 3) 말루스 법칙 블록 설계도 + 무선 센서 종류(Pico · 버니어 Go Direct · 사이언스큐브) 선택 및 실시간 값 수신 확인
         await pg.goto(ROOT + 'projects/block-lab.html?exp=malus-blocks');
         await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
         assert.equal(await pickVars(pg), true);
         await pg.click('nav.steps button[data-step="data"]');
-        await pg.waitForSelector('[data-s-real]', { state: 'visible' });
+        await pg.waitForSelector('[data-s-driver]', { state: 'visible' });
+        const hasDrivers = await pg.evaluate(() => !!(window.CustomLabSensor && window.VernierSensor && window.ScienceCubeSensor));
+        assert.equal(hasDrivers, true, '블루투스 3종 센서 드라이버 스크립트 로드');
+        await pg.evaluate(() => {
+            window.VernierSensor = {
+                unsupportedReason: () => '',
+                create: (o) => ({
+                    connect: () => { o.onState(true); o.onStatus('버니어 연결됨'); o.onSample({ t: 0, values: { ch1: 42.3 } }); },
+                    disconnect: () => { o.onState(false); }
+                })
+            };
+            window.ScienceCubeSensor = {
+                unsupportedReason: () => '',
+                create: (o) => ({
+                    connect: () => { o.onState(true); o.onStatus('SC 연결됨'); o.onSample({ t: 0, values: { temp: 24.5 } }); },
+                    disconnect: () => { o.onState(false); }
+                })
+            };
+        });
+        await pg.selectOption('[data-s-driver]', 'godirect');
         await pg.click('[data-s-real]');
-        assert.match(await pg.textContent('[data-s-msg]'), /연결할 수 없습니다|블루투스|크롬|장치 선택|센서 오류|연결하지 못했어요/);
+        assert.match(await pg.textContent('[data-s-val]'), /42\.3/);
+        await pg.click('[data-s-real]'); // 연결 끊기
+        await pg.selectOption('[data-s-driver]', 'sciencecube');
+        await pg.click('[data-s-real]');
+        assert.match(await pg.textContent('[data-s-val]'), /24\.5/);
+        await pg.click('[data-s-real]'); // 연결 끊기
+        await pg.selectOption('[data-s-driver]', 'pico');
         await pg.selectOption('[data-block-type="tableInput"] [data-cond="angle"]', '60');
         await pg.fill('[data-block-type="tableInput"] [data-val="I"]', '25');
         await pg.click('[data-ti-save]');

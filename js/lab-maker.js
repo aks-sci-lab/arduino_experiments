@@ -374,7 +374,12 @@
             st.cur.decisions = (st.cur.decisions || []).concat([reqTxt.slice(0, 120)]).slice(-40);
             saveCur(); renderBlocksPane(); renderSnaps();
             out.className = 'lm-status ok';
-            out.textContent = '✅ 마감 완료: ' + r.summary + (r.check.warnings.length ? ' (확인 권고 ' + r.check.warnings.length + '건)' : '');
+            var badges = (r.applied && r.applied.length)
+                ? '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">' + r.applied.map(function (a) {
+                    return '<span class="lm-badge ok">' + esc(a.label) + '</span>';
+                }).join('') + '</div>'
+                : '';
+            out.innerHTML = '✅ 마감 완료: ' + esc(r.summary) + (r.check.warnings.length ? ' (확인 권고 ' + r.check.warnings.length + '건)' : '') + badges;
             $('lmAiPrompt').value = '';
         });
     });

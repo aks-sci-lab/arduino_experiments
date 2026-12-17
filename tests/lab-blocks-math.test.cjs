@@ -154,3 +154,40 @@ test('공식 블록 설계도 매니페스트 전체(6종) 5중 검사 및 수�
     assert.ok(Math.abs(ffVals.g_est - 9.8) < 0.05, 'g_est=' + ffVals.g_est);
 });
 
+test('OpenUI 패턴: 블록 스키마 자동 프롬프트(blocksPromptGuide)와 증분 패치(applyPatchOps)', () => {
+    const guide = M.blocksPromptGuide();
+    assert.match(guide, /sensor \(무선 센서 측정\)/);
+    assert.match(guide, /driver\(pico\|godirect\|sciencecube\)/);
+    assert.match(guide, /chart \(공통 그래프/);
+
+    const base = M.defaultSpec({ id: 'p1', title: '원래 제목' });
+    base.menus[0].blocks.push({ k: 'b-intro', type: 'intro', heading: '처음', body: '설명' });
+
+    const res = M.applyPatchOps(base, [
+        { op: 'setMeta', title: '바뀐 제목', subtitle: '중3 맞춤' },
+        { op: 'updateBlock', k: 'b-intro', patch: { heading: '새 도입', k: 'hacked', type: 'custom' } },
+        { op: 'addBlock', menuKey: 'materials', block: { k: 'b-safe', type: 'list', heading: '안전', checkable: true, items: ['보안경'] } },
+        { op: 'setCondition', condition: { key: 'temp', label: '온도', unit: '°C', options: [20, 40], default: 20 } },
+        { op: 'setFormula', formula: { key: 'double_t', expr: 'temp * 2', digits: 1 } }
+    ]);
+    assert.equal(res.ok, true, res.errors.join(', '));
+    assert.equal(res.spec.title, '바뀐 제목');
+    assert.equal(res.spec.menus[0].blocks[0].k, 'b-intro', 'k 는 유지');
+    assert.equal(res.spec.menus[0].blocks[0].type, 'intro', 'type 은 유지');
+    assert.equal(res.spec.menus[0].blocks[0].heading, '새 도입');
+    assert.equal(res.spec.menus[2].blocks[0].k, 'b-safe');
+    assert.equal(res.spec.conditions[0].key, 'temp');
+    assert.equal(res.spec.formulas[0].expr, 'temp * 2');
+    assert.equal(res.applied.length, 5);
+    assert.equal(base.title, '원래 제목', '원본은 수정하지 않음');
+
+    // 잘못된 수식·없는 블록은 거절
+    const bad = M.applyPatchOps(base, [
+        { op: 'updateBlock', k: 'missing', patch: { heading: 'x' } },
+        { op: 'setFormula', formula: { key: 'x', expr: 'alert(1);' } }
+    ]);
+    assert.equal(bad.ok, false);
+    assert.equal(bad.errors.length, 2);
+});
+
+
