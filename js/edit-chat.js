@@ -50,17 +50,27 @@
     }
     var peBridgeCtl = null, peBridgeLoading = false;
     function mountPeBridge() {
-        var bbox = $('peAiBridgeBox');
-        if (!bbox || $('peAiProv').value !== 'bridge') return;
+        var bbox = $('peAiBridgeBox'), p = $('peAiProv').value;
+        if (!bbox || (p !== 'bridge' && p !== 'local')) return;
         if (window.AiBridgeUI) {
             if (peBridgeCtl) peBridgeCtl.destroy();
-            peBridgeCtl = window.AiBridgeUI.mount(bbox, {
-                getToken: function () { return $('peAiKey').value.trim(); },
-                setToken: function (tok) { $('peAiKey').value = tok || ''; kput(ss, 'key:bridge', tok || ''); kput(ls, 'key:bridge', tok || ''); },
-                getModel: function () { return $('peAiModel').value.trim() || 'claude'; },
-                setModel: function (m) { $('peAiModel').value = m; kput(ls, 'model:bridge', m); },
-                onChange: function () { aiSum(); }
-            });
+            if (p === 'bridge') {
+                peBridgeCtl = window.AiBridgeUI.mount(bbox, {
+                    getToken: function () { return $('peAiKey').value.trim(); },
+                    setToken: function (tok) { $('peAiKey').value = tok || ''; kput(ss, 'key:bridge', tok || ''); kput(ls, 'key:bridge', tok || ''); },
+                    getModel: function () { return $('peAiModel').value.trim() || 'claude'; },
+                    setModel: function (m) { $('peAiModel').value = m; kput(ls, 'model:bridge', m); },
+                    onChange: function () { aiSum(); }
+                });
+            } else if (window.AiBridgeUI.mountLocal) {
+                peBridgeCtl = window.AiBridgeUI.mountLocal(bbox, {
+                    getUrl: function () { return $('peAiKey').value.trim() || RA.cleanLocalUrl(''); },
+                    setUrl: function (u) { $('peAiKey').value = u || ''; kput(ss, 'key:local', u || ''); kput(ls, 'key:local', u || ''); },
+                    getModel: function () { return $('peAiModel').value.trim() || 'gemma3'; },
+                    setModel: function (m) { $('peAiModel').value = m; kput(ls, 'model:local', m); },
+                    onChange: function () { aiSum(); }
+                });
+            }
             return;
         }
         if (peBridgeLoading) return;
@@ -74,17 +84,17 @@
     }
     function aiLoad() {
         if (!RA) return;
-        var p = $('peAiProv').value, info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge;
+        var p = $('peAiProv').value, info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge, isLocal = !!info.local;
         $('peAiModel').value = kget(ls, 'model:' + p) || info.models[0];
-        $('peAiKey').value = kget(ss, 'key:' + p) || kget(ls, 'key:' + p) || '';
+        $('peAiKey').value = kget(ss, 'key:' + p) || kget(ls, 'key:' + p) || (isLocal ? RA.cleanLocalUrl('') : '');
         $('peAiKey').placeholder = info.keyHint;
-        $('peAiKeyWrap').hidden = isBridge;
-        $('peAiBridgeBox').hidden = !isBridge;
-        if (isBridge) mountPeBridge();
+        $('peAiKeyWrap').hidden = isBridge || isLocal;
+        $('peAiBridgeBox').hidden = !(isBridge || isLocal);
+        if (isBridge || isLocal) mountPeBridge();
         else if (peBridgeCtl) { peBridgeCtl.destroy(); peBridgeCtl = null; $('peAiBridgeBox').innerHTML = ''; }
         aiSum();
     }
-    function aiSum() { var p = $('peAiProv').value, ok = !!$('peAiKey').value.trim(); $('peAiSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[p].name : (p === 'bridge' ? '내 컴퓨터 AI 를 연결해 주세요' : '키를 넣어 주세요')); if (!ok) $('peAiSet').open = true; }
+    function aiSum() { var p = $('peAiProv').value, ok = p === 'local' ? RA.validLocalUrl($('peAiKey').value.trim()) : !!$('peAiKey').value.trim(); $('peAiSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[p].name : (p === 'bridge' ? '내 컴퓨터 AI 를 연결해 주세요' : p === 'local' ? '로컬 AI 주소를 확인해 주세요' : '키를 넣어 주세요')); if (!ok) $('peAiSet').open = true; }
     $('peAiProv').addEventListener('change', function () { kput(ls, 'provider', $('peAiProv').value); aiLoad(); });
     $('peAiModel').addEventListener('change', function () { kput(ls, 'model:' + $('peAiProv').value, $('peAiModel').value.trim()); });
     $('peAiKey').addEventListener('input', function () { var p = $('peAiProv').value, k = $('peAiKey').value.trim(); kput(ss, 'key:' + p, k); if (kget(ls, 'remember') === '1') kput(ls, 'key:' + p, k); aiSum(); });

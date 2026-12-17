@@ -29,17 +29,17 @@
     function keyNow() { return $('aiKey').value.trim(); }
     var bridgeCtl = null;
     function loadProvider() {
-        var p = prov(), info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge;
+        var p = prov(), info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge, isLocal = !!info.local;
         $('aiModel').value = get(ls, 'model:' + p) || info.models[0];
         $('aiModelList').innerHTML = info.models.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('');
-        $('aiKey').value = get(ss, 'key:' + p) || get(ls, 'key:' + p) || '';
+        $('aiKey').value = get(ss, 'key:' + p) || get(ls, 'key:' + p) || (isLocal ? RA.cleanLocalUrl('') : '');
         $('aiKey').placeholder = info.keyHint;
         $('aiKeyLink').href = info.keyUrl; $('aiKeyLink').textContent = info.keySite + '에서 키 만들기 ↗';
         $('aiTestMsg').textContent = '';
-        if ($('aiKeyWrap')) $('aiKeyWrap').hidden = isBridge;
+        if ($('aiKeyWrap')) $('aiKeyWrap').hidden = isBridge || isLocal;
         var bbox = $('aiBridgeBox');
         if (bbox) {
-            bbox.hidden = !isBridge;
+            bbox.hidden = !(isBridge || isLocal);
             if (isBridge && window.AiBridgeUI) {
                 if (bridgeCtl) bridgeCtl.destroy();
                 bridgeCtl = window.AiBridgeUI.mount(bbox, {
@@ -52,6 +52,20 @@
                     },
                     getModel: function () { return $('aiModel').value.trim() || 'claude'; },
                     setModel: function (m) { $('aiModel').value = m; put(ls, 'model:bridge', m); },
+                    onChange: function () { renderDesk(); }
+                });
+            } else if (isLocal && window.AiBridgeUI && window.AiBridgeUI.mountLocal) {
+                if (bridgeCtl) bridgeCtl.destroy();
+                bridgeCtl = window.AiBridgeUI.mountLocal(bbox, {
+                    getUrl: function () { return keyNow() || RA.cleanLocalUrl(''); },
+                    setUrl: function (u) {
+                        $('aiKey').value = u || '';
+                        put(ss, 'key:local', u || '');
+                        put(ls, 'key:local', u || '');
+                        state.pauseUntil = 0; state.lastErr = '';
+                    },
+                    getModel: function () { return $('aiModel').value.trim() || info.models[0]; },
+                    setModel: function (m) { $('aiModel').value = m; put(ls, 'model:local', m); },
                     onChange: function () { renderDesk(); }
                 });
             } else if (bridgeCtl) { bridgeCtl.destroy(); bridgeCtl = null; bbox.innerHTML = ''; }
@@ -104,10 +118,11 @@
         var now = Date.now();
         return state.classes.filter(function (c) { return !c.done && (!c.expireAt || Date.parse(c.expireAt) > now); }).slice(0, MAX_CLASSES);
     }
-    function ready() { return !!(state.user && $('aiOn').checked && keyNow() && $('aiModel').value.trim()); }
+    function ready() { return !!(state.user && $('aiOn').checked && (prov() === 'local' ? RA.validLocalUrl(keyNow()) : keyNow()) && $('aiModel').value.trim()); }
     function renderDesk() {
         var el = $('aiDeskNow'), n = workClasses().length, p = prov();
-        var why = !state.user ? '맨 위에서 구글 로그인을 하면 켜져요.' : !keyNow() ? (p === 'bridge' ? '아래에서 내 컴퓨터 AI 와 연결하면 켜져요.' : 'API 키를 넣으면 켜져요.') : !$('aiModel').value.trim() ? '모델을 고르세요.' : !$('aiOn').checked ? '꺼 두었어요 (학생 질문은 기다려요).' : '';
+        var keyOk = p === 'local' ? RA.validLocalUrl(keyNow()) : !!keyNow();
+        var why = !state.user ? '맨 위에서 구글 로그인을 하면 켜져요.' : !keyOk ? (p === 'bridge' ? '아래에서 내 컴퓨터 AI 와 연결하면 켜져요.' : p === 'local' ? '아래에 로컬 AI 주소(127.0.0.1)를 확인해 주세요.' : 'API 키를 넣으면 켜져요.') : !$('aiModel').value.trim() ? '모델을 고르세요.' : !$('aiOn').checked ? '꺼 두었어요 (학생 질문은 기다려요).' : '';
         el.className = 'ct-status ' + (why ? 'warn' : 'ok');
         el.innerHTML = why ? '⏸ AI 답하기 멈춤 — ' + esc(why) :
             '🟢 AI 답하기 켜짐 — ' + esc(RA.PROVIDERS[p].name) + ' · ' + esc($('aiModel').value.trim()) + ' · 내 수업 ' + n + '개의 질문을 받고 있어요. <b>이 화면(탭)을 닫으면 멈춰요.</b>' +

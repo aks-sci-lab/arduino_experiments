@@ -529,16 +529,16 @@
     function aiKey() { return $('aiKey').value.trim(); }
     var aiBridgeCtl = null;
     function aiLoadProv() {
-        var p = aiProv(), info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge;
+        var p = aiProv(), info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge, isLocal = !!info.local;
         $('aiModel').value = kget(lsx, 'model:' + p) || info.models[0];
         $('aiModelList').innerHTML = info.models.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('');
-        $('aiKey').value = kget(ss, 'key:' + p) || kget(lsx, 'key:' + p) || '';
+        $('aiKey').value = kget(ss, 'key:' + p) || kget(lsx, 'key:' + p) || (isLocal ? RA.cleanLocalUrl('') : '');
         $('aiKey').placeholder = info.keyHint;
         $('aiKeyLink').href = info.keyUrl; $('aiKeyLink').textContent = info.keySite + '에서 키 만들기 ↗';
-        if ($('aiKeyWrap')) $('aiKeyWrap').hidden = isBridge;
+        if ($('aiKeyWrap')) $('aiKeyWrap').hidden = isBridge || isLocal;
         var bbox = $('aiBridgeBox');
         if (bbox) {
-            bbox.hidden = !isBridge;
+            bbox.hidden = !(isBridge || isLocal);
             if (isBridge && window.AiBridgeUI) {
                 if (aiBridgeCtl) aiBridgeCtl.destroy();
                 aiBridgeCtl = window.AiBridgeUI.mount(bbox, {
@@ -548,13 +548,22 @@
                     setModel: function (m) { $('aiModel').value = m; kput(lsx, 'model:bridge', m); },
                     onChange: function () { aiSetSum(); }
                 });
+            } else if (isLocal && window.AiBridgeUI && window.AiBridgeUI.mountLocal) {
+                if (aiBridgeCtl) aiBridgeCtl.destroy();
+                aiBridgeCtl = window.AiBridgeUI.mountLocal(bbox, {
+                    getUrl: function () { return aiKey() || RA.cleanLocalUrl(''); },
+                    setUrl: function (u) { $('aiKey').value = u || ''; kput(ss, 'key:local', u || ''); kput(lsx, 'key:local', u || ''); },
+                    getModel: function () { return $('aiModel').value.trim() || info.models[0]; },
+                    setModel: function (m) { $('aiModel').value = m; kput(lsx, 'model:local', m); },
+                    onChange: function () { aiSetSum(); }
+                });
             } else if (aiBridgeCtl) { aiBridgeCtl.destroy(); aiBridgeCtl = null; bbox.innerHTML = ''; }
         }
         aiSetSum();
     }
     function aiSetSum() {
-        var p = aiProv(), ok = !!aiKey();
-        $('aiSetSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[p].name + ' · ' + $('aiModel').value.trim() : (p === 'bridge' ? '내 컴퓨터 AI 를 연결해 주세요' : '키를 넣어 주세요'));
+        var p = aiProv(), ok = p === 'local' ? RA.validLocalUrl(aiKey()) : !!aiKey();
+        $('aiSetSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[p].name + ' · ' + $('aiModel').value.trim() : (p === 'bridge' ? '내 컴퓨터 AI 를 연결해 주세요' : p === 'local' ? '로컬 AI 주소를 확인해 주세요' : '키를 넣어 주세요'));
         if (!ok) $('aiSet').open = true;
     }
     function aiSaveKey() {

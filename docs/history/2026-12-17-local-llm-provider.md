@@ -1,0 +1,1 @@
+- 2026-12-17: 내 컴퓨터 로컬 AI(Ollama · LM Studio) 연결 추가 — `js/report-ai.js`에 `local` 제공자(루프백 주소 `127.0.0.1`·`localhost`·`[::1]` 제한, OpenAI 호환 `/chat/completions`·`/models`)와 `js/ai-bridge-ui.js`에 `AiBridgeUI.mountLocal`(Ollama/LM Studio 프리셋·모델 불러오기·시험)을 추가하고 교사 화면·수업 자료 편집·편집 채팅·블록 실험 제작기에 연결. 단위·화면 시험 추가.

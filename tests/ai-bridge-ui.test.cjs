@@ -148,3 +148,90 @@ test('내 컴퓨터 구독 AI: 짝 맺기 → CLI 선택 → 시험 답 → 켜�
         api.close(); stat.close(); bridge.close();
     }
 });
+
+test('내 컴퓨터 로컬 AI (Ollama·LM Studio): 모델 목록 불러오기 → 모델 선택 → 시험 답 → 375px 확인', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+    const app = loadLabStore();
+    const api = labServer(app);
+    const stat = http.createServer((req, res) => {
+        const p = path.join(REPO, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+        fs.readFile(p, (e, d) => {
+            if (e) { res.writeHead(404); return res.end(); }
+            res.writeHead(200, { 'Content-Type': ({ '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(p)] || 'text/plain') + '; charset=utf-8' });
+            res.end(d);
+        });
+    });
+
+    const chatCalls = [];
+    const localSrv = http.createServer((req, res) => {
+        const u = new URL(req.url, 'http://127.0.0.1');
+        const cors = {
+            'Access-Control-Allow-Origin': req.headers.origin || '*',
+            'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+            'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+            'Access-Control-Allow-Private-Network': 'true'
+        };
+        if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
+        const json = (code, o) => { res.writeHead(code, Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, cors)); res.end(JSON.stringify(o)); };
+        if (req.method === 'GET' && u.pathname === '/v1/models') {
+            return json(200, { data: [{ id: 'gemma3:4b' }, { id: 'qwen2.5:7b' }] });
+        }
+        if (req.method === 'POST' && u.pathname === '/v1/chat/completions') {
+            let raw = '';
+            req.on('data', c => { raw += c; });
+            req.on('end', () => {
+                const body = JSON.parse(raw || '{}');
+                chatCalls.push(body);
+                json(200, { choices: [{ message: { content: '준비' } }] });
+            });
+            return;
+        }
+        json(404, { error: 'not found' });
+    });
+
+    await new Promise(r => api.listen(0, r));
+    await new Promise(r => stat.listen(0, r));
+    await new Promise(r => localSrv.listen(0, '127.0.0.1', r));
+    const API = 'http://127.0.0.1:' + api.address().port + '/exec';
+    const ROOT = 'http://127.0.0.1:' + stat.address().port + '/';
+    const LOCAL_URL = 'http://127.0.0.1:' + localSrv.address().port + '/v1';
+
+    const browser = await chromium.launch();
+    const errors = [];
+    try {
+        const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+        await ctx.addInitScript(url => { window.LAB_AI_LOCAL_URL = url; }, LOCAL_URL);
+        await ctx.route('**/js/pendulum-config.js', r => r.fulfill({ contentType: 'text/javascript', body: configJs(API) }));
+        await ctx.route(/cdn\.jsdelivr|cdnjs/, r => r.fulfill({ contentType: 'text/javascript', body: /qrcode/.test(r.request().url()) ? QR : '' }));
+        await ctx.route(/gstatic|accounts\.google/, r => r.abort());
+
+        const pg = await ctx.newPage();
+        pg.on('pageerror', e => errors.push(e.message));
+        await pg.goto(ROOT + 'projects/class-teacher.html');
+        await pg.click('#btnLogin');
+        await pg.waitForSelector('#btnSettings:not([hidden])');
+        await pg.click('#btnSettings');
+        await pg.click('#ctTabs button[data-tab="ai"]');
+        await pg.waitForSelector('#aiProvider', { state: 'visible' });
+
+        await pg.selectOption('#aiProvider', 'local');
+        await pg.waitForFunction(() => document.getElementById('aiKeyWrap').hidden === true && !document.getElementById('aiBridgeBox').hidden);
+        await pg.waitForFunction(() => /gemma3:4b/.test(document.getElementById('aiBridgeBox').textContent));
+        assert.match(await pg.textContent('#aiBridgeBox'), /qwen2\.5:7b/);
+
+        await pg.click('#aiBridgeBox [data-al="test"][data-model="qwen2.5:7b"]');
+        await pg.waitForFunction(() => /답했어요/.test(document.getElementById('aiBridgeBox').textContent));
+        assert.equal(chatCalls.length, 1);
+        assert.equal(chatCalls[0].model, 'qwen2.5:7b');
+        assert.equal(await pg.inputValue('#aiModel'), 'qwen2.5:7b');
+        assert.match(await pg.textContent('#aiDeskNow'), /AI 답하기 켜짐/);
+
+        assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '로컬 AI 375px 가로 스크롤');
+        const small = await pg.evaluate(() => [...document.querySelectorAll('#aiBridgeBox button, #aiBridgeBox input')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5).map(e => e.textContent.trim() || e.tagName));
+        assert.deepEqual(small, [], '로컬 AI 44px 보다 작은 부품');
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        api.close(); stat.close(); localSrv.close();
+    }
+});
+
