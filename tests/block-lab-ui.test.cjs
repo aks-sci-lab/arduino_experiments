@@ -181,6 +181,7 @@ test('블록 실험 실행: pendulum-blocks · thermal-blocks 열기·수식 자
         assert.equal(await pickVars(pg), true);
         await pg.click('nav.steps button[data-step="data"]');
         await pg.click('[data-block-type="phoneSensor"] [data-s-real]');
+        await pg.waitForFunction(() => /멈추기/.test(document.querySelector('[data-block-type="phoneSensor"] [data-s-real]').textContent));
         await pg.evaluate(() => {
             const ev = new Event('devicemotion');
             ev.accelerationIncludingGravity = { x: 0, y: 0, z: 9.81 };
