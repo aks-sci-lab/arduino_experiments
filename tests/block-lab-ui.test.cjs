@@ -73,3 +73,69 @@ test('블록 실험 실행: vrocket-blocks 단계·측정·수식·회차·그�
         stat.close();
     }
 });
+
+test('블록 실험 실행: pendulum-blocks · thermal-blocks 열기·수식 자동 계산·그래프·375px', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+    const stat = http.createServer((req, res) => {
+        const p = path.join(REPO, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+        fs.readFile(p, (e, d) => {
+            if (e) { res.writeHead(404); return res.end(); }
+            res.writeHead(200, { 'Content-Type': (types[path.extname(p)] || 'text/plain') + '; charset=utf-8' });
+            res.end(d);
+        });
+    });
+    await new Promise(r => stat.listen(0, r));
+    const ROOT = 'http://127.0.0.1:' + stat.address().port + '/';
+    const browser = await chromium.launch();
+    const errors = [];
+    try {
+        const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+        await ctx.route('**/js/pendulum-config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'window.PENDULUM_CONFIG={};' }));
+        await ctx.route(/gstatic|accounts\.google|cdn\.jsdelivr|cdnjs/, r => r.abort());
+        const pg = await ctx.newPage();
+        pg.on('pageerror', e => errors.push(e.message));
+
+        // 1) 스마트폰 진자 블록 설계도
+        await pg.goto(ROOT + 'projects/block-lab.html?exp=pendulum-blocks');
+        await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
+        assert.equal(await pickVars(pg), true);
+        await pg.click('nav.steps button[data-step="data"]');
+        await pg.waitForSelector('[data-ti-save]', { state: 'visible' });
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="L"]', '1');
+        await pg.fill('[data-block-type="tableInput"] [data-val="T_10"]', '20.07');
+        await pg.click('[data-ti-save]');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="L"]', '0.6');
+        await pg.fill('[data-block-type="tableInput"] [data-val="T_10"]', '15.55');
+        await pg.click('[data-ti-save]');
+        const pdRuns = await pg.evaluate(() => window.app.classLab.getRuns());
+        assert.equal(pdRuns.length, 2);
+        assert.equal(pdRuns[0].values.T, 2.007);
+        assert.ok(Math.abs(pdRuns[0].values.g_est - 9.8) < 0.05);
+        await pg.click('nav.steps button[data-step="result"]');
+        await pg.waitForSelector('[data-ch-info]', { state: 'visible' });
+        assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '진자 375px 가로 스크롤');
+
+        // 2) 열평형 블록 설계도
+        await pg.goto(ROOT + 'projects/block-lab.html?exp=thermal-blocks');
+        await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
+        assert.equal(await pickVars(pg), true);
+        await pg.click('nav.steps button[data-step="data"]');
+        await pg.waitForSelector('[data-ti-save]', { state: 'visible' });
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="m_hot"]', '100');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="m_cold"]', '100');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="T_hot"]', '60');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="T_cold"]', '20');
+        await pg.fill('[data-block-type="tableInput"] [data-val="T_eq"]', '38.5');
+        await pg.click('[data-ti-save]');
+        const thRuns = await pg.evaluate(() => window.app.classLab.getRuns());
+        assert.equal(thRuns.length, 1);
+        assert.equal(thRuns[0].values.T_theory, 40);
+        assert.equal(thRuns[0].values.T_diff, -1.5);
+        assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '열평형 375px 가로 스크롤');
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        stat.close();
+    }
+});
+

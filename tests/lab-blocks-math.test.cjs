@@ -110,3 +110,32 @@ test('블록 단위 3방향 병합: 원본만 바뀐 블록 자동 반영 · 나
     assert.equal(merged.spec.menus[5].blocks.find(b => b.k === 'b3').fit, 'linear');
     assert.ok(merged.spec.menus[5].blocks.find(b => b.k === 'b_new'));
 });
+
+test('공식 블록 설계도 매니페스트 전체(로켓·진자·열평형) 5중 검사 및 수식 계산 확인', () => {
+    const AI = require('../js/lab-maker-ai.js');
+    const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/experiments-manifest.json'), 'utf8'));
+    assert.ok(manifest.experiments.length >= 3, '공식 설계도 3종 이상');
+    const byId = {};
+    manifest.experiments.forEach(entry => {
+        const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '..', entry.file), 'utf8'));
+        assert.equal(spec.id, entry.id);
+        const v = M.validateSpec(spec);
+        assert.equal(v.ok, true, entry.id + ': ' + v.errors.join(', '));
+        const c = AI.checkSpec(spec);
+        assert.equal(c.ok, true, entry.id + ' 5중 검사: ' + c.errors.join(', '));
+        assert.deepEqual(c.warnings.filter(w => /교과서 용어/.test(w)), [], entry.id + ' 용어 경고 없음');
+        byId[entry.id] = spec;
+    });
+
+    // 스마트폰 진자: L=1.0 m, 10회 왕복 20.07 s → T=2.007 s, T²≈4.028, g≈9.80 m/s²
+    const pdVals = M.calcDerived({ conditions: { L: 1.0, amp: 10 }, values: { T_10: 20.07 } }, byId['pendulum-blocks'].formulas);
+    assert.equal(pdVals.T, 2.007);
+    assert.equal(pdVals.T2, 4.028);
+    assert.ok(Math.abs(pdVals.g_est - 9.8) < 0.05, 'g_est=' + pdVals.g_est);
+
+    // 열평형: 뜨거운 물 100g 60°C + 찬물 100g 20°C → 이론 40.0°C, 측정 38.5°C → 차이 -1.5°C
+    const thVals = M.calcDerived({ conditions: { m_hot: 100, m_cold: 100, T_hot: 60, T_cold: 20 }, values: { T_eq: 38.5 } }, byId['thermal-blocks'].formulas);
+    assert.equal(thVals.T_theory, 40);
+    assert.equal(thVals.T_diff, -1.5);
+});
+
