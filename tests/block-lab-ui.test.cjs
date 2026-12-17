@@ -205,6 +205,58 @@ test('블록 실험 실행: pendulum-blocks · thermal-blocks 열기·수식 자
         assert.match(await pg.textContent('[data-ch-info]'), /R²/);
         assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '자유낙하 375px 가로 스크롤');
 
+        // 4-2) 플랑크 상수(LED) · 전자기 유도 · 탄소 양자점 — 표 입력 → 자동 수식 → 375px
+        await pg.goto(ROOT + 'projects/block-lab.html?exp=planck-blocks');
+        await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
+        assert.equal(await pickVars(pg), true);
+        await pg.click('nav.steps button[data-step="data"]');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="lambda"]', '625');
+        await pg.fill('[data-block-type="tableInput"] [data-val="V0"]', '1.98');
+        await pg.click('[data-ti-save]');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="lambda"]', '470');
+        await pg.fill('[data-block-type="tableInput"] [data-val="V0"]', '2.62');
+        await pg.click('[data-ti-save]');
+        const plRuns = await pg.evaluate(() => window.app.classLab.getRuns());
+        assert.equal(plRuns.length, 2);
+        assert.ok(plRuns.some(r => r.values.f14 === 4.8 && r.values.E_eV === 1.98), JSON.stringify(plRuns));
+        await pg.click('nav.steps button[data-step="result"]');
+        await pg.waitForSelector('[data-ch-info]', { state: 'visible' });
+        assert.match(await pg.textContent('[data-ch-info]'), /R²/);
+        assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '플랑크 375px 가로 스크롤');
+
+        await pg.goto(ROOT + 'projects/block-lab.html?exp=eminduction-blocks');
+        await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
+        assert.equal(await pickVars(pg), true);
+        await pg.click('nav.steps button[data-step="data"]');
+        assert.equal(await pg.inputValue('[data-s-driver]'), 'sciencecube', '전자기 유도 기본 센서는 사이언스큐브');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="N"]', '200');
+        await pg.fill('[data-block-type="tableInput"] [data-val="Vpk"]', '0.5');
+        await pg.click('[data-ti-save]');
+        const emRuns = await pg.evaluate(() => window.app.classLab.getRuns());
+        assert.equal(emRuns[0].values.Vper, 2.5);
+        assert.equal(emRuns[0].values.speed, 1.98);
+        assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '전자기 유도 375px 가로 스크롤');
+
+        await pg.goto(ROOT + 'projects/block-lab.html?exp=qdot-blocks');
+        await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
+        assert.equal(await pickVars(pg), true);
+        await pg.click('nav.steps button[data-step="data"]');
+        await pg.selectOption('[data-block-type="tableInput"] [data-cond="t"]', '6');
+        await pg.fill('[data-block-type="tableInput"] [data-val="L"]', '120');
+        await pg.fill('[data-block-type="tableInput"] [data-val="L0"]', '15');
+        await pg.click('[data-ti-save]');
+        const qdRuns = await pg.evaluate(() => window.app.classLab.getRuns());
+        assert.equal(qdRuns[0].values.dL, 105);
+        assert.equal(qdRuns[0].values.Euv, 3.4);
+        const btnCheck = await pg.evaluate(() => {
+            const shown = [...document.querySelectorAll('[data-block-type="tableInput"] button, [data-block-type="sensor"] button')]
+                .filter(b => b.offsetParent);
+            return { n: shown.length, small: shown.filter(b => b.getBoundingClientRect().height < 44).map(b => b.textContent.trim()) };
+        });
+        assert.ok(btnCheck.n > 0, '탄소 양자점 측정 단추가 보임');
+        assert.deepEqual(btnCheck.small, [], '탄소 양자점 측정 단추 44px 이상');
+        assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '탄소 양자점 375px 가로 스크롤');
+
         // 5) 진자 화면의 phoneSensor 실제 폰 센서 켜기 → devicemotion 이벤트 수신·저장
         await pg.goto(ROOT + 'projects/block-lab.html?exp=pendulum-blocks');
         await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });

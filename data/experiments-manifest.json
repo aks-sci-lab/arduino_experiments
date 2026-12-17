@@ -61,6 +61,36 @@
       "summary": "여러 높이 h에서 낙하 시간 t를 재어 h – t² 그래프의 기울기로 중력가속도 g를 구해요.",
       "file": "data/experiments/freefall-blocks.json",
       "notes": "자유낙하 초시계 · t²·추정 g 자동 수식 · h–t² 직선 추세선 · 반복 오차 · 보고서 AI"
+    },
+    {
+      "id": "planck-blocks",
+      "version": "1.0.0",
+      "title": "LED로 플랑크 상수 구하기 (블록형 시범)",
+      "icon": "💡",
+      "subtitle": "물리 · 광자 에너지 E = hf",
+      "summary": "색이 다른 LED가 켜지기 시작하는 문턱 전압 V₀를 재어 V₀ – 진동수 그래프로 플랑크 상수 h를 구해요.",
+      "file": "data/experiments/planck-blocks.json",
+      "notes": "Pico·사이언스큐브 전압 센서 블록 · 진동수·광자 에너지·추정 h 자동 수식 · 직선 추세선 · 반복 오차 · 보고서 AI"
+    },
+    {
+      "id": "eminduction-blocks",
+      "version": "1.0.0",
+      "title": "전자기 유도 실험 (블록형 시범)",
+      "icon": "🧲",
+      "subtitle": "물리 · 패러데이 법칙 (V ∝ N·ΔΦ/Δt)",
+      "summary": "코일 감은 수 N을 바꾸어 자석이 떨어질 때 생기는 유도 전압의 최댓값을 재고 N과의 비례 관계를 확인해요.",
+      "file": "data/experiments/eminduction-blocks.json",
+      "notes": "사이언스큐브·Pico 전압 센서 블록 · 한 바퀴당 전압·자석 속력 자동 수식 · 직선 추세선 · 반복 오차 · 보고서 AI"
+    },
+    {
+      "id": "qdot-blocks",
+      "version": "1.0.0",
+      "title": "탄소 양자점 형광 실험 (블록형 시범)",
+      "icon": "✨",
+      "subtitle": "화학 · 물리 · 가열 시간과 형광 밝기",
+      "summary": "구연산과 요소의 가열 시간만 바꿔 만든 탄소 양자점 용액에 자외선을 비추고 형광 밝기를 조도 센서로 재요.",
+      "file": "data/experiments/qdot-blocks.json",
+      "notes": "Pico 조도 센서 블록 · 바탕 조도 빼기·자외선 광자 에너지 자동 수식 · LabChart · 반복 오차 · 보고서 AI"
     }
   ]
 }
