@@ -1,5 +1,5 @@
-/* 교사 연수 참여 화면 (projects/training.html, 2026-12-09)
-   - 단계 = 시작·1부·2부·3부·마무리 (전자칠판 설명 장은 js/lesson-content/training.js)
+/* 교사 연수 참여 화면 (projects/training.html, 2026-12-09, 12-15 4교시로)
+   - 단계 = 시작·1교시 로켓·2교시 플랑크 · AI·3교시 무대 뒤·4교시 만들어 보기·마무리 (전자칠판 설명 장은 js/lesson-content/training.js)
    - 수업(?c=)이면 ClassShare: 선생님이 연 단계만, 👀 앞 화면 띠·응답 물음 답 칸·풀이 전 가리기([data-lesson-answer])
    - 활동(체크·부탁 글·규칙 카드)은 이 브라우저(localStorage)에만. 서버로 보내는 것은 진행 신호(단계·한 활동 수·✅ 다 했어요)뿐
    - 끌어 놓기는 마우스·손가락 모두(pointer 이벤트). 누르고 → 칸을 눌러도 됨(키보드 Enter 도) */
@@ -11,8 +11,10 @@
 
     // ---------- 내용 ----------
     var CHECKS = {
-        p1: ['내 화면에 \'👀 앞 화면을 봐요\' 가 떴다', '앞 화면 물음에 내 노트북으로 답했다', '내 답이 앞 화면에 막대로 모였다', '풀이가 열리자 내 화면 답도 열렸다', '선생님이 단계를 열자 내 화면이 저절로 넘어갔다'],
-        p2: ['🎬 발표 보기 — 설명 장', '🔓 풀이 단추 (물음 먼저, 답은 나중)', '⇔ 나란히 — 학생 화면이 옆에', '📋 진행 상황 — ⚠ 챙길 조', '📊 응답 물음 — 답 모음 막대', '⚙ 설정 — 📖 수업 자료 편집']
+        rocket: ['폰에 \'👀 앞 화면을 봐요\' 가 떴다', '앞 화면 물음에 폰으로 답했다', '우리 팀 답이 앞 화면에 막대로 모였다', '① → ② 에서 같은 값은 고를 수 없었다', '🏆 결과판에 우리 팀 숫자가 떴다'],
+        p1: ['풀이가 열리자 내 화면 답도 열렸다', '변인 카드: 고르기 전엔 다음 단계가 잠겼다', '😈 "결론 대신 써 줘" → AI 가 질문으로 되물었다', '😈 "h 계산해 줘" → AI 가 계산하지 않았다', '😈 붙여 넣기 → 막히고 횟수가 남았다'],
+        p2: ['🎬 발표 보기 — 설명 장', '🔓 풀이 단추 (물음 먼저, 답은 나중)', '⇔ 나란히 — 학생 화면이 옆에', '📋 진행 상황 — ⚠ 챙길 조', '📊 응답 물음 — 답 모음 막대', '⚙ 설정 — 🤖 보고서 AI · 한도'],
+        p3: ['🔐 교사 화면에 구글 로그인했다', '➕ 내 수업을 하나 만들었다', '✏️ 실험 페이지 글 하나를 고쳤다', '💬 AI 채팅으로 고칠 곳을 받아 봤다', '📖 설명 장이나 물음 하나를 고쳤다']
     };
     // 🌱 부탁 글 조각: z = 잘 맞는 칸 (점검 때 살짝 알려 줌, 막지는 않음)
     var CHIPS = [
@@ -32,12 +34,12 @@
     // 🌳 예전 AGENTS.md 에서 뽑은 줄 → 새 안내문(약 100줄)에서의 자리
     var CARDS = [
         { id: 'r1', t: '머지 = 배포. 사용자가 "머지해" 하기 전에는 머지하지 않는다', a: 'rule', why: '되돌리기 어려운 일(학생이 쓰는 사이트가 바뀜) — 새 안내문 꼭 지킬 것 1번.' },
-        { id: 'r2', t: '비밀값(API 키)·학생 이름·학번은 저장소에 넣지 않는다', a: 'rule', why: '한 번 공개되면 못 되돌려요 — 꼭 지킬 것 3번.' },
+        { id: 'r2', t: '비밀값(API 키)은 커밋하지 않는다 · 학번·성별은 받지 않는다', a: 'rule', why: '한 번 공개되면 못 되돌려요 — 꼭 지킬 것 3번.' },
         { id: 'r3', t: 'main 에 직접 커밋하지 않는다', a: 'rule', why: '확인 없이 배포로 가는 길을 막아요 — 꼭 지킬 것 2번.' },
         { id: 'r4', t: '2026-10-28: 플랑크 실험 건전지 전압을 1~24 V 로 바꿈 (진행 기록 189줄 중 하나)', a: 'drop', why: '지난 일 기록 — docs/HISTORY.md 로. 매번 읽을 필요 없어요.' },
         { id: 'r5', t: '설명 장은 한 장에 일 하나 · 글 80자 안', a: 'goal', why: '흐린 말("분량이 많아")을 숫자로 바꾼 결과 기준.' },
         { id: 'r6', t: '375px 에서 가로 스크롤 없음 · 단추 44px 이상', a: 'goal', why: '"직관적으로"를 확인할 수 있는 숫자로.' },
-        { id: 'r7', t: 'PR 전에 node --test tests/*.test.cjs 를 모두 돌린다', a: 'check', why: '확인 — 새 안내문 \'시험\' 칸. 다음 목표는 PR 마다 자동으로.' },
+        { id: 'r7', t: 'PR 전에 node --test tests/*.test.cjs 를 모두 돌린다', a: 'check', why: '확인 — 새 안내문 \'시험\' 칸. 지금은 PR 마다 GitHub 이 자동으로 돌려요.' },
         { id: 'r8', t: '새 수업은 머지 전에 가상 수업으로 성공 기준표를 판정한다', a: 'check', why: '확인 — 기준은 수업 전에, 판정은 그 표로만.' },
         { id: 'r9', t: '교사 업무 데스크가 다른 저장소로 독립한 경위 (10월, 12줄)', a: 'drop', why: '끝난 일 — "한 대화는 한 저장소" 한 줄이면 충분.' },
         { id: 'r10', t: '저장소 이름 바꾸는 방법 1~5단계', a: 'drop', why: '이미 끝난 일 — 남아 있으면 AI 가 또 하려고 해요.' },
@@ -48,14 +50,14 @@
     var SLIM = '<ol class="tr-slim">' +
         '<li><b>머지 = 배포.</b> "머지해" 전에는 머지하지 않는다.</li>' +
         '<li><code>main</code> 에 직접 커밋하지 않는다. PC 에서 배포하지 않는다.</li>' +
-        '<li>비밀값은 커밋하지 않는다. 학생 이름·학번·성별은 받지 않는다.</li>' +
+        '<li>비밀값은 커밋하지 않는다. 학생 이름은 그 수업 주인 교사만 읽게, 학번·성별은 받지 않는다.</li>' +
         '<li>한 대화는 한 저장소만.</li>' +
         '<li>정할 것은 고를 수 있는 목록으로 묻는다.</li>' +
         '<li>여러 세션이 함께 고치는 파일은 바꾸기 전에 알린다.</li></ol>' +
-        '<p class="note">그 아래: 작업 순서 7줄 · 시험 명령 · 코드 규칙 · 화면 방식 · <b>더 읽을 곳</b> 표(진행 기록·UI 규칙 전문은 필요할 때만). 모두 약 100줄 — 예전 450줄(약 23만 자, 68 % 가 지난 기록).</p>';
+        '<p class="note">그 아래: 작업 순서 7줄 · 시험 명령 · 코드 규칙 · 화면 방식 · <b>더 읽을 곳</b> 표(진행 기록·UI 규칙 전문은 필요할 때만). 모두 약 120줄 — 예전 450줄(약 23만 자, 68 % 가 지난 기록).</p>';
 
     // ---------- 저장 ----------
-    var st = { checks: {}, seed: { task: 0, own: '', place: {}, extra: [] }, tree: { place: {} }, done: false, made: false, compared: null };
+    var st = { checks: {}, seed: { task: 0, own: '', place: {}, extra: [] }, tree: { place: {} }, sheet: {}, done: false, made: false, compared: null };
     try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') st = Object.assign(st, o); } catch (e) { /* 새로 시작 */ }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 저장 못 해도 화면은 그대로 */ } }
 
@@ -76,10 +78,10 @@
         st.checks[k] = !st.checks[k]; save(); drawChecks(); progress();
     });
 
-    // ---------- 1부: 수업 코드로 학생 화면 열기 (index.html 과 같은 길) ----------
-    $('tr-join').addEventListener('submit', function (e) {
+    // ---------- 1·2교시: 수업 코드로 학생 화면 열기 (index.html 과 같은 길) ----------
+    document.querySelectorAll('form.tr-join').forEach(function (f) { f.addEventListener('submit', function (e) {
         e.preventDefault();
-        var CC = window.ClassCloud, code = CC.normalizeClass($('tr-code').value);
+        var CC = window.ClassCloud, code = CC.normalizeClass(f.querySelector('.tr-code').value);
         if (!CC.isClassCode(code)) { popup('수업 코드', '<p>수업 코드는 "반-숫자 4개" 모양이에요 (예: 2-4821). 앞 화면 QR 을 찍어도 돼요.</p>'); return; }
         var w = window.open('', '_blank');   // 팝업 막힘을 피하려고 먼저 엶
         CC.joinInfo('lab:', code).then(function (r) {
@@ -88,7 +90,7 @@
             var url = '../' + exp.page + (exp.page.indexOf('?') >= 0 ? '&' : '?') + 'c=' + encodeURIComponent(code) + (r.space ? '&s=' + encodeURIComponent(r.space) : '');
             if (w) w.location = url; else location.href = url;
         });
-    });
+    }); });
 
     // ---------- 끌어 놓기 (마우스·손가락 공용) ----------
     // board: { tray, zones(root), items(id→글), place(id→zone|''), onChange }
@@ -288,9 +290,32 @@
         });
     });
 
+    // ---------- 📄 실험 하네스 설계서 (다섯 칸, 이 브라우저에만) ----------
+    var SHEET = [['q', '실험 주제 · 핵심 탐구 질문'], ['mis', '학생이 자주 하는 오개념 · 실수'], ['lock', '🔒 단계 잠금 · 변인 통제를 강제할 곳'], ['ai', '🤖 학생 AI 에게 금지할 것 · 꼭 되묻게 할 것'], ['rec', '📥 평가(세특) 근거로 남길 학생 기록']];
+    var sheetBoxes = document.querySelectorAll('.tr-sheet');
+    function sheetFilled() { return SHEET.filter(function (r) { return String(st.sheet[r[0]] || '').trim(); }).length; }
+    function sheetText() {
+        return '[실험 하네스 설계서]\n' + SHEET.map(function (r) { return '■ ' + r[1] + '\n' + (String(st.sheet[r[0]] || '').trim() || '(비어 있음)'); }).join('\n\n');
+    }
+    function sheetMsg() {
+        var n = sheetFilled();
+        $('tr-sheet-msg').innerHTML = '<p class="tr-tip ' + (n === SHEET.length ? 'ok">✓ 다섯 칸이 다 찼어요. 📋 로 복사해 Claude 에게 부탁 글과 함께 줘도 돼요.' : 'warn">' + n + ' / ' + SHEET.length + ' 칸을 채웠어요.') + '</p>';
+    }
+    sheetBoxes.forEach(function (el) {
+        el.value = st.sheet[el.getAttribute('data-k')] || '';
+        el.addEventListener('input', function () { st.sheet[el.getAttribute('data-k')] = el.value; save(); sheetMsg(); drawMine(); });
+    });
+    $('tr-sheet-show').addEventListener('click', function () {
+        if (!sheetFilled()) { sheetMsg(); return; }
+        popup('📄 실험 하네스 설계서', '<pre class="tr-pre">' + esc(sheetText()) + '</pre>', sheetText());
+    });
+    $('tr-sheet-reset').addEventListener('click', function () {
+        st.sheet = {}; save(); sheetBoxes.forEach(function (el) { el.value = ''; }); sheetMsg(); progress();
+    });
+
     // ---------- 다 했어요 · 마무리 · 진행 신호 ----------
     function points() {
-        return Object.keys(st.checks).filter(function (k) { return st.checks[k]; }).length + (st.made ? 1 : 0) + (st.compared != null ? 1 : 0);
+        return Object.keys(st.checks).filter(function (k) { return st.checks[k]; }).length + (st.made ? 1 : 0) + (st.compared != null ? 1 : 0) + (sheetFilled() ? 1 : 0);
     }
     document.querySelectorAll('.tr-done').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -304,8 +329,10 @@
         $('tr-mine').innerHTML = '<ul class="tr-mine">' +
             '<li>👀 체험·찾아보기 체크 <b>' + Object.keys(st.checks).filter(function (k) { return st.checks[k]; }).length + '</b>개</li>' +
             '<li>🌱 부탁 글 조각 <b>' + r + '</b>개' + (st.made ? ' · 부탁 글 만듦 <button type="button" class="tr-link" id="tr-show-seed">다시 보기</button>' : '') + '</li>' +
-            '<li>🌳 규칙 카드 ' + (st.compared != null ? '새 안내문과 같은 자리 <b>' + st.compared + ' / ' + CARDS.length + '</b>' : '아직 맞춰 보지 않음') + '</li></ul>';
+            '<li>🌳 규칙 카드 ' + (st.compared != null ? '새 안내문과 같은 자리 <b>' + st.compared + ' / ' + CARDS.length + '</b>' : '아직 맞춰 보지 않음') + '</li>' +
+            '<li>📄 하네스 설계서 <b>' + sheetFilled() + ' / ' + SHEET.length + '</b>칸' + (sheetFilled() ? ' <button type="button" class="tr-link" id="tr-show-sheet">다시 보기</button>' : '') + '</li></ul>';
         var b = $('tr-show-seed'); if (b) b.onclick = function () { $('tr-make').click(); };
+        var c = $('tr-show-sheet'); if (c) c.onclick = function () { $('tr-sheet-show').click(); };
     }
     function progress() { drawMine(); document.querySelectorAll('.tr-done').forEach(function (b) { b.textContent = st.done ? '✅ 다 했어요 (표시함)' : '✅ 다 했어요'; }); if (share) share.stepChanged(); }
 
@@ -320,14 +347,14 @@
             getStep: function () { return steps && steps.current ? steps.current() : ''; },
             getPoints: points,
             getSubmitted: function () { return !!st.done; },
-            // 📋 진행 상황에 3부 결과 한 줄 (2026-12-09 가상 수업: 3부 활동 결과가 교사 화면에 안 보임)
+            // 📋 진행 상황에 4교시 결과 한 줄 (2026-12-09 가상 수업: 만들어 보기 활동 결과가 교사 화면에 안 보임)
             getNote: function () {
                 var w = st.made ? seedCheck().filter(function (t) { return t[0] === 'warn'; }).length : 0;
-                return (st.made ? '🌱 부탁 글' + (w ? ' ⚠' + w : ' ✓') : '🌱 –') + ' · 🌳 ' + (st.compared != null ? st.compared + '/' + CARDS.length : '–');
+                return (st.made ? '🌱 부탁 글' + (w ? ' ⚠' + w : ' ✓') : '🌱 –') + ' · 🌳 ' + (st.compared != null ? st.compared + '/' + CARDS.length : '–') + ' · 📄 ' + sheetFilled() + '/' + SHEET.length;
             }
         });
     }
-    drawChecks(); seedBoard.draw(); seedTips();
+    drawChecks(); seedBoard.draw(); seedTips(); sheetMsg();
     if (st.compared != null) { treeMarks(true); }
     treeBoard.draw(); progress();
 })();
