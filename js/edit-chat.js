@@ -39,22 +39,52 @@
         '<button type="button" class="good" id="peSend" aria-label="보내기">➤</button></div>' +
         '<details id="peAiSet" class="pe-set"><summary id="peAiSum">🔑 AI 설정</summary>' +
         '<label class="pe-field">AI 회사 <select id="peAiProv"></select></label><label class="pe-field">모델 <input type="text" id="peAiModel" autocomplete="off"></label>' +
-        '<label class="pe-field">API 키 <input type="password" id="peAiKey" autocomplete="off"></label>' +
-        '<p class="pe-note">키는 이 브라우저에만 있고 서버·학생에게 가지 않아요. 🤖 보고서 AI 와 같은 키를 써요.</p></details>';
+        '<div id="peAiKeyWrap"><label class="pe-field">API 키 <input type="password" id="peAiKey" autocomplete="off"></label>' +
+        '<p class="pe-note">키는 이 브라우저에만 있고 서버·학생에게 가지 않아요. 🤖 보고서 AI 와 같은 키를 써요.</p></div>' +
+        '<div id="peAiBridgeBox" hidden></div></details>';
     document.body.appendChild(box);
 
     if (RA) {
         $('peAiProv').innerHTML = Object.keys(RA.PROVIDERS).map(function (k) { return '<option value="' + k + '">' + esc(RA.PROVIDERS[k].name) + '</option>'; }).join('');
         $('peAiProv').value = kget(ls, 'provider') || 'gemini';
     }
+    var peBridgeCtl = null, peBridgeLoading = false;
+    function mountPeBridge() {
+        var bbox = $('peAiBridgeBox');
+        if (!bbox || $('peAiProv').value !== 'bridge') return;
+        if (window.AiBridgeUI) {
+            if (peBridgeCtl) peBridgeCtl.destroy();
+            peBridgeCtl = window.AiBridgeUI.mount(bbox, {
+                getToken: function () { return $('peAiKey').value.trim(); },
+                setToken: function (tok) { $('peAiKey').value = tok || ''; kput(ss, 'key:bridge', tok || ''); kput(ls, 'key:bridge', tok || ''); },
+                getModel: function () { return $('peAiModel').value.trim() || 'claude'; },
+                setModel: function (m) { $('peAiModel').value = m; kput(ls, 'model:bridge', m); },
+                onChange: function () { aiSum(); }
+            });
+            return;
+        }
+        if (peBridgeLoading) return;
+        peBridgeLoading = true;
+        bbox.innerHTML = '<p class="pe-note">⏳ 내 컴퓨터 AI 연결 화면을 불러오는 중…</p>';
+        var sc = document.createElement('script');
+        sc.src = ed.base + 'ai-bridge-ui.js';
+        sc.onload = function () { peBridgeLoading = false; mountPeBridge(); };
+        sc.onerror = function () { peBridgeLoading = false; bbox.innerHTML = '<p class="pe-note">연결 화면을 불러오지 못했어요. 페이지를 새로고침해 주세요.</p>'; };
+        document.head.appendChild(sc);
+    }
     function aiLoad() {
         if (!RA) return;
-        var p = $('peAiProv').value, info = RA.PROVIDERS[p];
+        var p = $('peAiProv').value, info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge;
         $('peAiModel').value = kget(ls, 'model:' + p) || info.models[0];
         $('peAiKey').value = kget(ss, 'key:' + p) || kget(ls, 'key:' + p) || '';
-        $('peAiKey').placeholder = info.keyHint; aiSum();
+        $('peAiKey').placeholder = info.keyHint;
+        $('peAiKeyWrap').hidden = isBridge;
+        $('peAiBridgeBox').hidden = !isBridge;
+        if (isBridge) mountPeBridge();
+        else if (peBridgeCtl) { peBridgeCtl.destroy(); peBridgeCtl = null; $('peAiBridgeBox').innerHTML = ''; }
+        aiSum();
     }
-    function aiSum() { var ok = !!$('peAiKey').value.trim(); $('peAiSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[$('peAiProv').value].name : '키를 넣어 주세요'); if (!ok) $('peAiSet').open = true; }
+    function aiSum() { var p = $('peAiProv').value, ok = !!$('peAiKey').value.trim(); $('peAiSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[p].name : (p === 'bridge' ? '내 컴퓨터 AI 를 연결해 주세요' : '키를 넣어 주세요')); if (!ok) $('peAiSet').open = true; }
     $('peAiProv').addEventListener('change', function () { kput(ls, 'provider', $('peAiProv').value); aiLoad(); });
     $('peAiModel').addEventListener('change', function () { kput(ls, 'model:' + $('peAiProv').value, $('peAiModel').value.trim()); });
     $('peAiKey').addEventListener('input', function () { var p = $('peAiProv').value, k = $('peAiKey').value.trim(); kput(ss, 'key:' + p, k); if (kget(ls, 'remember') === '1') kput(ls, 'key:' + p, k); aiSum(); });

@@ -105,9 +105,12 @@
             <summary id="aiSetSum">🔑 AI 설정</summary>
             <label class="le-field">AI 회사 <select id="aiProvider"></select></label>
             <label class="le-field">모델 <input type="text" id="aiModel" list="aiModelList" autocomplete="off"><datalist id="aiModelList"></datalist></label>
-            <label class="le-field">API 키 <input type="password" id="aiKey" autocomplete="off"></label>
-            <label class="le-check"><input type="checkbox" id="aiRemember"> 이 브라우저에 키 기억하기 (교실 공용 컴퓨터면 끄세요)</label>
-            <p class="note"><a id="aiKeyLink" target="_blank" rel="noopener"></a> · 키는 이 브라우저에만 있고 서버·학생에게 가지 않아요. 수업 진행 화면 ⚙ 설정의 🤖 보고서 AI 와 같은 키를 써요.</p>
+            <div id="aiKeyWrap">
+                <label class="le-field">API 키 <input type="password" id="aiKey" autocomplete="off"></label>
+                <label class="le-check"><input type="checkbox" id="aiRemember"> 이 브라우저에 키 기억하기 (교실 공용 컴퓨터면 끄세요)</label>
+                <p class="note"><a id="aiKeyLink" target="_blank" rel="noopener"></a> · 키는 이 브라우저에만 있고 서버·학생에게 가지 않아요. 수업 진행 화면 ⚙ 설정의 🤖 보고서 AI 와 같은 키를 써요.</p>
+            </div>
+            <div id="aiBridgeBox" hidden></div>
         </details>
         <div class="le-row"><button type="button" id="aiGo" class="le-btn good">🤖 고친 안 받기</button></div>
         <p id="aiMsg" class="note" role="status" aria-live="polite"></p>
@@ -152,6 +155,7 @@
 <script src="../js/class-cloud.js"></script>
 <script src="../js/lesson-slides.js"></script>
 <script src="../js/report-ai.js"></script>
+<script src="../js/ai-bridge-ui.js"></script>
 <script src="../js/lesson-ai.js"></script>
 <script src="../js/lesson-editor.js"></script>
 </body>
