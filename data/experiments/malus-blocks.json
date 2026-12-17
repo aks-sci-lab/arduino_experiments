@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "id": "malus-blocks",
+  "version": "1.0.0",
+  "title": "말루스 법칙 실험",
+  "icon": "🕶️",
+  "subtitle": "물리 · 편광판 각도와 빛의 세기 (I = I₀ cos²θ)",
+  "summary": "두 편광판 사이의 각도 θ를 바꾸어 통과한 빛의 세기 I를 재고, I/I₀ – cos²θ 그래프로 말루스 법칙을 검증해요.",
+  "layout": "steps",
+  "defaultFlow": "report",
+  "conditions": [
+    { "key": "angle", "label": "편광판 각도 θ", "unit": "°", "options": [0, 15, 30, 45, 60, 75, 90], "default": 0 },
+    { "key": "I0", "label": "0° 기준 밝기 I₀", "unit": "lux", "default": 100 }
+  ],
+  "fields": [
+    { "key": "I", "label": "측정 밝기 I", "unit": "lux" },
+    { "key": "cos2", "label": "cos²θ", "unit": "", "derived": true },
+    { "key": "I_ratio", "label": "상대 밝기 I/I₀", "unit": "", "derived": true }
+  ],
+  "formulas": [
+    { "key": "cos2", "expr": "cos(angle * pi / 180) ^ 2", "digits": 3 },
+    { "key": "I_ratio", "expr": "I / I0", "digits": 3 }
+  ],
+  "report": {
+    "sections": ["theory", "method", "analysis", "conclusion"],
+    "vars": {
+      "vars": [
+        { "key": "angle", "name": "편광판 사이 각도 θ" },
+        { "key": "dist", "name": "광원과 센서 사이 거리" },
+        { "key": "ambient", "name": "주변 빛의 세기" }
+      ],
+      "choose": ["angle", "dist"],
+      "measure": "투과 빛의 세기 I (lux) · 상대 밝기 I/I₀",
+      "predictQ": "{var}을(를) 늘리면 투과하는 빛의 세기는 어떻게 될까요?",
+      "predict": [
+        { "key": "down", "label": "약해질 것이다" },
+        { "key": "up", "label": "세질 것이다" },
+        { "key": "same", "label": "비슷할 것이다" }
+      ]
+    }
+  },
+  "menus": [
+    {
+      "key": "purpose", "no": "1", "label": "목적", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "ml-intro", "type": "intro",
+          "heading": "👀 먼저 보기: 편광판을 돌리면 왜 빛이 어두워질까?",
+          "body": "선글라스나 편광 필름 두 장을 겹쳐 천천히 돌리면 어느 각도에서 거의 깜깜해져요.",
+          "ask": "두 편광판 사이의 각도 θ가 0°에서 90°로 커질 때 빛의 세기는 어떤 규칙으로 줄어들까요?",
+          "hint": "\"각도가 45°일 때 빛의 세기는 처음의 …일 것이다\"처럼 구체적으로 예상해 보세요.",
+          "goals": [
+            "두 편광판 사이의 각도 θ에 따라 투과하는 빛의 세기 I를 측정한다.",
+            "상대 밝기 I/I₀와 cos²θ의 직선 관계를 그래프로 확인해 말루스 법칙을 검증한다.",
+            "90°에서 완전히 0이 되지 않는 까닭을 주변 빛과 오차 원인으로 설명한다."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "theory", "no": "2", "label": "이론", "enabled": true, "devices": ["tablet", "laptop", "board"],
+      "blocks": [
+        {
+          "k": "ml-theory", "type": "theory",
+          "cards": [
+            {
+              "tab": "편광과 횡파", "title": "2-1. 빛은 횡파이고 편광판은 한 방향만 통과시켜요",
+              "body": "빛은 진행 방향에 수직으로 진동하는 횡파예요. 첫 번째 편광판을 지난 빛은 한 방향으로만 진동하는 선편광이 돼요.",
+              "ask": "두 번째 편광판의 투과축이 θ만큼 기울어져 있으면 전기장 성분은 얼마나 통과할까요?",
+              "answerKey": "ml-e",
+              "formula": "E = E₀ cosθ",
+              "answer": "투과축 방향 성분인 E₀ cosθ만 통과해요."
+            },
+            {
+              "tab": "말루스 법칙", "title": "2-2. 빛의 세기는 진폭의 제곱에 비례해요",
+              "body": "빛의 세기 I는 전기장 진폭의 제곱(E²)에 비례하므로, 투과한 빛의 세기는 cos²θ에 비례해요.",
+              "ask": "θ = 60°일 때 이론적으로 빛의 세기는 0°일 때의 몇 배가 될까요?",
+              "answerKey": "ml-law",
+              "formula": "I = I₀ cos²θ",
+              "answer": "cos 60° = 0.5 이므로 cos²60° = 0.25, 즉 처음 밝기의 ¼(25%)이 돼요."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "materials", "no": "3", "label": "준비물", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "ml-mat", "type": "list", "heading": "🧰 준비물",
+          "items": ["편광판(편광 필름) 2장", "각도기(회전 각도 표시판)", "광원(일정한 밝기의 LED 또는 스마트폰 화면)", "조도 센서(Pico 2 W 환경 센서) 또는 스마트폰 조도 측정"]
+        },
+        {
+          "k": "ml-safe", "type": "list", "heading": "🦺 실험 전 확인", "checkable": true,
+          "items": ["광원을 눈에 직접 비추지 않아요", "주변 조명 변화를 줄이도록 실험 자리를 정했어요", "0° 기준 밝기 I₀를 먼저 확인했어요"]
+        }
+      ]
+    },
+    {
+      "key": "procedure", "no": "4", "label": "과정", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "ml-vars", "type": "vars", "heading": "🔬 변인 통제와 예상" },
+        {
+          "k": "ml-steps", "type": "list", "heading": "📋 실험 순서", "ordered": true,
+          "items": [
+            "광원, 첫 번째 편광판, 두 번째 편광판, 조도 센서를 일직선으로 고정한다.",
+            "두 편광판의 투과축을 나란히(θ = 0°) 맞추고 기준 밝기 I₀를 기록한다.",
+            "두 번째 편광판을 15°씩 돌리며 각도마다 빛의 세기 I를 3번 반복해 잰다.",
+            "6. 결과에서 I/I₀ – cos²θ 직선 그래프의 기울기와 R²를 확인한다."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "data", "no": "5", "label": "데이터", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "ml-sensor", "type": "sensor", "heading": "📡 Pico 조도 센서 측정",
+          "mode": "light", "field": "lux", "valueKey": "I", "unit": "lux", "simBase": 50,
+          "hint": "Pico 환경 센서를 블루투스로 연결하거나 연습용 측정으로 흐름을 시험해 보세요."
+        },
+        { "k": "ml-ti", "type": "tableInput", "heading": "📝 측정 밝기 직접 입력" },
+        { "k": "ml-runs", "type": "runs", "heading": "🗂️ 저장한 회차", "valueKey": "I_ratio" }
+      ]
+    },
+    {
+      "key": "result", "no": "6", "label": "결과", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "ml-chart", "type": "chart", "heading": "📈 상대 밝기(I/I₀) – cos²θ 그래프", "xKey": "cos2", "yKey": "I_ratio", "fit": "linear" },
+        { "k": "ml-stats", "type": "repeatStats", "heading": "📊 각도별 반복 · 오차 판정", "condKey": "angle", "valueKey": "I_ratio" }
+      ]
+    },
+    {
+      "key": "conclusion", "no": "7", "label": "결론", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "ml-report", "type": "report" }
+      ]
+    }
+  ]
+}

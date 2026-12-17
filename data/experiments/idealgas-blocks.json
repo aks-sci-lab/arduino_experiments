@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "id": "idealgas-blocks",
+  "version": "1.0.0",
+  "title": "이상기체 상태 방정식 검증",
+  "icon": "🎈",
+  "subtitle": "물리·화학 · 보일 법칙 (P – 1/V 직선 검증)",
+  "summary": "온도가 일정할 때 주사기(감압 용기) 속 공기의 부피 V를 바꾸며 압력 P를 재어 P·V의 일정함과 P – 1/V 직선 관계를 검증해요.",
+  "layout": "steps",
+  "defaultFlow": "report",
+  "conditions": [
+    { "key": "V", "label": "기체 부피 V", "unit": "mL", "options": [20, 30, 40, 50, 60], "default": 40 },
+    { "key": "T_c", "label": "기체 온도", "unit": "°C", "options": [18, 20, 22, 25], "default": 22 }
+  ],
+  "fields": [
+    { "key": "P", "label": "압력 P", "unit": "kPa" },
+    { "key": "invV", "label": "부피의 역수 1/V", "unit": "1/mL", "derived": true },
+    { "key": "PV", "label": "P·V 곱", "unit": "kPa·mL", "derived": true }
+  ],
+  "formulas": [
+    { "key": "invV", "expr": "1 / V", "digits": 4 },
+    { "key": "PV", "expr": "P * V", "digits": 1 }
+  ],
+  "report": {
+    "sections": ["theory", "method", "analysis", "conclusion"],
+    "vars": {
+      "vars": [
+        { "key": "V", "name": "기체의 부피 V" },
+        { "key": "T_c", "name": "기체의 온도" },
+        { "key": "n", "name": "갇힌 공기의 양(몰수)" }
+      ],
+      "choose": ["V", "T_c"],
+      "measure": "기체 압력 P (kPa) · P·V 곱 (kPa·mL)",
+      "predictQ": "{var}을(를) 늘리면 기체의 압력 P는 어떻게 될까요?",
+      "predict": [
+        { "key": "down", "label": "작아질 것이다" },
+        { "key": "up", "label": "커질 것이다" },
+        { "key": "same", "label": "비슷할 것이다" }
+      ]
+    }
+  },
+  "menus": [
+    {
+      "key": "purpose", "no": "1", "label": "목적", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "ig-intro", "type": "intro",
+          "heading": "👀 먼저 보기: 공기를 반으로 누르면 압력은 몇 배가 될까?",
+          "body": "입구를 막은 주사기의 피스톤을 밀거나 당기면 안쪽 공기의 부피와 압력이 함께 달라져요.",
+          "ask": "온도가 같을 때 기체의 부피를 절반으로 줄이면 압력은 어떻게 변할까요?",
+          "hint": "\"부피가 줄어들면 단위 시간당 벽에 부딪히는 기체 분자 수가 …\"처럼 까닭을 함께 써 보세요.",
+          "goals": [
+            "온도가 일정할 때 부피 V에 따른 기체 압력 P를 무선 기압 센서로 측정한다.",
+            "P – 1/V 직선 그래프와 P·V 곱의 일정함을 확인해 보일 법칙과 이상기체 상태 방정식을 검증한다.",
+            "이론에서 벗어나는 값의 원인을 온도 변화·연결관 부피(사공간)·공기 누설 등 오차 요인으로 설명한다."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "theory", "no": "2", "label": "이론", "enabled": true, "devices": ["tablet", "laptop", "board"],
+      "blocks": [
+        {
+          "k": "ig-theory", "type": "theory",
+          "cards": [
+            {
+              "tab": "이상기체 상태 방정식", "title": "2-1. PV = nRT",
+              "body": "일정한 양(n 몰)의 이상기체에서 압력 P, 부피 V, 절대 온도 T는 PV = nRT 관계를 만족해요.",
+              "ask": "기체의 양 n과 온도 T를 같게 두면 P와 V는 어떤 관계가 될까요?",
+              "answerKey": "ig-boyle",
+              "formula": "P · V = nRT = 일정  →  P = (nRT) · (1/V)",
+              "answer": "압력 P는 부피 V에 반비례(1/V에 비례)하므로 P – 1/V 그래프가 원점을 지나는 직선이 돼요."
+            },
+            {
+              "tab": "온도 변화와 오차", "title": "2-2. 왜 천천히 눌러야 할까요?",
+              "body": "주사기를 갑자기 압축하면 단열 압축으로 기체 온도가 잠시 올라가 P·V 값이 커질 수 있어요.",
+              "ask": "등온 조건을 잘 지키려면 피스톤을 움직인 뒤 어떻게 측정해야 할까요?",
+              "answerKey": "ig-iso",
+              "answer": "피스톤을 천천히 움직이고, 온도가 실온과 같아지도록 몇 초 기다린 뒤 압력을 읽어야 해요."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "materials", "no": "3", "label": "준비물", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "ig-mat", "type": "list", "heading": "🧰 준비물",
+          "items": ["눈금 주사기(60 mL) 또는 감압 용기", "무선 기압·온도 센서 (Pico 2 W 환경 센서)", "실리콘 연결관과 밸브", "노트북 또는 태블릿(크롬·엣지)"]
+        },
+        {
+          "k": "ig-safe", "type": "list", "heading": "🦺 안전 확인", "checkable": true,
+          "items": ["연결관이 빠지지 않게 단단히 꽂았어요", "피스톤을 무리하게 세게 누르거나 빼지 않아요", "감압 용기를 쓸 때는 금이 간 곳이 없는지 확인했어요"]
+        }
+      ]
+    },
+    {
+      "key": "procedure", "no": "4", "label": "과정", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "ig-vars", "type": "vars", "heading": "🔬 변인 통제와 예상" },
+        {
+          "k": "ig-steps", "type": "list", "heading": "📋 실험 순서", "ordered": true,
+          "items": [
+            "기압 센서를 블루투스로 연결하고 대기압(약 101 kPa)과 실온을 확인한다.",
+            "주사기를 40 mL 눈금에 맞춘 뒤 센서에 밀폐 연결한다.",
+            "부피를 60 → 50 → 40 → 30 → 20 mL로 천천히 바꾸며 매번 5초 기다린 뒤 압력 P를 저장한다.",
+            "6. 결과에서 P – 1/V 그래프가 직선인지와 P·V 곱의 오차 범위를 확인한다."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "data", "no": "5", "label": "데이터", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "ig-sensor", "type": "sensor", "heading": "📡 Pico 기압 센서 측정",
+          "mode": "env", "field": "pressure", "valueKey": "P", "unit": "kPa", "simBase": 101.3,
+          "hint": "Pico 환경 센서를 블루투스로 연결하거나 연습용 측정으로 흐름을 시험해 보세요."
+        },
+        { "k": "ig-ti", "type": "tableInput", "heading": "📝 측정 압력 직접 입력" },
+        { "k": "ig-runs", "type": "runs", "heading": "🗂️ 저장한 회차", "valueKey": "P" }
+      ]
+    },
+    {
+      "key": "result", "no": "6", "label": "결과", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "ig-chart", "type": "chart", "heading": "📈 압력(P) – 부피 역수(1/V) 그래프", "xKey": "invV", "yKey": "P", "fit": "linear" },
+        { "k": "ig-stats", "type": "repeatStats", "heading": "📊 부피별 P·V 곱 반복 · 오차 판정", "condKey": "V", "valueKey": "PV" }
+      ]
+    },
+    {
+      "key": "conclusion", "no": "7", "label": "결론", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "ig-report", "type": "report" }
+      ]
+    }
+  ]
+}

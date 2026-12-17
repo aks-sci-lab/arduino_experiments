@@ -42,6 +42,12 @@
             '<script src="' + esc(base + 'js/class-cloud.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/class-share.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/report-ai.js') + '"></script>\n' +
+            '<script src="' + esc(base + 'js/pico-ble.js') + '"></script>\n' +
+            '<script src="' + esc(base + 'js/environment-protocol.js') + '"></script>\n' +
+            '<script src="' + esc(base + 'js/sensor-definitions.js') + '"></script>\n' +
+            '<script src="' + esc(base + 'js/accelerometer-protocol.js') + '"></script>\n' +
+            '<script src="' + esc(base + 'js/custom-lab-math.js') + '"></script>\n' +
+            '<script src="' + esc(base + 'js/custom-lab-sensor.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/lab-blocks-math.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/lab-shell.js') + '"></script>\n' +
             '<script id="lab-spec" type="application/json">' + safeJson + '</script>\n' +
@@ -349,24 +355,150 @@
                 var conds3 = spec.conditions || [];
                 var valKey = b.valueKey || ((spec.fields && spec.fields[0] && spec.fields[0].key) || 'value');
                 var unit = b.unit || ((spec.fields && spec.fields[0] && spec.fields[0].unit) || '');
-                var lastVal = null, simTimer = null;
-                wrap.innerHTML = '<div class="card"><h2>' + esc(b.heading || (b.type === 'sensor' ? '📡 무선 센서 측정' : '📱 휴대폰 센서 측정')) + '</h2>' +
+                var lastVal = null, simTimer = null, bleCtl = null, realOff = null;
+                var isBle = b.type === 'sensor';
+                wrap.innerHTML = '<div class="card"><h2>' + esc(b.heading || (isBle ? '📡 무선 센서 측정' : '📱 휴대폰 센서 측정')) + '</h2>' +
                     condInputsHtml(conds3, b.k) +
                     '<div class="ls-meter" data-s-val>— ' + esc(unit) + '</div>' +
                     '<div class="ls-row">' +
-                    '<button type="button" class="ls-btn primary" data-s-sim>🧪 연습용 측정</button>' +
+                    '<button type="button" class="ls-btn primary" data-s-real>' + (isBle ? '📡 블루투스 센서 연결' : '📱 실제 폰 센서 켜기') + '</button>' +
+                    '<button type="button" class="ls-btn" data-s-sim>🧪 연습용 측정</button>' +
                     '<button type="button" class="ls-btn good" data-s-save disabled>💾 이 값 회차로 저장</button></div>' +
                     '<p class="note" data-s-msg>' + esc(b.hint || '센서를 연결하거나 연습용 측정으로 흐름을 시험해 보세요.') + '</p></div>';
                 var vEl = wrap.querySelector('[data-s-val]'), saveBtn = wrap.querySelector('[data-s-save]'), sMsg = wrap.querySelector('[data-s-msg]');
-                wrap.querySelector('[data-s-sim]').addEventListener('click', function () {
-                    if (simTimer) { clearInterval(simTimer); simTimer = null; sMsg.textContent = '연습용 측정을 멈췄어요.'; return; }
+                var realBtn = wrap.querySelector('[data-s-real]'), simBtn = wrap.querySelector('[data-s-sim]');
+                function setLiveValue(num) {
+                    if (num == null || !isFinite(Number(num))) return;
+                    lastVal = Number(Number(num).toFixed(2));
+                    vEl.textContent = lastVal + (unit ? ' ' + unit : '');
+                    saveBtn.disabled = false;
+                }
+                function stopSim() { if (simTimer) { clearInterval(simTimer); simTimer = null; simBtn.textContent = '🧪 연습용 측정'; } }
+                function stopReal() {
+                    if (bleCtl) { try { bleCtl.disconnect(); } catch (e) { /* 무시 */ } bleCtl = null; }
+                    if (realOff) { try { realOff(); } catch (e) { /* 무시 */ } realOff = null; }
+                    realBtn.textContent = isBle ? '📡 블루투스 센서 연결' : '📱 실제 폰 센서 켜기';
+                }
+                realBtn.addEventListener('click', function () {
+                    if (bleCtl || realOff) { stopReal(); sMsg.textContent = '센서 연결을 멈췄어요.'; return; }
+                    stopSim();
+                    if (isBle) {
+                        if (!window.CustomLabSensor || !window.CustomLabMath) {
+                            sMsg.textContent = '⚠️ 이 화면에 블루투스 센서 도구가 불러와지지 않았어요. 연습용 측정을 쓰거나 새로고침해 주세요.';
+                            return;
+                        }
+                        var reason = window.CustomLabSensor.unsupportedReason && window.CustomLabSensor.unsupportedReason();
+                        if (reason) { sMsg.textContent = '⚠️ ' + reason; return; }
+                        var mode = b.mode || 'env';
+                        var field = b.field || '';
+                        try {
+                            bleCtl = window.CustomLabSensor.create({
+                                mode: mode,
+                                onStatus: function (txt) { sMsg.textContent = txt; },
+                                onState: function (on) {
+                                    realBtn.textContent = on ? '🔌 센서 연결 끊기' : '📡 블루투스 센서 연결';
+                                    if (!on) bleCtl = null;
+                                },
+                                onSample: function (sample) {
+                                    var vals = sample && sample.values || {};
+                                    var picked = field && vals[field] != null ? vals[field] : null;
+                                    if (picked == null) {
+                                        var ks = Object.keys(vals);
+                                        for (var i = 0; i < ks.length; i++) if (vals[ks[i]] != null) { picked = vals[ks[i]]; break; }
+                                    }
+                                    if (picked != null) setLiveValue(picked);
+                                }
+                            });
+                            bleCtl.connect();
+                        } catch (e) {
+                            bleCtl = null;
+                            sMsg.textContent = '⚠️ 센서를 연결하지 못했어요: ' + (e && e.message || e);
+                        }
+                        return;
+                    }
+                    // 휴대폰 센서: motion(가속도 크기 m/s²) · tilt(기울기 °) · mic(소리 dB)
+                    var pMode = b.mode || 'motion';
+                    if (pMode === 'mic') {
+                        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                            sMsg.textContent = '⚠️ 이 브라우저는 마이크 측정을 지원하지 않아요.';
+                            return;
+                        }
+                        sMsg.textContent = '🎤 마이크 권한을 허용해 주세요…';
+                        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+                            var AC = window.AudioContext || window.webkitAudioContext;
+                            var ac = new AC(), src = ac.createMediaStreamSource(stream), an = ac.createAnalyser();
+                            an.fftSize = 1024;
+                            src.connect(an);
+                            var buf = new Uint8Array(an.fftSize);
+                            var tid = setInterval(function () {
+                                an.getByteTimeDomainData(buf);
+                                var sum = 0;
+                                for (var i = 0; i < buf.length; i++) { var d = (buf[i] - 128) / 128; sum += d * d; }
+                                var rms = Math.sqrt(sum / buf.length);
+                                var db = Math.max(20, Math.min(110, 94 + 20 * Math.log10(Math.max(rms, 1e-4))));
+                                setLiveValue(db);
+                            }, 200);
+                            realOff = function () {
+                                clearInterval(tid);
+                                stream.getTracks().forEach(function (t) { t.stop(); });
+                                try { ac.close(); } catch (e) { /* 무시 */ }
+                            };
+                            realBtn.textContent = '⏹ 폰 센서 멈추기';
+                            sMsg.textContent = '🎤 마이크 소리 세기를 실시간으로 재고 있어요.';
+                        }, function () {
+                            sMsg.textContent = '⚠️ 마이크 권한이 거부되었거나 사용할 수 없어요.';
+                        });
+                        return;
+                    }
+                    if (pMode === 'tilt') {
+                        var startTilt = function () {
+                            var onOri = function (ev) { if (ev && ev.beta != null) setLiveValue(ev.beta); };
+                            window.addEventListener('deviceorientation', onOri);
+                            realOff = function () { window.removeEventListener('deviceorientation', onOri); };
+                            realBtn.textContent = '⏹ 폰 센서 멈추기';
+                            sMsg.textContent = '📱 기울기 센서가 켜졌어요. 기기를 기울여 값을 확인하세요.';
+                        };
+                        if (window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+                            window.DeviceOrientationEvent.requestPermission().then(function (r) {
+                                if (r === 'granted') startTilt();
+                                else sMsg.textContent = '⚠️ 기울기 센서 권한이 거부되었어요.';
+                            }, function () { sMsg.textContent = '⚠️ 기울기 센서 권한을 요청하지 못했어요.'; });
+                        } else {
+                            startTilt();
+                        }
+                        return;
+                    }
+                    // 기본: motion (가속도 크기 m/s²)
+                    var startMotion = function () {
+                        var onMot = function (ev) {
+                            var a = (ev && (ev.accelerationIncludingGravity || ev.acceleration)) || null;
+                            if (!a) return;
+                            var ax = Number(a.x) || 0, ay = Number(a.y) || 0, az = Number(a.z) || 0;
+                            setLiveValue(Math.sqrt(ax * ax + ay * ay + az * az));
+                        };
+                        window.addEventListener('devicemotion', onMot);
+                        realOff = function () { window.removeEventListener('devicemotion', onMot); };
+                        realBtn.textContent = '⏹ 폰 센서 멈추기';
+                        sMsg.textContent = '📱 움직임 센서가 켜졌어요. 값이 들어오면 저장할 수 있어요.';
+                    };
+                    if (window.DeviceMotionEvent && typeof window.DeviceMotionEvent.requestPermission === 'function') {
+                        window.DeviceMotionEvent.requestPermission().then(function (r) {
+                            if (r === 'granted') startMotion();
+                            else sMsg.textContent = '⚠️ 움직임 센서 권한이 거부되었어요.';
+                        }, function () { sMsg.textContent = '⚠️ 움직임 센서 권한을 요청하지 못했어요.'; });
+                    } else {
+                        startMotion();
+                    }
+                });
+                simBtn.addEventListener('click', function () {
+                    if (simTimer) { stopSim(); sMsg.textContent = '연습용 측정을 멈췄어요.'; return; }
+                    stopReal();
                     var base = Number(b.simBase != null ? b.simBase : 25);
                     var step = 0;
+                    simBtn.textContent = '⏹ 연습 멈추기';
                     simTimer = setInterval(function () {
                         step++;
-                        lastVal = Number((base + Math.sin(step * 0.4) * 2.5 + (Math.random() - 0.5) * 0.6).toFixed(2));
-                        vEl.textContent = lastVal + (unit ? ' ' + unit : '');
-                        saveBtn.disabled = false;
+                        setLiveValue(base + Math.sin(step * 0.4) * 2.5 + (Math.random() - 0.5) * 0.6);
                     }, 350);
                     sMsg.textContent = '🧪 연습용 센서 값이 들어오고 있어요 (다시 누르면 멈춤).';
                 });
@@ -376,7 +508,7 @@
                     vals[valKey] = lastVal;
                     addRun({ title: condTitle(conds3, cv), conditions: cv, values: vals });
                 });
-                cleanups.push(function () { clearInterval(simTimer); });
+                cleanups.push(function () { stopSim(); stopReal(); });
                 return;
             }
             if (b.type === 'runs') {
@@ -432,7 +564,7 @@
                     var pts = [];
                     list.forEach(function (r, idx) {
                         var x = xKey ? (r.conditions[xKey] != null ? Number(r.conditions[xKey]) : Number(r.values[xKey])) : (idx + 1);
-                        var y = Number(r.values[yKey]);
+                        var y = r.values[yKey] != null ? Number(r.values[yKey]) : Number(r.conditions[yKey]);
                         if (isFinite(x) && isFinite(y)) pts.push({ x: x, y: y });
                     });
                     var series = [{ label: yMeta.label, pts: pts, line: false, dots: 5 }];
