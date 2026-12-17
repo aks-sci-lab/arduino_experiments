@@ -31,8 +31,8 @@ test('블록 실험 실행: vrocket-blocks 단계·측정·수식·회차·그�
         await pg.goto(ROOT + 'projects/block-lab.html?exp=vrocket-blocks');
         await pg.waitForSelector('nav.steps button[data-step]');
 
-        // 변인 카드('골라야 다음') 먼저 채우기
-        await pg.waitForSelector('.rai-inline.rai-vc');
+        // 변인 카드('골라야 다음', 4단계 숨은 패널 안)가 붙을 때까지 기다린 뒤 채우기
+        await pg.waitForSelector('.rai-inline.rai-vc', { state: 'attached' });
         assert.equal(await pickVars(pg), true, '변인 카드가 나타나야 함');
 
         // 7단계/가설연역 전환 및 5. 데이터 단계 이동
