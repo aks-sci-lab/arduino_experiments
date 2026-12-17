@@ -495,6 +495,16 @@
     });
 
     // ---------- ④ 미리보기 · 5중 자동 점검 · 내보내기 ----------
+    function blockExpKeyOf(id) {
+        var clean = String(id || 'block').replace(/^custom:(?:blk_)?/, '').replace(/[^A-Za-z0-9_-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 36);
+        return 'custom:blk_' + (clean || 'block');
+    }
+    function cleanDeployUrl(u) {
+        var s = String(u == null ? '' : u).trim().replace(/#.*$/, '');
+        if (!s || s.length > 300 || /[\s"'<>]/.test(s)) return '';
+        if (!/^https:\/\/[^\s/$.?#].[^\s]*$/i.test(s) && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/[^\s]*)?$/i.test(s)) return '';
+        return s;
+    }
     function renderPreviewPane() {
         if (!st.cur) { $('lmCheckOut').textContent = '먼저 실험을 열어 주세요.'; return; }
         var chk = AI.checkSpec(st.cur.spec);
@@ -502,6 +512,8 @@
         out.className = 'lm-status ' + (chk.ok ? 'ok' : 'err');
         out.innerHTML = (chk.ok ? '✅ 5중 자동 점검 통과 (' + (chk.bytes / 1024).toFixed(1) + ' KB)' : '❌ 고쳐야 할 문제: ' + esc(chk.errors.join(' · '))) +
             (chk.warnings.length ? '<br>⚠️ 참고: ' + esc(chk.warnings.join(' · ')) : '');
+        if ($('lmDeployUrl')) $('lmDeployUrl').value = st.cur.spec.deployUrl || '';
+        if ($('lmClassNote')) $('lmClassNote').textContent = '';
         if (st.prevCtl) { st.prevCtl.destroy(); st.prevCtl = null; }
         st.prevCtl = Shell.mount($('lmPrevMount'), st.cur.spec, { preview: true });
     }
@@ -525,6 +537,40 @@
         downloadFile((st.cur.spec.id || 'my-lab') + '-backup.json', Store.exportBackup(st.cur), 'application/json;charset=utf-8');
         notice('프로젝트 백업을 내려받았어요');
     });
+    if ($('lmOpenFull')) {
+        $('lmOpenFull').addEventListener('click', function () {
+            if (!st.cur) return;
+            saveCur().then(function () {
+                window.open('block-lab.html?local=' + encodeURIComponent(st.cur.id), '_blank', 'noopener');
+            });
+        });
+    }
+    if ($('lmDeployUrl')) {
+        $('lmDeployUrl').addEventListener('change', function () {
+            if (!st.cur) return;
+            st.cur.spec.deployUrl = String($('lmDeployUrl').value || '').trim();
+            saveCur();
+        });
+    }
+    if ($('lmStartClass')) {
+        $('lmStartClass').addEventListener('click', function () {
+            if (!st.cur) return;
+            var chk = AI.checkSpec(st.cur.spec);
+            if (!chk.ok) { notice('점검 오류를 먼저 고쳐 주세요: ' + chk.errors[0], { kind: 'warn' }); return; }
+            var rawUrl = $('lmDeployUrl') ? String($('lmDeployUrl').value || '').trim() : '';
+            var cleanUrl = rawUrl ? cleanDeployUrl(rawUrl) : '';
+            if (rawUrl && !cleanUrl) {
+                if ($('lmClassNote')) $('lmClassNote').textContent = '⚠️ https:// 로 시작하는 올바른 주소를 넣어 주세요 (공식 실험이면 비워 두세요).';
+                return;
+            }
+            st.cur.spec.deployUrl = cleanUrl;
+            var expKey = blockExpKeyOf(st.cur.spec.id);
+            var target = 'class-teacher.html?new=' + encodeURIComponent(expKey) +
+                '&t=' + encodeURIComponent(st.cur.spec.title || '블록 실험') +
+                (cleanUrl ? '&u=' + encodeURIComponent(cleanUrl) : '');
+            saveCur().then(function () { location.href = target; });
+        });
+    }
 
     // 시작
     refreshMyList();

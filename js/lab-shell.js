@@ -535,9 +535,11 @@
         }
         if (window.LabUI && window.LabUI.initSubtabs) window.LabUI.initSubtabs();
 
+        var blockExpKey = 'custom:blk_' + (String(spec.id || 'block').replace(/^custom:(?:blk_)?/, '').replace(/[^A-Za-z0-9_-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'block');
+
         if (!preview && window.ClassShare && window.ClassShare.init) {
             share = window.ClassShare.init({
-                exp: 'custom:' + (spec.id || 'block'),
+                exp: blockExpKey,
                 barMount: '#class-bar-mount',
                 getItems: function () {
                     return runs.map(function (r) {
@@ -561,7 +563,7 @@
         if (!preview && window.ReportAI && window.ReportAI.init && rootEl.querySelector('#report-ai')) {
             var repCfg = spec.report || {};
             window.ReportAI.init({
-                exp: 'custom:' + (spec.id || 'block'),
+                exp: blockExpKey,
                 mount: '#report-ai',
                 sections: repCfg.sections || window.ReportAI.DEFAULT_SECTIONS,
                 vars: repCfg.vars || null,

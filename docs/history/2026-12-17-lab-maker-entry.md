@@ -1,0 +1,1 @@
+- 2026-12-17: 메인 교사 화면(`index.html`)과 수업 연결 설정(`projects/class-teacher.html`)에 `🧩 블록 실험 제작기` 입구를 붙이고, 제작기에서 바로 수업 코드·QR을 만들 수 있게 연결. `js/class-cloud.js`에 블록 실험 식별(`custom:blk_*`)과 커스텀 배포 주소 학생 링크(`customStudentUrl`)를 추가하고, `projects/block-lab.html`에서 `?local=`로 내 PC 저장 실험을 바로 열 수 있게 함.

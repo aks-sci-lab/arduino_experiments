@@ -152,7 +152,7 @@
             .home-actions { grid-template-columns: minmax(0, 1fr); }
         }
         @media (min-width: 900px) {
-            .home-actions { grid-template-columns: 1.2fr 1fr 1.2fr; align-items: start; }
+            .home-actions { grid-template-columns: 1.15fr 1.05fr 0.95fr 1.15fr; align-items: start; }
             .home-actions .admin-box { grid-column: auto; min-height: 76px; }
         }
         /* 노트북(1000~1699, 125% 배율 1536 포함): 보고서 실험 5칸(5+4), 행사 1 + 센서 4 = 5칸 한 줄, 수업 도구는 다음 줄 */
@@ -276,9 +276,10 @@
             <button type="button" id="soloBtn" class="auth-btn btn-mode solo-btn" aria-expanded="false" aria-controls="homeLabs">🧪 수업 없이 실험해 보기</button>
         </section>
 
-        <!-- 교사: 수업 진행 화면 · QR · 사이트 관리 (+ 아래 실험 목록) -->
+        <!-- 교사: 수업 진행 화면 · 블록 실험 제작기 · QR · 사이트 관리 (+ 아래 실험 목록) -->
         <section id="homeTeacher" class="home-actions" hidden>
                 <a class="pick-card act-main" href="projects/class-teacher.html"><span class="ic" aria-hidden="true">🏫</span><b>수업 진행 화면</b><small>내 수업 · QR · 단계 열기 · 결과판</small></a>
+                <a class="pick-card" id="makerEntry" href="projects/lab-maker.html"><span class="ic" aria-hidden="true">🧩</span><b>블록 실험 제작기</b><small>내 PC 커스텀 · AI 마감 · 병합</small></a>
                 <a class="pick-card" href="qr.html"><span class="ic" aria-hidden="true">📱</span><b>QR 코드로 휴대폰에서 열기</b><small>실험 페이지 QR</small></a>
         <!-- (개발용 도구 링크 #devLinks 는 사이트 관리 교사 계정으로 로그인했을 때만 — firestore.rules isTeacher 와 같은 기준) -->
         <!-- 사이트 관리 도구 (로그인은 맨 위 줄로 옮김): 교사용/학생용 모드 · 개발 도구 -->
