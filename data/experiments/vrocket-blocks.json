@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "vrocket-blocks",
+  "version": "1.0.0",
+  "title": "발포 비타민 로켓",
+  "icon": "🚀",
+  "subtitle": "고등학교 · 가설 검증 · 변인 통제",
+  "summary": "필름통에 물과 발포 비타민을 넣고 뚜껑을 닫으면 잠시 뒤 '펑' 하고 날아올라요. 바꿀 것 하나만 바꿔 반복 측정하고, 자료로 가설을 판정해요.",
+  "layout": "steps",
+  "defaultFlow": "hd",
+  "conditions": [
+    { "key": "water", "label": "물의 양", "unit": "mL", "options": [5, 10, 15, 20], "default": 10 },
+    { "key": "temp", "label": "물의 온도", "unit": "°C", "options": [10, 25, 40], "default": 25 },
+    { "key": "tablet", "label": "비타민 양", "unit": "알", "options": [0.25, 0.5, 1], "default": 0.5 }
+  ],
+  "fields": [
+    { "key": "t_launch", "label": "발사까지 시간", "unit": "s" },
+    { "key": "t_air", "label": "뜬 시간", "unit": "s" },
+    { "key": "height", "label": "추정 높이", "unit": "m", "derived": true }
+  ],
+  "formulas": [
+    { "key": "height", "expr": "g * t_air ^ 2 / 8", "digits": 2 }
+  ],
+  "report": {
+    "sections": ["theory", "method", "analysis", "conclusion"],
+    "vars": {
+      "vars": [
+        { "key": "water", "name": "물의 양" },
+        { "key": "temp", "name": "물의 온도" },
+        { "key": "tablet", "name": "발포 비타민의 양" },
+        { "key": "mass", "name": "몸체 질량" }
+      ],
+      "choose": ["water", "temp", "tablet"],
+      "measure": "발사까지 걸린 시간 (s) · 추정 높이 (m)",
+      "predictQ": "{var}을(를) 늘리면 발사까지 걸린 시간은 어떻게 될까요?",
+      "predict": [
+        { "key": "down", "label": "짧아질 것이다" },
+        { "key": "up", "label": "길어질 것이다" },
+        { "key": "same", "label": "비슷할 것이다" }
+      ]
+    }
+  },
+  "menus": [
+    {
+      "key": "purpose", "no": "1", "label": "목적", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "vr-intro", "type": "intro",
+          "heading": "👀 먼저 보기: 어떤 로켓이 먼저, 더 높이 날까?",
+          "body": "필름통에 물과 발포 비타민을 넣고 뚜껑을 아래로 세워 두면 기체가 모여 '펑' 하고 날아올라요.",
+          "ask": "발사까지 걸리는 시간과 날아오르는 높이는 무엇에 따라 달라질까요?",
+          "hint": "\"○○을(를) 늘리면 발사가 빨라질 것이다, 왜냐하면 …\"처럼 무엇을 바꾸면 무엇이 달라질지 써 보세요.",
+          "goals": [
+            "발포 비타민 로켓의 발사 시간과 높이에 영향을 주는 요인에 대해 검증할 수 있는 가설을 세운다.",
+            "조작 변인 하나만 바꾸고 통제 변인은 같게 두며, 조건마다 3번 이상 반복해 잰다.",
+            "조건 사이 차이를 반복 오차 범위와 견주어 가설을 지지 · 기각 · 판단 보류로 판정한다."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "theory", "no": "2", "label": "이론", "enabled": true, "devices": ["tablet", "laptop", "board"],
+      "blocks": [
+        {
+          "k": "vr-theory", "type": "theory",
+          "cards": [
+            {
+              "tab": "기체가 생겨요", "title": "2-1. 발포 비타민 속 반응",
+              "body": "발포 비타민에는 탄산수소 나트륨과 시트르산이 들어 있어요.",
+              "ask": "물에 넣으면 무엇이 생기고, 닫힌 통 안에서 어떤 일을 할까요?",
+              "answerKey": "vr-gas",
+              "formula": "3NaHCO₃ + C₆H₈O₇ → Na₃C₆H₅O₇ + 3H₂O + 3CO₂↑",
+              "answer": "물에 녹으면 이산화 탄소 기체가 생기고, 닫힌 통 안에 기체가 쌓여 압력이 커져요."
+            },
+            {
+              "tab": "높이 구하기", "title": "2-2. 뜬 시간으로 높이 구하기",
+              "body": "뚜껑이 열리면 기체와 물이 아래로 뿜어지고 반작용으로 로켓이 위로 날아요.",
+              "ask": "자 없이 뜬 시간만 재서 높이를 추정할 수 있을까요?",
+              "answerKey": "vr-height",
+              "formula": "h = g · t² / 8",
+              "answer": "공기 저항을 무시하면 올라간 시간과 내려온 시간이 같아 t/2 이므로 h = ½ g (t/2)² = g·t²/8 로 추정해요."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "materials", "no": "3", "label": "준비물", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "vr-mat", "type": "list", "heading": "🧰 준비물",
+          "items": ["필름통(뚜껑이 단단히 닫히는 것)", "발포 비타민", "물(찬물·상온·따뜻한 물)과 눈금실린더", "보안경(필수)", "태블릿 또는 노트북(초시계)"]
+        },
+        {
+          "k": "vr-safe", "type": "list", "heading": "🦺 안전 확인", "checkable": true,
+          "items": ["모둠원 모두 보안경을 썼어요", "필름통 위쪽으로 얼굴을 숙이지 않아요", "주변 사람과 2 m 이상 거리를 두었어요"]
+        }
+      ]
+    },
+    {
+      "key": "procedure", "no": "4", "label": "과정", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "vr-vars", "type": "vars", "heading": "🔬 변인 통제와 예상" },
+        {
+          "k": "vr-steps", "type": "list", "heading": "📋 실험 순서", "ordered": true,
+          "items": [
+            "조작 변인 하나와 ① → ② 값을 정하고, 나머지 통제 변인은 같게 맞춘다.",
+            "물을 재어 필름통에 넣고 발포 비타민을 넣자마자 뚜껑을 닫아 뒤집어 놓는다.",
+            "초시계에서 시작 → 발사('펑') → 착지 세 번을 눌러 시간을 기록한다.",
+            "같은 조건으로 3번 이상 반복한 뒤, 조작 변인만 바꿔 반복한다."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "data", "no": "5", "label": "데이터", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "vr-sw", "type": "stopwatch", "heading": "⏱️ 로켓 초시계 (3번 누르기)",
+          "startLabel": "비타민 넣고 닫기 (시작)",
+          "hint": "조건을 고른 뒤 ① 닫기(시작) → ② 펑!(발사) → ③ 착지 순서로 누르세요.",
+          "stages": [
+            { "key": "t_launch", "label": "발사('펑!')", "btn": "💥 펑! 발사" },
+            { "key": "t_air", "label": "착지", "btn": "🛬 착지 · 저장" }
+          ]
+        },
+        { "k": "vr-ti", "type": "tableInput", "heading": "📝 직접 시간 입력 (선택)" },
+        { "k": "vr-runs", "type": "runs", "heading": "🗂️ 저장한 회차", "valueKey": "t_launch" }
+      ]
+    },
+    {
+      "key": "result", "no": "6", "label": "결과", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "vr-chart", "type": "chart", "heading": "📈 조건별 발사 시간 그래프", "xKey": "water", "yKey": "t_launch", "fit": "linear" },
+        { "k": "vr-stats", "type": "repeatStats", "heading": "📊 같은 조건 반복 · 오차 판정", "condKey": "water", "valueKey": "t_launch" }
+      ]
+    },
+    {
+      "key": "conclusion", "no": "7", "label": "결론", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "vr-report", "type": "report" }
+      ]
+    }
+  ]
+}

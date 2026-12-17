@@ -225,10 +225,30 @@
            opt.cache: 잘 안 바뀌는 문서(수업 설정)는 한 번만 읽기
        auth: { uid, google: 구글 로그인 여부, admin: 서버 쪽(개발 자료 내보내기)만 } */
     function core(db) {
+        var K = { db: db };   // 부분들이 함께 쓰는 자리: db 와 서로 내어 준 함수
+        PARTS.forEach(function (part) { part(K); });
+        return { handle: K.handle };
+    }
+    /* 저장소 몸통은 일 종류별 '부분' 함수로 나뉘어 있다 (2026-12-16 리빌딩 2단계 ②, 차례는 맨 아래 PARTS).
+       · 부분 안의 함수는 그 부분에서만 보인다. 다른 부분의 함수를 쓰려면 머리 줄에 lend(K, '이름') 으로 빌리고,
+         그 함수를 가진 부분은 꼬리 줄 share(K, {…}) 에 내어 준다 (빠뜨리면 tests/store-parts.test.cjs 가 알려 줌)
+       · 빌린 함수는 부를 때 K 에서 찾으므로 부분의 차례와 상관없다. 파일 수준 이름(fail · text · 한도 값 …)은 그대로 쓴다 */
+    function lend(K, name) { return function () { return K[name].apply(null, arguments); }; }
+    function share(K, fns) { Object.keys(fns).forEach(function (n) { K[n] = fns[n]; }); }
+    // ── 부분: 기본 (만료 날짜 · 자료 자리) ──
+    function partBase(K) {
+        var db = K.db;
         function expireAt() { return new Date(db.now().getTime() + TTL_DAYS * 86400000); }
         function itemsPath(space) { return 'labSpaces/' + space + '/items'; }
         function spaceFor(body, group) { return isSpace(body.space) ? body.space : groupSpace(group); }
+        share(K, { expireAt: expireAt, itemsPath: itemsPath, spaceFor: spaceFor });
+    }
 
+    // ── 부분: 측정값 (진자 · 플랑크 · 공용 저장 형식) ──
+    function partMeasure(K) {
+        var db = K.db;
+        var expireAt = lend(K, 'expireAt'), getOrNull = lend(K, 'getOrNull'), itemsPath = lend(K, 'itemsPath'), needUid = lend(K, 'needUid'),
+            spaceFor = lend(K, 'spaceFor');
         // --- 진자 (예전 measurements 시트) ---
         async function saveMeasurement(b) {
             var group = cleanGroup(b.group), id = String(b.id || '');
@@ -333,7 +353,15 @@
                     summary: d.summary && typeof d.summary === 'object' ? d.summary : {}, sentAt: String(d.sentAt || ''), timestamp: iso(d.timestamp), data: String(d.data || '') };
             });
         }
+        share(K, { listPendulum: listPendulum, listPlanck: listPlanck, listSubmissions: listSubmissions, rawOf: rawOf, saveMeasurement: saveMeasurement,
+            savePlanck: savePlanck, saveSubmission: saveSubmission });
+    }
 
+    // ── 부분: 수업 (찾기 · 팀 · 단계 · 설명 장 · 마침) ──
+    function partClass(K) {
+        var db = K.db;
+        var classExpire = lend(K, 'classExpire'), getOrNull = lend(K, 'getOrNull'), itemsPath = lend(K, 'itemsPath'), mediaClear = lend(K, 'mediaClear'),
+            needUid = lend(K, 'needUid'), ownedClass = lend(K, 'ownedClass'), teachClass = lend(K, 'teachClass');
         // --- 수업 ---
         async function findClass(body, cached) {
             var space = isSpace(body.space) ? body.space : '';
@@ -460,6 +488,13 @@
             var gone = done && !c.viaBoard ? await mediaClear(c) : 0;   // 📺 전자칠판은 사진·영상을 못 읽음 → 정리 작업(7일)이 지움
             return { ok: true, done: done, mediaDeleted: gone };
         }
+        share(K, { aiLimitOf: aiLimitOf, aiSeatOf: aiSeatOf, classDone: classDone, classInfo: classInfo, classLesson: classLesson, classStage: classStage,
+            findClass: findClass, publicClass: publicClass, teamJoin: teamJoin, teamList: teamList, teamRelease: teamRelease });
+    }
+    // ── 부분: 도전 장면 사진 · 영상 ──
+    function partMedia(K) {
+        var db = K.db;
+        var findClass = lend(K, 'findClass'), getOrNull = lend(K, 'getOrNull'), needUid = lend(K, 'needUid'), ownedClass = lend(K, 'ownedClass');
         /* ---------- 🎯 도전 장면 (필름통 로켓 팀 수업): labClasses/{수업}/media/{조}~{t1|t2}~{photo|video} ----------
            그 팀 자리(teams/{조})를 잡은 폰만 쓰고 고침(다시 도전하면 덮어씀), 주인 교사만 읽고 지움(규칙). 결과판은 누를 때만 하나씩 읽음 */
         function mediaPath(c, jo, part, kind) { return 'labClasses/' + c.space + '/media/' + jo + '~' + part + '~' + kind; }
@@ -494,6 +529,12 @@
             for (var i = 0; i < rows.length; i++) await db.del('labClasses/' + c.space + '/media/' + rows[i].id);
             return rows.length;
         }
+        share(K, { mediaClear: mediaClear, mediaGet: mediaGet, mediaSave: mediaSave });
+    }
+    // ── 부분: 설명 장 응답 ──
+    function partAnswers(K) {
+        var db = K.db;
+        var classExpire = lend(K, 'classExpire'), needUid = lend(K, 'needUid'), seatOf = lend(K, 'seatOf'), teachClass = lend(K, 'teachClass');
         /* ---------- 📱 응답 물음 (③): 학생 기기마다 띄운 물음의 답 하나. 그 물음을 띄운 동안만 쓰고(규칙도 확인), 같은 문서를 고쳐 씀(2초에 한 번까지) ---------- */
         function answerPath(c, key, jo, num, phone) { return 'labClasses/' + c.space + '/answers/' + key + '~' + jo + '-' + num + (phone ? '-p' : ''); }
         async function answerSave(b, auth) {
@@ -534,6 +575,12 @@
             return { ok: true, answers: rows.map(function (r) { var x = r.data; return { seat: String(r.id).split('~')[1] || '', jo: Number(x.jo), num: Number(x.num), choice: x.choice == null ? null : Number(x.choice), text: x.text == null ? null : String(x.text), at: iso(x.at) }; })
                 .sort(function (a, z) { return a.jo - z.jo || a.num - z.num || a.seat.localeCompare(z.seat); }) };
         }
+        share(K, { answerList: answerList, answerMine: answerMine, answerSave: answerSave });
+    }
+    // ── 부분: 편집 자료 (설명 장 · 그림 · 페이지 글 · 사이트 낱말) ──
+    function partEdits(K) {
+        var db = K.db;
+        var boardOf = lend(K, 'boardOf'), findClass = lend(K, 'findClass'), getOrNull = lend(K, 'getOrNull');
         /* ---------- 📖 선생님이 고친 수업 자료 (projects/lesson-editor.html, 그리는 쪽 js/lesson-slides.js applyEdit) ----------
            lessonEdits/{교사 uid}/exps/{실험}: 그 교사 본인만 읽고 씀(규칙), 학생은 읽지 않음. 교사 자료라 expireAt 없음(정리 작업 대상 아님).
            여기서는 모양·길이만 거름 — 화면에 그릴 때 js/lesson-slides.js 가 허용 태그만 남김(규칙으로 바로 쓴 글도 그렇게) */
@@ -771,6 +818,15 @@
             var rows = await db.query('lessonEdits/' + auth.uid + '/exps', []);
             return { ok: true, edits: rows.map(function (r) { return { exp: r.id, updatedAt: iso(r.data.updatedAt) }; }) };
         }
+        share(K, { lessonEditGet: lessonEditGet, lessonEditList: lessonEditList, lessonEditReset: lessonEditReset, lessonEditSave: lessonEditSave,
+            lessonImgGet: lessonImgGet, lessonImgSave: lessonImgSave, needGoogle: needGoogle, pageEditForClass: pageEditForClass, pageEditGet: pageEditGet,
+            pageEditList: pageEditList, pageEditReset: pageEditReset, pageEditSave: pageEditSave, pageImgSave: pageImgSave, siteEditGet: siteEditGet,
+            siteEditSave: siteEditSave });
+    }
+    // ── 부분: 평가 계획서 ──
+    function partAssess(K) {
+        var db = K.db;
+        var needGoogle = lend(K, 'needGoogle');
         // ---------- 📝 평가 계획서·채점 기준표 (선생님 구글 계정에 실험·방법마다 하나, 본인만) ----------
         // 내용 모양은 화면(js/assess-plan.js normalize)이 맞추고, 여기서는 JSON 글 크기만 봄. 교사 자료라 expireAt 없음
         var ASSESS_ID_RE = /^[a-z0-9]{1,20}(-hd)?$/, ASSESS_CHARS = 60000;
@@ -798,6 +854,12 @@
             var rows = await db.query('assessPlans/' + auth.uid + '/plans', []);
             return { ok: true, plans: rows.map(function (r) { return { id: r.id, updatedAt: iso(r.data.updatedAt) }; }) };
         }
+        share(K, { assessPlanGet: assessPlanGet, assessPlanList: assessPlanList, assessPlanReset: assessPlanReset, assessPlanSave: assessPlanSave });
+    }
+    // ── 부분: 수업 만들기 · 입장 ──
+    function partClassMake(K) {
+        var db = K.db;
+        var expireAt = lend(K, 'expireAt'), findClass = lend(K, 'findClass'), ownedClass = lend(K, 'ownedClass'), publicClass = lend(K, 'publicClass');
         // 교사: 행사 설정만 고치기 (예비 실험 값·목표)
         async function classSetup(b, auth) {
             var c = await ownedClass(b, auth);
@@ -859,6 +921,12 @@
             if (!c) return { ok: false, error: '그 수업 코드를 찾지 못했습니다. 선생님이 보여 준 코드나 QR 을 다시 확인하세요.' };
             return publicClass(c);
         }
+        share(K, { classSetup: classSetup, createClass: createClass, getOrNull: getOrNull, joinInfo: joinInfo, reopenCode: reopenCode });
+    }
+    // ── 부분: 학생 자리 ──
+    function partSeats(K) {
+        var db = K.db;
+        var expireAt = lend(K, 'expireAt'), findClass = lend(K, 'findClass');
         // 학생 자리 문서: 노트북(또는 수업 QR 로 연 폰·태블릿)은 '조-번호', 그 자리의 📱 폰 측정 화면(폰 QR)은 '조-번호-p' 에 따로
         //  (2026-11-21: 같은 문서를 번갈아 덮어써 단계·점 수·제출 표시가 마지막에 쓴 쪽으로 바뀌던 것). uid = 쓴 기기(익명 로그인) — 옮길 때 자기 것만 지움
         function seatPath(c, jo, num, phone) { return 'labClasses/' + c.space + '/progress/' + jo + '-' + num + (phone ? '-p' : ''); }
@@ -919,6 +987,13 @@
             if (c.owner !== auth.uid) fail('이 수업을 만든 선생님만 볼 수 있습니다.');
             return c;
         }
+        share(K, { heartbeat: heartbeat, leaveSeat: leaveSeat, mergeSeats: mergeSeats, ownedClass: ownedClass, seatOf: seatOf });
+    }
+    // ── 부분: 전자칠판 연결 ──
+    function partBoard(K) {
+        var db = K.db;
+        var findClass = lend(K, 'findClass'), getOrNull = lend(K, 'getOrNull'), needGoogle = lend(K, 'needGoogle'), needUid = lend(K, 'needUid'),
+            ownedClass = lend(K, 'ownedClass'), publicClass = lend(K, 'publicClass');
         /* ---------- 📺 전자칠판 연결 (2026-12-11 선생님 "교사용 입장시 로그인 안하고도 인증번호로 입장", "전자칠판에서 로그인하기 번거로워") ----------
            ① 전자칠판(로그인 없음 = 익명): 6자리 번호를 받아 labBoardPairs/{번호} = { uid: 전자칠판 } (10분 안에만 씀)
            ② 선생님 폰(구글 로그인): QR 을 찍거나 번호를 넣고 수업을 고름 → labBoards/{전자칠판 uid} = { owner, space, until(최대 8시간) }
@@ -1011,6 +1086,13 @@
             if (uid === auth.uid && /^[0-9]{6}$/.test(String(b.code || ''))) { try { await db.del(boardPairPath(String(b.code))); } catch (e) { /* 이미 지워짐 */ } }
             return { ok: true };
         }
+        share(K, { boardEnd: boardEnd, boardLink: boardLink, boardList: boardList, boardMine: boardMine, boardOf: boardOf, boardStart: boardStart, teachClass: teachClass });
+    }
+    // ── 부분: 진행 보기 · 내보내기 · 수업 지우기 ──
+    function partClassView(K) {
+        var db = K.db;
+        var getOrNull = lend(K, 'getOrNull'), itemsPath = lend(K, 'itemsPath'), mergeSeats = lend(K, 'mergeSeats'), ownedClass = lend(K, 'ownedClass'),
+            publicClass = lend(K, 'publicClass'), teachClass = lend(K, 'teachClass'), teamList = lend(K, 'teamList');
         async function classItems(c, live) { return db.query(itemsPath(c.space), [['exp', c.exp === 'pendulum' || c.exp === 'planck' || isGenericExp(c.exp) ? c.exp : '-']], { live: live }); }
         async function classStatus(b, auth) {
             var c = await teachClass(b, auth);
@@ -1084,7 +1166,13 @@
             await db.del('labClasses/' + c.space);
             return { ok: true, deleted: paths.length };
         }
+        share(K, { classExport: classExport, classStatus: classStatus, deleteClass: deleteClass, myClasses: myClasses });
+    }
 
+    // ── 부분: 개발용 자료 ──
+    function partDev(K) {
+        var db = K.db;
+        var expireAt = lend(K, 'expireAt');
         // --- 개발 데이터 (선생님 기기만: 규칙이 roles/{uid}.isTeacher 를 확인) ---
         async function devSave(b, auth) {
             if (!auth || !auth.google) fail('개발 데이터는 선생님 구글 로그인 기기에서만 보낼 수 있습니다.');
@@ -1113,7 +1201,14 @@
                 return { timestamp: new Date(x.ms).toISOString(), exp: x.d.exp, id: x.d.id, measuredAt: iso(x.d.measuredAt), device: x.d.device, summary: x.d.summary || {}, data: String(x.d.data || '') };
             }) };
         }
+        share(K, { devExport: devExport, devSave: devSave });
+    }
 
+    // ── 부분: 보고서 AI 질문 ──
+    function partAi(K) {
+        var db = K.db;
+        var aiLimitOf = lend(K, 'aiLimitOf'), aiSeatOf = lend(K, 'aiSeatOf'), expireAt = lend(K, 'expireAt'), findClass = lend(K, 'findClass'),
+            getOrNull = lend(K, 'getOrNull'), ownedClass = lend(K, 'ownedClass');
         // --- 보고서 AI · 보고서 글 (js/report-ai.js) ---
         function classPath(c, sub) { return 'labClasses/' + c.space + '/' + sub; }
         function needUid(auth) { if (!auth || !auth.uid) fail('로그인 정보가 없습니다. 페이지를 새로고침하세요.'); }
@@ -1218,6 +1313,14 @@
             await db.set(classPath(c, 'aiDesk') + '/status', { on: !!b.on, defense: !!b.on && !!b.defense, provider: text(b.provider, 20), model: text(b.model, 60), seenAt: db.stamp(), expireAt: classExpire(c) });
             return { ok: true };
         }
+        share(K, { aiAnswer: aiAnswer, aiAsk: aiAsk, aiClaim: aiClaim, aiDeskBeat: aiDeskBeat, aiList: aiList, aiMine: aiMine, aiVerify: aiVerify,
+            classExpire: classExpire, classPath: classPath, deskInfo: deskInfo, groupIn: groupIn, joinedClass: joinedClass, needUid: needUid });
+    }
+    // ── 부분: 보고서 글 ──
+    function partReport(K) {
+        var db = K.db;
+        var classExpire = lend(K, 'classExpire'), classPath = lend(K, 'classPath'), getOrNull = lend(K, 'getOrNull'), groupIn = lend(K, 'groupIn'),
+            joinedClass = lend(K, 'joinedClass'), needUid = lend(K, 'needUid'), ownedClass = lend(K, 'ownedClass');
         // 학생: 보고서 글 저장 (기기마다 하나: 조코드~uid). submit 이면 최종 제출 — 그 뒤로는 학생이 못 고침
         function cleanSections(v) {
             var out = {};
@@ -1279,7 +1382,14 @@
             await db.update(path, { submitted: false });
             return { ok: true };
         }
+        share(K, { reportGet: reportGet, reportList: reportList, reportReopen: reportReopen, reportSave: reportSave });
+    }
 
+    // ── 부분: AI 디펜스 ──
+    function partDefense(K) {
+        var db = K.db;
+        var classExpire = lend(K, 'classExpire'), classPath = lend(K, 'classPath'), deskInfo = lend(K, 'deskInfo'), getOrNull = lend(K, 'getOrNull'),
+            groupIn = lend(K, 'groupIn'), joinedClass = lend(K, 'joinedClass'), needUid = lend(K, 'needUid'), ownedClass = lend(K, 'ownedClass');
         // ---------- 🎓 AI 디펜스 (2026-12-14, js/report-defense.js · js/class-teacher-ai.js · js/assess-defense.js) ----------
         // 보고서(조코드~uid)마다 하나: labClasses/{공간}/defense/{조코드~uid}. 질문(qs)은 수업 주인 교사 화면만, 답(as)은 그 학생 기기만 씀.
         // 점수는 여기 없음 — 📝 보고서 채점(grades, 교사만)에서. 상태: wait(질문 기다림) → busy(교사 화면이 만드는 중) → ask(학생 답 기다림) → … → done
@@ -1375,7 +1485,14 @@
             await db.del(classPath(c, 'defense') + '/' + id);
             return { ok: true };
         }
+        share(K, { defenseAnswer: defenseAnswer, defenseClaim: defenseClaim, defenseList: defenseList, defenseMine: defenseMine, defenseNext: defenseNext,
+            defenseReset: defenseReset, defenseStart: defenseStart });
+    }
 
+    // ── 부분: 보고서 채점 ──
+    function partGrade(K) {
+        var db = K.db;
+        var classExpire = lend(K, 'classExpire'), classPath = lend(K, 'classPath'), ownedClass = lend(K, 'ownedClass');
         // ---------- 📝 보고서 채점 (2026-12-14, js/class-teacher-grade.js) — 수업 주인 교사만 읽고 씀 ----------
         // 보고서 하나(조코드~uid)마다 채점 문서 하나. 내용은 JSON 글(data, 30000자 안, 모양은 js/assess-grade.js), 학생은 못 읽음
         var GRADE_ID_RE = /^\d{1,2}-\d{1,2}-\d{4}~[A-Za-z0-9_-]{1,128}$/;
@@ -1397,7 +1514,13 @@
                 status: b.status === 'done' ? 'done' : 'ai', total: n(b.total), max: n(b.max), data: data, updatedAt: db.stamp(), expireAt: classExpire(c) });
             return { ok: true };
         }
+        share(K, { gradeList: gradeList, gradeSave: gradeSave });
+    }
 
+    // ── 부분: 무선 센서 도구 ──
+    function partBle(K) {
+        var db = K.db;
+        var needGoogle = lend(K, 'needGoogle');
         // ---------- 교사 등록 공용 무선 센서 도구 (Firestore bleSensors/{id}, 읽기 전체·쓰기 교사만) ----------
         var BLE_SENSOR_ID_RE = /^[a-z0-9_-]{2,40}$/;
         var BLE_EXP_RE = /^[a-z0-9_-]{1,30}$/;
@@ -1446,7 +1569,32 @@
             await db.del('bleSensors/' + id);
             return { ok: true, id: id };
         }
+        share(K, { bleSensorDelete: bleSensorDelete, bleSensorList: bleSensorList, bleSensorSave: bleSensorSave });
+    }
 
+    // ── 부분: 요청 나누기 (action → 함수) ──
+    function partHandle(K) {
+        var aiAnswer = lend(K, 'aiAnswer'), aiAsk = lend(K, 'aiAsk'), aiClaim = lend(K, 'aiClaim'), aiDeskBeat = lend(K, 'aiDeskBeat'), aiList = lend(K, 'aiList'),
+            aiMine = lend(K, 'aiMine'), aiVerify = lend(K, 'aiVerify'), answerList = lend(K, 'answerList'), answerMine = lend(K, 'answerMine'),
+            answerSave = lend(K, 'answerSave'), assessPlanGet = lend(K, 'assessPlanGet'), assessPlanList = lend(K, 'assessPlanList'),
+            assessPlanReset = lend(K, 'assessPlanReset'), assessPlanSave = lend(K, 'assessPlanSave'), bleSensorDelete = lend(K, 'bleSensorDelete'),
+            bleSensorList = lend(K, 'bleSensorList'), bleSensorSave = lend(K, 'bleSensorSave'), boardEnd = lend(K, 'boardEnd'), boardLink = lend(K, 'boardLink'),
+            boardList = lend(K, 'boardList'), boardMine = lend(K, 'boardMine'), boardStart = lend(K, 'boardStart'), classDone = lend(K, 'classDone'),
+            classExport = lend(K, 'classExport'), classInfo = lend(K, 'classInfo'), classLesson = lend(K, 'classLesson'), classSetup = lend(K, 'classSetup'),
+            classStage = lend(K, 'classStage'), classStatus = lend(K, 'classStatus'), createClass = lend(K, 'createClass'), defenseAnswer = lend(K, 'defenseAnswer'),
+            defenseClaim = lend(K, 'defenseClaim'), defenseList = lend(K, 'defenseList'), defenseMine = lend(K, 'defenseMine'), defenseNext = lend(K, 'defenseNext'),
+            defenseReset = lend(K, 'defenseReset'), defenseStart = lend(K, 'defenseStart'), deleteClass = lend(K, 'deleteClass'), devExport = lend(K, 'devExport'),
+            devSave = lend(K, 'devSave'), gradeList = lend(K, 'gradeList'), gradeSave = lend(K, 'gradeSave'), heartbeat = lend(K, 'heartbeat'),
+            joinInfo = lend(K, 'joinInfo'), leaveSeat = lend(K, 'leaveSeat'), lessonEditGet = lend(K, 'lessonEditGet'), lessonEditList = lend(K, 'lessonEditList'),
+            lessonEditReset = lend(K, 'lessonEditReset'), lessonEditSave = lend(K, 'lessonEditSave'), lessonImgGet = lend(K, 'lessonImgGet'),
+            lessonImgSave = lend(K, 'lessonImgSave'), listPendulum = lend(K, 'listPendulum'), listPlanck = lend(K, 'listPlanck'),
+            listSubmissions = lend(K, 'listSubmissions'), mediaGet = lend(K, 'mediaGet'), mediaSave = lend(K, 'mediaSave'), myClasses = lend(K, 'myClasses'),
+            pageEditForClass = lend(K, 'pageEditForClass'), pageEditGet = lend(K, 'pageEditGet'), pageEditList = lend(K, 'pageEditList'),
+            pageEditReset = lend(K, 'pageEditReset'), pageEditSave = lend(K, 'pageEditSave'), pageImgSave = lend(K, 'pageImgSave'), rawOf = lend(K, 'rawOf'),
+            reopenCode = lend(K, 'reopenCode'), reportGet = lend(K, 'reportGet'), reportList = lend(K, 'reportList'), reportReopen = lend(K, 'reportReopen'),
+            reportSave = lend(K, 'reportSave'), saveMeasurement = lend(K, 'saveMeasurement'), savePlanck = lend(K, 'savePlanck'),
+            saveSubmission = lend(K, 'saveSubmission'), siteEditGet = lend(K, 'siteEditGet'), siteEditSave = lend(K, 'siteEditSave'), spaceFor = lend(K, 'spaceFor'),
+            teamJoin = lend(K, 'teamJoin'), teamRelease = lend(K, 'teamRelease');
         async function handle(body, auth) {
             body = body || {};
             try {
@@ -1545,8 +1693,9 @@
                 return isNetworkError(err) ? { ok: false, error: friendlyError(err), network: true } : { ok: false, error: friendlyError(err) };
             }
         }
-        return { handle: handle };
+        share(K, { handle: handle });
     }
+    var PARTS = [partBase, partMeasure, partClass, partMedia, partAnswers, partEdits, partAssess, partClassMake, partSeats, partBoard, partClassView, partDev, partAi, partReport, partDefense, partGrade, partBle, partHandle];
     /* 진짜 인터넷 문제인지 (시간 초과·오프라인·fetch 실패·도구를 못 불러옴). 로그인 꺼짐·권한·한도 오류는 아님
        → network: true 는 이때만 붙인다 (필름통 로켓 등은 이때만 '폰에 저장하고 나중에 보내기', 아니면 진짜 이유를 보여 줌) */
     function isNetworkError(err) {

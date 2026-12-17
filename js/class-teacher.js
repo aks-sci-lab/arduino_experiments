@@ -407,12 +407,34 @@
     $('teamSetup').addEventListener('input', renderPreview); $('teamSetup').addEventListener('change', renderPreview);
     document.querySelectorAll('input[name=inFlow]').forEach(function (r) { r.addEventListener('change', renderPreview); });
     $('inExp').addEventListener('change', renderPreview);
-    // 선생님이 만든 실험은 '공개'여야 학생이 열 수 있다 → 번호를 넣으면 확인해 알려 줌
+    // 블록 실험 커스텀 배포 주소 저장(이 브라우저 localStorage 에만 보관 — 서버에 올리지 않음)
+    function blockUrlGet(space) {
+        if (!space) return '';
+        try { return CC.cleanCustomUrl ? CC.cleanCustomUrl(localStorage.getItem('ct-block-url:' + space)) : ''; } catch (e) { return ''; }
+    }
+    function blockUrlSet(space, url) {
+        if (!space) return '';
+        var clean = CC.cleanCustomUrl ? CC.cleanCustomUrl(url) : '';
+        try {
+            if (clean) localStorage.setItem('ct-block-url:' + space, clean);
+            else localStorage.removeItem('ct-block-url:' + space);
+        } catch (e) { /* 무시 */ }
+        return clean;
+    }
+    // 선생님이 만든 실험은 '공개'여야 학생이 열 수 있다 → 번호를 넣으면 확인해 알려 줌 (블록 실험 custom:blk_* 는 제외)
     var customState = { id: '', state: '', timer: null };
     function checkCustomNow() {
         var o = inputs(), el = $('customCheck');
         var id = $('inExp').value === 'custom' && /^custom:/.test(o.exp) ? o.exp.slice(7) : '';
         el.hidden = !id;
+        if (CC.isBlockExp && CC.isBlockExp(o.exp)) {
+            customState.id = id; customState.state = 'block';
+            el.className = 'note';
+            el.textContent = state.newUrl
+                ? '🧩 블록 실험이에요. 올린 주소(' + state.newUrl + ')로 학생 QR 이 만들어져요.'
+                : '🧩 블록 실험이에요. 기본 블록 실행 화면(또는 아래 선생님용 칸에서 바꾼 내 주소)으로 학생 QR 이 만들어져요.';
+            return;
+        }
         if (!id || id === customState.id) return;
         customState.id = id; customState.state = 'checking';
         el.className = 'note'; el.textContent = '⏳ 학생에게 공개된 실험인지 확인하는 중…';
@@ -430,12 +452,14 @@
         if (state.busy) return;
         var o = inputs(), msg = $('createMsg');
         if (!state.user || !state.user.google) { msg.className = 'note err'; msg.textContent = '⚠️ 먼저 맨 위에서 구글 로그인을 해 주세요.'; return; }
-        if (/^custom:/.test(o.exp) && customState.state === 'hidden' && !confirm('이 실험은 아직 학생에게 공개되지 않았어요. 공개하기 전에는 학생이 열 수 없어요.\n그래도 수업을 만들까요? (나중에 공개로 바꾸면 돼요)')) return;
+        var isBlk = CC.isBlockExp && CC.isBlockExp(o.exp);
+        if (/^custom:/.test(o.exp) && !isBlk && customState.state === 'hidden' && !confirm('이 실험은 아직 학생에게 공개되지 않았어요. 공개하기 전에는 학생이 열 수 없어요.\n그래도 수업을 만들까요? (나중에 공개로 바꾸면 돼요)')) return;
         state.busy = true; $('btnCreate').disabled = true;
         msg.className = 'note'; msg.textContent = '⏳ 수업을 만드는 중…';
         var r = await CC.createClass('lab:', o);
         state.busy = false; renderPreview();
         if (!r.ok) { msg.className = 'note err'; msg.textContent = '⚠️ ' + r.error; return; }
+        if (isBlk && state.newUrl) blockUrlSet(r.space, state.newUrl);
         msg.className = 'note'; msg.textContent = '✅ 수업 ' + r.classCode + ' 을 만들었어요.';
         state.classes = [r].concat(state.classes.filter(function (c) { return c.space !== r.space; }));
         state.watching = r.space; state.shown = null;
@@ -475,8 +499,8 @@
             if (!isOpen()) return;
             el.hidden = true; document.documentElement.classList.remove('ct-sheet-on');
             // ?new= 는 한 번만: 새로 고침·뒤로 가기로 다시 열리지 않게 주소에서 뺌
-            if (/[?&]new=/.test(location.search)) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])new=[^&#]*&?/, '$1').replace(/[?&]$/, '') + location.hash);
-            state.newExp = '';
+            if (/[?&]new=/.test(location.search)) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])(new|t|u)=[^&#]*&?/g, '$1').replace(/[?&]$/, '') + location.hash);
+            state.newExp = ''; state.newUrl = '';
             if (!done && lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) { /* 무시 */ }
         }
         el.querySelectorAll('[data-sheet-close]').forEach(function (b) { b.addEventListener('click', function () { close(); }); });
@@ -495,12 +519,13 @@
         h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
         return { open: open, close: close, isOpen: isOpen };
     })();
-    // 메인 실험 카드에서 온 ?new=실험 (&t=선생님이 만든 실험 이름)
+    // 메인 실험 카드·블록 제작기에서 온 ?new=실험 (&t=실험 이름 &u=내가 올린 주소)
     (function () {
-        var m = /[?&]new=([^&#]*)/.exec(location.search), t = /[?&]t=([^&#]*)/.exec(location.search);
+        var m = /[?&]new=([^&#]*)/.exec(location.search), t = /[?&]t=([^&#]*)/.exec(location.search), u = /[?&]u=([^&#]*)/.exec(location.search);
         var exp = m ? decodeURIComponent(m[1]) : '';
         if (!exp || !CC.expInfo(exp)) return;
         state.newExp = exp; state.newTitle = t ? decodeURIComponent(t[1]).slice(0, 60) : '';
+        state.newUrl = u && CC.cleanCustomUrl ? CC.cleanCustomUrl(decodeURIComponent(u[1])) : '';
         var e = CC.expInfo(exp), n = $('loginNew');
         if (n) { n.hidden = false; n.textContent = '✨ 로그인하면 ‘' + (state.newTitle || e.name) + '’ 새 수업 만들기 팝업이 열려요.'; }
     })();
@@ -511,7 +536,16 @@
         makeSheet.open(state.newExp);
     }
     window.ctMake = { open: function (exp) { return makeSheet.open(exp || ''); }, close: function () { makeSheet.close(); } };
-    function studentLink(c) { return CC.studentUrl(siteRoot(), c.exp, c.classCode, c.space); }
+    function studentLink(c) {
+        if (CC.isBlockExp && CC.isBlockExp(c.exp)) {
+            var customUrl = blockUrlGet(c.space);
+            if (customUrl && CC.customStudentUrl) {
+                var u = CC.customStudentUrl(customUrl, c.classCode, c.space);
+                if (u) return u;
+            }
+        }
+        return CC.studentUrl(siteRoot(), c.exp, c.classCode, c.space);
+    }
     // level 'H': 오류 정정 높게 (멀리서 확대해 찍는 오른쪽 위 QR)
     function qrSvg(text, level) {
         if (typeof window.qrcode !== 'function') return null;
@@ -546,11 +580,39 @@
         $('outCode').textContent = c.classCode;
         $('outLink').href = link; $('outLink').textContent = link;
         $('outExpire').textContent = expireNote(c);
+        if ($('blockUrlBox')) {
+            var isBlk = !!(CC.isBlockExp && CC.isBlockExp(c.exp));
+            $('blockUrlBox').hidden = !isBlk;
+            if (isBlk && $('inBlockUrl')) {
+                $('inBlockUrl').value = blockUrlGet(c.space);
+                if ($('blockUrlMsg')) $('blockUrlMsg').textContent = '';
+            }
+        }
         paintQr($('qr'), link, 'M', '<p class="note">QR 을 만드는 도구를 불러오지 못했어요(인터넷 확인). 학생은 메인 페이지 → 학생으로 시작에서 수업 코드를 넣어도 돼요.</p>');
         paintQr($('cornerQrImg'), link, 'H');
         $('cornerCode').textContent = c.classCode;
         renderJoined(state.last && state.lastSpace === c.space ? state.last : null);   // 다른 수업 숫자가 남지 않게
         state.shown = c;
+    }
+    if ($('btnBlockUrlSave')) {
+        $('btnBlockUrlSave').addEventListener('click', function () {
+            var c = state.shown; if (!c) return;
+            var raw = ($('inBlockUrl') && $('inBlockUrl').value || '').trim();
+            if (!raw) { blockUrlSet(c.space, ''); showClass(c); if ($('blockUrlMsg')) $('blockUrlMsg').textContent = '기본 블록 실행 주소로 돌렸어요.'; return; }
+            var clean = CC.cleanCustomUrl ? CC.cleanCustomUrl(raw) : '';
+            if (!clean) { if ($('blockUrlMsg')) $('blockUrlMsg').textContent = '⚠️ https:// 로 시작하는 올바른 주소를 넣어 주세요.'; return; }
+            blockUrlSet(c.space, clean);
+            showClass(c);
+            if ($('blockUrlMsg')) $('blockUrlMsg').textContent = '✅ 이 주소로 QR 과 학생 링크를 바꿨어요.';
+        });
+    }
+    if ($('btnBlockUrlClear')) {
+        $('btnBlockUrlClear').addEventListener('click', function () {
+            var c = state.shown; if (!c) return;
+            blockUrlSet(c.space, '');
+            showClass(c);
+            if ($('blockUrlMsg')) $('blockUrlMsg').textContent = '기본 블록 실행 주소로 돌렸어요.';
+        });
     }
     $('btnCopy').addEventListener('click', async function () {
         try { await navigator.clipboard.writeText($('outLink').href); $('copyMsg').textContent = '복사했어요.'; }
@@ -1489,11 +1551,15 @@
         presentMove(dir);
     }
     document.addEventListener('keydown', presentKey, true);
+    // 옆 학생 화면(iframe) 안에 초점이 있어도 같은 키로 넘김. 같은 문서에 두 번 붙여도 한 번만 붙음
+    function frameKeys() { var d = frameDoc(); if (d) d.addEventListener('keydown', presentKey, true); return d; }
     $('presentFrame').addEventListener('load', function () {
-        var d = frameDoc(); if (!d) return;
-        d.addEventListener('keydown', presentKey, true);   // iframe 안을 누른 뒤에도 같은 키로
+        if (!frameKeys()) return;
         setTimeout(framePush, 0);   // 새로 연 학생 화면도 지금 장에 맞춤
     });
+    // 학생 화면은 다 열리기(load) 전에도 제목으로 초점을 가져감 → 그 순간에 키를 붙임
+    //  (load 만 기다리면 느린 와이파이에서 그 사이에 누른 → 키가 사라져 장이 안 넘어갔음, 2026-12-16 PR 304 자동 시험에서 찾음)
+    window.addEventListener('blur', function () { if (document.activeElement === $('presentFrame')) frameKeys(); });
     // 전자칠판 손가락 넘기기 (2026-12-08 선생님 '대부분 실험은 전자칠판으로 교사 설명'): 설명 장을 왼쪽으로 밀면 → , 오른쪽으로 밀면 ←
     //  (단추·선생님용 접기·답 모음 막대 위에서는 넘기지 않음, 마우스는 그대로 — 키·띠 단추로)
     (function () {

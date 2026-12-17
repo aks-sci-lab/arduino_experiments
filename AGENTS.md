@@ -89,6 +89,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `projects/ble-explorer.html` — 시판 블루투스 센서 해석 도구
 - `projects/thermal-equilibrium.html` — 열평형 실험
 - `projects/vitamin-rocket.html` — 발포 비타민 로켓
+- `projects/training.html`, `js/training.js`, `js/lesson-content/training.js` — 교사 연수(50분 × 4교시, 기획 `docs/teacher-training-4h-plan.md`)
 - `projects/vernier-temp-lab.html` — 🛠 버니어 Go Direct 무선 온도 센서 시험 페이지
 - `js/ble-help.js`, `js/vernier-godirect.js`, `vendor/godirect/`, `js/sciencecube.js` — 블루투스 공통 도우미 · 버니어 · 사이언스큐브(SC) 센서
 - `firmware/em-induction/` — 전자기 유도 실험용 아두이노 펌웨어

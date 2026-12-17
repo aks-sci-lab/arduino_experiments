@@ -39,7 +39,7 @@ async function newPage(browser, app, opt, teacher) {
     return { page, errors };
 }
 
-test('연수 설명 장: 약속(80자·장마다 분·약 2시간) · 응답 물음 · 노트북 답 가리기 짝', () => {
+test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응답 물음 · 노트북 답 가리기 짝', () => {
     const { key, lesson } = require('../js/lesson-content/training.js');
     assert.equal(key, 'training');
     const LS = require('../js/lesson-slides.js').LessonSlides;
@@ -51,12 +51,15 @@ test('연수 설명 장: 약속(80자·장마다 분·약 2시간) · 응답 물
     assert.deepEqual(all.map(s => [s.title, text(s.body) + text(s.ask), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80), [], '80자 넘는 장');
     all.forEach(s => assert.ok(s.min > 0, s.title + ' 분'));
     const min = all.reduce((a, s) => a + s.min, 0);
-    assert.ok(min >= 100 && min <= 130, '약 2시간: ' + min + '분');
+    assert.ok(min >= 190 && min <= 210, '약 4시간(200분): ' + min + '분');
+    // 교시마다 약 50분 (1교시 = 시작 + 로켓, 4교시 = 만들어 보기 + 마무리) — 안티그래비티 기획안 docs/teacher-training-4h-plan.md
+    const m = k => lesson.stages[k].reduce((a, s) => a + s.min, 0);
+    for (const [name, v] of [['1교시', m('intro') + m('rocket')], ['2교시', m('p1')], ['3교시', m('p2')], ['4교시', m('p3') + m('wrap')]]) assert.ok(v >= 45 && v <= 55, name + ' ' + v + '분');
     const resp = all.filter(s => s.resp);
     assert.ok(resp.length >= 4);
     resp.forEach(s => { assert.match(s.key, /^my-tr-/); const q = LS.respQ(s); assert.ok(q && !('answer' in q), s.title); assert.equal(s.mode, 'phone'); });
     const page = fs.readFileSync(path.join(ROOT, 'projects', 'training.html'), 'utf8');
-    for (const k of ['tr-three', 'tr-criteria', 'tr-shortcut']) {
+    for (const k of ['tr-three', 'tr-manage', 'tr-criteria', 'tr-shortcut']) {
         assert.ok(all.some(s => s.key === k && s.reveal), k + ' 물음 장');
         assert.match(page, new RegExp('data-lesson-answer="' + k + '"'));
     }
@@ -139,11 +142,35 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         const pg = S.page;
         await pg.goto(ORIGIN + '/projects/training.html');
         assert.equal(await pg.locator('.cs-band, #cs-cpick:not([hidden])').count(), 0, '수업 없이 연 화면엔 조 고르기 없음');
-        for (const st of ['intro', 'p1', 'p2', 'p3', 'wrap']) {
+        for (const st of ['intro', 'rocket', 'p1', 'p2', 'p3', 'wrap']) {
             await pg.click('nav.steps button[data-step="' + st + '"]');
             const h = await pg.evaluate(() => document.documentElement.scrollHeight);
             assert.ok(h <= 768, st + ' 높이 ' + h + ' (1366×768 한 화면)');
         }
+        for (const tab of ['mine', 'sheet']) {
+            await pg.click('nav.steps button[data-step="p3"]'); await pg.click('#tr-p3tabs button[data-tab="' + tab + '"]');
+            const h = await pg.evaluate(() => document.documentElement.scrollHeight);
+            assert.ok(h <= 768, '4교시 ' + tab + ' 높이 ' + h + ' (1366×768 한 화면)');
+        }
+        // 1교시 로켓: 잘못된 코드는 팝업 안내 (새 탭 안 엶)
+        await pg.click('nav.steps button[data-step="rocket"]');
+        await pg.fill('#tr-join-rocket .tr-code', '12');
+        await pg.click('#tr-join-rocket button[type=submit]');
+        await pg.waitForSelector('#tr-pop[open]');
+        assert.match(await pg.textContent('#tr-pop'), /반-숫자 4개/);
+        await pg.keyboard.press('Escape');
+        // 📄 설계서: 칸을 채우면 n/5 · 복사할 글에 다섯 제목 · 마무리에 남음
+        await pg.click('nav.steps button[data-step="p3"]'); await pg.click('#tr-p3tabs button[data-tab="sheet"]');
+        await pg.click('#tr-sheet-show');
+        assert.match(await pg.textContent('#tr-sheet-msg'), /0 \/ 5/);
+        await pg.fill('.tr-sheet[data-k="q"]', '진자의 길이를 바꾸면 주기는?');
+        await pg.fill('.tr-sheet[data-k="ai"]', '주기를 계산해 주지 않기');
+        assert.match(await pg.textContent('#tr-sheet-msg'), /2 \/ 5/);
+        await pg.click('#tr-sheet-show');
+        const sheet = await pg.textContent('#tr-pop .tr-pre');
+        assert.match(sheet, /■ 실험 주제 · 핵심 탐구 질문\n진자의 길이를 바꾸면 주기는\?/);
+        assert.match(sheet, /■ 📥 평가\(세특\) 근거로 남길 학생 기록\n\(비어 있음\)/);
+        await pg.keyboard.press('Escape');
         await pg.click('nav.steps button[data-step="p3"]');
         await pg.click('#tr-p3tabs button[data-tab="seed"]');
         // 끌어 놓기(마우스): '학생 이름·학번은 받지 않아요' → 🔒
@@ -200,11 +227,15 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         await pg.reload();
         await pg.click('nav.steps button[data-step="wrap"]');
         assert.match(await pg.textContent('#tr-mine'), /부탁 글 만듦/);
+        assert.match(await pg.textContent('#tr-mine'), /하네스 설계서 2 \/ 5/);
         // 폰 폭: 가로 스크롤 없음
         await pg.setViewportSize({ width: 375, height: 800 });
-        for (const st of ['intro', 'p1', 'p2', 'p3', 'wrap']) {
+        for (const st of ['intro', 'rocket', 'p1', 'p2', 'p3', 'wrap']) {
             await pg.click('nav.steps button[data-step="' + st + '"]');
-            assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, st + ' 375px 가로 스크롤');
+            for (const tab of st === 'p3' ? ['mine', 'seed', 'tree', 'sheet'] : ['']) {
+                if (tab) await pg.click('#tr-p3tabs button[data-tab="' + tab + '"]');
+                assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, st + tab + ' 375px 가로 스크롤');
+            }
         }
         assert.deepEqual(S.errors, []);
     } finally {

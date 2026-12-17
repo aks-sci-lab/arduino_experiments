@@ -527,18 +527,34 @@
     $('aiRemember').checked = kget(lsx, 'remember') === '1';
     function aiProv() { return $('aiProvider').value; }
     function aiKey() { return $('aiKey').value.trim(); }
+    var aiBridgeCtl = null;
     function aiLoadProv() {
-        var p = aiProv(), info = RA.PROVIDERS[p];
+        var p = aiProv(), info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge;
         $('aiModel').value = kget(lsx, 'model:' + p) || info.models[0];
         $('aiModelList').innerHTML = info.models.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('');
         $('aiKey').value = kget(ss, 'key:' + p) || kget(lsx, 'key:' + p) || '';
         $('aiKey').placeholder = info.keyHint;
         $('aiKeyLink').href = info.keyUrl; $('aiKeyLink').textContent = info.keySite + '에서 키 만들기 ↗';
+        if ($('aiKeyWrap')) $('aiKeyWrap').hidden = isBridge;
+        var bbox = $('aiBridgeBox');
+        if (bbox) {
+            bbox.hidden = !isBridge;
+            if (isBridge && window.AiBridgeUI) {
+                if (aiBridgeCtl) aiBridgeCtl.destroy();
+                aiBridgeCtl = window.AiBridgeUI.mount(bbox, {
+                    getToken: function () { return aiKey(); },
+                    setToken: function (tok) { $('aiKey').value = tok || ''; kput(ss, 'key:bridge', tok || ''); kput(lsx, 'key:bridge', tok || ''); },
+                    getModel: function () { return $('aiModel').value.trim() || 'claude'; },
+                    setModel: function (m) { $('aiModel').value = m; kput(lsx, 'model:bridge', m); },
+                    onChange: function () { aiSetSum(); }
+                });
+            } else if (aiBridgeCtl) { aiBridgeCtl.destroy(); aiBridgeCtl = null; bbox.innerHTML = ''; }
+        }
         aiSetSum();
     }
     function aiSetSum() {
-        var ok = !!aiKey();
-        $('aiSetSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[aiProv()].name + ' · ' + $('aiModel').value.trim() : '키를 넣어 주세요');
+        var p = aiProv(), ok = !!aiKey();
+        $('aiSetSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[p].name + ' · ' + $('aiModel').value.trim() : (p === 'bridge' ? '내 컴퓨터 AI 를 연결해 주세요' : '키를 넣어 주세요'));
         if (!ok) $('aiSet').open = true;
     }
     function aiSaveKey() {

@@ -109,3 +109,34 @@ test('요청 도우미: 예전 시트 주소는 쓰지 않고 안내만', async 
     assert.equal(typeof CC.update, 'undefined', '서버 업데이트 기능은 없앰');
     assert.equal(typeof CC.claimAdmin, 'undefined');
 });
+
+test('블록 실험(custom:blk_*): 실험 정보·학생 링크·커스텀 배포 주소·수업 만들기', async () => {
+    assert.equal(CC.blockExpId('vrocket-blocks'), 'custom:blk_vrocket-blocks');
+    assert.equal(CC.blockExpId('custom:blk_my_lab'), 'custom:blk_my_lab');
+    assert.equal(CC.blockExpId('  한글!!  '), 'custom:blk_block');
+    assert.equal(CC.isBlockExp('custom:blk_vrocket-blocks'), true);
+    assert.equal(CC.isBlockExp('custom:abc123'), false);
+    assert.equal(CC.isBlockExp('planck'), false);
+
+    const info = CC.expInfo('custom:blk_vrocket-blocks');
+    assert.equal(info.icon, '🧩');
+    assert.equal(info.block, true);
+    assert.equal(info.page, 'projects/block-lab.html?exp=vrocket-blocks');
+    assert.equal(
+        CC.studentUrl('https://aks-sci-lab.web.app', 'custom:blk_vrocket-blocks', '2-4821', 'c12345678901234567890123'),
+        'https://aks-sci-lab.web.app/projects/block-lab.html?exp=vrocket-blocks&c=2-4821&s=c12345678901234567890123'
+    );
+
+    assert.equal(
+        CC.customStudentUrl('https://teacher.github.io/my-lab.html#top', '2-4821', 'c12345678901234567890123'),
+        'https://teacher.github.io/my-lab.html?c=2-4821&s=c12345678901234567890123'
+    );
+    assert.equal(CC.customStudentUrl('javascript:alert(1)', '2-4821', 'c1234'), '');
+    assert.equal(CC.customStudentUrl('http://evil.example.com/a.html', '2-4821', 'c1234'), '');
+
+    const app = loadLabStore();
+    const c = await app.post({ action: 'createClass', ban: 1, nStudents: 12, groupSize: 3, exp: 'custom:blk_vrocket-blocks' });
+    assert.equal(c.ok, true, c.error);
+    assert.equal(c.exp, 'custom:blk_vrocket-blocks');
+});
+

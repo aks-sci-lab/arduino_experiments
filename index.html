@@ -170,8 +170,8 @@
             .home-actions { grid-template-columns: minmax(0, 1fr); }
         }
         @media (min-width: 900px) {
-            .home-actions { grid-template-columns: 1.2fr 1fr 1.2fr; align-items: start; }
-            .home-actions:has(#editEntry:not([hidden])) { grid-template-columns: 1.2fr 1fr 1fr 1.2fr; }
+            .home-actions { grid-template-columns: 1.15fr 1.05fr 0.95fr 1.15fr; align-items: start; }
+            .home-actions:has(#editEntry:not([hidden])) { grid-template-columns: 1.15fr 1.05fr 0.95fr 0.95fr 1.15fr; }
             .home-actions .admin-box { grid-column: auto; min-height: 76px; }
         }
         /* 노트북(1000~1699, 125% 배율 1536 포함): 보고서 실험 5칸(5+4), 행사 1 + 센서 4 = 5칸 한 줄, 수업 도구는 다음 줄 */
@@ -295,9 +295,10 @@
             <button type="button" id="soloBtn" class="auth-btn btn-mode solo-btn" aria-expanded="false" aria-controls="homeLabs">🧪 수업 없이 실험해 보기</button>
         </section>
 
-        <!-- 교사: 수업 진행 화면 · QR · 사이트 관리 (+ 아래 실험 목록) -->
+        <!-- 교사: 수업 진행 화면 · 블록 실험 제작기 · QR · 사이트 관리 (+ 아래 실험 목록) -->
         <section id="homeTeacher" class="home-actions" hidden>
                 <a class="pick-card act-main" href="projects/class-teacher.html"><span class="ic" aria-hidden="true">🏫</span><b>수업 진행 화면</b><small>내 수업 · QR · 단계 열기 · 결과판</small></a>
+                <a class="pick-card" id="makerEntry" href="projects/lab-maker.html"><span class="ic" aria-hidden="true">🧩</span><b>블록 실험 제작기</b><small>내 PC 커스텀 · AI 마감 · 병합</small></a>
                 <a class="pick-card" href="qr.html"><span class="ic" aria-hidden="true">📱</span><b>QR 코드로 휴대폰에서 열기</b><small>실험 페이지 QR</small></a>
                 <!-- ✏️ 화면 편집 (2026-12-15 선생님 "편집 기능을 메인 메뉴부터 출발할 수 있게", 12-16 "편집 버튼 누르면 편집 모드로 바뀌고 클릭한 실험부터 바로 수정"):
                      구글 로그인한 선생님만, 폰에서는 숨김 → 누르면 메인 화면이 편집 모드 → 실험 카드를 누르면 그 실험 페이지가 편집 화면(?pedit=1)으로 열림 -->
