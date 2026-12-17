@@ -60,10 +60,18 @@
         rocket: { name: '발포비타민 필름통 로켓 (가족 행사)', icon: '🚀', page: 'projects/film-rocket.html', steps: { enter: '입장', think: '들어가기', t1: '1차시 · 뚜껑 열리는 시간', t2: '2차시 · 로켓 높이', end: '정리' }, gate: ['think', 't1', 't2', 'end'], ready: true, team: true }
     };
     var CUSTOM_RE = /^custom:([A-Za-z0-9_-]{1,40})$/;
+    var BLOCK_RE = /^custom:blk_([A-Za-z0-9_-]{1,36})$/;
     var CUSTOM_STEPS = Object.assign({ live: '한 화면' }, STEPS7);
-    // 실험 정보 (선생님이 만든 실험 'custom:<id>' 도)
+    function blockExpId(id) {
+        var clean = String(id == null ? '' : id).replace(/^custom:(?:blk_)?/, '').replace(/[^A-Za-z0-9_-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 36);
+        return 'custom:blk_' + (clean || 'block');
+    }
+    function isBlockExp(exp) { return BLOCK_RE.test(String(exp || '')); }
+    // 실험 정보 (블록 실험 'custom:blk_<id>' · 선생님이 만든 실험 'custom:<id>' 도)
     function expInfo(exp) {
         if (EXPS[exp]) return EXPS[exp];
+        var bm = BLOCK_RE.exec(String(exp || ''));
+        if (bm) return { name: '블록 실험 (' + bm[1] + ')', icon: '🧩', page: 'projects/block-lab.html?exp=' + bm[1], steps: STEPS7, ready: true, custom: true, block: true };
         var m = CUSTOM_RE.exec(String(exp || ''));
         // 한 화면 방식이면 단계 'live', 7단계 방식이면 STEPS7 (js/custom-lab.js)
         if (m) return { name: '선생님이 만든 실험 (' + m[1] + ')', icon: '👩‍🏫', page: 'projects/custom-lab.html?id=' + m[1], steps: CUSTOM_STEPS, ready: true, custom: true };
@@ -134,6 +142,18 @@
         var e = expInfo(exp);
         if (!e || !isClassCode(classCode)) return '';
         return String(origin || '').replace(/\/+$/, '') + '/' + e.page + (e.page.indexOf('?') >= 0 ? '&' : '?') + 'c=' + encodeURIComponent(classCode) + (scriptId ? '&s=' + encodeURIComponent(scriptId) : '');
+    }
+    // 교사가 무료 https 주소(GitHub Pages 등)에 올린 커스텀 블록 실험에 ?c=…&s=… 를 붙여 학생 링크 생성
+    function cleanCustomUrl(u) {
+        var s = String(u == null ? '' : u).trim().replace(/#.*$/, '');
+        if (!s || s.length > 300 || /[\s"'<>]/.test(s)) return '';
+        if (!/^https:\/\/[^\s/$.?#].[^\s]*$/i.test(s) && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/[^\s]*)?$/i.test(s)) return '';
+        return s;
+    }
+    function customStudentUrl(deployUrl, classCode, scriptId) {
+        var base = cleanCustomUrl(deployUrl);
+        if (!base || !isClassCode(classCode)) return '';
+        return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'c=' + encodeURIComponent(classCode) + (scriptId ? '&s=' + encodeURIComponent(scriptId) : '');
     }
     function readClassParam(search) {
         var m = /[?&]c=([^&#]*)/.exec(search || '');
@@ -292,6 +312,7 @@
 
     return {
         expInfo: expInfo, isExp: isExp, STEPS7: STEPS7,
+        blockExpId: blockExpId, isBlockExp: isBlockExp, cleanCustomUrl: cleanCustomUrl, customStudentUrl: customStudentUrl,
         CLASS_RE: CLASS_RE, IDLE_MS: IDLE_MS, EXPS: EXPS,
         normalizeClass: normalizeClass, isClassCode: isClassCode, splitGroups: splitGroups, groupFor: groupFor,
         studentUrl: studentUrl, readClassParam: readClassParam,

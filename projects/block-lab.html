@@ -27,23 +27,34 @@
 <script src="../js/report-ai.js"></script>
 <script src="../js/lab-blocks-math.js"></script>
 <script src="../js/lab-shell.js"></script>
+<script src="../js/lab-maker-store.js"></script>
 <script>
 (function () {
     'use strict';
     var root = document.getElementById('lab-shell-root');
     var p = new URLSearchParams(location.search);
+    var localId = String(p.get('local') || '').trim();
+    function openSpec(spec) {
+        document.title = (spec.title || '블록 실험') + ' — 센서 기반 실험실';
+        window.LabShellCurrent = LabShell.mount(root, spec);
+    }
+    function fail(e) {
+        root.innerHTML = '<a class="back" href="../index.html">← 메인 페이지</a><div class="card"><h2>실험을 열지 못했어요</h2><p class="note"></p></div>';
+        root.querySelector('.note').textContent = String(e && e.message || e);
+    }
+    if (localId && window.LabMakerStore && window.LabMakerStore.get) {
+        window.LabMakerStore.get(localId).then(function (proj) {
+            if (!proj || !proj.spec) throw new Error('이 컴퓨터 저장 공간에서 실험을 찾지 못했어요.');
+            openSpec(proj.spec);
+        }).catch(fail);
+        return;
+    }
     var expId = String(p.get('exp') || 'vrocket-blocks').replace(/[^a-z0-9-]/gi, '');
     if (!expId) expId = 'vrocket-blocks';
     fetch('../data/experiments/' + encodeURIComponent(expId) + '.json')
         .then(function (r) { if (!r.ok) throw new Error('실험 설계도를 찾지 못했어요 (' + r.status + ')'); return r.json(); })
-        .then(function (spec) {
-            document.title = (spec.title || '블록 실험') + ' — 센서 기반 실험실';
-            window.LabShellCurrent = LabShell.mount(root, spec);
-        })
-        .catch(function (e) {
-            root.innerHTML = '<a class="back" href="../index.html">← 메인 페이지</a><div class="card"><h2>실험을 열지 못했어요</h2><p class="note"></p></div>';
-            root.querySelector('.note').textContent = String(e && e.message || e);
-        });
+        .then(openSpec)
+        .catch(fail);
 })();
 </script>
 </body>

@@ -131,8 +131,20 @@
             <div class="lm-row">
                 <button type="button" class="lm-btn primary" id="lmExportHtml">📦 단일 HTML 내려받기 (배포용)</button>
                 <button type="button" class="lm-btn" id="lmExportJson">💾 프로젝트 백업(.json)</button>
+                <button type="button" class="lm-btn" id="lmOpenFull">🖥 새 탭에서 크게 열기</button>
             </div>
             <p class="note">내려받은 단일 HTML(보통 10~40KB)을 선생님의 무료 주소(GitHub Pages · Netlify 등)에 올리면 블루투스·카메라·센서와 수업 코드(<code>?c=</code>)가 바로 돌아가요.</p>
+        </div>
+        <div class="card" style="margin-top:12px">
+            <h2>🏫 수업 코드 · 학생 QR 연결</h2>
+            <p class="note">만든 실험을 바로 수업 코드로 열어 학생들에게 QR을 띄울 수 있어요. 내가 올린 주소가 있으면 아래에 넣고, 공식 실험 그대로면 비워 두세요.</p>
+            <label class="lm-field">내가 올린 실험 주소 (선택 · https)
+                <input type="url" id="lmDeployUrl" placeholder="https://내아이디.github.io/my-lab.html" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="lm-row">
+                <button type="button" class="lm-btn good" id="lmStartClass">✨ 이 실험으로 수업 만들기</button>
+            </div>
+            <p id="lmClassNote" class="note" role="status" aria-live="polite"></p>
         </div>
         <div class="card" style="margin-top:12px">
             <h2>👁 학생 화면 미리보기</h2>
