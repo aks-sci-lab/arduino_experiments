@@ -27,14 +27,35 @@
     $('aiRemember').checked = get(ls, 'remember') === '1';
     function prov() { return sel.value; }
     function keyNow() { return $('aiKey').value.trim(); }
+    var bridgeCtl = null;
     function loadProvider() {
-        var p = prov(), info = RA.PROVIDERS[p];
+        var p = prov(), info = RA.PROVIDERS[p] || RA.PROVIDERS.gemini, isBridge = !!info.bridge;
         $('aiModel').value = get(ls, 'model:' + p) || info.models[0];
         $('aiModelList').innerHTML = info.models.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('');
         $('aiKey').value = get(ss, 'key:' + p) || get(ls, 'key:' + p) || '';
         $('aiKey').placeholder = info.keyHint;
         $('aiKeyLink').href = info.keyUrl; $('aiKeyLink').textContent = info.keySite + '에서 키 만들기 ↗';
         $('aiTestMsg').textContent = '';
+        if ($('aiKeyWrap')) $('aiKeyWrap').hidden = isBridge;
+        var bbox = $('aiBridgeBox');
+        if (bbox) {
+            bbox.hidden = !isBridge;
+            if (isBridge && window.AiBridgeUI) {
+                if (bridgeCtl) bridgeCtl.destroy();
+                bridgeCtl = window.AiBridgeUI.mount(bbox, {
+                    getToken: function () { return keyNow(); },
+                    setToken: function (tok) {
+                        $('aiKey').value = tok || '';
+                        put(ss, 'key:bridge', tok || '');
+                        put(ls, 'key:bridge', tok || '');
+                        state.pauseUntil = 0; state.lastErr = '';
+                    },
+                    getModel: function () { return $('aiModel').value.trim() || 'claude'; },
+                    setModel: function (m) { $('aiModel').value = m; put(ls, 'model:bridge', m); },
+                    onChange: function () { renderDesk(); }
+                });
+            } else if (bridgeCtl) { bridgeCtl.destroy(); bridgeCtl = null; bbox.innerHTML = ''; }
+        }
         renderDesk();
     }
     function saveKey() {
@@ -85,11 +106,11 @@
     }
     function ready() { return !!(state.user && $('aiOn').checked && keyNow() && $('aiModel').value.trim()); }
     function renderDesk() {
-        var el = $('aiDeskNow'), n = workClasses().length;
-        var why = !state.user ? '맨 위에서 구글 로그인을 하면 켜져요.' : !keyNow() ? 'API 키를 넣으면 켜져요.' : !$('aiModel').value.trim() ? '모델을 고르세요.' : !$('aiOn').checked ? '꺼 두었어요 (학생 질문은 기다려요).' : '';
+        var el = $('aiDeskNow'), n = workClasses().length, p = prov();
+        var why = !state.user ? '맨 위에서 구글 로그인을 하면 켜져요.' : !keyNow() ? (p === 'bridge' ? '아래에서 내 컴퓨터 AI 와 연결하면 켜져요.' : 'API 키를 넣으면 켜져요.') : !$('aiModel').value.trim() ? '모델을 고르세요.' : !$('aiOn').checked ? '꺼 두었어요 (학생 질문은 기다려요).' : '';
         el.className = 'ct-status ' + (why ? 'warn' : 'ok');
         el.innerHTML = why ? '⏸ AI 답하기 멈춤 — ' + esc(why) :
-            '🟢 AI 답하기 켜짐 — ' + esc(RA.PROVIDERS[prov()].name) + ' · ' + esc($('aiModel').value.trim()) + ' · 내 수업 ' + n + '개의 질문을 받고 있어요. <b>이 화면(탭)을 닫으면 멈춰요.</b>' +
+            '🟢 AI 답하기 켜짐 — ' + esc(RA.PROVIDERS[p].name) + ' · ' + esc($('aiModel').value.trim()) + ' · 내 수업 ' + n + '개의 질문을 받고 있어요. <b>이 화면(탭)을 닫으면 멈춰요.</b>' +
             (defenseOn() ? '<br>🎓 AI 디펜스 받는 중' + (state.defAsked ? ' — 이번에 만든 디펜스 질문 ' + state.defAsked + '개' : '') : '') +
             (state.answered ? '<br>이번에 답한 질문 ' + state.answered + '개' : '') + (state.lastErr ? '<br><span class="err">마지막 오류: ' + esc(state.lastErr) + '</span>' : '');
     }

@@ -246,14 +246,17 @@
                 <label class="ct-field">AI 회사 <select id="aiProvider"></select></label>
                 <label class="ct-field">모델 <input type="text" id="aiModel" list="aiModelList" autocomplete="off" spellcheck="false"><datalist id="aiModelList"></datalist></label>
             </div>
-            <label class="ct-field">API 키 <span class="note">(<a id="aiKeyLink" target="_blank" rel="noopener"></a> · 쓴 만큼 요금이 나가요 — 회사 사이트에서 <b>사용 한도</b>를 걸어 두세요)</span>
-                <input type="password" id="aiKey" autocomplete="off" spellcheck="false">
-            </label>
-            <div class="ct-row">
-                <button id="aiKeyShow" class="secondary">👁 보기</button>
-                <label class="ct-check"><input type="checkbox" id="aiRemember"> 이 브라우저에 기억 <span class="note">(끄면 이 탭을 닫을 때 잊어요)</span></label>
-                <button id="aiTest" class="good">🔑 키 시험</button>
+            <div id="aiKeyWrap">
+                <label class="ct-field">API 키 <span class="note">(<a id="aiKeyLink" target="_blank" rel="noopener"></a> · 쓴 만큼 요금이 나가요 — 회사 사이트에서 <b>사용 한도</b>를 걸어 두세요)</span>
+                    <input type="password" id="aiKey" autocomplete="off" spellcheck="false">
+                </label>
+                <div class="ct-row">
+                    <button id="aiKeyShow" class="secondary">👁 보기</button>
+                    <label class="ct-check"><input type="checkbox" id="aiRemember"> 이 브라우저에 기억 <span class="note">(끄면 이 탭을 닫을 때 잊어요)</span></label>
+                    <button id="aiTest" class="good">🔑 키 시험</button>
+                </div>
             </div>
+            <div id="aiBridgeBox" hidden></div>
             <p id="aiTestMsg" class="note" role="status" aria-live="polite"></p>
             <div class="ct-row"><label class="ct-check"><input type="checkbox" id="aiOn"> 학생 질문에 AI 로 답하기 켜기</label>
                 <label class="ct-check"><input type="checkbox" id="aiDefense"> 🎓 AI 디펜스 받기 <span class="note">(최종 제출한 학생 한 명씩, AI 가 그 보고서를 두고 질문 5개 — 꼬리 질문 포함)</span></label></div>
@@ -417,6 +420,7 @@
 <script src="../js/class-teacher-planck.js"></script>
 <script src="../js/class-teacher-gather.js"></script>
 <script src="../js/report-ai.js"></script>
+<script src="../js/ai-bridge-ui.js"></script>
 <script src="../js/assess-defense.js"></script>
 <script src="../js/class-teacher-ai.js"></script>
 <script src="../js/assess-plan.js"></script>

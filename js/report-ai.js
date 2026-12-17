@@ -20,13 +20,22 @@
     'use strict';
 
     // ---------- AI 회사와 모델 (2026-11 기준. 교사 화면에서 '🔑 키 시험'을 누르면 그 키로 쓸 수 있는 모델 목록을 받아 옴) ----------
+    var BRIDGE_DEFAULT_URL = 'http://127.0.0.1:47815';
+    var BRIDGE_MIN_VER = 2;
+    var BRIDGE_CLIS = ['claude', 'codex', 'gemini'];
+    var BRIDGE_URL_RE = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]):\d{2,5}$/i;
+    var BRIDGE_TOKEN_RE = /^wb_[A-Za-z0-9_-]{20,90}$/;
+    var BRIDGE_MODEL_RE = /^[A-Za-z0-9._:@/-]{1,80}$/;
+    var BRIDGE_DOWNLOAD = 'https://github.com/aks-sci-lab/webapp-ide/releases/download/ai-connect/WebappIDE-ai-connect.exe';
     var PROVIDERS = {
         gemini: { name: 'Gemini (Google)', models: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash'],
             keyUrl: 'https://aistudio.google.com/app/apikey', keySite: 'Google AI Studio', keyHint: 'AIza로 시작' },
         claude: { name: 'Claude (Anthropic)', models: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'],
             keyUrl: 'https://console.anthropic.com/settings/keys', keySite: 'Anthropic 콘솔', keyHint: 'sk-ant- 로 시작' },
         gpt: { name: 'GPT (OpenAI)', models: ['gpt-6-luna', 'gpt-6-sol'],
-            keyUrl: 'https://platform.openai.com/api-keys', keySite: 'OpenAI 플랫폼', keyHint: 'sk- 로 시작' }
+            keyUrl: 'https://platform.openai.com/api-keys', keySite: 'OpenAI 플랫폼', keyHint: 'sk- 로 시작' },
+        bridge: { name: '💻 내 컴퓨터 구독 AI (Claude·ChatGPT·Gemini)', models: ['claude', 'codex', 'gemini'],
+            keyUrl: BRIDGE_DOWNLOAD, keySite: 'AI 연결 프로그램', keyHint: '아래 [🔗 연결하기]로 자동 입력돼요', bridge: true }
     };
     var LIMITS = { prompt: 1500, draft: 6000, calc: 4000, userMsg: 12000, answerTokens: 1200 };
 
@@ -208,10 +217,36 @@
         return { system: system, user: user.slice(0, LIMITS.userMsg) };
     }
 
+    // ---------- 💻 내 컴퓨터 구독 AI (웹앱제작기 AI 연결 다리 판 2, 127.0.0.1:47815) ----------
+    // 이 컴퓨터 주소(127.0.0.1 · localhost · [::1])만 허용. 시험에서는 window.LAB_AI_BRIDGE_URL 로 임시 포트를 줄 수 있다.
+    function cleanBridgeUrl(u) {
+        var raw = u != null && u !== '' ? u : (typeof window !== 'undefined' && window.LAB_AI_BRIDGE_URL ? window.LAB_AI_BRIDGE_URL : BRIDGE_DEFAULT_URL);
+        var s = String(raw || '').trim().replace(/\/+$/, '');
+        return BRIDGE_URL_RE.test(s) ? s : BRIDGE_DEFAULT_URL;
+    }
+    function validBridgeToken(t) { return BRIDGE_TOKEN_RE.test(String(t || '').trim()); }
+    // 모델 칸 값: 'claude' · 'codex' · 'gemini' 또는 'claude:sonnet' (cli:세부모델)
+    function parseBridgeModel(m) {
+        var s = String(m || '').trim(), i = s.indexOf(':');
+        var cli = (i >= 0 ? s.slice(0, i) : s).toLowerCase();
+        var sub = i >= 0 ? s.slice(i + 1).trim() : '';
+        if (BRIDGE_CLIS.indexOf(cli) < 0) cli = 'claude';
+        if (sub && !BRIDGE_MODEL_RE.test(sub)) sub = '';
+        return { cli: cli, model: sub };
+    }
+    function bridgePairUrl(origin, state, bridgeUrl) {
+        return cleanBridgeUrl(bridgeUrl) + '/pair?origin=' + encodeURIComponent(String(origin || '')) + '&state=' + encodeURIComponent(String(state || ''));
+    }
+    function bridgeFetchInit(method, headers, body) {
+        var init = { method: method, headers: headers || {}, credentials: 'omit', cache: 'no-store', redirect: 'error', targetAddressSpace: 'loopback' };
+        if (body !== undefined) init.body = body;
+        return init;
+    }
+
     // ---------- 브라우저에서 바로 부르기 (교사 화면) ----------
     // 요청 모양만 만든다 (시험하기 쉽게)
     // images: [{ mime: 'image/jpeg', data: base64(머리 없이) }] — 편집 채팅에 올린 화면 사진 (2026-12-14, js/edit-chat.js). 없으면 글만
-    function chatRequest(provider, model, key, system, user, maxTokens, images) {
+    function chatRequest(provider, model, key, system, user, maxTokens, images, bridgeUrl) {
         var mt = maxTokens || LIMITS.answerTokens;   // 수업 자료 AI 고치기(js/lesson-ai.js)는 답이 길어 더 크게
         var imgs = (images || []).filter(function (im) { return im && /^image\/(jpeg|png|webp)$/.test(im.mime) && typeof im.data === 'string' && im.data; }).slice(0, 4);
         if (provider === 'gemini') return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key),
@@ -224,12 +259,20 @@
         if (provider === 'gpt') return { url: 'https://api.openai.com/v1/chat/completions',
             init: { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
                 body: JSON.stringify({ model: model, max_completion_tokens: mt * 3, temperature: 0.4, messages: [{ role: 'system', content: system }, { role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image_url', image_url: { url: 'data:' + im.mime + ';base64,' + im.data } }; }).concat([{ type: 'text', text: user }]) : user }] }) } };
+        if (provider === 'bridge') {
+            var bm = parseBridgeModel(model);
+            var promptText = String(user || '') + (imgs.length ? '\n\n(참고: 첨부된 화면 사진 ' + imgs.length + '장은 로컬 구독 AI 에 전달되지 않아 글 내용만으로 답해 주세요.)' : '');
+            return { url: cleanBridgeUrl(bridgeUrl) + '/v1/build',
+                init: bridgeFetchInit('POST', { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+                    JSON.stringify({ cli: bm.cli, model: bm.model, effort: '', system: String(system || ''), prompt: promptText, timeoutMs: 180000 })) };
+        }
         throw new Error('알 수 없는 AI 회사');
     }
-    function modelsRequest(provider, key) {
+    function modelsRequest(provider, key, bridgeUrl) {
         if (provider === 'gemini') return { url: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(key), init: { method: 'GET' } };
         if (provider === 'claude') return { url: 'https://api.anthropic.com/v1/models?limit=100', init: { method: 'GET', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } } };
         if (provider === 'gpt') return { url: 'https://api.openai.com/v1/models', init: { method: 'GET', headers: { Authorization: 'Bearer ' + key } } };
+        if (provider === 'bridge') return { url: cleanBridgeUrl(bridgeUrl) + '/v1/status?login=1', init: bridgeFetchInit('GET', { Authorization: 'Bearer ' + key }) };
         throw new Error('알 수 없는 AI 회사');
     }
     function parseAnswer(provider, j) {
@@ -237,6 +280,7 @@
         if (provider === 'gemini') { var c = (j.candidates || [])[0]; return c && c.content ? (c.content.parts || []).map(function (p) { return p.thought ? '' : p.text || ''; }).join('').trim() : ''; }
         if (provider === 'claude') return (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('').trim();
         if (provider === 'gpt') { var ch = (j.choices || [])[0]; var m = ch && ch.message && ch.message.content; return (typeof m === 'string' ? m : Array.isArray(m) ? m.map(function (x) { return x.text || ''; }).join('') : '').trim(); }
+        if (provider === 'bridge') return typeof j.text === 'string' ? j.text.trim() : '';
         return '';
     }
     function parseModels(provider, j) {
@@ -244,12 +288,26 @@
         if (provider === 'gemini') return (j.models || []).filter(function (m) { return (m.supportedGenerationMethods || ['generateContent']).indexOf('generateContent') >= 0; }).map(function (m) { return String(m.name || '').replace(/^models\//, ''); }).filter(function (n) { return /^gemini/.test(n); });
         if (provider === 'claude') return (j.data || []).map(function (m) { return String(m.id || ''); }).filter(Boolean);
         if (provider === 'gpt') return (j.data || []).map(function (m) { return String(m.id || ''); }).filter(function (n) { return /^(gpt|o\d|chatgpt)/.test(n) && !/(audio|realtime|image|tts|transcribe|embedding|search|moderation)/.test(n); }).sort();
+        if (provider === 'bridge') {
+            if (!j.paired || !Array.isArray(j.clis)) return [];
+            var ready = j.clis.filter(function (c) { return BRIDGE_CLIS.indexOf(c.id) >= 0 && c.installed && c.loggedIn !== false; });
+            var use = ready.length ? ready : j.clis.filter(function (c) { return BRIDGE_CLIS.indexOf(c.id) >= 0 && c.installed; });
+            return use.map(function (c) { return c.id; });
+        }
         return [];
     }
-    // 오류를 쉬운 말로 (키 틀림·한도 넘음·인터넷)
+    // 오류를 쉬운 말로 (키 틀림·한도 넘음·인터넷·AI 연결)
     function friendlyHttp(provider, status, j) {
         var raw = '';
-        try { raw = String((j && (j.error && (j.error.message || j.error.type || j.error.status) || j.message)) || ''); } catch (e) { raw = ''; }
+        try { raw = String((j && (j.error && (typeof j.error === 'string' ? j.error : (j.error.message || j.error.type || j.error.status)) || j.message)) || ''); } catch (e) { raw = ''; }
+        if (provider === 'bridge') {
+            var code = j && j.code ? String(j.code) : '';
+            if (status === 401 || code === 'unpaired') return '🔗 이 사이트와 컴퓨터의 AI 연결이 끊겼어요. [🔗 연결하기]를 다시 눌러 주세요.';
+            if (status === 404) return '🔄 컴퓨터의 "AI 연결"이 예전 판이에요. 새 판을 받아 설치해 주세요.';
+            if (status === 429 || code === 'limit') return '⏳ 잠시 동안 너무 많이 물었어요. 잠깐 뒤 다시 해 보세요.' + (raw ? ' (' + raw.slice(0, 120) + ')' : '');
+            if (code === 'timeout') return '⌛ 내 컴퓨터 AI 가 너무 오래 답하지 않아요 (시간 초과). 다시 해 보세요.';
+            return raw ? '💻 내 컴퓨터 AI 오류: ' + raw.slice(0, 200) : '💻 내 컴퓨터 AI 가 답하지 못했어요 (' + status + ').';
+        }
         var site = PROVIDERS[provider] ? PROVIDERS[provider].keySite : 'AI 회사 사이트';
         var low = raw.toLowerCase();
         if (status === 401 || status === 403 || /api[_ ]?key|invalid.*key|authentication|permission|unauthori/.test(low)) return '🔑 API 키가 틀렸거나 쓸 수 없는 키예요. ' + site + '에서 키를 다시 복사해 넣어 주세요.' + (raw ? ' (' + raw.slice(0, 120) + ')' : '');
@@ -258,27 +316,74 @@
         if (status >= 500 || status === 529) return '🌩 AI 회사 서버가 바빠요 (' + status + '). 잠시 뒤 다시 해 보세요.';
         return 'AI 가 답하지 못했어요 (' + status + (raw ? ': ' + raw.slice(0, 160) : '') + ').';
     }
-    function fetchJson(fetchImpl, req, ms) {
+    function fetchJson(fetchImpl, req, ms, provider) {
         var f = fetchImpl || (typeof fetch === 'function' ? fetch : null);
         if (!f) return Promise.resolve({ ok: false, error: '이 브라우저는 인터넷 요청을 못 해요.' });
         var ctl = typeof AbortController === 'function' ? new AbortController() : null, timer = null;
         if (ctl) { req.init.signal = ctl.signal; timer = setTimeout(function () { ctl.abort(); }, ms || 60000); }
         return f(req.url, req.init).then(function (res) {
             return res.text().then(function (t) {
-                var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = { message: t.slice(0, 200) }; }
+                var j = null; try { j = t && t.trim() ? JSON.parse(t) : null; } catch (e) { j = { message: t.slice(0, 200) }; }
                 return { ok: res.ok, status: res.status, json: j };
             });
         }).catch(function (e) {
-            return { ok: false, status: 0, error: e && e.name === 'AbortError' ? '⌛ AI 가 너무 오래 답하지 않아요 (시간 초과). 다시 해 보세요.' : '🌐 AI 회사에 연결하지 못했어요 — 인터넷·학교 방화벽을 확인하세요. (' + String(e && e.message || e).slice(0, 80) + ')' };
+            var aborted = e && e.name === 'AbortError';
+            if (provider === 'bridge') {
+                return { ok: false, status: 0, code: aborted ? 'timeout' : 'bridge-off',
+                    error: aborted ? '⌛ 내 컴퓨터 AI 가 너무 오래 답하지 않아요 (시간 초과). 다시 해 보세요.'
+                        : '💻 이 컴퓨터의 "AI 연결"이 꺼져 있거나 브라우저가 막았어요. 바탕화면의 "AI 연결 켜기"를 켜고, 브라우저가 "이 기기의 다른 앱 접근"을 물으면 [허용]을 눌러 주세요.' };
+            }
+            return { ok: false, status: 0, error: aborted ? '⌛ AI 가 너무 오래 답하지 않아요 (시간 초과). 다시 해 보세요.' : '🌐 AI 회사에 연결하지 못했어요 — 인터넷·학교 방화벽을 확인하세요. (' + String(e && e.message || e).slice(0, 80) + ')' };
         }).then(function (r) { if (timer) clearTimeout(timer); return r; });
+    }
+    // AI 연결 다리 상태 확인: /v1/ping → (열쇠가 있으면) /v1/status
+    function bridgeStatus(o) {
+        o = o || {};
+        var base = cleanBridgeUrl(o.bridgeUrl), tok = String(o.token || '').trim(), ms = o.timeoutMs || 5000;
+        var out = { ok: false, url: base, running: false, version: '', versionOk: false, paired: false, clis: null, code: '', error: '' };
+        return fetchJson(o.fetch, { url: base + '/v1/ping', init: bridgeFetchInit('GET') }, ms, 'bridge').then(function (ping) {
+            if (ping.error) return Object.assign(out, { code: ping.code || 'bridge-off', error: ping.error });
+            if (!ping.ok || !ping.json || ping.json.app !== 'webapp-ide-ai-bridge') {
+                return Object.assign(out, { running: true, code: 'bridge-old', error: '🔄 컴퓨터의 "AI 연결"이 예전 판이에요. 새 판을 받아 설치해 주세요.' });
+            }
+            out.running = true; out.version = String(ping.json.version || ''); out.versionOk = Number(out.version) >= BRIDGE_MIN_VER;
+            if (!out.versionOk) return Object.assign(out, { code: 'bridge-old', error: '🔄 컴퓨터의 "AI 연결"이 예전 판이에요. 새 판을 받아 설치해 주세요.' });
+            if (!validBridgeToken(tok)) { out.ok = true; return out; }
+            var qs = o.withLogin ? '?login=1' : '';
+            return fetchJson(o.fetch, { url: base + '/v1/status' + qs, init: bridgeFetchInit('GET', { Authorization: 'Bearer ' + tok }) }, o.withLogin ? Math.max(ms, 15000) : ms, 'bridge').then(function (st) {
+                if (st.error) return Object.assign(out, { code: 'unpaired', error: '🔗 이 사이트와 컴퓨터의 AI 연결이 끊겼어요. [🔗 연결하기]를 다시 눌러 주세요.' });
+                if (st.ok && st.json && st.json.paired && st.json.kind === 'builder') {
+                    out.ok = true; out.paired = true;
+                    out.clis = (st.json.clis || []).filter(function (c) { return BRIDGE_CLIS.indexOf(c.id) >= 0; }).map(function (c) {
+                        return { id: c.id, label: c.label || c.id, company: c.company || '', installed: !!c.installed, loggedIn: c.loggedIn === undefined ? null : !!c.loggedIn, models: c.models || [] };
+                    });
+                    return out;
+                }
+                return Object.assign(out, { code: 'unpaired', error: '🔗 이 사이트와 컴퓨터의 AI 연결이 끊겼어요. [🔗 연결하기]를 다시 눌러 주세요.' });
+            });
+        });
+    }
+    function bridgeUnpair(o) {
+        o = o || {};
+        var tok = String(o.token || '').trim();
+        if (!validBridgeToken(tok)) return Promise.resolve({ ok: true });
+        return fetchJson(o.fetch, { url: cleanBridgeUrl(o.bridgeUrl) + '/v1/unpair', init: bridgeFetchInit('POST', { Authorization: 'Bearer ' + tok }) }, 4000, 'bridge').then(function (r) { return { ok: !!r.ok }; });
     }
     function callAI(o) {
         if (!PROVIDERS[o.provider]) return Promise.resolve({ ok: false, error: 'AI 회사를 고르세요.' });
-        if (!o.key) return Promise.resolve({ ok: false, error: '🔑 API 키를 넣어 주세요.' });
+        if (o.provider === 'bridge') {
+            if (!validBridgeToken(o.key)) return Promise.resolve({ ok: false, code: 'unpaired', error: '🔗 내 컴퓨터 AI 와 먼저 연결해 주세요. 설정에서 [🔗 연결하기]를 누르면 돼요.' });
+        } else if (!o.key) return Promise.resolve({ ok: false, error: '🔑 API 키를 넣어 주세요.' });
         if (!o.model) return Promise.resolve({ ok: false, error: '🤖 모델을 고르세요.' });
-        return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user, o.maxTokens, o.images), o.timeoutMs || 90000).then(function (r) {
-            if (r.error) return { ok: false, error: r.error, status: 0 };
-            if (!r.ok) return { ok: false, error: friendlyHttp(o.provider, r.status, r.json), status: r.status };
+        var ms = o.timeoutMs || (o.provider === 'bridge' ? 180000 : 90000);
+        return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user, o.maxTokens, o.images, o.bridgeUrl), ms, o.provider).then(function (r) {
+            if (r.error) return { ok: false, error: r.error, status: 0, code: r.code || '' };
+            if (!r.ok) return { ok: false, error: friendlyHttp(o.provider, r.status, r.json), status: r.status, code: r.json && r.json.code || '' };
+            // AI 연결 다리의 /v1/build 는 스트림 유지용 공백을 먼저 보내 HTTP 200 이어도 본문에 { error } 가 올 수 있다
+            if (o.provider === 'bridge' && r.json && r.json.error) {
+                var st = Number(r.json.status) || 500;
+                return { ok: false, error: friendlyHttp('bridge', st, r.json), status: st, code: r.json.code || '' };
+            }
             var t = parseAnswer(o.provider, r.json);
             if (!t) return { ok: false, status: 200, error: 'AI 가 빈 답을 보냈어요 (안전 필터나 길이 한도일 수 있어요). 질문을 바꿔 다시 해 보세요.' };
             return { ok: true, text: t };
@@ -286,10 +391,13 @@
     }
     function listModels(o) {
         if (!PROVIDERS[o.provider]) return Promise.resolve({ ok: false, error: 'AI 회사를 고르세요.' });
-        if (!o.key) return Promise.resolve({ ok: false, error: '🔑 API 키를 넣어 주세요.' });
-        return fetchJson(o.fetch, modelsRequest(o.provider, o.key), 20000).then(function (r) {
+        if (o.provider === 'bridge') {
+            if (!validBridgeToken(o.key)) return Promise.resolve({ ok: false, code: 'unpaired', error: '🔗 내 컴퓨터 AI 와 먼저 연결해 주세요.' });
+        } else if (!o.key) return Promise.resolve({ ok: false, error: '🔑 API 키를 넣어 주세요.' });
+        return fetchJson(o.fetch, modelsRequest(o.provider, o.key, o.bridgeUrl), 20000, o.provider).then(function (r) {
             if (r.error) return { ok: false, error: r.error };
             if (!r.ok) return { ok: false, error: friendlyHttp(o.provider, r.status, r.json) };
+            if (o.provider === 'bridge' && (!r.json || !r.json.paired)) return { ok: false, error: friendlyHttp('bridge', 401, { code: 'unpaired' }) };
             return { ok: true, models: parseModels(o.provider, r.json) };
         });
     }
@@ -974,6 +1082,8 @@
     }
 
     return { josa: josa, varsReady: varsReady, withVars: withVars, parseVars: parseVars, serializeVars: serializeVars, changedVars: changedVars, PROVIDERS: PROVIDERS, SECTIONS: SECTIONS, DEFAULT_SECTIONS: DEFAULT_SECTIONS, HD_SECTIONS: HD_SECTIONS, VERDICTS: VERDICTS, BASE_RULES: BASE_RULES, LIMITS: LIMITS,
+        BRIDGE_DEFAULT_URL: BRIDGE_DEFAULT_URL, BRIDGE_DOWNLOAD: BRIDGE_DOWNLOAD, BRIDGE_CLIS: BRIDGE_CLIS,
+        cleanBridgeUrl: cleanBridgeUrl, validBridgeToken: validBridgeToken, parseBridgeModel: parseBridgeModel, bridgePairUrl: bridgePairUrl, bridgeStatus: bridgeStatus, bridgeUnpair: bridgeUnpair,
         sectionInfo: sectionInfo, buildPrompt: buildPrompt, chatRequest: chatRequest, modelsRequest: modelsRequest, parseAnswer: parseAnswer, parseModels: parseModels,
         friendlyHttp: friendlyHttp, callAI: callAI, textOf: textOf, listModels: listModels, printHtml: printHtml, init: init };
 });
