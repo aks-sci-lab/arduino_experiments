@@ -1,0 +1,35 @@
+/* 블록 실험 제작기 화면 (projects/lab-maker.html) — lab-base.css 변수만 사용, 375px·44px 준수 */
+.lm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.lm-head h1{margin:0;font-size:1.3rem}
+.lm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.lm-tabs button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--c-line,#cbd2d9);background:var(--c-card,#fff);color:var(--c-text,#1f2933);font:inherit;font-weight:600;cursor:pointer}
+.lm-tabs button[aria-selected="true"]{background:var(--c-primary,#1565c0);border-color:var(--c-primary,#1565c0);color:#fff}
+.lm-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.lm-grid.two{grid-template-columns:280px 1fr}}
+.lm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.lm-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--c-line,#cbd2d9);background:var(--c-card,#fff);color:var(--c-text,#1f2933);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.lm-btn.primary{background:var(--c-primary,#1565c0);border-color:var(--c-primary,#1565c0);color:#fff}
+.lm-btn.good{background:var(--c-good,#2e7d32);border-color:var(--c-good,#2e7d32);color:#fff}
+.lm-btn.danger{background:var(--c-danger,#c62828);border-color:var(--c-danger,#c62828);color:#fff}
+.lm-btn:disabled{opacity:.55;cursor:wait}
+.lm-field{display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:600;margin:8px 0}
+.lm-field input,.lm-field select,.lm-field textarea{min-height:44px;padding:8px 10px;border:1px solid var(--c-line,#cbd2d9);border-radius:8px;font:inherit;background:var(--c-card,#fff);color:var(--c-text,#1f2933);box-sizing:border-box;width:100%}
+.lm-list{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.lm-item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--c-line,#d8e0ea);border-radius:10px;background:var(--c-card,#fff)}
+.lm-item.active{border-color:var(--c-primary,#1565c0);box-shadow:0 0 0 2px rgba(21,101,192,.14)}
+.lm-item-main{flex:1;min-width:140px;cursor:pointer}
+.lm-item-main b{display:block;font-size:.95rem}
+.lm-item-main small{color:var(--c-muted,#52606d);font-size:.82rem}
+.lm-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.76rem;font-weight:700;background:var(--c-bg,#eef3f8);color:var(--c-primary,#1565c0)}
+.lm-badge.warn{background:#fff8e1;color:#8d5500}
+.lm-badge.ok{background:#e8f5e9;color:#1b5e20}
+.lm-badge.err{background:#ffebee;color:#b71c1c}
+.lm-prev-shell{border:2px solid var(--c-line,#cbd2d9);border-radius:14px;padding:12px;background:var(--c-bg,#f8fafc);margin:10px auto;max-width:100%;box-sizing:border-box;overflow-x:auto}
+.lm-prev-shell.w-phone{max-width:390px}
+.lm-prev-shell.w-tablet{max-width:820px}
+.lm-prev-shell.w-laptop{max-width:100%}
+.lm-conflict{border:1px solid #f5c2c7;background:#fff8f8;border-radius:10px;padding:10px;margin:8px 0}
+.lm-pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;background:var(--c-bg,#f4f6f8);padding:8px;border-radius:8px;overflow-x:auto;max-height:160px;margin:4px 0;white-space:pre-wrap;word-break:break-word}
+.lm-status{padding:10px 12px;border-radius:10px;background:var(--c-bg,#f4f6f8);border:1px solid var(--c-line,#d8e0ea);margin:8px 0;font-size:.9rem}
+.lm-status.ok{background:#e8f5e9;border-color:#a5d6a7;color:#1b5e20}
+.lm-status.err{background:#ffebee;border-color:#ef9a9a;color:#b71c1c}
