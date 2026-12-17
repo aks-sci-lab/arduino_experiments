@@ -11,6 +11,26 @@
       "summary": "물과 발포 비타민으로 만든 로켓의 발사 시간과 높이를 재어 가설을 판정해요.",
       "file": "data/experiments/vrocket-blocks.json",
       "notes": "리빌딩 블록형 새 실험 틀 첫 시범판 (변인 카드 · 다단 초시계 · 안전 수식 · LabKit 회차 · LabChart · 반복 오차 · 보고서 AI)"
+    },
+    {
+      "id": "pendulum-blocks",
+      "version": "1.0.0",
+      "title": "스마트폰 진자 (블록형 시범)",
+      "icon": "⏱️",
+      "subtitle": "물리 · 단진자 주기와 중력가속도 g",
+      "summary": "줄 길이 L을 바꾸어 진자의 주기 T를 반복 측정하고, T²–L 그래프로 중력가속도 g를 구해요.",
+      "file": "data/experiments/pendulum-blocks.json",
+      "notes": "10회 왕복 초시계 · 휴대폰 움직임 센서 · T/T²/g 자동 수식 · T²–L 직선 추세선 · 반복 오차 · 보고서 AI"
+    },
+    {
+      "id": "thermal-blocks",
+      "version": "1.0.0",
+      "title": "열평형 실험 (블록형 시범)",
+      "icon": "🌡️",
+      "subtitle": "중3 기본 · 고2 심화 · 열량 보존과 열손실",
+      "summary": "큰 비커와 작은 비커의 물이 만나는 열평형 온도를 측정해 이론값과 비교해요.",
+      "file": "data/experiments/thermal-blocks.json",
+      "notes": "무선 온도 센서 블록 · 열량 보존 이론값 및 열손실 차이 자동 계산 · LabChart · 반복 오차 · 보고서 AI"
     }
   ]
 }

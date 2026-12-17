@@ -1,0 +1,1 @@
+- 2026-12-17: 블록형 공식 실험 설계도 2종(`data/experiments/pendulum-blocks.json` 스마트폰 진자 · `data/experiments/thermal-blocks.json` 열평형 실험)을 추가하고 `data/experiments-manifest.json`에 등록. 계산 시험(`tests/lab-blocks-math.test.cjs`)과 화면 시험(`tests/block-lab-ui.test.cjs`)에서 공식 설계도 3종 전체의 수식·용어·375px 화면 동작을 검증하도록 확장.
