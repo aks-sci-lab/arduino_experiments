@@ -107,8 +107,18 @@ test('블록 실험 제작기: 공식 가져오기 → 블록 조립 → AI 마�
 
         // 5) 375px 가로 스크롤 없음 + 44px 버튼 확인
         assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px 가로 스크롤');
-        const small = await pg.evaluate(() => [...document.querySelectorAll('.lm-btn, .lm-tabs button')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5).map(e => e.textContent.trim()));
+        const small = await pg.evaluate(() => [...document.querySelectorAll('.lm-btn, .lm-tabs button, .lm-deploy-help > summary')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5).map(e => e.textContent.trim()));
         assert.deepEqual(small, [], '44px 보다 작은 단추');
+
+        // 6) 병합 뒤 다시 확인 → 이미 최신. '병합 전' 스냅샷으로 되돌리면 → 같은 새 판을 다시 찾고 충돌도 다시 보여야 함
+        await pg.click('[data-mtab="ai"]');
+        await pg.click('#lmCheckUpdate');
+        await pg.waitForFunction(() => /이미 최신 판 \(v1\.1\.0\)/.test(document.getElementById('lmMergeStatus').textContent));
+        await pg.click('#lmSnapList [data-snap="0"]');
+        await pg.waitForFunction(() => /v1\.0\.0/.test(document.getElementById('lmCurName').textContent));
+        await pg.click('#lmCheckUpdate');
+        await pg.waitForFunction(() => /v1\.1\.0 발견/.test(document.getElementById('lmMergeStatus').textContent));
+        assert.match(await pg.textContent('#lmMergeStatus'), /충돌 1개/, '되돌린 뒤에도 새 판 바뀐 곳을 다시 찾음');
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

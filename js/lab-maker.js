@@ -431,7 +431,10 @@
                 $('lmConflictList').innerHTML = ''; $('lmApplyMerge').hidden = true;
                 return;
             }
-            return fetch('../' + entry.file, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (nextSpec) {
+            return fetch('../' + entry.file, { cache: 'no-store' }).then(function (r) {
+                if (!r.ok) throw new Error('새 판 파일을 받지 못했어요 (' + r.status + ')');
+                return r.json();
+            }).then(function (nextSpec) {
                 var plan = M.classifyMerge(st.cur.baseSpec, st.cur.spec, nextSpec);
                 st.mergeCtx = { nextSpec: nextSpec, plan: plan, resolutions: {} };
                 var s = plan.summary;
@@ -494,6 +497,9 @@
         var b = ev.target.closest('[data-snap]');
         if (!b || !st.cur) return;
         if (Store.restoreSnapshot(st.cur, Number(b.dataset.snap))) {
+            // 진행 중이던 병합 계획은 되돌린 내용과 맞지 않으니 비움
+            st.mergeCtx = null;
+            $('lmConflictList').innerHTML = ''; $('lmApplyMerge').hidden = true;
             saveCur(); renderBlocksPane(); renderSnaps();
             notice('선택한 시점으로 되돌렸어요');
         }

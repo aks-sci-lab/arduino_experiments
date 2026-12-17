@@ -118,14 +118,18 @@
             customFrames.forEach(function (cf) {
                 try { cf.frame.contentWindow.postMessage({ __labHost: true, id: cf.id, type: 'sync', runs: list, stage: curStage }, '*'); } catch (e) { /* 무시 */ }
             });
-            if (share && share.autoSend) share.autoSend();
+        }
+        // 내 회차가 바뀜(저장·지우기·되돌리기): 기기에 저장 + 화면 갱신 + 수업이면 선생님·조원에게 저절로 보냄
+        function ownRunsChanged() {
+            persistRuns();
+            notifyRuns();
+            if (share && share.saved) share.saved();
         }
         function addRun(raw) {
             var r = M.normalizeRun(raw);
             r.values = M.calcDerived(r, spec.formulas);
             runs.push(r);
-            persistRuns();
-            notifyRuns();
+            ownRunsChanged();
             if (window.LabKit && window.LabKit.notice) window.LabKit.notice('회차를 저장했어요 (' + runs.length + '회차)');
             return r;
         }
@@ -181,7 +185,8 @@
             '<div id="class-bar-mount"></div>' +
             (spec.summary ? '<p class="note">' + esc(spec.summary) + '</p>' : '') +
             navHtml +
-            '<div class="ls-panels"></div>';
+            '<div class="ls-panels"></div>' +
+            '<div id="share-mount"></div>';
 
         var panelsHost = rootEl.querySelector('.ls-panels');
 
@@ -586,13 +591,13 @@
                         onDelete: function (r) {
                             var prev = runs.slice();
                             runs = runs.filter(function (x) { return x.id !== r.id; });
-                            persistRuns(); notifyRuns();
-                            return function () { runs = prev; persistRuns(); notifyRuns(); };
+                            ownRunsChanged();
+                            return function () { runs = prev; ownRunsChanged(); };
                         },
                         onClear: function () {
                             var prev = runs.slice();
-                            runs = []; persistRuns(); notifyRuns();
-                            return function () { runs = prev; persistRuns(); notifyRuns(); };
+                            runs = []; ownRunsChanged();
+                            return function () { runs = prev; ownRunsChanged(); };
                         },
                         csv: cols.length ? { file: spec.id || 'lab-runs', columns: cols } : null
                     });
@@ -719,9 +724,14 @@
         var blockExpKey = 'custom:blk_' + (String(spec.id || 'block').replace(/^custom:(?:blk_)?/, '').replace(/[^A-Za-z0-9_-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'block');
 
         if (!preview && window.ClassShare && window.ClassShare.init) {
+            var inClass = !!new URLSearchParams(location.search).get('c');
             share = window.ClassShare.init({
                 exp: blockExpKey,
                 barMount: '#class-bar-mount',
+                shareMount: '#share-mount',   // 수업 없이 연 화면에서는 ClassShare 가 조 공유 칸을 숨김
+                autoSendOnSave: inClass,      // 수업이면 회차를 저장·지울 때 저절로 선생님·조원에게 보냄
+                incomingCount: function () { return incomingRuns.length; },
+                clearIncoming: inClass ? function () { incomingRuns = []; notifyRuns(); } : null,
                 getItems: function () {
                     return runs.map(function (r) {
                         return { id: r.id, title: r.title, n: 1, summary: Object.assign({}, summaryObj, r.values), data: r };
