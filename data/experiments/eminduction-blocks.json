@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "id": "eminduction-blocks",
+  "version": "1.0.0",
+  "title": "코일 감은 수와 유도 기전력",
+  "icon": "🧲",
+  "subtitle": "물리 · 패러데이 법칙 (ε = −N · ΔΦ/Δt)",
+  "summary": "자석을 같은 높이에서 코일 속으로 떨어뜨리고, 코일 감은 수 N을 바꾸며 유도 기전력의 최댓값을 재요.",
+  "layout": "steps",
+  "defaultFlow": "report",
+  "conditions": [
+    { "key": "N", "label": "코일 감은 수 N", "unit": "회", "options": [100, 200, 300, 400, 500], "default": 200 },
+    { "key": "h", "label": "자석 떨어뜨리는 높이", "unit": "cm", "default": 20 }
+  ],
+  "fields": [
+    { "key": "Vpk", "label": "유도 기전력 최댓값", "unit": "V" },
+    { "key": "Vper", "label": "한 번 감은 코일당 기전력", "unit": "mV/회", "derived": true },
+    { "key": "speed", "label": "자석 도착 속력(예상)", "unit": "m/s", "derived": true }
+  ],
+  "formulas": [
+    { "key": "Vper", "expr": "Vpk * 1000 / N", "digits": 3 },
+    { "key": "speed", "expr": "sqrt(2 * g * h / 100)", "digits": 2 }
+  ],
+  "report": {
+    "sections": ["theory", "method", "analysis", "conclusion"],
+    "vars": {
+      "vars": [
+        { "key": "N", "name": "코일 감은 수" },
+        { "key": "h", "name": "자석 떨어뜨리는 높이" },
+        { "key": "magnet", "name": "자석의 종류와 세기" }
+      ],
+      "choose": ["N", "h"],
+      "measure": "유도 기전력 최댓값 (V)",
+      "predictQ": "{var}을(를) 늘리면 유도 기전력의 최댓값은 어떻게 될까요?",
+      "predict": [
+        { "key": "up", "label": "커질 것이다" },
+        { "key": "down", "label": "작아질 것이다" },
+        { "key": "same", "label": "비슷할 것이다" }
+      ]
+    }
+  },
+  "menus": [
+    {
+      "key": "purpose", "no": "1", "label": "목적", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "em-intro", "type": "intro",
+          "heading": "👀 먼저 보기: 전지 없이 코일에 전기가 생길까?",
+          "body": "자석을 코일 속으로 떨어뜨리면, 코일에 전지를 잇지 않았는데도 전압계 바늘이 순간 움직여요.",
+          "ask": "코일을 더 많이 감으면 이때 생기는 전압은 어떻게 달라질까요?",
+          "hint": "\"감은 수가 2배가 되면 전압은 …\"처럼 숫자로 예상해 보세요.",
+          "goals": [
+            "코일 감은 수 N을 바꾸며 유도 기전력의 최댓값을 측정한다.",
+            "기전력 – 감은 수 그래프가 직선(비례)인지 확인한다.",
+            "같은 조건 반복값의 오차 범위로 결과를 믿을 만한지 판단한다."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "theory", "no": "2", "label": "이론", "enabled": true, "devices": ["tablet", "laptop", "board"],
+      "blocks": [
+        {
+          "k": "em-theory", "type": "theory",
+          "cards": [
+            {
+              "tab": "자기 선속", "title": "2-1. 코일을 뚫고 지나가는 자기장의 양",
+              "body": "자기장 B가 넓이 A인 면을 수직으로 지나면 자기 선속은 Φ = B·A 이고, 단위는 Wb(웨버)예요. 자석이 코일에 가까워질수록 선속이 커져요.",
+              "ask": "자석이 코일에서 멀어지면 선속은 어떻게 될까요?",
+              "answerKey": "em-flux",
+              "formula": "Φ = B · A",
+              "answer": "선속이 다시 작아져요. 선속이 변하는 동안에만 기전력이 생겨요."
+            },
+            {
+              "tab": "패러데이 법칙", "title": "2-2. 선속이 빨리 변할수록 기전력이 커요",
+              "body": "코일을 지나는 선속이 변하면 유도 기전력이 생겨요. 감은 수가 N이면 한 바퀴마다 생긴 기전력이 더해져요.",
+              "ask": "다른 조건이 같을 때 감은 수를 2배로 하면 기전력은?",
+              "answerKey": "em-faraday",
+              "formula": "ε = −N · ΔΦ / Δt",
+              "answer": "기전력은 N에 비례하므로 약 2배가 돼요."
+            },
+            {
+              "tab": "렌츠 법칙", "title": "2-3. 유도 전류는 변화를 방해하는 방향으로",
+              "body": "자석이 들어갈 때(선속 증가)와 나올 때(선속 감소) 전압의 부호가 반대예요. 그래서 그래프에 위·아래 봉우리가 하나씩 생겨요.",
+              "ask": "이 실험에서 기록할 값은 두 봉우리 가운데 무엇일까요?",
+              "answerKey": "em-lenz",
+              "formula": "ε의 부호: 들어갈 때 ↔ 나올 때 반대",
+              "answer": "부호를 떼고 더 큰 봉우리의 크기(최댓값)를 기록해요."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "materials", "no": "3", "label": "준비물", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "em-mat", "type": "list", "heading": "🧰 준비물",
+          "items": ["감은 수가 다른 에나멜선 코일(100~500회) 또는 감은 수를 바꿀 수 있는 코일", "네오디뮴 자석 1개, 자석이 지나갈 투명 관", "사이언스큐브 전압 센서 또는 Pico 센서 보드 + 전류·전압 모듈", "자, 자석 받침(스펀지)"]
+        },
+        {
+          "k": "em-safe", "type": "list", "heading": "🦺 실험 전 확인", "checkable": true,
+          "items": ["네오디뮴 자석 두 개를 가까이 두지 않아요(손가락 끼임)", "자석을 휴대폰·카드에서 멀리 두어요", "자석이 떨어질 자리에 받침을 깔았어요"]
+        }
+      ]
+    },
+    {
+      "key": "procedure", "no": "4", "label": "과정", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "em-vars", "type": "vars", "heading": "🔬 변인 통제와 예상" },
+        {
+          "k": "em-steps", "type": "list", "heading": "📋 실험 순서", "ordered": true,
+          "items": [
+            "코일 양 끝을 전압 센서에 잇고, 관을 코일 가운데에 세운다.",
+            "자석을 정한 높이에서 손을 놓아 관 속으로 떨어뜨린다.",
+            "그래프에서 가장 큰 봉우리의 크기(유도 기전력 최댓값)를 읽는다.",
+            "감은 수마다 3번 반복하고, 6. 결과에서 기전력 – 감은 수 그래프를 본다."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "data", "no": "5", "label": "데이터", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        {
+          "k": "em-sensor", "type": "sensor", "heading": "📡 무선 전압 센서 측정",
+          "driver": "sciencecube", "mode": "iv", "scMode": "sc-volt", "field": "voltage", "valueKey": "Vpk", "unit": "V", "simBase": 0.5,
+          "hint": "사이언스큐브 전압 센서를 연결하거나, 다른 도구로 읽은 최댓값을 아래 표에 직접 적어 주세요."
+        },
+        { "k": "em-ti", "type": "tableInput", "heading": "📝 기전력 최댓값 직접 입력" },
+        { "k": "em-runs", "type": "runs", "heading": "🗂️ 저장한 회차", "valueKey": "Vpk" }
+      ]
+    },
+    {
+      "key": "result", "no": "6", "label": "결과", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "em-chart", "type": "chart", "heading": "📈 유도 기전력 최댓값 – 감은 수(N) 그래프", "xKey": "N", "yKey": "Vpk", "fit": "linear" },
+        { "k": "em-stats", "type": "repeatStats", "heading": "📊 감은 수별 반복 · 오차 판정", "condKey": "N", "valueKey": "Vpk" }
+      ]
+    },
+    {
+      "key": "conclusion", "no": "7", "label": "결론", "enabled": true, "devices": ["tablet", "laptop"],
+      "blocks": [
+        { "k": "em-report", "type": "report" }
+      ]
+    }
+  ]
+}

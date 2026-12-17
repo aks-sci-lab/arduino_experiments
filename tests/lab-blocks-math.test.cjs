@@ -111,10 +111,10 @@ test('블록 단위 3방향 병합: 원본만 바뀐 블록 자동 반영 · 나
     assert.ok(merged.spec.menus[5].blocks.find(b => b.k === 'b_new'));
 });
 
-test('공식 블록 설계도 매니페스트 전체(6종) 5중 검사 및 수식 계산 확인', () => {
+test('공식 블록 설계도 매니페스트 전체(9종) 5중 검사 및 수식 계산 확인', () => {
     const AI = require('../js/lab-maker-ai.js');
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/experiments-manifest.json'), 'utf8'));
-    assert.ok(manifest.experiments.length >= 6, '공식 설계도 6종 이상');
+    assert.ok(manifest.experiments.length >= 9, '공식 설계도 9종 이상');
     const byId = {};
     manifest.experiments.forEach(entry => {
         const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '..', entry.file), 'utf8'));
@@ -152,6 +152,22 @@ test('공식 블록 설계도 매니페스트 전체(6종) 5중 검사 및 수�
     const ffVals = M.calcDerived({ conditions: { h: 2.0, mass: 50 }, values: { t_fall: 0.639 } }, byId['freefall-blocks'].formulas);
     assert.equal(ffVals.t2, 0.408);
     assert.ok(Math.abs(ffVals.g_est - 9.8) < 0.05, 'g_est=' + ffVals.g_est);
+
+    // 플랑크 상수(LED): λ=625 nm, V₀=1.98 V → f=4.8×10¹⁴ Hz, E≈1.98 eV, h≈6.6×10⁻³⁴ J·s
+    const plVals = M.calcDerived({ conditions: { lambda: 625, R: 330 }, values: { V0: 1.98 } }, byId['planck-blocks'].formulas);
+    assert.equal(plVals.f14, 4.8);
+    assert.equal(plVals.E_eV, 1.98);
+    assert.ok(Math.abs(plVals.h_est - 6.63) < 0.1, 'h_est=' + plVals.h_est);
+
+    // 전자기 유도: N=200, 최대 전압 0.5 V, h=20 cm → 한 바퀴당 2.5 mV, 속력≈1.98 m/s
+    const emVals = M.calcDerived({ conditions: { N: 200, h: 20 }, values: { Vpk: 0.5 } }, byId['eminduction-blocks'].formulas);
+    assert.equal(emVals.Vper, 2.5);
+    assert.equal(emVals.speed, 1.98);
+
+    // 탄소 양자점: 시료 120 lux, 바탕 15 lux, 365 nm → 형광 밝기 105 lux, 광자 에너지 3.40 eV
+    const qdVals = M.calcDerived({ conditions: { t: 4, uv: 365 }, values: { L: 120, L0: 15 } }, byId['qdot-blocks'].formulas);
+    assert.equal(qdVals.dL, 105);
+    assert.equal(qdVals.Euv, 3.4);
 });
 
 test('OpenUI 패턴: 블록 스키마 자동 프롬프트(blocksPromptGuide)와 증분 패치(applyPatchOps)', () => {
