@@ -43,9 +43,9 @@ test('메인 교사 입구 → 제작기 → 커스텀 주소 수업 만들기 �
         await Promise.all([pg.waitForURL(/projects\/lab-maker\.html/), pg.click('#makerEntry')]);
 
         // 2) 공식 실험 가져와 커스텀 배포 주소를 넣고 [이 실험으로 수업 만들기]
-        await pg.waitForSelector('[data-import="vrocket-blocks"]');
-        await pg.click('[data-import="vrocket-blocks"]');
-        await pg.waitForSelector('.lm-block-item');
+        await pg.waitForSelector('[data-clone-official="vrocket-blocks"]');
+        await pg.click('[data-clone-official="vrocket-blocks"]');
+        await pg.waitForSelector('#lmBlockList .lm-item');
         await pg.click('[data-mtab="preview"]');
         await pg.waitForSelector('#lmDeployUrl');
         await pg.fill('#lmDeployUrl', 'https://teacher.example.com/my-rocket.html');
