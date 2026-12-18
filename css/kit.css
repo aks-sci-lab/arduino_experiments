@@ -300,6 +300,15 @@ html.kit-framed .cs-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)
 .kit-lab > .step-panel > .step-next button:not(.secondary) { flex: 0 0 auto; margin-left: auto; }
 .kit-lab > .step-panel > .step-next button.secondary { margin-left: 0; font-weight: 600; }   /* 이전 단추는 마지막 단계에서도 왼쪽 */
 @media (max-width: 479px) { .kit-lab > .step-panel > .step-next button { padding: 0 14px; font-size: .9375rem; } }
+/* 다른 화면 안에 넣은 틀(embed: true — 블록 실험 제작기의 미리보기): 화면 높이를 채우지 않고, 단추 줄은 제자리 */
+.kit-lab.kit-embed, .kit-lab.kit-embed > .step-panel { min-height: 0; }
+.kit-lab.kit-embed > .step-panel > .step-next { position: static; margin-top: var(--sp-3, 12px); }
+/* 넣은 칸이 좁으면(미리보기를 폰 · 태블릿 폭으로 볼 때) 두 칸을 한 칸으로 — 화면 폭이 아니라 그 칸의 폭으로 정함 */
+.kit-lab.kit-embed { container-type: inline-size; }
+@container (max-width: 999px) {
+    .kit-embed .lab-split { display: block; }
+    .kit-embed .lab-side { position: static; max-height: none; overflow: visible; }
+}
 /* 발표 보기(교사 화면 안)와 인쇄: 화면 높이를 채우지 않고, 단추 줄은 제자리 */
 html.lab-present .kit-lab, html.lab-present .kit-lab > .step-panel { min-height: 0; display: block; }
 html.lab-present .kit-lab > .kit-head { display: none; }

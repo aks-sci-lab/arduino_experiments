@@ -13,13 +13,17 @@
 //   var lab = LabKit.frame({
 //       exp: 'vrocket',                                   // 실험 이름 (js/class-cloud.js 의 EXPS). 없으면 data-lab 값
 //       steps: { flows: true, defaultFlow: 'hd', onShow: 단계 => { } },   // LabUI.initSteps 에 그대로 넘김 (key 는 실험 이름)
+//                                                         // steps.list: [{ key, no, name }] 단계를 설계도에서 읽는 곳(블록 실험 엔진)만. 없으면 일곱 단계
 //       share: { getItems, onIncoming, … },               // 있으면 ClassShare.init 에 (exp · barMount · getStep 은 틀이 채움)
 //       report: { sections, hdSections, … },              // 있으면 ReportAI.init 에 (exp 는 틀이, mount 는 보고서 블록으로 채움)
 //       blocks: { runs: { title: '저장한 회차', … } },       // 블록 하나하나에 줄 설정 (이름표 → 그 블록 종류의 render 가 받음)
 //       layout: { order: { data: ['timer', 'runs'] }, hide: ['look'] },   // 단계 안에서 블록 순서 바꾸기 · 숨기기
+//       home: '../index.html',                            // ← 가 갈 곳. false 면 ← 를 그리지 않음
+//       embed: true,                                      // 다른 화면 안에 넣는 틀(제작기 미리보기): 화면 높이를 채우지 않고 단추 줄도 제자리
 //   });
 //   lab.problems   약속을 어긴 곳(없어야 함)   lab.blocks('data')   lab.block('timer')   lab.slot('status')   lab.show('data')
 //   lab.block('runs').part   그 블록의 render 가 돌려준 것 (회차 목록이면 list.set 등)
+//   lab.destroy()            같은 자리에 틀을 다시 그리기 전에 (틀이 건 듣개 · 표시를 걷음)
 // 블록 종류 더하기: LabKit.block('이름', { kind: 'must' | 'optional' | 'extra', side: 'main' | 'side' | 'wide', render(el, ctx) → part })
 //   - render 의 ctx = { exp, key, step, hidden, lab, options }. always: true 면 숨긴 블록도 그림(자리만 잡아 두는 블록)
 //   - kind: must = 꼭 있는 블록(옮길 수는 있어도 숨길 수 없음) · optional = 숨길 수 있는 블록 · extra = 골라 넣는 블록
@@ -43,6 +47,19 @@
         { key: 'conclusion', no: 7, name: '결론' }
     ];
     var STEP_KEYS = STEPS.map(function (s) { return s.key; });
+    // 단계 목록 고르기: 보고서 실험은 위 일곱 단계. 단계를 설계도에서 읽는 곳(블록 실험 엔진 js/lab-shell.js)은 [{ key, no, name }] 을 넘김
+    //  - 키가 약속과 다르거나 겹친 단계는 뺌. 하나도 안 남으면 일곱 단계
+    function stepList(given) {
+        if (!Array.isArray(given) || !given.length) return STEPS;
+        var seen = {}, out = [];
+        given.forEach(function (s, i) {
+            var key = String(s && s.key || '');
+            if (!KEY_RE.test(key) || seen[key]) return;
+            seen[key] = true;
+            out.push({ key: key, no: s.no == null || s.no === '' ? i + 1 : s.no, name: String(s.name == null || s.name === '' ? key : s.name) });
+        });
+        return out.length ? out : STEPS;
+    }
     var KINDS = ['must', 'optional', 'extra'], SIDES = ['main', 'side', 'wide'];
     var KEY_RE = /^[a-z][a-z0-9-]{0,39}$/;
 
@@ -66,8 +83,8 @@
     block('tool', { kind: 'must', side: 'main', label: '측정 도구' });
 
     // 이전 · 다음 단추에 쓸 글 (예전 페이지와 같은 말: '← 이전: 1. 목적', '다음: 3. 준비물 →')
-    function nextLabels(i) {
-        var p = STEPS[i - 1], n = STEPS[i + 1];
+    function nextLabels(i, steps) {
+        var S = steps || STEPS, p = S[i - 1], n = S[i + 1];
         return {
             prev: p ? { go: p.key, label: '← 이전: ' + p.no + '. ' + p.name } : null,
             next: n ? { go: n.key, label: '다음: ' + n.no + '. ' + n.name + ' →' } : null
@@ -75,10 +92,11 @@
     }
 
     // 페이지에서 읽은 것이 약속대로인지: found = { steps: [단계 키…], blocks: [{ key, type, step }], stray: [글…] }
-    function check(found, typeTable) {
+    function check(found, typeTable, stepsWanted) {
         var T = typeTable || types, out = [], seen = {};
         var steps = (found && found.steps) || [], blocks = (found && found.blocks) || [];
-        if (steps.join() !== STEP_KEYS.join()) out.push('단계는 ' + STEP_KEYS.join(' · ') + ' 일곱 개가 이 순서로 있어야 해요 (지금: ' + (steps.join(' · ') || '없음') + ')');
+        var want = stepsWanted ? stepsWanted.map(function (s) { return s.key; }) : STEP_KEYS;
+        if (steps.join() !== want.join()) out.push('단계는 ' + want.join(' · ') + (stepsWanted ? ' ' + want.length + '개가' : ' 일곱 개가') + ' 이 순서로 있어야 해요 (지금: ' + (steps.join(' · ') || '없음') + ')');
         blocks.forEach(function (b) {
             if (!KEY_RE.test(String(b.key || ''))) out.push('[' + b.step + '] 블록 이름표(data-key)가 없거나 모양이 달라요: "' + (b.key || '') + '" (영문 소문자 · 숫자 · 붙임표)');
             else if (seen[b.key]) out.push('블록 이름표가 겹쳐요: "' + b.key + '" (' + seen[b.key] + ' · ' + b.step + ')');
@@ -94,8 +112,9 @@
     //  - 순서: 목록에 적힌 것 먼저, 안 적힌 것은 페이지에 적힌 순서로 뒤에. 다른 단계의 블록 · 없는 블록은 넘어감(알림)
     //  - 숨기기: 꼭 있는 블록은 숨기지 않음(알림)
     //  - 두 칸: 오른쪽(side) 블록이 하나라도 보이면 두 칸. wide 블록은 첫 칸 블록보다 앞이면 위(top), 뒤면 아래(bottom)
-    function arrange(blocks, layout, typeTable) {
+    function arrange(blocks, layout, typeTable, stepsWanted) {
         var T = typeTable || types, L = layout || {}, problems = [], byKey = {}, steps = {}, order = {}, hidden = [];
+        var stepKeys = stepsWanted ? stepsWanted.map(function (s) { return s.key; }) : STEP_KEYS;
         (blocks || []).forEach(function (b) { byKey[b.key] = b; });
         var hide = {};
         (Array.isArray(L.hide) ? L.hide : []).forEach(function (k) {
@@ -104,7 +123,7 @@
             if (kindOf(b, T) === 'must') { problems.push('꼭 있는 블록은 숨길 수 없어요: "' + k + '"'); return; }
             if (!hide[k]) { hide[k] = true; hidden.push(k); }
         });
-        STEP_KEYS.forEach(function (st) {
+        stepKeys.forEach(function (st) {
             var mine = (blocks || []).filter(function (b) { return b.step === st; });
             var want = L.order && Array.isArray(L.order[st]) ? L.order[st] : [], list = [], used = {};
             want.forEach(function (k) {
@@ -151,6 +170,7 @@
         if (root._kitFrame) return root._kitFrame;
         var exp = String(def.exp || root.getAttribute('data-lab') || '');
         var problems = [], found = { steps: [], blocks: [], stray: [] }, sections = {}, list = [], byKey = {};
+        var S = stepList(def.steps && def.steps.list), one = S.length === 1;   // 단계가 하나면 탭 · 이전/다음 단추 없이 그 한 화면만
 
         // 1. 페이지에 적힌 것 읽기
         var h1 = null;
@@ -172,7 +192,7 @@
                 found.blocks.push(b);
             });
         });
-        check(found).forEach(function (p) { problems.push(p); });
+        check(found, null, S === STEPS ? null : S).forEach(function (p) { problems.push(p); });
         found.blocks.forEach(function (b) {
             if (!types[b.type]) b.type = 'text';
             if (byKey[b.key]) return;   // 겹친 이름표는 처음 것만 블록으로 다룸 (알림은 check 가 함)
@@ -180,39 +200,49 @@
         });
 
         // 2. 자리 정하기
-        var plan = arrange(list, def.layout);
+        var plan = arrange(list, def.layout, null, S);
         plan.problems.forEach(function (p) { problems.push(p); });
 
         // 3. 머리 한 줄 · 수업 띠 자리 · 단계 탭
+        var embed = !!def.embed;
         root.classList.add('kit-lab');
-        try { doc.documentElement.classList.add('kit-framed'); } catch (e) { /* 무시 */ }
+        root.classList.toggle('kit-embed', embed);
+        if (!embed) try { doc.documentElement.classList.add('kit-framed'); } catch (e) { /* 무시 */ }
         var E = win.ClassCloud && win.ClassCloud.EXPS && win.ClassCloud.EXPS[exp] || null;
         var head = make('div', 'lab-head kit-head');
-        var back = make('a', 'back kit-back');
-        back.href = def.home || '../index.html';
-        back.appendChild(make('span', 'kit-back-arrow', '←'));
-        back.appendChild(make('span', 'kit-back-text', ' 메인 페이지'));
-        back.setAttribute('aria-label', '메인 페이지로');
+        var back = null;
+        if (def.home !== false) {
+            back = make('a', 'back kit-back');
+            back.href = def.home || '../index.html';
+            back.appendChild(make('span', 'kit-back-arrow', '←'));
+            back.appendChild(make('span', 'kit-back-text', ' 메인 페이지'));
+            back.setAttribute('aria-label', '메인 페이지로');
+        }
         if (!h1) h1 = make('h1', '', def.title || (E ? (E.icon ? E.icon + ' ' : '') + (E.name || exp) : doc.title || exp));
         var slots = { status: make('div', 'kit-head-slot kit-head-status'), seat: make('div', 'kit-head-slot kit-head-seat'), bar: make('div', 'kit-bar') };
-        head.appendChild(back); head.appendChild(h1); head.appendChild(slots.status); head.appendChild(slots.seat);
-        var nav = make('nav', 'steps kit-steps');
-        nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', '실험 단계');
-        STEPS.forEach(function (s) {
-            var b = make('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-step', s.key);
-            b.appendChild(make('b', '', String(s.no))); b.appendChild(make('span', '', s.name));
-            nav.appendChild(b);
-        });
+        if (back) head.appendChild(back);
+        head.appendChild(h1); head.appendChild(slots.status); head.appendChild(slots.seat);
+        var nav = null;
+        if (!one) {
+            nav = make('nav', 'steps kit-steps');
+            nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', '실험 단계');
+            S.forEach(function (s) {
+                var b = make('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-step', s.key);
+                b.appendChild(make('b', '', String(s.no))); b.appendChild(make('span', '', s.name));
+                nav.appendChild(b);
+            });
+        }
         var first = root.firstElementChild;
-        root.insertBefore(head, first); root.insertBefore(slots.bar, first); root.insertBefore(nav, first);
+        root.insertBefore(head, first); root.insertBefore(slots.bar, first);
+        if (nav) root.insertBefore(nav, first);
 
         // 4. 단계 안: 블록을 정한 자리에 놓고 이전 · 다음 단추를 붙임
         var off = make('div', 'kit-off'); off.hidden = true;
-        STEPS.forEach(function (s, i) {
+        S.forEach(function (s, i) {
             var sec = sections[s.key];
             if (!sec) return;
             var r = plan.steps[s.key];
-            sec.classList.add('step-panel'); sec.hidden = true;
+            sec.classList.add('step-panel'); sec.hidden = !one;
             function put(parent, keys) { keys.forEach(function (k) { parent.appendChild(byKey[k].el); }); }
             put(sec, r.top);
             if (r.split) {
@@ -222,7 +252,8 @@
             }
             put(sec, r.bottom);
             put(off, r.off);
-            var lb = nextLabels(i), row = make('div', 'step-next');
+            var lb = nextLabels(i, S), row = make('div', 'step-next');
+            if (!lb.prev && !lb.next) return;
             if (lb.prev) { var p = make('button', 'secondary', lb.prev.label); p.type = 'button'; p.setAttribute('data-go', lb.prev.go); row.appendChild(p); }
             if (lb.next) { var n = make('button', '', lb.next.label); n.type = 'button'; n.setAttribute('data-go', lb.next.go); row.appendChild(n); }
             sec.appendChild(row);
@@ -235,14 +266,19 @@
 
         // 5. 블록 그리기 (블록 하나가 실패해도 나머지 화면은 그대로)
         var api = {
-            exp: exp, root: root, head: head, nav: nav, problems: problems, steps: STEPS.slice(),
+            exp: exp, root: root, head: head, nav: nav, problems: problems, steps: S.slice(),
             blocks: function (step) { return list.filter(function (b) { return !step || b.step === step; }).map(pub); },
             block: function (key) { return byKey[key] ? pub(byKey[key]) : null; },
             slot: function (name) { return slots[name] || null; },
             layout: function () { return { order: plan.order, hide: plan.hide.slice() }; },
             show: function (step) { return api.stepper ? api.stepper.show(step, true) : undefined; },
-            current: function () { return api.stepper ? api.stepper.current() : ''; },
-            share: null, report: null, stepper: null
+            current: function () { return api.stepper ? api.stepper.current() : one ? S[0].key : ''; },
+            share: null, report: null, stepper: null,
+            destroy: function () {
+                root.removeEventListener('click', onPick);
+                if (!embed) try { doc.documentElement.classList.remove('kit-framed'); } catch (e) { /* 무시 */ }
+                if (root._kitFrame === api) root._kitFrame = null;
+            }
         };
         function pub(b) { return { key: b.key, type: b.type, step: b.step, kind: b.kind, side: b.side, hidden: b.hidden, el: b.el, part: b.part || null }; }
         list.forEach(function (b) {
@@ -259,12 +295,15 @@
             } else problems.push('수업 연결(js/class-share.js)을 불러오지 않았어요');
         }
         var so = Object.assign({ key: exp }, def.steps || {}), userShow = so.onShow;
+        delete so.list;
         so.onShow = function (panel, info) {
             tabIntoView();
             if (typeof userShow === 'function') userShow(panel, info);
         };
-        if (win.LabUI && win.LabUI.initSteps) api.stepper = win.LabUI.initSteps(so);
-        else problems.push('단계 부품(js/lab-ui.js)을 불러오지 않았어요');
+        if (!one) {   // 한 화면이면 단계 부품을 쓰지 않음
+            if (win.LabUI && win.LabUI.initSteps) api.stepper = win.LabUI.initSteps(so);
+            else problems.push('단계 부품(js/lab-ui.js)을 불러오지 않았어요');
+        }
         if (win.LabUI && win.LabUI.autoSubtabs && doc.readyState !== 'loading') win.LabUI.autoSubtabs();
         if (def.report) {
             var ro = Object.assign({ exp: exp }, def.report);
@@ -275,7 +314,7 @@
         }
         // 고른 단계 탭이 옆으로 넘기는 줄 밖에 있으면 보이는 곳으로
         function tabIntoView() {
-            var on = nav.querySelector('button[aria-selected="true"]');
+            var on = nav && nav.querySelector('button[aria-selected="true"]');
             if (!on || nav.scrollWidth <= nav.clientWidth + 1) return;
             var left = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
             nav.scrollLeft = Math.max(0, Math.min(left, nav.scrollWidth - nav.clientWidth));
@@ -283,7 +322,7 @@
         tabIntoView();
         // 좁은 화면: 진행 방법은 지금 고른 것 하나만 머리에 보이고(css/kit.css), 누르면 팝업에서 고름 → 머리가 한 줄로
         var choosing = false;
-        root.addEventListener('click', function (e) {
+        function onPick(e) {
             var b = !choosing && e.target.closest ? e.target.closest('.kit-head .flow-pick button[data-flow]') : null;
             if (!b || b.getAttribute('aria-pressed') !== 'true' || !win.LabKit || !win.LabKit.pick) return;
             if (!win.matchMedia || !win.matchMedia('(max-width: 639px)').matches) return;
@@ -294,11 +333,12 @@
                 choosing = true;   // 아래 누름이 이 듣개로 다시 올라와 팝업을 또 열지 않게
                 try { to.click(); } finally { choosing = false; }   // 단계 부품(js/lab-ui.js)의 고르기를 그대로 누름
             });
-        });
+        }
+        root.addEventListener('click', onPick);
         if (problems.length && win.console && win.console.error) win.console.error('실험 틀 약속을 어긴 곳 ' + problems.length + '개:\n- ' + problems.join('\n- '));
         root._kitFrame = api;
         return api;
     }
 
-    return { frame: frame, block: block, _frameCalc: { STEPS: STEPS, STEP_KEYS: STEP_KEYS, KEY_RE: KEY_RE, nextLabels: nextLabels, check: check, arrange: arrange, kindOf: kindOf, sideOf: sideOf } };
+    return { frame: frame, block: block, _frameCalc: { STEPS: STEPS, STEP_KEYS: STEP_KEYS, KEY_RE: KEY_RE, stepList: stepList, nextLabels: nextLabels, check: check, arrange: arrange, kindOf: kindOf, sideOf: sideOf } };
 });

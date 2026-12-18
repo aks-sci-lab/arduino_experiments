@@ -59,8 +59,8 @@ test('메인 교사 입구 → 제작기 → 커스텀 주소 수업 만들기 �
         const locPg = await ctx.newPage();
         locPg.on('pageerror', e => errors.push('local: ' + e.message));
         await locPg.goto(ROOT + 'projects/block-lab.html?local=' + encodeURIComponent(localId));
-        await locPg.waitForSelector('.ls-head h1');
-        assert.match(await locPg.textContent('.ls-head h1'), /발포 비타민 로켓/);
+        await locPg.waitForSelector('.kit-head h1');
+        assert.match(await locPg.textContent('.kit-head h1'), /발포 비타민 로켓/);
         await locPg.close();
 
         // 3) 수업 만들기 이동 → 팝업 자동 열림 → 수업 생성 → 커스텀 URL QR 확인

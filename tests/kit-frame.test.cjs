@@ -92,6 +92,22 @@ test('숨기기: 꼭 있는 블록(종류가 must 이거나 data-must)은 숨기
     assert.equal(C.kindOf(B('x', 'nothing', 'data'), T), 'optional');
 });
 
+test('단계를 설계도에서 읽는 곳(블록 실험 엔진): 넘긴 단계 목록으로 점검 · 자리 정하기 · 단추 글', () => {
+    // 목록이 없으면 일곱 단계. 키가 약속과 다르거나 겹친 단계는 빼고, 번호 · 이름이 없으면 채움
+    assert.equal(C.stepList(), C.STEPS);
+    assert.equal(C.stepList([]), C.STEPS);
+    assert.equal(C.stepList([{ key: 'Bad Key' }]), C.STEPS, '하나도 안 남으면 일곱 단계');
+    const S = C.stepList([{ key: 'purpose', no: '1', name: '목적' }, { key: 'data', name: '측정' }, { key: 'data', name: '겹침' }, { key: '한글' }, { key: 'wrap', no: '끝' }]);
+    assert.deepEqual(S, [{ key: 'purpose', no: '1', name: '목적' }, { key: 'data', no: 2, name: '측정' }, { key: 'wrap', no: '끝', name: 'wrap' }]);
+    assert.deepEqual(C.nextLabels(1, S), { prev: { go: 'purpose', label: '← 이전: 1. 목적' }, next: { go: 'wrap', label: '다음: 끝. wrap →' } });
+    assert.deepEqual(C.nextLabels(0, [S[0]]), { prev: null, next: null }, '단계가 하나면 단추 없음');
+    assert.deepEqual(C.check({ steps: ['purpose', 'data', 'wrap'], blocks: [B('a', 'text', 'data')] }, T, S), []);
+    assert.match(C.check({ steps: ['purpose', 'data'], blocks: [] }, T, S)[0], /purpose · data · wrap 3개가 이 순서로/);
+    const r = C.arrange([B('tool', 'tool', 'data'), B('graph', 'chart', 'data'), B('note', 'text', 'wrap'), B('lost', 'text', 'theory')], null, T, S);
+    assert.deepEqual(Object.keys(r.steps), ['purpose', 'data', 'wrap'], '넘긴 단계만');
+    assert.deepEqual([r.steps.data.split, r.steps.data.main, r.steps.data.side, r.steps.wrap.top], [true, ['tool'], ['graph'], ['note']]);
+});
+
 test('블록 종류 더하기: 이름 모양 · 기본값 · 기본 둘(글 · 그림 칸, 측정 도구)', () => {
     assert.deepEqual([Kit.block('text').kind, Kit.block('text').side], ['optional', 'main']);
     assert.deepEqual([Kit.block('tool').kind, Kit.block('tool').side], ['must', 'main'], '측정 도구는 꼭 있는 블록');

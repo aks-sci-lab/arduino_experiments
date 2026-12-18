@@ -68,6 +68,7 @@
 | `docs/lab-maker-design.md` | 전체 통합 설계서 |
 | `js/lab-blocks-math.js` | 블록 종류 정의(`BLOCK_KINDS`), 안전 수식 평가(`evalFormula`, `evalFormulas`), 반복 오차(`groupRepeatStats`), 3방향 블록 비교(`planThreeWayMerge`, `applyThreeWayMerge`). *(PR #314에서 `blocksPromptGuide`, `applyPatchOps` 추가)* |
 | `js/lab-shell.js` · `css/lab-shell.css` | 블록 설계도(JSON) → 실제 실험 화면 조립 엔진 (`app.classLab`, `LabKit`, `LabChart`, `ReportAI`, Pico BLE · 휴대폰 센서 · 단일 HTML 내보내기). *(PR #314에서 버니어·사이언스큐브 드라이버 선택 추가)* |
+| `js/kit/frame.js` · `js/kit/blocks.js` | **실험 틀 · 기본 블록** (2026-12-18 부터 블록 실험의 뼈대). 머리 한 줄 · 단계 탭 · 이전/다음 단추 줄 · 두 칸 배치는 여기서 그린다. `js/lab-shell.js` 에 뼈대를 다시 만들지 않는다 (쓰는 법 `docs/kit.md`) |
 | `projects/block-lab.html` | 공식 블록 실험 실행기 (`?exp=<id>` 또는 PC 로컬 미리보기 `?local=<id>`) |
 | `data/experiments-manifest.json` | 공식 블록 실험 목록 및 버전(`1.0.0` 등) — 업데이트 감지의 기준 |
 | `data/experiments/*.json` | 공식 블록 실험 설계도 6종 (`vrocket`, `pendulum`, `thermal`, `malus`, `idealgas`, `freefall`) |

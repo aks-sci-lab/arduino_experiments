@@ -1,6 +1,8 @@
 /* 메뉴·블록 조립형 새 실험 틀 실행 엔진 (설계: docs/lab-maker-design.md Step 2)
    전역 이름: LabShell
-   - LabShell.mount(root, spec, opts) → { spec, classLab, steps, destroy }
+   - LabShell.mount(root, spec, opts) → { spec, classLab, steps, lab, destroy }
+   - 뼈대(머리 한 줄 · 단계 탭 · 이전/다음 단추 줄 · 두 칸 배치)는 실험 틀 LabKit.frame(js/kit/frame.js · blocks.js)이 그린다.
+     이 파일은 설계도의 메뉴 → 단계, 블록 → 틀의 블록(data-block · data-key)으로 옮겨 적고 블록 안을 채운다.
    - LabShell.exportHtml(spec, opts)  → 단일 HTML (공통 부품은 본체 주소 참조로 10~40KB 경량)
    - 고정 연결선 app.classLab (6개 명령):
        saveRun(run) · getRuns() · onRunsChange(fn) · getStage() · setSummary(obj) · setReportContext(fn)
@@ -36,6 +38,8 @@
             '<div class="wrap" id="lab-shell-root"></div>\n' +
             '<script src="' + esc(base + 'js/kit/popup.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/kit/runs.js') + '"></script>\n' +
+            '<script src="' + esc(base + 'js/kit/frame.js') + '"></script>\n' +
+            '<script src="' + esc(base + 'js/kit/blocks.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/pendulum-config.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/pendulum-cloud.js') + '"></script>\n' +
             '<script src="' + esc(base + 'js/lab-store.js') + '"></script>\n' +
@@ -81,13 +85,69 @@
             '</script></body></html>';
     }
 
-    // ---------- 실행 엔진 본체 ----------
+    // ---------- 실험 틀 잇기 ----------
+    // 블록 종류 → 틀의 블록 종류(type) · 넓은 가로 화면에서 설 자리(side) · 숨길 수 없는 블록(must)
+    //  - 한 단계에 오른쪽(side) 블록이 있으면 그 단계는 두 칸: 왼쪽에 측정 도구 · 판정, 오른쪽에 그래프
+    var FRAME_BLOCK = {
+        intro: { type: 'text' }, theory: { type: 'text' }, list: { type: 'text' }, custom: { type: 'text' },
+        vars: { type: 'text', must: true }, repeatStats: { type: 'text' },
+        stopwatch: { type: 'tool' }, tableInput: { type: 'tool' }, sensor: { type: 'tool' }, phoneSensor: { type: 'tool' },
+        runs: { type: 'runs' }, chart: { type: 'graph', side: 'side' }, report: { type: 'report' }
+    };
+    var KEY_RE = /^[a-z][a-z0-9-]{0,39}$/;
+    // 설계도의 메뉴 키 · 블록 번호(k) → 틀의 이름표(영문 소문자 · 숫자 · 붙임표, 겹치지 않게)
+    function frameKey(raw, used, fallback) {
+        var k = String(raw == null ? '' : raw);
+        if (!KEY_RE.test(k)) k = k.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^[^a-z]+/, '').replace(/-+$/, '').slice(0, 36) || fallback;
+        var base = k.slice(0, 36), out = k, n = 2;
+        while (used[out]) out = base + '-' + (n++);
+        used[out] = true;
+        return out;
+    }
+    // 예전에 내보낸 HTML 은 틀 파일(js/kit/frame.js · blocks.js)을 불러오지 않는다 → 이 파일이 있는 자리에서 틀을 불러온 뒤 그림
+    var selfSrc = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
+    function frameReady() {
+        var K = typeof window !== 'undefined' ? window.LabKit : null;
+        return !!(K && K.frame && K.block && K.block('graph'));
+    }
+    function loadFrame(done, fail) {
+        var base = selfSrc.replace(/js\/lab-shell\.js(?:[?#].*)?$/, '');
+        if (!selfSrc || base === selfSrc) { fail(); return; }
+        var files = (window.LabKit && window.LabKit.frame ? [] : ['js/kit/frame.js']).concat(['js/kit/blocks.js']);
+        (function next(i) {
+            if (i >= files.length) { if (frameReady()) done(); else fail(); return; }
+            var el = document.createElement('script');
+            el.src = base + files[i];
+            el.onload = function () { next(i + 1); };
+            el.onerror = fail;
+            document.head.appendChild(el);
+        })(0);
+    }
+
+    // ---------- 실행 엔진 ----------
+    // 틀이 이미 있으면 바로 그림(이 저장소의 페이지 · 새로 내보낸 HTML). 없으면 틀을 불러온 뒤 그리고, 돌려준 것은 그때 채움
     function mount(rootEl, rawSpec, opts) {
         if (!rootEl || typeof document === 'undefined') return null;
+        if (frameReady()) return mountNow(rootEl, rawSpec, opts);
+        var real = null, dead = false;
+        var handle = { spec: null, classLab: null, steps: null, lab: null, destroy: function () { dead = true; if (real) real.destroy(); } };
+        rootEl.innerHTML = '<p class="note">⏳ 화면 부품을 불러오는 중…</p>';
+        loadFrame(function () {
+            if (dead) return;
+            real = mountNow(rootEl, rawSpec, opts);
+            handle.spec = real.spec; handle.classLab = real.classLab; handle.steps = real.steps; handle.lab = real.lab;
+        }, function () {
+            rootEl.innerHTML = '<div class="card"><h2>실험을 열지 못했어요</h2><p class="note">화면 부품(실험 틀)을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p></div>';
+        });
+        return handle;
+    }
+    function mountNow(rootEl, rawSpec, opts) {
         opts = opts || {};
         var spec = JSON.parse(JSON.stringify(rawSpec || M.defaultSpec()));
         var menus = (spec.menus || []).filter(function (m) { return m && m.enabled !== false; });
         if (!menus.length) menus = M.defaultSpec().menus;
+        var usedSteps = {}, usedKeys = { 'ls-summary': true, 'ls-share': true };
+        menus = menus.map(function (m, i) { return Object.assign({}, m, { key: frameKey(m.key, usedSteps, 'step' + (i + 1)) }); });
         var preview = !!opts.preview;
         var storageKey = 'lab-shell-runs:' + (spec.id || 'exp');
 
@@ -172,23 +232,15 @@
         window.addEventListener('message', onFrameMsg);
         cleanups.push(function () { window.removeEventListener('message', onFrameMsg); });
 
-        // ---------- 기본 껍데기 조립 ----------
-        var showBack = !preview && opts.backHref !== false;
-        var navHtml = menus.length > 1 ? '<nav class="steps" role="tablist" aria-label="실험 단계">' +
-            menus.map(function (m, i) {
-                return '<button role="tab" data-step="' + esc(m.key) + '"><b>' + esc(m.no || (i + 1)) + '</b><span>' + esc(m.label) + '</span></button>';
-            }).join('') + '</nav>' : '';
-        rootEl.innerHTML =
-            (showBack ? '<a class="back" href="' + esc(opts.backHref || '../index.html') + '">← 메인 페이지</a>' : '') +
-            '<div class="ls-head"><h1>' + esc((spec.icon || '🧪') + ' ' + (spec.title || '과학 실험')) +
-            (spec.subtitle ? ' <span class="ls-tag">' + esc(spec.subtitle) + '</span>' : '') + '</h1></div>' +
-            '<div id="class-bar-mount"></div>' +
-            (spec.summary ? '<p class="note">' + esc(spec.summary) + '</p>' : '') +
-            navHtml +
-            '<div class="ls-panels"></div>' +
-            '<div id="share-mount"></div>';
-
-        var panelsHost = rootEl.querySelector('.ls-panels');
+        // ---------- 뼈대에 적을 것 (틀이 읽어 머리 · 단계 탭 · 단추 줄 · 두 칸을 그림) ----------
+        if (rootEl._kitFrame && rootEl._kitFrame.destroy) rootEl._kitFrame.destroy();   // 같은 자리에 다시 그릴 때(제작기 미리보기)
+        rootEl.classList.remove('wrap');   // 폭 · 여백은 틀이 정함
+        rootEl.innerHTML = '';
+        var h1 = document.createElement('h1');
+        h1.textContent = (spec.icon || '🧪') + ' ' + (spec.title || '과학 실험');
+        rootEl.appendChild(h1);
+        var panelsHost = rootEl;
+        var frameBlocks = {}, afterFrame = [], reportEl = null, shareMount = null;
 
         // ---------- 블록별 렌더러 ----------
         function condInputsHtml(conds, prefix) {
@@ -225,10 +277,16 @@
         }
 
         function renderBlock(container, b, menu) {
+            var fb = FRAME_BLOCK[b.type] || FRAME_BLOCK.custom;
             var wrap = document.createElement('div');
             wrap.className = 'ls-block';
             wrap.dataset.blockKey = b.k || '';
             wrap.dataset.blockType = b.type;
+            var key = frameKey(b.k, usedKeys, menu.key + '-b' + (container.children.length + 1));
+            wrap.setAttribute('data-block', fb.type);
+            wrap.setAttribute('data-key', key);
+            if (fb.side) wrap.setAttribute('data-side', fb.side);
+            if (fb.must) wrap.setAttribute('data-must', '');
             container.appendChild(wrap);
 
             if (b.type === 'intro') {
@@ -244,6 +302,8 @@
             }
             if (b.type === 'theory') {
                 var cards = Array.isArray(b.cards) && b.cards.length ? b.cards : [{ title: b.heading || '이론', body: b.body || '', formula: b.formula || '' }];
+                // 카드가 둘 이상이고 탭 이름이 있으면 작은 탭으로 나눠 봄 (LabUI.autoSubtabs 가 이 블록 안에서 만듦)
+                if (cards.filter(function (c) { return c && c.tab; }).length > 1) wrap.setAttribute('data-subtabs', (menu.label || '이론') + ' 나눠 보기');
                 wrap.innerHTML = cards.map(function (c) {
                     return '<div class="card"' + (c.tab ? ' data-subtab="' + esc(c.tab) + '"' : '') + '>' +
                         '<h2>' + esc(c.title || '이론') + '</h2>' +
@@ -566,14 +626,12 @@
                 return;
             }
             if (b.type === 'runs') {
-                var host = document.createElement('div');
-                wrap.appendChild(host);
                 var valKeyR = b.valueKey || ((spec.fields && spec.fields[0] && spec.fields[0].key) || 'value');
                 var valField = (spec.fields || []).filter(function (f) { return f.key === valKeyR; })[0] || { label: valKeyR, unit: '' };
-                if (window.LabKit && window.LabKit.runs) {
+                {
                     var cols = (spec.conditions || []).map(function (c) { return { label: c.label, get: function (r) { return r.conditions[c.key] != null ? r.conditions[c.key] : ''; } }; })
                         .concat((spec.fields || []).map(function (f) { return { label: f.label, get: function (r) { return r.values[f.key] != null ? r.values[f.key] : ''; } }; }));
-                    var listCtl = window.LabKit.runs(host, {
+                    frameBlocks[key] = {
                         title: b.heading || '저장한 회차',
                         empty: b.empty || '아직 저장한 회차가 없어요. 위에서 측정하면 여기에 쌓여요.',
                         name: function (r, i) { return (i + 1) + '회차'; },
@@ -600,21 +658,25 @@
                             return function () { runs = prev; ownRunsChanged(); };
                         },
                         csv: cols.length ? { file: spec.id || 'lab-runs', columns: cols } : null
+                    };
+                    afterFrame.push(function (lab) {
+                        var listCtl = lab.block(key) && lab.block(key).part;
+                        if (!listCtl) return;
+                        cleanups.push(classLab.onRunsChange(function (list) { listCtl.set(list); }));
+                        cleanups.push(function () { listCtl.destroy(); });
                     });
-                    cleanups.push(classLab.onRunsChange(function (list) { listCtl.set(list); }));
-                    cleanups.push(function () { listCtl.destroy(); });
                 }
                 return;
             }
             if (b.type === 'chart') {
-                wrap.innerHTML = '<div class="card"><h2>' + esc(b.heading || '📈 실험 그래프') + '</h2><div class="ls-chart-wrap"><canvas></canvas></div><p class="note" data-ch-info></p></div>';
-                var cv = wrap.querySelector('canvas'), infoEl = wrap.querySelector('[data-ch-info]');
+                wrap.innerHTML = '<div class="card"><h2>' + esc(b.heading || '📈 실험 그래프') + '</h2><div data-graph-spot></div><p class="note" data-ch-info></p></div>';
+                var graph = null, infoEl = wrap.querySelector('[data-ch-info]');
                 var xKey = b.xKey || ((spec.conditions && spec.conditions[0] && spec.conditions[0].key) || '');
                 var yKey = b.yKey || ((spec.fields && spec.fields[0] && spec.fields[0].key) || '');
                 var xMeta = (spec.conditions || []).concat(spec.fields || []).filter(function (f) { return f.key === xKey; })[0] || { label: xKey || '회차', unit: '' };
                 var yMeta = (spec.fields || []).concat(spec.conditions || []).filter(function (f) { return f.key === yKey; })[0] || { label: yKey || '값', unit: '' };
                 function drawChart(list) {
-                    if (!window.LabChart) return;
+                    if (!graph) return;
                     var pts = [];
                     list.forEach(function (r, idx) {
                         var x = xKey ? (r.conditions[xKey] != null ? Number(r.conditions[xKey]) : Number(r.values[xKey])) : (idx + 1);
@@ -631,7 +693,7 @@
                             fitText = '직선 맞춤: 기울기 ' + f.slope.toFixed(3) + ' · 절편 ' + f.intercept.toFixed(3) + ' · R² = ' + f.r2.toFixed(3);
                         }
                     }
-                    window.LabChart.draw(cv, {
+                    graph.draw({
                         x: { label: xMeta.label + (xMeta.unit ? ' (' + xMeta.unit + ')' : '') },
                         y: { label: yMeta.label + (yMeta.unit ? ' (' + yMeta.unit + ')' : ''), zero: b.zero !== false },
                         series: series, legend: true, empty: '측정 회차를 저장하면 그래프가 그려져요.',
@@ -639,7 +701,10 @@
                     });
                     infoEl.textContent = fitText;
                 }
-                cleanups.push(classLab.onRunsChange(drawChart));
+                afterFrame.push(function (lab) {
+                    graph = lab.block(key) && lab.block(key).part;
+                    cleanups.push(classLab.onRunsChange(drawChart));
+                });
                 return;
             }
             if (b.type === 'repeatStats') {
@@ -667,7 +732,7 @@
                 return;
             }
             if (b.type === 'report') {
-                wrap.innerHTML = '<div id="report-ai"></div>';
+                if (!reportEl) { reportEl = wrap; wrap.id = 'report-ai'; }   // 보고서는 하나 (7. 결론)
                 return;
             }
             if (b.type === 'custom') {
@@ -685,30 +750,44 @@
             }
         }
 
-        menus.forEach(function (m, idx) {
+        // 설계도에 없는 칸 둘도 블록으로 적음(틀은 단계 밖에 있는 것의 자리를 모름): 한 줄 소개 = 첫 단계 맨 위, 조 공유 칸 = 회차 목록이 있는 단계 맨 아래
+        function extraBlock(sec, key, cls, first) {
+            var d = document.createElement('div');
+            d.className = 'ls-block ' + cls;
+            d.setAttribute('data-block', 'text'); d.setAttribute('data-key', key); d.setAttribute('data-side', 'wide');
+            if (first) sec.insertBefore(d, sec.firstChild); else sec.appendChild(d);
+            return d;
+        }
+        var secs = [], runsSec = null;
+        menus.forEach(function (m) {
             var sec = document.createElement('section');
-            sec.className = 'step-panel';
-            sec.dataset.step = m.key;
-            if (idx > 0 && menus.length > 1) sec.hidden = true;
-            if ((m.blocks || []).some(function (b) { return b.type === 'theory' && Array.isArray(b.cards) && b.cards.length > 1; })) {
-                sec.setAttribute('data-subtabs', m.label + ' 나눠 보기');
-            }
+            sec.setAttribute('data-step', m.key);
             panelsHost.appendChild(sec);
             (m.blocks || []).forEach(function (b) { renderBlock(sec, b, m); });
-            if (idx < menus.length - 1 && menus.length > 1) {
-                var nxt = menus[idx + 1];
-                var nextDiv = document.createElement('div');
-                nextDiv.className = 'step-next';
-                nextDiv.innerHTML = '<button type="button" data-go="' + esc(nxt.key) + '">다음: ' + esc((nxt.no || (idx + 2)) + '. ' + nxt.label) + ' →</button>';
-                sec.appendChild(nextDiv);
-            }
+            if (!runsSec && (m.blocks || []).some(function (b) { return b && b.type === 'runs'; })) runsSec = sec;
+            secs.push(sec);
         });
+        if (spec.summary || spec.subtitle) {
+            extraBlock(secs[0], 'ls-summary', 'ls-summary', true).innerHTML = '<p class="note">' +
+                (spec.subtitle ? '<span class="ls-tag">' + esc(spec.subtitle) + '</span> ' : '') + esc(spec.summary || '') + '</p>';
+        }
+        if (!preview) {
+            shareMount = document.createElement('div');
+            shareMount.id = 'share-mount';
+            extraBlock(runsSec || secs[secs.length - 1], 'ls-share', 'ls-share', false).appendChild(shareMount);
+        }
 
-        // ---------- 공통 부품 연결 (LabUI · ClassShare · ReportAI) ----------
-        var steps = null;
-        if (window.LabUI && window.LabUI.initSteps && menus.length > 1) {
-            var is7 = menus.map(function (m) { return m.key; }).join() === 'purpose,theory,materials,procedure,data,result,conclusion';
-            steps = window.LabUI.initSteps({
+        // ---------- 틀 그리기 + 공통 부품 연결 (수업 연결 ClassShare → 단계 탭 LabUI → 보고서 ReportAI, 틀이 이 순서로 부름) ----------
+        var is7 = menus.map(function (m) { return m.key; }).join() === 'purpose,theory,materials,procedure,data,result,conclusion';
+        var blockExpKey = 'custom:blk_' + (String(spec.id || 'block').replace(/^custom:(?:blk_)?/, '').replace(/[^A-Za-z0-9_-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'block');
+        var inClass = !!new URLSearchParams(location.search).get('c');
+        var repCfg = spec.report || {};
+        var lab = window.LabKit.frame({
+            root: rootEl, exp: blockExpKey,
+            home: preview || opts.backHref === false ? false : (opts.backHref || '../index.html'),
+            embed: preview,
+            steps: {
+                list: menus.map(function (m, i) { return { key: m.key, no: m.no || (i + 1), name: m.label || m.key }; }),
                 key: 'block-lab:' + (spec.id || 'exp'),
                 flows: is7 && (spec.layout === 'steps' || spec.layout === 'hd'),
                 defaultFlow: spec.defaultFlow || 'report',
@@ -717,18 +796,10 @@
                     if (share && share.stepChanged) share.stepChanged();
                     notifyRuns();
                 }
-            });
-        }
-        if (window.LabUI && window.LabUI.initSubtabs) window.LabUI.initSubtabs();
-
-        var blockExpKey = 'custom:blk_' + (String(spec.id || 'block').replace(/^custom:(?:blk_)?/, '').replace(/[^A-Za-z0-9_-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'block');
-
-        if (!preview && window.ClassShare && window.ClassShare.init) {
-            var inClass = !!new URLSearchParams(location.search).get('c');
-            share = window.ClassShare.init({
-                exp: blockExpKey,
-                barMount: '#class-bar-mount',
-                shareMount: '#share-mount',   // 수업 없이 연 화면에서는 ClassShare 가 조 공유 칸을 숨김
+            },
+            blocks: frameBlocks,
+            share: !preview && window.ClassShare && window.ClassShare.init ? {
+                shareMount: shareMount,       // 수업 없이 연 화면에서는 ClassShare 가 조 공유 칸을 숨김
                 autoSendOnSave: inClass,      // 수업이면 회차를 저장·지울 때 저절로 선생님·조원에게 보냄
                 incomingCount: function () { return incomingRuns.length; },
                 clearIncoming: inClass ? function () { incomingRuns = []; notifyRuns(); } : null,
@@ -748,14 +819,9 @@
                 },
                 getStep: function () { return curStage; },
                 getPoints: function () { return runs.length; }
-            });
-        }
-
-        if (!preview && window.ReportAI && window.ReportAI.init && rootEl.querySelector('#report-ai')) {
-            var repCfg = spec.report || {};
-            window.ReportAI.init({
-                exp: blockExpKey,
-                mount: '#report-ai',
+            } : null,
+            report: !preview && reportEl && window.ReportAI && window.ReportAI.init ? {
+                mount: reportEl,
                 sections: repCfg.sections || window.ReportAI.DEFAULT_SECTIONS,
                 vars: repCfg.vars || null,
                 getContext: function () {
@@ -767,12 +833,17 @@
                     customFrames.forEach(function (cf) { if (cf.reportText) lines.push(cf.reportText); });
                     return lines.join('\n');
                 }
-            });
-        }
+            } : null
+        });
+        share = lab.share;
+        afterFrame.forEach(function (fn) { try { fn(lab); } catch (e) { /* 블록 하나가 실패해도 나머지는 그대로 */ } });
 
         return {
-            spec: spec, classLab: classLab, steps: steps,
-            destroy: function () { cleanups.forEach(function (fn) { try { fn(); } catch (e) { /* 무시 */ } }); }
+            spec: spec, classLab: classLab, steps: lab.stepper, lab: lab,
+            destroy: function () {
+                cleanups.forEach(function (fn) { try { fn(); } catch (e) { /* 무시 */ } });
+                lab.destroy();
+            }
         };
     }
 

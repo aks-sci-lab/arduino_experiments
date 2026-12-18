@@ -1,6 +1,7 @@
 /* 메뉴·블록 조립형 새 실험 틀 스타일 (css/lab-base.css 변수만 사용, 375px·44px·화면 계약 준수) */
-.ls-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
-.ls-head h1{margin:0;font-size:1.25rem;line-height:1.25;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* 뼈대(머리 한 줄 · 단계 탭 · 이전/다음 단추 줄 · 두 칸)는 실험 틀이 그림 — css/kit.css 의 '실험 틀'. 여기는 블록 안 모양만 */
+.ls-summary .note{margin:0;line-height:1.6}
+.ls-share:not(:has(#share-mount > :not([hidden]))){display:none}
 .ls-tag{font-size:.76rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--c-bg,#eef3f8);color:var(--c-primary,#1565c0);border:1px solid var(--c-line,#d8e0ea)}
 .ls-block{margin:10px 0}
 .ls-ask{background:var(--c-bg,#f4f8fc);border-left:4px solid var(--c-primary,#1565c0);padding:10px 12px;border-radius:8px;margin:8px 0;word-break:keep-all}
@@ -19,14 +20,12 @@
 .ls-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--c-line,#cbd2d9);background:var(--c-card,#fff);color:var(--c-text,#1f2933);font:inherit;font-weight:600;cursor:pointer}
 .ls-btn.primary{background:var(--c-primary,#1565c0);border-color:var(--c-primary,#1565c0);color:#fff}
 .ls-btn.good{background:var(--c-good,#2e7d32);border-color:var(--c-good,#2e7d32);color:#fff}
-.ls-chart-wrap{width:100%;max-width:100%;overflow:hidden}
-.ls-chart-wrap canvas{display:block;width:100%;height:260px}
 .ls-verdict{padding:10px 12px;border-radius:10px;font-weight:600;margin:8px 0;background:var(--c-bg,#f4f6f8);border:1px solid var(--c-line,#d8e0ea)}
 .ls-verdict.clear{background:#e8f5e9;border-color:#a5d6a7;color:#1b5e20}
 .ls-verdict.overlap{background:#fff8e1;border-color:#ffe082;color:#795548}
 .ls-tbl-wrap{overflow-x:auto;max-width:100%}
 .ls-tbl{width:100%;border-collapse:collapse;font-size:.88rem}
-.ls-tbl th,.ls-tbl td{border:1px solid var(--c-line,#d8e0ea);padding:6px 8px;text-align:center}
+.ls-tbl th,.ls-tbl td{border:1px solid var(--c-line,#d8e0ea);padding:6px 8px;text-align:center;white-space:nowrap}
 .ls-tbl th{background:var(--c-bg,#f4f6f8)}
 .ls-custom-frame{width:100%;min-height:220px;border:1px solid var(--c-line,#d8e0ea);border-radius:10px;background:#fff;display:block}
 .ls-meter{font-size:1.7rem;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:6px 0}
