@@ -1,9 +1,11 @@
-/* 공통 부품 (리빌딩 1단계, 2026-12-11) — 팝업 · 알림 · 끌어 놓기 · 회차 목록
-   쓰는 법은 docs/kit.md, 동작은 js/kit/popup.js · js/kit/drag.js · js/kit/runs.js. 색·글꼴·간격은 css/lab-base.css 변수만 쓴다.
+/* 공통 부품 (리빌딩 1단계, 2026-12-11) — 팝업 · 알림 · 끌어 놓기 · 회차 목록 · 실험 틀 · 기본 블록
+   쓰는 법은 docs/kit.md, 동작은 js/kit/popup.js · js/kit/drag.js · js/kit/runs.js · js/kit/frame.js · js/kit/blocks.js. 색·글꼴·간격은 css/lab-base.css 변수만 쓴다.
    - 팝업: 아래에서 올라오는 창(넓은 화면에서는 가운데에 뜨는 창). 고르기 · 확인 · 입력 (브라우저 기본 알림 창 대신)
    - 알림: 아래에 잠깐 보이는 한 줄. 결과를 알려 주고, 지운 것은 '되돌리기' 단추로 되살림. 누르면 바로 닫힘
    - 끌어 놓기: 손잡이나 카드를 잡고 끌어 순서를 바꾸거나 다른 칸으로 옮김
-   - 회차 목록: 저장한 회차를 옆으로 넘기는 카드 줄. 누르면 자세히(팝업), ⋯ 더 보기에서 CSV · 모두 지우기 */
+   - 회차 목록: 저장한 회차를 옆으로 넘기는 카드 줄. 누르면 자세히(팝업), ⋯ 더 보기에서 CSV · 모두 지우기
+   - 실험 틀: 보고서 실험의 뼈대(머리 한 줄 · 단계 탭 · 이전 · 다음 단추 줄). 틀을 쓰는 페이지(.kit-lab)에만 걸림
+   - 기본 블록: 틀 안에 놓는 측정 표 · 우리 조 점검 · 그래프 칸 (물음 칸 · 변인 카드 · 보고서는 css/report-ai.css) */
 
 /* ---------- 팝업 ---------- */
 html.kit-open { overflow: hidden; }   /* 팝업이 떠 있는 동안 뒤 화면은 움직이지 않음 */
@@ -189,6 +191,132 @@ html.kit-drag-on, html.kit-drag-on * { cursor: grabbing !important; -webkit-user
 .kit-facts dt { color: var(--c-muted, #5f6b7a); overflow-wrap: anywhere; }
 .kit-facts dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .kit-file { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+
+/* ---------- 실험 틀 (js/kit/frame.js) ----------
+   머리 한 줄(← 메인 · 제목 · 보내기 상태 · 내 자리) → 단계 탭(옆으로 넘기는 알약 줄) → 단계 내용(블록) → 이전 · 다음 단추 줄(늘 화면 아래).
+   틀이 만든 nav.steps · .step-panel · .step-next · .lab-split 은 css/lab-base.css 의 규칙 위에 모양만 덧씌운다. */
+html.kit-framed { --kit-notice-bottom: 84px; }   /* 알림은 이전 · 다음 단추 줄 위에 */
+html.kit-framed .cs-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }   /* 수업의 '아직 잠겨 있어요' 알림도 단추 줄 위에 (css/class-share.css) */
+.kit-lab {
+    box-sizing: border-box; width: 100%; max-width: var(--w-step, 860px); min-height: 100vh; min-height: 100dvh; margin: 0 auto;
+    padding: var(--sp-1, 4px) var(--sp-4, 16px) 0; display: flex; flex-direction: column;
+}
+/* 머리 한 줄: 제목은 한 줄로 줄이고(…), 좁은 화면에서 '진행 방법' 고르기만 아랫줄로 내려감 */
+.kit-lab > .kit-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1, 4px) var(--sp-2, 8px); min-height: 48px; margin: 0 0 var(--sp-1, 4px); }
+.kit-lab > .kit-head > h1 { flex: 1 1 160px; min-width: 0; margin: 0; font-size: clamp(1.125rem, 1rem + .6vw, var(--fs-h1, 1.375rem)); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kit-lab > .kit-head > a.kit-back {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: 0 0 0 -8px; padding: 0 8px;
+    border-radius: 22px; color: var(--c-text, #1f2933); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.kit-lab > .kit-head > a.kit-back:hover { background: var(--c-fill, #f1f3f5); color: var(--c-primary, #1565c0); }
+.kit-back-arrow { font-size: 1.25rem; line-height: 1; }
+@media (max-width: 639px) { .kit-back-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.kit-head-slot { flex: none; display: flex; align-items: center; gap: var(--sp-2, 8px); min-height: 44px; margin: 0; }
+.kit-head-slot:empty, .kit-bar:empty { display: none; }
+.kit-head-status { color: var(--c-ok-text, #1e6b34); font-size: var(--fs-sm, .875rem); font-weight: 600; white-space: nowrap; }
+.kit-lab > .kit-head > .flow-pick { flex: 0 0 auto; margin: 0; }
+/* 좁은 화면: 머리는 늘 한 줄. 진행 방법은 지금 고른 것 하나만 알약으로 보이고 누르면 팝업에서 고름(js/kit/frame.js), 보내기 상태는 자리가 모자라면 줄임(…) */
+@media (max-width: 639px) {
+    .kit-lab > .kit-head { flex-wrap: nowrap; }
+    .kit-lab > .kit-head > h1 { flex: 1 1 0; }
+    .kit-lab > .kit-head > .kit-head-status { flex: 0 1 auto; min-width: 0; }
+    .kit-lab > .kit-head > .kit-head-status > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .kit-lab > .kit-head > .flow-pick { flex-wrap: nowrap; }
+    .kit-lab > .kit-head > .flow-pick .flow-pick-label, .kit-lab > .kit-head > .flow-pick button[aria-pressed="false"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .kit-lab > .kit-head > .flow-pick button[aria-pressed="true"] { min-height: 44px; padding: 0 12px; border-radius: 22px; background: var(--c-card, #fff); border-color: var(--c-line, #e3e7ec); color: var(--c-text, #1f2933); font-weight: 600; white-space: nowrap; }
+    .kit-lab > .kit-head > .flow-pick button[aria-pressed="true"]::after { content: " ▾"; color: var(--c-muted, #5f6b7a); }
+}
+/* 단계 탭: 한 줄 알약. 화면보다 길면 탭 줄만 옆으로 넘김(페이지는 옆으로 움직이지 않음) */
+.kit-lab > nav.kit-steps {
+    display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin: 0 calc(-1 * var(--sp-4, 16px)) var(--sp-2, 8px); padding: 6px var(--sp-4, 16px);
+}
+.kit-lab > nav.kit-steps::-webkit-scrollbar { display: none; }
+.kit-lab > nav.kit-steps button {
+    flex: 1 0 auto; min-height: 44px; padding: 0 14px; gap: 6px; border-radius: 22px;
+    font-size: .9375rem; font-weight: 600; white-space: nowrap;
+}
+.kit-lab > nav.kit-steps button b { width: auto; min-width: 0; height: auto; background: none; font-size: inherit; color: inherit; }
+.kit-lab > nav.kit-steps button.done:not([aria-selected="true"]) { background: var(--c-primary-soft, #eef5ff); border-color: var(--c-primary-soft, #eef5ff); color: var(--c-primary-dark, #0d47a1); }
+.kit-lab > nav.kit-steps button.done:not([aria-selected="true"]) b { background: none; color: inherit; }
+.kit-lab > nav.kit-steps button.done:not([aria-selected="true"]) b::before { font-size: .875rem; }
+.kit-lab > nav.kit-steps button[aria-selected="true"] { font-weight: 700; }
+.kit-lab > nav.kit-steps button[aria-selected="true"] b { background: none; color: inherit; }
+/* 단계 내용: 화면 높이를 채워서 단추 줄이 아래에 붙음. 블록 사이 간격은 틀이 정함 */
+.kit-lab > .step-panel { flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; }
+.kit-lab .kit-block { min-width: 0; margin-top: 0; margin-bottom: var(--sp-3, 12px); }
+.kit-lab :where(.card) { background: var(--c-card, #fff); border-radius: var(--r-card, 10px); padding: var(--sp-3, 12px) var(--sp-4, 16px); box-shadow: var(--shadow, 0 2px 6px rgba(0, 0, 0, .08)); }
+.kit-lab .card > :first-child { margin-top: 0; }
+.kit-lab .card > :last-child { margin-bottom: 0; }
+.kit-lab :where(h2) { margin: var(--sp-4, 16px) 0 var(--sp-2, 8px); font-size: var(--fs-h2, 1.125rem); line-height: 1.35; }
+.kit-off { display: none; }
+/* 기본 블록 (js/kit/blocks.js): 물음 칸 · 변인 카드 · 견주기 · 보고서는 보고서 부품이 안을 채움 → 간격은 블록 하나만큼만 */
+.kit-lab .kit-block[data-rai-slot] > .rai-inline, .kit-lab .kit-block[data-block="report"].rai { margin: 0; }
+.kit-lab .kit-block[data-rai-slot]:not(:has(> :not([hidden]))) { display: none; }   /* 지금 진행 방법에 없는 물음 칸은 자리도 차지하지 않음 */
+.kit-lab .kit-block[data-rai-compare]:empty { display: none; }
+/* 측정 표: 좁은 화면에서는 표만 옆으로 넘김. 숫자 칸은 오른쪽 맞춤 · 같은 폭 숫자 */
+.kit-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.kit-table-wrap:focus-visible { outline: 3px solid var(--c-primary, #1565c0); outline-offset: 2px; }
+.kit-table { width: 100%; border-collapse: collapse; font-size: var(--fs-base, 1rem); }
+.kit-table th, .kit-table td { padding: 10px 12px; border-bottom: 1px solid var(--c-line, #e3e7ec); text-align: left; vertical-align: top; line-height: 1.4; }
+.kit-table thead th { color: var(--c-muted, #5f6b7a); font-size: var(--fs-sm, .875rem); font-weight: 600; white-space: nowrap; }
+.kit-table tbody th { font-weight: 600; }
+.kit-table .kit-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kit-table tbody tr:last-child > * { border-bottom: 0; }
+.kit-table tr[data-state="ok"] > * { background: var(--c-ok-bg, #e6f4ea); }
+.kit-table tr[data-state="warn"] > * { background: var(--c-warn-bg, #fff3cd); }
+.kit-table tr[data-state="bad"] > * { background: var(--c-err-bg, #fdecea); }
+.kit-table td.kit-table-empty { padding: 14px 4px; color: var(--c-muted, #5f6b7a); }
+/* 우리 조 점검: 왼쪽 색 띠로 상태를 알림 (색만으로 알리지 않게 글에 ✅ ⚠ 를 함께 씀) */
+.kit-check { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.kit-check[hidden] { display: none; }
+.kit-check > li { padding: 8px 12px; border-left: 4px solid var(--c-line, #e3e7ec); border-radius: var(--r-ctl, 6px); background: var(--c-fill, #f1f3f5); line-height: 1.5; overflow-wrap: anywhere; }
+.kit-check > li[data-state="ok"] { border-left-color: var(--c-success, #1e7e34); background: var(--c-ok-bg, #e6f4ea); }
+.kit-check > li[data-state="warn"] { border-left-color: #b7791f; background: var(--c-warn-bg, #fff3cd); }
+.kit-check > li[data-state="bad"] { border-left-color: var(--c-danger, #c62828); background: var(--c-err-bg, #fdecea); }
+.kit-check-note { display: block; color: var(--c-muted, #5f6b7a); font-size: var(--fs-sm, .875rem); }
+.kit-graph { min-width: 0; }
+/* 높이: 화면 높이의 0.42배, 240px 보다 작지 않고 460px 보다 크지 않게 (정해 두지 않으면 폰에서 150px 로 작아지고 넓은 화면에서는 폭의 절반으로 커짐) */
+.kit-graph > canvas { display: block; width: 100%; height: clamp(240px, 42vh, 460px); }
+/* 단추 기본 모양 (실험마다 따로 그리지 않게). 종류가 정해진 단추(탭 · 고르기 · 부품)는 자기 규칙이 이김 */
+:where(.kit-lab) button {
+    padding: 0 var(--sp-4, 16px); border: 1px solid transparent; border-radius: var(--r-ctl, 6px);
+    background: var(--c-primary, #1565c0); color: #fff; font-size: var(--fs-base, 1rem); font-weight: 600; cursor: pointer;
+}
+:where(.kit-lab) button:hover:not(:disabled) { background: var(--c-primary-dark, #0d47a1); }
+:where(.kit-lab) button.secondary { background: var(--c-card, #fff); border-color: var(--c-line, #e3e7ec); color: var(--c-text, #1f2933); }
+:where(.kit-lab) button.secondary:hover:not(:disabled) { background: var(--c-fill, #f1f3f5); }
+:where(.kit-lab) button:disabled { opacity: .5; }
+/* 이전 · 다음 단추 줄: 내용이 짧아도 길어도 화면 아래 같은 자리 (주 단추는 오른쪽) */
+.kit-lab > .step-panel > .step-next {
+    position: sticky; bottom: 0; z-index: 9; flex-wrap: nowrap; gap: var(--sp-3, 12px);
+    margin: auto calc(-1 * var(--sp-4, 16px)) 0; padding: 10px var(--sp-4, 16px) calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--c-bg, #f4f6f8); border-top: 1px solid var(--c-line, #e3e7ec);
+}
+.kit-lab > .step-panel > .step-next button {
+    flex: 0 1 auto; min-width: 44px; min-height: 48px; padding: 0 20px; border-radius: 24px;
+    font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kit-lab > .step-panel > .step-next button:not(.secondary) { flex: 0 0 auto; margin-left: auto; }
+.kit-lab > .step-panel > .step-next button.secondary { margin-left: 0; font-weight: 600; }   /* 이전 단추는 마지막 단계에서도 왼쪽 */
+@media (max-width: 479px) { .kit-lab > .step-panel > .step-next button { padding: 0 14px; font-size: .9375rem; } }
+/* 다른 화면 안에 넣은 틀(embed: true — 블록 실험 제작기의 미리보기): 화면 높이를 채우지 않고, 단추 줄은 제자리 */
+.kit-lab.kit-embed, .kit-lab.kit-embed > .step-panel { min-height: 0; }
+.kit-lab.kit-embed > .step-panel > .step-next { position: static; margin-top: var(--sp-3, 12px); }
+/* 넣은 칸이 좁으면(미리보기를 폰 · 태블릿 폭으로 볼 때) 두 칸을 한 칸으로 — 화면 폭이 아니라 그 칸의 폭으로 정함 */
+.kit-lab.kit-embed { container-type: inline-size; }
+@container (max-width: 999px) {
+    .kit-embed .lab-split { display: block; }
+    .kit-embed .lab-side { position: static; max-height: none; overflow: visible; }
+}
+/* 발표 보기(교사 화면 안)와 인쇄: 화면 높이를 채우지 않고, 단추 줄은 제자리 */
+html.lab-present .kit-lab, html.lab-present .kit-lab > .step-panel { min-height: 0; display: block; }
+html.lab-present .kit-lab > .kit-head { display: none; }
+html.lab-present .kit-lab > .step-panel > .step-next { position: static; }
+@media print {
+    .kit-lab, .kit-lab > .step-panel { min-height: 0; display: block; }
+    .kit-lab > .kit-head > a.kit-back, .kit-lab > nav.kit-steps, .kit-lab > .step-panel > .step-next { display: none; }
+}
 
 @keyframes kit-new { from { border-color: var(--c-primary, #1565c0); background: var(--c-primary-soft, #eef5ff); } }
 @keyframes kit-up { from { transform: translateY(100%); } to { transform: translateY(0); } }

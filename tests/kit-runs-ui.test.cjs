@@ -25,7 +25,7 @@ const shot = async (page, dev, name) => {
 const BODY = `<style>.t-card{background:var(--c-card);border:1px solid var(--c-line);border-radius:14px;padding:12px 16px;margin:12px 0}</style>
 <section class="t-card"><div id="runs"></div></section>`;
 
-// o: { n(처음 회차 수, 기본 5), other(마지막 회차는 같은 조 다른 기기 것 — 지울 수 없음), noCsv, noClear, lateFill(만든 뒤에 채움) }
+// o: { n(처음 회차 수, 기본 5), other(마지막 회차는 같은 조 다른 기기 것 — 지울 수 없음), noCsv, noClear, lateFill(만든 뒤에 채움), csvMine(CSV 에는 내 회차만) }
 const setup = (page, o) => page.evaluate(o => {
     const seed = [[20, 31.2], [20, 29.8], [20, 30.5], [40, 17.9], [40, 18.6]];
     const mk = (i, temp, t) => ({ id: 'r' + i, temp, t, mine: true });
@@ -54,6 +54,7 @@ const setup = (page, o) => page.evaluate(o => {
             return add.length;
         },
     };
+    if (o.csvMine && opt.csv) opt.csv.items = () => window.__runs.filter(r => r.mine);
     if (!o.lateFill) opt.items = window.__runs;
     window.__list = window.LabKit.runs(document.getElementById('runs'), opt);
     // 내려받기를 가로채 파일 이름과 내용을 적어 둠 (진짜 파일은 만들지 않음)
@@ -267,6 +268,23 @@ test('CSV: 내려받은 파일은 엑셀이 읽는 모양(BOM · 첫 줄 이름)
         assert.match(await notice(page), /넣을 회차가 없어요/);
         assert.equal((await cards(page)).length, 4);
         assert.deepEqual(await page.evaluate(() => window.__calls), ['import 3조.csv no|temp_C|t_s', 'import 다른 실험.csv time|value', 'import 빈 파일.csv no|temp_C|t_s']);
+        assert.deepEqual(errors, []);
+    } finally { await ctx.close(); }
+});
+
+test('CSV 에 담을 회차를 화면이 고름(csv.items): 같은 조 다른 기기에서 받은 회차는 빼고 내려받음 · 담을 것이 없으면 내려받기가 꺼짐', { skip: SKIP, timeout: 60000 }, async () => {
+    const { ctx, page, errors } = await open('laptop', { n: 3, other: true, csvMine: true });
+    try {
+        assert.equal((await cards(page)).length, 3, '목록에는 받은 회차까지 셋');
+        await openMore(page);
+        await pickItem(page, 'CSV 파일로 내려받기');
+        await page.waitForFunction(() => window.__files.length === 1);
+        assert.equal(await page.evaluate(() => window.__files[0].text), '﻿no,temp_C,t_s\r\n1,20,31.2\r\n2,20,29.8\r\n', '내 회차 둘만');
+        await noNotes(page);
+        // 내 회차가 하나도 없으면(받은 것만 남음) 내려받기는 꺼짐
+        await page.evaluate(() => { window.__runs = window.__runs.filter(r => !r.mine); window.__list.set(window.__runs); });
+        await openMore(page);
+        assert.ok((await items(page)).indexOf('CSV 파일로 내려받기 (꺼짐)') >= 0, (await items(page)).join(' / '));
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
 });

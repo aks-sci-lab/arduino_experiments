@@ -26,8 +26,15 @@ async function openKit(browser, dev, o) {
     if (o.reducedMotion) opt.reducedMotion = 'reduce';
     const ctx = await browser.newContext(opt);
     const html = pageHtml(o);
-    await ctx.route('**/*', route => {
+    // store: 가짜 저장소(tests/fake-lab-store.cjs 의 loadLabStore()) — 주면 페이지의 저장소 요청을 거기로 보냄 (수업 연결을 쓰는 화면)
+    if (o.store) await ctx.addInitScript(() => { window.LAB_STORE_FAKE_URL = 'https://script.google.com/macros/s/FAKE_LAB_STORE/exec'; });
+    await ctx.route('**/*', async route => {
         const u = new URL(route.request().url());
+        if (o.store && u.hostname === 'script.google.com') {
+            const req = route.request();
+            const body = req.method() === 'POST' ? await o.store.post(req.postData() || '{}') : await o.store.get(Object.fromEntries(u.searchParams));
+            return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body), headers: { 'access-control-allow-origin': '*' } });
+        }
         if (u.origin !== ORIGIN) return route.fulfill({ contentType: 'application/javascript', body: '' });
         if (u.pathname === '/kit-test.html') return route.fulfill({ contentType: TYPES['.html'], body: html });
         const file = path.join(REPO, decodeURIComponent(u.pathname));
@@ -37,7 +44,8 @@ async function openKit(browser, dev, o) {
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', x => errors.push(x.message));
     page.on('dialog', x => { errors.push('기본 알림 창이 뜸: ' + x.message()); x.dismiss().catch(() => {}); });
-    await page.goto(ORIGIN + '/' + (o.path || 'kit-test.html') + '?device=' + d.kind);   // path: 저장소의 진짜 페이지를 엶 (예: 'projects/kit-demo.html')
+    const where = o.path || 'kit-test.html';   // path: 저장소의 진짜 페이지를 엶 (예: 'projects/kit-demo.html', 주소 값이 붙어 있어도 됨)
+    await page.goto(ORIGIN + '/' + where + (where.indexOf('?') >= 0 ? '&' : '?') + 'device=' + d.kind);
     await page.waitForFunction(() => !!(window.LabKit && document.body));
     return { ctx, page, errors, device: d };
 }

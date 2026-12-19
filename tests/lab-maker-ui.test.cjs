@@ -102,6 +102,12 @@ test('블록 실험 제작기: 공식 가져오기 → 블록 조립 → AI 마�
         await pg.waitForFunction(() => /5중 자동 점검 통과/.test(document.getElementById('lmCheckOut').textContent));
         assert.match(await pg.textContent('#lmPrevMount'), /v1\.1 개선/);
         assert.match(await pg.textContent('#lmPrevMount'), /우리 반 맞춤 설명/);
+        // 미리보기는 제작기 화면 안에 넣은 실험 틀: ← 메인 없음 · 단추 줄은 제자리 · 제작기 화면 전체에는 손대지 않음
+        const prev = await pg.evaluate(() => {
+            const m = document.getElementById('lmPrevMount'), row = [...m.querySelectorAll('.step-next')].find(e => e.offsetParent);
+            return { embed: m.classList.contains('kit-embed'), back: !!m.querySelector('a.back'), framed: document.documentElement.classList.contains('kit-framed'), row: row && getComputedStyle(row).position, head: !!m.querySelector('.kit-head h1') };
+        });
+        assert.deepEqual(prev, { embed: true, back: false, framed: false, row: 'static', head: true });
         const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#lmExportHtml')]);
         assert.match(dl.suggestedFilename(), /\.html$/);
 
