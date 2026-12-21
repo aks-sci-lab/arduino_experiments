@@ -71,12 +71,16 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         const T = await ctx({ viewport: { width: 1920, height: 1080 } }, 'T', true);
         await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present');
         await T.waitForSelector('#pSlides .ls-title');
-        // 중 3: gas 장 풀이가 열린 뒤 들어온 팀(F)은 다음 응답 장(계획) 앞에 gas 퀴즈를 한 번 (늦게 골라 5점)
+        // 중 3: gas 장 풀이가 열린 뒤 들어온 팀(F)은 다음 응답 장(변인 통제 퀴즈) 앞에 gas 퀴즈를 한 번 (늦게 골라 5점)
         await toSlide(T, /펑/); await go(A, 'q-gas'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');
         await T.keyboard.press('ArrowRight');   // 풀이
         await T.waitForFunction(() => document.querySelector('#pSlides .ls-slide').dataset.revealed === '1');
-        await T.keyboard.press('ArrowRight');   // 다음 = 계획 장 (2026-12-11 안전 장을 빼서 바로 응답 장)
-        await toSlide(T, /우리 팀 실험 계획/);
+        await T.keyboard.press('ArrowRight');   // 다음 = '두 가지를 함께 바꾸면?' 장 (변인 통제 퀴즈, 2026-12-11 계획 장 앞에 따로)
+        await T.waitForFunction(() => /두 가지를 함께/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''));
+        // 먼저 온 팀 폰이 그 장을 받은 뒤(= 저장소에 그 장이 올라간 뒤)에 늦은 팀이 들어옴.
+        // 예전에는 선생님 화면을 계획 장까지 넘기자마자 들어와, 폰이 받는 장이 컴퓨터 빠르기에 따라 달라졌음
+        // (바쁠 때는 계획 장을 받아 변인 통제 퀴즈 없이 계획 화면으로 → 이 시험이 가끔 실패, 2026-12-21)
+        await go(A, 'q-control');
         const F = await join(url, '늦은가족');
         await go(F, 'q-gas');
         await F.click('.ev-choice[data-k="ok"]');
@@ -86,7 +90,9 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         // 중 7: 수업(설명 화면을 쓰는 반)에서는 ⭐ 점수 숨김
         assert.equal(await F.isVisible('#ev-score'), false);
         // 계획: A 는 발포비타민 ¾ 알 → ¼ 알 로 줄임 (2026-12-11 1차시 바꿀 것 = 발포비타민 양) + 예측
-        await go(A, 'q-control'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 't1-var');
+        await A.click('.ev-choice[data-k="ok"]');
+        await toSlide(T, /우리 팀 실험 계획/);   // 풀이 → 다음 = 계획 장
+        await go(A, 't1-var');
         await A.waitForSelector('[data-plan-slot="1"]');   // 처음 계획 ½ 알 → 1 알 (칠판 물음과 같게)
         await A.click('[data-plan-slot="0"] [data-pm="1"]'); for (let i = 0; i < 3; i++) await A.click('[data-plan-slot="1"] [data-pm="-1"]');
         assert.deepEqual(await A.evaluate(() => window.__filmRocket.state().t1.plan), [3, 1]);
