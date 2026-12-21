@@ -84,14 +84,40 @@ test('발포 비타민 로켓 ①: 가설연역 기본 · 변인 카드 → 초�
         await pg.click('.vr-sim summary'); await pg.click('#btnSim');
         await pg.click('.vr-cond[data-var="temp"] [data-dec]');
         assert.equal(await pg.isVisible('#condWarn'), false);
-        // 손으로 짧게 잰 첫 회차는 🗑 로 지우고 준비한 값으로
-        await pg.click('#runsBody [data-del="1"]');
+        // 손으로 짧게 잰 첫 회차는 회차 목록에서 지우고(카드 → 이 회차 지우기, 묻지 않고 ↶ 되돌리기 알림) 준비한 값으로
+        assert.equal(await pg.locator('[data-key="runs"] .kit-run').count(), 2);
+        await pg.locator('[data-key="runs"] .kit-run').first().click();
+        await pg.locator('.kit-popup .kit-btn', { hasText: '이 회차 지우기' }).click();
+        await pg.waitForFunction(() => window.__vrocket.state.runs.length === 1);
+        assert.match(await pg.textContent('.kit-notice'), /1회차를 지웠어요/);
+        // ↶ 되돌리기로 살아나는지 한 번 보고 다시 지움
+        await pg.locator('.kit-notice button', { hasText: '되돌리기' }).click();
+        await pg.waitForFunction(() => window.__vrocket.state.runs.length === 2);
+        assert.deepEqual(await pg.evaluate(() => window.__vrocket.state.runs.map(r => r.no)), [1, 2]);
+        await pg.locator('[data-key="runs"] .kit-run').first().click();
+        await pg.locator('.kit-popup .kit-btn', { hasText: '이 회차 지우기' }).click();
+        await pg.waitForFunction(() => window.__vrocket.state.runs.length === 1);
         await addRuns(pg, W5.concat(W15));
         await go(pg, 'result');
-        const ctrl = await pg.textContent('#ctrlList');
+        const ctrl = await pg.textContent('[data-key="control"]');
         assert.match(ctrl, /바꿀 것\(조작 변인\): 물의 양/);
         assert.match(ctrl, /함께 바뀐 회차 1개 \(물의 온도\)/);
-        assert.equal(await pg.locator('#runsBody tr.vr-mixed').count(), 1);
+        assert.equal(await pg.locator('[data-key="runs"] .kit-run-flag', { hasText: '함께 바뀜' }).count(), 1, '온도까지 바뀐 연습 회차 카드에 ⚠ 표시');
+        assert.equal(await pg.locator('[data-key="means"] tbody tr[data-state="bad"]').count(), 1, '조건별 평균 표에서도 그 줄을 짚음');
+        // 그래프는 공통 그래프로 (Chart.js 를 불러오지 않음)
+        assert.equal(await pg.evaluate(() => typeof window.Chart), 'undefined');
+        assert.ok(await pg.evaluate(() => { const c = document.querySelector('[data-key="graph"] canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 89) if (d[i]) n++; return n; }) > 20, '그래프가 그려짐');
+        // 예전 화면처럼 한 카드에 볼 값 고르기 → 그래프 → 판정 순서 (그래프와 판정이 카드 둘로 갈라지지 않게)
+        const order = await pg.evaluate(() => {
+            const card = document.querySelector('[data-key="graph"]'), y = e => e.getBoundingClientRect();
+            const sel = y(document.getElementById('selMetric')), cv = y(card.querySelector('canvas')), v = y(document.getElementById('verdictBox'));
+            return { same: card.contains(document.getElementById('selMetric')) && card.contains(document.getElementById('verdictBox')), ok: sel.bottom <= cv.top + 1 && cv.bottom <= v.top + 1, h: cv.height };
+        });
+        assert.ok(order.same && order.ok, '볼 값 → 그래프 → 판정이 한 카드에 차례로');
+        assert.ok(order.h >= 240, '그래프 높이 ' + order.h);
+        // 틀: 약속을 어긴 곳 없음, 머리는 한 줄(넓은 화면), 이전 · 다음은 틀이 그린 줄 하나
+        assert.deepEqual(await pg.evaluate(() => window.__vrocket.lab.problems), []);
+        assert.equal(await pg.locator('.step-panel:not([hidden]) > .step-next').count(), 1);
         assert.equal(await pg.getAttribute('#verdictBox [data-verdict]', 'data-verdict'), 'support');
         assert.match(await pg.textContent('#verdictBox'), /① 5 mL .* → ② 15 mL/);
         // 예상 ↔ 결과 칸은 페이지가 계산한 결과로

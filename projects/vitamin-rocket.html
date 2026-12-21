@@ -5,32 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/lab-base.css">
     <script src="../js/lab-ui.js"></script>
+    <script src="../js/lab-chart.js"></script>
     <title>발포 비타민 로켓 — 가설 검증 · 변인 통제 (고등학교)</title>
+    <link rel="stylesheet" href="../css/kit.css">
     <link rel="stylesheet" href="../css/class-share.css">
     <link rel="stylesheet" href="../css/report-ai.css">
     <link rel="stylesheet" href="../css/vitamin-rocket.css">
 </head>
 <body>
-<div class="wrap">
-    <a class="back" href="../index.html">← 메인 페이지</a>
+<!-- 실험 틀(js/kit/frame.js)이 머리 한 줄 · 단계 탭 · 이전/다음 단추 · 두 칸 배치를 그린다. 여기에는 일곱 단계와 그 안의 블록만 적는다 (docs/kit.md) -->
+<main data-lab="vrocket">
     <h1>🚀 발포 비타민 로켓 <span class="vr-tag">고등학교 · 가설 검증 · 변인 통제</span></h1>
-    <div id="class-bar-mount"></div>
-    <p class="note">필름통에 물과 발포 비타민을 넣고 뚜껑을 닫으면 잠시 뒤 '펑' 하고 날아올라요. <b>무엇이 발사 시간과 높이를 정할까?</b> 가설을 세우고, 바꿀 것 하나만 바꿔 반복해서 재고, 자료로 가설을 판정해요. (태블릿·노트북 하나로 시간을 재요)</p>
-
-    <nav class="steps" role="tablist" aria-label="실험 단계">
-        <button role="tab" data-step="purpose"><b>1</b><span>목적</span></button>
-        <button role="tab" data-step="theory"><b>2</b><span>이론</span></button>
-        <button role="tab" data-step="materials"><b>3</b><span>준비물</span></button>
-        <button role="tab" data-step="procedure"><b>4</b><span>과정</span></button>
-        <button role="tab" data-step="data"><b>5</b><span>데이터</span></button>
-        <button role="tab" data-step="result"><b>6</b><span>결과</span></button>
-        <button role="tab" data-step="conclusion"><b>7</b><span>결론</span></button>
-    </nav>
 
     <!-- ===================== 1. 목적 ===================== -->
-    <section class="step-panel" data-step="purpose" hidden>
-        <div class="card">
+    <section data-step="purpose">
+        <div class="card" data-block="look" data-key="look">
             <h2>👀 먼저 보기: 어떤 로켓이 먼저, 더 높이 날까?</h2>
+            <p class="note">필름통에 물과 발포 비타민을 넣고 뚜껑을 닫으면 잠시 뒤 '펑' 하고 날아올라요. <b>무엇이 발사 시간과 높이를 정할까?</b> 가설을 세우고, 바꿀 것 하나만 바꿔 반복해서 재고, 자료로 가설을 판정해요. (태블릿·노트북 하나로 시간을 재요)</p>
             <figure class="vr-fig">
                 <svg viewBox="0 0 380 190" role="img" aria-label="필름통 두 개. 왼쪽은 물이 적고 오른쪽은 물이 많다. 뚜껑을 아래로 세워 두면 기체가 모여 펑 하고 위로 날아간다">
                     <rect x="0" y="170" width="380" height="20" fill="#eceff1"/>
@@ -54,9 +45,9 @@
                 </svg>
             </figure>
             <p class="vr-ask">🤔 <b>발사까지 걸리는 시간과 날아오르는 높이는 무엇에 따라 달라질까요?</b><br><span class="note">"○○을(를) 늘리면 발사가 빨라질 것이다, 왜냐하면 …"처럼 무엇을 바꾸면 무엇이 달라질지 넣어 써 보세요.</span></p>
-            <div data-rai-slot="problem"></div>
         </div>
-        <details class="vr-purpose" data-lesson-answer="vr-purpose" data-lesson-stage="purpose">
+        <div data-block="ask" data-key="think" data-sec="problem"></div>
+        <details class="vr-purpose" data-block="text" data-key="purpose" data-lesson-answer="vr-purpose" data-lesson-stage="purpose">
             <summary>🎯 실험 목적 보기</summary>
             <div class="card">
                 <h2>1. 실험 목적</h2>
@@ -68,12 +59,11 @@
                 </ol>
             </div>
         </details>
-        <div class="step-next"><button data-go="theory">다음: 2. 이론 →</button></div>
     </section>
 
     <!-- ===================== 2. 이론 ===================== -->
-    <section class="step-panel" data-step="theory" hidden data-subtabs="이론 나눠 보기">
-        <div class="card" data-subtab="기체가 생겨요">
+    <section data-step="theory" data-subtabs="이론 나눠 보기">
+        <div class="card" data-block="text" data-key="concept-gas" data-subtab="기체가 생겨요">
             <h2>2-1. 발포 비타민 속 반응</h2>
             <p>발포 비타민에는 <b>탄산수소 나트륨</b>과 <b>시트르산</b>이 들어 있어요. 마른 상태에서는 반응하지 않아요.</p>
             <p class="vr-ask">🤔 <b>물에 넣으면 무엇이 생기고, 그것이 닫힌 통 안에서 어떤 일을 할까요?</b></p>
@@ -82,7 +72,7 @@
                 <p>물에 녹으면 산과 염기가 반응해 <b>이산화 탄소 기체</b>가 생겨요. 닫힌 통 안에 기체가 쌓이면 <b>압력</b>이 커져요.</p>
             </div>
         </div>
-        <div class="card" data-subtab="반응 빠르기">
+        <div class="card" data-block="text" data-key="concept-rate" data-subtab="반응 빠르기">
             <h2>2-2. 반응 빠르기에 영향을 주는 것</h2>
             <p class="vr-ask">🤔 <b>기체가 더 빨리 생기게 하려면 무엇을 바꿀 수 있을까요?</b></p>
             <div data-lesson-answer="vr-rate" data-lesson-stage="theory">
@@ -93,7 +83,7 @@
                 </ul>
             </div>
         </div>
-        <div class="card" data-subtab="압력과 빈 공간">
+        <div class="card" data-block="text" data-key="concept-pressure" data-subtab="압력과 빈 공간">
             <h2>2-3. 뚜껑이 열리는 때</h2>
             <p>뚜껑은 통 안 압력이 어느 값(<b>문턱 압력</b>)에 이를 때까지 버텨요.</p>
             <p class="vr-ask">🤔 <b>물을 더 넣으면 기체가 모일 빈 공간은 어떻게 되고, 문턱 압력까지 걸리는 시간은?</b></p>
@@ -102,7 +92,7 @@
                 <p>💬 말로: 빈 공간 V 가 작으면 기체가 조금만 생겨도 압력이 빨리 커져요. 그래서 빈 공간이 작을수록 발사가 빨라질 수 있어요. (물에 녹는 기체, 반응이 물과 닿는 면 등 다른 효과도 함께 생각해요.)</p>
             </div>
         </div>
-        <div class="card" data-subtab="날아오르는 높이">
+        <div class="card" data-block="text" data-key="concept-height" data-subtab="날아오르는 높이">
             <h2>2-4. 뜬 시간으로 높이 구하기</h2>
             <p>뚜껑이 열리면 기체와 물이 아래로 뿜어지고, 그 <b>반작용</b>으로 로켓이 위로 날아요.</p>
             <p class="vr-ask">🤔 <b>자 없이 시간만 재서 높이를 알 수 있을까요?</b></p>
@@ -112,7 +102,7 @@
                 <p class="note">t 를 0.1 s 틀리면 h 가 크게 달라져요 (t = 1.4 s 면 약 ±0.35 m). 측정의 한계에서 다뤄요.</p>
             </div>
         </div>
-        <div class="card" data-subtab="가설과 변인">
+        <div class="card" data-block="text" data-key="concept-spread" data-subtab="가설과 변인">
             <h2>2-5. 검증할 수 있는 가설 · 변인 통제</h2>
             <ul class="text-list">
                 <li><b>가설</b>: "<i>물의 양을 5 mL → 15 mL 로 늘리면 발사까지 걸린 시간이 짧아질 것이다. 왜냐하면 빈 공간이 줄어 압력이 빨리 커지기 때문이다.</i>" — 무엇을 바꾸고 무엇을 잴지, 어느 방향인지 들어 있어요.</li>
@@ -123,12 +113,12 @@
                 <p>같은 조건으로 재도 값에는 오차가 있어요. ①·② <b>차이가 오차(반복 범위)보다 클 때</b>만 "바꾼 것 때문"이라고 말할 수 있어요. 그렇지 않으면 <b>판단 보류</b> — 더 재거나 차이를 크게 해요.</p>
             </div>
         </div>
-        <div class="step-next"><button class="secondary" data-go="purpose">← 이전: 1. 목적</button><button data-go="materials">다음: 3. 준비물 →</button></div>
+        <div data-block="ask" data-key="hypothesis"></div>
     </section>
 
     <!-- ===================== 3. 준비물 ===================== -->
-    <section class="step-panel" data-step="materials" hidden>
-        <div class="card warn-card">
+    <section data-step="materials">
+        <div class="card warn-card" data-block="text" data-key="safety" data-must>
             <h2>⚠️ 안전 먼저</h2>
             <ul class="text-list">
                 <li><b>보안경</b>을 쓰고, 뚜껑을 닫은 통을 <b>얼굴 쪽으로 향하지 않아요</b>.</li>
@@ -137,7 +127,7 @@
                 <li>안쪽으로 끼우는 뚜껑(필름통)만 써요. 돌려 잠그는 병은 쓰지 않아요.</li>
             </ul>
         </div>
-        <div class="card">
+        <div class="card" data-block="text" data-key="things">
             <h2>3. 준비물 (조마다)</h2>
             <ul class="text-list">
                 <li>필름통(뚜껑 안쪽으로 끼우는 것) 3~4개 — <b>같은 종류</b>로</li>
@@ -147,13 +137,12 @@
                 <li><b>태블릿 또는 노트북</b> 한 대 — 5. 데이터의 ⏱ 초시계로 시간을 재요 (느린 영상을 찍었다면 그 값을 직접 넣어요)</li>
             </ul>
         </div>
-        <div class="step-next"><button class="secondary" data-go="theory">← 이전: 2. 이론</button><button data-go="procedure">다음: 4. 과정 →</button></div>
     </section>
 
     <!-- ===================== 4. 과정 ===================== -->
-    <section class="step-panel" data-step="procedure" hidden>
-        <div data-rai-slot="design"></div>
-        <div class="card">
+    <section data-step="procedure">
+        <div data-block="vars" data-key="vars"></div>
+        <div class="card" data-block="text" data-key="order">
             <h2>4. 실험 순서</h2>
             <ol class="text-list">
                 <li>위 <b>변인 카드</b>에서 바꿀 것 하나와 <b>① → ②</b> 값, 예상을 정해요. 나머지 조건은 모두 같게 둬요.</li>
@@ -164,21 +153,18 @@
                 <li><b>6. 결과</b>에서 차이와 오차를 견주어 가설을 판정해요.</li>
             </ol>
         </div>
-        <div class="step-next"><button class="secondary" data-go="materials">← 이전: 3. 준비물</button><button data-go="data">다음: 5. 데이터 →</button></div>
     </section>
 
     <!-- ===================== 5. 데이터 ===================== -->
-    <section class="step-panel" data-step="data" hidden>
-        <div class="lab-split">
-        <div class="lab-main">
-        <div class="card">
+    <section data-step="data">
+        <div class="card" data-block="tool" data-key="cond">
             <h2>5-1. 이번 회차 조건</h2>
             <div id="planLine" class="vr-plan" role="status"></div>
             <p id="condWarn" class="vr-warn" role="alert" hidden></p>
             <div class="vr-conds">
                 <div class="vr-cond" data-var="water">
                     <span class="vr-cond-name">💧 물의 양</span>
-                    <div class="vr-step"><button type="button" data-dec aria-label="물 줄이기">−</button><output id="outWater">10 mL</output><button type="button" data-inc aria-label="물 늘리기">+</button></div>
+                    <div class="vr-step"><button type="button" class="secondary" data-dec aria-label="물 줄이기">−</button><output id="outWater">10 mL</output><button type="button" class="secondary" data-inc aria-label="물 늘리기">+</button></div>
                 </div>
                 <div class="vr-cond" data-var="tablet">
                     <span class="vr-cond-name">💊 발포 비타민</span>
@@ -188,7 +174,7 @@
                 </div>
                 <div class="vr-cond" data-var="temp">
                     <span class="vr-cond-name">🌡️ 물의 온도</span>
-                    <div class="vr-step"><button type="button" data-dec aria-label="온도 내리기">−</button><output id="outTemp">20 °C</output><button type="button" data-inc aria-label="온도 올리기">+</button></div>
+                    <div class="vr-step"><button type="button" class="secondary" data-dec aria-label="온도 내리기">−</button><output id="outTemp">20 °C</output><button type="button" class="secondary" data-inc aria-label="온도 올리기">+</button></div>
                 </div>
                 <div class="vr-cond" data-var="piece">
                     <span class="vr-cond-name">🔪 조각 크기</span>
@@ -198,27 +184,11 @@
                 </div>
                 <div class="vr-cond" data-var="mass">
                     <span class="vr-cond-name">⚖️ 붙인 점토</span>
-                    <div class="vr-step"><button type="button" data-dec aria-label="점토 줄이기">−</button><output id="outMass">0 g</output><button type="button" data-inc aria-label="점토 늘리기">+</button></div>
+                    <div class="vr-step"><button type="button" class="secondary" data-dec aria-label="점토 줄이기">−</button><output id="outMass">0 g</output><button type="button" class="secondary" data-inc aria-label="점토 늘리기">+</button></div>
                 </div>
             </div>
         </div>
-        <div class="card">
-            <h2>5-3. 저장한 회차 <span id="runsCnt" class="note"></span></h2>
-            <div class="vr-tbl"><table>
-                <thead><tr><th>#</th><th>조건</th><th>t_발사 (s)</th><th>뜬 시간 (s)</th><th>h (m)</th><th></th></tr></thead>
-                <tbody id="runsBody"></tbody>
-            </table></div>
-            <p id="sentLine" class="note cs-hide-solo"></p>
-            <div class="vr-bar">
-                <button type="button" class="secondary" id="btnCsv">⬇ CSV</button>
-                <button type="button" class="secondary" id="btnImportCsv">📂 CSV 불러오기</button>
-                <input type="file" id="inCsvFile" accept=".csv,text/csv" hidden>
-            </div>
-            <div id="share-mount"></div>
-        </div>
-        </div>
-        <div class="lab-side">
-        <div class="card vr-timer-card">
+        <div class="card vr-timer-card" data-block="tool" data-key="timer" data-side="side">
             <h2>5-2. ⏱ 시간 재기</h2>
             <div class="vr-clock" id="clock" aria-live="off">0.00</div>
             <div class="vr-times">
@@ -246,29 +216,20 @@
                 <button type="button" class="secondary" id="btnSim">🧪 연습 회차 하나 저장</button>
             </details>
         </div>
-        </div>
-        </div>
-        <div class="step-next"><button class="secondary" data-go="procedure">← 이전: 4. 과정</button><button data-go="result">다음: 6. 결과 →</button></div>
+        <div class="card" data-block="runs" data-key="runs"></div>
+        <div data-block="text" data-key="share" data-side="wide" id="share-mount"></div>
     </section>
 
     <!-- ===================== 6. 결과 ===================== -->
-    <section class="step-panel" data-step="result" hidden>
-        <div class="lab-split">
-        <div class="lab-main">
-        <div class="card">
+    <section data-step="result">
+        <div class="card" data-block="check" data-key="control">
             <h2>6-1. 🧪 변인 통제 점검</h2>
-            <ul id="ctrlList" class="vr-checks"></ul>
         </div>
-        <div class="card">
+        <div class="card" data-block="table" data-key="means" data-side="main">
             <h2>6-2. 조건별 평균 · ↕ 오차</h2>
-            <div class="vr-tbl"><table>
-                <thead><tr><th>조건</th><th>횟수</th><th>t_발사 평균 (↕ 범위)</th><th>h 평균 (↕ 범위)</th></tr></thead>
-                <tbody id="groupBody"></tbody>
-            </table></div>
         </div>
-        </div>
-        <div class="lab-side">
-        <div class="card">
+        <!-- 볼 값 고르기 → 그래프 → 판정을 한 카드에 (그래프가 들어갈 자리는 data-graph-spot) -->
+        <div class="card" data-block="graph" data-key="graph" data-side="side">
             <h2>6-3. ⚖️ 가설 판정 도우미</h2>
             <div class="vr-bar">
                 <label>볼 값
@@ -279,19 +240,16 @@
                     </select>
                 </label>
             </div>
-            <div class="vr-chart"><canvas id="chart"></canvas></div>
+            <div data-graph-spot></div>
             <div id="verdictBox" class="vr-verdict"></div>
         </div>
-        </div>
-        </div>
-        <div data-rai-compare="design"></div>
-        <div class="step-next"><button class="secondary" data-go="data">← 이전: 5. 데이터</button><button data-go="conclusion">다음: 7. 결론 →</button></div>
+        <div data-block="compare" data-key="compare"></div>
     </section>
 
     <!-- ===================== 7. 결론 ===================== -->
-    <section class="step-panel" data-step="conclusion" hidden>
-        <div data-rai-compare="design"></div>
-        <div class="card">
+    <section data-step="conclusion">
+        <div data-block="compare" data-key="compare-end"></div>
+        <div class="card" data-block="text" data-key="rubric">
             <h2>📋 평가 기준 · 우리 조 점검</h2>
             <p class="note">이 실험은 <b>가설 검증</b>과 <b>변인 통제</b>를 중점으로 평가해요. 🤖 표시는 이 화면이 우리 자료로 미리 매겨 본 수준(참고용)이에요.</p>
             <div class="vr-tbl"><table class="vr-rubric">
@@ -299,7 +257,7 @@
                 <tbody id="rubricBody"></tbody>
             </table></div>
         </div>
-        <div class="card">
+        <div class="card" data-block="text" data-key="submit-note">
             <h2>📮 내는 곳은 하나예요</h2>
             <ul class="text-list cs-hide-solo">
                 <li>📊 <b>측정값</b> — 수업 중에는 5. 데이터에서 저장할 때 저절로 선생님께 가요 (✅ 보냄).</li>
@@ -307,18 +265,21 @@
             </ul>
             <p class="cs-show-solo">수업 QR 없이 혼자 연습하는 화면이에요. 보고서는 이 기기에 저장되고 <b>🖨️ 인쇄(PDF)</b>로 남길 수 있어요.</p>
         </div>
-        <div id="report-ai"></div>
-        <div class="step-next"><button class="secondary" data-go="result">← 이전: 6. 결과</button></div>
+        <div data-block="ask" data-key="verdict"></div>
+        <div data-block="report" data-key="report" id="report-ai"></div>
     </section>
-</div>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
 <script src="../js/pendulum-config.js"></script>
 <script src="../js/pendulum-cloud.js"></script>
 <script src="../js/lab-store.js"></script>
 <script src="../js/class-cloud.js"></script>
 <script src="../js/class-share.js"></script>
 <script src="../js/report-ai.js"></script>
+<script src="../js/kit/popup.js"></script>
+<script src="../js/kit/runs.js"></script>
+<script src="../js/kit/frame.js"></script>
+<script src="../js/kit/blocks.js"></script>
 <script src="../js/vitamin-rocket-math.js"></script>
 <script src="../js/vitamin-rocket.js"></script>
 </body>

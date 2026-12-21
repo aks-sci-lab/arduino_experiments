@@ -1,7 +1,5 @@
-/* 고등학교 발포 비타민 로켓 (projects/vitamin-rocket.html) — 가설 검증 · 변인 통제 */
-.wrap { max-width: var(--w-step, 860px); margin: 0 auto; padding: 0 var(--sp-3) var(--sp-4); box-sizing: border-box; }
-.wrap .card { background: var(--c-card, #fff); border-radius: var(--r-card, 10px); padding: var(--sp-3); margin-bottom: var(--sp-3); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
-.wrap .card > h2:first-child { margin-top: 0; }
+/* 고등학교 발포 비타민 로켓 (projects/vitamin-rocket.html) — 가설 검증 · 변인 통제
+   뼈대(머리 · 단계 탭 · 카드 · 단추 · 표 · 점검 · 그래프)는 css/kit.css (실험 틀 · 기본 블록). 여기에는 이 실험만의 것만 둔다 */
 .vr-tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; background: #f3e5f5; color: #6a1b9a; }
 .vr-fig { margin: var(--sp-2) 0; text-align: center; }
 .vr-fig svg { max-width: 440px; width: 100%; height: auto; display: block; margin: 0 auto; }
@@ -37,24 +35,15 @@ details.vr-purpose > summary, .vr-timer-card details > summary { min-height: var
 .vr-bar input { width: 96px; min-height: var(--tap); padding: 4px 8px; border: 1px solid var(--c-line); border-radius: var(--r-ctl); font: inherit; }
 .vr-sim { margin-top: var(--sp-2); padding: var(--sp-2); border: 1px dashed #7e57c2; border-radius: var(--r-ctl); background: #f5f0ff; }
 
-/* 표 */
+/* 표 (7. 평가 기준) · 보냄 표시 */
 .vr-tbl { overflow-x: auto; max-width: 100%; margin: var(--sp-2) 0; }
 .vr-tbl table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .vr-tbl th, .vr-tbl td { border: 1px solid var(--c-line); padding: 6px 8px; text-align: center; }
 .vr-tbl thead th { background: var(--c-fill); }
-.vr-tbl td.vr-cl { text-align: left; min-width: 12em; }
-.vr-tbl tr.vr-mixed td { background: #fff4f2; }
-.vr-del { min-height: 36px; padding: 0 10px; }
 .vr-ok { color: var(--c-success); font-weight: 700; }
 .vr-err { color: var(--c-danger); font-weight: 700; }
 
 /* 6. 결과 */
-.vr-checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.vr-checks li { padding: 8px 10px; border-radius: var(--r-ctl); background: var(--c-fill); line-height: 1.5; border-left: 4px solid var(--c-line); overflow-wrap: anywhere; }
-.vr-checks li.ok { border-left-color: var(--c-success); }
-.vr-checks li.warn { border-left-color: var(--c-secondary); }
-.vr-checks li.bad { border-left-color: var(--c-danger); }
-.vr-chart { position: relative; height: 300px; }
 .vr-verdict { margin-top: var(--sp-2); }
 .vr-v { font-size: 1.15rem; font-weight: 800; padding: 8px 12px; border-radius: var(--r-ctl); margin: 0 0 6px; }
 .vr-v.ok { background: #e8f5e9; color: #1b5e20; }
@@ -69,15 +58,12 @@ details.vr-purpose > summary, .vr-timer-card details > summary { min-height: var
 .vr-lv.lv-중 { background: var(--c-secondary); }
 .vr-lv.lv-하 { background: var(--c-danger); }
 
-@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
-    .lab-side .vr-chart { height: clamp(260px, 42vh, 460px); }
-}
 /* 설명 화면 답 가리기: 가린 자리에 '언제 열리는지' */
 [data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 1. 목적 설명 뒤에 열려요'; }
 [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 2. 이론 설명 뒤에 열려요'; }
 html.flow-hd [data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 ① 문제 인식 설명 뒤에 열려요'; }
 html.flow-hd [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 ② 가설 설정 설명 뒤에 열려요'; }
 @media print {
-    .back, nav.steps, .step-next, #class-bar-mount, .vr-timer-card, .vr-bar { display: none !important; }
+    .vr-timer-card, .vr-bar { display: none !important; }
     .step-panel { display: block !important; }
 }

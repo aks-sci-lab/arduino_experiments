@@ -1,4 +1,5 @@
 // 고등학교 발포 비타민 로켓 화면 (projects/vitamin-rocket.html) — 가설 검증 · 변인 통제 (계산은 js/vitamin-rocket-math.js)
+// 화면 뼈대(머리 · 단계 탭 · 이전/다음 · 두 칸)는 실험 틀(js/kit/frame.js)이 그리고, 회차 목록 · 표 · 점검 · 그래프는 기본 블록(js/kit/blocks.js)을 씀 (리빌딩 3단계 시범 실험, 2026-12-21)
 (function () {
     'use strict';
     const M = window.VRocketMath;
@@ -31,6 +32,10 @@
         const ext = Object.keys(state.ext || {}).map(k => Object.assign({ _ext: k }, state.ext[k]));
         return state.runs.concat(ext).sort((a, b) => (a.at || 0) - (b.at || 0));
     }
+    // 실험 틀(맨 아래 '시작'에서 만듦)과 블록의 손잡이 — 틀이 만들어지기 전에는 null
+    let lab = null;
+    const part = key => { const b = lab && lab.block(key); return b ? b.part : null; };
+    const rich = t => window.LabKit.rich(t);
     function plan() {
         const api = window.ReportAI && ReportAI.current;
         const o = api && api.vars ? api.vars() : null;
@@ -158,30 +163,77 @@
     function isSent(r) { const s = state.sent['r' + r.no]; return !!(s && s.sig === runSig(r)); }
     function renderSent() {
         const el = $('sentLine'); if (!el) return;
-        if (!IN_CLASS || !state.runs.length) { el.innerHTML = ''; return; }
+        el.textContent = '';
+        if (!IN_CLASS || !state.runs.length) return;
         const unsent = state.runs.filter(r => !isSent(r)).length;
-        if (sendRun.busy) el.innerHTML = '📤 선생님께 보내는 중…';
-        else if (!unsent) el.innerHTML = '<span class="vr-ok" data-sent="ok">✅ 선생님께 보냄 · 내 회차 ' + state.runs.length + '개</span>';
-        else el.innerHTML = '<span class="vr-err" data-sent="no">⚠ ' + unsent + '회차를 아직 못 보냈어요' + (sendRun.err ? ' — ' + esc(sendRun.err) : '') + '</span> <button type="button" id="btnResend">📤 다시 보내기</button>';
+        const say = (cls, sent, text) => { const sp = document.createElement('span'); if (cls) sp.className = cls; if (sent) sp.dataset.sent = sent; sp.textContent = text; el.appendChild(sp); };
+        if (sendRun.busy) say('', '', '📤 보내는 중…');
+        else if (!unsent) say('vr-ok', 'ok', '✅ 선생님께 보냄 · 내 회차 ' + state.runs.length + '개');
+        else {
+            say('vr-err', 'no', '⚠ ' + unsent + '회차를 아직 못 보냈어요' + (sendRun.err ? ' — ' + sendRun.err : ''));
+            const b = document.createElement('button'); b.type = 'button'; b.id = 'btnResend'; b.className = 'secondary'; b.textContent = '📤 다시 보내기'; el.appendChild(b);
+        }
     }
 
-    // ---------- 5-3 회차 표 ----------
+    // ---------- 5-3 저장한 회차 (회차 목록 블록) ----------
+    const mixedOf = () => { const ctl = M.control(allRuns(), plan().change); return { ctl, set: new Set(ctl.mixed.map(m => m.run)) }; };
+    const runName = r => r._ext ? '📥 ' + (r.from || '조원') : r.no + '회차';
+    function removeRuns(list) {
+        const gone = list.filter(r => !r._ext), sent = {};
+        gone.forEach(r => { if (state.sent['r' + r.no]) sent['r' + r.no] = state.sent['r' + r.no]; delete state.sent['r' + r.no]; });
+        state.runs = state.runs.filter(r => gone.indexOf(r) < 0);
+        saveState(); renderAll(); sendToTeacher();
+        // ↶ 되돌리기: 지운 회차를 제자리(번호 순)에 되살리고 선생님께도 다시 보냄
+        return () => {
+            state.runs = state.runs.concat(gone).sort((a, b) => a.no - b.no);
+            Object.assign(state.sent, sent);
+            saveState(); renderAll(); sendToTeacher();
+        };
+    }
+    const RUNS_BLOCK = {
+        title: '5-3. 저장한 회차',
+        empty: '아직 저장한 회차가 없어요. ⏱ 으로 재고 💾 이 회차 저장을 눌러요.',
+        name: runName,
+        card: r => {
+            const ch = plan().change, c = M.cleanCond(r.cond), mixed = mixedOf();
+            return { sub: ch ? M.valLabel(ch, c[ch]) : M.valLabel('water', c.water), value: fmt(r.tWait), unit: 's', flag: mixed.set.has(r) ? '⚠ 함께 바뀜' : '' };
+        },
+        detail: r => {
+            const c = M.cleanCond(r.cond), ch = plan().change, mixed = mixedOf(), m = mixed.ctl.mixed.find(x => x.run === r);
+            const rows = M.KEYS.map(k => [M.VARS[k].name + (k === ch ? ' (조작 변인)' : ''), M.valLabel(k, c[k])]);
+            rows.push(['발사까지 걸린 시간 t_발사', fmt(r.tWait) + ' s']);
+            rows.push(['뜬 시간', r.tFlight ? fmt(r.tFlight) + ' s' : '–']);
+            rows.push(['최고 높이 h', r.tFlight ? fmt(M.height(r.tFlight)) + ' m' : '–']);
+            if (m) rows.push(['⚠ 함께 바뀜', m.names.join(' · ') + '도 바뀜 — 견주기에서 뺌']);
+            if (r._ext) rows.push(['📥 받은 회차', (r.from || '조원') + ' 기기에서 잼']);
+            return rows;
+        },
+        canDelete: r => !r._ext,
+        onDelete: r => removeRuns([r]),
+        onClear: () => removeRuns(state.runs.slice()),
+        csv: {
+            file: '발포비타민로켓',
+            items: () => state.runs,
+            columns: [
+                { label: 'no', key: 'no' }, { label: 'water_mL', get: r => M.cleanCond(r.cond).water }, { label: 'tablet', get: r => M.cleanCond(r.cond).tablet },
+                { label: 'temp_C', get: r => M.cleanCond(r.cond).temp }, { label: 'piece', get: r => M.cleanCond(r.cond).piece }, { label: 'clay_g', get: r => M.cleanCond(r.cond).mass },
+                { label: 't_wait_s', key: 'tWait' }, { label: 't_flight_s', get: r => r.tFlight == null ? '' : r.tFlight }, { label: 'h_m', get: r => r.tFlight ? M.height(r.tFlight) : '' }
+            ],
+            onImport: table => {
+                const n = fromCsv(table);
+                if (!n) return '이 실험의 CSV 가 아니에요.';
+                saveState(); renderAll(); sendToTeacher();
+                return n;
+            }
+        }
+    };
     function renderRuns() {
-        const runs = allRuns(), p = plan(), ctl = M.control(runs, p.change);
-        const mixed = new Set(ctl.mixed.map(m => m.run));
-        $('runsCnt').textContent = runs.length ? '(' + runs.length + '회차)' : '';
-        $('runsBody').innerHTML = runs.length ? runs.map(r => {
-            const mine = !r._ext;
-            return '<tr' + (mixed.has(r) ? ' class="vr-mixed"' : '') + '><td>' + (mine ? r.no : '📥') + '</td><td class="vr-cl">' + esc(M.condLabel(M.cleanCond(r.cond))) +
-                (mixed.has(r) ? '<br><small>⚠ ' + esc(ctl.mixed.find(m => m.run === r).names.join('·')) + '도 바뀜 — 견주기에서 뺌</small>' : '') + (mine ? '' : '<br><small>📥 ' + esc(r.from || '조원') + '</small>') + '</td>' +
-                '<td>' + fmt(r.tWait) + '</td><td>' + (r.tFlight ? fmt(r.tFlight) : '–') + '</td><td>' + (r.tFlight ? fmt(M.height(r.tFlight)) : '–') + '</td>' +
-                '<td>' + (mine ? '<button type="button" class="danger vr-del" data-del="' + r.no + '" aria-label="' + r.no + '회차 지우기">🗑</button>' : '') + '</td></tr>';
-        }).join('') : '<tr><td colspan="6" class="note">아직 저장한 회차가 없어요. 오른쪽 ⏱ 으로 재고 💾 저장을 눌러요.</td></tr>';
+        const list = part('runs');
+        if (list) list.set(allRuns());
         renderSent();
     }
 
     // ---------- 6. 결과 ----------
-    let chart = null;
     function metricNow() {
         const p = plan(), pr = M.PREDICT[p.predict];
         return state.metric || (pr && pr.metric) || M.defaultMetric(p.change);
@@ -190,23 +242,30 @@
         const runs = allRuns(), p = plan(), V = M.VARS;
         const ctl = M.control(runs, p.change), gs = M.groups(runs), ns = ctl.levels.map(l => l.runs.length);
         const items = [];
-        if (!p.change) items.push(['bad', '바꿀 것을 아직 정하지 않았어요 — 4. 과정의 변인 카드' + (ctl.guess ? ' (자료로는 ' + V[ctl.guess].name + '만 바뀌었어요)' : '')]);
+        if (!p.change) items.push({ state: 'bad', text: '바꿀 것을 아직 정하지 않았어요 — 4. 과정의 변인 카드' + (ctl.guess ? ' (자료로는 ' + V[ctl.guess].name + '만 바뀌었어요)' : '') });
         else {
-            items.push(['ok', '바꿀 것(조작 변인): <b>' + esc(V[p.change].name) + '</b> · 재는 것: <b>' + esc(M.METRICS[metricNow()].name) + '</b>']);
-            items.push(['ok', '같게 둘 것(통제 변인): ' + M.KEYS.filter(k => k !== p.change).map(k => esc(V[k].name) + ' ' + esc(ctl.ref ? M.valLabel(k, ctl.ref[k]) : '')).join(' · ')]);
+            items.push({ state: 'ok', text: rich('바꿀 것(조작 변인): **' + V[p.change].name + '** · 재는 것: **' + M.METRICS[metricNow()].name + '**') });
+            items.push({ state: 'ok', text: '같게 둘 것(통제 변인): ' + M.KEYS.filter(k => k !== p.change).map(k => V[k].name + ' ' + (ctl.ref ? M.valLabel(k, ctl.ref[k]) : '')).join(' · ') });
         }
-        if (ctl.mixed.length) items.push(['bad', '⚠ 함께 바뀐 회차 ' + ctl.mixed.length + '개 (' + esc(ctl.others.join('·')) + ') — 견주기에서 뺐어요']);
-        else if (runs.length) items.push(['ok', '✅ 바꿀 것 말고 달라진 조건이 없어요']);
+        if (ctl.mixed.length) items.push({ state: 'bad', text: '⚠ 함께 바뀐 회차 ' + ctl.mixed.length + '개 (' + ctl.others.join('·') + ') — 견주기에서 뺐어요' });
+        else if (runs.length) items.push({ state: 'ok', text: '✅ 바꿀 것 말고 달라진 조건이 없어요' });
         if (p.change) {
-            if (ctl.levels.length < 2) items.push(['warn', '📏 조건 하나만 쟀어요 — ② 조건으로도 재요']);
-            else items.push([Math.min(...ns) >= 3 ? 'ok' : 'warn', '↕ 조건마다 ' + ctl.levels.map(l => esc(l.label) + ' ' + l.runs.length + '번').join(', ') + (Math.min(...ns) >= 3 ? ' ✅' : ' — 3번씩 재면 오차를 알 수 있어요')]);
+            if (ctl.levels.length < 2) items.push({ state: 'warn', text: '📏 조건 하나만 쟀어요 — ② 조건으로도 재요' });
+            else items.push({ state: Math.min(...ns) >= 3 ? 'ok' : 'warn', text: '↕ 조건마다 ' + ctl.levels.map(l => l.label + ' ' + l.runs.length + '번').join(', ') + (Math.min(...ns) >= 3 ? ' ✅' : ' — 3번씩 재면 오차를 알 수 있어요') });
         }
-        $('ctrlList').innerHTML = items.map(([k, t]) => '<li class="' + k + '">' + t + '</li>').join('');
-        $('groupBody').innerHTML = gs.length ? gs.map(g => {
-            const st = x => x ? fmt(x.mean) + ' (↕ ' + fmt(x.range) + ')' : '–';
-            const mix = ctl.mixed.some(m => g.runs.includes(m.run));
-            return '<tr' + (mix ? ' class="vr-mixed"' : '') + '><td class="vr-cl">' + esc(g.label) + (mix ? ' ⚠' : '') + '</td><td>' + g.runs.length + '</td><td>' + st(g.wait) + ' s</td><td>' + st(g.h) + (g.h ? ' m' : '') + '</td></tr>';
-        }).join('') : '<tr><td colspan="4" class="note">회차를 저장하면 같은 조건끼리 묶여요.</td></tr>';
+        if (part('control')) part('control').set(items);
+        const st = (x, unit) => x ? fmt(x.mean) + ' (↕ ' + fmt(x.range) + ')' + unit : '–';
+        const isMixed = g => ctl.mixed.some(m => g.runs.includes(m.run));
+        if (part('means')) part('means').set({
+            label: '조건별 평균과 오차', rows: gs, empty: '회차를 저장하면 같은 조건끼리 묶여요.',
+            columns: [
+                { label: '조건', get: g => g.label + (isMixed(g) ? ' ⚠' : ''), head: true },
+                { label: '횟수', get: g => g.runs.length, num: true },
+                { label: 't_발사 평균 (↕ 범위)', get: g => st(g.wait, ' s'), num: true },
+                { label: 'h 평균 (↕ 범위)', get: g => st(g.h, ' m'), num: true }
+            ],
+            flag: g => isMixed(g) ? 'bad' : ''
+        });
         // 판정
         $('selMetric').value = state.metric;
         const v = M.verdict(runs, p, metricNow());
@@ -219,31 +278,25 @@
         if (window.ReportAI && ReportAI.current && ReportAI.current.renderCompare) ReportAI.current.renderCompare();
     }
     function drawChart(ctl, metric) {
-        if (!window.Chart) return;
-        const lv = ctl.levels, pts = [], means = [];
+        const g = part('graph'); if (!g) return;
+        const lv = ctl.levels, pts = [], means = [], range = [];
         lv.forEach((l, i) => {
             l.runs.forEach((r, j) => { const y = M.metricOf(r, metric); if (isFinite(y)) pts.push({ x: i + (j - (l.runs.length - 1) / 2) * 0.06, y }); });
             const s = M.stat(l.runs.map(r => M.metricOf(r, metric)));
-            if (s) means.push({ x: i, y: s.mean, min: s.min, max: s.max });
+            if (s) { means.push({ x: i, y: s.mean }); range.push({ x: i, y: s.min, gap: true }, { x: i, y: s.max }); }
         });
-        const data = {
-            datasets: [
-                { label: '회차', data: pts, backgroundColor: '#1565c0', pointRadius: 6 },
-                { label: '평균', data: means, backgroundColor: '#ef6c00', pointStyle: 'rectRot', pointRadius: 10, showLine: true, borderColor: '#ef6c00' },
-                { label: '↕ 범위', data: means.flatMap(m => [{ x: m.x, y: m.min }, { x: m.x, y: m.max }, { x: NaN, y: NaN }]), showLine: true, borderColor: 'rgba(239,108,0,.45)', borderWidth: 8, pointRadius: 0, spanGaps: false }
-            ]
-        };
-        const labels = lv.map(l => l.label);
-        const opts = {
-            animation: false, maintainAspectRatio: false,
-            scales: {
-                x: { type: 'linear', min: -0.5, max: Math.max(1, lv.length) - 0.5, ticks: { stepSize: 1, callback: v => labels[v] || '' }, title: { display: true, text: ctl.change ? M.VARS[ctl.change].name : '바꿀 것' } },
-                y: { title: { display: true, text: M.METRICS[metric].name + ' (' + M.METRICS[metric].unit + ')' } }
-            },
-            plugins: { legend: { position: 'bottom' } }
-        };
-        if (chart) { chart.data = data; chart.options = opts; chart.update(); }
-        else chart = new Chart($('chart'), { type: 'scatter', data, options: opts });
+        const labels = lv.map(l => l.label), mt = M.METRICS[metric];
+        g.draw({
+            title: '조건별 ' + mt.name, file: '발포비타민로켓-그래프', empty: '회차를 저장하면 조건마다 점이 찍혀요.',
+            x: { label: ctl.change ? M.VARS[ctl.change].name : '바꿀 것', min: -0.5, max: Math.max(1, lv.length) - 0.5, ticks: lv.map((l, i) => i), fmt: v => labels[v] || '' },
+            y: { label: mt.name + ' (' + mt.unit + ')' },
+            series: [
+                { label: '↕ 범위', pts: range, color: 'rgba(239,108,0,.45)', width: 8, tip: false },
+                { label: '회차', pts, line: false, dots: 5, color: '#1565c0' },
+                { label: '평균', pts: means, dots: 7, color: '#ef6c00' }
+            ],
+            legend: true
+        });
     }
 
     // ---------- 7. 평가 기준 ----------
@@ -264,18 +317,13 @@
     function renderAll() { renderCond(); renderRuns(); renderResults(); }
 
     // ---------- CSV ----------
-    const CSV_HEAD = 'no,water_mL,tablet,temp_C,piece,clay_g,t_wait_s,t_flight_s,h_m';
-    function toCsv() {
-        return '﻿' + CSV_HEAD + '\n' + state.runs.map(r => { const c = M.cleanCond(r.cond); return [r.no, c.water, c.tablet, c.temp, c.piece, c.mass, r.tWait, r.tFlight == null ? '' : r.tFlight, r.tFlight ? M.height(r.tFlight) : ''].join(','); }).join('\n') + '\n';
-    }
-    function fromCsv(text) {
-        const lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).filter(Boolean);
-        if (!lines.length || lines[0].indexOf('water_mL') < 0) return 0;
+    // CSV (회차 목록 블록의 ⋯ 더 보기) — 읽은 표를 회차로. 첫 줄 이름은 예전 파일과 같음
+    function fromCsv(table) {
+        if (!table || table.head.indexOf('water_mL') < 0) return 0;
         let n = 0;
-        lines.slice(1).forEach(l => {
-            const f = l.split(',');
-            if (f.length < 8 || !isFinite(Number(f[6]))) return;
-            state.runs.push({ no: state.nextNo++, cond: M.cleanCond({ water: f[1], tablet: f[2], temp: f[3], piece: f[4], mass: f[5] }), tWait: Number(f[6]), tFlight: f[7] === '' ? null : Number(f[7]), how: 'csv', at: Date.now() + n });
+        table.items.forEach(f => {
+            if (f.t_wait_s === '' || f.t_wait_s == null || !isFinite(Number(f.t_wait_s))) return;
+            state.runs.push({ no: state.nextNo++, cond: M.cleanCond({ water: f.water_mL, tablet: f.tablet, temp: f.temp_C, piece: f.piece, mass: f.clay_g }), tWait: Number(f.t_wait_s), tFlight: f.t_flight_s === '' || f.t_flight_s == null ? null : Number(f.t_flight_s), how: 'csv', at: Date.now() + n });
             n++;
         });
         return n;
@@ -316,36 +364,19 @@
         addRun(w, f, 'video'); $('inWait').value = ''; $('inFlight').value = '';
     });
     $('btnSim').addEventListener('click', () => { const s = M.simulate(state.cond); addRun(s.tWait, s.tFlight, 'sim'); });
-    $('runsBody').addEventListener('click', e => {
-        const b = e.target.closest('[data-del]'); if (!b) return;
-        const no = Number(b.dataset.del);
-        state.runs = state.runs.filter(r => r.no !== no); delete state.sent['r' + no];
-        saveState(); renderAll(); sendToTeacher();
-    });
     document.addEventListener('click', e => { if (e.target && e.target.id === 'btnResend') sendToTeacher(true); });
-    $('btnCsv').addEventListener('click', () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([toCsv()], { type: 'text/csv' }));
-        a.download = '발포비타민로켓.csv'; a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    });
-    $('btnImportCsv').addEventListener('click', () => $('inCsvFile').click());
-    $('inCsvFile').addEventListener('change', e => {
-        const f = e.target.files && e.target.files[0]; if (!f) return;
-        const rd = new FileReader();
-        rd.onload = () => { const n = fromCsv(rd.result); if (n) { saveState(); renderAll(); sendToTeacher(); } else alert('이 실험의 CSV 가 아니에요.'); };
-        rd.readAsText(f); e.target.value = '';
-    });
     $('selMetric').addEventListener('change', e => { state.metric = e.target.value; saveState(); renderResults(); });
     document.addEventListener('report-ai-vars', () => renderAll());
     document.addEventListener('input', e => { if (e.target && e.target.closest && e.target.closest('#report-ai, [data-rai-slot]')) { clearTimeout(renderRubric._t); renderRubric._t = setTimeout(renderRubric, 400); } });
 
-    if (window.ClassShare) {
-        share = ClassShare.init({
-            exp: 'vrocket',
-            barMount: '#class-bar-mount',
+    // 틀이 수업 연결 → 단계 탭 → 보고서를 예전과 같은 순서로 붙임
+    lab = LabKit.frame({
+        exp: 'vrocket',
+        steps: { flows: true, defaultFlow: 'hd', onShow: s => { curStep = s; if (s === 'result' || s === 'conclusion') renderResults(); if (s === 'data') renderCond(); } },
+        blocks: { runs: RUNS_BLOCK },
+        share: {
             shareMount: '#share-mount',
-            csvHint: '5-3 저장한 회차 → ⬇ CSV',
+            csvHint: '5-3 저장한 회차 → ⋯ 더 보기 → CSV',
             autoSendOnSave: IN_CLASS,
             store: { load: () => state.share, save: o => { state.share = o; saveState(); } },
             getItems: () => M.buildItems(state.runs, plan()),
@@ -359,17 +390,9 @@
             pollWhen: () => true,
             incomingCount: () => Object.keys(state.ext || {}).length,
             clearIncoming: () => { state.ext = {}; saveState(); renderAll(); }
-        });
-    }
-    if (window.LabUI) {
-        LabUI.initSteps({ key: 'vrocket', flows: true, defaultFlow: 'hd', onShow: s => { curStep = s; if (s === 'result' || s === 'conclusion') renderResults(); if (s === 'data') renderCond(); } });
-        if (LabUI.autoSubtabs) LabUI.autoSubtabs();
-    }
-    if (window.ReportAI) {
-        ReportAI.init({
-            exp: 'vrocket',
-            mount: '#report-ai',
-            contextFrom: '#ctrlList, #groupBody, #verdictBox',
+        },
+        report: {
+            contextFrom: '[data-key="control"], [data-key="means"], #verdictBox',
             sections: [
                 { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '무엇을 바꾸면 발사 시간·높이가 어떻게 달라질까? "○○을 늘리면 …할 것이다, 왜냐하면 …" 으로 한두 줄.' },
                 { key: 'theory', hint: '기체 발생(반응 빠르기)·압력과 빈 공간·작용 반작용, h = g t²/8 을 내 말로 정리해요.' },
@@ -385,9 +408,12 @@
                 { key: 'analysis', name: '자료 해석', hint: '①·② 평균, ↕ 오차, 차이를 숫자로. 차이가 오차보다 큰지 판단해요.', asks: ['①·② 평균과 ↕ 오차(범위)는 각각 얼마인가요?', '차이가 오차보다 큰가요?', '⚠ 함께 바뀐 회차를 어떻게 다뤘나요?'] },
                 { key: 'verdict', asks: ['가설은 지지·기각·판단 보류 중 무엇인가요? 차이와 오차 두 숫자로 근거를 대요.', '시간 재기의 한계(반응 시간·뚜껑 상태·물 온도 변화)와 줄이는 방법은?'] }
             ]
-        });
-    }
+        }
+    });
+    share = lab.share;
+    // 보냄 표시는 머리 한 줄의 '보내기 상태' 자리에 (수업으로 들어온 화면에서만 글이 생김)
+    { const sl = document.createElement('span'); sl.id = 'sentLine'; sl.setAttribute('role', 'status'); lab.slot('status').appendChild(sl); }
     renderTimer();
     renderAll();
-    window.__vrocket = { state, allRuns, plan, renderAll, toCsv, fromCsv, tap, saveTimer, addRun };
+    window.__vrocket = { state, allRuns, plan, renderAll, fromCsv, tap, saveTimer, addRun, lab };
 })();
