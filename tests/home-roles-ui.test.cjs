@@ -124,7 +124,7 @@ test('메인 화면: 역할 고르기 → 학생(코드·수업 없이) / 교사
         assert.equal(await CP.isVisible('header #homeAuth #signInBtn'), true, '구글 로그인 단추는 맨 위 줄에');
         await CP.click('#adminBox summary');
         await CP.waitForSelector('#devLinks:not([hidden])');
-        // 24인치(1920×1080): 보고서 실험 11개가 6+5 두 줄, 행사·센서·도구 7개가 다음 한 줄, 모두 첫 화면 안
+        // 24인치(1920×1080): 보고서 실험 11개가 6+5 두 줄, 행사·센서·도구 7개(교사 화면은 연수 카드까지 8개)가 다음 한 줄, 모두 첫 화면 안
         await CP.click('#adminBox summary');
         await CP.setViewportSize({ width: 1920, height: 1080 });
         const rows = await CP.evaluate(() => {
