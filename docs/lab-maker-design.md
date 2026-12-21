@@ -133,3 +133,5 @@ sequenceDiagram
 | **Step 1** | **공통 AI 연결 확장 (차용 ①)** | `js/report-ai.js` 공통 AI 입구에 `💻 내 컴퓨터 구독 AI`(`WebappIDE-ai-connect.exe` 짝 맺기) · 로컬 AI · QR 설정 옮기기 추가 | 실험 사이트에서 API 키 없이 구독 CLI로 보고서 AI·편집 채팅 작동 확인 |
 | **Step 2** | **리빌딩 '새 실험 틀' = 블록 엔진 (차용 ②·④)** | 표준 회차(`runs`) · `app.classLab` · 검증 블록(센서·그래프·변인·보고서·`LabKit`)을 조립해 실행하는 **새 실험 틀** 제작 + 첫 시범 실험 1개 옮기기 + `manifest.json` 버전 표기 | 시범 실험 1개가 화면 계약 7가지 통과 + 가상 수업 시험 통과 |
 | **Step 3** | **블록 제작 화면 + AI 마감 + 3방향 병합 (차용 ③·⑤)** | `projects/lab-maker.html` 추가: 메뉴·블록 끌어 놓기, 자유 칸 AI 마감 + 5중 자동 검사, 교사 PC(IndexedDB·파일) 저장, 무료 https 주소 배포, 원본 업데이트 시 **블록 단위 AI 3방향 병합** | 시범 실험 복제 → 블록 추가·AI 마감 → 배포·수업 → 메인 업데이트 → AI 병합까지 끝까지 완주 |
+
+> **2026-12-18 — 뼈대는 실험 틀이 그림**: `LabShell.mount` 는 머리 · 단계 탭 · 단추 줄을 직접 만들지 않고, 설계도의 메뉴 → 단계, 블록 → 틀의 블록(`data-block` · `data-key`)으로 옮겨 적은 뒤 `LabKit.frame`(`js/kit/frame.js` · `js/kit/blocks.js`, 쓰는 법 `docs/kit.md`)에 넘긴다. 손으로 옮긴 보고서 실험과 블록 실험이 같은 뼈대를 쓴다(두 번 일하지 않음). 블록 안(초시계 · 표 입력 · 센서 · 판정)은 그대로 `js/lab-shell.js` 가 그린다. 기록 `docs/history/2026-12-18-block-lab-frame.md`.

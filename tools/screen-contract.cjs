@@ -136,7 +136,9 @@ function measureInPage(a) {
         const rows = panel.querySelectorAll('.step-next, .row.next'), row = rows.length ? rows[rows.length - 1] : null;
         const bs = row ? Array.from(row.querySelectorAll('button')).filter(shown) : [];
         const b = bs.find(x => x.dataset.go === want) || null;
-        if (b) { const r = b.getBoundingClientRect(); next = { right: Math.round(doc.clientWidth - r.right), w: Math.round(r.width), h: Math.round(r.height), fromBottom: Math.round(pageH - (r.bottom + scrollY)) }; }
+        // 화면 끝에서 거리: 보통은 페이지 맨 아래에서. 단추 줄이 화면 아래에 붙어 다니면(실험 틀의 sticky 줄) 화면(보이는 곳) 아래에서 — 내용 길이와 상관없이 같은 자리
+        const stuck = !!row && /sticky|fixed/.test(getComputedStyle(row).position);
+        if (b) { const r = b.getBoundingClientRect(); next = { right: Math.round(doc.clientWidth - r.right), w: Math.round(r.width), h: Math.round(r.height), fromBottom: Math.round(stuck ? innerHeight - r.bottom : pageH - (r.bottom + scrollY)), stuck: stuck }; }
     }
     const text = (document.body && document.body.innerText) || '', banned = [];
     a.banned.forEach(x => { let t = text; x.ok.forEach(o => { t = t.split(o).join(''); }); const n = t.split(x.word).length - 1; if (n) banned.push(x.word + '×' + n); });
@@ -415,7 +417,7 @@ function markdown(res, summary, when) {
         '## 기준\n\n' +
         '| 항목 | 기준 |\n|---|---|\n' +
         '| 가로 스크롤 | 없음 |\n| 머리 한 줄 | 단계 탭 위에 놓인 것 전체가 ' + RULES.headMax + 'px 안 |\n| 한 화면 반 | 단계 화면 길이가 화면 높이의 ' + RULES.screensMax + '배 안 |\n' +
-        '| 단추 44px | 보이는 단추·고르기 칸 높이 ' + RULES.btnMin + 'px 이상 |\n| \'다음\' 자리 | 1~6단계의 \'다음\' 단추가 모두 있고 같은 자리 |\n' +
+        '| 단추 44px | 보이는 단추·고르기 칸 높이 ' + RULES.btnMin + 'px 이상 |\n| \'다음\' 자리 | 1~6단계의 \'다음\' 단추가 모두 있고 같은 자리 (자리 = 오른쪽 여백과 끝에서 거리. 단추 줄이 화면 아래에 붙어 다니는 실험 틀 페이지는 화면 아래에서, 나머지는 페이지 맨 아래에서 잼) |\n' +
         '| 기본 알림 창 | 그 페이지와 페이지가 부르는 스크립트에서 alert·confirm·prompt 0곳 |\n| 쓰지 않는 말 | 보이는 글에 `docs/GLOSSARY.md` 3. 의 말 0곳 |\n\n' +
         '새 실험 틀로 옮긴 실험(`tools/screen-contract.cjs` 의 `MIGRATED`)은 모두 지켜야 시험을 통과합니다. 지금은 ' + (MIGRATED.length ? MIGRATED.join(', ') : '아직 없음') + '.\n\n' +
         '## 한눈에\n\n' +

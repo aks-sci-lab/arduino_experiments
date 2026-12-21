@@ -12,7 +12,8 @@
 //       onDelete: (회차, i) => 되살리는 함수,                                    // 화면이 지우고 list.set() — 되살리는 함수를 돌려주면 '↶ 되돌리기'
 //       onClear: () => 되살리는 함수,
 //       more: [{ label: '연습 회차 하나 넣기', run: () => { } }],                 // 더 보기에 더할 줄
-//       csv: { file: 'vitamin-rocket', columns: [{ label: 'temp_C', get: 회차 => 회차.temp }], onImport: 표 => 넣은 개수 | '안 되는 까닭' },
+//       csv: { file: 'vitamin-rocket', columns: [{ label: 'temp_C', get: 회차 => 회차.temp }], onImport: 표 => 넣은 개수 | '안 되는 까닭',
+//              items: () => 내려받을 회차들 },                                    // 안 주면 목록 그대로
 //   });
 //   list.set(회차들)   list.open(i)   list.more()   list.destroy()
 // 부품은 보여 주기만 한다 — 회차를 간직하고 저장하는 것은 화면의 일. 바뀔 때마다 list.set(회차들) 을 부른다.
@@ -160,11 +161,13 @@
 
         function nameOf(r, i) { var n = typeof o.name === 'function' ? o.name(r, i) : ''; return String(n || (i + 1) + '회차'); }
         function canDelete(r) { return typeof o.onDelete === 'function' && (typeof o.canDelete !== 'function' || o.canDelete(r) !== false); }
+        // CSV 에 담을 회차: 보통은 목록 그대로. csv.items 를 주면 그것만 (같은 조 다른 기기에서 받은 회차는 빼는 등)
+        function csvItems() { var c = o.csv || {}, l = typeof c.items === 'function' ? c.items() : items; return Array.isArray(l) ? l : []; }
         function menuItems() {
             var list = (o.more || []).map(function (m, k) { return { label: m.label, detail: m.detail, value: 'x' + k, disabled: !!m.disabled }; });
             var c = o.csv || {};
             if (typeof c.onImport === 'function') list.push({ label: 'CSV 파일 불러오기', value: 'in' });
-            if (c.columns) list.push({ label: 'CSV 파일로 내려받기', value: 'out', disabled: !items.length });
+            if (c.columns) list.push({ label: 'CSV 파일로 내려받기', value: 'out', disabled: !csvItems().length });
             if (typeof o.onClear === 'function') list.push({ label: '회차 모두 지우기', value: 'clear', danger: true, disabled: !items.some(canDelete) });
             return list;
         }
@@ -244,7 +247,7 @@
             p.then(function (v) {
                 if (v == null || !alive) return;
                 if (v === 'in') importCsv();
-                else if (v === 'out') { save(o.csv.file || title, table(o.csv.columns, items)); K.notice('CSV 파일로 내려받았어요'); }
+                else if (v === 'out') { save(o.csv.file || title, table(o.csv.columns, csvItems())); K.notice('CSV 파일로 내려받았어요'); }
                 else if (v === 'clear') {
                     // 모두 지우기는 한 번 묻는다 — 하나 지우기와 달리 잘못 누르면 잃는 것이 많고, 되돌리기 알림은 몇 초 뒤 사라짐
                     var can = items.filter(canDelete).length;
