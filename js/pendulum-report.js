@@ -1,4 +1,5 @@
 /* 스마트폰 진자 — 노트북 분석 화면 (projects/pendulum-report.html, 7단계 탭)
+   뼈대(머리 한 줄 · 단계 탭 · 이전/다음 단추 · 두 칸)는 실험 틀(js/kit/frame.js)이 그리고, 수업 연결 · 보고서도 틀이 붙인다 (2026-12-21).
    조 코드 만들기 → QR(측정 화면 주소 ?group=조코드) → 사이트 저장소(Firestore, js/lab-store.js)에서 새 측정을 실시간으로 받기
    → 표(L, T, 표준편차, T²) → T²–L 최소제곱 직선 → g = 4π²/기울기, d = 절편/기울기, 오차율.
    서버가 없어도 CSV 불러오기·직접 넣기로 같은 계산을 한다. 계산은 모두 js/pendulum-math.js (AI 안 씀). */
@@ -14,6 +15,7 @@
     var SOLO = !(window.ClassCloud && ClassCloud.readClassParam(location.search));
     try { document.documentElement.classList.toggle('cs-solo', SOLO); } catch (e) { /* 무시 */ }
 
+    var lab = null;   // 실험 틀 (init 에서 LabKit.frame 이 돌려줌)
     var state = {
         group: null, items: [], excluded: [], fresh: {},
         pollTimer: null, polling: false, fails: 0, lastOk: null, lastNew: null
@@ -42,8 +44,9 @@
         render();
         startPolling();
     }
-    function leaveGroup() {
-        if (!confirm('조 코드를 바꿀까요? 지금 표는 이 노트북에 남아 있어서, 같은 조 코드로 다시 연결하면 돌아와요.')) return;
+    async function leaveGroup() {
+        var yes = await LabKit.confirm('조 코드를 바꿀까요?', { text: '지금 표는 이 노트북에 남아 있어서, 같은 조 코드로 다시 연결하면 돌아와요.', ok: '바꾸기' });
+        if (!yes) return;
         stopPolling();
         state.group = null; state.items = []; state.excluded = [];
         save(GROUP_KEY, null);
@@ -152,7 +155,7 @@
                     '<td>' + (i + 1) + '</td><td>' + fmt(it.L, 3) + '</td><td>' + (it.amplitude == null || it.amplitude === '' ? '-' : esc(it.amplitude)) + '</td><td>' + fmt(it.T, 4) + '</td>' +
                     '<td>' + (it.Tstd == null ? '-' : (shk ? '<span class="pd-warn" title="다른 측정보다 오차(표준편차)가 커요">⚠ ' + fmt(it.Tstd, 4) + '</span>' : fmt(it.Tstd, 4))) + '</td><td>' + fmt(it.T * it.T, 4) + '</td>' +
                     '<td>' + (it.n == null ? '-' : it.n) + '</td><td title="' + esc(it.note || '') + '">' + sourceLabel(it) + '</td>' +
-                    '<td>' + (it.from === 'server' ? (it.hasRaw ? '<button data-act="raw" title="원본 데이터를 CSV 로 저장">원본</button>' : '') : '<button data-act="del" title="이 줄 지우기">지우기</button>') + '</td></tr>';
+                    '<td>' + (it.from === 'server' ? (it.hasRaw ? '<button type="button" class="secondary" data-act="raw" title="원본 데이터를 CSV 로 저장">원본</button>' : '') : '<button type="button" class="secondary" data-act="del" title="이 줄 지우기">지우기</button>') + '</td></tr>';
             }).join('');
         }
         renderFit();
@@ -216,7 +219,8 @@
                 }
                 var L = Number(m.L);
                 if (!(L > 0)) {
-                    var ask = prompt(f.name + ' 에 줄 길이 L 이 없어요. L (m) 을 입력하세요:', '');
+                    var ask = await LabKit.ask('줄 길이 L (m)', { text: f.name + ' 에 줄 길이 L 이 없어요. 잴 때의 줄 길이를 m 로 적어 주세요.', placeholder: '예: 0.7', inputMode: 'decimal',
+                        check: function (v) { return Number(v) > 0 ? '' : '0 보다 큰 수로 적어 주세요 (예: 0.7)'; } });
                     L = Number(ask);
                 }
                 if (!(T > 0) || !(L > 0)) { msgs.push('❌ ' + f.name + ': 진자 측정 CSV 가 아니거나 L·T 가 없어요.'); continue; }
@@ -308,7 +312,9 @@
             ds.push({ label: '최소제곱 직선', color: '#0e7490', width: 2, tip: false,
                 pts: [{ x: x0, y: fit.slope * x0 + fit.intercept }, { x: x1, y: fit.slope * x1 + fit.intercept }] });
         }
-        LabChart.draw($('fitChart'), {
+        var graph = lab && lab.block('graph');   // 틀이 서기 전(단계 탭이 처음 화면을 고르는 때)에는 건너뜀 — 틀이 선 뒤 render() 가 다시 그림
+        if (!graph || !graph.part) return;
+        graph.part.draw({
             x: { label: '줄 길이 L (m)' }, y: { label: 'T² (s²)', zero: true },
             series: ds, legend: true, title: 'T²–L 그래프', file: '진자-T2-L',
             tip: function (p) { return 'L = ' + fmt(p.x, 3) + ' m, T² = ' + fmt(p.y, 4) + ' s² (T = ' + fmt(p.T, 4) + ' s)'; }
@@ -316,9 +322,8 @@
     }
 
     // ---------- 시작 ----------
-    var classShare = null;
     // ---------- 폰 측정 · 노트북 분석 이원화 (docs/ui-rules.md) ----------
-    /* 폰: '📱 측정 화면으로' 안내만 (css: html.device-phone main.pd-steps-page 의 .pd-keep 만 보임),
+    /* 폰: 머리 한 줄과 '📱 측정 화면으로' 안내만 (css/pendulum.css: html.device-phone main.pd-steps-page[data-lab] 의 머리 · 띠 자리만 보임),
        '그래도 여기서 보기'를 누르면 이 탭(세션) 동안 전부 보임. 노트북·태블릿은 그대로 */
     var FORCE_KEY = 'pendulum-report:force';
     function setupDevice() {
@@ -353,7 +358,33 @@
         setGroup(pair.group);
     }
 
+    // 변인 카드(4. 과정)에 보일 것 — 보고서 부품(js/report-ai.js)이 그림
+    var VARS = {
+        vars: [{ key: 'len', name: '줄 길이 L' }, { key: 'amp', name: '진폭 (처음 각도)' }, { key: 'mass', name: '추(폰) 질량' }, { key: 'hang', name: '매다는 법' }],
+        choose: ['len', 'amp', 'mass'], measure: '주기 T', predictQ: '— {var}을(를) 늘리면 주기 T 는?',
+        predict: [{ key: 'up', label: '커진다' }, { key: 'down', label: '작아진다' }, { key: 'same', label: '거의 같다' }, { key: 'unknown', label: '잘 모르겠다' }]
+    };
+
     function init() {
+        // 실험 틀: 머리 · 단계 탭 · 두 칸을 그리고, 수업 연결(수업으로 열었을 때만) → 단계 탭 → 보고서 순서로 붙임
+        //  수업 참여 (?c=수업코드): 조·번호를 고르면 그 조의 조 코드로 연결 (공통 부품 js/class-share.js, 조 공유 칸은 이 화면의 것을 그대로 씀)
+        lab = LabKit.frame({
+            exp: 'pendulum',
+            steps: { key: 'pendulum-report', flows: true, onShow: function (step) {
+                state.step = step;
+                if (step === 'result') renderFit();
+                if (lab && lab.share) lab.share.stepChanged();
+            } },
+            share: SOLO ? null : {
+                getStep: function () { return state.step || ''; },
+                getPoints: function () { return state.items.length; },
+                getSubmitted: function () { return state.items.length > 0; },
+                onGroup: function (g) { if (state.group !== g) setGroup(g); }
+            },
+            report: { vars: VARS, contextFrom: '#fitBox, #fitSteps' }
+        });
+        var cv = lab.block('graph').part.canvas;
+        cv.id = 'fitChart'; cv.setAttribute('aria-label', 'T²–L 그래프');
         setupDevice();
         showServer();
         $('gRef').value = load(GREF_KEY, '9.80');
@@ -371,7 +402,7 @@
         $('btnLeave').addEventListener('click', leaveGroup);
         $('btnCopy').addEventListener('click', async function () {
             try { await navigator.clipboard.writeText(measureUrl()); $('btnCopy').textContent = '✅ 복사함'; }
-            catch (e) { prompt('아래 주소를 복사하세요.', measureUrl()); }
+            catch (e) { LabKit.ask('아래 주소를 복사하세요', { value: measureUrl(), select: true, ok: '닫기' }); }
             setTimeout(function () { $('btnCopy').textContent = '🔗 주소 복사'; }, 1500);
         });
         $('btnBigQr').addEventListener('click', function () {
@@ -391,25 +422,10 @@
         $('btnManual').addEventListener('click', addManual);
         $('btnTableCsv').addEventListener('click', tableCsv);
 
-        window.LabUI && LabUI.initSteps({ key: 'pendulum-report', flows: true, onShow: function (step) {
-            state.step = step;
-            if (step === 'result') renderFit();
-            if (classShare) classShare.stepChanged();
-        } });
         if (SOLO) { soloPair(); return; }
         var m = /[?&]group=([^&#]*)/.exec(location.search);
         var code = m ? PC.normalizeGroup(decodeURIComponent(m[1])) : load(GROUP_KEY, null);
         if (code && PC.isGroupCode(code)) setGroup(code); else render();
-        // 수업 참여 (?c=수업코드): 조·번호를 고르면 그 조의 조 코드로 연결 (공통 부품 js/class-share.js, 조 공유 칸은 이 화면의 것을 그대로 씀)
-        if (window.ClassShare && window.ClassCloud && ClassCloud.readClassParam(location.search)) {
-            classShare = ClassShare.init({
-                exp: 'pendulum',
-                getStep: function () { return state.step || ''; },
-                getPoints: function () { return state.items.length; },
-                getSubmitted: function () { return state.items.length > 0; },
-                onGroup: function (g) { if (state.group !== g) setGroup(g); }
-            });
-        }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -108,10 +108,18 @@
     var share = q.get('share') === '1' ? { getItems: function () { return []; }, onIncoming: function () { return false; }, getPoints: function () { return 0; } } : null;
     // ?layout=b: 코드의 목록만 바꿔 순서를 바꾸고 블록을 숨긴 모습 (꼭 있는 블록 timer · safety 는 숨겨지지 않아야 함)
     if (q.get('layout') === 'b') layout = { order: { data: ['runs', 'timer'], purpose: ['ask', 'look', 'runs', 'nothing'] }, hide: ['look', 'timer', 'safety', 'things'] };
+    // ?split=main-wide+side-first: 5. 데이터 단계에 두 칸 모양을 적은 페이지
+    if (q.get('split')) document.querySelector('[data-step="data"]').setAttribute('data-split', q.get('split'));
+    // ?slot=1: 단계 밖에 data-slot 으로 적어 둔 것(머리의 기기 고르기 · 머리 아래 안내 · 모르는 자리 하나)
+    if (q.get('slot') === '1') {
+        var first = document.querySelector('[data-lab] > section');
+        first.insertAdjacentHTML('beforebegin', '<span id="slotDevice" data-slot="status"></span><p id="slotNote" class="card" data-slot="bar">이 화면은 노트북용이에요 (시험용 안내)</p><p id="slotBad" data-slot="nowhere">자리 이름이 틀린 것</p>');
+    }
     LabKit.block('probe', { kind: 'extra', side: 'side', label: '시험용 그래프 칸', render: function (el, ctx) { el.setAttribute('data-rendered', ctx.key + '@' + ctx.step + '@' + ctx.exp); } });
     LabKit.block('boom', { kind: 'optional', render: function () { throw new Error('일부러 낸 오류'); } });
     window.shown = [];
     window.lab = LabKit.frame({ title: q.get('title') || '', share: share, steps: { flows: q.get('flows') === '1', onShow: function (s) { window.shown.push(s); } }, layout: layout });
+    if (q.get('slot') === '1') LabUI.deviceSwitch('#slotDevice');
 })();
 </script>
 </body>

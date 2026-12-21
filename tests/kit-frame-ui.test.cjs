@@ -174,6 +174,98 @@ test('순서 바꾸기 · 숨기기: 코드의 목록만 바꿔도 화면이 따
     } finally { await ctx.close(); }
 });
 
+test('두 칸 모양(data-split): 왼쪽을 더 넓게 · 좁은 화면에서는 오른쪽 칸이 먼저, 적지 않으면 예전 그대로', { skip: SKIP }, async () => {
+    const read = page => page.evaluate(() => {
+        const sp = document.querySelector('.step-panel[data-step="data"] .lab-split');
+        const a = sp.querySelector(':scope > .lab-main').getBoundingClientRect(), b = sp.querySelector(':scope > .lab-side').getBoundingClientRect();
+        return { cls: sp.className, order: Array.from(sp.children).map(e => e.className), display: getComputedStyle(sp).display,
+            main: { x: a.left, y: a.top, w: a.width }, side: { x: b.left, y: b.top, w: b.width }, problems: window.lab.problems };
+    });
+    // 넓은 가로 화면: 왼쪽(main)이 더 넓고, 문서에서는 오른쪽 칸이 먼저여도 자리는 왼쪽 main · 오른쪽 side
+    {
+        const { ctx, page, errors } = await open('laptop', 'split=main-wide+side-first');
+        try {
+            await K.frames(page); await show(page, 'data');
+            const r = await read(page);
+            assert.equal(r.cls, 'lab-split main-wide');
+            assert.deepEqual(r.order, ['lab-side', 'lab-main'], '문서 순서는 오른쪽 칸 먼저');
+            assert.equal(r.display, 'grid');
+            assert.ok(r.side.x > r.main.x + r.main.w - 1, '넓은 화면의 자리는 그대로: main 왼쪽 · side 오른쪽');
+            assert.ok(r.main.w > r.side.w * 1.3, '왼쪽이 더 넓음 (' + r.main.w + ' : ' + r.side.w + ')');
+            near(r.main.y, r.side.y, 1, '두 칸이 같은 높이에서 시작');
+            assert.deepEqual(r.problems, [BROKEN]);
+            assert.deepEqual(errors, []);
+        } finally { await ctx.close(); }
+    }
+    // 좁은 화면(한 칸): 오른쪽 칸 블록이 먼저
+    {
+        const { ctx, page, errors } = await open('phone', 'split=main-wide+side-first');
+        try {
+            await K.frames(page); await show(page, 'data');
+            const r = await read(page);
+            assert.equal(r.display, 'block');
+            assert.ok(r.side.y < r.main.y, '한 칸에서는 오른쪽 칸 블록이 위');
+            const m = await measure(page);
+            assert.ok(m.scrollW <= m.vw, '가로 스크롤 없음');
+            assert.deepEqual(errors, []);
+        } finally { await ctx.close(); }
+    }
+    // 적지 않은 페이지: 예전 그대로 (main 먼저, 덧붙는 모양 없음)
+    {
+        const { ctx, page } = await open('laptop', '');
+        try {
+            await K.frames(page); await show(page, 'data');
+            const r = await read(page);
+            assert.equal(r.cls, 'lab-split');
+            assert.deepEqual(r.order, ['lab-main', 'lab-side']);
+        } finally { await ctx.close(); }
+    }
+});
+
+test('머리 · 띠 자리(data-slot): 단계 밖에 적은 것이 그 자리로 가고, 머리의 기기 고르기는 한 칸 화면에서 작은 고르기로', { skip: SKIP }, async () => {
+    const read = page => page.evaluate(() => {
+        const box = e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, b: r.bottom }; };
+        const one = s => document.querySelector(s), sel = one('.kit-head .device-switch select'), sw = one('.kit-head .device-switch');
+        return {
+            deviceIn: one('#slotDevice').parentNode.className, noteIn: one('#slotNote').parentNode.className, badIn: one('#slotBad').parentNode.getAttribute('data-lab') != null,
+            head: box(one('.kit-head')), h1: box(one('.kit-head > h1')), sel: box(sel), note: box(one('#slotNote')), nav: box(one('nav.steps')),
+            labelSize: parseFloat(getComputedStyle(sw).fontSize), selColor: getComputedStyle(sel).color, mark: getComputedStyle(sw, '::before').content,
+            optionColor: getComputedStyle(sel.options[0]).color,
+            problems: window.lab.problems, scrollW: document.documentElement.scrollWidth, vw: innerWidth
+        };
+    });
+    for (const dev of ['phone', 'laptop']) {
+        const { ctx, page, errors } = await open(dev, 'slot=1&flows=1');
+        try {
+            await K.frames(page);
+            const r = await read(page);
+            assert.match(r.deviceIn, /kit-head-status/, dev + ': status 자리 = 머리 한 줄 안');
+            assert.equal(r.noteIn, 'kit-bar', dev + ': bar 자리 = 머리 아래 띠');
+            assert.ok(r.note.y >= r.head.b - 1 && r.note.b <= r.nav.y + 1, dev + ': 안내는 머리와 단계 탭 사이');
+            assert.equal(r.badIn, true, dev + ': 모르는 자리의 것은 옮기지 않음');
+            assert.equal(r.problems.filter(p => /모르는 자리예요: data-slot="nowhere"/.test(p)).length, 1, dev + ': 모르는 자리는 알림 한 번');
+            assert.equal(r.problems.length, 2, dev + ': 그 밖에는 일부러 낸 오류 하나만 (' + r.problems.join(' | ') + ')');
+            assert.ok(r.head.h <= 64, dev + ': 기기 고르기 · 진행 방법이 함께 있어도 머리 한 줄 (' + r.head.h + 'px)');
+            assert.ok(r.sel.h >= 44, dev + ': 고르기 높이 44px 이상');
+            assert.ok(r.scrollW <= r.vw, dev + ': 가로 스크롤 없음');
+            if (dev === 'phone') {
+                assert.ok(r.sel.w <= 60, '폰: 작은 고르기 (' + r.sel.w + 'px)');
+                assert.equal(r.labelSize, 0, "폰: '이 기기:' 글은 숨김");
+                assert.match(r.mark, /📱/, '폰: 지금 기기의 그림 글자가 보임');
+                assert.match(r.selColor, /rgba\(0, 0, 0, 0\)|transparent/, '폰: 고르기 칸의 글은 감춤');
+                assert.doesNotMatch(r.optionColor, /rgba\(0, 0, 0, 0\)|transparent/, '폰: 펼친 목록의 글은 그대로 보임');
+                assert.ok(r.h1.w >= 90, '폰: 제목 자리가 남음 (' + r.h1.w + 'px)');
+                // 기기를 바꾸면 그림 글자도 따라 바뀜
+                await page.selectOption('.kit-head .device-switch select', 'tablet');
+                assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('.kit-head .device-switch'), '::before').content), /📟/);
+            } else {
+                assert.ok(r.labelSize > 0 && r.sel.w > 100, "넓은 가로 화면: '이 기기:' 글과 고르기가 그대로 (" + r.sel.w + 'px)');
+            }
+            assert.deepEqual(errors, []);
+        } finally { await ctx.close(); }
+    }
+});
+
 test('블록 그리기: 종류의 render 가 한 번 불리고, 하나가 실패해도 나머지 화면은 그대로 · 제목은 페이지 것', { skip: SKIP }, async () => {
     const { ctx, page, errors } = await open('laptop');
     try {

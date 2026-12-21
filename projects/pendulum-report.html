@@ -7,8 +7,10 @@
     <script src="../js/lab-ui.js"></script>
     <script src="../js/lab-chart.js"></script>
     <title>스마트폰 진자 – 분석 (노트북)</title>
-    <link rel="stylesheet" href="../css/pendulum.css">
+    <link rel="stylesheet" href="../css/kit.css">
     <link rel="stylesheet" href="../css/class-share.css">
+    <link rel="stylesheet" href="../css/report-ai.css">
+    <link rel="stylesheet" href="../css/pendulum.css">
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
     <script src="../js/pendulum-math.js" defer></script>
     <script src="../js/pendulum-config.js" defer></script>
@@ -16,46 +18,41 @@
     <!-- 수업 참여 (?c=수업코드): 공통 부품 -->
     <script src="../js/class-cloud.js" defer></script>
     <script src="../js/class-share.js" defer></script>
+    <script src="../js/report-ai.js" defer></script>
+    <!-- 공통 부품: 팝업 · 실험 틀 · 기본 블록 (docs/kit.md) -->
+    <script src="../js/kit/popup.js" defer></script>
+    <script src="../js/kit/frame.js" defer></script>
+    <script src="../js/kit/blocks.js" defer></script>
     <script src="../js/pendulum-report.js" defer></script>
 </head>
 <body>
-<main class="pendulum pd-steps-page">
-    <a href="../index.html" class="pd-keep">&laquo; 메인 페이지로 돌아가기</a>
-    <div class="pd-titlebar pd-keep lab-head"><h1>스마트폰 진자 – 분석 (노트북)</h1><span id="pdDevice"></span></div>
-    <!-- 폰 측정 · 노트북 분석 이원화: 폰으로 열면 측정 화면으로 안내, 그래도 볼 수 있게 (태블릿은 둘 다 됨) -->
-    <section id="phoneNotice" class="pd-device-note show-on-phone pd-keep" aria-labelledby="phoneNoticeTitle">
+<!-- 실험 틀(js/kit/frame.js)이 머리 한 줄 · 단계 탭 · 이전/다음 단추 · 두 칸 배치를 그린다. 여기에는 일곱 단계와 그 안의 블록만 적는다 (docs/kit.md) -->
+<main class="pd-steps-page" data-lab="pendulum">
+    <h1>스마트폰 진자 – 분석 (노트북)</h1>
+    <span id="pdDevice" data-slot="status"></span>
+    <!-- 폰 측정 · 노트북 분석 이원화: 폰으로 열면 측정 화면으로 안내, 그래도 볼 수 있게 (태블릿은 둘 다 됨). 틀이 머리 아래 띠 자리로 옮김 -->
+    <section id="phoneNotice" data-slot="bar" class="pd-device-note show-on-phone" aria-labelledby="phoneNoticeTitle">
         <h2 id="phoneNoticeTitle">📱 이 화면은 노트북용이에요</h2>
         <p>폰에서는 <b>측정 화면</b>으로 진자 주기를 재요. 측정값은 노트북 분석 화면의 QR 로 연결해 보내요.</p>
         <div class="pd-row">
             <a id="toMeasure" class="pd-btnlink primary" href="pendulum-measure.html">📱 측정 화면으로</a>
-            <button id="btnForce" type="button">그래도 여기서 보기</button>
+            <button id="btnForce" type="button" class="secondary">그래도 여기서 보기</button>
         </div>
-        <p class="note">기기 종류가 틀렸다면 위의 '이 기기'에서 바꿔 주세요.</p>
+        <p class="note">기기 종류가 틀렸다면 맨 위 오른쪽의 '이 기기'(📱)에서 바꿔 주세요.</p>
     </section>
-    <p class="lead" data-lesson-answer="pd-purpose">폰으로 잰 주기를 모아 T²–L 그래프를 그리고, 그래프 기울기로 중력가속도 g 를 구합니다.</p>
-
-    <nav class="steps" role="tablist" aria-label="실험 단계">
-        <button data-step="purpose"><b>1</b><span>목적</span></button>
-        <button data-step="theory"><b>2</b><span>이론</span></button>
-        <button data-step="materials"><b>3</b><span>준비물</span></button>
-        <button data-step="procedure"><b>4</b><span>과정</span></button>
-        <button data-step="data"><b>5</b><span>데이터</span></button>
-        <button data-step="result"><b>6</b><span>결과</span></button>
-        <button data-step="conclusion"><b>7</b><span>결론</span></button>
-    </nav>
 
     <!-- 1 목적 -->
-    <section class="step-panel" data-step="purpose" hidden>
-        <div class="pd-card">
+    <section data-step="purpose" hidden>
+        <div class="card" data-block="text" data-key="purpose">
             <h2>1. 실험 목적</h2>
             <p data-lesson-answer="pd-purpose">스마트폰 센서로 진자의 주기를 측정하고, <b>T²–L 그래프</b>로 중력가속도 g 를 구한다. 구한 g 가 기준값과 다른 까닭(오차 원인)을 <b>데이터를 근거로</b> 설명한다.</p>
         </div>
-        <div class="step-next"><button data-go="theory">다음: 2. 이론 →</button></div>
+        <div data-block="ask" data-key="problem"></div>
     </section>
 
     <!-- 2 이론 -->
-    <section class="step-panel" data-step="theory" hidden>
-        <div class="pd-card">
+    <section data-step="theory" hidden>
+        <div class="card" data-block="text" data-key="theory">
             <h2>2. 이론</h2>
             <p>진폭이 작을 때 단진자의 주기는 <b>T = 2π√(ℓ/g)</b> 예요. ℓ 은 매단 곳부터 <b>무게중심</b>까지의 길이예요.</p>
             <p data-lesson-answer="pd-d">그런데 폰의 무게중심이 정확히 어디인지는 몰라요. 그래서 우리가 잰 줄 길이 L 에 모르는 길이 d 를 더해 ℓ = L + d 라고 두면</p>
@@ -71,12 +68,12 @@
             <p>즉, d 를 몰라도 <b>기울기만으로 g 를 구할 수 있어요</b>. 길이를 여러 번 바꿔 재야 하는 까닭이에요.</p>
             </div>
         </div>
-        <div class="step-next"><button data-go="purpose">← 1. 목적</button><button data-go="materials">다음: 3. 준비물 →</button></div>
+        <div data-block="ask" data-key="hypothesis"></div>
     </section>
 
     <!-- 3 준비물 -->
-    <section class="step-panel" data-step="materials" hidden>
-        <div class="pd-card">
+    <section data-step="materials" hidden>
+        <div class="card" data-block="text" data-key="things">
             <h2>3. 준비물</h2>
             <ul>
                 <li>스마트폰 1대 (케이스 끼움) — 측정용</li>
@@ -85,13 +82,12 @@
                 <li>바닥 매트</li>
             </ul>
         </div>
-        <div class="step-next"><button data-go="theory">← 2. 이론</button><button data-go="procedure">다음: 4. 과정 →</button></div>
     </section>
 
     <!-- 4 과정 -->
-    <section class="step-panel" data-step="procedure" hidden>
-    <div data-rai-slot="design"></div>
-        <div class="pd-card">
+    <section data-step="procedure" hidden>
+        <div data-block="vars" data-key="vars"></div>
+        <div class="card" data-block="text" data-key="order" data-must>
             <h2>4. 과정</h2>
             <ol>
                 <li class="cs-hide-solo">5. 데이터에서 반·조를 넣고 <b>조 코드</b>를 만들어요. 화면에 QR 코드가 떠요.</li>
@@ -103,34 +99,31 @@
             </ol>
             <p class="note">인터넷이 안 되면: 폰에서 <b>CSV 저장</b> → 파일을 노트북으로 옮김 → 5. 데이터에서 <b>CSV 불러오기</b>.</p>
         </div>
-        <div class="step-next"><button data-go="materials">← 3. 준비물</button><button data-go="data">다음: 5. 데이터 →</button></div>
     </section>
 
     <!-- 5 데이터 -->
-    <section class="step-panel" data-step="data" hidden>
+    <!-- 넓은 가로 화면: 왼쪽 측정값 표(더 넓게) · 오른쪽 조 코드와 QR. 좁은 화면에서는 QR 이 먼저(data-split 의 side-first) -->
+    <section data-step="data" data-split="main-wide side-first" hidden>
+        <p id="serverInfo" class="note pd-server" data-block="text" data-key="server" data-side="wide" hidden></p>
 
-        <p id="serverInfo" class="note pd-server" hidden></p>
-
-        <div class="lab-split main-wide">
-        <div class="lab-side">
-        <section class="pd-card" id="groupCard">
+        <section class="card" id="groupCard" data-block="tool" data-key="group" data-side="side">
             <h2>① 조 코드 만들기</h2>
             <div class="pd-form">
                 <label>반 <input id="gBan" type="number" min="1" max="99" inputmode="numeric" placeholder="예: 2"></label>
                 <label>조 <input id="gJo" type="number" min="1" max="99" inputmode="numeric" placeholder="예: 3"></label>
             </div>
-            <button id="btnMake" class="btn-primary">조 코드 만들기</button>
+            <button id="btnMake">조 코드 만들기</button>
             <details class="pd-explain">
                 <summary>같은 조의 다른 노트북이 이미 조 코드를 만들었다면</summary>
                 <div class="pd-form">
                     <label>조 코드 <input id="gCode" placeholder="예: 2-3-4821" autocomplete="off"></label>
                 </div>
-                <button id="btnJoin">이 조 코드로 연결</button>
+                <button id="btnJoin" class="secondary">이 조 코드로 연결</button>
             </details>
             <p id="groupMsg" class="note" role="status"></p>
         </section>
 
-        <section class="pd-card" id="qrCard" hidden>
+        <section class="card" id="qrCard" data-block="tool" data-key="qr" data-side="side" hidden>
             <h2><span class="cs-hide-solo">② </span>📱 측정할 폰으로 QR 찍기</h2>
             <div class="pd-qr-wrap">
                 <div id="qr" class="pd-qr" aria-label="측정 화면 QR 코드"></div>
@@ -140,18 +133,16 @@
                     <p class="note">폰 카메라로 QR 을 비추면 측정 화면이 <span class="cs-hide-solo">이 조 코드로</span><span class="cs-show-solo">이 노트북과 짝지어</span> 열려요.</p>
                     <p class="note pd-url"><a id="qrUrl" target="_blank" rel="noopener"></a></p>
                     <div class="pd-row">
-                        <button id="btnCopy">🔗 주소 복사</button>
-                        <button id="btnBigQr">🔍 QR 크게</button>
-                        <button id="btnLeave">조 코드 바꾸기</button>
+                        <button id="btnCopy" class="secondary">🔗 주소 복사</button>
+                        <button id="btnBigQr" class="secondary">🔍 QR 크게</button>
+                        <button id="btnLeave" class="secondary">조 코드 바꾸기</button>
                     </div>
                 </div>
             </div>
             <div id="conn" class="pd-conn" role="status" aria-live="polite"></div>
         </section>
-        </div>
-        <div class="lab-main">
 
-        <section class="pd-card">
+        <section class="card" data-block="tool" data-key="table">
             <h2>③ 측정값 표</h2>
             <p class="note">폰에서 보낸 측정이 자동으로 들어와요. 잘못 잰 줄은 '쓰기' 칸의 체크를 끄면 계산에서 빠져요.</p>
             <div class="pd-table-wrap">
@@ -174,30 +165,26 @@
                         <label>T 평균 (s) <input id="mT" type="number" step="0.001" min="0.05"></label>
                         <label>T 표준편차 (s) <input id="mS" type="number" step="0.001" min="0" placeholder="몰라도 됨"></label>
                     </div>
-                    <button id="btnManual">표에 넣기</button>
+                    <button id="btnManual" class="secondary">표에 넣기</button>
                 </details>
                 <div class="pd-row">
-                    <button id="btnTableCsv" class="btn-info">표를 CSV 로 저장</button>
+                    <button id="btnTableCsv" class="secondary">표를 CSV 로 저장</button>
                 </div>
             </div>
             <p id="importMsg" class="note" role="status"></p>
         </section>
-        </div>
-        </div>
-        <div class="step-next"><button data-go="procedure">← 4. 과정</button><button data-go="result">다음: 6. 결과 →</button></div>
     </section>
 
     <!-- 6 결과 -->
-    <section class="step-panel" data-step="result" hidden>
-    <div data-rai-compare="design"></div>
-        <section class="pd-card">
+    <!-- 넓은 가로 화면: 왼쪽 그래프(더 넓게) · 오른쪽 계산 결과 -->
+    <section data-step="result" data-split="main-wide" hidden>
+        <div data-block="compare" data-key="compare"></div>
+        <section class="card" data-block="graph" data-key="graph" data-side="main">
             <h2>6. 결과: T²–L 그래프</h2>
-            <div class="lab-split main-wide">
-            <div class="lab-main">
-            <div class="dash-chart pd-fit-chart"><canvas id="fitChart" aria-label="T²–L 그래프"></canvas></div>
+            <div data-graph-spot></div>
             <p class="note">점에 마우스를 올리면 값이 보여요. 청록색 선 = 최소제곱 직선(모든 점에서 가장 가까운 직선).</p>
-            </div>
-            <div class="lab-side">
+        </section>
+        <section class="card" data-block="text" data-key="fit" data-side="side" data-must>
             <div class="pd-form">
                 <label>g 기준값 (m/s²) <input id="gRef" type="number" step="0.001" min="9" max="10.5" value="9.80"></label>
             </div>
@@ -206,16 +193,13 @@
                 <summary>계산 과정 보기</summary>
                 <div id="fitSteps"></div>
             </details>
-            </div>
-            </div>
         </section>
-        <div class="step-next"><button data-go="data">← 5. 데이터</button><button data-go="conclusion">다음: 7. 결론 →</button></div>
     </section>
 
     <!-- 7 결론 -->
-    <section class="step-panel" data-step="conclusion" hidden>
-    <div data-rai-compare="design"></div>
-        <div class="pd-card">
+    <section data-step="conclusion" hidden>
+        <div data-block="compare" data-key="compare-end"></div>
+        <div class="card" data-block="text" data-key="review">
             <h2>7. 결론 및 검토</h2>
             <p>생각해 볼 질문</p>
             <ol>
@@ -226,20 +210,17 @@
             </ol>
             <p class="note">아래 📝 보고서 칸에 항목별로 쓰고, 수업으로 들어왔으면 🤖 AI 에게 피드백을 물어볼 수 있어요.</p>
         </div>
-        <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
-        <div id="report-ai"></div>
-        <div class="step-next"><button data-go="result">← 6. 결과</button></div>
+        <div data-block="ask" data-key="verdict"></div>
+        <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js, 틀이 붙임) -->
+        <div data-block="report" data-key="report" id="report-ai"></div>
     </section>
-
-    <!-- QR 크게 보기 -->
-    <div id="bigQr" class="pd-bigqr" hidden role="dialog" aria-label="QR 크게 보기">
-        <div id="bigQrImg"></div>
-        <div class="pd-code" id="bigQrCode"></div>
-        <button id="btnBigClose">닫기</button>
-    </div>
 </main>
-<link rel="stylesheet" href="../css/report-ai.css">
-<script src="../js/report-ai.js"></script>
-<script>document.addEventListener('DOMContentLoaded', function () { ReportAI.init({ exp: 'pendulum', mount: '#report-ai', vars: {vars:[{key:"len",name:"줄 길이 L"},{key:"amp",name:"진폭 (처음 각도)"},{key:"mass",name:"추(폰) 질량"},{key:"hang",name:"매다는 법"}],choose:["len","amp","mass"],measure:"주기 T",predictQ:"— {var}을(를) 늘리면 주기 T 는?",predict:[{key:"up",label:"커진다"},{key:"down",label:"작아진다"},{key:"same",label:"거의 같다"},{key:"unknown",label:"잘 모르겠다"}]}, contextFrom: '#fitBox, #fitSteps' }); });</script>
+
+<!-- QR 크게 보기 (화면 전체를 덮음, 틀 밖) -->
+<div id="bigQr" class="pd-bigqr" hidden role="dialog" aria-label="QR 크게 보기">
+    <div id="bigQrImg"></div>
+    <div class="pd-code" id="bigQrCode"></div>
+    <button id="btnBigClose" type="button">닫기</button>
+</div>
 </body>
 </html>
