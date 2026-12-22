@@ -147,7 +147,7 @@
         .home-actions .pick-card .ic { grid-row: span 2; font-size: 2rem; margin: 0; }
         .home-actions .act-main { border: 2px solid var(--c-primary); background: var(--c-primary-soft); }
         .home-actions .admin-box { grid-column: 1 / -1; margin: 0; }
-        .home-actions #editEntry[hidden] { display: none; }
+        .home-actions #editEntry[hidden], .home-actions #flowCard[hidden] { display: none; }
         .home-actions #editEntry { font: inherit; text-align: left; cursor: pointer; }
         .home-actions #editEntry[aria-pressed="true"] { border: 2px solid var(--c-primary); background: var(--c-primary-soft); }
         /* 편집 모드: 위에 붙는 띠 + 실험 카드에 점선 테두리 (누르면 그 페이지 편집 화면) */
@@ -172,6 +172,8 @@
         @media (min-width: 900px) {
             .home-actions { grid-template-columns: 1.15fr 1.05fr 0.95fr 1.15fr; align-items: start; }
             .home-actions:has(#editEntry:not([hidden])) { grid-template-columns: 1.15fr 1.05fr 0.95fr 0.95fr 1.15fr; }
+            /* 화면 편집 · 수업 흐름 점검까지 여섯 칸: 노트북은 세 칸 두 줄, 큰 모니터(1700 이상)는 한 줄 */
+            .home-actions:has(#flowCard:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .home-actions .admin-box { grid-column: auto; min-height: 76px; }
         }
         /* 노트북(1000~1699, 125% 배율 1536 포함): 보고서 실험 5칸(5+4), 행사 1 + 센서 4 = 5칸 한 줄, 수업 도구는 다음 줄 */
@@ -187,15 +189,14 @@
         }
         /* 큰 모니터(1700 이상, 24인치 1920 · 100% 배율): 카드가 좁아지지 않게 폭 1560px 안에서 보고서 실험 6칸 두 줄(6+5) + 행사·센서·도구 한 줄 (교사 화면은 연수 카드까지 8칸, 2026-12-21) */
         @media (min-width: 1700px) {
+            .home-actions:has(#flowCard:not([hidden])) { grid-template-columns: 1.15fr 1.05fr 0.95fr 0.95fr 0.95fr 1.15fr; }
             .container { max-width: 1560px; }
             .report-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
             .home-split { grid-template-columns: 1fr 4fr 2fr; }
             .home-split:has(#trainingCard:not([hidden])) { grid-template-columns: 1fr 4fr 3fr; }
-            .home-split:has(#flowCard:not([hidden])) { grid-template-columns: 1.15fr 4fr 4fr; }
             .split-tools { grid-column: auto; }
             .split-tools .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .split-tools .pick-grid:has(#trainingCard:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-            .split-tools .pick-grid:has(#flowCard:not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
         .home-help summary::before { content: "▸"; margin-right: var(--sp-2); color: var(--c-muted); }
         .home-help[open] summary::before { content: "▾"; }
@@ -307,6 +308,8 @@
                 <!-- ✏️ 화면 편집 (2026-12-15 선생님 "편집 기능을 메인 메뉴부터 출발할 수 있게", 12-16 "편집 버튼 누르면 편집 모드로 바뀌고 클릭한 실험부터 바로 수정"):
                      구글 로그인한 선생님만, 폰에서는 숨김 → 누르면 메인 화면이 편집 모드 → 실험 카드를 누르면 그 실험 페이지가 편집 화면(?pedit=1)으로 열림 -->
                 <button type="button" class="pick-card hide-on-phone" id="editEntry" aria-pressed="false" hidden><span class="ic" aria-hidden="true">✏️</span><b>화면 편집</b><small>누르고 고칠 실험을 골라요</small></button>
+                <!-- 🔍 수업 흐름 점검 (2026-12-22 선생님 '입장 과정이 너무 번거로워'): 화면 편집과 같이 구글 로그인한 선생님 · 노트북 · 모니터만, 실험을 고르면 바로 점검 팝업 -->
+                <a class="pick-card hide-on-phone" id="flowCard" href="projects/lesson-editor.html#flow=1" hidden><span class="ic" aria-hidden="true">🔍</span><b>수업 흐름 점검</b><small>전자칠판 · 학생 화면 나란히</small></a>
         <!-- (개발용 도구 링크 #devLinks 는 사이트 관리 교사 계정으로 로그인했을 때만 — firestore.rules isTeacher 와 같은 기준) -->
         <!-- 사이트 관리 도구 (로그인은 맨 위 줄로 옮김): 교사용/학생용 모드 · 개발 도구 -->
         <details class="home-help admin-box" id="adminBox">
@@ -370,8 +373,6 @@
             <div class="pick-grid">
                 <a class="pick-card" href="walk-run-detector/index.html"><span class="ic" aria-hidden="true">🏃</span><b>걷기·뛰기 판정</b><span class="subj">정보</span><small>데이터로 학습하는 머신러닝</small></a>
                 <a class="pick-card" id="trainingCard" href="projects/training.html"><span class="ic" aria-hidden="true">🧑‍🏫</span><b>교사 연수</b><span class="subj">연수</span><small>웹앱 하나로 끝내는 과학실험 수업 (4교시)</small></a>
-                <!-- 🔍 수업 흐름 점검 (2026-12-22 선생님 '입장 과정이 너무 번거로워'): 교사 화면 · 노트북 · 모니터만, 실험을 고르면 바로 점검 팝업 -->
-                <a class="pick-card hide-on-phone" id="flowCard" href="projects/lesson-editor.html#flow=1"><span class="ic" aria-hidden="true">🔍</span><b>수업 흐름 점검</b><small>전자칠판 · 학생 화면을 나란히 넘겨 보기</small></a>
                 <a class="pick-card" href="projects/figure-maker.html"><span class="ic" aria-hidden="true">✏️</span><b>문항 출제용 그림·그래프</b><small>선생님용</small></a>
             </div>
             </section>
@@ -476,7 +477,6 @@
             $('homeAuth').hidden = r !== 'teacher';   // 구글 로그인은 교사 화면 맨 위 줄에만
             $('homeLabs').hidden = !(r === 'teacher' || (r === 'student' && solo));
             $('trainingCard').hidden = r !== 'teacher';   // 교사 연수 카드는 교사 화면에만 (2026-12-21)
-            $('flowCard').hidden = r !== 'teacher';       // 🔍 수업 흐름 점검도 교사 화면에만 (2026-12-22)
             $('soloBtn').setAttribute('aria-expanded', String(solo));
             $('soloBtn').textContent = solo ? '▲ 실험 목록 접기' : '🧪 수업 없이 실험해 보기';
             if (window.homeLead) window.homeLead(r);
@@ -597,7 +597,6 @@
             var a = e.target.closest && e.target.closest('a[href]');
             if (!a || a.closest('#customTeacherTools')) return;
             if (e.target.closest('.card-edit')) { e.preventDefault(); editCard(a); return; }
-            if (a.id === 'flowCard') return;   // 🔍 수업 흐름 점검은 편집 모드에서도 그 화면으로 (고칠 실험 페이지가 아님)
             var href = a.getAttribute('href').replace(/#.*$/, '');
             if (!/^projects\/[\w-]+\.html/.test(href)) return;
             e.preventDefault();
@@ -746,6 +745,8 @@
         function updateUIForUser() {
             const editEntry = document.getElementById('editEntry');
             if (editEntry) editEntry.hidden = !(currentUser && !currentUser.isAnonymous);
+            const flowCard = document.getElementById('flowCard');
+            if (flowCard) flowCard.hidden = !(currentUser && !currentUser.isAnonymous);
             if (window.homeEdit) window.homeEdit.auth();
             if (window.homeDev) { window.homeDev.fb = !!currentUser && isTeacherUser; window.homeDev.show(); }
             const adminSum = document.getElementById('adminSum');

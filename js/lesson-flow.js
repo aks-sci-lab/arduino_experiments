@@ -118,7 +118,7 @@
     var CC = root.ClassCloud, LS = root.LessonSlides, Store = root.LabStore, P = root.parent && root.parent !== root ? root.parent : null;
     var host = (function () { try { return P && P.LessonFlowHost ? P.LessonFlowHost : null; } catch (e) { return null; } })();
     var exp = (/[#&?]exp=([a-z0-9]+)/.exec(location.hash + location.search) || [])[1] || '';
-    var st = { exp: exp, ready: false, flow: '', def: null, slides: [], gates: [], steps: [], res: [], cur: -1, running: false, busy: false, sum: false, view: -1, space: '', code: '', seatKey: '', seatOld: null, team: false };
+    var st = { exp: exp, ready: false, far: -1, filled: {}, pages: {}, flow: '', def: null, slides: [], gates: [], steps: [], res: [], cur: -1, running: false, busy: false, sum: false, view: -1, space: '', code: '', seatKey: '', seatOld: null, team: false };
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     function frame(id) { try { var f = $(id), w = f.contentWindow, d = w && w.document; return d && d.body ? { w: w, d: d } : null; } catch (e) { return null; } }
@@ -181,7 +181,7 @@
         try { st.seatOld = localStorage.getItem(st.seatKey); localStorage.setItem(st.seatKey, JSON.stringify({ c: st.code, jo: 1, num: 1 })); } catch (e) { /* 무시 */ }
         var url = CC.studentUrl(location.origin + location.pathname.replace(/\/projects\/[^/]*$/, ''), exp, st.code, '');
         $('lfBoard').src = 'class-teacher.html?demo=1#class=' + st.space + '&view=present';
-        if (!st.team) $('lfLaptop').src = url;
+        if (!st.team) $('lfLaptop').src = url + '&device=laptop';   // 틀 안 ?device= 는 그 틀에서만 (js/lab-ui.js)
         var ph = function () { $('lfPhone').src = url + '&device=phone'; };
         // 예시 수업의 팀 자리는 다 차 있음 → 1팀 자리를 풀고 그 이름으로 들어감 (선생님 '🔁 팀 자리 넘기기'와 같음)
         if (st.team) CC.teamRelease(st.space, 1).then(ph, ph); else ph();
@@ -192,14 +192,24 @@
             st.ready = true; drawRunBtn();
             count(st.slides.length + '장 · → 키나 ‘다음 장 ▶’ 로 한 장씩 넘기며 점검해요');
             // 학생 페이지가 편집 단추(✏️)를 띄우면 숨김 — 학생은 보지 않는 단추
-            ['lfLaptop', 'lfPhone'].forEach(hideTeacherBits);
+            ['lfLaptop', 'lfPhone'].forEach(function (id) { hideTeacherBits(id); $(id).addEventListener('load', function () { hideTeacherBits(id); }); });
             snapshot().then(function (sn) { if (sn) { st.cur = sn.idx; record(sn); drawStrip(); drawBottom(); } });
         });
     }
     function hideTeacherBits(id) {
         var F = frame(id); if (!F) return;
-        // 학생 화면을 눌러 스크롤하다가도 → ← 키로 넘길 수 있게 (글 칸에 쓰는 중이면 그대로)
-        if (!F.d.__lfKeys) { F.d.__lfKeys = true; F.d.addEventListener('keydown', onKey, true); }
+        // 학생 화면을 눌러 스크롤하다가도 → ← 키로 넘길 수 있게 (글 칸에 쓰는 중이면 그대로). 창에 붙여 페이지 키 처리보다 먼저
+        if (!F.w.__lfKeys) {
+            F.w.__lfKeys = true; F.w.addEventListener('keydown', onKey, true);
+            // 학생 화면 안의 '← 메인 페이지' 같은 다른 페이지 링크는 막음 — 누르면 수업에서 나가 점검이 끊김
+            F.w.addEventListener('click', function (e) {
+                var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+                var u; try { u = new F.w.URL(a.href, F.w.location.href); } catch (er) { return; }
+                if (u.pathname === F.w.location.pathname && u.search === F.w.location.search) return;   // 같은 페이지 안(#…)은 그대로
+                e.preventDefault(); e.stopPropagation();
+                count('🔒 점검 중에는 학생 화면에서 다른 페이지로 가지 않아요');
+            }, true);
+        }
         if (!F.d.getElementById('lf-hide')) { var s = F.d.createElement('style'); s.id = 'lf-hide'; s.textContent = '.lab-edit-fab{display:none!important}'; F.d.head.appendChild(s); }
     }
     // 전자칠판 발표 보기 설명 장이 뜨고, 학생 화면이 수업에 들어올 때까지
@@ -276,6 +286,11 @@
         if (!sn || sn.idx < 0) return;
         var x = st.slides[sn.idx];
         st.reveal = !!(sn.L && sn.L.reveal);   // 물음 장에서 ▶ 한 번 더 = 풀이 열기 (같은 장)
+        // 앞 장으로 되돌아온 장은 판정하지 않음 (학생 화면은 수업에서도 뒤 단계에 남을 수 있음) — 앞으로 넘길 때 본 결과가 그 장의 결과
+        if (sn.idx < st.far) return;
+        st.far = sn.idx;
+        var ph = (sn.S || []).filter(function (x) { return x.dev === 'phone' && x.ready && x.pages > 0; })[0];
+        if (ph) st.pages[sn.idx] = Math.max(st.pages[sn.idx] || 0, ph.pages);
         var r = judge({
             slide: x.slide, stage: x.gate, open: sn.open, steps: st.steps, resp: !!sn.L.q, reveal: !!sn.L.reveal, openKeys: sn.c.lessonOpen || [],
             board: boardState(), dup: x.dup, dupTitle: x.dup >= 0 ? st.slides[x.dup].slide.title : '', students: sn.S
@@ -293,16 +308,19 @@
     /* 학생처럼 하기: 꼭 해야 넘어가는 것을 채움 — 변인 카드(js/report-ai.js '골라야 다음': 바꿀 것 · 값 ①② · 예상 방향).
        점검 학생이 안 채우면 늘 그 단계에 머물러 다음 장들이 모두 걸려 보이기 때문 */
     function studentWork() {
+        var did = false;
         ['lfLaptop', 'lfPhone'].forEach(function (id) {
             var F = frame(id); if (!F) return;
             Array.prototype.forEach.call(F.d.querySelectorAll('.step-panel:not([hidden])'), function (panel) {
                 var c = panel.querySelector('input[data-vc="change"]'); if (!c || !c.getClientRects().length) return;
                 var set = function (sel, v) { var el = panel.querySelector(sel); if (el && !el.value) { el.value = v; el.dispatchEvent(new F.w.Event('input', { bubbles: true })); el.dispatchEvent(new F.w.Event('change', { bubbles: true })); } };
-                if (!panel.querySelector('input[data-vc="change"]:checked')) c.click();
+                if (!panel.querySelector('input[data-vc="change"]:checked')) { c.click(); did = true; }
                 set('input[data-vc="val1"]', '1'); set('input[data-vc="val2"]', '2');
-                var p = panel.querySelector('input[data-vc="predict"]'); if (p && !panel.querySelector('input[data-vc="predict"]:checked')) p.click();
+                var p = panel.querySelector('input[data-vc="predict"]'); if (p && !panel.querySelector('input[data-vc="predict"]:checked')) { p.click(); did = true; }
             });
         });
+        // 이 장에서 점검 학생이 대신 채운 것 → 화면에 알림 (진짜 학생은 스스로 골라야 넘어감)
+        if (did && st.cur >= 0) st.filled[st.cur] = true;
     }
     function step(dir) {
         if (dir > 0) studentWork();
@@ -323,7 +341,9 @@
         if (!st.ready || st.busy) return;
         if (st.running) { st.running = false; drawRunBtn(); return; }
         if (st.sum) showSum(false);
-        if (dir > 0 && st.cur === st.slides.length - 1) { showSum(true); return; }
+        // 마지막 장: 풀이가 있는 물음이면 한 번 더 눌러 풀이를 연 뒤에 목록
+        var last = st.slides[st.cur];
+        if (dir > 0 && st.cur === st.slides.length - 1 && (st.reveal || !(last && last.slide.reveal))) { showSum(true); return; }
         if (dir < 0 && st.cur <= 0) return;
         st.busy = true; drawRunBtn();
         step(dir).then(function (moved) {
@@ -336,8 +356,8 @@
     }
     function typing(e) { var t = e.target, n = t && t.tagName; return n === 'INPUT' || n === 'TEXTAREA' || n === 'SELECT' || (t && t.isContentEditable); }
     function onKey(e) {
-        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || typing(e)) return;
-        var k = e.key, dir = k === 'ArrowRight' || k === 'PageDown' || k === ' ' ? 1 : k === 'ArrowLeft' || k === 'PageUp' ? -1 : 0;
+        if (e.altKey || e.ctrlKey || e.metaKey || typing(e)) return;
+        var k = e.key, dir = k === 'ArrowRight' || k === 'PageDown' ? 1 : k === 'ArrowLeft' || k === 'PageUp' ? -1 : 0;   // 스페이스는 단추 누르기로 남김
         if (!dir) return;
         e.preventDefault(); e.stopPropagation();
         stepOne(dir);
@@ -406,13 +426,21 @@
         var bad = r.filter(function (c) { return !c.ok; });
         box.innerHTML = '<ul class="lf-checks">' + r.map(function (c) {
             return '<li class="' + (c.ok ? (c.soft ? 'ok soft' : 'ok') : 'warn') + '"><b>' + (c.ok ? (c.soft ? 'ℹ ' : '✓ ') : '⚠ ') + esc(c.name) + '</b>' + (c.ok ? '<small>' + esc(c.text) + '</small>' : '<span>' + esc(c.text) + '</span>') + '</li>';
-        }).join('') + '</ul>' + (bad.length ? '<div class="lf-fix"><p>💡 ' + esc(bad[0].fix) + '</p><div class="lf-acts">' + actBtns(k, bad) + '</div></div>' : '');
+        }).join('') + '</ul>' + (st.filled[k] ? '<p class="lf-soft">🖊 점검 학생이 여기서 변인 카드(바꿀 것 · 값 ①② · 예상)를 대신 골랐어요 — 진짜 학생은 스스로 골라야 다음 단계로 넘어가요.</p>' : '') + (bad.length ? '<div class="lf-fix"><p>💡 ' + esc(bad[0].fix) + '</p><div class="lf-acts">' + actBtns(k, bad) + '</div></div>' : '');
     }
     function actBtns(k, bad) {
         var stu = bad.some(function (c) { return c.id === 'resp' || (c.id === 'over' && /화면이 옆으로/.test(c.text)); });
         return '<button type="button" class="kit-btn primary" data-edit="' + k + '">✏ 이 장 고치기</button>' +
             (stu ? '<button type="button" class="kit-btn" data-page="1">✏ 학생 화면 고치기</button>' : '') +
             (st.running ? '' : '<button type="button" class="kit-btn" data-next="1">다음 걸린 장 →</button>');
+    }
+    // 끝 화면 참고 줄: 폰 스크롤(실험 하나에 한 줄) · 점검 학생이 대신 채운 곳
+    function sumNotes() {
+        var long = Object.keys(st.pages).map(Number).filter(function (k) { return st.pages[k] > LONG_PAGES; }).sort(function (a, b) { return a - b; });
+        var most = long.slice().sort(function (a, b) { return st.pages[b] - st.pages[a]; })[0];
+        var fill = Object.keys(st.filled).map(function (k) { return (Number(k) + 1) + '장'; });
+        return (long.length ? '<p class="lf-soft">ℹ 폰 스크롤: ' + long.length + '장에서 폰 화면이 ' + LONG_PAGES + '화면보다 길어요 (가장 긴 곳 ' + (most + 1) + '장 ' + st.pages[most].toFixed(1) + '화면) — 지금 할 일 · 답 칸은 첫 화면 안에 두면 학생이 스크롤하지 않아요.</p>' : '') +
+            (fill.length ? '<p class="lf-soft">🖊 점검 학생이 변인 카드를 대신 고른 곳: ' + fill.join(', ') + ' — 진짜 학생은 스스로 골라야 넘어가요.</p>' : '');
     }
     function showSum(on) {
         st.sum = on;
@@ -431,6 +459,7 @@
                     '<button type="button" class="kit-btn" data-go="' + k + '">👀 그 장 보기</button>' + actBtns(k, bad).replace(/<button[^>]*data-next[^>]*>[^<]*<\/button>/, '') + '</li>';
             }).join('') + '</ol>' : '') +
             '<p class="lf-okline">' + (all ? '✓ 나머지 ' + (seen - rows.length) + '장은 전자칠판 · 노트북 · 폰이 같은 단계였고, 잠긴 단계 · 넘치는 글 · 안 보이는 답 칸이 없었어요.' : '아직 ' + (st.slides.length - seen) + '장을 보지 않았어요 — 다음 장 ▶ 으로 이어서') + '</p>' +
+            sumNotes() +
             '<p class="lf-note">AI 를 쓰지 않는 규칙 점검이라 돈이 들지 않아요. 결과는 이 화면에만 있고, 닫으면 사라져요.</p>';
     }
 

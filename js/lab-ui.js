@@ -464,10 +464,20 @@
         if (/Android|iPhone|iPod/.test(nav.userAgent || '') && short && short < 600) return 'phone';
         return 'laptop';
     }
+    // 다른 화면 안(iframe)의 ?device= 는 그 틀에서만 — 브라우저에 기억하면 바깥 화면까지 폰이 됨
+    // (2026-12-22: 🔍 수업 흐름 점검의 폰 틀이 'phone' 을 남겨 메인 · 실험 페이지가 폰 화면으로 바뀌던 것)
+    var IN_FRAME = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+    // 그때 잘못 남은 'phone' 을 한 번 지움: 바깥 창, 기기 추측은 폰이 아닌데 'phone' 이 기억된 경우
+    try {
+        if (!IN_FRAME && localStorage.getItem(DEV_KEY) === 'phone' && !localStorage.getItem('lab-ui:device-fix1') && !/[?&]device=/.test(location.search || '')) {
+            localStorage.setItem('lab-ui:device-fix1', '1');
+            if (guessDevice() !== 'phone') localStorage.removeItem(DEV_KEY);
+        }
+    } catch (e) { /* 무시 */ }
     function readDevice() {
         var q = null;
         try { q = new URLSearchParams(location.search).get('device'); } catch (e) { /* 무시 */ }
-        if (DEV_KINDS.indexOf(q) >= 0) { try { localStorage.setItem(DEV_KEY, q); } catch (e) { /* 무시 */ } return q; }
+        if (DEV_KINDS.indexOf(q) >= 0) { if (!IN_FRAME) try { localStorage.setItem(DEV_KEY, q); localStorage.setItem('lab-ui:device-fix1', '1'); } catch (e) { /* 무시 */ } return q; }
         try { var v = localStorage.getItem(DEV_KEY); if (DEV_KINDS.indexOf(v) >= 0) return v; } catch (e) { /* 무시 */ }
         return null;
     }
@@ -484,7 +494,7 @@
     }
     function setDevice(kind) {
         try {
-            if (DEV_KINDS.indexOf(kind) >= 0) localStorage.setItem(DEV_KEY, kind);
+            if (DEV_KINDS.indexOf(kind) >= 0) { localStorage.setItem(DEV_KEY, kind); localStorage.setItem('lab-ui:device-fix1', '1'); }
             else localStorage.removeItem(DEV_KEY);
         } catch (e) { /* 저장 안 되면 이 페이지에서만 */ }
         var d = applyDevice();
