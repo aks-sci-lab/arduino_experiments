@@ -16,12 +16,15 @@
 <!-- 🔍 수업 흐름 점검 (2026-12-21 선생님 "웹페이지에 봇을 만들어서 확인" — 교사와 학생 화면이 다르거나 학생 화면 순서가 매끄럽지 않은 곳을 미리 찾기)
      📖 수업 자료 편집(projects/lesson-editor.html)의 '🔍 수업 흐름 점검' 단추가 팝업 안에 이 화면을 띄움.
      📺 전자칠판 = 개발자 모드 교사 화면(class-teacher.html?demo=1)의 🎬 발표 보기, 💻·📱 = 진짜 학생 페이지(같은 예시 수업에 1조 1번으로 참여).
-     전자칠판에서 ▶ 를 하나씩 누르고, 누를 때마다 세 화면을 규칙으로 점검(AI 아님). 화면·규칙: js/lesson-flow.js -->
+     선생님이 '다음 장 ▶'(→ 키)으로 한 장씩 넘기면 넘길 때마다 세 화면을 규칙으로 점검(AI 아님). '⏩ 끝까지 자동'은 끝까지 혼자 넘김. 화면·규칙: js/lesson-flow.js -->
 <main class="lf-app" id="lfApp">
     <header class="lf-head">
         <h1 class="lf-title">🔍 수업 흐름 점검 <small id="lfExp"></small></h1>
         <span class="lf-count" id="lfCount" role="status" aria-live="polite">준비하는 중…</span>
-        <button type="button" class="kit-btn primary" id="lfRun" disabled>▶ 점검 시작</button>
+        <!-- 한 장씩: ◀ · 다음 장 ▶ (→ ← 키도), 끝까지 자동은 따로 (2026-12-22 선생님 '자동 점검이 아니라 화살표로 누르면서 진행') -->
+        <button type="button" class="kit-btn" id="lfPrev" disabled aria-label="이전 장">◀</button>
+        <button type="button" class="kit-btn primary" id="lfNext" disabled>다음 장 ▶</button>
+        <button type="button" class="kit-btn" id="lfRun" disabled>⏩ 끝까지 자동</button>
         <button type="button" class="kit-btn" id="lfSum" hidden>📋 걸린 장 목록</button>
         <button type="button" class="kit-btn lf-x" id="lfClose" aria-label="닫기">✕</button>
     </header>

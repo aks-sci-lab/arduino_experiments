@@ -65,12 +65,44 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         const small = await fl.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).map(b => b.textContent));
         assert.deepEqual(small, [], '단추 44px');
 
+        // 한 장씩 (2026-12-22 선생님 '화살표로 누르면서'): 편집 화면에 초점이 있어도 → 키로 다음 장, ◀ 로 앞 장
+        const c0 = await fl.evaluate(() => LessonFlow.state.cur);
+        for (let i = 0; i < 5; i++) {   // 물음 장은 ▶ 한 번 더 = 풀이 열기(같은 장)
+            await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150);
+            await fl.waitForFunction(() => !LessonFlow.state.busy && !document.getElementById('lfNext').disabled, null, { timeout: 30000 });
+        }
+        const c1 = await fl.evaluate(() => LessonFlow.state.cur);
+        assert.ok(c1 >= c0 + 2, '→ 키로 넘어감 ' + c0 + ' → ' + c1);
+        const okBefore = await fl.evaluate(() => JSON.stringify(LessonFlow.state.res.map(r => r && r.every(c => c.ok))));
+        await fl.click('#lfPrev');
+        await fl.waitForFunction(c1 => !LessonFlow.state.busy && LessonFlow.state.cur < c1, c1, { timeout: 30000 });
+        assert.equal(await fl.evaluate(() => JSON.stringify(LessonFlow.state.res.map(r => r && r.every(c => c.ok)))), okBefore, '앞 장으로 가도 본 장 결과는 그대로');
+        // 학생 화면 안의 다른 페이지 링크는 막음 (수업에서 나가지 않게)
+        const lapUrl = await fl.evaluate(() => document.getElementById('lfLaptop').contentWindow.location.href);
+        await fl.evaluate(() => { const d = document.getElementById('lfLaptop').contentDocument, a = [...d.querySelectorAll('a[href]')].find(x => /index\.html|메인/.test(x.href + x.textContent)); if (a) a.click(); });
+        await T.waitForTimeout(500);
+        assert.equal(await fl.evaluate(() => document.getElementById('lfLaptop').contentWindow.location.href), lapUrl, '학생 화면은 그 페이지 그대로');
+        // 학생 폰 화면에 초점이 있어도 → 키로 넘김
+        const c2 = await fl.evaluate(() => LessonFlow.state.cur);
+        await fl.evaluate(() => document.getElementById('lfPhone').contentWindow.focus());
+        await fl.evaluate(() => document.getElementById('lfPhone').contentDocument.body.dispatchEvent(new (document.getElementById('lfPhone').contentWindow.KeyboardEvent)('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })));
+        await T.waitForTimeout(150);
+        await fl.waitForFunction(() => !LessonFlow.state.busy, null, { timeout: 30000 });
+        assert.ok(await fl.evaluate(c2 => LessonFlow.state.cur > c2 || LessonFlow.state.reveal, c2), '폰 화면 초점에서 → 키');
+        assert.match(await fl.textContent('#lfBottom'), /폰 스크롤/);
+        // 학생 폰 화면은 휠로 스크롤해 볼 수 있음 (전자칠판은 누를 수 없음)
+        const pb = await fl.locator('#lfPhone').boundingBox();
+        await T.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2); await T.mouse.wheel(0, 500);
+        await fl.waitForFunction(() => document.getElementById('lfPhone').contentWindow.scrollY > 50, null, { timeout: 5000 });
+        assert.equal(await fl.evaluate(() => getComputedStyle(document.getElementById('lfBoard')).pointerEvents), 'none');
+
         await fl.click('#lfRun');
         await fl.waitForFunction(() => LessonFlow.state.running && LessonFlow.state.res.filter(Boolean).length >= 6, null, { timeout: 60000 });
         await shot(T, '2-점검-넘기는-중');
         await fl.waitForFunction(() => !document.getElementById('lfSumBox').hidden, null, { timeout: 240000 });
         const seen = await fl.evaluate(() => LessonFlow.state.res.filter(Boolean).length);
         assert.equal(seen, 26, '모든 장을 봄');
+        assert.match(await fl.textContent('#lfSumBox'), /폰 스크롤: \d+장에서/, '폰 스크롤은 끝 화면에 한 줄로');
         const rows = await fl.$$eval('#lfSumBox .lf-row', els => els.map(e => e.textContent));
         // ① 저장 전 고친 글 → 글 넘침  ② '이제 노트북으로 재요'(4 과정)가 잠긴 5. 데이터를 말함
         assert.ok(rows.some(r => /오늘 알아낼 것/.test(r) && /글 넘침/.test(r) && /프로젝터 글이 \d+자/.test(r)), '고친 글 넘침: ' + rows.join(' / '));
@@ -98,7 +130,43 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         assert.equal([...app.db.docs.keys()].filter(k => /^labClasses\//.test(k)).length, 0, '진짜(가짜 서버) 수업은 만들지 않음');
         assert.equal(await T.evaluate(() => localStorage.getItem('class-share:me:2-0001')), null, '점검 학생 자리 기억은 지움');
         assert.deepEqual(errors, []);
+
+        // 점검을 한 번 연 뒤에도 이 브라우저는 노트북 그대로 (폰 틀의 ?device=phone 을 기억하지 않음)
+        assert.equal(await T.evaluate(() => localStorage.getItem('lab-ui:device')), null, '폰 틀이 기기 기억을 남기지 않음');
+        assert.equal(await T.evaluate(() => LabUI.device().kind), 'laptop');
+
+        // 메인 화면 맨 위 줄의 '🔍 수업 흐름 점검'(로그인한 선생님) → 실험 고르기 → 바로 점검 팝업 (2026-12-22 선생님 '입장 과정이 너무 번거로워')
+        const H = await ctx({ viewport: { width: 1366, height: 768 } }, 'H');
+        await H.context().addInitScript(() => localStorage.setItem('home-role:v1', 'teacher'));
+        await H.context().route(/gstatic/, r => /firebase-app-compat/.test(r.request().url()) ? r.fulfill({ contentType: 'text/javascript', body: fakeFirebase({ uid: 't1', email: 't@example.com', displayName: '선생님', isAnonymous: false }) }) : r.fulfill({ contentType: 'text/javascript', body: '' }));
+        await H.goto(ROOT + 'index.html');
+        await H.waitForSelector('#flowCard', { state: 'visible' });
+        assert.equal(await H.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '메인 가로 스크롤 없음');
+        const fr = await H.evaluate(() => document.getElementById('flowCard').getBoundingClientRect().toJSON());
+        assert.ok(fr.bottom < 768 && fr.height >= 44, '노트북 첫 화면 맨 위 줄: ' + JSON.stringify(fr));
+        await shot(H, '5-메인-점검-카드');
+        await Promise.all([H.waitForURL(/lesson-editor\.html#flow=1/), H.click('#flowCard')]);
+        await H.waitForSelector('#viewPick:not([hidden]) .le-pick[data-exp="planck"]');
+        assert.match(await H.textContent('#pickTitle'), /수업 흐름을 점검/);
+        await H.click('.le-pick[data-exp="planck"]');
+        await H.waitForSelector('.kit-popup.le-flowpop .le-flowframe', { timeout: 30000 });
+        await H.waitForFunction(() => { const f = document.querySelector('.le-flowframe'); const d = f && f.contentDocument; return d && d.getElementById('lfNext') && !d.getElementById('lfNext').disabled; }, null, { timeout: 60000 });
+        await shot(H, '6-고르자마자-점검');
+        assert.deepEqual(errors.filter(e => !/^H: .*(firebase|google|ClassShare|LabStore)/i.test(e)), []);
+
+        // 화면 편집 · 수업 흐름 점검 카드는 로그인하지 않으면 없음
+        const G = await ctx({ viewport: { width: 1366, height: 768 } }, 'G');
+        await G.context().addInitScript(() => localStorage.setItem('home-role:v1', 'teacher'));
+        await G.goto(ROOT + 'index.html'); await G.waitForSelector('#homeTeacher:not([hidden])'); await G.waitForTimeout(500);
+        assert.equal(await G.isVisible('#flowCard'), false);
     } finally {
         await browser.close(); api.close(); stat.close();
     }
 });
+
+// 메인 화면은 사이트 관리용 Firebase(gstatic compat)를 직접 씀 → 그 자리에 가짜 firebase (tests/training-edit-ui.test.cjs 와 같음)
+const fakeFirebase = user => `window.firebase = {
+  initializeApp() {},
+  auth() { return { onAuthStateChanged(cb) { setTimeout(() => cb(${JSON.stringify(user)}), 0); return () => {}; }, signOut() { return Promise.resolve(); } }; },
+  firestore() { return { collection() { return { doc() { return { get: async () => ({ exists: true, data: () => ({ isTeacher: true }) }) }; }, where() { return this; }, orderBy() { return this; }, limit() { return this; }, get: async () => ({ docs: [], forEach() {}, empty: true, size: 0 }) }; } }; }
+};`;

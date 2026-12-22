@@ -9,9 +9,9 @@ const base = (o) => Object.assign({ slide: { kind: 'how', title: 't', body: '<p>
     students: [stud('laptop', 'procedure'), stud('phone', 'procedure')] }, o || {});
 const by = (r, id) => r.find(c => c.id === id);
 
-test('모두 맞으면 다섯 가지 모두 통과', () => {
+test('모두 맞으면 여섯 가지 모두 통과', () => {
     const r = LF.judge(base());
-    assert.deepEqual(r.map(c => c.id), ['same', 'lock', 'resp', 'over', 'link']);
+    assert.deepEqual(r.map(c => c.id), ['same', 'lock', 'resp', 'over', 'link', 'scroll']);
     assert.ok(r.every(c => c.ok), JSON.stringify(r.filter(c => !c.ok)));
 });
 
@@ -22,6 +22,23 @@ test('① 같은 단계: 전자칠판과 학생 화면 단계가 다르면 걸�
     assert.match(LF.judge(base({ students: [stud('laptop', '', { ready: false })] })).find(c => c.id === 'same').text, /노트북 화면이 수업에 들어오지 못했어요/);
     // 행사형 폰이 🔒 기다리는 화면
     assert.match(LF.judge(base({ students: [stud('phone', 'locked')] })).find(c => c.id === 'same').text, /기다리는 화면/);
+});
+
+test('① 같은 단계: 넓은 화면에서 이웃 단계를 합친 학생 화면(탭 두 개 켜짐)은 앞 · 뒤 단계 모두 맞음', () => {
+    // docs/kit.md '이웃 단계 합치기': 3 준비물 + 4 과정이 한 화면, 고른 탭은 하나 + 옆 탭 .kit-also
+    const j = stud('laptop', 'procedure', { steps: ['materials', 'procedure'] });
+    assert.equal(by(LF.judge(base({ stage: 'materials', students: [j, stud('phone', 'materials')] })), 'same').ok, true);
+    assert.equal(by(LF.judge(base({ stage: 'procedure', students: [j, stud('phone', 'procedure')] })), 'same').ok, true);
+    assert.equal(by(LF.judge(base({ stage: 'data', open: STEPS.map(x => x.key), students: [j] })), 'same').ok, false, '다른 단계면 그대로 걸림');
+    assert.equal(LF.onStep(stud('phone', 'theory'), 'purpose'), false);
+});
+
+test('⑥ 폰 스크롤: 폰 화면이 1.5 화면 길이를 넘으면 참고(걸림은 아님)', () => {
+    const r = LF.judge(base({ students: [stud('laptop', 'procedure', { pages: 3 }), stud('phone', 'procedure', { pages: 2.3 })] }));
+    assert.equal(by(r, 'scroll').ok, true);
+    assert.equal(by(r, 'scroll').soft, true);
+    assert.match(by(r, 'scroll').text, /2\.3화면/);
+    assert.equal(by(LF.judge(base({ students: [stud('phone', 'procedure', { pages: 1.2 })] })), 'scroll').soft, undefined);
 });
 
 test('② 잠긴 단계: 장 글이 아직 안 연 단계를 말하면 걸림 (선생님용 글은 보지 않음)', () => {

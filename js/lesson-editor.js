@@ -15,6 +15,8 @@
         { f: 'note', name: '🔧 선생님용 (발표 화면에서 접혀 있음)' }
     ];
     var st = { user: null, exp: '', def: null, keys: [], stages: {}, stage: '', sel: 0, dirty: false, edits: {}, size: '1280', imgs: {} };
+    // 🔍 메인 '수업 흐름 점검' 카드로 오면(#flow=1) 실험을 고르자마자 점검 팝업을 엶 (2026-12-22 선생님 '입장 과정이 너무 번거로워')
+    st.flowNext = /[#&]flow=1/.test(location.hash);
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function call(body) { return Store.call('lab:', body); }
@@ -51,6 +53,7 @@
         if (location.hash) history.replaceState(null, '', location.pathname + location.search);
         $('viewEdit').hidden = true; $('viewPick').hidden = false;
         drawPick();
+        $('pickTitle').textContent = st.flowNext ? '🔍 어느 실험의 수업 흐름을 점검할까요?' : '어느 실험의 설명 장을 고칠까요?';
         $('pickMsg').textContent = '⏳ 내가 고친 자료를 확인하는 중…';
         call({ action: 'lessonEditList' }).then(function (r) {
             st.edits = {};
@@ -99,8 +102,12 @@
             st.imgs = {};
             var ids = [];
             keys.forEach(function (k) { st.stages[k].forEach(function (e) { ['img', 'revealImg'].forEach(function (f) { var v = String(val(e, f) || ''); if (LS.IMG_REF_RE.test(v) && ids.indexOf(v.slice(7)) < 0) ids.push(v.slice(7)); }); }); });
-            ids.forEach(function (id) {
-                call({ action: 'lessonImgGet', id: id }).then(function (x) { if (x && x.ok && st.exp === exp) { st.imgs[id] = x.data; drawForm(); preview(); } });
+            Promise.all(ids.map(function (id) {
+                return call({ action: 'lessonImgGet', id: id }).then(function (x) { if (x && x.ok && st.exp === exp) { st.imgs[id] = x.data; drawForm(); preview(); } });
+            })).then(function () {
+                if (!st.flowNext || st.exp !== exp) return;
+                st.flowNext = false;
+                if (flowWide()) $('btnFlow').click();
             });
         });
     }
