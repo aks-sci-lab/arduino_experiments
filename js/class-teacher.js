@@ -168,7 +168,9 @@
                 var top = Object.keys(steps).sort(function (a, b) { return steps[b] - steps[a]; })[0] || '';
                 var pts = j.reduce(function (n, m) { return n + (Number(m.st.points) || 0); }, 0);
                 return '<button type="button" class="ct-rp-cell' + (gWhy[g.jo] ? ' care' : '') + (j.length ? '' : ' empty') + '" data-rpjo="' + esc(g.jo) + '"><b>' + esc(g.jo) + '조</b><span>' + j.length + ' / ' + g.members.length + '명' + (top ? ' · ' + esc(top) : '') + '</span>' +
-                    '<span class="note">' + (pts ? '점 ' + pts + ' · ' : '') + (g.sub && g.sub.rows ? '📤 보냄' : '아직 안 보냄') + '</span></button>';
+                    '<span class="note">' + (hasData(st.exp) ? (pts ? '점 ' + pts + ' · ' : '') + (g.sub && g.sub.rows ? '📤 보냄' : '아직 안 보냄')
+                        // 측정값이 없는 수업(교사 연수): '아직 안 보냄' 대신 '✅ 다 했어요' 누른 사람 수 (2026-12-21 4교시 연수 가상 수업)
+                        : (j.length ? '✅ 다 했어요 ' + j.filter(function (m) { return m.st.submitted; }).length + ' / ' + j.length + '명' : '')) + '</span></button>';
             });
         }
         if (st) {

@@ -63,6 +63,12 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
         assert.ok(all.some(s => s.key === k && s.reveal), k + ' 물음 장');
         assert.match(page, new RegExp('data-lesson-answer="' + k + '"'));
     }
+    // 4교시 작은 탭을 칠판 장이 끌고 감 (2026-12-21 4교시 연수 가상 수업): 'tr-tab-<탭>' 의 탭이 노트북에 있어야 · B-1·B-2 장에 붙어 있어야
+    const tabKeys = lesson.stages.p3.filter(s => /^tr-tab-/.test(s.key || '')).map(s => s.key.slice(7));
+    tabKeys.filter(t => t !== 'pick').forEach(t => assert.match(page, new RegExp('id="tr-p3tabs"[\\s\\S]*?data-tab="' + t + '"'), t + ' 탭'));
+    for (const [re, t] of [[/실습 A/, 'mine'], [/실습 B-1/, 'pick'], [/실습 B-2/, 'sheet']]) assert.equal((lesson.stages.p3.find(s => re.test(s.title)) || {}).key, 'tr-tab-' + t, String(re));
+    // 2교시 미션: 플랑크 수업 단계를 다 열어야 변인 카드·7 결론에 감 — 강사 안내에 '모두 열기'
+    assert.ok(lesson.stages.p1.filter(s => /플랑크 수업 체험|미션/.test(s.title)).every(s => /모두 열기/.test(s.note)), '플랑크 단계 모두 열기 안내');
     // 세 원칙 문장이 칠판(시작·마무리)과 노트북에 같게
     for (const t of ['꼭 지킬 규칙은', '이룰 결과는', '확인은']) assert.ok(page.includes(t) && JSON.stringify(lesson).includes(t), t);
 });
