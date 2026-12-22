@@ -261,6 +261,8 @@ test('전자기 유도: 양(+)·음(−) 넓이를 0 통과에서 나눠 따로 
         await P.goto(E.ROOT + 'projects/em-induction.html');
         assert.equal(await pickVars(P), true, '변인 카드 고르기(골라야 다음)');
         await P.click('nav.steps button[data-step="result"]');
+        // 비교 표는 6. 결과의 '② 측정 비교' 작은 탭 안에 있음(틀로 옮긴 뒤, 2026-12-22) — 그 탭부터 엶
+        await P.evaluate(() => { const box = document.querySelector('#trials').closest('.tab-panel'), b = box && document.querySelector('nav.subtabs button[data-tab="' + box.dataset.tab + '"]'); if (b) b.click(); });
         await P.click('#trials button[title="이 측정의 그래프 보기"]');
         await P.waitForFunction(() => /양\(\+\) 넓이/.test(document.getElementById('results').textContent));
         const read = async () => {

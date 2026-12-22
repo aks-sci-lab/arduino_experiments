@@ -6,21 +6,17 @@
     <link rel="stylesheet" href="../css/lab-base.css">
     <script src="../js/lab-ui.js"></script>
     <script src="../js/lab-chart.js"></script>
+    <link rel="stylesheet" href="../css/kit.css">
     <link rel="stylesheet" href="../css/class-share.css">
+    <link rel="stylesheet" href="../css/report-ai.css">
     <title>전자기 유도 측정기</title>
     <style>
-        /* 단계형 실험 페이지 (보고서 순서 7단계). 색·간격은 lab-base.css 변수만 쓴다 */
-        body { padding: var(--sp-3); }
-        .wrap { max-width: var(--w-step); margin: 0 auto; }
-        .back { display: inline-block; margin-bottom: 6px; font-size: var(--fs-sm); }
-        h1 { font-size: var(--fs-h1); margin: 4px 0 8px; }
-        h1 small { font-size: var(--fs-sm); font-weight: 400; color: var(--c-muted); }
-        h2 { font-size: var(--fs-h2); margin: 0 0 10px; }
-        .card { background: var(--c-card); border-radius: var(--r-card); padding: 14px; margin-bottom: var(--sp-3); box-shadow: var(--shadow); }
+        /* 전자기 유도 측정기 (보고서 순서 7단계). 색·간격은 lab-base.css 변수만 쓴다.
+           뼈대(머리 한 줄 · 단계 탭 · 단추 줄 · 두 칸 · 카드와 단추 기본 모양)는 실험 틀(css/kit.css)이 그린다. 여기에는 이 실험만의 것만 */
         .card h3 { font-size: .98rem; margin: 16px 0 6px; color: var(--c-primary-dark); }
         .card h2 + h3 { margin-top: 4px; }
         .card p { line-height: 1.65; font-size: .93rem; margin: 6px 0; }
-        .card > ul, .card > ol { padding-left: 20px; line-height: 1.65; font-size: .92rem; }
+        .card > ul, .card > ol, .tab-panel > ul, .tab-panel > ol { padding-left: 20px; line-height: 1.65; font-size: .92rem; }
         .big-list { padding-left: 22px; line-height: 1.7; font-size: .93rem; }
         .big-list > li { margin-bottom: 8px; }
         .check-list { list-style: none; padding-left: 4px; font-size: .92rem; line-height: 1.8; }
@@ -29,15 +25,9 @@
         .formula { text-align: center; font-size: 1.1rem !important; font-weight: 600; background: var(--c-fill); border-radius: 6px; padding: 8px; font-family: "Times New Roman", serif; }
         .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
         .trial-name { display: inline-flex; align-items: center; gap: 6px; } .trial-name input { width: 9em; min-height: 44px; font: inherit; padding: 0 8px; border: 1px solid var(--c-line); border-radius: 8px; }
-        button { padding: 8px 14px; border: none; border-radius: var(--r-ctl); background: var(--c-secondary); color: #fff; font-size: .95rem; cursor: pointer; }
-        button:disabled { opacity: .45; }
-        button.primary { background: var(--c-primary); }
-        button.rec { background: var(--c-danger); }
-        button.ok { background: var(--c-success); }
-        button.dl { background: var(--c-info); }
-        td button { padding: 4px 8px; font-size: .8rem; }
-        .step-next button { background: var(--c-secondary); }
-        .step-next button:last-child { background: var(--c-primary); }
+        .kit-lab button.rec { background: var(--c-danger); border-color: var(--c-danger); }
+        .kit-lab button.ok { background: var(--c-success); border-color: var(--c-success); }
+        .kit-lab button.dl { background: var(--c-info); border-color: var(--c-info); }
         label.f { display: flex; flex-direction: column; font-size: .85rem; color: var(--c-muted); gap: 3px; }
         input[type=number], select { padding: 8px; border: 1px solid var(--c-line); border-radius: var(--r-ctl); width: 110px; font-size: 1rem; }
         .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
@@ -63,28 +53,56 @@
         tr.ext td { background: var(--c-primary-soft); }
         tr.viewing td { font-weight: 700; }
         .from { display: block; font-size: .78rem; color: var(--c-muted); font-weight: 400; }
+        /* ---- 실험 틀로 옮기며 더한 것 (2026-12-22) ---- */
+        .em-topic > h3:first-child { margin-top: 0; }
+        .em-topic { margin-bottom: 14px; }
+        .em-topic:last-child { margin-bottom: 0; }
+        .em-view > div > h3:first-child { margin-top: 0; }
+        /* 분석 값 칸 아래 ⚠ 안내: 값 칸의 굵은 글 규칙(한 줄 차지 · 큰 글씨)이 안내 속 굵은 글에도 걸려 문장이 세 줄로 끊기던 것 */
+        .result-grid > .warn { background: var(--c-warn-bg); margin: 0; }
+        .result-grid > .warn b { display: inline; font-size: inherit; }
+        .em-set { margin-top: 12px; }
+        .em-now { margin-top: 12px; }
+        .em-now h3 { margin: 0 0 6px; }
+        .em-table .tbl-wrap { max-height: max(200px, calc(100vh - 520px)); overflow-y: auto; }   /* 표는 남는 높이만큼, 그 안에서만 넘김 */
+        .em-table thead th { position: sticky; top: 0; }
+        @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+            /* 2 이론: 글을 두 단으로 (탭 없이 한 화면) */
+            .em-cols { column-count: 2; column-gap: 28px; }
+            .em-topic { break-inside: avoid; }
+            /* 6 결과 ① 그래프 · 분석: 그래프 | 분석 값. 그래프 높이는 화면 높이에 맞춤 */
+            .em-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--sp-4); align-items: start; }
+            .em-view canvas { height: clamp(200px, calc(100vh - 528px - var(--cs-band-h, 0px)), 480px); }
+            .em-view-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 8px; }
+            .em-view-head h2, .em-view-head h3 { margin: 0; }
+            /* 5 데이터: 지금 값은 제목 옆 한 줄 띠로, 측정 그래프 높이는 화면 높이에 맞춤 */
+            .em-now { display: flex; align-items: center; gap: 12px; }
+            .em-now h3 { margin: 0; white-space: nowrap; }
+            .em-now .readouts { flex: 1; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .em-now .readout { padding: 6px 8px; }
+            .em-now .readout .v { font-size: 1.35rem; line-height: 1.25; }
+            .em-now .readout .v, .em-now .readout .u { display: inline; }   /* 값과 단위를 한 줄에 */
+            .em-now .readout .u { margin-left: 3px; }
+            #chart { height: clamp(220px, calc(100vh - 470px - var(--cs-band-h, 0px)), 440px); }
+            /* 수업 중에는 수업 띠만큼 화면이 낮음 → 측정 그래프를 그만큼 낮춰 가로축까지 한 화면에 */
+            .kit-lab > .kit-bar:not(:empty) ~ .step-panel #chart { height: clamp(180px, calc(100vh - 590px - var(--cs-band-h, 0px)), 440px); }
+            /* 6 결과: 탭 줄이 바로 위에 보이는 넓은 화면에서는 탭 안의 '다음 탭' 단추 줄을 숨김 */
+            .kit-lab [data-key="results"] .subtab-next { display: none; }
+            .em-cols p { line-height: 1.55; }
+            .em-view .result-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+            /* 가설연역 ② 가설 설정: 이론 칸을 넓게(두 단이 한 화면에), 가설 쓰기 칸은 오른쪽에 좁게 */
+            .kit-lab .step-panel[data-step="theory"] > .lab-split { grid-template-columns: minmax(0, 2.7fr) minmax(0, 1fr); }
+        }
     </style>
 </head>
 <body>
-<div class="wrap">
-    <a class="back" href="../index.html">← 메인 페이지</a>
-    <h1>⚡ 전자기 유도 측정기 <small>전압·전류 센서</small></h1>
-    <!-- 수업 참여 띠 (?c=수업코드 일 때만): js/class-share.js 가 채움 -->
-    <div id="class-bar-mount"></div>
-
-    <nav class="steps" role="tablist" aria-label="실험 단계">
-        <button role="tab" data-step="purpose"><b>1</b><span>목적</span></button>
-        <button role="tab" data-step="theory"><b>2</b><span>이론</span></button>
-        <button role="tab" data-step="materials"><b>3</b><span>준비물</span></button>
-        <button role="tab" data-step="procedure"><b>4</b><span>과정</span></button>
-        <button role="tab" data-step="data"><b>5</b><span>데이터</span></button>
-        <button role="tab" data-step="result"><b>6</b><span>결과</span></button>
-        <button role="tab" data-step="conclusion"><b>7</b><span>결론</span></button>
-    </nav>
+<!-- 뼈대(머리 한 줄 · 단계 탭 · 이전/다음 단추 줄 · 두 칸 · 수업 띠)는 실험 틀 js/kit/frame.js 가 그린다. 여기에는 단계마다 블록만 적는다 (docs/kit.md) -->
+<main data-lab="eminduction">
+    <h1>⚡ 전자기 유도 측정기</h1>
 
     <!-- ================= 1. 목적 ================= -->
-    <section class="step-panel" data-step="purpose">
-        <div class="card">
+    <section data-step="purpose" data-split="even" hidden>
+        <div class="card" data-block="text" data-key="goal" data-must>
             <h2>1. 실험 목적</h2>
             <ol class="big-list" data-lesson-answer="em-purpose">
                 <li>자석이 코일을 지나갈 때 코일에 생기는 <b>유도 기전력</b>과 <b>유도 전류</b>를 시간에 따라 측정한다.</li>
@@ -92,6 +110,8 @@
                 <li data-lesson-answer="em-lenz">자석이 들어갈 때와 나올 때 전압의 부호가 반대인 것으로 <b>렌츠 법칙</b>을 확인한다.</li>
                 <li data-lesson-answer="em-area">전압 그래프의 넓이 <b>∫ε dt = −N·ΔΦ</b> 로 코일을 지나는 자기 선속의 변화량을 구하고, 속도와 상관없이 일정한지 알아본다.</li>
             </ol>
+        </div>
+        <div class="card" data-block="text" data-key="todo">
             <div class="setbox" data-lesson-answer="em-purpose">
                 <b>이 실험에서 하는 일</b><br>
                 코일과 10 Ω 저항을 이어 닫힌 회로를 만들고, 아두이노 + ADS1115 로 <b>코일 양 끝 전압</b>과 <b>저항 양 끝 전압</b>(→ 전류)을 1초에 수백 번 잽니다.
@@ -100,47 +120,52 @@
             </div>
             <p class="muted">관련 개념: 자기 선속, 패러데이 전자기 유도 법칙, 렌츠 법칙, 옴의 법칙, 그래프 넓이(적분)</p>
             <p class="muted">이 페이지의 단계 순서는 실험 보고서 순서와 같습니다.</p>
-            <div class="step-next"><button data-go="theory">다음: 2. 이론 →</button></div>
         </div>
+        <div data-block="ask" data-key="problem" data-side="side"></div>
     </section>
 
     <!-- ================= 2. 이론 ================= -->
-    <section class="step-panel" data-step="theory" hidden>
-        <div class="card">
+    <section data-step="theory" data-split="main-wide" hidden>
+        <div class="card" data-block="text" data-key="theory" data-must>
             <h2>2. 실험 이론</h2>
+            <div class="em-cols">
+            <div class="em-topic">
             <h3>자기 선속 Φ</h3>
             <p>면을 뚫고 지나가는 자기장의 양입니다. 자기장 B 가 넓이 A 인 면을 수직으로 지나면 Φ = B·A 이고, 단위는 Wb(웨버)입니다.
                 자석이 코일에 가까워질수록 코일을 지나는 선속이 커지고, 멀어지면 다시 작아집니다.</p>
-
+            </div>
+            <div class="em-topic">
             <h3>패러데이 법칙</h3>
             <p>코일을 통과하는 자기 선속 Φ 가 변하면 코일에 유도 기전력이 생깁니다. 감은 수가 N 이면</p>
             <p class="formula">ε = −N · dΦ/dt</p>
             <p data-lesson-answer="em-faraday">선속이 <b>빨리</b> 변할수록(자석이 빠를수록) 기전력이 큽니다.</p>
-
+            </div>
+            <div class="em-topic">
             <h3>그래프 넓이와 선속 변화</h3>
             <p>양변을 시간에 대해 적분하면</p>
             <p class="formula">∫ε dt = −N · ΔΦ</p>
             <p data-lesson-answer="em-area">이므로, 측정한 전압 그래프의 넓이(적분)로 코일을 통과한 선속의 변화량을 구할 수 있습니다.
                 화면의 ΔΦ = −∫ε dt ÷ N 이 이 값입니다. 자석이 빨리 지나가면 봉우리는 높지만 폭이 좁아져, 넓이는 거의 같습니다.</p>
-
+            </div>
+            <div class="em-topic">
             <h3>렌츠 법칙</h3>
             <p data-lesson-answer="em-lenz">유도 전류는 선속의 변화를 <b>방해하는 방향</b>으로 흐릅니다. 자석이 들어갈 때(선속 증가)와 나올 때(선속 감소) 전압의 부호가 반대인 것을 그래프에서 확인할 수 있습니다.</p>
-
+            </div>
+            <div class="em-topic">
             <h3>전류 측정과 단자 전압</h3>
             <p data-lesson-answer="em-shunt">코일과 저항 R(션트)을 직렬로 이은 닫힌 회로에서 전류는 I = V<sub>션트</sub> ÷ R 로 구합니다.</p>
             <p>회로가 닫혀 있으면 코일 양 끝에서 재는 전압은 기전력 그대로가 아니라 <b>단자 전압</b>입니다.
                 코일 자체의 저항을 r 라 하면 V<sub>코일</sub> = ε − r·I 이고, 이 값은 션트 양 끝 전압(= R·I)과 같습니다.
                 따라서 진짜 기전력은 ε = (R + r)·I 입니다. 화면의 '코일 전압 ε' 은 코일 저항이 R 보다 충분히 작을 때 기전력에 가깝습니다.</p>
-            <div class="step-next">
-                <button data-go="purpose">← 1. 목적</button>
-                <button data-go="materials">다음: 3. 준비물 →</button>
+            </div>
             </div>
         </div>
+        <div data-block="ask" data-key="hypothesis" data-side="side"></div>
     </section>
 
     <!-- ================= 3. 준비물 ================= -->
-    <section class="step-panel" data-step="materials" hidden>
-        <div class="card">
+    <section data-step="materials" hidden>
+        <div class="card" data-block="text" data-key="things" data-must>
             <h2>3. 준비물</h2>
             <ul>
                 <li>아두이노 Uno / Nano (또는 ESP32) + USB 케이블</li>
@@ -151,17 +176,14 @@
                 <li>PC 의 크롬 또는 엣지 브라우저 (웹 시리얼로 아두이노와 연결, 휴대폰에서는 시뮬레이션만 가능)</li>
                 <li>(검증용) 멀티미터, 1.5 V 건전지, 100 Ω 저항</li>
             </ul>
-            <div class="step-next">
-                <button data-go="theory">← 2. 이론</button>
-                <button data-go="procedure">다음: 4. 과정 →</button>
-            </div>
         </div>
     </section>
 
     <!-- ================= 4. 과정 ================= -->
-    <section class="step-panel" data-step="procedure" hidden>
-    <div data-rai-slot="design"></div>
-        <div class="card" data-subtabs="과정 나눠 보기">
+    <section data-step="procedure" data-split="even" hidden>
+        <!-- 변인 카드(바꿀 것 · 재는 것 · 같게 둘 것 · 예상): js/report-ai.js 가 채움 -->
+        <div data-block="vars" data-key="vars"></div>
+        <div class="card" data-block="text" data-key="order" data-side="side" data-must data-subtabs="과정 나눠 보기">
             <h2>4. 실험 과정</h2>
             <h3 data-subtab="회로">① 회로 연결</h3>
             <div class="tbl-wrap">
@@ -175,6 +197,7 @@
                 </tbody></table>
             </div>
             <p class="muted">회로: 코일 a → 코일 b → 션트(10 Ω) → c → 다시 a. 코일 → 션트 → 코일의 하나의 고리입니다.</p>
+            <h3 data-subtab="연결 순서">① 회로 연결 — 순서</h3>
             <ol>
                 <li><b>직렬 회로</b>: 코일 → 션트 저항(10 Ω) → 다시 코일로 이어 닫힌 회로를 만듭니다. 한쪽 연결점(a)은 아두이노 <b>GND</b>에 연결해 기준 전위를 잡아 줍니다.</li>
                 <li><b>전압 센서</b>: 코일 양 끝(a, b)을 ADS1115 <b>A0(+), A1(−)</b>에 연결합니다. 차동 측정이라 코일 극성을 바꾸면 그래프 부호가 뒤집힙니다.</li>
@@ -194,15 +217,15 @@
 1522,-1180,-11800
 1524, 310, 3100</pre>
 
-            <h3 data-subtab="검증·측정">③ 센서 검증하기 (처음 한 번)</h3>
+            <h3 data-subtab="검증">③ 센서 검증하기 (처음 한 번)</h3>
             <ol>
-                <li>자석을 코일에서 멀리 둔 상태에서 <b>영점 보정</b>을 누릅니다. 값이 0 근처에서 흔들리면 정상입니다.</li>
+                <li>자석을 코일에서 멀리 둔 상태에서 <b>영점 보정</b>을 누릅니다. 값이 0 근처에서 조금씩 변하면(잡음) 정상입니다.</li>
                 <li>전압 센서 검증: 1.5 V 건전지를 A0/A1에 직접 대고 이득을 ±2.048 V로 하면 약 1500 mV가 표시되어야 합니다 (멀티미터와 비교).</li>
                 <li>전류 센서 검증: 코일 대신 100 Ω 저항을 션트(10 Ω)와 직렬로 건전지(1.5 V)에 연결하면 1.5 ÷ 110 ≈ 13.6 mA가 표시되어야 합니다.</li>
                 <li>자석을 코일에 넣었다 빼 보며 부호가 반대로 나오는지(렌츠 법칙) 확인합니다.</li>
             </ol>
 
-            <h3>④ 측정하기 (5. 데이터 단계에서)</h3>
+            <h3 data-subtab="측정">④ 측정하기 (5. 데이터 단계에서)</h3>
             <ol>
                 <li>PC 크롬·엣지에서 <b>아두이노 연결 (USB)</b> 을 누르고 포트를 고릅니다. 센서가 없으면 <b>시뮬레이션</b>을 누릅니다.</li>
                 <li>코일 감은 수 N, 션트 저항 R, 전압 이득, 측정 시간을 실제 값에 맞게 넣습니다.</li>
@@ -211,25 +234,17 @@
                 <li>그래프를 확인하고 <b>이 측정 저장</b>으로 이름을 붙여 저장합니다. 필요하면 CSV 로 내려받습니다.</li>
                 <li>자석 속도(느리게·빠르게), 떨어뜨리는 높이, 자석 방향(N극·S극), 코일 감은 수를 바꾸어 반복합니다.</li>
             </ol>
-            <div class="step-next">
-                <button data-go="materials">← 3. 준비물</button>
-                <button data-go="data">다음: 5. 데이터 →</button>
-            </div>
         </div>
     </section>
 
     <!-- ================= 5. 데이터 ================= -->
-    <section class="step-panel" data-step="data" hidden>
-        <!-- 👥 조 공유: js/class-share.js 가 채움 -->
-        <div id="share-mount"></div>
-        <div class="lab-split">
-        <div class="lab-main">
-        <div class="card">
+    <section data-step="data" data-split="even" hidden>
+        <div class="card" data-block="tool" data-key="connect" data-must>
             <h2>5. 데이터 측정</h2>
             <div class="row">
                 <button id="btnConnect" class="primary">🔌 아두이노 연결 (USB)</button>
-                <button id="btnDemo">🧪 시뮬레이션 (센서 없이 체험)</button>
-                <button id="btnDisconnect" disabled>연결 해제</button>
+                <button id="btnDemo" class="secondary">🧪 시뮬레이션 (센서 없이 체험)</button>
+                <button id="btnDisconnect" class="secondary" disabled>연결 해제</button>
                 <span id="status" class="muted">연결 대기</span>
             </div>
             <div class="row" id="demoHBox" hidden style="margin-top:8px">
@@ -243,11 +258,8 @@
             <div id="serialWarn" class="warn" hidden>
                 이 브라우저는 Web Serial을 지원하지 않습니다. 데스크톱 Chrome 또는 Edge를 사용하거나, 시뮬레이션 모드를 이용하세요.
             </div>
-        </div>
-
-        <div class="card">
-            <h3 style="margin-top:0">설정</h3>
-            <div class="row">
+            <!-- 설정: 연결 단추 바로 아래 같은 카드에 (칸 이름이 있어 제목은 뺌) -->
+            <div class="row em-set">
                 <label class="f">코일 감은 수 N (회)<input type="number" id="turns" value="200" min="1"></label>
                 <label class="f">션트 저항 R (Ω)<input type="number" id="shunt" value="10" min="0.01" step="0.01"></label>
                 <label class="f">전압 이득(PGA)
@@ -259,30 +271,29 @@
                     </select>
                 </label>
                 <label class="f">측정 시간 (s)<input type="number" id="duration" value="5" min="1" max="60"></label>
-                <button id="btnZero" disabled title="코일이 정지한 상태에서 눌러 영점을 맞춥니다">⚖ 영점 보정</button>
+                <button id="btnZero" class="secondary" disabled title="코일이 정지한 상태에서 눌러 영점을 맞춥니다">⚖ 영점 보정</button>
             </div>
             <p class="muted" style="margin-bottom:0">
                 전류 I = (션트 양단 전압) ÷ R. 영점 보정은 자석을 코일에서 멀리 둔 채 1초간 평균값을 0으로 맞춥니다.
             </p>
-        </div>
-
-        <div class="card">
-            <h3 style="margin-top:0">지금 값</h3>
+            <!-- 지금 값: 같은 카드 아래 한 줄 띠 -->
+            <div class="em-now">
+            <h3>지금 값</h3>
             <div class="readouts">
                 <div class="readout"><div class="k">코일 단자 전압 V</div><div class="v v-volt" id="rV">—</div><div class="u">mV</div></div>
                 <div class="readout"><div class="k">전류 I</div><div class="v v-curr" id="rI">—</div><div class="u">mA</div></div>
                 <div class="readout"><div class="k">전력 P = V·I</div><div class="v" id="rP">—</div><div class="u">µW</div></div>
                 <div class="readout"><div class="k">샘플링</div><div class="v" id="rHz">—</div><div class="u">Hz</div></div>
             </div>
+            </div>
         </div>
-        </div>
-        <div class="lab-side">
-
-        <div class="card">
+        <!-- 👥 조 공유: js/class-share.js 가 채움 -->
+        <div id="share-mount" data-block="text" data-key="share"></div>
+        <div class="card" data-block="tool" data-key="record" data-side="side" data-must>
             <div class="row" style="margin-bottom:10px;">
                 <button id="btnRec" class="ok" disabled>● 측정 시작</button>
                 <label class="trial-name">이름 <input type="text" id="trialName" maxlength="30" autocomplete="off" placeholder="예: 15cm-1" aria-label="이 측정의 이름 — 바꾼 값과 횟수"></label>
-                <button id="btnSave" disabled>💾 이 측정 저장</button>
+                <button id="btnSave" class="secondary" disabled>💾 이 측정 저장</button>
                 <button id="btnCsv" class="dl" disabled>⬇ CSV 저장</button>
                 <span id="recInfo" class="muted"></span>
             </div>
@@ -294,40 +305,36 @@
                 측정 중에는 최근 구간이, 측정 후에는 전체가 표시됩니다.
             </div>
             <p class="muted">측정이 끝나면 봉우리·넓이 계산과 저장한 측정 비교를 <b>6. 결과</b>에서 볼 수 있습니다.</p>
-            <div class="step-next">
-                <button data-go="procedure">← 4. 과정</button>
-                <button data-go="result">다음: 6. 결과 →</button>
-            </div>
-        </div>
-        </div>
         </div>
     </section>
 
     <!-- ================= 6. 결과 ================= -->
-    <section class="step-panel" data-step="result" hidden>
-    <div data-rai-compare="design"></div>
-        <div class="card">
+    <section data-step="result" hidden>
+        <div data-block="tool" data-key="results" data-must data-subtabs="결과 나눠 보기">
+        <div class="card" data-subtab="① 그래프 · 분석">
+            <div class="em-view-head">
             <h2>6. 실험 결과</h2>
-            <div class="lab-split main-wide">
-            <div class="lab-main">
             <h3 id="viewTitle">마지막 측정 그래프</h3>
+            </div>
+            <div class="em-view">
+            <div>
             <p class="muted" id="viewNote" hidden></p>
             <canvas id="chartResult" width="1100" height="320" aria-label="마지막 측정의 전압·전류 그래프와 봉우리"></canvas>
             <div class="muted legend">
                 <span style="color:#d63384">━ 전압</span> &nbsp;
                 <span style="color:var(--c-primary)">━ 전류</span> &nbsp;
-                ● 최대 양(+) 전압 / 최대 음(−) 전압, 옅은 색 넓이 = ∫V dt (들어갈 때·나올 때 반파 넓이를 아래에서 따로 확인)
+                ● 최대 양(+) 전압 / 최대 음(−) 전압, 옅은 색 넓이 = ∫V dt (들어갈 때·나올 때 반파 넓이는 분석 결과에서 따로 확인)
             </div>
             </div>
-            <div class="lab-side">
+            <div>
             <h3>분석 결과</h3>
             <div class="result-grid" id="results"><div>측정을 완료하면 결과가 표시됩니다.</div></div>
             </div>
             </div>
         </div>
-
-        <div class="card">
-            <h3 style="margin-top:0">저장한 측정 비교</h3>
+        <div class="card em-table" data-subtab="② 측정 비교">
+            <!-- 예상과 결과 견주기(js/report-ai.js 가 채움): 표를 보고 고름 -->
+            <div data-rai-compare="design"></div>
             <div class="tbl-wrap">
             <table>
                 <thead><tr>
@@ -338,25 +345,22 @@
             </table>
             </div>
             <p class="muted" id="trialsEmpty">저장한 측정이 없습니다. 자석 속도, 코일 감은 수 등을 바꿔가며 저장하고 비교해 보세요.</p>
-            <p class="muted">📈 를 누르면 그 측정의 그래프를 위에서 봅니다.<span class="cs-hide-solo"> 파란 줄(📥)은 같은 조 다른 노트북에서 불러온 측정입니다.</span></p>
+            <p class="muted">📈 를 누르면 그 측정의 그래프를 '① 그래프 · 분석' 탭에서 봅니다.<span class="cs-hide-solo"> 파란 줄(📥)은 같은 조 다른 노트북에서 불러온 측정입니다.</span></p>
             <p class="note cs-show-solo">수업 QR 로 들어오지 않아 선생님께 보내기는 없어요. CSV 로 저장하거나 인쇄(PDF)해서 선생님이 정한 방법으로 내세요.</p>
             <div class="row cs-hide-solo" style="margin-top:8px">
                 <button id="btnSend2" class="ok">📤 선생님께 보내기</button>
-                <span id="send2Status" class="muted">저장한 측정(요약·그래프)을 조 코드로 보냅니다. 조 코드는 5. 데이터 맨 위 '👥 조 공유'에서 정합니다.</span>
+                <span id="send2Status" class="muted">저장한 측정(요약·그래프)을 조 코드로 보냅니다. 조 코드는 5. 데이터의 '👥 조 공유'에서 정합니다.</span>
             </div>
-            <div class="step-next">
-                <button data-go="data">← 5. 데이터</button>
-                <button data-go="conclusion">다음: 7. 결론 →</button>
-            </div>
+        </div>
         </div>
     </section>
 
     <!-- ================= 7. 결론 ================= -->
-    <section class="step-panel" data-step="conclusion" hidden>
-    <div data-rai-compare="design"></div>
-        <div class="card">
+    <section data-step="conclusion" data-split="main-wide side-first" hidden>
+        <div class="card" data-block="text" data-key="review" data-side="side" data-subtabs="결론 나눠 보기">
             <h2>7. 결론 및 검토</h2>
-            <h3>분석 질문</h3>
+            <h3 data-subtab="분석 질문">분석 질문</h3>
+            <div data-rai-compare="design"></div>
             <ol class="big-list">
                 <li>자석이 코일에 <b>들어갈 때와 나올 때</b> 전압의 부호가 반대인 이유를 선속의 변화와 렌츠 법칙으로 설명해 보자.</li>
                 <li>자석을 빠르게 움직이면 <b>봉우리 크기</b>는 어떻게 달라졌나? 패러데이 법칙(ε = −N·dΦ/dt)으로 설명해 보자.</li>
@@ -366,7 +370,7 @@
                 <li>측정한 코일 단자 전압과 전류의 비 V/I 는 무엇과 같았는가? (션트 저항 R 과 코일 저항 r 중 어느 쪽인지 회로와 연결해 설명해 보자)</li>
                 <li>이 회로에서 '코일 단자 전압'은 기전력이 아니라 <b>단자 전압</b>(= 기전력 − 코일 저항 × I)이다. 진짜 기전력을 구하려면 무엇을 더 재야 할까? 코일 저항이 클 때 결과는 어떻게 달라지나?</li>
             </ol>
-            <h3>점검 목록</h3>
+            <h3 data-subtab="점검 · 오차">점검 목록</h3>
             <ul class="check-list">
                 <li>측정 전에 자석을 멀리 두고 영점 보정을 했다.</li>
                 <li>N, R, 전압 이득이 실제 회로와 같게 입력되었다.</li>
@@ -382,15 +386,12 @@
                 <li>샘플링이 느려 좁은 봉우리의 꼭대기를 놓친 경우</li>
                 <li>코일 저항 때문에 단자 전압이 기전력보다 작게 재지는 효과</li>
             </ul>
-            <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
-            <div id="report-ai"></div>
-            <div class="step-next">
-                <button data-go="result">← 6. 결과</button>
-                <button data-go="purpose">처음으로: 1. 목적</button>
-            </div>
         </div>
+        <div data-block="ask" data-key="verdict" data-side="main"></div>
+        <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
+        <div data-block="report" data-key="report" data-side="main" id="report-ai"></div>
     </section>
-</div>
+</main>
 
 <!-- 조 공유: 사이트 저장소(Firestore, js/lab-store.js, 링크의 ?s= 가 있으면 그 공간). -->
 <script src="../js/pendulum-config.js"></script>
@@ -398,6 +399,11 @@
 <script src="../js/class-cloud.js"></script>
 <script src="../js/class-share.js"></script>
 <script src="../js/em-induction-share.js"></script>
+<script src="../js/report-ai.js"></script>
+<!-- 공통 부품 · 실험 틀 · 기본 블록 (docs/kit.md) -->
+<script src="../js/kit/popup.js"></script>
+<script src="../js/kit/frame.js"></script>
+<script src="../js/kit/blocks.js"></script>
 <script>
 (() => {
     const $ = id => document.getElementById(id);
@@ -420,7 +426,7 @@
     const ext = loadExt();           // 📥 불러온 측정 { 출처 키: 측정 } (같은 조 다른 노트북·CSV 파일)
     let viewKey = null;              // 6. 결과 그래프에 보이는 측정 (null = 마지막 측정)
     let currentStep = 'purpose';
-    let share = null;
+    let share = null, lab = null;
     if (ES.fixTrials(trials)) persistTrials();
 
     function loadTrials() {
@@ -472,7 +478,7 @@
     }
 
     async function connectSerial() {
-        if (!('serial' in navigator)) { alert('Web Serial을 지원하지 않는 브라우저입니다.'); return; }
+        if (!('serial' in navigator)) { window.LabKit.notice('이 브라우저는 USB 연결(웹 시리얼)을 할 수 없어요. PC 크롬 · 엣지를 쓰거나 시뮬레이션으로 해 보세요.', { kind: 'warn' }); return; }
         try {
             port = await navigator.serial.requestPort();
             await port.open({ baudRate: 115200 });
@@ -573,7 +579,7 @@
 
     // ---------- 영점 / 기록 ----------
     function zeroCalibrate() {
-        if (live.length < 5) { alert('데이터가 충분하지 않습니다.'); return; }
+        if (live.length < 5) { window.LabKit.notice('아직 들어온 값이 적어요. 1초쯤 뒤에 다시 눌러 주세요.', { kind: 'warn' }); return; }
         const tEnd = live[live.length - 1].t;
         const seg = live.filter(s => tEnd - s.t <= 1);
         offV = seg.reduce((a, s) => a + s.rawV, 0) / seg.length;
@@ -783,6 +789,13 @@
         return { pos: a.intPos / N * 1000, neg: -a.intNeg / N * 1000 };
     }
     function extList() { return Object.keys(ext).map(k => Object.assign({ key: k }, ext[k])); }
+    // 6. 결과의 작은 탭 가운데 그래프가 있는 탭을 엶 (표의 📈 를 눌렀을 때)
+    function openGraphTab() {
+        const panel = $('chartResult').closest('.tab-panel');
+        const b = panel && document.querySelector('nav.subtabs button[data-tab="' + panel.dataset.tab + '"]');
+        if (b && b.getAttribute('aria-selected') !== 'true') b.click();
+        $('chartResult').scrollIntoView({ block: 'nearest' });
+    }
 
     function renderTrials() {
         const tb = $('trials');
@@ -803,9 +816,9 @@
             });
             const tdv = document.createElement('td');
             if (t.wave && t.wave.t && t.wave.t.length > 1) {
-                const b = document.createElement('button'); b.textContent = '📈'; b.title = '이 측정의 그래프 보기';
+                const b = document.createElement('button'); b.textContent = '📈'; b.title = '이 측정의 그래프 보기'; b.className = 'secondary';
                 b.setAttribute('aria-label', t.name + ' 그래프 보기');
-                b.addEventListener('click', () => { showView(viewKey === key ? null : key); $('chartResult').scrollIntoView({ block: 'center' }); });
+                b.addEventListener('click', () => { showView(viewKey === key ? null : key); openGraphTab(); });
                 tdv.appendChild(b);
             }
             tr.appendChild(tdv);
@@ -813,9 +826,13 @@
             if (idx >= 0) {
                 const b = document.createElement('button'); b.textContent = '삭제'; b.className = 'rec';
                 b.addEventListener('click', () => {
-                    trials.splice(idx, 1); persistTrials();
+                    const gone = trials.splice(idx, 1)[0]; persistTrials();
                     if (viewKey === key) showView(null); else renderTrials();
                     if (share) share.stepChanged();
+                    window.LabKit.notice("'" + gone.name + "' 측정을 지웠어요", { undo: () => {
+                        trials.splice(Math.min(idx, trials.length), 0, gone); persistTrials(); renderTrials();
+                        if (share) share.stepChanged();
+                    } });
                 });
                 td.appendChild(b);
             }
@@ -863,11 +880,11 @@
     renderTrials();
 
     // ---------- 👥 조 공유 (교사·학생 구글 로그인 없이, 사이트 저장소로: docs/class-share.md) ----------
-    function initShare() {
+    // 수업 띠 · 조 공유는 실험 틀이 ClassShare.init 으로 만든다. 여기서는 이 실험의 선택 사항만 넘김
+    function shareOptions() {
         if (!window.ClassShare || !window.PendulumCloud || !window.ClassCloud) return null;
-        return window.ClassShare.init({
-            exp: 'eminduction',
-            barMount: '#class-bar-mount', shareMount: '#share-mount',
+        return {
+            shareMount: '#share-mount',
             csvHint: '5. 데이터 → ⬇ CSV 저장',
             sendButtons: ['#btnSend2'],
             getItems: () => ES.itemsFrom(trials),
@@ -901,12 +918,27 @@
                 persistExt(); renderTrials();
                 return { html: msgs.join('<br>'), error: msgs.some(m => m.startsWith('⚠')) };
             }
-        });
+        };
     }
-    share = initShare();
+    // ---------- 실험 틀: 머리 한 줄 · 단계 탭 · 두 칸 · 수업 연결 · 보고서를 한 번에 (docs/kit.md) ----------
+    // 숨어 있던 그래프가 보이면 크기를 다시 맞춘다
+    lab = window.LabKit.frame({
+        exp: 'eminduction',
+        steps: { key: 'em-induction', flows: true, onShow: step => { currentStep = step; fit(); if (share) share.stepChanged(); } },
+        share: shareOptions(),
+        // 📝 보고서 쓰기 · AI 피드백 + 4. 과정의 변인 카드
+        report: {
+            vars: { vars: [{ key: 'speed', name: '자석을 움직이는 빠르기' }, { key: 'turns', name: '코일 감은 수' }, { key: 'magnet', name: '자석 (같은 자석·같은 극)' }, { key: 'path', name: '자석이 지나는 길 (코일 가운데)' }],
+                choose: ['speed', 'turns'], measure: '코일 전압 봉우리 크기', predictQ: '— {var}을(를) 늘리면 코일 전압 봉우리는?',
+                predict: [{ key: 'up', label: '커진다' }, { key: 'down', label: '작아진다' }, { key: 'same', label: '거의 같다' }, { key: 'unknown', label: '잘 모르겠다' }] },
+            contextFrom: '#results, #trials'
+        }
+    });
+    share = lab.share || null;
+    if (share) share.stepChanged();
     $('btnSend2').addEventListener('click', () => {
         if (!share) { $('send2Status').textContent = '조 공유를 불러오지 못했습니다. ⬇ CSV 저장 파일로 내세요.'; return; }
-        if (!share.group()) { $('send2Status').textContent = "먼저 5. 데이터 맨 위 '👥 조 공유'에서 조 코드를 정하세요."; return; }
+        if (!share.group()) { $('send2Status').textContent = "먼저 5. 데이터의 '👥 조 공유'에서 조 코드를 정하세요."; return; }
         if (!trials.length) { $('send2Status').textContent = '저장한 측정이 없습니다. 5. 데이터에서 측정한 뒤 💾 이 측정 저장을 누르세요.'; return; }
         share.send('#send2Status');
     });
@@ -915,14 +947,7 @@
         if (e.key === 'emTrialsExt') { Object.keys(ext).forEach(k => delete ext[k]); Object.assign(ext, loadExt()); renderTrials(); }
         if (e.key === 'emTrials') { trials.splice(0, trials.length, ...loadTrials()); renderTrials(); }
     });
-
-    // ---------- 보고서 순서 7단계 ----------
-    // 숨어 있던 그래프가 보이면 크기를 다시 맞춘다 (lab-ui 가 resize 도 보내지만 직접도 맞춤)
-    LabUI.initSteps({ key: 'em-induction', flows: true, onShow: step => { currentStep = step; fit(); if (share) share.stepChanged(); } });
 })();
 </script>
-<link rel="stylesheet" href="../css/report-ai.css">
-<script src="../js/report-ai.js"></script>
-<script>document.addEventListener('DOMContentLoaded', function () { ReportAI.init({ exp: 'eminduction', mount: '#report-ai', vars: {vars:[{key:"speed",name:"자석을 움직이는 빠르기"},{key:"turns",name:"코일 감은 수"},{key:"magnet",name:"자석 (같은 자석·같은 극)"},{key:"path",name:"자석이 지나는 길 (코일 가운데)"}],choose:["speed","turns"],measure:"코일 전압 봉우리 크기",predictQ:"— {var}을(를) 늘리면 코일 전압 봉우리는?",predict:[{key:"up",label:"커진다"},{key:"down",label:"작아진다"},{key:"same",label:"거의 같다"},{key:"unknown",label:"잘 모르겠다"}]}, contextFrom: '#results, #trials' }); });</script>
 </body>
 </html>
