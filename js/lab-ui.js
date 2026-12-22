@@ -64,7 +64,7 @@
          · 수업 없이 열면 단계 탭 위 '진행 방법' 고르기(이 브라우저 'lab-flow' 에 기억), 수업이면 LabUI.setFlow(flow, { lock: true }) (js/class-share.js)
          · onShow(패널 키, { flow, step }) — 묶인 단계(③ 탐구 설계 = 준비물 + 과정)는 패널마다 한 번씩 부름. 그래서 페이지 코드는 7단계 키만 알면 됨
          · show() 에는 패널 키('data')도 단계 키('perform')도 넣을 수 있음
-       돌려주는 값: { show(step), current()(패널 키), flow(), flowStep()(지금 방법의 단계 키) } */
+       돌려주는 값: { show(step), current()(패널 키), flow(), flowStep()(지금 방법의 단계 키), mark(step)(그 단계도 본 단계 ✓ 로 — 실험 틀이 넓은 화면에서 이웃 단계를 함께 보일 때) } */
     var FLOWS = {
         report: { name: '7단계', icon: '📋', hint: '목적 → 결론 보고서 순서' },
         hd: { name: '가설연역', icon: '🔍', hint: '문제 → 가설 → 설계 → 수행 → 해석 → 결론', steps: [
@@ -226,6 +226,14 @@
             flow: function () { return flow; },
             flowStep: function () { return cur; },
             stepOf: function (k) { return stepOf(k); },
+            // 지금 단계와 한 화면에 함께 보인 단계도 '본 단계'(✓)로 — 넓은 화면에서 이웃한 두 단계를 합쳐 보일 때 (js/kit/frame.js)
+            mark: function (k) {
+                var s = stepOf(k);
+                if (!s || seen.indexOf(s) >= 0) return false;
+                seen.push(s); persist();
+                buttons.forEach(function (b) { if (b.dataset.step === s) b.classList.add('done'); });
+                return true;
+            },
             setFlow: function (f, o) {
                 f = canFlow && FLOWS[f] ? f : 'report';
                 if (o && o.lock) locked = true;

@@ -253,6 +253,10 @@ html.kit-framed .cs-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)
 .kit-lab > nav.kit-steps button.done:not([aria-selected="true"]) b::before { font-size: .875rem; }
 .kit-lab > nav.kit-steps button[aria-selected="true"] { font-weight: 700; }
 .kit-lab > nav.kit-steps button[aria-selected="true"] b { background: none; color: inherit; }
+/* 넓은 가로 화면에서 지금 단계와 한 화면에 함께 보이는 이웃 단계의 탭(.kit-also — js/kit/frame.js 의 data-join): 고른 탭과 같은 모양으로 켬 */
+.kit-lab > nav.kit-steps button.kit-also:not([aria-selected="true"]) { background: var(--c-primary, #1565c0); border-color: var(--c-primary, #1565c0); color: #fff; font-weight: 700; }
+.kit-lab > nav.kit-steps button.kit-also:not([aria-selected="true"]) b { background: none; color: inherit; font-size: inherit; }
+.kit-lab > nav.kit-steps button.kit-also:not([aria-selected="true"]) b::before { content: none; }
 /* 단계 내용: 화면 높이를 채워서 단추 줄이 아래에 붙음. 블록 사이 간격은 틀이 정함 */
 .kit-lab > .step-panel { flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; }
 .kit-lab .kit-block { min-width: 0; margin-top: 0; margin-bottom: var(--sp-3, 12px); }
@@ -311,6 +315,40 @@ html.kit-framed .cs-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)
 .kit-lab > .step-panel > .step-next button:not(.secondary) { flex: 0 0 auto; margin-left: auto; }
 .kit-lab > .step-panel > .step-next button.secondary { margin-left: 0; font-weight: 600; }   /* 이전 단추는 마지막 단계에서도 왼쪽 */
 @media (max-width: 479px) { .kit-lab > .step-panel > .step-next button { padding: 0 14px; font-size: .9375rem; } }
+/* 넓은 가로 화면에서 이웃한 두 단계를 한 화면에 (단계에 data-join → js/kit/frame.js 가 틀에 .kit-joined 를 붙임. 2026-12-22 사용자 '탭으로 나누는 건 공간이 부족할 때만')
+   틀 전체가 두 칸 격자: 줄 1 머리 · 2 띠 · 3 단계 탭 · 4 앞 단계 묶음 · 5 뒤 단계 묶음 · 6 남는 높이 · 7 단추 줄 자리.
+   합친 두 단계(section)는 상자 없이(display: contents) 안의 칸 묶음(.kit-part)이 격자에 바로 놓임. 한 칸에 묶음이 하나뿐이면(.kit-part-span) 줄 4~6 을 혼자 써서 옆 칸 높이에 밀리지 않음.
+   단추 줄은 내용 줄 전체(4~7)에 걸쳐 두고 아래에 붙임 — 자리를 줄 7 하나로만 주면 긴 화면에서 화면 아래에 붙어 있지(sticky) 못함. 좁은 · 세로 화면은 .kit-joined 가 붙지 않아 그대로 한 단계씩 */
+.kit-lab { --kit-next-h: calc(69px + env(safe-area-inset-bottom, 0px)); }   /* 단추 줄 높이: 위아래 10px + 단추 48px + 윗줄 1px */
+.kit-part { min-width: 0; }
+.kit-join-wait { display: none; }
+.kit-lab.kit-joined {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sp-4, 16px);
+    grid-template-rows: auto auto auto auto auto 1fr var(--kit-next-h);
+}
+.kit-lab.kit-joined.kit-join-right-wide { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }   /* 단계의 data-join="right-wide": 칸을 채우는 카드(변인 카드 등)가 오른쪽일 때. 두 칸 배치의 main-wide(3:2)와 같은 비율 */
+.kit-lab.kit-joined.kit-join-left-wide { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.kit-lab.kit-joined > * { grid-column: 1 / -1; }
+.kit-lab.kit-joined > .kit-head { grid-row: 1; }
+.kit-lab.kit-joined > .kit-bar { grid-row: 2; }
+.kit-lab.kit-joined > nav.kit-steps { grid-row: 3; }
+.kit-lab.kit-joined > .step-panel:not([hidden]) { display: contents; }
+.kit-lab.kit-joined > .step-panel > * { grid-column: 1; grid-row: 6; align-self: start; }   /* 보고서 부품이 단추 줄 앞에 끼우는 안내('변인 카드에서 … 정하면 다음으로') 등은 왼쪽 칸 묶음 바로 아래에 — 왼쪽이 짧으면 빈 자리에 들어가 스크롤이 늘지 않고, 길면 줄 6 이 그만큼 늘어 카드를 덮지 않음 */
+.kit-lab.kit-joined > .step-panel > .kit-part { align-self: start; }
+.kit-lab.kit-joined > .kit-join-a > .kit-part { grid-row: 4; }
+.kit-lab.kit-joined > .kit-join-b > .kit-part { grid-row: 5; }
+.kit-lab.kit-joined > .step-panel > .kit-part.kit-col-1 { grid-column: 1; }
+.kit-lab.kit-joined > .step-panel > .kit-part.kit-col-2 { grid-column: 2; }
+.kit-lab.kit-joined > .step-panel > .kit-part.kit-part-span { grid-row: 4 / 7; }
+.kit-lab.kit-joined > .step-panel > .step-next { grid-column: 1 / -1; grid-row: 4 / 8; align-self: end; margin-top: 0; }
+.kit-lab.kit-joined-both > .kit-join-a > .step-next { display: none; }   /* 두 단계가 함께 보이면 단추 줄은 뒤 단계의 것 하나 */
+/* 뒤 단계를 선생님이 아직 열지 않았으면 그 칸에 한 줄 안내 (앞 단계가 오른쪽 칸에도 블록을 뒀으면 그 아래 — .kit-join-wait-low) */
+.kit-lab.kit-joined > .kit-join-wait:not([hidden]) {
+    display: block; grid-column: 2; grid-row: 4 / 7; align-self: start; margin: 0 0 var(--sp-3, 12px); padding: var(--sp-5, 24px) var(--sp-4, 16px);
+    border: 1px dashed var(--c-line, #e3e7ec); border-radius: var(--r-card, 10px); color: var(--c-muted, #5f6b7a); text-align: center;
+}
+.kit-lab.kit-joined > .kit-join-wait.kit-join-wait-low:not([hidden]) { grid-row: 5 / 7; }
+@media print { .kit-lab.kit-joined { display: block; } }
 /* 다른 화면 안에 넣은 틀(embed: true — 블록 실험 제작기의 미리보기): 화면 높이를 채우지 않고, 단추 줄은 제자리 */
 .kit-lab.kit-embed, .kit-lab.kit-embed > .step-panel { min-height: 0; }
 .kit-lab.kit-embed > .step-panel > .step-next { position: static; margin-top: var(--sp-3, 12px); }

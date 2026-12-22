@@ -115,6 +115,10 @@
         var first = document.querySelector('[data-lab] > section');
         first.insertAdjacentHTML('beforebegin', '<span id="slotDevice" data-slot="status"></span><p id="slotNote" class="card" data-slot="bar">이 화면은 노트북용이에요 (시험용 안내)</p><p id="slotBad" data-slot="nowhere">자리 이름이 틀린 것</p>');
     }
+    // ?join=theory,procedure: 넓은 가로 화면에서 앞 단계와 한 화면에 합칠 단계 · ?joinside=things:right: 합친 화면에서 다른 칸으로 옮길 블록 · ?joinshape=procedure:right-wide: 칸 폭
+    (q.get('join') || '').split(',').filter(Boolean).forEach(function (st) { document.querySelector('[data-step="' + st + '"]').setAttribute('data-join', ''); });
+    (q.get('joinside') || '').split(',').filter(Boolean).forEach(function (kv) { document.querySelector('[data-key="' + kv.split(':')[0] + '"]').setAttribute('data-join-side', kv.split(':')[1]); });
+    (q.get('joinshape') || '').split(',').filter(Boolean).forEach(function (kv) { document.querySelector('[data-step="' + kv.split(':')[0] + '"]').setAttribute('data-join', kv.split(':')[1]); });
     LabKit.block('probe', { kind: 'extra', side: 'side', label: '시험용 그래프 칸', render: function (el, ctx) { el.setAttribute('data-rendered', ctx.key + '@' + ctx.step + '@' + ctx.exp); } });
     LabKit.block('boom', { kind: 'optional', render: function () { throw new Error('일부러 낸 오류'); } });
     window.shown = [];

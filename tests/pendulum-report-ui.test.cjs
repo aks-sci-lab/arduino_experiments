@@ -3,6 +3,8 @@
 //     L 이 없는 CSV → 공통 팝업으로 묻기, 'QR 크게'가 단추 줄 위까지 덮음. 기본 알림 창은 한 번도 뜨지 않음
 //  ② 수업(노트북): 수업 띠는 머리 아래, 조 · 번호를 고르면 그 조의 조 코드 QR, '조 코드 바꾸기'는 공통 팝업으로 묻기
 //  ③ 좁은 화면(폰에서 '그래도 여기서 보기'): QR 카드가 표보다 먼저, 가로 스크롤 없음
+//  ⑤ 넓은 가로 화면에서 이웃 단계 합치기(2026-12-22): 1 목적 + 2 이론, 3 준비물 + 4 과정이 한 화면(노트북에서 스크롤 없이),
+//     변인 카드를 다 정하기 전에는 합친 화면의 '다음: 5. 데이터'가 꺼져 있고 까닭 안내가 왼쪽 칸 빈 자리에 보임. 폰은 한 단계씩 · 4 과정은 변인 카드 → 순서 그대로
 // 폰 안내 · 기기 고르기는 tests/pendulum-device.test.cjs, 변인 카드 · 보고서는 tests/vars-gate-ui · report-ai-ui, 설명 장은 tests/pendulum-lesson-ui
 'use strict';
 const test = require('node:test');
@@ -220,4 +222,84 @@ test('진자 분석 ④ 태블릿 가로: 두 칸 · 측정값 표가 카드 안
         assert.equal(await nextRows(pg), 1);
         assert.deepEqual(o.errors, []);
     } finally { await o.ctx.close(); }
+});
+
+// 합친 화면에서 잰 값
+const joinedNow = page => page.evaluate(() => {
+    const lab = document.querySelector('[data-lab]')._kitFrame;
+    const vis = e => !!(e && e.getClientRects().length);
+    const box = k => { const e = document.querySelector('[data-key="' + k + '"]'); if (!vis(e)) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width }; };
+    const row = Array.from(document.querySelectorAll('.step-next')).filter(vis)[0], rr = row.getBoundingClientRect();
+    const note = document.querySelector('.rai-gate-note'), nr = vis(note) ? note.getBoundingClientRect() : null;
+    return {
+        joined: lab.joined(), vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight,
+        rowTop: rr.top, rowBottom: rr.bottom, text: Array.from(row.querySelectorAll('button')).filter(vis).map(b => b.textContent.trim()),
+        next: (b => b ? { disabled: b.disabled, go: b.dataset.go } : null)(Array.from(row.querySelectorAll('[data-go]:not(.secondary)')).filter(vis)[0]),
+        note: nr ? { x: nr.left, y: nr.top, r: nr.right, b: nr.bottom, text: note.textContent } : null,
+        purpose: box('purpose'), problem: box('problem'), theory: box('theory'), things: box('things'), vars: box('vars'), order: box('order'),
+    };
+});
+
+test('진자 분석 ⑤ 이웃 단계 합치기(노트북 · 태블릿 가로): 목적 + 이론, 준비물 + 과정이 한 화면 · 변인 카드 잠금은 그대로 · 폰은 한 단계씩', { skip: SKIP, timeout: 120000 }, async () => {
+    const app = loadLabStore();
+    const o = await openSeeded('laptop', app);
+    try {
+        const pg = o.page;
+        await ready(pg);
+        assert.deepEqual(await lab(pg, l => l.problems), []);
+        // 1 목적 + 2 이론: 왼쪽 목적 · 우리 생각, 오른쪽 이론. 노트북 한 화면에 다 들어옴
+        await show(pg, 'purpose');
+        let s = await joinedNow(pg);
+        assert.deepEqual(s.joined, ['purpose', 'theory']);
+        assert.ok(s.purpose.r <= s.theory.x && s.problem.r <= s.theory.x && s.problem.y >= s.purpose.b - 1, '왼쪽 목적 · 우리 생각, 오른쪽 이론');
+        assert.ok(s.docH <= s.vh && s.theory.b <= s.rowTop && s.problem.b <= s.rowTop, '스크롤 없이 한 화면 (문서 ' + s.docH + ' · 화면 ' + s.vh + ')');
+        assert.deepEqual(s.text, ['다음: 3. 준비물 →']);
+        // 3 준비물 + 4 과정: 변인 카드를 정하기 전에는 '다음: 5. 데이터' 가 꺼져 있고, 안내가 단추 줄 바로 위에
+        await show(pg, 'materials');
+        s = await joinedNow(pg);
+        assert.deepEqual(s.joined, ['materials', 'procedure']);
+        assert.deepEqual(s.text, ['← 이전: 2. 이론', '다음: 5. 데이터 →']);
+        assert.deepEqual(s.next, { disabled: true, go: 'data' }, '변인 카드를 정하기 전에는 다음 단추가 꺼져 있음');
+        assert.ok(s.note && /변인 카드/.test(s.note.text), '까닭을 한 줄로 알림');
+        assert.ok(s.note.y >= s.order.b - 1 && s.note.r <= s.vars.x && s.note.b <= s.rowTop, '안내는 왼쪽 칸 순서 카드 아래 빈 자리에 (카드도 단추 줄도 덮지 않음: ' + s.note.y + '~' + s.note.b + ' · 단추 줄 ' + s.rowTop + ')');
+        assert.ok(s.docH <= s.vh, '안내가 보여도 스크롤이 생기지 않음 (문서 ' + s.docH + ')');
+        await pg.evaluate(p => ReportAI.current.setSection('design', p), PLAN);
+        await K.frames(pg);
+        s = await joinedNow(pg);
+        assert.deepEqual([s.next, s.note], [{ disabled: false, go: 'data' }, null], '다 정하면 켜짐');
+        // 왼쪽 준비물 · 순서, 오른쪽 변인 카드(더 넓게). 노트북 한 화면에 다 들어옴
+        assert.ok(s.things.r <= s.vars.x && s.order.r <= s.vars.x && s.order.y >= s.things.b - 1, '왼쪽 준비물 아래에 순서, 오른쪽 변인 카드');
+        assert.ok(s.vars.w > s.things.w * 1.3, '변인 카드 칸이 더 넓음 (' + s.vars.w + ' · ' + s.things.w + ')');
+        assert.ok(s.docH <= s.vh && s.vars.b <= s.rowTop && s.order.b <= s.rowTop, '스크롤 없이 한 화면 (변인 카드 끝 ' + s.vars.b + ' · 단추 줄 ' + s.rowTop + ')');
+        assert.ok(s.scrollW <= s.vw);
+        await pg.click('.step-next [data-go="data"]:not(.secondary) >> visible=true'); await K.frames(pg);
+        assert.deepEqual(await lab(pg, l => [l.current(), l.joined()]), ['data', null]);
+        assert.deepEqual(o.errors, []);
+    } finally { await o.ctx.close(); }
+    // 태블릿 가로: 합쳐짐 · 가로 스크롤 없음
+    const t = await openSeeded('tablet', app);
+    try {
+        await ready(t.page);
+        await t.page.evaluate(p => ReportAI.current.setSection('design', p), PLAN);
+        await show(t.page, 'procedure');
+        const s = await joinedNow(t.page);
+        assert.deepEqual(s.joined, ['materials', 'procedure']);
+        assert.ok(s.things.r <= s.vars.x && s.scrollW <= s.vw);
+        assert.equal(await nextRows(t.page), 1);
+        assert.deepEqual(t.errors, []);
+    } finally { await t.ctx.close(); }
+    // 폰: 합치지 않음. 4 과정은 변인 카드 → 순서(예전 순서 그대로)
+    const ph = await openSeeded('phone', app);
+    try {
+        await ready(ph.page);
+        await ph.page.click('#btnForce'); await K.frames(ph.page);
+        await ph.page.evaluate(p => ReportAI.current.setSection('design', p), PLAN);
+        await show(ph.page, 'procedure');
+        const s = await joinedNow(ph.page);
+        assert.equal(s.joined, null);
+        assert.equal(s.things, null, '3 준비물은 따로');
+        assert.ok(s.order.y >= s.vars.b - 1 && Math.abs(s.order.x - s.vars.x) <= 1, '변인 카드 아래에 순서');
+        assert.deepEqual(s.text, ['← 이전: 3. 준비물', '다음: 5. 데이터 →']);
+        assert.deepEqual(ph.errors, []);
+    } finally { await ph.ctx.close(); }
 });

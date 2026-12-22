@@ -32,6 +32,11 @@
 //   - side: 넓은 가로 화면의 두 칸 가운데 설 자리. main 왼쪽 · side 오른쪽 · wide 두 칸 위나 아래에 길게. 블록 하나만 data-side 로 바꿀 수 있음
 //   - 숨길 수 있는 종류의 블록이라도 그 블록에 data-must 를 붙이면 숨길 수 없음 (안전 수칙 등)
 //   - 단계(section)에 data-split="main-wide side-first": 두 칸에서 왼쪽을 더 넓게(main-wide) · 같은 폭(even) · 좁은 화면에서는 오른쪽 칸 블록이 먼저(side-first)
+//   - 단계(section)에 data-join: 넓은 가로 화면에서는 앞 단계와 한 화면에(왼쪽 앞 단계 · 오른쪽 이 단계). 내용이 짧은 이웃 단계를 탭으로 나누지 않으려고
+//       (2026-12-22 사용자 '탭으로 나누는 건 공간이 부족할 때만'). 좁은 · 세로 화면은 그대로 한 단계씩. 단계 탭 일곱 개와 수업의 단계 열기는 그대로:
+//       짝 단계가 아직 잠겨 있으면 그 칸은 비워 두고 한 줄로 알림. 블록에 data-join-side="left | right" 를 적으면 합친 화면에서 그 칸으로 옮김.
+//       data-join="right-wide" 오른쪽 칸을 더 넓게(2:3) · "left-wide" 왼쪽을 더 넓게(3:2). 안 적으면 같은 폭
+//       lab.joined() → 지금 함께 보이는 두 단계 ['materials', 'procedure'] 또는 null
 // 틀이 만드는 것은 예전 페이지가 손으로 적던 것과 같은 모양이다(nav.steps · section.step-panel · .step-next · .lab-split).
 // 그래서 단계 열기(수업) · 설명 장 답 가리기 · 페이지 편집이 그대로 움직인다. js/lab-ui.js 다음에 불러온다.
 (function (root, factory) {
@@ -65,6 +70,7 @@
     }
     var KINDS = ['must', 'optional', 'extra'], SIDES = ['main', 'side', 'wide'];
     var SPLITS = ['main-wide', 'even'];   // 단계의 data-split 에 적을 수 있는 두 칸 모양 (+ side-first)
+    var JOIN_WIDE = '(min-width: 1000px) and (min-aspect-ratio: 1/1)';   // 이웃 단계를 합치는 넓은 가로 화면 — 두 칸 배치(css/lab-base.css 의 .lab-split)와 같은 기준
     var KEY_RE = /^[a-z][a-z0-9-]{0,39}$/;
 
     // 블록 종류 표. 여기에는 둘만: 글 · 그림 칸(text), 측정 도구(tool). 여러 실험이 함께 쓰는 기본 블록은 js/kit/blocks.js 가 더함
@@ -153,6 +159,45 @@
         });
         return { steps: steps, order: order, hide: hidden, problems: problems };
     }
+    // 넓은 가로 화면에서 이웃한 두 단계를 한 화면에 합치기 (2026-12-22 사용자 '탭으로 나누는 건 공간이 부족할 때만')
+    //  steps = 단계 목록, joins = data-join 이 붙은 단계 키들(그 단계를 앞 단계와 합침), blocks = 보이는 블록 [{ key, step, joinSide }] (놓일 순서)
+    //  → { pairs: [{ a, b }], parts: { 단계: [{ col: 1 | 2, keys: [이름표…], span }] }, problems: [글…] }
+    //  - 한 화면에는 두 단계까지: 앞 단계가 이미 짝이면 합치지 않음(알림). 첫 단계에는 합칠 앞 단계가 없음(알림)
+    //  - 칸: 앞 단계 블록은 왼쪽(1), 뒤 단계 블록은 오른쪽(2). 블록에 data-join-side="left | right" 를 적으면 그 칸으로
+    //  - 묶음(part): 한 단계에서 같은 칸에 놓일 블록들. 묶음 순서는 그 묶음의 첫 블록이 적힌 순서(좁은 화면에서 이 순서로 보임).
+    //    그 칸에 묶음이 하나뿐이면 span(칸 높이를 혼자 다 씀 — 옆 칸 묶음의 높이에 밀리지 않음)
+    function joinPlan(steps, joins, blocks) {
+        var S = steps || STEPS, J = joins || [], B = blocks || [], out = { pairs: [], parts: {}, problems: [] }, used = {};
+        S.forEach(function (s, i) {
+            if (J.indexOf(s.key) < 0) return;
+            var p = S[i - 1];
+            if (!p) { out.problems.push('[' + s.key + '] 첫 단계는 합칠 앞 단계가 없어요 (data-join)'); return; }
+            if (used[p.key]) { out.problems.push('[' + s.key + '] 앞 단계(' + p.key + ')가 이미 다른 단계와 합쳐져 있어요 — 한 화면에는 두 단계까지'); return; }
+            used[p.key] = used[s.key] = true;
+            out.pairs.push({ a: p.key, b: s.key });
+        });
+        out.pairs.forEach(function (pr) {
+            [pr.a, pr.b].forEach(function (st, n) {
+                var parts = [], at = {};
+                B.filter(function (b) { return b.step === st; }).forEach(function (b) {
+                    var col = b.joinSide === 'left' ? 1 : b.joinSide === 'right' ? 2 : n + 1;
+                    if (!at[col]) { at[col] = { col: col, keys: [], span: false }; parts.push(at[col]); }
+                    at[col].keys.push(b.key);
+                });
+                out.parts[st] = parts;
+            });
+            [1, 2].forEach(function (col) {
+                var all = out.parts[pr.a].concat(out.parts[pr.b]).filter(function (x) { return x.col === col; });
+                if (all.length === 1) all[0].span = true;
+            });
+        });
+        B.forEach(function (b) {
+            if (!b.joinSide) return;
+            if (b.joinSide !== 'left' && b.joinSide !== 'right') out.problems.push('[' + b.step + '] data-join-side 는 left 나 right 예요: "' + b.key + '" (지금: ' + b.joinSide + ')');
+            else if (!used[b.step]) out.problems.push('[' + b.step + '] 합치지 않는 단계의 블록에 data-join-side 가 있어요: "' + b.key + '"');
+        });
+        return out;
+    }
     function kindOf(b, T) { var t = (T || types)[b.type]; return b.must ? 'must' : t ? t.kind : 'optional'; }
     function sideOf(b, T) { var t = (T || types)[b.type]; return SIDES.indexOf(b.side) >= 0 ? b.side : t ? t.side : 'main'; }
 
@@ -173,13 +218,18 @@
         if (!root) throw new Error('LabKit.frame: 실험 틀을 놓을 곳(data-lab)을 찾지 못했어요');
         if (root._kitFrame) return root._kitFrame;
         var exp = String(def.exp || root.getAttribute('data-lab') || '');
-        var problems = [], found = { steps: [], blocks: [], stray: [] }, sections = {}, list = [], byKey = {};
+        var problems = [], found = { steps: [], blocks: [], stray: [] }, sections = {}, list = [], byKey = {}, joins = [];
+        var embed = !!def.embed;
         var S = stepList(def.steps && def.steps.list), one = S.length === 1;   // 단계가 하나면 탭 · 이전/다음 단추 없이 그 한 화면만
 
         // 1. 페이지에 적힌 것 읽기
         var h1 = null, held = [];
         kids(root).forEach(function (c) {
-            if (c.tagName === 'SECTION' && c.hasAttribute('data-step')) { found.steps.push(c.getAttribute('data-step')); sections[c.getAttribute('data-step')] = c; return; }
+            if (c.tagName === 'SECTION' && c.hasAttribute('data-step')) {
+                found.steps.push(c.getAttribute('data-step')); sections[c.getAttribute('data-step')] = c;
+                if (c.hasAttribute('data-join')) joins.push(c.getAttribute('data-step'));
+                return;
+            }
             if (c.tagName === 'H1' && !h1) { h1 = c; return; }
             if (c.tagName === 'SCRIPT' || c.tagName === 'TEMPLATE' || c.tagName === 'STYLE') return;
             if (c.hasAttribute('data-slot')) { held.push(c); return; }   // 머리 · 띠 자리에 둘 것 (아래 3 에서 옮김)
@@ -189,7 +239,7 @@
             var auto = 0;
             kids(sections[st]).forEach(function (c) {
                 if (c.classList.contains('step-next')) { c.remove(); return; }   // 이전 · 다음 단추는 틀이 그림
-                var b = { key: c.getAttribute('data-key') || '', type: c.getAttribute('data-block') || '', step: st, side: c.getAttribute('data-side') || '', must: c.hasAttribute('data-must'), el: c };
+                var b = { key: c.getAttribute('data-key') || '', type: c.getAttribute('data-block') || '', step: st, side: c.getAttribute('data-side') || '', must: c.hasAttribute('data-must'), joinSide: c.getAttribute('data-join-side') || '', el: c };
                 if (!c.hasAttribute('data-block')) {
                     found.stray.push('[' + st + '] 블록 표시(data-block)가 없어요: ' + brief(c));
                     b.type = 'text'; b.key = b.key || st + '-x' + (++auto);
@@ -207,9 +257,15 @@
         // 2. 자리 정하기
         var plan = arrange(list, def.layout, null, S);
         plan.problems.forEach(function (p) { problems.push(p); });
+        // 넓은 가로 화면에서 한 화면에 합칠 이웃 단계(data-join). 다른 화면 안에 넣은 틀(embed)은 화면 폭을 알 수 없어 합치지 않음
+        var shownBlocks = [];
+        S.forEach(function (s) { (plan.order[s.key] || []).forEach(function (k) { if (plan.hide.indexOf(k) < 0) shownBlocks.push(byKey[k]); }); });
+        var jp = embed || S.length < 2 ? { pairs: [], parts: {}, problems: [] } : joinPlan(S, joins, shownBlocks), joinRole = {};
+        jp.problems.forEach(function (p) { problems.push(p); });
+        jp.pairs.forEach(function (p) { joinRole[p.a] = 'a'; joinRole[p.b] = 'b'; });
+        var joinState = { info: null, both: null, mq: null, obs: null, locks: '' }, waitEl = null;
 
         // 3. 머리 한 줄 · 수업 띠 자리 · 단계 탭
-        var embed = !!def.embed;
         root.classList.add('kit-lab');
         root.classList.toggle('kit-embed', embed);
         if (!embed) try { doc.documentElement.classList.add('kit-framed'); } catch (e) { /* 무시 */ }
@@ -255,19 +311,37 @@
             var r = plan.steps[s.key];
             sec.classList.add('step-panel'); sec.hidden = !one;
             function put(parent, keys) { keys.forEach(function (k) { parent.appendChild(byKey[k].el); }); }
-            put(sec, r.top);
-            if (r.split) {
-                var split = make('div', 'lab-split'), main = make('div', 'lab-main'), side = make('div', 'lab-side');
-                // 단계에 적은 두 칸 모양(data-split): main-wide 왼쪽을 더 넓게 · even 같은 폭 (css/lab-base.css 의 .lab-split 규칙 그대로),
-                //  side-first 좁은 화면(한 칸)에서 오른쪽 칸 블록이 먼저 — 오른쪽이 '먼저 할 일'(QR · 안내)일 때. 넓은 화면의 자리는 그대로
-                var how = String(sec.getAttribute('data-split') || '').split(/\s+/);
-                SPLITS.forEach(function (c) { if (how.indexOf(c) >= 0) split.classList.add(c); });
-                put(main, r.main); put(side, r.side);
-                if (how.indexOf('side-first') >= 0) { split.appendChild(side); split.appendChild(main); }
-                else { split.appendChild(main); split.appendChild(side); }
-                sec.appendChild(split);
+            // 합치는 단계(data-join 짝): 블록을 칸 묶음(.kit-part)에 담음. 좁은 화면에서는 묶음이 차례로 이어지고, 넓은 가로 화면에서는 묶음이 왼쪽 · 오른쪽 칸에 놓임 (css/kit.css).
+            //  합친 화면은 이미 두 칸이라 단계 안에서 다시 두 칸(.lab-split)으로 나누지 않음
+            function joinParts(sec, key) {
+                sec.classList.add(joinRole[key] === 'a' ? 'kit-join-a' : 'kit-join-b');
+                var tabbed = [];
+                jp.parts[key].forEach(function (pt) {
+                    var part = make('div', 'kit-part ' + (pt.col === 1 ? 'kit-col-1' : 'kit-col-2') + (pt.span ? ' kit-part-span' : ''));
+                    put(part, pt.keys); sec.appendChild(part);
+                    if (pt.keys.some(function (k) { return byKey[k].el.hasAttribute('data-subtab'); })) tabbed.push(part);
+                });
+                // 작은 탭(data-subtabs)은 블록을 바로 품은 곳에 적혀 있어야 함(js/lab-ui.js 의 autoSubtabs) → 그 블록들이 든 묶음으로 옮김
+                if (sec.hasAttribute('data-subtabs') && tabbed.length) {
+                    if (tabbed.length > 1) problems.push('[' + key + '] 작은 탭으로 나눈 블록은 합친 화면에서 한 칸에 모여 있어야 해요 (data-join-side 를 같게)');
+                    else { tabbed[0].setAttribute('data-subtabs', sec.getAttribute('data-subtabs')); sec.removeAttribute('data-subtabs'); }
+                }
             }
-            put(sec, r.bottom);
+            if (joinRole[s.key]) joinParts(sec, s.key); else {
+                put(sec, r.top);
+                if (r.split) {
+                    var split = make('div', 'lab-split'), main = make('div', 'lab-main'), side = make('div', 'lab-side');
+                    // 단계에 적은 두 칸 모양(data-split): main-wide 왼쪽을 더 넓게 · even 같은 폭 (css/lab-base.css 의 .lab-split 규칙 그대로),
+                    //  side-first 좁은 화면(한 칸)에서 오른쪽 칸 블록이 먼저 — 오른쪽이 '먼저 할 일'(QR · 안내)일 때. 넓은 화면의 자리는 그대로
+                    var how = String(sec.getAttribute('data-split') || '').split(/\s+/);
+                    SPLITS.forEach(function (c) { if (how.indexOf(c) >= 0) split.classList.add(c); });
+                    put(main, r.main); put(side, r.side);
+                    if (how.indexOf('side-first') >= 0) { split.appendChild(side); split.appendChild(main); }
+                    else { split.appendChild(main); split.appendChild(side); }
+                    sec.appendChild(split);
+                }
+                put(sec, r.bottom);
+            }
             put(off, r.off);
             var lb = nextLabels(i, S), row = make('div', 'step-next');
             if (!lb.prev && !lb.next) return;
@@ -290,9 +364,13 @@
             layout: function () { return { order: plan.order, hide: plan.hide.slice() }; },
             show: function (step) { return api.stepper ? api.stepper.show(step, true) : undefined; },
             current: function () { return api.stepper ? api.stepper.current() : one ? S[0].key : ''; },
+            joined: function () { return joinState.both ? [joinState.both.a, joinState.both.b] : null; },
             share: null, report: null, stepper: null,
             destroy: function () {
                 root.removeEventListener('click', onPick);
+                if (joinState.obs) joinState.obs.disconnect();
+                if (joinState.mq) { if (joinState.mq.removeEventListener) joinState.mq.removeEventListener('change', onWide); else if (joinState.mq.removeListener) joinState.mq.removeListener(onWide); }
+                root.classList.remove('kit-joined', 'kit-joined-both', 'kit-join-left-wide', 'kit-join-right-wide');
                 if (!embed) try { doc.documentElement.classList.remove('kit-framed'); } catch (e) { /* 무시 */ }
                 if (root._kitFrame === api) root._kitFrame = null;
             }
@@ -305,10 +383,85 @@
             catch (e) { problems.push('블록을 그리다 오류: "' + b.key + '" — ' + (e && e.message || e)); }
         });
 
+        // 넓은 가로 화면에서 이웃한 두 단계를 한 화면에 (단계에 data-join).
+        //  단계 부품(js/lab-ui.js)이 한 단계를 보인 뒤에 부름: 짝 단계가 잠겨 있지 않으면 함께 보이고, 그 탭도 켜고(.kit-also), 본 단계(✓)로 적음.
+        //  틀 전체에 .kit-joined(두 칸 격자) · .kit-joined-both(두 단계가 다 보임 → 앞 단계의 단추 줄은 숨기고 뒤 단계의 '이전'은 앞 단계의 앞으로)
+        function flowSteps(flow) {
+            var F = win.LabUI && win.LabUI.FLOWS && win.LabUI.FLOWS[flow];
+            if (F && F.steps) return F.steps.map(function (s) { return { key: s.key, panels: s.panels, label: s.no + ' ' + s.label }; });
+            return S.map(function (s) { return { key: s.key, panels: [s.key], label: s.no + '. ' + s.name }; });
+        }
+        function tabOf(key) { return nav ? kids(nav).filter(function (b) { return b.getAttribute('data-step') === key; })[0] || null : null; }
+        function lockedTab(b) { return !!b && (b.classList.contains('cs-locked') || b.getAttribute('aria-disabled') === 'true'); }
+        function lockSign() { return nav ? kids(nav).map(function (b) { return lockedTab(b) ? '1' : '0'; }).join('') : ''; }
+        function setClass(el, name, on) { if (el.classList.contains(name) !== !!on) el.classList.toggle(name, !!on); }   // 같은 값이면 건드리지 않음(탭을 지켜보는 눈이 다시 부르지 않게)
+        function setPrev(row, st) {
+            var prev = kids(row).filter(function (b) { return b.tagName === 'BUTTON' && b.classList.contains('secondary') && b.hasAttribute('data-go'); })[0] || null;
+            if (!st) { if (prev && !prev.hidden) prev.hidden = true; return; }
+            if (!prev) { prev = make('button', 'secondary'); prev.type = 'button'; row.insertBefore(prev, row.firstChild); }
+            if (prev.hidden) prev.hidden = false;
+            var label = '← 이전: ' + st.label;
+            if (prev.getAttribute('data-go') !== st.key) prev.setAttribute('data-go', st.key);
+            if (prev.textContent !== label) prev.textContent = label;
+        }
+        function onWide() { joinSync(); }
+        function joinSync(info) {
+            if (!jp.pairs.length) return;
+            if (info) joinState.info = { flow: info.flow, step: info.step };
+            else if (api.stepper) joinState.info = { flow: api.stepper.flow(), step: api.stepper.flowStep() };
+            var now = joinState.info, FS = now ? flowSteps(now.flow) : [];
+            var cur = FS.filter(function (s) { return s.key === now.step; })[0];
+            if (!cur) return;
+            function stepOf(panel) { return FS.filter(function (s) { return s.panels.indexOf(panel) >= 0; })[0] || null; }
+            // 발표 보기(교사 화면 안)는 합치지 않음: 그 화면은 한 단계씩 보여 주며 설명함
+            var wide = !!(joinState.mq && joinState.mq.matches) && !doc.documentElement.classList.contains('lab-present');
+            var joined = false, both = null, wait = null, also = {};
+            jp.pairs.forEach(function (p) {
+                var A = sections[p.a], B = sections[p.b], sA = stepOf(p.a), sB = stepOf(p.b);
+                if (!A || !B || !sA || !sB) return;
+                var inA = cur.panels.indexOf(p.a) >= 0, inB = cur.panels.indexOf(p.b) >= 0, hadA = !A.hidden, hadB = !B.hidden;
+                var showA = inA, showB = inB;
+                if (wide && inA !== inB) {
+                    var other = inA ? sB : sA;
+                    if (!lockedTab(tabOf(other.key))) { showA = showB = true; also[other.key] = inA ? p.b : p.a; }
+                    else if (inA) wait = { pair: p, step: other };   // 뒤 단계를 선생님이 아직 열지 않음
+                }
+                if (A.hidden === showA) A.hidden = !showA;
+                if (B.hidden === showB) B.hidden = !showB;
+                if (wide && (inA || inB)) joined = true;
+                if (wide && showA && showB) both = p;
+                var rowB = kids(B).filter(function (c) { return c.classList.contains('step-next'); })[0];
+                if (rowB) setPrev(rowB, FS[FS.indexOf(wide && showA && showB ? sA : sB) - 1] || null);
+                // 함께 보이게 된 단계도 그 실험의 onShow 를 부름 (그래프 다시 그리기 등). 단계 부품은 고른 단계만 부르므로
+                if (showA && showB && inA !== inB && typeof userShow === 'function' && (info || !(inA ? hadB : hadA))) {
+                    userShow(inA ? p.b : p.a, { flow: now.flow, step: (inA ? sB : sA).key, joined: true });
+                }
+            });
+            setClass(root, 'kit-joined', joined);
+            setClass(root, 'kit-joined-both', !!both);
+            // 칸 폭: 뒤 단계의 data-join="right-wide"(오른쪽을 더 넓게) · "left-wide". 지금 보이는 짝의 것만
+            var nowPair = both || (wait && wait.pair) || jp.pairs.filter(function (p) { return cur.panels.indexOf(p.a) >= 0 || cur.panels.indexOf(p.b) >= 0; })[0] || null;
+            var shape = joined && nowPair && sections[nowPair.b] ? String(sections[nowPair.b].getAttribute('data-join') || '') : '';
+            setClass(root, 'kit-join-left-wide', shape === 'left-wide');
+            setClass(root, 'kit-join-right-wide', shape === 'right-wide');
+            joinState.both = both;
+            if (nav) kids(nav).forEach(function (b) { setClass(b, 'kit-also', !!also[b.getAttribute('data-step')]); });
+            if (api.stepper && api.stepper.mark) Object.keys(also).forEach(function (k) { api.stepper.mark(also[k]); });
+            if (wait) {
+                if (!waitEl) { waitEl = make('p', 'kit-join-wait'); waitEl.setAttribute('role', 'status'); root.appendChild(waitEl); }
+                var text = '🔒 다음 단계(' + wait.step.label + ')는 선생님이 열면 여기에 보여요';
+                if (waitEl.textContent !== text) waitEl.textContent = text;
+                // 앞 단계가 오른쪽 칸에도 블록을 뒀으면 그 아래에
+                setClass(waitEl, 'kit-join-wait-low', jp.parts[wait.pair.a].some(function (pt) { return pt.col === 2; }));
+                if (waitEl.hidden) waitEl.hidden = false;
+            } else if (waitEl && !waitEl.hidden) waitEl.hidden = true;
+            joinState.locks = lockSign();
+        }
+
         // 6. 수업 연결 → 단계 탭 → 보고서 (예전 페이지와 같은 순서)
         if (def.share) {
             if (win.ClassShare && win.ClassShare.init) {
-                api.share = win.ClassShare.init(Object.assign({ exp: exp, barMount: slots.bar, getStep: function () { return api.current(); } }, def.share));
+                api.share = win.ClassShare.init(Object.assign({ exp: exp, barMount: slots.bar, getStep: function () { return joinState.both ? joinState.both.b : api.current(); } }, def.share));   // 두 단계를 함께 보는 화면이면 뒤 단계로 알림
             } else problems.push('수업 연결(js/class-share.js)을 불러오지 않았어요');
         }
         var so = Object.assign({ key: exp }, def.steps || {}), userShow = so.onShow;
@@ -316,10 +469,21 @@
         so.onShow = function (panel, info) {
             tabIntoView();
             if (typeof userShow === 'function') userShow(panel, info);
+            joinSync(info);
         };
+        if (jp.pairs.length && win.matchMedia) joinState.mq = win.matchMedia(JOIN_WIDE);
         if (!one) {   // 한 화면이면 단계 부품을 쓰지 않음
             if (win.LabUI && win.LabUI.initSteps) api.stepper = win.LabUI.initSteps(so);
             else problems.push('단계 부품(js/lab-ui.js)을 불러오지 않았어요');
+        }
+        if (jp.pairs.length) {
+            joinSync();   // 단계 부품이 생긴 뒤 한 번 더: 함께 보인 단계의 ✓ 표시
+            if (joinState.mq) { if (joinState.mq.addEventListener) joinState.mq.addEventListener('change', onWide); else if (joinState.mq.addListener) joinState.mq.addListener(onWide); }
+            // 수업의 단계 열기(js/class-share.js)가 탭의 잠금 표시를 바꾸면 합친 화면도 다시 맞춤 (선생님이 단계를 열거나 다시 잠글 때)
+            if (nav && win.MutationObserver) {
+                joinState.obs = new win.MutationObserver(function () { if (lockSign() !== joinState.locks) joinSync(); });
+                joinState.obs.observe(nav, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-disabled'] });
+            }
         }
         if (win.LabUI && win.LabUI.autoSubtabs && doc.readyState !== 'loading') win.LabUI.autoSubtabs();
         if (def.report) {
@@ -357,5 +521,5 @@
         return api;
     }
 
-    return { frame: frame, block: block, _frameCalc: { STEPS: STEPS, STEP_KEYS: STEP_KEYS, KEY_RE: KEY_RE, stepList: stepList, nextLabels: nextLabels, check: check, arrange: arrange, kindOf: kindOf, sideOf: sideOf } };
+    return { frame: frame, block: block, _frameCalc: { STEPS: STEPS, STEP_KEYS: STEP_KEYS, KEY_RE: KEY_RE, stepList: stepList, nextLabels: nextLabels, check: check, arrange: arrange, joinPlan: joinPlan, kindOf: kindOf, sideOf: sideOf } };
 });

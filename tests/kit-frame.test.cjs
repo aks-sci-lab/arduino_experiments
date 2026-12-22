@@ -108,6 +108,40 @@ test('단계를 설계도에서 읽는 곳(블록 실험 엔진): 넘긴 단계 
     assert.deepEqual([r.steps.data.split, r.steps.data.main, r.steps.data.side, r.steps.wrap.top], [true, ['tool'], ['graph'], ['note']]);
 });
 
+test('이웃 단계 합치기(data-join): 짝 · 칸 묶음 · 한 칸에 묶음이 하나면 그 칸을 혼자 씀', () => {
+    const blocks = [
+        { key: 'purpose', step: 'purpose' }, { key: 'problem', step: 'purpose' }, { key: 'theory', step: 'theory' },
+        { key: 'things', step: 'materials' }, { key: 'vars', step: 'procedure' }, { key: 'order', step: 'procedure', joinSide: 'left' },
+        { key: 'table', step: 'data' },
+    ];
+    const r = C.joinPlan(null, ['theory', 'procedure'], blocks);
+    assert.deepEqual(r.problems, []);
+    assert.deepEqual(r.pairs, [{ a: 'purpose', b: 'theory' }, { a: 'materials', b: 'procedure' }], '적힌 단계가 앞 단계와 짝');
+    // 앞 단계는 왼쪽(1) · 뒤 단계는 오른쪽(2)
+    assert.deepEqual(r.parts.purpose, [{ col: 1, keys: ['purpose', 'problem'], span: true }]);
+    assert.deepEqual(r.parts.theory, [{ col: 2, keys: ['theory'], span: true }]);
+    // 블록에 data-join-side="left": 뒤 단계의 블록 하나가 왼쪽 칸으로. 묶음 순서는 적힌 순서(좁은 화면에서 변인 카드 → 순서 그대로)
+    assert.deepEqual(r.parts.materials, [{ col: 1, keys: ['things'], span: false }], '왼쪽 칸에 묶음이 둘이라 혼자 쓰지 않음');
+    assert.deepEqual(r.parts.procedure, [{ col: 2, keys: ['vars'], span: true }, { col: 1, keys: ['order'], span: false }]);
+    assert.equal(r.parts.data, undefined, '합치지 않는 단계는 묶지 않음');
+    assert.deepEqual(C.joinPlan(null, [], blocks.filter(b => !b.joinSide)), { pairs: [], parts: {}, problems: [] }, '적지 않으면 아무것도 합치지 않음');
+});
+
+test('이웃 단계 합치기: 한 화면에는 두 단계까지 · 첫 단계 · 잘못 적은 칸은 알림', () => {
+    const r = C.joinPlan(null, ['purpose', 'theory', 'materials', 'result'], [
+        { key: 'a', step: 'data', joinSide: 'up' }, { key: 'b', step: 'conclusion', joinSide: 'left' }, { key: 'c', step: 'result', joinSide: 'left' },
+    ]);
+    assert.deepEqual(r.pairs, [{ a: 'purpose', b: 'theory' }, { a: 'data', b: 'result' }]);
+    assert.equal(r.problems.length, 4);
+    assert.match(r.problems[0], /\[purpose\] 첫 단계는 합칠 앞 단계가 없어요/);
+    assert.match(r.problems[1], /\[materials\] 앞 단계\(theory\)가 이미 다른 단계와 합쳐져 있어요/);
+    assert.match(r.problems[2], /data-join-side 는 left 나 right 예요: "a"/);
+    assert.match(r.problems[3], /\[conclusion\] 합치지 않는 단계의 블록에 data-join-side 가 있어요: "b"/);
+    // 단계를 설계도에서 읽는 곳도 같은 규칙
+    const own = [{ key: 'ready', no: 1, name: '준비' }, { key: 'measure', no: 2, name: '측정' }, { key: 'wrap', no: 3, name: '정리' }];
+    assert.deepEqual(C.joinPlan(own, ['measure'], []).pairs, [{ a: 'ready', b: 'measure' }]);
+});
+
 test('블록 종류 더하기: 이름 모양 · 기본값 · 기본 둘(글 · 그림 칸, 측정 도구)', () => {
     assert.deepEqual([Kit.block('text').kind, Kit.block('text').side], ['optional', 'main']);
     assert.deepEqual([Kit.block('tool').kind, Kit.block('tool').side], ['must', 'main'], '측정 도구는 꼭 있는 블록');
