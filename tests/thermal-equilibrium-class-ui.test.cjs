@@ -160,8 +160,10 @@ async function saveSimRun(pg) {
     await pg.click('#btnRec');
     await pg.waitForFunction(() => Number(document.getElementById('stCount').textContent) >= 8, null, { timeout: 15000 });
     await pg.click('#btnSaveRun');
-    await pg.waitForFunction(() => /1회차/.test(document.getElementById('runsCnt').textContent), null, { timeout: 10000 });
+    await runCount(pg, 1);
 }
+// 5-4 저장한 회차(회차 목록 블록)의 카드 수 — 제목 옆 'N개 · 누르면 자세히'
+const runCount = (pg, n) => pg.waitForFunction(k => document.querySelectorAll('#runsList .kit-run').length === k && new RegExp('^' + k + '개').test(document.querySelector('#runsList .kit-runs-count').textContent), n, { timeout: 10000 });
 
 test('열평형 C: 수업에서 회차 저장·CSV 불러오기 → 저절로 선생님께, 수업 없이 연 화면은 안 보냄', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
     const app = loadLabStore();
@@ -173,30 +175,48 @@ test('열평형 C: 수업에서 회차 저장·CSV 불러오기 → 저절로 �
         const cls = await app.post({ action: 'createClass', ban: 4, nStudents: 4, groupSize: 2, exp: 'thermal', stage: 7 });
         assert.equal(cls.ok, true, cls.error);
         const L = await newPage(browser, app, { viewport: { width: 375, height: 800 } });
+        const dialogs = [];
+        L.page.on('dialog', d => dialogs.push(d.message()));
         await join(L, cls, 1);
         await saveSimRun(L.page);
-        // 접힌 조 공유 칸을 열지 않아도 보냄
-        await L.page.waitForSelector('#runsList [data-sent="ok"]', { timeout: 15000 });
-        assert.match(await L.page.textContent('#runsList'), /✅ 선생님께 보냄/);
+        // 접힌 조 공유 칸을 열지 않아도 보냄 — 보냄 표시는 머리 한 줄의 보내기 상태 자리에
+        await L.page.waitForSelector('#sentLine [data-sent="ok"]', { timeout: 15000 });
+        assert.match(await L.page.textContent('#sentLine'), /✅ 선생님께 보냄 · 내 회차 1개/);
+        assert.equal(await L.page.locator('#runsList .kit-run-flag', { hasText: '못 보냄' }).count(), 0, '보낸 회차 카드에는 못 보냄 표시 없음');
         const sub = async () => (await app.post({ action: 'classStatus', space: cls.space })).submissions.find(s => s.jo === 1 || s.jo === '1');
         let s1 = await sub();
         assert.equal(s1.rows, 1, '저장한 회차 1개가 교사 화면에');
 
-        // CSV 불러오기 → 회차 2 도 저절로
-        await L.page.setInputFiles('#inCsvFile', csvPath);
-        await L.page.waitForFunction(() => /2회차/.test(document.getElementById('runsCnt').textContent), null, { timeout: 10000 });
-        await L.page.waitForFunction(() => document.querySelectorAll('#runsList [data-sent="ok"]').length === 2, null, { timeout: 15000 });
+        // CSV 불러오기(⋯ 더 보기 → 📂 CSV 회차 불러오기) → 회차 2 도 저절로
+        await L.page.click('#runsList .kit-runs-more');
+        const [chooser] = await Promise.all([L.page.waitForEvent('filechooser'), L.page.locator('.kit-popup button', { hasText: 'CSV 회차 불러오기' }).click()]);
+        await chooser.setFiles(csvPath);
+        await runCount(L.page, 2);
+        await L.page.waitForFunction(() => /내 회차 2개/.test(document.querySelector('#sentLine [data-sent="ok"]') ? document.getElementById('sentLine').textContent : ''), null, { timeout: 15000 });
         s1 = await sub();
         assert.equal(s1.rows, 2, 'CSV 회차도 교사 화면에');
         assert.ok(s1.labels.includes('run'), 'CSV 파일 이름이 회차 이름: ' + s1.labels.join(','));
         assert.equal(await L.page.$('#btnResend'), null, '다 보냈으면 다시 보내기 없음');
         assert.equal(await L.page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px 가로 스크롤 없음');
 
-        // 지우면 교사 화면에서도 빠짐
-        await L.page.click('#runsList [data-del="2"]');
-        await L.page.waitForFunction(() => /1회차/.test(document.getElementById('runsCnt').textContent), null, { timeout: 10000 });
+        // 회차 카드를 누르면 자세히: 보낸 시각 · ⬇ CSV 저장 · 이 회차 지우기
+        await L.page.locator('#runsList .kit-run').nth(1).click();
+        await L.page.waitForSelector('.kit-popup .kit-facts');
+        assert.match(await L.page.textContent('.kit-popup .kit-facts'), /선생님께\s*✅ 보냄 \(\d\d:\d\d\)/);
+        assert.equal(await L.page.locator('.kit-popup .kit-btn', { hasText: 'CSV 저장' }).count(), 1, '회차 하나의 시간 기록을 CSV 로');
+        // 지우면(묻지 않고 바로, ↶ 되돌리기 알림) 교사 화면에서도 빠짐
+        await L.page.locator('.kit-popup .kit-btn', { hasText: '이 회차 지우기' }).click();
+        await runCount(L.page, 1);
         for (let n = 0; n < 30 && (await sub()).rows !== 1; n++) await L.page.waitForTimeout(200);
         assert.equal((await sub()).rows, 1, '지운 회차는 교사 화면에서 빠짐');
+        // ↶ 되돌리기: 회차가 돌아오고 선생님께도 다시 감
+        await L.page.locator('.kit-notice', { hasText: '지웠어요' }).locator('button', { hasText: '되돌리기' }).click();
+        await runCount(L.page, 2);
+        for (let n = 0; n < 30 && (await sub()).rows !== 2; n++) await L.page.waitForTimeout(200);
+        assert.equal((await sub()).rows, 2, '되돌린 회차는 교사 화면에 다시');
+        await L.page.waitForFunction(() => /내 회차 2개/.test(document.querySelector('#sentLine [data-sent="ok"]') ? document.getElementById('sentLine').textContent : ''), null, { timeout: 15000 });
+        assert.deepEqual(dialogs, [], '브라우저 기본 알림 창을 쓰지 않음');
+        assert.deepEqual(await L.page.evaluate(() => window.__thermalLab.lab.problems), [], '실험 틀 약속을 어긴 곳 없음');
         assert.deepEqual(L.errors, []);
 
         // 수업 없이 연 화면: 저장해도 보내지 않음, 보낸 상태 줄 없음
@@ -205,9 +225,10 @@ test('열평형 C: 수업에서 회차 저장·CSV 불러오기 → 저절로 �
         await S.page.goto(ORIGIN + '/projects/thermal-equilibrium.html');
         await saveSimRun(S.page);
         await S.page.setInputFiles('#inCsvFile', csvPath);
-        await S.page.waitForFunction(() => /2회차/.test(document.getElementById('runsCnt').textContent), null, { timeout: 10000 });
+        await runCount(S.page, 2);
         await S.page.waitForTimeout(1000);
-        assert.equal(await S.page.$('#runsList [data-sent]'), null, '수업 없이: 보낸 상태 줄 없음');
+        assert.equal(await S.page.$('[data-sent]'), null, '수업 없이: 보낸 상태 줄 없음');
+        assert.equal(await S.page.locator('#runsList .kit-run-flag', { hasText: '못 보냄' }).count(), 0, '수업 없이: 회차 카드에 못 보냄 표시 없음');
         assert.equal(await S.page.$('#btnResend'), null);
         const added = [...app.db.docs.keys()].slice(before).filter(k => /items|submissions/.test(k));
         assert.deepEqual(added, [], '수업 없이 연 화면은 아무것도 보내지 않음');

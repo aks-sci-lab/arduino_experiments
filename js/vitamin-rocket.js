@@ -170,7 +170,7 @@
         if (sendRun.busy) say('', '', '📤 보내는 중…');
         else if (!unsent) say('vr-ok', 'ok', '✅ 선생님께 보냄 · 내 회차 ' + state.runs.length + '개');
         else {
-            say('vr-err', 'no', '⚠ ' + unsent + '회차를 아직 못 보냈어요' + (sendRun.err ? ' — ' + sendRun.err : ''));
+            say('vr-err', 'no', '⚠ 회차 ' + unsent + '개를 아직 못 보냈어요' + (sendRun.err ? ' — ' + sendRun.err : ''));
             const b = document.createElement('button'); b.type = 'button'; b.id = 'btnResend'; b.className = 'secondary'; b.textContent = '📤 다시 보내기'; el.appendChild(b);
         }
     }
