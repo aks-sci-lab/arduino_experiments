@@ -2019,11 +2019,28 @@
             }, 600 + i * 350);
         });
     }
+    function demoInit() { if (!demoState) { var db = memoryDb(); demoSeed(db); demoState = { db: db, core: core(db) }; } return demoState; }
+    /* 개발자 모드 수업 문서 듣기 (2026-12-21 수업 흐름 점검): 메모리 저장소에는 실시간 알림이 없어 학생 화면이 몇 초마다 확인하느라
+       칠판보다 늦게 따라왔음 → 0.25초마다 메모리 문서를 보고 바뀌었을 때만 알림. 진짜 Firebase 는 아래 watchClassDoc 그대로 */
+    function demoWatchDoc(url, cb) {
+        var P = demoParent();
+        if (P) return P.demo.watchDoc ? P.demo.watchDoc(url, cb) : null;
+        var space = spaceOf(url); if (!space) return null;
+        var st = demoInit(), last = '', t = 0;
+        var tick = function () {
+            var d = st.db.docs.get('labClasses/' + space); if (!d) return;
+            var o = { stage: d.stage == null ? null : Number(d.stage), setup: d.setup || null, done: d.done === true,
+                lesson: lessonOut(d.lesson), lessonOpen: Array.isArray(d.lessonOpen) ? d.lessonOpen.slice(0, LESSON_OPEN_MAX) : [] };
+            var sig = JSON.stringify(o); if (sig === last) return; last = sig;
+            try { cb(o); } catch (e) { clearInterval(t); }   // 듣던 학생 화면(틀)이 닫힘
+        };
+        t = setInterval(tick, 250); setTimeout(tick, 0);
+        return function () { clearInterval(t); };
+    }
     function demoHandle(body, auth) {
         var P = demoParent();
         if (P) return P.demo.handle(body, auth);
-        if (!demoState) { var db = memoryDb(); demoSeed(db); demoState = { db: db, core: core(db) }; }
-        var st = demoState;
+        var st = demoInit();
         // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
         var a = String(body && body.action || '');
         if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|pageImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset|siteEditSave|gradeSave)$/.test(a))
@@ -2079,7 +2096,7 @@
     }
     /* 수업 문서(열린 단계·행사 설정·설명 장·응답 물음)를 실시간으로: cb({ stage, setup, lesson, lessonOpen }) — 가짜 서버면 null */
     async function watchClassDoc(url, cb) {
-        if (DEMO_ON) return null;
+        if (DEMO_ON) return demoWatchDoc(url, cb);
         if (fakeUrl()) return null;
         try {
             var space = spaceOf(url); if (!space) return null;
@@ -2222,7 +2239,7 @@
     var api = {
         AI: AI, aiCsv: aiCsv, reportCsv: reportCsv,
         VERSION: VERSION, TTL_DAYS: TTL_DAYS, SPACE_RE: SPACE_RE, JOIN_DAYS: JOIN_DAYS,
-        demo: { on: DEMO_ON, handle: demoHandle, user: DEMO_TEACHER, classes: demoClasses },
+        demo: { on: DEMO_ON, handle: demoHandle, watchDoc: demoWatchDoc, user: DEMO_TEACHER, classes: demoClasses },
         core: core, memoryDb: memoryDb, firestoreDb: firestoreDb, lessonOut: lessonOut, call: call, watch: watch, watchClass: watchClass, watchClassDoc: watchClassDoc, liveRestart: liveRestart, classDocNow: classDocNow, classDocFromRest: classDocFromRest, STAGE_ALL: STAGE_ALL,
         newSpace: newSpace, isSpace: isSpace, isLabUrl: isLabUrl, urlOf: urlOf, spaceOf: spaceOf, groupSpace: groupSpace, parseUrl: parseUrl, docKey: docKey,
         ensureUser: ensureUser, currentUser: currentUser, signInGoogle: signInGoogle, signOut: signOut, onUser: onUser, isTeacher: isTeacher,
