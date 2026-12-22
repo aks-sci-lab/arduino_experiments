@@ -276,6 +276,25 @@ test('진자 분석 ⑤ 이웃 단계 합치기(노트북 · 태블릿 가로): 
         assert.deepEqual(await lab(pg, l => [l.current(), l.joined()]), ['data', null]);
         assert.deepEqual(o.errors, []);
     } finally { await o.ctx.close(); }
+    // 가설연역(노트북): ① 문제 인식 + ② 가설 설정이 한 화면 — 쓰는 칸 둘(탐구 문제 · 가설)은 왼쪽, 이론은 오른쪽. 스크롤 없음
+    const h = await openSeeded('laptop', app);
+    try {
+        const pg = h.page;
+        await ready(pg);
+        await pg.click('.flow-pick button[data-flow="hd"]'); await K.frames(pg);
+        await pg.click('nav.steps button[data-step="hypothesis"]'); await K.frames(pg);
+        const s = await pg.evaluate(() => {
+            const box = k => { const r = document.querySelector('[data-key="' + k + '"]').getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom }; };
+            const row = Array.from(document.querySelectorAll('.step-next')).filter(e => e.getClientRects().length)[0];
+            return { joined: document.querySelector('[data-lab]')._kitFrame.joined(), docH: document.documentElement.scrollHeight, vh: innerHeight, rowTop: row.getBoundingClientRect().top,
+                text: Array.from(row.querySelectorAll('button')).filter(b => b.getClientRects().length).map(b => b.textContent.trim()), problem: box('problem'), hypothesis: box('hypothesis'), theory: box('theory') };
+        });
+        assert.deepEqual(s.joined, ['purpose', 'theory']);
+        assert.ok(s.hypothesis.y >= s.problem.b - 1 && s.hypothesis.r <= s.theory.x, '가설 쓰기 칸은 왼쪽 탐구 문제 아래');
+        assert.ok(s.docH <= s.vh && s.hypothesis.b <= s.rowTop && s.theory.b <= s.rowTop, '스크롤 없이 한 화면 (문서 ' + s.docH + ')');
+        assert.deepEqual(s.text, ['다음: ③ 탐구 설계 →']);
+        assert.deepEqual(h.errors, []);
+    } finally { await h.ctx.close(); }
     // 태블릿 가로: 합쳐짐 · 가로 스크롤 없음
     const t = await openSeeded('tablet', app);
     try {

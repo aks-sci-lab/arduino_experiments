@@ -585,6 +585,7 @@ test('이웃 단계 합치기 — 수업: 선생님이 열지 않은 단계는 �
         await K.frames(page);
         let s = await joinState(page);
         assert.deepEqual([s.joined, s.shown, s.cur, s.grid], [null, ['purpose'], 'purpose', true], '1단계만 열림: 2 이론은 함께 보이지 않음(자리는 두 칸 그대로)');
+        assert.ok(/^●purpose ○theory /.test(s.tabs), '수업 정보가 오기 전에도 잠긴 2 이론은 한 번도 함께 보이지 않음(본 단계 ✓ 표시가 없음): ' + s.tabs);
         assert.ok(s.wait, '잠긴 칸에 안내');
         assert.equal(s.wait.text, '🔒 다음 단계(2. 이론)는 선생님이 열면 여기에 보여요');
         assert.ok(s.wait.x >= s.vw / 2 - 1 && s.key.look.r <= s.vw / 2, '안내는 오른쪽 칸, 연 단계는 왼쪽 칸');

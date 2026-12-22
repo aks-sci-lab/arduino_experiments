@@ -263,7 +263,7 @@
         var jp = embed || S.length < 2 ? { pairs: [], parts: {}, problems: [] } : joinPlan(S, joins, shownBlocks), joinRole = {};
         jp.problems.forEach(function (p) { problems.push(p); });
         jp.pairs.forEach(function (p) { joinRole[p.a] = 'a'; joinRole[p.b] = 'b'; });
-        var joinState = { info: null, both: null, mq: null, obs: null, locks: '' }, waitEl = null;
+        var joinState = { info: null, both: null, mq: null, obs: null, locks: '', gone: false }, waitEl = null;
 
         // 3. 머리 한 줄 · 수업 띠 자리 · 단계 탭
         root.classList.add('kit-lab');
@@ -368,6 +368,7 @@
             share: null, report: null, stepper: null,
             destroy: function () {
                 root.removeEventListener('click', onPick);
+                joinState.gone = true;
                 if (joinState.obs) joinState.obs.disconnect();
                 if (joinState.mq) { if (joinState.mq.removeEventListener) joinState.mq.removeEventListener('change', onWide); else if (joinState.mq.removeListener) joinState.mq.removeListener(onWide); }
                 root.classList.remove('kit-joined', 'kit-joined-both', 'kit-join-left-wide', 'kit-join-right-wide');
@@ -415,13 +416,15 @@
             function stepOf(panel) { return FS.filter(function (s) { return s.panels.indexOf(panel) >= 0; })[0] || null; }
             // 발표 보기(교사 화면 안)는 합치지 않음: 그 화면은 한 단계씩 보여 주며 설명함
             var wide = !!(joinState.mq && joinState.mq.matches) && !doc.documentElement.classList.contains('lab-present');
+            // 수업으로 연 화면(?c=)은 수업 정보(선생님이 어디까지 열었는지)가 오기 전에는 뒤 단계를 함께 보이지 않음 — 잠긴 단계가 잠깐 보였다 사라지지 않게. 자리는 두 칸 그대로
+            var sh = api.share, pending = !!(sh && sh.classCode && sh.classCode() && !(sh.classInfo && sh.classInfo()) && !(sh.classFailed && sh.classFailed()));
             var joined = false, both = null, wait = null, also = {};
             jp.pairs.forEach(function (p) {
                 var A = sections[p.a], B = sections[p.b], sA = stepOf(p.a), sB = stepOf(p.b);
                 if (!A || !B || !sA || !sB) return;
                 var inA = cur.panels.indexOf(p.a) >= 0, inB = cur.panels.indexOf(p.b) >= 0, hadA = !A.hidden, hadB = !B.hidden;
                 var showA = inA, showB = inB;
-                if (wide && inA !== inB) {
+                if (wide && inA !== inB && !pending) {
                     var other = inA ? sB : sA;
                     if (!lockedTab(tabOf(other.key))) { showA = showB = true; also[other.key] = inA ? p.b : p.a; }
                     else if (inA) wait = { pair: p, step: other };   // 뒤 단계를 선생님이 아직 열지 않음
@@ -461,7 +464,14 @@
         // 6. 수업 연결 → 단계 탭 → 보고서 (예전 페이지와 같은 순서)
         if (def.share) {
             if (win.ClassShare && win.ClassShare.init) {
-                api.share = win.ClassShare.init(Object.assign({ exp: exp, barMount: slots.bar, getStep: function () { return joinState.both ? joinState.both.b : api.current(); } }, def.share));   // 두 단계를 함께 보는 화면이면 뒤 단계로 알림
+                var shareOpt = Object.assign({ exp: exp, barMount: slots.bar, getStep: function () { return joinState.both ? joinState.both.b : api.current(); } }, def.share);   // 두 단계를 함께 보는 화면이면 뒤 단계로 알림
+                var pageOnClass = shareOpt.onClass;
+                // 수업 정보가 오면(단계 잠금이 걸린 바로 다음에) 함께 보일 단계를 다시 정함
+                if (jp.pairs.length) shareOpt.onClass = function (info, me) {
+                    try { if (typeof pageOnClass === 'function') pageOnClass(info, me); }
+                    finally { win.Promise.resolve().then(function () { if (!joinState.gone) joinSync(); }); }
+                };
+                api.share = win.ClassShare.init(shareOpt);
             } else problems.push('수업 연결(js/class-share.js)을 불러오지 않았어요');
         }
         var so = Object.assign({ key: exp }, def.steps || {}), userShow = so.onShow;
