@@ -56,6 +56,13 @@ const PLAN = {
     7: { m1: [{ h: 15 }, { h: 15 }], m2: [{ h: 5 }, { h: 30 }] },
     8: { m1: [{ h: 5 }, { h: 15 }], m2: [{ h: 30 }, { h: 5 }], noZero: true }
 };
+// 작은 탭 안에 든 칸이면 그 탭을 엶 (틀로 옮긴 뒤 6 결과는 ① 그래프 · 분석 / ② 측정 비교)
+const openTabOf = (pg, sel) => pg.evaluate(q => {
+    const el = document.querySelector(q), box = el && el.closest('.tab-panel');
+    if (!box || box.getClientRects().length) return;
+    const b = box.parentElement.querySelector(':scope > nav.subtabs button[data-tab="' + box.dataset.tab + '"]');
+    if (b) b.click();
+}, sel).catch(() => {});
 const ANS = { 'my-em-look': [1, 1, 2, 1, 1, 0, 1, 2], 'my-em-speed': [1, 1, 0, 1, 1, 1, 2, 1], 'my-em-peak2': [0, 0, 2, 0, 0, 0, 0, 1], 'my-em-cause': [0, 0, 1, 2, 0, 1, 3, 0] };
 
 (async () => {
@@ -202,6 +209,7 @@ const ANS = { 'my-em-look': [1, 1, 2, 1, 1, 0, 1, 2], 'my-em-speed': [1, 1, 0, 1
             }
             if (sk2 === 'result' && !seen.has('m2')) { seen.add('m2'); await measureAll('m2');
                 for (let jo = 1; jo <= NG; jo++) { const pg = G[jo].pg; await pg.click('nav.steps button[data-step="result"]').catch(() => {});
+                    await openTabOf(pg, '#btnSend2');   // 틀로 옮긴 뒤: 📤 보내기는 6 결과의 '② 측정 비교' 작은 탭 안
                     await pg.click('#btnSend2').catch(() => {}); await pg.waitForTimeout(1500);
                     G[jo].send = (await pg.textContent('#send2Status').catch(() => '')).trim();
                     G[jo].trials = await pg.$$eval('#trials tr', rs => rs.map(r => [...r.children].slice(0, 8).map(c => c.textContent.trim()).join(' | ')));

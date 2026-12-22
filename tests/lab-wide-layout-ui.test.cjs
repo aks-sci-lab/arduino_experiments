@@ -101,7 +101,8 @@ test('이상기체·전자기 유도·진자 분석·열평형: 노트북 가로
     const pages = [
         // 이상기체 6. 결과는 작은 탭 안에서 표 옆에 그래프(틀로 옮긴 뒤, 2026-12-22) — 두 칸 묶음 이름만 다름
         ['/projects/ideal-gas.html', 5, 'data'], ['/projects/ideal-gas.html', 6, 'result', ['.ig-res-boyle', '#res-boyle-table', '.ig-res-chart']],
-        ['/projects/em-induction.html', 5, 'data'], ['/projects/em-induction.html', 6, 'result'],
+        // 전자기 유도 6. 결과도 작은 탭 안에서 그래프 옆에 분석 값(틀로 옮긴 뒤, 2026-12-22)
+        ['/projects/em-induction.html', 5, 'data'], ['/projects/em-induction.html', 6, 'result', ['.em-view', ':scope > div:first-child', ':scope > div:last-child']],
         ['/projects/pendulum-report.html', 5, 'data'], ['/projects/pendulum-report.html', 6, 'result'],
         ['/projects/thermal-equilibrium.html', 5, 'data'], ['/projects/thermal-equilibrium.html', 6, 'result'],
     ];
