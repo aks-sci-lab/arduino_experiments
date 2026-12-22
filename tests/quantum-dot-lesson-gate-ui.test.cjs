@@ -200,7 +200,7 @@ test('양자점 설명 화면: 학생이 고르거나 쓰는 장(mode phone)은 
         assert.equal((await slide(T.page)).rev, '1');
         await L.page.waitForFunction(() => /앞 화면을 봐요/.test(document.querySelector('.cs-look-band').textContent), null, { timeout: 15000 });
         // '우리 생각' 칸은 띠가 떠 있어도 쓸 수 있음
-        await L.page.fill('.qd-look .rai-inline[data-sec="problem"] textarea', '알갱이 크기?');
+        await L.page.fill('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea', '알갱이 크기?');
         assert.deepEqual(L.errors, []); assert.deepEqual(T.errors, []);
     } finally {
         await browser.close();

@@ -26,7 +26,8 @@ const BODY = `<style>.t-card{background:var(--c-card);border:1px solid var(--c-l
 <section class="t-card"><div id="runs"></div></section>`;
 
 // o: { n(처음 회차 수, 기본 5), other(마지막 회차는 같은 조 다른 기기 것 — 지울 수 없음), noCsv, noClear, lateFill(만든 뒤에 채움), csvMine(CSV 에는 내 회차만),
-//      actions(자세히 팝업에 화면이 더한 단추 '⬇ CSV 저장' — 이름이 없는 것은 빠짐) }
+//      actions(자세히 팝업에 화면이 더한 단추 '⬇ CSV 저장' — 이름이 없는 것은 빠짐),
+//      noun(한 줄을 부르는 말, 예: '시료' — 안 주면 '회차'), dot(카드 값 앞에 색 점) }
 const setup = (page, o) => page.evaluate(o => {
     const seed = [[20, 31.2], [20, 29.8], [20, 30.5], [40, 17.9], [40, 18.6]];
     const mk = (i, temp, t) => ({ id: 'r' + i, temp, t, mine: true });
@@ -57,6 +58,8 @@ const setup = (page, o) => page.evaluate(o => {
     };
     if (o.csvMine && opt.csv) opt.csv.items = () => window.__runs.filter(r => r.mine);
     if (o.actions) opt.actions = [{ label: '⬇ CSV 저장', run: (r, i) => { window.__calls.push('action ' + i + ' ' + r.id); } }, { label: '', run: () => { window.__calls.push('no'); } }, { label: '할 일 없음' }];
+    if (o.noun) { opt.noun = o.noun; delete opt.empty; }
+    if (o.dot) { const card = opt.card; opt.card = r => Object.assign(card(r), { dot: r.temp === 20 ? 'rgb(80, 200, 255)' : '' }); }
     if (!o.lateFill) opt.items = window.__runs;
     window.__list = window.LabKit.runs(document.getElementById('runs'), opt);
     // 내려받기를 가로채 파일 이름과 내용을 적어 둠 (진짜 파일은 만들지 않음)
@@ -397,6 +400,35 @@ test('만든 뒤에 채우면 조용히(새 회차 표시 없음) · CSV · 모�
         assert.deepEqual(await page.evaluate(() => window.__list.items().map(r => r.id)), ['r1', 'r2', 'r3', 'r4', 'r5']);
         await page.evaluate(() => window.__list.destroy());
         assert.deepEqual(await page.evaluate(() => { const r = document.getElementById('runs'); return [r.children.length, r.className]; }), [0, '']);
+        assert.deepEqual(errors, []);
+    } finally { await ctx.close(); }
+});
+
+test('한 줄을 부르는 말(noun)을 바꾸면 제목 · 이름 · 단추 · 알림이 그 말로 · 카드 값 앞의 색 점(dot)', { skip: SKIP, timeout: 60000 }, async () => {
+    const { ctx, page, errors } = await open('phone', { noun: '시료', dot: true });
+    try {
+        assert.deepEqual(await page.evaluate(() => [document.querySelector('.kit-runs-title').firstChild.textContent, document.querySelector('.kit-runs-count').textContent, document.querySelector('.kit-runs-more').getAttribute('aria-label')]), ['저장한 시료', '5개 · 누르면 자세히', '저장한 시료 더 보기']);
+        assert.deepEqual((await cards(page)).slice(0, 2), ['시료 1 · 20 °C 31.20 s', '시료 2 · 20 °C 29.80 s']);
+        // 색 점: 색을 준 카드에만, 값 앞에, 읽어 주지 않음
+        const dots = await page.evaluate(() => Array.from(document.querySelectorAll('.kit-run')).map(b => { const d = b.querySelector('.kit-run-dot'); return d ? [getComputedStyle(d).backgroundColor, d.getAttribute('aria-hidden'), d.nextSibling.textContent, Math.round(d.getBoundingClientRect().width)] : null; }));
+        assert.deepEqual(dots, [['rgb(80, 200, 255)', 'true', '31.20', 14], ['rgb(80, 200, 255)', 'true', '29.80', 14], ['rgb(80, 200, 255)', 'true', '30.50', 14], null, null]);
+        // 자세히 팝업: 제목과 지우기 단추
+        await page.locator('.kit-run').nth(2).click();
+        await K.shown(page);
+        assert.equal(await page.textContent('.kit-title'), '시료 3');
+        assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll('.kit-actions .kit-btn')).map(b => b.textContent)), ['이 시료 지우기', '닫기']);
+        await page.locator('.kit-actions .kit-btn', { hasText: '이 시료 지우기' }).click();
+        await K.gone(page);
+        assert.match(await notice(page), /시료 3을 지웠어요\s*↶ 되돌리기/);
+        // 더 보기: 모두 지우기와 묻는 말
+        await openMore(page);
+        assert.ok((await items(page)).includes('시료 모두 지우기'));
+        await page.locator('.kit-item', { hasText: '시료 모두 지우기' }).click();
+        await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return !!t && /모두 지울까요/.test(t.textContent); });
+        assert.equal(await page.textContent('.kit-layer:not(.closing) .kit-title'), '시료 4개를 모두 지울까요?');
+        await answerClear(page, '모두 지우기');
+        assert.match(await notice(page), /시료 4개를 모두 지웠어요\s*↶ 되돌리기/);
+        assert.equal(await page.textContent('.kit-runs-empty'), '아직 저장한 시료가 없어요.');
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
 });
