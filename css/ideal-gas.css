@@ -1,7 +1,7 @@
-/* 이상기체 상태 방정식 실험 페이지 (플랑크 상수 실험 페이지와 같은 모양) */
+/* 이상기체 상태 방정식 실험 페이지 (플랑크 상수 실험 페이지와 같은 모양)
+   뼈대(머리 한 줄 · 단계 탭 · 이전/다음 단추 · 두 칸)는 실험 틀 css/kit.css 가 그린다. 여기에는 이 실험만의 것 */
 * { box-sizing: border-box; }
-body { display: block; font-family: var(--font); background: #f4f6f8; margin: 0; padding: 12px; color: #222; }
-.wrap { max-width: var(--w-step, 860px); margin: 0 auto; }
+body { display: block; font-family: var(--font); background: #f4f6f8; margin: 0; padding: 0; color: #222; }   /* 바깥 여백은 실험 틀(.kit-lab)이 줌 */
 h1 { font-size: 1.35em; margin: 4px 0 8px; }
 h2 { font-size: 1.05em; margin: 0 0 10px; }
 .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
@@ -29,7 +29,6 @@ td button { padding: 4px 8px; font-size: .8em; }
 canvas.chart { width: 100%; height: 280px; display: block; background: #fff; border: 1px solid #e9ecef; border-radius: 6px; margin-top: 8px; }
 details summary { cursor: pointer; font-weight: 600; }
 details ol, details ul { padding-left: 20px; line-height: 1.6; font-size: .9em; }
-.back { display: inline-block; margin-bottom: 6px; font-size: .9em; }
 td.acts { white-space: nowrap; }
 input[type=text] { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 1em; }
 .circuit { width: 100%; max-width: 420px; display: block; margin: 8px auto; background: #fafbfc; border: 1px solid #e9ecef; border-radius: 8px; }
@@ -63,15 +62,6 @@ canvas.chart.small { height: 220px; }
 .stack { flex-direction: column; align-items: flex-start !important; }
 .stack select { max-width: 100%; }
 .card > ul, .card > ol { padding-left: 20px; line-height: 1.65; font-size: .92em; }
-.next { justify-content: flex-end; margin-top: 14px; }
-/* 보고서 순서 탭 7개: 스마트폰은 두 줄(4 + 3), 넓은 화면은 한 줄 */
-.tabs { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #f4f6f8; padding: 6px 0; margin-bottom: 8px; }
-@media (min-width: 640px) { .tabs { grid-template-columns: repeat(7, 1fr); } }
-.tabs button { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 2px; background: #fff; color: #333; border: 1px solid #dee2e6; border-radius: 8px; font-size: .82em; }
-.tabs button b { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #e9ecef; color: #333; font-size: .9em; flex: none; }
-.tabs button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tabs button[aria-selected=true] { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
-.tabs button[aria-selected=true] b { background: #fff; color: var(--c-primary); }
 .card h3 { font-size: .98em; margin: 16px 0 6px; color: #1e3a5f; }
 .card p { line-height: 1.65; font-size: .93em; margin: 6px 0; }
 .formula { text-align: center; font-size: 1.08em !important; font-weight: 600; background: #f1f3f5; border-radius: 6px; padding: 8px; font-family: "Times New Roman", serif; }
@@ -102,8 +92,8 @@ input[readonly] { background: #eef5ff; color: #1e3a5f; }
 .dir-down { color: var(--c-primary); white-space: nowrap; }
 .dir-up { color: #e67e22; white-space: nowrap; }
 /* 보고서 보기 (제출한 보고서, 인쇄) */
-#report-view { display: none; }
-body.report-mode .wrap > :not(#report-view) { display: none !important; }
+#report-view { display: none; max-width: var(--w-step, 860px); margin: 0 auto; padding: 12px; }
+body.report-mode main[data-lab] { display: none !important; }
 body.report-mode #report-view { display: block; }
 .report h2 { border-bottom: 2px solid #1e3a5f; padding-bottom: 4px; margin-top: 18px; }
 .report .answer { white-space: pre-wrap; background: #f8f9fa; border-left: 3px solid var(--c-primary); padding: 6px 10px; margin: 4px 0 10px; font-size: .93em; line-height: 1.6; }
@@ -133,3 +123,70 @@ tr.ext-row td { background: #f5f8ff; }
 .ig-check h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
 .ig-check ul { margin: .2rem 0 0; padding-left: 1.2rem; }
 .ig-check li { margin: .25rem 0; }
+
+/* ---------- 실험 틀(js/kit/frame.js) 안에서의 배치 ---------- */
+.card > h3:first-child, .tab-panel > .card > h3:first-child { margin-top: 0; }
+.mat-table td:last-child, .mat-table th:last-child { white-space: nowrap; }   /* 수량 '1세트' 가 두 줄로 꺾이지 않게 */
+.ig-check:empty { display: none; }
+.kit-lab [data-key="check"] .ig-check { margin: 0 0 var(--sp-3, 12px); }
+/* 머리 한 줄의 보내기 상태 (수업으로 들어온 화면만) */
+#sentLine { display: inline-flex; align-items: center; gap: var(--sp-2, 8px); min-width: 0; margin: 0; padding: 0; background: none; font-size: var(--fs-sm, .875rem); font-weight: 700; white-space: nowrap; }
+#sentLine[data-sent="ok"] { color: var(--c-success); background: none; }
+#sentLine[data-sent="no"] { color: #8a4b00; background: none; }
+#sentLine button { margin-left: 0; }
+/* 7. 결론의 '내기' 탭: 내기 전 점검 아래에 보내기 · 인쇄 */
+.ig-submit { margin-top: var(--sp-3, 12px); padding-top: var(--sp-3, 12px); border-top: 1px solid var(--c-line, #e3e7ec); }
+.ig-submit > h2 { margin-bottom: 6px; }
+/* 5. 데이터 기록 칸: 표 · 그래프 · 지우기 단추 묶음, 6. 결과 탭 안의 표 · 그래프 · 값 묶음 — 좁은 화면은 적힌 순서대로 한 줄씩 */
+.ig-rec-clear { margin-bottom: 0; }
+.ig-res > .results { margin-bottom: 0; }
+
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    /* 5. 데이터: 실험 고르기는 두 칸 */
+    .kit-lab .methods { grid-template-columns: 1fr 1fr; }
+    .kit-lab [data-key="sensor"] canvas.chart.small { height: 180px; }   /* 오른쪽 칸의 실시간 그래프는 낮게 (공통 규칙은 화면 높이의 절반) */
+    /* 6. 결과: '우리 조 점검'은 제목 옆에 한 줄로, 탭 하나가 한 화면에 — 왼쪽 표, 오른쪽에 그래프와 계산한 값 */
+    .kit-lab [data-key="check"] .ig-check { display: flex; align-items: baseline; gap: var(--sp-3, 12px); padding: .45rem .9rem; }
+    .kit-lab [data-key="check"] .ig-check > h3 { flex: none; margin: 0; }
+    .kit-lab [data-key="check"] .ig-check > ul, .kit-lab [data-key="check"] .ig-check > p { margin: 0; }
+    .kit-lab .ig-res { display: grid; gap: var(--sp-2, 8px) var(--sp-4, 16px); align-items: start; }
+    .kit-lab .ig-res-boyle { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "tbl pv vinv" "tbl res res"; }
+    .kit-lab .ig-res-gay { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .8fr); grid-template-areas: "tbl pt res"; }
+    .kit-lab .ig-res > [id$="-table"] { grid-area: tbl; }
+    .kit-lab .ig-res > .pv { grid-area: pv; }
+    .kit-lab .ig-res > .vinv { grid-area: vinv; }
+    .kit-lab .ig-res > .pt { grid-area: pt; }
+    .kit-lab .ig-res > .results { grid-area: res; margin-top: 0; }
+    .kit-lab .ig-res canvas.chart, .kit-lab .ig-res canvas.chart.small { height: 184px; margin-top: 0; }
+    .kit-lab .ig-res-gay canvas.chart { height: 280px; }
+    .kit-lab .ig-res .ig-res-chart > .note { margin: 4px 0 0; }
+    .kit-lab .ig-res .sum-table td, .kit-lab .ig-res .sum-table th { padding-top: 3px; padding-bottom: 3px; line-height: 1.35; }
+    .kit-lab .ig-res-boyle > .results { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .kit-lab .ig-res-gay > .results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kit-lab .ig-res > .results div { padding: 6px 8px; }
+    /* 종합 · 결과 정리: 왼쪽 종합 표, 오른쪽 예상과 결과 · 결과 정리 쓰기 */
+    .kit-lab .ig-sum { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4, 16px); align-items: start; }
+    .kit-lab .ig-sum > div > h3:first-child { margin-top: 0; }
+    .kit-lab .ig-sum .rai-cmp .rai-cmp-grid { grid-template-columns: 1fr; }
+    /* 7. 결론: 오른쪽 칸(결론과 검토)을 붙여 두지 않음 — 칸 안에 따로 스크롤이 생기지 않게 */
+    .kit-lab .step-panel[data-step="conclusion"] > .lab-split > .lab-side { position: static; max-height: none; overflow: visible; }
+}
+/* 노트북부터(폭 1300px 이상): 과정(또는 기록 간격) 고르기와 값 넣는 칸을 한 줄에, 기록 표 옆에 그래프 — 기록 단추 · 표 · 그래프가 한 화면에.
+   태블릿 폭에서는 표의 칸이 잘려 예전처럼 위아래로 */
+@media (min-width: 1300px) and (min-aspect-ratio: 1/1) {
+    .kit-lab .ig-rec { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "tbl chart" "clear chart"; gap: 0 var(--sp-3, 12px); align-items: start; }
+    .kit-lab .ig-rec > .tbl-wrap { grid-area: tbl; max-height: 250px; }
+    .kit-lab .ig-rec > .ig-rec-chart { grid-area: chart; }
+    .kit-lab .ig-rec > .ig-rec-clear { grid-area: clear; }
+    .kit-lab .ig-rec canvas.chart.small { height: 236px; margin-top: 0; }
+    .kit-lab .ig-rec .ig-rec-chart > .note { margin: 4px 0 0; }
+    .kit-lab #box-boyle, .kit-lab #box-gay { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-3, 12px); align-items: end; }
+    .kit-lab #box-boyle > *, .kit-lab #box-gay > * { grid-column: 1 / -1; min-width: 0; }
+    .kit-lab #box-boyle > .row:first-child, .kit-lab #box-gay > .row:first-child { grid-column: 1; }
+    .kit-lab #box-boyle > .row.entry, .kit-lab #box-gay > .row.entry { grid-column: 2; flex-wrap: nowrap; }
+    .kit-lab .entry input[type=number] { width: 84px; }
+    .kit-lab .entry > button { white-space: nowrap; }
+}
+@media print {
+    .ig-rec, .ig-res, .ig-sum, #box-boyle, #box-gay { display: block; }
+}

@@ -224,7 +224,9 @@ const KEYS = ['ig-goal', 'ig-press', 'ig-boyle', 'ig-gay', 'ig-zero', 'ig-syring
             if (sk2 === 'result' && !seenKeys.has('m2')) { seenKeys.add('m2');
                 for (let jo = 1; jo <= NG; jo++) { const pg = G[jo].pg; await pg.click('nav.steps button[data-step="result"]').catch(() => {}); await pg.waitForTimeout(500);
                     const b = await pg.$('#btn-send2');
-                    if (b) { await pg.click('nav.steps button[data-step="conclusion"]').catch(() => {}); await pg.waitForTimeout(300); if (await b.isVisible()) { await b.click(); await pg.waitForTimeout(1500); } G[jo].send = (await pg.textContent('#send2-status').catch(() => '')).trim(); await pg.click('nav.steps button[data-step="result"]').catch(() => {}); }
+                    if (b) { await pg.click('nav.steps button[data-step="conclusion"]').catch(() => {}); await pg.waitForTimeout(300);
+                        await pg.click('[data-key="write"] nav.subtabs button:has-text("내기")', { timeout: 1000 }).catch(() => {});   // 틀로 옮긴 뒤: 보내기 단추는 작은 탭 '📤 내기' 안 (예전 화면에는 탭이 없어 그냥 넘어감)
+                        if (await b.isVisible()) { await b.click(); await pg.waitForTimeout(1500); } G[jo].send = (await pg.textContent('#send2-status').catch(() => '')).trim(); await pg.click('nav.steps button[data-step="result"]').catch(() => {}); }
                     G[jo].resBoyle = (await pg.textContent('#res-boyle').catch(() => '')).replace(/\s+/g, ' ').slice(0, 500);
                     G[jo].resGay = (await pg.textContent('#res-gay').catch(() => '')).replace(/\s+/g, ' ').slice(0, 500);
                     G[jo].resComb = (await pg.textContent('#res-comb').catch(() => '')).replace(/\s+/g, ' ').slice(0, 400);

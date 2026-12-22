@@ -124,6 +124,8 @@ test('교사 수업 → 학생 2명 같은 조 → 보내기·자동 불러오�
         await bp.click('nav.steps button[data-step="conclusion"]');
         assert.equal(await bp.$('#btn-login'), null);
         assert.equal(await bp.$('#btn-submit'), null);
+        // 보내기 · 인쇄 단추는 결론과 검토 칸의 작은 탭 '📤 내기' 안 (실험 틀로 옮긴 뒤, 2026-12-22)
+        await bp.click('[data-key="write"] nav.subtabs button:has-text("내기")');
         assert.ok(await bp.isVisible('#btn-send2'));
         assert.ok(await noSideScroll(bp), '학생 B 결론 375px 가로 스크롤');
         assert.equal(await bp.evaluate(() => typeof window.firebase), 'undefined', '학생 화면에서는 로그인 도구를 불러오지 않음');
