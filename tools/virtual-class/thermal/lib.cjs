@@ -95,7 +95,10 @@ async function start(opts) {
             if (!meta) throw new Error('data/runs.json 에 없는 파일: ' + file);
             await S.fillForm(pg, meta.form);
             // 한글 파일 경로는 이 Playwright 에서 조용히 안 올라가서(files 0개) 내용 + 이름으로 올림 (회차 이름 = 파일 이름)
-            const [chooser] = await Promise.all([pg.waitForEvent('filechooser'), pg.click('#btnImportCsv')]);
+            // 저장한 회차 줄의 ⋯ 더 보기 → 📂 CSV 회차 불러오기 (틀로 옮기기 전 화면이면 예전 단추)
+            const old = await pg.$('#btnImportCsv');
+            if (!old) { await pg.click('#runsList .kit-runs-more'); await pg.waitForSelector('.kit-item'); }
+            const [chooser] = await Promise.all([pg.waitForEvent('filechooser'), old ? old.click() : pg.locator('.kit-item', { hasText: 'CSV 회차 불러오기' }).click()]);
             await chooser.setFiles({ name: file, mimeType: 'text/csv', buffer: fs.readFileSync(path.join(S.DATA, file)) }); await pg.waitForTimeout(800);
             return pg.textContent('#liveMsg');
         },

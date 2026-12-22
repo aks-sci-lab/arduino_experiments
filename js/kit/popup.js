@@ -179,7 +179,7 @@
         return { el: ul, on: on };
     }
     function actions(acts, api) {
-        var row = el('div', 'kit-actions'), main = null;
+        var row = el('div', 'kit-actions' + (acts.length > 2 ? ' many' : '')), main = null;   // many: 단추가 셋 이상 — 폰에서는 마지막 단추를 아래 줄에 넓게(css/kit.css)
         acts.forEach(function (a) {
             var b = button('kit-btn' + (a.kind ? ' ' + a.kind : ''), a.label);
             b.addEventListener('click', function () { if (typeof a.run === 'function') a.run(api); else api.close(a.value); });

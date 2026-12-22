@@ -70,6 +70,8 @@
         card: function (r) { return { sub: r.temp + ' °C', value: r.t.toFixed(2), unit: 's' }; },
         detail: function (r) { return [['물의 온도 (조작 변인)', r.temp + ' °C'], ['발사까지 걸린 시간 (종속 변인)', r.t.toFixed(2) + ' s'], ['물의 양 (통제 변인)', '10 mL']]; },
         onDelete: function (r) { var before = runs; show(runs.filter(function (x) { return x !== r; })); return function () { show(before); }; },
+        // 자세히 팝업에 더하는 단추: 그 회차 하나로 하는 일 (열평형 실험은 여기에 '⬇ CSV 저장')
+        actions: [{ label: '같은 조건 하나 더', run: function (r) { show(runs.concat([practice(r.temp)])); K.notice(r.temp + ' °C 연습 회차를 하나 더 넣었어요'); } }],
         onClear: function () { var before = runs; show([]); return function () { show(before); }; },
         csv: {
             file: '부품 모아 보기 연습',
@@ -85,8 +87,6 @@
         items: runs,
     });
     function show(next) { runs = next; runList.set(runs); }
-    $('kdAdd').addEventListener('click', function () {
-        var temp = runs.length % 2 ? 20 : 40, t = Math.round((43 - temp * 0.62 + (Math.random() - 0.5) * 1.6) * 100) / 100;
-        show(runs.concat([{ temp: temp, t: t }]));
-    });
+    function practice(temp) { return { temp: temp, t: Math.round((43 - temp * 0.62 + (Math.random() - 0.5) * 1.6) * 100) / 100 }; }
+    $('kdAdd').addEventListener('click', function () { show(runs.concat([practice(runs.length % 2 ? 20 : 40)])); });
 })();

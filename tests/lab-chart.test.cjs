@@ -106,7 +106,8 @@ const MOVED = {
     'quantum-dot': ['js/quantum-dot.js'], 'heart-rate': ['js/heart-rate.js'], 'data-lab': ['js/data-lab.js'],
     'face-hr-lab': ['js/face-hr-lab.js'], 'em-induction': [], 'free-fall': ['js/free-fall-manual.js'],
     // 실험 틀로 옮긴 페이지는 그래프 칸 블록(js/kit/blocks.js 의 graph)이 LabChart 로 그림 — 그 파일을 불러오는지도 봄
-    'pendulum-report': ['js/pendulum-report.js', 'js/kit/blocks.js'], 'pendulum-measure': ['js/pendulum-measure.js']
+    'pendulum-report': ['js/pendulum-report.js', 'js/kit/blocks.js'], 'pendulum-measure': ['js/pendulum-measure.js'],
+    'thermal-equilibrium': ['js/thermal-equilibrium.js', 'js/kit/blocks.js']
 };
 test('옮긴 페이지는 공통 그래프를 불러오고 Chart.js 를 부르지 않음', () => {
     for (const [page, files] of Object.entries(MOVED)) {

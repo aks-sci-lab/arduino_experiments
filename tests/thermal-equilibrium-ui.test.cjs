@@ -105,13 +105,24 @@ test('해석 도구 체크 등록 → 열평형 무선 센서 호출 + 중3 기�
         await S.click('#btnRec');
         await S.waitForFunction(() => Number(document.getElementById('stCount').textContent) >= 8, null, { timeout: 15000 });
         await S.click('#btnSaveRun');
-        await S.waitForFunction(() => /1회차/.test(document.getElementById('runsCnt').textContent), null, { timeout: 10000 });
+        await S.waitForFunction(() => document.querySelectorAll('#runsList .kit-run').length === 1 && /^1개/.test(document.querySelector('#runsList .kit-runs-count').textContent), null, { timeout: 10000 });
+        // 실험 틀(js/kit/frame.js)로 옮긴 화면: 약속을 어긴 곳 없음, 실시간 그래프는 공통 그래프(js/lab-chart.js)가 세 선(작은 비커 · 큰 비커 · 이론)을 그림
+        assert.deepEqual(await S.evaluate(() => window.__thermalLab.lab.problems), []);
+        assert.equal(typeof await S.evaluate(() => window.Chart), 'undefined', 'Chart.js 를 불러오지 않음');
+        await S.waitForFunction(() => !!LabChart.layout(document.getElementById('liveChart')), null, { timeout: 5000 });
+        assert.deepEqual(await S.evaluate(() => LabChart.layout(document.getElementById('liveChart')).series.map(x => x.label)), ['작은 비커 T₁', '큰 비커 T₂', '이론 열평형 T_이론']);
+        // 회차 카드: 이름 + 측정한 열평형 온도
+        assert.match(await S.textContent('#runsList .kit-run'), /시뮬레이션[\s\S]*\d\d\.\d\s*°C/);
 
         await S.click('nav.steps button[data-step="result"]');
         await S.waitForSelector('#resTbody tr');
         const resTxt = await S.textContent('#resTbody');
         assert.match(resTxt, /100g : 물 100g/, '중3 기본 결과 표 표시');
         assert.match(resTxt, /42\.50/, '이론 열평형 온도(42.50°C) 계산');
+        // 6-2 곡선 비교: 회차 하나 = T₁ 실선 + T₂ 점선
+        await S.waitForFunction(() => { const l = LabChart.layout(document.getElementById('compareChart')); return !!l && l.series.length === 2; }, null, { timeout: 5000 });
+        await S.selectOption('#selCompareMode', 'diff');
+        await S.waitForFunction(() => { const l = LabChart.layout(document.getElementById('compareChart')); return !!l && l.series.length === 1 && /\|T₁−T₂\|$/.test(l.series[0].label); }, null, { timeout: 5000 });
         await S.click('#advPanel summary');
         const advTxt = await S.textContent('#advTbody');
         assert.match(advTxt, /419 \/ 419/, '고2 심화 열용량 표시');

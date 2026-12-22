@@ -1,4 +1,5 @@
-/* 열평형 실험 (projects/thermal-equilibrium.html) — 중3 기본 + 고2 심화 탐구 */
+/* 열평형 실험 (projects/thermal-equilibrium.html) — 중3 기본 + 고2 심화 탐구
+   뼈대(머리 한 줄 · 단계 탭 · 단추 줄 · 두 칸 · 카드 모양)는 실험 틀(css/kit.css)이 그린다. 여기에는 이 실험만의 것만 */
 .th-fig { margin: var(--sp-2) 0; text-align: center; }
 .th-fig svg { max-width: 440px; width: 100%; height: auto; display: block; margin: 0 auto; }
 .th-ask { margin: var(--sp-2) 0; padding: var(--sp-2) var(--sp-3); background: var(--c-primary-soft); border-left: 4px solid var(--c-primary); border-radius: var(--r-ctl); }
@@ -11,7 +12,7 @@
 .th-form-grid input, .th-form-grid select { min-height: var(--tap); padding: 6px 10px; border: 1px solid var(--c-line); border-radius: var(--r-ctl); font: inherit; background: var(--c-card); color: var(--c-text); }
 
 /* 무선 센서 2대 카드 */
-.th-sensors { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin: var(--sp-2) 0; }
+.th-sensors { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: var(--sp-2) 0; }   /* 노트북 두 칸의 왼쪽 칸(약 580px)에서도 센서 두 대가 나란히 */
 .th-sensor-card { border: 2px solid var(--c-line); border-radius: var(--r-card); padding: var(--sp-3); background: var(--c-card); display: flex; flex-direction: column; gap: var(--sp-2); }
 .th-sensor-card.slot-a { border-top: 5px solid #e53935; }
 .th-sensor-card.slot-b { border-top: 5px solid #1e88e5; }
@@ -34,13 +35,6 @@
 .th-stat b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .th-stat.eq-ok { background: #e8f5e9; border-color: #66bb6a; color: #1b5e20; }
 
-.th-chart-box { position: relative; height: 340px; width: 100%; margin: var(--sp-2) 0; }
-@media (max-width: 639px) { .th-chart-box { height: 260px; } }
-
-.th-runs-list { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
-.th-run-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--r-ctl); background: var(--c-card); }
-.th-run-item .meta { font-size: var(--fs-sm); color: var(--c-muted); }
-
 .th-compare-picks { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0; }
 .th-compare-picks label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-card); cursor: pointer; font-size: var(--fs-sm); min-height: var(--tap); }
 
@@ -57,7 +51,7 @@
 .th-manual-row input { width: 92px; min-height: var(--tap); padding: 4px 8px; border: 1px solid var(--c-line); border-radius: var(--r-ctl); }
 
 @media print {
-    .back, nav.steps, .step-next, #class-bar-mount, .th-bar, .th-sim-bar, .th-sensors button, .th-sensors select { display: none !important; }
+    .kit-bar, .th-bar, .th-sim-bar, .th-sensors button, .th-sensors select { display: none !important; }
     .step-panel { display: block !important; }
 }
 
@@ -67,10 +61,11 @@
 html.flow-hd [data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 ① 문제 인식 설명 뒤에 열려요'; }
 html.flow-hd [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 ② 가설 설정 설명 뒤에 열려요'; }
 details.th-purpose > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-/* 회차 목록: 선생님께 보낸 상태 */
-.th-sent { font-size: .85em; margin-top: 2px; }
-.th-sent.ok { color: var(--c-success); }
-.th-sent.err { color: var(--c-danger); }
+/* 머리 한 줄의 보내기 상태: 선생님께 보낸 상태 (수업으로 들어온 화면만) */
+#sentLine { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: var(--fs-sm); }
+.th-sent { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-sent.ok { color: var(--c-success); font-weight: 700; }
+.th-sent.err { color: var(--c-danger); font-weight: 700; }
 /* 시뮬레이션 고르기: 긴 이름이 폰 폭(375px)을 넘지 않게 */
 #simPreset { max-width: 100%; min-width: 0; }
 
@@ -83,14 +78,7 @@ details.th-purpose > summary { min-height: 44px; display: flex; align-items: cen
 .th-rep-line.memo { border-left: 4px solid var(--c-info); }
 .th-rep-hint { font-weight: 700; }
 
-/* 화면 비율에 맞춘 배치 (lab-base.css .lab-split): 넓은 가로 화면에서 폭과 그래프 높이 */
-.wrap { max-width: var(--w-step, 860px); margin: 0 auto; padding: 0 var(--sp-3) var(--sp-4); box-sizing: border-box; }
-/* 다른 보고서 실험과 같은 흰 카드 (두 칸이 나란히 있어도 칸이 구분되게) */
-.wrap .card { background: var(--c-card, #fff); border-radius: var(--r-card, 10px); padding: var(--sp-3); margin-bottom: var(--sp-3); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
-.wrap .card > h2:first-child { margin-top: 0; }
-@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
-    .lab-side .th-chart-box { height: clamp(280px, 48vh, 520px); }
-    .lab-side .th-chart-box:first-child { margin-top: 0; }
-}
+/* 5-3 실시간 그래프: 단추 줄 · 요약 칸과 함께 노트북 한 화면(768px)에 들어오게 공통 높이(화면의 0.42배)보다 조금 낮게 */
+[data-key="live"] .kit-graph > canvas { height: clamp(220px, 34vh, 420px); }
 /* 열손실률 음수 = 측정 오차 표시 (js/thermal-equilibrium.js) */
 .warn-neg { color: var(--c-danger); font-weight: 700; }
