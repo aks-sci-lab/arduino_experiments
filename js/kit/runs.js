@@ -6,7 +6,7 @@
 //       title: '저장한 회차',
 //       empty: '아직 저장한 회차가 없어요. 위에서 재면 여기에 쌓여요.',
 //       name: (회차, i) => (i + 1) + '회차',                                    // 카드 윗줄 · 팝업 제목 · 알림에 쓸 이름
-//       card: (회차, i) => ({ sub: '40 °C', value: '17.90', unit: 's', flag: '⚠ 함께 바뀜' }),
+//       card: (회차, i) => ({ sub: '40 °C', value: '17.90', unit: 's', flag: '⚠ 함께 바뀜' }),    // dot: 'rgb(…)' 를 더하면 값 앞에 색 점 (잰 빛의 색 등)
 //       detail: (회차, i) => [['물의 온도 (조작 변인)', '40 °C'], ['발사까지 걸린 시간 (종속 변인)', '17.90 s']],
 //       canDelete: 회차 => true,                                                // false 면 그 회차는 지울 수 없음 (같은 조 다른 기기 것 등)
 //       onDelete: (회차, i) => 되살리는 함수,                                    // 화면이 지우고 list.set() — 되살리는 함수를 돌려주면 '↶ 되돌리기'
@@ -15,6 +15,7 @@
 //       more: [{ label: '연습 회차 하나 넣기', run: () => { } }],                 // 더 보기에 더할 줄
 //       csv: { file: 'vitamin-rocket', columns: [{ label: 'temp_C', get: 회차 => 회차.temp }], onImport: 표 => 넣은 개수 | '안 되는 까닭',
 //              items: () => 내려받을 회차들 },                                    // 안 주면 목록 그대로
+//       noun: '시료',                                                            // 한 줄을 부르는 말 (안 주면 '회차') — 단추 · 알림의 '이 시료 지우기', '시료 3개를 모두 지울까요?'
 //   });
 //   list.set(회차들)   list.open(i)   list.more()   list.destroy()
 // 부품은 보여 주기만 한다 — 회차를 간직하고 저장하는 것은 화면의 일. 바뀔 때마다 list.set(회차들) 을 부른다.
@@ -90,12 +91,12 @@
         if (/[0-9]/.test(ch)) return '013678'.indexOf(ch) >= 0 ? a : b;   // 영 일 삼 육 칠 팔 = 받침 있음
         return a + '(' + b + ')';
     }
-    // 카드에 보일 것: 글 · 숫자만 줘도, { sub, value, unit, flag } 로 줘도 같은 모양으로
+    // 카드에 보일 것: 글 · 숫자만 줘도, { sub, value, unit, flag, dot } 로 줘도 같은 모양으로 (dot = 값 앞에 찍을 점의 색)
     function cardOf(c) {
         if (c == null) c = '';
-        if (typeof c !== 'object') return { sub: '', value: String(c), unit: '', flag: '' };
+        if (typeof c !== 'object') return { sub: '', value: String(c), unit: '', flag: '', dot: '' };
         var t = function (v) { return v == null ? '' : String(v); };
-        return { sub: t(c.sub), value: t(c.value), unit: t(c.unit), flag: t(c.flag) };
+        return { sub: t(c.sub), value: t(c.value), unit: t(c.unit), flag: t(c.flag), dot: t(c.dot) };
     }
     // 자세히 줄: [이름, 값] 으로 줘도, { label, value } 로 줘도
     function factsOf(list) {
@@ -147,11 +148,12 @@
         if (!root) throw new Error('LabKit.runs: 목록을 넣을 곳(root)을 주세요');
         var K = win.LabKit || {};
         if (typeof K.popup !== 'function' || typeof K.notice !== 'function') throw new Error('LabKit.runs: js/kit/popup.js 를 먼저 불러 주세요');
-        var title = o.title || '저장한 회차', items = [], alive = true, filled = false;
+        var noun = String(o.noun || '회차');   // 한 줄을 부르는 말: 회차(기본) · 시료 …
+        var title = o.title || '저장한 ' + noun, items = [], alive = true, filled = false;
         var api = { set: set, open: open, more: more, destroy: destroy, items: function () { return items.slice(); } };
 
         var head = el('div', 'kit-runs-head'), h = el('div', 'kit-runs-title'), count = el('span', 'kit-runs-count');
-        var moreBtn = el('button', 'kit-runs-more'), strip = el('ul', 'kit-runs-strip'), empty = el('p', 'kit-runs-empty', o.empty || '아직 저장한 회차가 없어요.');
+        var moreBtn = el('button', 'kit-runs-more'), strip = el('ul', 'kit-runs-strip'), empty = el('p', 'kit-runs-empty', o.empty || '아직 저장한 ' + noun + josa(noun, '이', '가') + ' 없어요.');
         h.setAttribute('role', 'heading'); h.setAttribute('aria-level', String(o.level || 3));
         h.appendChild(doc.createTextNode(title)); h.appendChild(count);
         moreBtn.type = 'button'; moreBtn.setAttribute('aria-label', title + ' 더 보기'); moreBtn.setAttribute('aria-haspopup', 'dialog');
@@ -160,7 +162,7 @@
         root.classList.add('kit-runs');
         root.appendChild(head); root.appendChild(strip); root.appendChild(empty);
 
-        function nameOf(r, i) { var n = typeof o.name === 'function' ? o.name(r, i) : ''; return String(n || (i + 1) + '회차'); }
+        function nameOf(r, i) { var n = typeof o.name === 'function' ? o.name(r, i) : ''; return String(n || (o.noun ? noun + ' ' + (i + 1) : (i + 1) + '회차')); }
         function canDelete(r) { return typeof o.onDelete === 'function' && (typeof o.canDelete !== 'function' || o.canDelete(r) !== false); }
         // CSV 에 담을 회차: 보통은 목록 그대로. csv.items 를 주면 그것만 (같은 조 다른 기기에서 받은 회차는 빼는 등)
         function csvItems() { var c = o.csv || {}, l = typeof c.items === 'function' ? c.items() : items; return Array.isArray(l) ? l : []; }
@@ -169,7 +171,7 @@
             var c = o.csv || {};
             if (typeof c.onImport === 'function') list.push({ label: 'CSV 파일 불러오기', value: 'in' });
             if (c.columns) list.push({ label: 'CSV 파일로 내려받기', value: 'out', disabled: !csvItems().length });
-            if (typeof o.onClear === 'function') list.push({ label: '회차 모두 지우기', value: 'clear', danger: true, disabled: !items.some(canDelete) });
+            if (typeof o.onClear === 'function') list.push({ label: noun + ' 모두 지우기', value: 'clear', danger: true, disabled: !items.some(canDelete) });
             return list;
         }
 
@@ -181,6 +183,7 @@
                 var li = el('li'), b = el('button', 'kit-run'), val = el('span', 'kit-run-val', c.value);
                 b.type = 'button'; b.setAttribute('data-i', String(i)); b.setAttribute('aria-haspopup', 'dialog');
                 b.appendChild(el('span', 'kit-run-top', name + (c.sub ? ' · ' + c.sub : '')));
+                if (c.dot) { var dot = el('span', 'kit-run-dot'); dot.style.background = c.dot; dot.setAttribute('aria-hidden', 'true'); val.insertBefore(dot, val.firstChild); }
                 if (c.unit) { val.appendChild(doc.createTextNode(' ')); val.appendChild(el('small', '', c.unit)); }
                 b.appendChild(val);
                 if (c.flag) b.appendChild(el('span', 'kit-run-flag', c.flag));
@@ -214,10 +217,10 @@
                 body = el('dl', 'kit-facts');
                 facts.forEach(function (f) { body.appendChild(el('dt', '', f.label)); body.appendChild(el('dd', '', f.value)); });
             }
-            // 단추 줄: (이 회차 지우기) · 화면이 더한 단추(o.actions) · 닫기
+            // 단추 줄: (이 회차 지우기) · 화면이 더한 단추(o.actions) · 닫기 ('회차'는 o.noun 으로 바뀜)
             var extra = (o.actions || []).filter(function (a) { return a && a.label && typeof a.run === 'function'; });
             var actions = extra.map(function (a, k) { return { label: String(a.label), value: 'x' + k }; });
-            if (canDelete(r)) actions.unshift({ label: '이 회차 지우기', value: 'del' });
+            if (canDelete(r)) actions.unshift({ label: '이 ' + noun + ' 지우기', value: 'del' });
             actions.push({ label: '닫기', value: null, kind: 'primary' });
             var p = K.popup({ title: name, body: body, actions: actions });
             p.then(function (v) {
@@ -240,8 +243,8 @@
                 var res = o.csv.onImport(parse(f.text), f.name), undo = null;
                 if (res && typeof res === 'object') { undo = res.undo; res = res.count; }
                 if (typeof res === 'string' && res) K.notice(res, { kind: 'warn' });
-                else if (res > 0) K.notice('CSV 파일에서 회차 ' + res + '개를 넣었어요', typeof undo === 'function' ? { undo: undo } : {});
-                else K.notice('넣을 회차가 없어요. 이 실험에서 내려받은 CSV 파일인지 봐 주세요', { kind: 'warn' });
+                else if (res > 0) K.notice('CSV 파일에서 ' + noun + ' ' + res + '개를 넣었어요', typeof undo === 'function' ? { undo: undo } : {});
+                else K.notice('넣을 ' + noun + josa(noun, '이', '가') + ' 없어요. 이 실험에서 내려받은 CSV 파일인지 봐 주세요', { kind: 'warn' });
             });
         }
         // ⋯ 더 보기: 화면이 더한 줄 · CSV · 모두 지우기
@@ -257,11 +260,11 @@
                 else if (v === 'clear') {
                     // 모두 지우기는 한 번 묻는다 — 하나 지우기와 달리 잘못 누르면 잃는 것이 많고, 되돌리기 알림은 몇 초 뒤 사라짐
                     var can = items.filter(canDelete).length;
-                    K.confirm('회차 ' + can + '개를 모두 지울까요?', { text: '지운 뒤에는 되돌리기 단추가 잠깐만 보여요.', ok: '모두 지우기', danger: true }).then(function (yes) {
+                    K.confirm(noun + ' ' + can + '개를 모두 지울까요?', { text: '지운 뒤에는 되돌리기 단추가 잠깐만 보여요.', ok: '모두 지우기', danger: true }).then(function (yes) {
                         if (!yes || !alive) return;
                         var n = items.length, undo = o.onClear();
                         if (undo === false) return;
-                        K.notice('회차 ' + (n - items.length || n) + '개를 모두 지웠어요', typeof undo === 'function' ? { undo: undo } : {});
+                        K.notice(noun + ' ' + (n - items.length || n) + '개를 모두 지웠어요', typeof undo === 'function' ? { undo: undo } : {});
                     });
                 } else { var m = (o.more || [])[Number(String(v).slice(1))]; if (m && typeof m.run === 'function') m.run(); }
             });

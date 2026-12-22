@@ -184,10 +184,12 @@ test('📱 폰 측정 · 노트북 분석: 노트북 QR → 폰(iPhone 13)에서
         await P.waitForFunction(() => document.querySelectorAll('.cs-run').length === 2);
         assert.match(await P.textContent('#cs-runs'), /시료 1 · 60초 · 1:1[\s\S]*시료 2 · 180초 · 1:2/);
         // 가열 시간·비율을 함께 바꿈(바꿀 것을 안 고름) → 두 가지가 바뀐 시료, 기본은 맞춤에서 뺌
-        assert.match(await P.textContent('#mine-list'), /두 가지가 바뀌었어요[\s\S]*넣을까요, 뺄까요/);
-        assert.equal(await P.isChecked('#mine-list [data-mix-no="2"] input[value="out"]'), true);
+        assert.match(await P.textContent('#mine-mix'), /두 가지가 바뀌었어요[\s\S]*넣을까요, 뺄까요/);
+        assert.equal(await P.isChecked('#mine-mix [data-mix-no="2"] input[value="out"]'), true);
+        assert.equal(await P.locator('#mine-list .kit-run').count(), 2, '잰 시료는 카드 줄로');
+        assert.match(await P.textContent('#mine-list .kit-run >> nth=1'), /시료 2 · 180초 · 1:2[\s\S]*⚠ 두 가지가 바뀜/);
         assert.equal(await noSideScroll(P), true, '폰 가로 스크롤');
-        assert.deepEqual(await smallControls(P, '.cs-phone button, #qdTabs button, #btn-save, #mine-list button'), []);
+        assert.deepEqual(await smallControls(P, '.cs-phone button, #qdTabs button, #btn-save, #mine-list button, #mine-mix label'), []);
 
         // 시료 2 만 보내기
         await P.locator('.cs-run input[type=checkbox][data-id=s1]').uncheck();
@@ -219,10 +221,10 @@ test('📱 폰 측정 · 노트북 분석: 노트북 QR → 폰(iPhone 13)에서
         assert.equal(await L.locator('#mix-box input').count(), 0, '받은 시료는 보기만');
         assert.match(await L.textContent('#xy-fit'), /가로값이 다른 시료가 2개 이상[\s\S]*시료 1개는 두 가지가 바뀌어 직선에서 뺐어요/);
         // 폰에서 '넣기' + 까닭 → 다시 보내면 노트북 직선이 2점으로
-        await P.check('#mine-list [data-mix-no="2"] input[value="in"]');
-        await P.fill('#mine-list [data-mix-no="2"] [data-mix-why]', '비율 차이는 작아서');
-        await P.press('#mine-list [data-mix-no="2"] [data-mix-why]', 'Tab');
-        assert.deepEqual(await smallControls(P, '#mine-list label, #mine-list input[type=text]'), []);
+        await P.check('#mine-mix [data-mix-no="2"] input[value="in"]');
+        await P.fill('#mine-mix [data-mix-no="2"] [data-mix-why]', '비율 차이는 작아서');
+        await P.press('#mine-mix [data-mix-no="2"] [data-mix-why]', 'Tab');
+        assert.deepEqual(await smallControls(P, '#mine-mix label, #mine-mix input[type=text]'), []);
         assert.equal(await noSideScroll(P), true, '폰 가로 스크롤 (⚠ 칸)');
         await P.locator('.cs-run input[type=checkbox][data-id=s2]').check();
         await P.click('#cs-rsend');
