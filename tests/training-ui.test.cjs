@@ -63,8 +63,58 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
         assert.ok(all.some(s => s.key === k && s.reveal), k + ' 물음 장');
         assert.match(page, new RegExp('data-lesson-answer="' + k + '"'));
     }
-    // 세 원칙 문장이 칠판(시작·마무리)과 노트북에 같게
+    // 4교시 작은 탭을 칠판 장이 끌고 감 (2026-12-21 4교시 연수 가상 수업): 'tr-tab-<탭>' 의 탭이 노트북에 있어야 · B-1·B-2 장에 붙어 있어야
+    const tabKeys = lesson.stages.p3.filter(s => /^tr-tab-/.test(s.key || '')).map(s => s.key.slice(7));
+    tabKeys.filter(t => t !== 'pick').forEach(t => assert.match(page, new RegExp('id="tr-p3tabs"[\\s\\S]*?data-tab="' + t + '"'), t + ' 탭'));
+    for (const [re, t] of [[/실습 A/, 'mine'], [/실습 B-1/, 'pick'], [/실습 B-2/, 'sheet']]) assert.equal((lesson.stages.p3.find(s => re.test(s.title)) || {}).key, 'tr-tab-' + t, String(re));
+    // 2교시 미션: 플랑크 수업 단계를 다 열어야 변인 카드·7 결론에 감 — 강사 안내에 '모두 열기'
+    assert.ok(lesson.stages.p1.filter(s => /플랑크 수업 체험|미션/.test(s.title)).every(s => /모두 열기/.test(s.note)), '플랑크 단계 모두 열기 안내');
+    // 세 원칙 문장이 전자칠판(시작·마무리)과 노트북에 같게
     for (const t of ['꼭 지킬 규칙은', '이룰 결과는', '확인은']) assert.ok(page.includes(t) && JSON.stringify(lesson).includes(t), t);
+});
+
+// 2026-12-22 사용자 '초등생 같은 말투는 수정하고 빈 화면이 있는지 점검 · 내용에 오류가 있거나 예시가 적절한지도 확인'
+test('연수 말투 · 숫자: 전자칠판 장과 참여 화면에 아이에게 하는 말투가 없음 · 예전 안내문 숫자는 옛 파일에서 센 값 · 글만 있는 장 없음', () => {
+    const { lesson } = require('../js/lesson-content/training.js');
+    const LS = require('../js/lesson-slides.js').LessonSlides;
+    const all = Object.values(lesson.stages).flat();
+    const plain = h => String(h || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ');
+    // 참여자가 교사 → 해요체(~해요 · ~봐요 · ~예요 …)와 박수 그림 글자 없음. 따옴표로 옮긴 실제 화면 글(로켓 폰의 '앞 화면을 봐요')은 뺌
+    const CHILD = /(해요|봐요|예요|이에요|돼요|줘요|와요|어요|아요|워요|👏|🧒)/;
+    const QUOTED = /'[^']*'|"[^"]*"|“[^”]*”/g;
+    const bad = [];
+    all.forEach((s, i) => {
+        for (const k of ['title', 'body', 'ask', 'reveal', 'note']) { const t = plain(s[k]).replace(QUOTED, ' '); if (CHILD.test(t)) bad.push((i + 1) + ' ' + k + ': ' + t.match(CHILD)[0]); }
+        (s.flow || []).forEach(f => { if (CHILD.test(plain(f.t))) bad.push((i + 1) + ' flow: ' + plain(f.t)); });
+        ((s.resp && s.resp.choices) || []).forEach(c => { if (CHILD.test(c)) bad.push((i + 1) + ' choice: ' + c); });
+    });
+    assert.deepEqual(bad, [], '전자칠판 장의 말투');
+    const html = fs.readFileSync(path.join(ROOT, 'projects', 'training.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, ' ');
+    const js = fs.readFileSync(path.join(ROOT, 'js', 'training.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"])\/\/.*$/gm, '$1');
+    const strings = (js.match(/'(?:[^'\\\n]|\\.)*'/g) || []).map(x => x.slice(1, -1)).filter(x => /[가-힣]/.test(x));
+    const pageBad = [plain(html)].concat(strings).map(t => t.replace(/\\'[^']*\\'/g, ' ').replace(QUOTED, ' ')).filter(t => CHILD.test(t)).map(t => t.match(CHILD)[0] + ' ← ' + t.trim().slice(0, 40));
+    assert.deepEqual(pageBad, [], '참여 화면의 말투');
+    // 장마다 그림(큰 그림 · 그림 카드 줄 · 옆 그림)이나 응답 칸이 있음 — 글만 있어 화면이 비어 보이던 장을 채움
+    assert.deepEqual(all.filter(s => !(s.flow || s.img || (s.resp && s.resp.type === 'pick'))).map(s => s.title), [], '그림 없는 장');
+    // 강사용 글(words)은 연수 말투 · 받아 주는 글만
+    all.forEach(s => assert.deepEqual(Object.keys(s.words).sort(), ['kind', 'note', 'resp', 'wait'], s.title));
+    assert.match(LS.render(all[1], false, { i: 1, n: 5, stageName: '시작' }), /응답 물음[\s\S]*노트북 · 폰에서 응답합니다/);
+    assert.match(LS.render(all[3], false, { i: 3, n: 5, stageName: '시작' }), /의견을 나눈 뒤 다음으로 넘기면 풀이가 열립니다/);
+    assert.doesNotMatch(LS.render(all[3], false, { i: 3, n: 5, stageName: '시작' }), /선생님용|넘기면 풀이가 나와요/);
+    // 강사가 📖 수업 자료 편집에서 더한 새 장도 연수 말투의 머리말 · 안내 글 (수업 전체의 words)
+    const added = LS.applyEdit(lesson, { v: 1, exp: 'training', stages: { intro: [{ add: 'my-new00001', kind: 'ask', title: '새 물음', ask: '무엇입니까?', reveal: '<p>답</p>', note: '말할 거리', resp: { type: 'pick', choices: ['가', '나'] } }] } }).stages.intro;
+    const addedHtml = LS.render(added.filter(s => s.mine)[0], false, {});
+    assert.match(addedHtml, /class="ls-kicker">응답 물음/);
+    assert.match(addedHtml, /🔧 강사용/);
+    assert.doesNotMatch(addedHtml, /생각해 봐요|답해요|나와요|선생님용/);
+    // 예전 안내문: 2026-12-09 나누기 직전 main 의 AGENTS.md = 458줄 · 241KB(약 13만 자), 진행 기록이 글자 수의 68 %(줄 수로는 58 %), 날짜 줄 195건
+    const whole = JSON.stringify(lesson) + html + js;
+    assert.doesNotMatch(whole, /450줄|459줄|23만 자|189줄|1~5단계/, '틀렸던 숫자');
+    assert.match(whole, /458줄/); assert.match(whole, /약 13만 자/);
+    // 실제 화면과 다른 이름: 지금 단추는 '✨ 실험 골라 새 수업', 사전 낱말은 '붙여넣기' · '말뤼스'
+    assert.doesNotMatch(whole, /➕ 새 수업|➕ 내 수업을|붙여 넣기|말루스|교사 화면 ③|설정 ③/);
+    // 이 사이트는 학생 이름을 받음(그 수업 주인 교사만 읽음) → '이름을 받지 않는다'는 예시는 틀림
+    assert.doesNotMatch(js, /이름[·\s]*학번은 받지/);
 });
 
 test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 → 풀이를 열면 노트북 세 원칙이 열림 · 4K 넘침 없음', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
@@ -91,16 +141,26 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
         await T.page.waitForFunction(() => document.querySelector('#pSlides .ls-choices'));
         await L.page.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 15000 });
         assert.match(await L.page.textContent('.cs-resp-q'), /AI 를 얼마나/);
+        assert.match(await L.page.textContent('.cs-look-band'), /이 화면에서 활동합니다/);
+        assert.match(await L.page.textContent('.cs-resp .cs-note'), /강사 화면에 집계/);
         await L.page.click('.cs-resp-choices button[data-ch="1"]');
+        await L.page.waitForFunction(() => /전송했습니다/.test(document.querySelector('.cs-resp .cs-note').textContent), null, { timeout: 15000 });
         await T.page.waitForFunction(() => [...document.querySelectorAll('#pSlides .ls-choices .ls-cnt')].map(e => e.textContent).join() === '0,1,0,0', null, { timeout: 15000 });
         if (SHOTS) { await T.page.screenshot({ path: SHOTS + '/2-전자칠판-응답모음-4K.png' }); await L.page.screenshot({ path: SHOTS + '/3-노트북-답칸-1366.png' }); }
         // 세 원칙 물음: 풀이 전에는 노트북에서도 가림 → 풀이를 열면 열림
         await T.page.keyboard.press('ArrowRight');   // 풀이(먼저 맡겨 본 적)
-        await T.page.keyboard.press('ArrowRight');   // AI 는 이런 아이
-        await T.page.waitForFunction(() => /이런 아이예요/.test(document.querySelector('#pSlides .ls-title').textContent));
+        await T.page.keyboard.press('ArrowRight');   // 비유: 유능하지만 우리 교실은 모르는 아이
+        await T.page.waitForFunction(() => /모르는 아이/.test(document.querySelector('#pSlides .ls-title').textContent));
+        // 참여자는 교사 → 안내 띠가 연수 말투('앞 화면' 대신 전자칠판, '선생님' 대신 강사)
+        await L.page.waitForFunction(() => /전자칠판을 봐 주세요[\s\S]*강사가 설명/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
         await T.page.keyboard.press('ArrowRight');
         await T.page.waitForFunction(() => /맡기려면/.test(document.querySelector('#pSlides .ls-title').textContent));
         await L.page.waitForFunction(() => document.querySelector('[data-lesson-answer="tr-three"]').classList.contains('cs-ans-hide'), null, { timeout: 15000 });
+        assert.deepEqual(await L.page.evaluate(() => { const el = document.querySelector('[data-lesson-answer="tr-three"]'); return [el.getAttribute('aria-label'), getComputedStyle(el, '::after').content.replace(/"/g, '')]; }),
+            ['🔒 강사의 설명 뒤에 열립니다', '🔒 강사의 설명 뒤에 열립니다'], '가린 칸 글');
+        assert.doesNotMatch(await L.page.evaluate(() => document.body.innerText), /선생님|앞 화면|해요|봐요/, '참여 화면에 학생용 말투 없음');
+        // 측정값이 없는 수업 → 전자칠판 아래 띠에 빈 화면만 나오던 🧩 모아 보기 단추를 보이지 않음
+        assert.equal(await T.page.evaluate(() => document.getElementById('btnPGather').hidden), true, '연수 수업엔 🧩 모아 보기 없음');
         if (SHOTS) await L.page.screenshot({ path: SHOTS + '/4-노트북-풀이전-가림-1366.png' });
         await T.page.keyboard.press('ArrowRight');
         await T.page.waitForSelector('#pSlides .ls-reveal');
@@ -147,7 +207,7 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
             const h = await pg.evaluate(() => document.documentElement.scrollHeight);
             assert.ok(h <= 768, st + ' 높이 ' + h + ' (1366×768 한 화면)');
         }
-        for (const tab of ['mine', 'sheet']) {
+        for (const tab of ['mine', 'seed', 'tree', 'sheet']) {
             await pg.click('nav.steps button[data-step="p3"]'); await pg.click('#tr-p3tabs button[data-tab="' + tab + '"]');
             const h = await pg.evaluate(() => document.documentElement.scrollHeight);
             assert.ok(h <= 768, '4교시 ' + tab + ' 높이 ' + h + ' (1366×768 한 화면)');
@@ -173,7 +233,7 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         await pg.keyboard.press('Escape');
         await pg.click('nav.steps button[data-step="p3"]');
         await pg.click('#tr-p3tabs button[data-tab="seed"]');
-        // 끌어 놓기(마우스): '학생 이름·학번은 받지 않아요' → 🔒
+        // 끌어 놓기(마우스): '학생의 학번 · 성별은 수집하지 않습니다' → 🔒
         const drag = async (sel, zone) => {
             const a = await pg.locator(sel).boundingBox(), b = await pg.locator(zone).boundingBox();
             await pg.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await pg.mouse.down();
@@ -185,36 +245,38 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         await drag('#tr-tray .tr-chip[data-id="c1"]', '#tr-zones .tr-zone[data-zone="rule"]');
         assert.equal(await pg.locator('#tr-zones [data-zone="rule"] .tr-chip[data-id="c1"]').count(), 1);
         await drag('#tr-tray .tr-chip[data-id="c11"]', '#tr-zones .tr-zone[data-zone="goal"]');
-        assert.match(await pg.textContent('#tr-seed-tips'), /숫자가 하나도 없어요/);
-        assert.match(await pg.textContent('#tr-seed-tips'), /흐린 말/);
+        assert.match(await pg.textContent('#tr-seed-tips'), /숫자가 없습니다/);
+        assert.match(await pg.textContent('#tr-seed-tips'), /모호한 표현/);
         // 누르고 → 칸 누르기
         await pg.click('#tr-tray .tr-chip[data-id="c4"]');
         await pg.click('#tr-zones .tr-zone[data-zone="goal"] h3');
-        await drag('#tr-zones .tr-zone[data-zone="goal"] .tr-chip[data-id="c11"]', '#tr-tray');   // 흐린 말은 조각 상자로 되돌림
+        await drag('#tr-zones .tr-zone[data-zone="goal"] .tr-chip[data-id="c11"]', '#tr-tray');   // 모호한 표현은 조각 상자로 되돌림
         assert.equal(await pg.locator('#tr-tray .tr-chip[data-id="c11"]').count(), 1);
         await pg.click('#tr-tray .tr-chip[data-id="c8"]');
         await pg.click('#tr-zones .tr-zone[data-zone="check"]');
-        assert.match(await pg.textContent('#tr-seed-tips'), /세 칸이 다 찼어요/);
+        assert.match(await pg.textContent('#tr-seed-tips'), /세 칸이 모두 채워졌습니다/);
         await pg.click('#tr-make');
         const txt = await pg.textContent('#tr-pop .tr-pre');
-        assert.match(txt, /\[꼭 지킬 것\]\n- 학생 이름·학번은 받지 않아요/);
-        assert.match(txt, /\[이룰 결과 — 이게 되면 끝\]\n- 전자칠판 한 장에 글 80자 안/);
-        assert.match(txt, /\[확인 방법\]\n- 고치기 전·후 화면 사진을 보여 줘요/);
+        assert.match(txt, /\[꼭 지킬 것\]\n- 학생의 학번 · 성별은 수집하지 않습니다/);
+        assert.match(txt, /\[이룰 결과: 이것이 되면 끝\]\n- 전자칠판 한 장의 글은 80자 이내/);
+        assert.match(txt, /\[확인 방법\]\n- 수정 전 · 후 화면 사진을 보여 주세요/);
         if (SHOTS) await pg.screenshot({ path: SHOTS + '/7-노트북-부탁글-팝업-1366.png' });
         await pg.keyboard.press('Escape');
         // 🌳 규칙 카드: 모두 새 안내문 자리에 → 12/12
         await pg.click('#tr-p3tabs button[data-tab="tree"]');
         const ans = { r1: 'rule', r2: 'rule', r3: 'rule', r4: 'drop', r5: 'goal', r6: 'goal', r7: 'check', r8: 'check', r9: 'drop', r10: 'drop', r11: 'check', r12: 'goal' };
         await pg.click('#tr-compare');
-        assert.match(await pg.textContent('#tr-tree-msg'), /12장이 남았어요/);
+        assert.match(await pg.textContent('#tr-tree-msg'), /12장이 남았습니다/);
         for (const [id, z] of Object.entries(ans)) {
             if (id === 'r4') { await drag('#tr-cards .tr-chip[data-id="r4"]', '#tr-bins .tr-zone[data-zone="rule"]'); continue; }   // 하나는 틀리게
             await pg.click('#tr-cards .tr-chip[data-id="' + id + '"]'); await pg.click('#tr-bins .tr-zone[data-zone="' + z + '"] h3');
         }
-        assert.equal(await pg.textContent('#tr-rule-n'), '4 / 7');
+        assert.equal(await pg.textContent('#tr-rule-n'), '4장 / 최대 7장');
         await pg.click('#tr-compare');
         assert.match(await pg.textContent('#tr-tree-msg'), /11 \/ 12/);
-        assert.match(await pg.textContent('#tr-tree-msg'), /🔒 에 4장/);
+        assert.match(await pg.textContent('#tr-tree-msg'), /🔒 칸에 4장/);
+        // 카드 12장을 모두 놓고 비교한 뒤에도 1366×768 한 화면 (예전엔 카드 상자가 세로로 길어 200px 넘게 내려갔음)
+        assert.ok(await pg.evaluate(() => document.documentElement.scrollHeight) <= 768, '🌳 모두 놓은 뒤 높이 ' + await pg.evaluate(() => document.documentElement.scrollHeight));
         await pg.click('#tr-bins .tr-chip[data-id="r4"]');
         assert.match(await pg.textContent('#tr-pop'), /빼도 됨/);
         if (SHOTS) await pg.screenshot({ path: SHOTS + '/8-노트북-규칙카드-까닭-1366.png' });

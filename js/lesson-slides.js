@@ -4,6 +4,9 @@
      · ask(물음)를 먼저 보이고, 다음 키를 눌러야 reveal(풀이)이 열림 (답이 먼저 보이지 않게)
      · note(선생님 말할 거리)는 '🔧 선생님용' 접기
      · kind 'vars' 는 vars: { change, keep: [], measure, predict } 를 표로
+     · words(선택): 그 장의 머리말 · 안내 글을 바꿈 { kind: 머리말, wait: 풀이 전 안내, resp: 응답 안내, note: '🔧 선생님용' 자리 } — 교사 연수처럼 듣는 사람이 학생이 아닐 때. 없으면 아래 기본 글
+     · flowArrow: false(선택): flow 칸 사이에 ➜ 를 넣지 않음 (순서가 아니라 나란한 묶음일 때)
+   - 수업 전체의 words(선택): { kinds: { why · concept · how · ask …: 머리말 }, kindResp: 응답 물음 장의 머리말, wait, resp, note } — 선생님이 편집 화면에서 더한 새 장도 같은 글을 쓰게(applyEdit). 기본 장은 내용 파일이 장마다 words 를 넣음
    - 화면에 붙이는 곳은 js/class-teacher.js 의 발표 보기. 학생 폰·노트북 화면에는 쓰지 않는다.
    - 브라우저·Node 공용 (Node 시험은 LessonSlides.check 로 내용 파일 모양을 검사) */
 (function (root, factory) {
@@ -60,12 +63,12 @@
     }
     /* 그림 흐름 (2026-11-27 로켓 분량 조절 '글 목록 대신 그림'): flow = [{ n: 번호, img: '<svg…>', t: 두세 낱말(<br> 가능) }]
        칸 사이에 ➜, 하나면 큰 그림 한 장. 내용 파일(저장소 글)만 — 고치기 화면에서는 글(body)만 고침 */
-    function flowHtml(f) {
+    function flowHtml(f, arrow) {
         if (!Array.isArray(f) || !f.length) return '';
         if (f.length === 1) return '<div class="ls-scene">' + String(f[0].img || '') + '</div>';
-        return '<div class="ls-flow">' + f.map(function (x) {
+        return '<div class="ls-flow' + (arrow === false ? ' ls-flow-set' : '') + '">' + f.map(function (x) {
             return '<div class="ls-step"><span class="ls-step-n">' + esc(x.n == null ? '' : x.n) + '</span><span class="ls-step-ic" aria-hidden="true">' + String(x.img || '') + '</span><b class="ls-step-t">' + String(x.t || '') + '</b></div>';
-        }).join('<span class="ls-arr" aria-hidden="true">➜</span>') + '</div>';
+        }).join(arrow === false ? '' : '<span class="ls-arr" aria-hidden="true">➜</span>') + '</div>';
     }
     function varsHtml(v) {
         if (!v) return '';
@@ -80,6 +83,20 @@
     /* 📱 응답 물음의 고를 답·모인 답 (③). answers: 교사 화면이 받은 답 목록 [{ jo, num, seat, choice, text }] 또는 null(아직)
        프로젝터에는 수·글만, 어느 조가 무엇을 골랐는지는 '🔧 선생님용' 접기. 정답 ✅ 는 풀이를 연 뒤에만. 받은 글은 모두 esc */
     var ABC = 'ABCDEF';
+    // 그 장이 바꾼 글(slide.words) 또는 기본 글. 글만 받음(esc)
+    function wordOf(slide, k, base) { var w = slide && slide.words; return w && typeof w[k] === 'string' && w[k] ? esc(w[k]) : base; }
+    function wordOk(v) { return typeof v === 'string' && v.length <= 60 && !/[<>]/.test(v); }
+    // 수업 전체의 words → 새 장(항목) 하나의 words. 저장된 자료에 words 가 들어 있어도 쓰지 않고 내용 파일 것으로 바꿈
+    function lessonWords(def, e) {
+        var w = def && def.words, o = {};
+        if (e) delete e.words;
+        if (!e || !w || typeof w !== 'object') return e;
+        var k = e.resp && wordOk(w.kindResp) ? w.kindResp : (w.kinds && w.kinds[e.kind]);
+        if (wordOk(k)) o.kind = k;
+        ['wait', 'resp', 'note'].forEach(function (f) { if (wordOk(w[f])) o[f] = w[f]; });
+        if (Object.keys(o).length) e.words = o;
+        return e;
+    }
     function respHtml(slide, answers, revealed) {
         var r = slide && slide.resp; if (!r) return '';
         var list = Array.isArray(answers) ? answers : [], n = list.length, h = '<div class="ls-resp" data-type="' + r.type + '">';
@@ -95,9 +112,9 @@
         } else if (answers) {
             h += n ? '<ul class="ls-texts">' + list.slice(-30).map(function (a) { return '<li>' + esc(a.text) + '</li>'; }).join('') + '</ul>' : '';
         }
-        h += '<p class="ls-rnote">📱 노트북·태블릿·폰에서 답해요' + (answers ? ' · 답한 기기 <b>' + n + '</b>' : '') + '</p>';
+        h += '<p class="ls-rnote">' + wordOf(slide, 'resp', '📱 노트북·태블릿·폰에서 답해요') + (answers ? ' · 답한 기기 <b>' + n + '</b>' : '') + '</p>';
         if (answers && n) {
-            h += '<details class="ct-teach ls-who"><summary>🔧 선생님용: 조별 답</summary><div>' + list.map(function (a) {
+            h += '<details class="ct-teach ls-who"><summary>' + wordOf(slide, 'note', '🔧 선생님용') + ': 조별 답</summary><div>' + list.map(function (a) {
                 return '<span>' + a.jo + '조 ' + a.num + '번' + (/-p$/.test(a.seat || '') ? '📱' : '') + ': ' + (r.type === 'pick' ? (ABC[a.choice] || '?') : esc(a.text)) + '</span>';
             }).join(' · ') + '</div></details>';
         }
@@ -108,21 +125,21 @@
         pos = pos || {};
         var k = KINDS[slide.kind] ? slide.kind : 'concept';
         var hasReveal = !!slide.reveal;
-        var text = flowHtml(slide.flow) + (slide.body ? '<div class="ls-body">' + slide.body + '</div>' : '') +
+        var text = flowHtml(slide.flow, slide.flowArrow) + (slide.body ? '<div class="ls-body">' + slide.body + '</div>' : '') +
             (k === 'vars' ? varsHtml(slide.vars) : '') +
             (slide.ask ? '<p class="ls-ask">❓ ' + slide.ask + '</p>' : '') +
             (slide.resp ? respHtml(slide, pos.answers || null, revealed) : '') +
             // 풀이는 열기 전에는 화면(문서)에 넣지 않음 — 답이 먼저 보이지 않게
-            (hasReveal ? (revealed ? '<div class="ls-reveal">' + slide.reveal + '</div>' : '<p class="ls-wait">→ 이야기를 나눈 뒤 넘기면 풀이가 나와요</p>') : '');
+            (hasReveal ? (revealed ? '<div class="ls-reveal">' + slide.reveal + '</div>' : '<p class="ls-wait">' + wordOf(slide, 'wait', '→ 이야기를 나눈 뒤 넘기면 풀이가 나와요') + '</p>') : '');
         var dots = '';
         for (var i = 0; i < (pos.n || 0); i++) dots += '<i' + (i === pos.i ? ' class="on"' : '') + '></i>';
         return '<article class="ls-slide ls-k-' + k + (slide.img || (revealed && slide.revealImg) ? ' has-img' : '') + '" data-kind="' + k + '"' + (hasReveal ? ' data-revealed="' + (revealed ? '1' : '0') + '"' : '') + '>' +
-            '<p class="ls-kicker">' + KINDS[k] + (pos.stageName ? ' <span>· ' + esc(pos.stageName) + '</span>' : '') + '</p>' +
+            '<p class="ls-kicker">' + wordOf(slide, 'kind', KINDS[k]) + (pos.stageName ? ' <span>· ' + esc(pos.stageName) + '</span>' : '') + '</p>' +
             '<h2 class="ls-title">' + (slide.title || '') + '</h2>' +
             // revealImg: 답을 보여 주는 그림은 풀이를 연 뒤에만 (없으면 img)
             '<div class="ls-main"><div class="ls-text">' + text + '</div>' + imgHtml(revealed && slide.revealImg ? slide.revealImg : slide.img) + '</div>' +
             '<footer class="ls-foot"><span class="ls-dots" aria-label="' + ((pos.i || 0) + 1) + ' / ' + (pos.n || 1) + '">' + dots + '</span>' +
-            (slide.note ? '<details class="ct-teach ls-note"><summary>🔧 선생님용</summary><div>' + slide.note + '</div></details>' : '') + '</footer>' +
+            (slide.note ? '<details class="ct-teach ls-note"><summary>' + wordOf(slide, 'note', '🔧 선생님용') + '</summary><div>' + slide.note + '</div></details>' : '') + '</footer>' +
             '</article>';
     }
     /* 넘치면 글자를 조금씩 줄여 한 화면에 (4K·작은 노트북 모두). box 의 --ls-scale 을 바꿈 */
@@ -142,6 +159,14 @@
         if (!/^[a-z0-9]+$/.test(String(exp || ''))) bad.push(exp + ': 실험 키는 영어 소문자·숫자');
         if (!def || typeof def.title !== 'string' || !def.title) bad.push(exp + ': title 없음');
         if (!def || !def.stages || typeof def.stages !== 'object') { bad.push(exp + ': stages 없음'); return bad; }
+        // 수업 전체의 words: { kinds: { 장 종류: 글 }, kindResp · wait · resp · note: 글 } (글만, 60자까지)
+        if (def.words != null) {
+            var W = def.words, okW = typeof W === 'object' && !Array.isArray(W) && Object.keys(W).every(function (k) {
+                if (k === 'kinds') return W.kinds && typeof W.kinds === 'object' && Object.keys(W.kinds).every(function (kk) { return !!KINDS[kk] && wordOk(W.kinds[kk]); });
+                return /^(kindResp|wait|resp|note)$/.test(k) && wordOk(W[k]);
+            });
+            if (!okW) bad.push(exp + ': words 는 { kinds: { 장 종류: 글 }, kindResp · wait · resp · note: 글(60자까지, 태그 없이) }');
+        }
         var seenKey = {};
         Object.keys(def.stages).forEach(function (sk) {
             var list = def.stages[sk];
@@ -166,6 +191,9 @@
                                 if (s && s.revealImg && !s.reveal) bad.push(at + ': revealImg 는 reveal 과 함께');
                 // mode: 이 장을 띄울 때 학생 폰 띠 ('look' 👀 앞 화면을 봐요 · 'phone' ✍️ 내 화면에서 해요)
                 if (s && s.mode != null && s.mode !== 'look' && s.mode !== 'phone') bad.push(at + ": mode 는 'look' 또는 'phone'");
+                // words: 그 장만의 머리말 · 안내 글 (글만, 60자까지) · flowArrow: 참 · 거짓
+                if (s && s.words != null && !(typeof s.words === 'object' && !Array.isArray(s.words) && Object.keys(s.words).every(function (k) { return /^(kind|wait|resp|note)$/.test(k) && wordOk(s.words[k]); }))) bad.push(at + ': words 는 { kind · wait · resp · note: 글(60자까지, 태그 없이) }');
+                if (s && s.flowArrow != null && typeof s.flowArrow !== 'boolean') bad.push(at + ': flowArrow 는 true · false');
                 ['title', 'body', 'ask', 'reveal', 'note', 'img', 'revealImg'].forEach(function (f) {
                     if (s && s[f] != null && typeof s[f] !== 'string') bad.push(at + ': ' + f + ' 는 글');
                     if (s && typeof s[f] === 'string' && /<script|\son\w+\s*=|javascript:/i.test(s[f])) bad.push(at + ': ' + f + ' 에 스크립트');
@@ -277,6 +305,8 @@
         if (r) { s.resp = r; s.mode = 'phone'; if (!s.ask) s.ask = s.title; }
         if (e.kind === 'vars') { s.vars = cleanVars(e.vars); if (!s.vars || !s.vars.change) { s.kind = 'concept'; delete s.vars; } }
         if (!s.body && !s.ask && !s.vars) s.body = '';
+        // 수업 전체의 머리말 · 안내 글 (resolveEdit 가 내용 파일의 words 로 넣어 둠)
+        if (e.words && typeof e.words === 'object') { var w = {}; ['kind', 'wait', 'resp', 'note'].forEach(function (f) { if (wordOk(e.words[f])) w[f] = e.words[f]; }); if (Object.keys(w).length) s.words = w; }
         return s;
     }
     function mergeSlide(base, set) {
@@ -308,7 +338,7 @@
             var list = es[sk], res = [];
             if (Array.isArray(list)) list.forEach(function (e) {
                 if (!e || typeof e !== 'object') return;
-                if (e.add) { if (NEW_KEY_RE.test(String(e.add)) && KINDS[e.kind]) res.push(copy(e)); return; }
+                if (e.add) { if (NEW_KEY_RE.test(String(e.add)) && KINDS[e.kind]) res.push(lessonWords(def, copy(e))); return; }
                 var of = e.of == null ? null : plain(e.of), free = base.filter(function (b) { return !b.used; });
                 // 같은 자리 + 같은 제목 → 같은 제목 → (key 자리면) 같은 key — 내용 파일이 나중에 바뀌어도 되도록
                 var b = free.filter(function (x) { return x.ref === e.ref && (of == null || x.t === of); })[0] ||
@@ -329,6 +359,7 @@
     function applyEdit(def, edit) {
         if (!edit || !edit.stages || typeof edit.stages !== 'object') return def;
         var R = resolveEdit(def, edit), out = { title: (def && def.title) || '', stages: {}, edited: true };
+        if (def && def.words) out.words = def.words;
         var hidden = [];
         R.stageKeys.forEach(function (sk) {
             var list = R.stages[sk].map(entrySlide).filter(Boolean);

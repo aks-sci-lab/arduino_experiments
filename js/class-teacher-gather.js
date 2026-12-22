@@ -179,7 +179,7 @@
         // 교사 화면(js/class-teacher.js)이 진행 자료를 받을 때마다: 지금 수업·classStatus 를 그대로 받아 씀(따로 읽지 않음)
         window.addEventListener('ct-watch', function (e) {
             var c = e.detail && e.detail.cls;
-            card.hidden = !c || c.mode === 'team';   // 가족 행사(팀)는 🏆 결과판·💬 이 맡음
+            card.hidden = !c || c.mode === 'team' || !!((window.ClassCloud && ClassCloud.expInfo(c.exp)) || {}).noData;   // 가족 행사(팀)는 🏆 결과판·💬 이 맡음 · 측정값이 없는 수업(교사 연수)은 모을 것이 없음
             if (!c) return;
             if (!st.cls || st.cls.space !== c.space) { st.cls = c; st.reports = null; st.key = ''; big.hidden = true; }
             if (e.detail.status) st.status = e.detail.status;
