@@ -260,7 +260,8 @@
         var s = $('aiView');
         if (!state.view || !state.classes.some(function (c) { return c.space === state.view; })) state.view = state.classes[0] ? state.classes[0].space : '';
         s.innerHTML = state.classes.length ? state.classes.map(function (c) {
-            return '<option value="' + esc(c.space) + '"' + (c.space === state.view ? ' selected' : '') + '>' + esc(c.classCode) + ' (' + esc(c.ban) + '반 · AI ' + esc(c.aiLimit == null ? 20 : c.aiLimit) + '번)</option>';
+            var e = CC && CC.expInfo ? CC.expInfo(c.exp) : null;   // 수업 코드만으로는 어느 실험인지 알기 어려움 → 실험 이름을 앞에 (2026-12-22)
+            return '<option value="' + esc(c.space) + '"' + (c.space === state.view ? ' selected' : '') + '>' + (e && e.name ? esc(e.name) + ' · ' : '') + esc(c.classCode) + ' (' + esc(c.ban) + '반 · AI ' + esc(c.aiLimit == null ? 20 : c.aiLimit) + '번)</option>';
         }).join('') : '<option value="">만든 수업 없음</option>';
     }
     $('aiView').addEventListener('change', function (e) { state.view = e.target.value; state.viewGroup = ''; loadView(); });
@@ -268,7 +269,7 @@
     function viewClass() { return state.classes.filter(function (c) { return c.space === state.view; })[0] || null; }
     async function loadView() {
         var c = viewClass(), m = $('aiViewMsg');
-        if (!c) { $('aiGroups').innerHTML = ''; m.textContent = state.user ? '① 에서 수업을 먼저 만들어 주세요.' : '구글 로그인을 해 주세요.'; return; }
+        if (!c) { $('aiGroups').innerHTML = ''; m.textContent = state.user ? '수업이 아직 없어요. ‘✨ 실험 골라 새 수업’ 으로 먼저 만들어 주세요.' : '구글 로그인을 해 주세요.'; return; }
         m.className = 'note'; m.textContent = '⏳ 불러오는 중…';
         var a = await call(c.space, { action: 'aiList' }), r = await call(c.space, { action: 'reportList' }), df = await call(c.space, { action: 'defenseList' });
         if (!a.ok || !r.ok) { m.className = 'note err'; m.textContent = '⚠️ ' + (a.error || r.error); return; }
@@ -396,6 +397,8 @@
 
     // 탭을 열면 보기 불러오기
     window.addEventListener('lab-teacher-tab', function (e) { if (e.detail === 'ai') loadView(); });
+    // 개발자 모드처럼 수업 목록이 이 파일보다 먼저 정해지면 위 알림(lab-classes)을 놓쳐 '수업 고르기' 칸이 비어 있었음 → 한 번은 직접 받아 옴 (2026-12-22 교사 연수 3교시 점검)
+    if (!state.classes.length && window.ClassTeacherHost && ClassTeacherHost.classes) { state.classes = ClassTeacherHost.classes(); if (state.classes.length) { renderViewSel(); renderDesk(); } }
     loadProvider();
     tick();
     window.__teacherAI = { state: state, tick: tick, loadView: loadView };

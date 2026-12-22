@@ -1,4 +1,9 @@
 /* 교사 연수 참여 화면 (projects/training.html) — 색·간격은 lab-base.css 변수만 */
+/* 제목이 폰에서 낱말 가운데에서 끊기지 않게 · 풀이 전 가림 글은 연수 말투로(기본 글은 css/class-share.css 의 학생용, js/training.js 의 words.ansHide 와 같은 글) */
+.wrap h1, .wrap h2 { word-break: keep-all; }
+/* 위 안내 띠 · 수업 띠 · 응답 물음 · 선택지: 폰에서 낱말 가운데가 끊기지 않게(선택지가 '수업 자료 제작에 활용' 처럼 김) */
+.cs-look-band, .cs-bar, .cs-resp-q, .cs-resp-choices button { word-break: keep-all; }
+[data-lesson-answer].cs-ans-hide::after { content: '🔒 강사의 설명 뒤에 열립니다'; }
 .wrap { max-width: var(--w-step, 860px); margin: 0 auto; padding: 0 var(--sp-3) var(--sp-4); box-sizing: border-box; }
 .wrap .card { background: var(--c-card); border-radius: var(--r-card); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3); box-shadow: var(--shadow); }
 .wrap .card > h2:first-child { margin-top: 0; }
@@ -83,8 +88,8 @@ html.tr-dragging, html.tr-dragging * { cursor: grabbing !important; user-select:
 .tr-zones { display: grid; gap: var(--sp-2); }
 .tr-zones.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tr-zone { border: 2px solid; border-left-width: 6px; border-radius: 12px; padding: var(--sp-1) var(--sp-2) var(--sp-2); background: var(--c-card); min-height: 92px; transition: background .1s; }
-.tr-zone h3 { margin: 4px 0 6px; font-size: var(--fs-base); display: flex; justify-content: space-between; gap: var(--sp-2); }
-.tr-zone h3 small { font-weight: 400; color: var(--c-muted); }
+.tr-zone h3 { margin: 4px 0 6px; font-size: var(--fs-base); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--sp-2); word-break: keep-all; }
+.tr-zone h3 small { font-weight: 400; color: var(--c-muted); white-space: nowrap; }   /* 좁은 칸(폰 두 칸)에서는 이름 아래 줄로 내려감 — 낱말 가운데에서 끊기지 않게 */
 .tr-zone h3 small.over { color: var(--c-danger); font-weight: 700; }
 .tr-zone.ready { background: var(--c-primary-soft); cursor: pointer; }
 .tr-zone.over { background: #dbeafe; box-shadow: inset 0 0 0 3px var(--c-primary); }
@@ -111,10 +116,23 @@ html.lab-present .tr-split { display: block; }
 html.lab-present .tr-split > .card { margin-bottom: var(--sp-3); }
 .tr-fig { margin: var(--sp-2) 0; text-align: center; }
 .tr-fig svg { width: 100%; max-width: 360px; height: auto; }
-/* 🌳 카드를 다 놓으면 오른쪽 네 칸이 길어짐 → 오른쪽을 넓게 (1366×768 한 화면) */
+/* 🌳 규칙 카드(넓은 가로 화면): 카드 상자를 위에 세 줄로, 네 칸을 그 아래 한 줄로.
+   예전(왼쪽 좁은 상자 · 오른쪽 네 칸)은 카드 12장이 세로로 쌓여 1366×768 에서 200px 넘게 내려갔음 → 한 화면, 끄는 거리도 짧게 (2026-12-22 '스크롤은 최대한 줄이기') */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-    .tr-split.tr-sort { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); }
-    .tr-zones.four .tr-chip { font-size: .8rem; padding: 4px 10px; }
+    .tr-split.tr-sort { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+    .tr-sort > .card { padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
+    .tr-sort > .card:first-child { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-3); align-items: baseline; }
+    .tr-sort > .card:first-child > h2, .tr-sort > .card:first-child > .note { margin: 0; }
+    .tr-sort .tr-tray { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; margin-top: var(--sp-2); min-height: 52px; }
+    .tr-sort .tr-chip { font-size: .8rem; padding: 4px 12px; }
+    .tr-zones.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tr-zones.four .tr-zone { min-height: 84px; }
+    .tr-sort > .card:last-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-3); align-items: center; }
+    .tr-sort #tr-bins, .tr-sort #tr-tree-msg { grid-column: 1 / -1; }
+    .tr-sort .tr-row { grid-row: 2; grid-column: 1; margin-top: var(--sp-2); }
+    .tr-sort .tr-done-row { grid-row: 2; grid-column: 2; border-top: 0; padding-top: 0; margin-top: var(--sp-2); }
+    .tr-sort #tr-tree-msg { grid-row: 3; margin-top: 0; }
+    .tr-sort .tr-tip { display: inline-block; margin: 6px 6px 0 0; }
 }
 
 /* 2교시 막을까 관리할까 · 4교시 실습 A 링크 · 📄 설계서 칸 (2026-12-15 4교시로) */
@@ -124,3 +142,9 @@ html.lab-present .tr-split > .card { margin-bottom: var(--sp-3); }
 textarea.tr-own { min-height: 0; padding: 6px var(--sp-2); font-family: var(--font); resize: vertical; line-height: 1.4; }
 .tr-sheet { margin-top: 2px; }
 .tab-panel[data-tab="sheet"] .tr-task { margin-bottom: var(--sp-2); }
+
+/* 🌳 카드 상자가 비면 안내 글은 가운데 한 줄 */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .tr-sort .tr-tray .tr-empty { grid-column: 1 / -1; text-align: center; } }
+
+/* 4교시 작은 탭: 폰에서 낱말 가운데에서 끊기지 않게 */
+#tr-p3tabs button { word-break: keep-all; }

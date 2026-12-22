@@ -168,7 +168,9 @@
                 var top = Object.keys(steps).sort(function (a, b) { return steps[b] - steps[a]; })[0] || '';
                 var pts = j.reduce(function (n, m) { return n + (Number(m.st.points) || 0); }, 0);
                 return '<button type="button" class="ct-rp-cell' + (gWhy[g.jo] ? ' care' : '') + (j.length ? '' : ' empty') + '" data-rpjo="' + esc(g.jo) + '"><b>' + esc(g.jo) + '조</b><span>' + j.length + ' / ' + g.members.length + '명' + (top ? ' · ' + esc(top) : '') + '</span>' +
-                    '<span class="note">' + (pts ? '점 ' + pts + ' · ' : '') + (g.sub && g.sub.rows ? '📤 보냄' : '아직 안 보냄') + '</span></button>';
+                    '<span class="note">' + (hasData(st.exp) ? (pts ? '점 ' + pts + ' · ' : '') + (g.sub && g.sub.rows ? '📤 보냄' : '아직 안 보냄')
+                        // 측정값이 없는 수업(교사 연수): '아직 안 보냄' 대신 '✅ 활동 완료' 누른 사람 수 (2026-12-21 4교시 연수 가상 수업, 12-22 단추 이름을 연수 말투로)
+                        : (j.length ? '✅ 활동 완료 ' + j.filter(function (m) { return m.st.submitted; }).length + ' / ' + j.length + '명' : '')) + '</span></button>';
             });
         }
         if (st) {
@@ -744,7 +746,7 @@
         setStage(si.n + 1).then(function (ok) {
             // 📋 진행 상황 팝업(발표 보기 위)에서 열었으면: 발표 화면도 그 단계 설명 첫 장부터 (띠의 ▶ 다음 단계와 같게)
             if (ok && from === 'present' && state.sub === 'present' && watched() === c && pres.space) {
-                if (pres.undo && pres.undo.space === c.space) presentToast('✅ ‘' + CC.stepName(c.exp, nx, c.flow) + '’ 를 열었어요 · 학생 폰도 넘어갔어요', presentUndo);
+                if (pres.undo && pres.undo.space === c.space) presentToast('✅ ‘' + CC.stepName(c.exp, nx, c.flow) + '’ 단계를 열었어요 · 학생 화면도 넘어갔어요', presentUndo);
                 // 띠의 ▶·Enter(openNext)로 열었으면 그 단계 첫 장이 이미 떠 있다 → 저장이 끝난 뒤 다시 첫 장을 띄우지 않고 지금 장을 그대로 맞춤
                 //  (2026-12-10: 저장이 끝나기 전에 연 풀이가 닫히고 넘긴 장이 첫 장으로 되돌아가던 문제, tests/present-open-next-ui.test.cjs)
                 if (lesson.on && lesson.gate === nx) lessonRender(); else lessonStart(nx, 0);
@@ -1051,7 +1053,7 @@
         $('btnPBack').disabled = !si || si.n <= 1 || state.stageBusy;
         // 🧩 모아 보기 · 🏆 결과판: 프로젝터에 띄울 것을 바꿈 (팀 수업 = 결과판·💬 팀 생각, 조 수업 = 🧩 모아 보기 카드)
         $('btnPBoard').hidden = c.mode !== 'team';
-        $('btnPGather').hidden = !(c.mode === 'team' || window.ClassTeacherGather);
+        $('btnPGather').hidden = !hasData(c.exp) || !(c.mode === 'team' || window.ClassTeacherGather);   // 측정값이 없는 수업(교사 연수)은 모을 것이 없어 빈 화면이 됨 → 단추를 감춤 (2026-12-22)
         $('btnPBoard').classList.toggle('on', pres.panel === 'board');
         $('btnPGather').classList.toggle('on', pres.panel === 'gather');
         $('btnPBoard').setAttribute('aria-pressed', pres.panel === 'board' ? 'true' : 'false');

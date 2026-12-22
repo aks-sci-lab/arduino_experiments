@@ -254,7 +254,7 @@ const FAKE_CAM = () => {
                 if (L.mode === 'phone' && !rep.phoneBand) { rep.phoneBand = ((await G[1].pg.textContent('.cs-look-band, #cs-look, .cs-band').catch(() => '')) || '').trim().slice(0, 120); await S.shot(G[1].pg, '응답장-학생띠'); tdump('02-응답장-학생띠', await S.seen(G[1].pg)); }
                 // 1 목적 첫 장: 모든 조 '우리 생각'
                 if (L.stage === 'purpose' && !seen.has('think')) { seen.add('think');
-                    for (let jo = 1; jo <= NG; jo++) { const pg = G[jo].pg; await step(pg, 'purpose'); const ta = pg.locator('.qd-look .rai-inline[data-sec="problem"] textarea'); if (await ta.isVisible().catch(() => false)) { await ta.fill(THINK[jo]); G[jo].think = 'ok'; } else G[jo].think = 'none'; }
+                    for (let jo = 1; jo <= NG; jo++) { const pg = G[jo].pg; await step(pg, 'purpose'); const ta = pg.locator('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea'); if (await ta.isVisible().catch(() => false)) { await ta.fill(THINK[jo]); G[jo].think = 'ok'; } else G[jo].think = 'none'; }
                     await S.shot(G[1].pg, '1목적-우리생각'); tdump('02-1목적-노트북', await S.seen(G[1].pg)); }
                 // 4 과정 변인 장 뒤: 노트북·태블릿 변인 카드
                 if (L.stage === 'procedure' && /실험 ② 재료 비율/.test(info.title) && !seen.has('vc')) { seen.add('vc');
