@@ -24,6 +24,15 @@ test('① 같은 단계: 전자칠판과 학생 화면 단계가 다르면 걸�
     assert.match(LF.judge(base({ students: [stud('phone', 'locked')] })).find(c => c.id === 'same').text, /기다리는 화면/);
 });
 
+test('① 같은 단계: 넓은 화면에서 이웃 단계를 합친 학생 화면(탭 두 개 켜짐)은 앞 · 뒤 단계 모두 맞음', () => {
+    // docs/kit.md '이웃 단계 합치기': 3 준비물 + 4 과정이 한 화면, 고른 탭은 하나 + 옆 탭 .kit-also
+    const j = stud('laptop', 'procedure', { steps: ['materials', 'procedure'] });
+    assert.equal(by(LF.judge(base({ stage: 'materials', students: [j, stud('phone', 'materials')] })), 'same').ok, true);
+    assert.equal(by(LF.judge(base({ stage: 'procedure', students: [j, stud('phone', 'procedure')] })), 'same').ok, true);
+    assert.equal(by(LF.judge(base({ stage: 'data', open: STEPS.map(x => x.key), students: [j] })), 'same').ok, false, '다른 단계면 그대로 걸림');
+    assert.equal(LF.onStep(stud('phone', 'theory'), 'purpose'), false);
+});
+
 test('② 잠긴 단계: 장 글이 아직 안 연 단계를 말하면 걸림 (선생님용 글은 보지 않음)', () => {
     const s = { kind: 'how', title: '💻 이제 노트북으로 재요', body: '<p>5. 데이터 → LED 고르기 → 값 넣기</p>', note: '6. 결과 는 다음 시간' };
     const r = LF.judge(base({ slide: s }));

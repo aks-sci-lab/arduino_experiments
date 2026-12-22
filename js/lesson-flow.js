@@ -48,11 +48,13 @@
     /* 한 번 누른 뒤의 세 화면 → 규칙 다섯 가지. 돌려줌: [{ id, name, ok, text, fix }]
        st = { slide, stage, stageName, open:[단계 키], steps:[{key,n,name}], resp(응답 장인지), reveal, openKeys:[풀이 연 key],
               board: { scale }, dup: 같은 물음 장 번호(0부터) 또는 -1, dupTitle,
-              students: [{ dev, ready, step, stepName, hscroll, resp: null | { shown, inView }, answerHidden:[key], hasKey }] } */
+              students: [{ dev, ready, step, steps:[함께 보이는 단계 — 이웃 단계 합치기면 둘], stepName, hscroll, resp: null | { shown, inView }, answerHidden:[key], hasKey }] } */
+    // 학생 화면이 그 단계를 보여 주는지: 넓은 가로 화면에서 이웃 단계를 합치면(docs/kit.md '이웃 단계 합치기') 탭 두 개가 함께 켜진다
+    function onStep(s, k) { return s.step === k || !!(s.steps && s.steps.indexOf(k) >= 0); }
     function judge(st) {
         var out = [], S = st.students || [], name = function (k) { if (k === 'locked') return '🔒 기다리는 화면'; var f = (st.steps || []).filter(function (x) { return x.key === k; })[0]; return f ? f.n + ' ' + f.name : (k || '?'); };
         // ① 같은 단계: 전자칠판이 설명하는 단계 = 학생 화면 단계
-        var off = S.filter(function (s) { return s.ready && s.step !== st.stage; });
+        var off = S.filter(function (s) { return s.ready && !onStep(s, st.stage); });
         var notJoined = S.filter(function (s) { return !s.ready; });
         out.push(off.length || notJoined.length ? {
             id: 'same', name: '같은 단계', ok: false,
@@ -102,7 +104,7 @@
         return a.map(function (x) { var y = b.filter(function (z) { return z.id === x.id; })[0]; return y && ((!y.ok && x.ok) || (y.soft && x.ok && !x.soft)) ? y : x; });
     }
 
-    var api = { judge: judge, merge: merge, stepMentions: stepMentions, dupAsks: dupAsks, textLen: textLen, plain: plain, MAX_TEXT: MAX_TEXT, MIN_SCALE: MIN_SCALE };
+    var api = { judge: judge, onStep: onStep, merge: merge, stepMentions: stepMentions, dupAsks: dupAsks, textLen: textLen, plain: plain, MAX_TEXT: MAX_TEXT, MIN_SCALE: MIN_SCALE };
     if (!root || !root.document || !root.document.getElementById('lfApp')) return api;
 
     // ================= 화면 (projects/lesson-flow.html) =================
@@ -225,15 +227,19 @@
             return { dev: dev, ready: !!scr && scr !== 'enter', step: scr === 'locked' ? 'locked' : (L0 && L0.stage) || '', hscroll: Math.max(0, d.documentElement.scrollWidth - w.innerWidth), resp: null, respNA: true, answerHidden: [], hasKey: null };
         }
         var btns = Array.prototype.slice.call(d.querySelectorAll('nav.steps button[data-step], nav.tabs button[data-tab]'));
-        var sel = btns.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0];
-        var key = sel ? (sel.getAttribute('data-step') || sel.getAttribute('data-tab')) : '';
+        // 넓은 가로 화면에서 이웃 단계를 합치면(js/kit/frame.js data-join) 고른 탭 옆 탭에 .kit-also 가 켜지고, 수업에는 뒤 단계로 알린다
+        // → steps 는 함께 보이는 단계 모두(탭 순서), step 은 고른 탭
+        var on = function (b) { return b.getAttribute('aria-selected') === 'true' || b.classList.contains('kit-also'); };
+        var pick = btns.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0];
+        var keys = btns.filter(on).map(function (b) { return LS.gateOf(b.getAttribute('data-step') || b.getAttribute('data-tab'), st.flow); });
+        var key = pick ? LS.gateOf(pick.getAttribute('data-step') || pick.getAttribute('data-tab'), st.flow) : '';
         var joined = !!(d.querySelector('#cs-cjoined') && !d.querySelector('#cs-cjoined').hidden) || d.documentElement.classList.contains('cs-look') || !!d.querySelector('.cs-locked');
         var r = d.querySelector('.cs-resp'), rr = r && !r.hidden && r.getClientRects().length ? r.getBoundingClientRect() : null;
         var L = cdoc && cdoc.lesson, open = (cdoc && cdoc.lessonOpen) || [], hidden = [];
         open.forEach(function (k) { var el = d.querySelector('[data-lesson-answer="' + k + '"]'); if (el && el.classList.contains('cs-ans-hide')) hidden.push(k); });
         var sk = L && L.key ? L.key : '';
         return {
-            dev: dev, ready: joined && !!key, step: key ? LS.gateOf(key, st.flow) : '', hscroll: Math.max(0, d.documentElement.scrollWidth - w.innerWidth),
+            dev: dev, ready: joined && !!key, step: key, steps: keys, hscroll: Math.max(0, d.documentElement.scrollWidth - w.innerWidth),
             resp: r ? { shown: !!rr, inView: !!rr && rr.top < w.innerHeight - 20 && rr.bottom > 0 } : null,
             answerHidden: hidden, hasKey: sk ? !!d.querySelector('[data-lesson-answer="' + sk + '"]') : null
         };
@@ -252,7 +258,7 @@
             var ids = st.team ? [['lfPhone', 'phone']] : [['lfLaptop', 'laptop'], ['lfPhone', 'phone']];
             return (function loop() {
                 var S = ids.map(function (x) { return student(x[0], x[1], c); });
-                var settled = S.every(function (s) { return s.ready && s.step === L.stage && (!L.q || s.respNA || (s.resp && s.resp.shown)) && !(s.answerHidden && s.answerHidden.length); });
+                var settled = S.every(function (s) { return s.ready && onStep(s, L.stage) && (!L.q || s.respNA || (s.resp && s.resp.shown)) && !(s.answerHidden && s.answerHidden.length); });
                 if (settled || Date.now() - t0 > 3000) return { idx: idx, L: L, c: c, open: open, S: S };
                 return wait(200).then(loop);
             })();
