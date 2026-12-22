@@ -172,6 +172,16 @@ for (const dev of Object.keys(K.DEVICES)) {
             await undo(page, '1회차를 지웠어요');
             await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 4);
             assert.equal((await cards(page))[0], '1회차 · 20 °C 31.20 s');
+            // 자세히 팝업에 더한 단추(actions): 그 회차의 조건으로 하나 더
+            await page.evaluate(() => document.querySelectorAll('.kit-notice').forEach(n => n.remove()));
+            await page.locator('.kit-run').nth(2).click();
+            await K.shown(page);
+            assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll('.kit-actions .kit-btn')).map(b => b.textContent)), ['이 회차 지우기', '같은 조건 하나 더', '닫기']);
+            await page.click('.kit-btn >> text=같은 조건 하나 더');
+            await K.gone(page);
+            await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 5);
+            assert.match((await cards(page))[4], /^5회차 · 40 °C \d+\.\d\d s$/);
+            await notice(page, '40 °C 연습 회차를 하나 더 넣었어요');
             assert.deepEqual(errors, []);
         } finally { await ctx.close(); }
     });

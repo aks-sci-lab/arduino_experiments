@@ -116,6 +116,25 @@ test('블록 실험 제작기: 공식 가져오기 → 블록 조립 → AI 마�
         const small = await pg.evaluate(() => [...document.querySelectorAll('.lm-btn, .lm-tabs button, .lm-deploy-help > summary')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5).map(e => e.textContent.trim()));
         assert.deepEqual(small, [], '44px 보다 작은 단추');
 
+        // 5-1) 여백: 글 · 카드가 화면 가장자리에 붙지 않고, 카드 안 글도 카드 가장자리에서 떨어짐 (폰 · 노트북 · 큰 모니터)
+        for (const [width, height, min] of [[375, 800, 12], [1366, 768, 24], [1920, 1027, 24]]) {
+            await pg.setViewportSize({ width, height });
+            for (const tab of ['home', 'blocks', 'ai', 'preview']) {
+                await pg.click('[data-mtab="' + tab + '"]');
+                const gap = await pg.evaluate(() => {
+                    const W = document.documentElement.clientWidth;
+                    const side = e => { const r = e.getBoundingClientRect(); return Math.min(r.left, W - r.right); };
+                    const cards = [...document.querySelectorAll('[data-mpane] > .card, [data-mpane] > .lm-grid > .card')].filter(e => e.offsetParent);
+                    return {
+                        page: Math.min(...[document.querySelector('.lm-head'), ...cards].map(side)),
+                        card: Math.min(...cards.map(c => c.querySelector('h2').getBoundingClientRect().left - c.getBoundingClientRect().left))
+                    };
+                });
+                assert.ok(gap.page >= min && gap.card >= 12, width + 'px ' + tab + ' 여백: ' + JSON.stringify(gap));
+            }
+        }
+        await pg.setViewportSize({ width: 375, height: 800 });
+
         // 6) 병합 뒤 다시 확인 → 이미 최신. '병합 전' 스냅샷으로 되돌리면 → 같은 새 판을 다시 찾고 충돌도 다시 보여야 함
         await pg.click('[data-mtab="ai"]');
         await pg.click('#lmCheckUpdate');

@@ -11,6 +11,7 @@
 //       canDelete: 회차 => true,                                                // false 면 그 회차는 지울 수 없음 (같은 조 다른 기기 것 등)
 //       onDelete: (회차, i) => 되살리는 함수,                                    // 화면이 지우고 list.set() — 되살리는 함수를 돌려주면 '↶ 되돌리기'
 //       onClear: () => 되살리는 함수,
+//       actions: [{ label: '⬇ CSV 저장', run: (회차, i) => { } }],              // 자세히 팝업에 더할 단추 (그 회차 하나로 하는 일 — 시간 기록 내려받기 등)
 //       more: [{ label: '연습 회차 하나 넣기', run: () => { } }],                 // 더 보기에 더할 줄
 //       csv: { file: 'vitamin-rocket', columns: [{ label: 'temp_C', get: 회차 => 회차.temp }], onImport: 표 => 넣은 개수 | '안 되는 까닭',
 //              items: () => 내려받을 회차들 },                                    // 안 주면 목록 그대로
@@ -213,12 +214,17 @@
                 body = el('dl', 'kit-facts');
                 facts.forEach(function (f) { body.appendChild(el('dt', '', f.label)); body.appendChild(el('dd', '', f.value)); });
             }
-            var actions = canDelete(r) ? [{ label: '이 회차 지우기', value: 'del' }, { label: '닫기', value: null, kind: 'primary' }] : [{ label: '닫기', value: null, kind: 'primary' }];
+            // 단추 줄: (이 회차 지우기) · 화면이 더한 단추(o.actions) · 닫기
+            var extra = (o.actions || []).filter(function (a) { return a && a.label && typeof a.run === 'function'; });
+            var actions = extra.map(function (a, k) { return { label: String(a.label), value: 'x' + k }; });
+            if (canDelete(r)) actions.unshift({ label: '이 회차 지우기', value: 'del' });
+            actions.push({ label: '닫기', value: null, kind: 'primary' });
             var p = K.popup({ title: name, body: body, actions: actions });
             p.then(function (v) {
-                if (v !== 'del' || !alive) return;
+                if (v == null || !alive) return;
                 var at = items.indexOf(r);
                 if (at < 0) return;
+                if (v !== 'del') { var x = extra[Number(String(v).slice(1))]; if (x) x.run(r, at); return; }
                 var undo = o.onDelete(r, at);
                 if (undo === false) return;
                 K.notice(name + josa(name, '을', '를') + ' 지웠어요', typeof undo === 'function' ? { undo: undo } : {});

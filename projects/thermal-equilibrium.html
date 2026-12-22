@@ -5,32 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/lab-base.css">
     <script src="../js/lab-ui.js"></script>
+    <script src="../js/lab-chart.js"></script>
     <title>열평형 실험 — 큰 비커 · 작은 비커 (무선 센서 2대)</title>
+    <link rel="stylesheet" href="../css/kit.css">
     <link rel="stylesheet" href="../css/class-share.css">
     <link rel="stylesheet" href="../css/report-ai.css">
     <link rel="stylesheet" href="../css/thermal-equilibrium.css">
 </head>
 <body>
-<div class="wrap">
-    <a class="back" href="../index.html">← 메인 페이지</a>
+<!-- 실험 틀(js/kit/frame.js)이 머리 한 줄 · 단계 탭 · 이전/다음 단추 · 두 칸 배치를 그린다. 여기에는 일곱 단계와 그 안의 블록만 적는다 (docs/kit.md) -->
+<main data-lab="thermal">
     <h1>🌡️ 열평형 실험 <span class="th-level mid">중3 기본</span><span class="th-level high">고2 심화</span></h1>
-    <div id="class-bar-mount"></div>
-    <p class="note">큰 비커 안에 작은 비커를 넣고 온도가 다른 두 액체의 온도 변화를 <b>무선 온도 센서 2대</b>로 실시간 관찰합니다. <b>중3 열평형·비열·열량 보존</b>을 기본으로 하고, 원하면 <b>고2 심화(열용량 보정·열전달 속도·지수 감쇠)</b>까지 탐구할 수 있습니다. (노트북 크롬·엣지, https)</p>
-
-    <nav class="steps" role="tablist" aria-label="실험 단계">
-        <button role="tab" data-step="purpose"><b>1</b><span>목적</span></button>
-        <button role="tab" data-step="theory"><b>2</b><span>이론</span></button>
-        <button role="tab" data-step="materials"><b>3</b><span>준비물</span></button>
-        <button role="tab" data-step="procedure"><b>4</b><span>과정</span></button>
-        <button role="tab" data-step="data"><b>5</b><span>데이터</span></button>
-        <button role="tab" data-step="result"><b>6</b><span>결과</span></button>
-        <button role="tab" data-step="conclusion"><b>7</b><span>결론</span></button>
-    </nav>
 
     <!-- ===================== 1. 목적 ===================== -->
-    <section class="step-panel" data-step="purpose" hidden>
-        <div class="card">
+    <!-- 넓은 가로 화면: 왼쪽 먼저 보기 그림 · 오른쪽 우리 생각 쓰기와 실험 목적 -->
+    <section data-step="purpose" data-split="even" hidden>
+        <div class="card" data-block="look" data-key="look">
             <h2>👀 먼저 보기: 두 물이 만나면 온도는 어떻게 변할까?</h2>
+            <p class="note">큰 비커 안에 작은 비커를 넣고 온도가 다른 두 액체의 온도 변화를 <b>무선 온도 센서 2대</b>로 실시간 관찰합니다. <b>중3 열평형·비열·열량 보존</b>을 기본으로 하고, 원하면 <b>고2 심화(열용량 보정·열전달 속도·지수 감쇠)</b>까지 탐구할 수 있습니다. (노트북 크롬·엣지, https)</p>
             <figure class="th-fig">
                 <svg viewBox="0 0 380 190" role="img" aria-label="찬물이 담긴 큰 비커 안에 뜨거운 물이 담긴 작은 비커가 들어 있고, 무선 온도 센서 A와 B가 각각의 물 온도를 재는 그림">
                     <!-- 큰 비커 -->
@@ -56,9 +48,9 @@
                 <figcaption class="note">큰 비커(바깥쪽 · 센서 B) 안에 작은 비커(안쪽 · 센서 A)를 넣고, 온도가 다른 두 액체의 온도 변화를 실시간으로 잽니다.</figcaption>
             </figure>
             <p class="th-ask">🤔 <b>두 물의 온도는 시간이 지나면서 어떤 모양으로 변할까요? 만나는 온도는 무엇에 따라 달라질까요?</b><br><span class="note">정답이 아니어도 괜찮아요. <b>"○○이 많으면(높으면) 만나는 온도는 …"</b>처럼, 무엇을 바꾸면 무엇이 달라질지 넣어 한두 줄로 써 보세요.</span></p>
-            <div data-rai-slot="problem"></div>
         </div>
-        <details class="th-purpose" data-lesson-answer="th-purpose" data-lesson-stage="purpose">
+        <div data-block="ask" data-key="problem" data-side="side"></div>
+        <details class="th-purpose" data-block="text" data-key="purpose" data-side="side" data-lesson-answer="th-purpose" data-lesson-stage="purpose">
             <summary>🎯 실험 목적 보기</summary>
             <div class="card">
                 <h2>1. 실험 목적</h2>
@@ -70,12 +62,11 @@
                 </ol>
             </div>
         </details>
-        <div class="step-next"><button data-go="theory">다음: 2. 이론 →</button></div>
     </section>
 
     <!-- ===================== 2. 이론 ===================== -->
-    <section class="step-panel" data-step="theory" hidden data-subtabs="이론 나눠 보기">
-        <div class="card" data-subtab="열평형 (중3)">
+    <section data-step="theory" hidden data-subtabs="이론 나눠 보기">
+        <div class="card" data-block="text" data-key="heat-balance" data-subtab="열평형 (중3)">
             <h2>2-1. 온도와 열평형 <span class="th-level mid">중3 기본</span></h2>
             <p>온도가 높은 물체일수록 물체를 이루는 <b>입자의 운동이 활발</b>합니다.</p>
             <p class="th-ask">🤔 <b>온도가 다른 두 물체가 맞닿으면 에너지는 어느 쪽으로 이동할까요? 그 이동은 언제 멈출까요?</b></p>
@@ -86,7 +77,7 @@
             </div>
         </div>
 
-        <div class="card" data-subtab="열량과 비열 (중3)">
+        <div class="card" data-block="text" data-key="heat-amount" data-subtab="열량과 비열 (중3)">
             <h2>2-2. 열량 보존과 이론 열평형 온도 <span class="th-level mid">중3 기본</span></h2>
             <p>질량 $m$ (g), 비열 $c$ (J/(g·°C))인 물질의 온도가 $\Delta T$ (°C)만큼 변할 때 주고받은 열량 $Q$는 다음과 같습니다.</p>
             <p class="formula">Q = c · m · ΔT</p>
@@ -99,7 +90,7 @@
             </div>
         </div>
 
-        <div class="card" data-subtab="열손실과 오차">
+        <div class="card" data-block="text" data-key="heat-loss" data-subtab="열손실과 오차">
             <h2>2-3. 왜 실제 열평형 온도는 이론값과 다를까?</h2>
             <p>교실의 비커는 완전히 단열되어 있지 않아요.</p>
             <p class="th-ask">🤔 <b>뜨거운 물이 잃은 열량이 찬물이 얻은 열량보다 크게 나왔다면, 나머지 열은 어디로 갔을까요?</b></p>
@@ -113,7 +104,7 @@
             </div>
         </div>
 
-        <div class="card" data-subtab="고2 심화">
+        <div class="card" data-block="text" data-key="advanced" data-subtab="고2 심화">
             <h2>2-4. [고2 심화] 열용량 · 열전달 속도 · 지수 감쇠 <span class="th-level high">고2 심화</span></h2>
             <p class="note">중3 기본 수업에서는 이 탭을 건너뛰어도 됩니다. 고2 심화 탐구에서는 6. 결과의 '🔬 고2 심화 분석'과 함께 다룹니다.</p>
             <div data-lesson-answer="th-adv" data-lesson-stage="theory">
@@ -124,12 +115,12 @@
                 <p>시상수 $\tau$가 작을수록(열전도도가 큰 금속 비커, 작은 열용량 등) 열평형에 빠르게 도달합니다.</p>
             </div>
         </div>
-        <div class="step-next"><button class="secondary" data-go="purpose">← 이전: 1. 목적</button><button data-go="materials">다음: 3. 준비물 →</button></div>
     </section>
 
     <!-- ===================== 3. 준비물 ===================== -->
-    <section class="step-panel" data-step="materials" hidden>
-        <div class="card warn-card">
+    <!-- 넓은 가로 화면: 왼쪽 안전 수칙 · 오른쪽 준비물 -->
+    <section data-step="materials" data-split="even" hidden>
+        <div class="card warn-card" data-block="text" data-key="safety" data-must>
             <h2>⚠️ 안전 먼저</h2>
             <ul class="text-list">
                 <li>뜨거운 물은 <b>60~75 °C</b> 정도를 권장합니다. 펄펄 끓는 물은 화상 위험이 크고 유리 비커가 깨질 수 있어요.</li>
@@ -138,7 +129,7 @@
                 <li>식용유·에탄올(심화)을 쓸 때는 불꽃에서 멀리하고, 실험 뒤 엎질러지지 않게 정리합니다.</li>
             </ul>
         </div>
-        <div class="card">
+        <div class="card" data-block="text" data-key="things" data-side="side">
             <h2>3. 준비물</h2>
             <ul class="text-list">
                 <li><b>큰 비커</b> (400~500 mL) 1개, <b>작은 비커</b> (100~200 mL) 1개</li>
@@ -148,13 +139,13 @@
                 <li>선택(변인·심화): 스티로폼 컵·뚜껑(단열), 스테인리스/알루미늄 컵(재질), 식용유(비열 비교), 유리 막대</li>
             </ul>
         </div>
-        <div class="step-next"><button class="secondary" data-go="theory">← 이전: 2. 이론</button><button data-go="procedure">다음: 4. 과정 →</button></div>
     </section>
 
     <!-- ===================== 4. 과정 ===================== -->
-    <section class="step-panel" data-step="procedure" hidden>
-        <div data-rai-slot="design"></div>
-        <div class="card">
+    <!-- 넓은 가로 화면: 왼쪽 변인 카드(더 넓게) · 오른쪽 실험 순서 -->
+    <section data-step="procedure" data-split="main-wide" hidden>
+        <div data-block="vars" data-key="vars"></div>
+        <div class="card" data-block="text" data-key="order" data-side="side" data-must>
             <h2>4. 실험 순서</h2>
             <ol class="text-list">
                 <li>위 <b>변인 카드</b>에서 우리 조가 바꿀 조건 하나와 <b>① 처음 값 → ② 바꿀 값</b>, 예상을 먼저 정합니다.</li>
@@ -166,14 +157,12 @@
                 <li>정해 둔 <b>② 바꿀 조건</b>으로 한 번 더 측정해 저장하고, <b>6. 결과</b>에서 두 회차를 비교합니다.</li>
             </ol>
         </div>
-        <div class="step-next"><button class="secondary" data-go="materials">← 이전: 3. 준비물</button><button data-go="data">다음: 5. 데이터 →</button></div>
     </section>
 
     <!-- ===================== 5. 데이터 ===================== -->
-    <section class="step-panel" data-step="data" hidden>
-        <div class="lab-split">
-        <div class="lab-main">
-        <div class="card">
+    <!-- 넓은 가로 화면: 왼쪽 조건 · 센서 연결, 오른쪽 실시간 측정(그래프). 아래에 저장한 회차 -->
+    <section data-step="data" hidden>
+        <div class="card" data-block="tool" data-key="cond">
             <h2>5-1. 회차 조건 입력</h2>
             <div class="th-form-grid">
                 <label>회차 이름
@@ -230,7 +219,7 @@
             </details>
         </div>
 
-        <div class="card">
+        <div class="card" data-block="tool" data-key="sensors">
             <h2>5-2. 무선 온도 센서 2대 연결</h2>
             <p class="note" id="sensorListNote">블루투스 센서 해석 도구에서 '열평형 실험'에 체크해 등록한 센서와 라즈베리파이 피코 환경 센서가 표시됩니다.</p>
             <div class="th-sensors">
@@ -278,9 +267,8 @@
             </div>
         </div>
 
-        </div>
-        <div class="lab-side">
-        <div class="card">
+        <!-- 실시간 그래프는 공통 그래프(js/lab-chart.js)가 그래프 자리(data-graph-spot)에 그림 -->
+        <div class="card" data-block="graph" data-key="live" data-must>
             <h2>5-3. 실시간 온도 변화 측정</h2>
             <div class="th-bar">
                 <label>기록 간격
@@ -308,7 +296,7 @@
                 <div class="th-stat" id="stEqBox"><span>열평형 상태</span><b id="stEq">측정 전</b></div>
             </div>
 
-            <div class="th-chart-box"><canvas id="liveChart"></canvas></div>
+            <div data-graph-spot></div>
             <p class="note" id="liveMsg" role="status"></p>
 
             <details>
@@ -322,25 +310,17 @@
             </details>
         </div>
 
+        <!-- 5-4 저장한 회차: 회차 목록 블록(카드 줄). 카드를 누르면 자세히 · CSV · 지우기, ⋯ 더 보기에 CSV 회차 불러오기 -->
+        <div class="card" data-block="runs" data-key="runs" id="runsList">
+            <input type="file" id="inCsvFile" accept=".csv,text/csv" hidden>
         </div>
-        </div>
-
-        <div class="card">
-            <h2>5-4. 저장한 회차 <span id="runsCnt" class="note"></span></h2>
-            <div id="runsList" class="th-runs-list"></div>
-            <div class="th-bar" style="margin-top:var(--sp-2);">
-                <button type="button" id="btnImportCsv" class="secondary">📂 CSV 회차 불러오기</button>
-                <input type="file" id="inCsvFile" accept=".csv,text/csv" hidden>
-            </div>
-            <div id="share-mount"></div>
-        </div>
-
-        <div class="step-next"><button class="secondary" data-go="procedure">← 이전: 4. 과정</button><button data-go="result">다음: 6. 결과 →</button></div>
+        <div data-block="text" data-key="share" data-side="wide" id="share-mount"></div>
     </section>
 
     <!-- ===================== 6. 결과 ===================== -->
-    <section class="step-panel" data-step="result" hidden>
-        <div class="card">
+    <!-- 넓은 가로 화면: 위에 분석 표, 그 아래 왼쪽 곡선 비교(더 넓게) · 오른쪽 예상과 결과 견주기 -->
+    <section data-step="result" data-split="main-wide" hidden>
+        <div class="card" data-block="tool" data-key="results" data-side="wide">
             <h2>6-1. 회차별 열평형 분석 표 <span class="th-level mid">중3 기본</span></h2>
             <p class="note">열량 보존(Q = c·m·ΔT)으로 계산한 <b>이론 열평형 온도</b>와 실제 센서가 잰 <b>측정한 열평형 온도</b>, 그리고 <b>잃은 열량 vs 얻은 열량</b>을 비교합니다.</p>
             <div class="th-tbl-wrap">
@@ -368,7 +348,8 @@
             <div id="repBox" class="th-rep" data-rep="tEq"></div>
         </div>
 
-        <div class="card">
+        <!-- 고르기 칸 → 그래프를 한 카드에 (그래프가 들어갈 자리는 data-graph-spot) -->
+        <div class="card" data-block="graph" data-key="curves" data-side="main" data-must>
             <h2>6-2. 회차별 온도 변화 곡선 비교</h2>
             <div class="th-bar">
                 <label>보기 모드
@@ -378,15 +359,13 @@
                     </select>
                 </label>
             </div>
-            <div class="lab-split">
-            <div class="lab-main"><div id="comparePicks" class="th-compare-picks"></div></div>
-            <div class="lab-side"><div class="th-chart-box"><canvas id="compareChart"></canvas></div></div>
-            </div>
+            <div id="comparePicks" class="th-compare-picks"></div>
+            <div data-graph-spot></div>
         </div>
 
-        <div data-rai-compare="design"></div>
+        <div data-block="compare" data-key="compare" data-side="side"></div>
 
-        <details class="th-adv" id="advPanel">
+        <details class="th-adv" id="advPanel" data-block="text" data-key="adv" data-side="wide">
             <summary>🔬 [고2 심화 분석] 열용량 보정 · 열전달 속도(ΔT/Δt) · 지수 감쇠(τ · 반감기) 펼치기</summary>
             <p class="note">고2 물리학·심화 탐구용 정량 분석입니다. 5-1에서 비커 재질과 빈 질량을 입력하면 비커 열용량 보정 이론 온도도 함께 계산됩니다.</p>
             <div class="th-tbl-wrap">
@@ -411,14 +390,12 @@
             <div id="repTauBox" class="th-rep" data-rep="tau"></div>
             <p class="note" id="advExplain">시상수 τ(타우)가 작을수록 두 물체 사이 열전달이 빨라 열평형에 빨리 도달합니다. R²가 1에 가까울수록 뉴턴의 냉각(지수 감쇠) 모델과 잘 맞습니다.</p>
         </details>
-
-        <div class="step-next"><button class="secondary" data-go="data">← 이전: 5. 데이터</button><button data-go="conclusion">다음: 7. 결론 →</button></div>
     </section>
 
     <!-- ===================== 7. 결론 ===================== -->
-    <section class="step-panel" data-step="conclusion" hidden>
-        <div data-rai-compare="design"></div>
-        <div class="card">
+    <section data-step="conclusion" hidden>
+        <div data-block="compare" data-key="compare-end"></div>
+        <div class="card" data-block="text" data-key="submit">
             <h2>📮 내는 곳은 하나예요</h2>
             <ul class="text-list cs-hide-solo">
                 <li>📊 <b>측정값(회차)</b> — 수업 중에는 5. 데이터에서 저장하거나 불러온 회차가 저절로 선생님께 전달됩니다(회차 목록에 ✅ 선생님께 보냄).</li>
@@ -430,18 +407,21 @@
                 <button type="button" class="secondary" id="btnPrint">🖨️ 이 페이지 인쇄 (표·그래프)</button>
             </div>
         </div>
-        <div id="report-ai"></div>
-        <div class="step-next"><button class="secondary" data-go="result">← 이전: 6. 결과</button></div>
+        <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js, 틀이 붙임) -->
+        <div data-block="report" data-key="report" id="report-ai"></div>
     </section>
-</div>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
 <script src="../js/pendulum-config.js"></script>
 <script src="../js/pendulum-cloud.js"></script>
 <script src="../js/lab-store.js"></script>
 <script src="../js/class-cloud.js"></script>
 <script src="../js/class-share.js"></script>
 <script src="../js/report-ai.js"></script>
+<script src="../js/kit/popup.js"></script>
+<script src="../js/kit/runs.js"></script>
+<script src="../js/kit/frame.js"></script>
+<script src="../js/kit/blocks.js"></script>
 <script src="../js/ble-help.js"></script>
 <script src="../js/ble-decode.js"></script>
 <script src="../js/pico-ble.js"></script>

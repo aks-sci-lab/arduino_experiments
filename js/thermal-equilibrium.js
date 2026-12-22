@@ -1,6 +1,8 @@
 // 열평형 실험 화면 (projects/thermal-equilibrium.html)
 // 7단계 + 가설연역 6단계 (flows: true), 중3 기본 + 고2 심화 탐구
 // 무선 센서 2대(센서 A 작은 비커 · 센서 B 큰 비커) — 해석 도구 등록 센서 + 라즈베리파이 피코 환경 센서 + 표준 BLE/Vernier + 시뮬레이션
+// 뼈대(머리 한 줄 · 단계 탭 · 이전/다음 단추 · 두 칸)는 실험 틀(js/kit/frame.js)이 그림. 그래프 둘은 그래프 칸 블록(공통 그래프 js/lab-chart.js),
+// 5-4 저장한 회차는 회차 목록 블록(js/kit/runs.js). 맨 아래 '초기화'에서 LabKit.frame 을 부름 (docs/kit.md)
 (function () {
     'use strict';
     const M = window.ThermalMath;
@@ -35,7 +37,9 @@
         comparePicked: {}
     };
 
-    let share = null, steps = null, liveChart = null, compareChart = null;
+    let share = null, lab = null;   // lab = 실험 틀 (맨 아래 초기화에서 LabKit.frame 이 돌려줌)
+    // 블록이 돌려준 것(그래프 칸 · 회차 목록). 틀이 서기 전(단계 탭이 처음 화면을 고르는 때)에는 null — 틀이 선 뒤 다시 그림
+    const part = key => { const b = lab && lab.block(key); return b ? b.part : null; };
 
     function loadState() {
         try {
@@ -233,54 +237,25 @@
     }
 
     // ---------- 실시간 측정 & 그래프 ----------
-    function initCharts() {
-        if (typeof window.Chart !== 'function') return;
-        const liveCtx = $('liveChart').getContext('2d');
-        liveChart = new window.Chart(liveCtx, {
-            type: 'line',
-            data: {
-                datasets: [
-                    { label: '🔴 작은 비커 T₁ (°C)', data: [], borderColor: '#e53935', backgroundColor: 'rgba(229,57,53,.1)', borderWidth: 2.4, pointRadius: 2, tension: 0.15 },
-                    { label: '🔵 큰 비커 T₂ (°C)', data: [], borderColor: '#1e88e5', backgroundColor: 'rgba(30,136,229,.1)', borderWidth: 2.4, pointRadius: 2, tension: 0.15 },
-                    { label: '이론 열평형 T_이론', data: [], borderColor: '#2e7d32', borderDash: [6, 5], borderWidth: 1.8, pointRadius: 0, fill: false }
-                ]
-            },
-            options: {
-                responsive: true, maintainAspectRatio: false, animation: false,
-                scales: {
-                    x: { type: 'linear', title: { display: true, text: '시간 (s)' } },
-                    y: { title: { display: true, text: '온도 (°C)' } }
-                }
-            }
-        });
-
-        const cmpCtx = $('compareChart').getContext('2d');
-        compareChart = new window.Chart(cmpCtx, {
-            type: 'line',
-            data: { datasets: [] },
-            options: {
-                responsive: true, maintainAspectRatio: false, animation: false,
-                scales: {
-                    x: { type: 'linear', title: { display: true, text: '시간 (s)' } },
-                    y: { title: { display: true, text: '온도 (°C)' } }
-                }
-            }
-        });
-    }
-
+    // 공통 그래프(js/lab-chart.js)로 그림 — 5-3 카드의 그래프 칸 블록(이름표 live)
     function updateLiveChart() {
-        if (!liveChart) return;
+        const g = part('live');
+        if (!g) return;
         const pts = state.live.samples;
-        liveChart.data.datasets[0].data = pts.map(p => ({ x: p.t, y: p.t1 }));
-        liveChart.data.datasets[1].data = pts.map(p => ({ x: p.t, y: p.t2 }));
-        if (pts.length >= 1) {
+        const series = [
+            { label: '작은 비커 T₁', color: '#e53935', width: 2.4, dots: 2, pts: pts.map(p => ({ x: p.t, y: p.t1 })) },
+            { label: '큰 비커 T₂', color: '#1e88e5', width: 2.4, dots: 2, pts: pts.map(p => ({ x: p.t, y: p.t2 })) }
+        ];
+        if (pts.length) {
             const a = M.analyzeRun(pts, readMeta());
             const tMax = Math.max(10, pts[pts.length - 1].t);
-            liveChart.data.datasets[2].data = a.tTheory != null ? [{ x: 0, y: a.tTheory }, { x: tMax, y: a.tTheory }] : [];
-        } else {
-            liveChart.data.datasets[2].data = [];
+            if (a.tTheory != null) series.push({ label: '이론 열평형 T_이론', color: '#2e7d32', width: 1.8, dash: [6, 5], tip: false, pts: [{ x: 0, y: a.tTheory }, { x: tMax, y: a.tTheory }] });
         }
-        liveChart.update('none');
+        g.draw({
+            x: { label: '시간 (s)', zero: true }, y: { label: '온도 (°C)' }, series, legend: true,
+            empty: '▶ 측정 시작을 누르면 두 온도 곡선이 여기에 그려져요.', title: '실시간 온도 변화', file: '열평형-실시간',
+            tip: (p, sr) => sr.label + ' · ' + fmt(p.x, 1) + ' s, ' + fmt(p.y, 2) + ' °C'
+        });
     }
 
     function updateLiveStats() {
@@ -457,34 +432,73 @@
             return r;
         }, () => { sendRun.busy = false; sendRun.err = '인터넷 연결을 확인하세요.'; renderRuns(); });
     }
-    function sentLine(r) {
-        if (!IN_CLASS) return '';
-        const s = state.sent && state.sent['r' + r.no];
-        if (s && s.sig === runSig(r)) {
-            const d = new Date(s.at);
-            return '<div class="th-sent ok" data-sent="ok">✅ 선생님께 보냄 (' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ')</div>';
+    function isSent(r) { const x = state.sent && state.sent['r' + r.no]; return !!(x && x.sig === runSig(r)); }
+    // 보냄 표시는 머리 한 줄의 '보내기 상태' 자리에 (수업으로 들어온 화면에서만 글이 생김)
+    function renderSent() {
+        const el = $('sentLine'); if (!el) return;
+        el.textContent = '';
+        if (!IN_CLASS || !state.runs.length) return;
+        const unsent = state.runs.filter(r => !isSent(r)).length;
+        const say = (cls, sent, text) => { const sp = document.createElement('span'); sp.className = 'th-sent' + (cls ? ' ' + cls : ''); if (sent) sp.dataset.sent = sent; sp.textContent = text; el.appendChild(sp); };
+        if (sendRun.busy) say('', 'busy', '📤 선생님께 보내는 중…');
+        else if (!unsent) say('ok', 'ok', '✅ 선생님께 보냄 · 내 회차 ' + state.runs.length + '개');
+        else {
+            say('err', 'no', '⚠ 회차 ' + unsent + '개를 아직 못 보냈어요' + (sendRun.err ? ' — ' + sendRun.err : ''));
+            const b = document.createElement('button'); b.type = 'button'; b.id = 'btnResend'; b.className = 'secondary'; b.textContent = '📤 다시 보내기'; el.appendChild(b);
         }
-        if (sendRun.busy) return '<div class="th-sent" data-sent="busy">📤 선생님께 보내는 중…</div>';
-        return '<div class="th-sent err" data-sent="no">⚠ 아직 선생님께 못 보냈어요' + (sendRun.err ? ' — ' + esc(sendRun.err) : '') + '</div>';
     }
 
+    // ---------- 5-4 저장한 회차 (회차 목록 블록: 카드 줄 → 누르면 자세히 · CSV · 지우기) ----------
+    function removeRuns(list) {
+        const gone = list.slice();
+        gone.forEach(r => { delete state.sent['r' + r.no]; });
+        state.runs = state.runs.filter(r => gone.indexOf(r) < 0);
+        saveState(); renderRuns(); renderResults(); sendToTeacher();
+        // ↶ 되돌리기: 지운 회차를 제자리(번호 순)에 되살리고 선생님께도 다시 보냄(보냄 표시는 다시 보내기가 끝나야 붙음).
+        // 그 사이 같은 번호의 새 회차가 생겼으면 새 번호로
+        return () => {
+            gone.forEach(r => { if (state.runs.some(x => x.no === r.no)) r.no = nextRunNo(); state.runs.push(r); });
+            state.runs.sort((a, b) => a.no - b.no);
+            saveState(); renderRuns(); renderResults(); sendToTeacher();
+        };
+    }
+    function condText(m) { return M.liquidOf(m.liquid1).name + ' ' + m.m1 + 'g : ' + M.liquidOf(m.liquid2).name + ' ' + m.m2 + 'g'; }
+    const RUNS_BLOCK = {
+        title: '5-4. 저장한 회차',
+        empty: '아직 저장한 회차가 없습니다. 위에서 측정한 뒤 💾 이 회차 저장을 누르세요.',
+        name: r => r.title || ('회차 ' + r.no),
+        card: r => {
+            const a = M.analyzeRun(r.samples, r.meta), flags = [];
+            if (!a.reached) flags.push('미도달');
+            if (IN_CLASS && !sendRun.busy && !isSent(r)) flags.push('⚠ 아직 못 보냄');
+            return { value: fmt(a.tEq, 1), unit: '°C', flag: flags.join(' · ') };
+        },
+        detail: r => {
+            const a = M.analyzeRun(r.samples, r.meta), rows = [
+                ['조건 (작은 : 큰)', condText(r.meta)],
+                ['비커·단열 메모', memoOf(r.meta)],
+                ['처음 T₁ / T₂', fmt(a.t1_0, 1) + ' / ' + fmt(a.t2_0, 1) + ' °C'],
+                ['측정한 열평형 온도', fmt(a.tEq, 2) + ' °C' + (a.reached ? '' : ' (미도달)')],
+                ['이론 열평형 온도', fmt(a.tTheory, 2) + ' °C'],
+                ['도달 시간', a.eqTime != null ? a.eqTime.toFixed(1) + ' s' : '미도달'],
+                ['기록 점 수', a.n + '개']
+            ];
+            if (IN_CLASS) {
+                const x = state.sent['r' + r.no], d = isSent(r) ? new Date(x.at) : null;
+                rows.push(['선생님께', d ? '✅ 보냄 (' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ')' : sendRun.busy ? '📤 보내는 중…' : '⚠ 아직 못 보냄']);
+            }
+            return rows;
+        },
+        // 회차 하나의 시간 – 온도 기록을 CSV 로 (다른 기기에서 '📂 CSV 회차 불러오기'로 다시 읽는 모양)
+        actions: [{ label: '⬇ CSV 저장', run: r => { window.LabKit.csv.save('thermal-' + r.no, M.runToCsv(r)); window.LabKit.notice('CSV 파일로 내려받았어요'); } }],
+        onDelete: r => removeRuns([r]),
+        onClear: () => removeRuns(state.runs.slice()),
+        more: [{ label: '📂 CSV 회차 불러오기', detail: '다른 기기에서 ⬇ CSV 저장으로 내려받은 파일', run: () => $('inCsvFile').click() }]
+    };
     function renderRuns() {
-        const cnt = state.runs.length;
-        $('runsCnt').textContent = cnt ? '(' + cnt + '회차)' : '';
-        if (!cnt) {
-            $('runsList').innerHTML = '<p class="note">아직 저장한 회차가 없습니다. 위에서 측정한 뒤 💾 이 회차 저장을 누르세요.</p>';
-            return;
-        }
-        const unsent = IN_CLASS && !sendRun.busy && state.runs.some(r => { const s = state.sent['r' + r.no]; return !s || s.sig !== runSig(r); });
-        $('runsList').innerHTML = state.runs.slice().reverse().map(r => {
-            const a = M.analyzeRun(r.samples, r.meta);
-            return '<div class="th-run-item"><div><b>' + esc(r.title) + '</b><div class="meta">' +
-                esc(M.liquidOf(r.meta.liquid1).name) + ' ' + r.meta.m1 + 'g : ' + esc(M.liquidOf(r.meta.liquid2).name) + ' ' + r.meta.m2 + 'g · ' +
-                '열평형 <b>' + fmt(a.tEq, 1) + ' °C</b> (이론 ' + fmt(a.tTheory, 1) + ' °C) · 점 ' + a.n + '개</div>' + sentLine(r) + '</div>' +
-                '<div class="th-bar" style="margin:0;">' +
-                '<button type="button" class="secondary" data-csv="' + r.no + '">⬇ CSV</button>' +
-                '<button type="button" class="danger" data-del="' + r.no + '">🗑</button></div></div>';
-        }).join('') + (unsent ? '<div class="th-bar"><button type="button" id="btnResend">📤 선생님께 다시 보내기</button></div>' : '');
+        const list = part('runs');
+        if (list) list.set(state.runs);
+        renderSent();
     }
 
     // ---------- 같은 조건 반복 · '차이가 오차보다 큰가요?' (6-1 열평형 온도, 6-3 심화 τ) ----------
@@ -549,7 +563,7 @@
             $('repBox').innerHTML = '';
             $('repTauBox').innerHTML = '';
             $('comparePicks').innerHTML = '';
-            if (compareChart) { compareChart.data.datasets = []; compareChart.update('none'); }
+            renderCompareChart();
             return;
         }
 
@@ -602,35 +616,28 @@
         renderCompareChart();
     }
 
+    // 공통 그래프(js/lab-chart.js)로 그림 — 6-2 카드의 그래프 칸 블록(이름표 curves). 같은 회차의 T₁ 은 실선, T₂ 는 점선
     function renderCompareChart() {
-        if (!compareChart) return;
+        const g = part('curves');
+        if (!g) return;
         const mode = $('selCompareMode').value || 'temps';
         const picked = allRuns().filter(r => state.comparePicked[r._key]);
-        const datasets = [];
+        const series = [];
         picked.forEach((r, idx) => {
-            const col = COLORS[idx % COLORS.length];
+            const col = COLORS[idx % COLORS.length], S = r.samples || [];
             if (mode === 'diff') {
-                datasets.push({
-                    label: r.title + ' |T₁−T₂|',
-                    data: (r.samples || []).map(p => ({ x: p.t, y: Math.abs(p.t1 - p.t2) })),
-                    borderColor: col, borderWidth: 2.2, pointRadius: 1.5, tension: 0.15
-                });
+                series.push({ label: r.title + ' |T₁−T₂|', color: col, width: 2.2, pts: S.map(p => ({ x: p.t, y: Math.abs(p.t1 - p.t2) })) });
             } else {
-                datasets.push({
-                    label: r.title + ' T₁(작은)',
-                    data: (r.samples || []).map(p => ({ x: p.t, y: p.t1 })),
-                    borderColor: col, borderWidth: 2.2, pointRadius: 1.5, tension: 0.15
-                });
-                datasets.push({
-                    label: r.title + ' T₂(큰)',
-                    data: (r.samples || []).map(p => ({ x: p.t, y: p.t2 })),
-                    borderColor: col, borderDash: [5, 4], borderWidth: 2, pointRadius: 1.5, tension: 0.15
-                });
+                series.push({ label: r.title + ' T₁(작은)', color: col, width: 2.2, pts: S.map(p => ({ x: p.t, y: p.t1 })) });
+                series.push({ label: r.title + ' T₂(큰)', color: col, width: 2, dash: [5, 4], pts: S.map(p => ({ x: p.t, y: p.t2 })) });
             }
         });
-        compareChart.options.scales.y.title.text = mode === 'diff' ? '온도 차 |T₁ − T₂| (°C)' : '온도 (°C)';
-        compareChart.data.datasets = datasets;
-        compareChart.update('none');
+        g.draw({
+            x: { label: '시간 (s)', zero: true }, y: { label: mode === 'diff' ? '온도 차 |T₁ − T₂| (°C)' : '온도 (°C)', zero: mode === 'diff' },
+            series, legend: true, empty: '회차를 저장하고 위에서 고르면 온도 곡선을 견줘 볼 수 있어요.',
+            title: '회차별 온도 변화 곡선', file: '열평형-곡선-비교',
+            tip: (p, sr) => sr.label + ' · ' + fmt(p.x, 1) + ' s, ' + fmt(p.y, 2) + ' °C'
+        });
     }
 
     // ---------- 변인 카드 & 보고서 AI (7단계 + 가설연역 6단계) ----------
@@ -693,8 +700,9 @@
             else startRecording();
         });
         $('btnSaveRun').addEventListener('click', saveCurrentRun);
-        $('btnClearLive').addEventListener('click', () => {
-            if (state.live.samples.length && !confirm('현재 측정 기록을 지울까요?')) return;
+        $('btnClearLive').addEventListener('click', async () => {
+            const n = state.live.samples.length;
+            if (n && !(await window.LabKit.confirm('지금 측정 기록을 지울까요?', { text: '저장하지 않은 기록 점 ' + n + '개가 사라져요.', ok: '기록 지우기', danger: true }))) return;
             clearLive();
         });
         $('btnAddMarker').addEventListener('click', () => {
@@ -712,34 +720,9 @@
             $('inManT').value = String(t + 10);
         });
 
-        $('runsList').addEventListener('click', e => {
-            const del = e.target.closest('[data-del]');
-            if (del) {
-                const no = Number(del.dataset.del);
-                if (!confirm('회차 ' + no + '을(를) 지울까요?')) return;
-                state.runs = state.runs.filter(r => r.no !== no);
-                saveState(); renderRuns(); renderResults();
-                sendToTeacher();
-                return;
-            }
-            if (e.target.closest('#btnResend')) {
-                sendToTeacher(true);
-                return;
-            }
-            const csv = e.target.closest('[data-csv]');
-            if (csv) {
-                const run = state.runs.find(r => r.no === Number(csv.dataset.csv));
-                if (!run) return;
-                const blob = new Blob([M.runToCsv(run)], { type: 'text/csv;charset=utf-8' });
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = 'thermal-' + run.no + '.csv';
-                document.body.appendChild(a); a.click();
-                setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-            }
-        });
+        // 다시 보내기 단추는 머리의 보내기 상태 자리에 생김 (renderSent)
+        document.addEventListener('click', e => { if (e.target && e.target.id === 'btnResend') sendToTeacher(true); });
 
-        $('btnImportCsv').addEventListener('click', () => $('inCsvFile').click());
         $('inCsvFile').addEventListener('change', e => {
             const f = e.target.files && e.target.files[0];
             if (!f) return;
@@ -773,29 +756,23 @@
 
     function onStep(step) {
         state.tab = step;
-        if (share) share.stepChanged();
+        if (lab && lab.share) lab.share.stepChanged();
         if (step === 'result') renderResults();
     }
 
     // ---------- 초기화 ----------
     loadState();
     populateSimPresets();
-    initCharts();
     bindEvents();
-    renderRuns();
-    renderResults();
-    updateSlotUi('A');
-    updateSlotUi('B');
 
-    const urlProfile = new URLSearchParams(location.search).get('profile') || '';
-    refreshSensorOptions(urlProfile);
-
-    if (window.ClassShare) {
-        share = ClassShare.init({
-            exp: 'thermal',
-            barMount: '#class-bar-mount',
+    // 실험 틀: 머리 · 단계 탭 · 두 칸을 그리고, 수업 연결 → 단계 탭 → 보고서를 예전과 같은 순서로 붙임
+    lab = window.LabKit.frame({
+        exp: 'thermal',
+        steps: { key: 'thermal-eq', flows: true, onShow: onStep },
+        blocks: { runs: RUNS_BLOCK },
+        share: {
             shareMount: '#share-mount',
-            csvHint: '5-4 저장한 회차 → ⬇ CSV',
+            csvHint: '5-4 저장한 회차 → 회차 카드 → ⬇ CSV 저장',
             autoSendOnSave: IN_CLASS,   // 수업이면 회차를 저장·불러오기·지울 때 저절로 보냄
             store: { load: () => state.share, save: o => { state.share = o; saveState(); } },
             getItems: () => M.buildItems(state.runs),
@@ -809,16 +786,8 @@
             pollWhen: () => ['data', 'result', 'conclusion'].includes(state.tab),
             incomingCount: () => Object.keys(state.ext || {}).length,
             clearIncoming: () => { state.ext = {}; saveState(); renderResults(); }
-        });
-    }
-
-    steps = window.LabUI && LabUI.initSteps({ key: 'thermal-eq', onShow: onStep, flows: true });
-    if (window.LabUI && LabUI.autoSubtabs) LabUI.autoSubtabs();
-
-    if (window.ReportAI) {
-        ReportAI.init({
-            exp: 'thermal',
-            mount: '#report-ai',
+        },
+        report: {
             contextFrom: '#resTable, #resSummary, #advTable',
             sections: [
                 { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '두 물의 온도는 어떻게 변하고, 만나는 온도는 무엇에 따라 달라질까? 예: "○○이 많으면(높으면) 만나는 온도는 …" 처럼 한두 줄로.' },
@@ -850,8 +819,21 @@
                     '열손실(주변 공기·비커 열용량·증발)이 결과에 미친 영향과 개선 방법을 제안하세요.'
                 ] }
             ]
-        });
-    }
+        }
+    });
+    share = lab.share;
+    { const sl = document.createElement('span'); sl.id = 'sentLine'; sl.setAttribute('role', 'status'); lab.slot('status').appendChild(sl); }
+    // 그래프 칸의 캔버스에 예전 이름을 그대로 (화면 읽기 프로그램 · 시험이 찾는 이름)
+    { const lv = part('live'), cv = part('curves'); if (lv) { lv.canvas.id = 'liveChart'; lv.canvas.setAttribute('aria-label', '실시간 온도 변화 그래프'); } if (cv) { cv.canvas.id = 'compareChart'; cv.canvas.setAttribute('aria-label', '회차별 온도 변화 곡선 그래프'); } }
+
+    renderRuns();
+    renderResults();
+    updateLiveChart();
+    updateSlotUi('A');
+    updateSlotUi('B');
+
+    const urlProfile = new URLSearchParams(location.search).get('profile') || '';
+    refreshSensorOptions(urlProfile);
 
     // 시험·디버깅용 접근
     window.__thermalLab = {
@@ -862,6 +844,7 @@
         startRecording,
         stopRecording,
         saveCurrentRun,
-        renderResults
+        renderResults,
+        lab
     };
 })();

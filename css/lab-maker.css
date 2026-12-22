@@ -1,4 +1,10 @@
 /* 블록 실험 제작기 화면 (projects/lab-maker.html) — lab-base.css 변수만 사용, 375px·44px 준수 */
+/* 페이지 여백 · 카드: .wrap · .card 는 공통 파일에 모양이 없어 페이지마다 정한다. 아래 여백은 왼쪽 아래에 떠 있는 ✏️ 편집 단추가 마지막 줄을 가리지 않을 만큼 */
+.lm-page{max-width:var(--w-step,860px);margin:0 auto;padding:var(--sp-3,12px) var(--sp-3,12px) 80px}
+.lm-page > .back{display:inline-flex;align-items:center;min-height:var(--tap,44px)}
+[data-mpane] > .card,[data-mpane] > .lm-grid > .card{min-width:0;background:var(--c-card,#fff);border-radius:var(--r-card,10px);padding:var(--sp-3,12px) var(--sp-4,16px);box-shadow:var(--shadow,0 2px 6px rgba(0,0,0,.08))}
+[data-mpane] .card > h2{margin:0 0 var(--sp-2,8px);font-size:var(--fs-h2,1.125rem)}
+@media(min-width:640px){.lm-page{padding-left:var(--sp-5,24px);padding-right:var(--sp-5,24px)}}
 .lm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
 .lm-head h1{margin:0;font-size:1.3rem}
 .lm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}

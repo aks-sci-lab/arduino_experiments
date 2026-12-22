@@ -25,7 +25,8 @@ const shot = async (page, dev, name) => {
 const BODY = `<style>.t-card{background:var(--c-card);border:1px solid var(--c-line);border-radius:14px;padding:12px 16px;margin:12px 0}</style>
 <section class="t-card"><div id="runs"></div></section>`;
 
-// o: { n(처음 회차 수, 기본 5), other(마지막 회차는 같은 조 다른 기기 것 — 지울 수 없음), noCsv, noClear, lateFill(만든 뒤에 채움), csvMine(CSV 에는 내 회차만) }
+// o: { n(처음 회차 수, 기본 5), other(마지막 회차는 같은 조 다른 기기 것 — 지울 수 없음), noCsv, noClear, lateFill(만든 뒤에 채움), csvMine(CSV 에는 내 회차만),
+//      actions(자세히 팝업에 화면이 더한 단추 '⬇ CSV 저장' — 이름이 없는 것은 빠짐) }
 const setup = (page, o) => page.evaluate(o => {
     const seed = [[20, 31.2], [20, 29.8], [20, 30.5], [40, 17.9], [40, 18.6]];
     const mk = (i, temp, t) => ({ id: 'r' + i, temp, t, mine: true });
@@ -55,6 +56,7 @@ const setup = (page, o) => page.evaluate(o => {
         },
     };
     if (o.csvMine && opt.csv) opt.csv.items = () => window.__runs.filter(r => r.mine);
+    if (o.actions) opt.actions = [{ label: '⬇ CSV 저장', run: (r, i) => { window.__calls.push('action ' + i + ' ' + r.id); } }, { label: '', run: () => { window.__calls.push('no'); } }, { label: '할 일 없음' }];
     if (!o.lateFill) opt.items = window.__runs;
     window.__list = window.LabKit.runs(document.getElementById('runs'), opt);
     // 내려받기를 가로채 파일 이름과 내용을 적어 둠 (진짜 파일은 만들지 않음)
@@ -224,6 +226,38 @@ test('지울 수 없는 회차(같은 조 다른 기기 것)는 지우기 단추
         assert.ok((await items(page)).includes('회차 모두 지우기 (꺼짐)'), '지울 수 있는 것이 없으면 꺼짐');
         await page.keyboard.press('Escape');
         await K.gone(page);
+        assert.deepEqual(errors, []);
+    } finally { await ctx.close(); }
+});
+
+test('자세히 팝업에 화면이 더한 단추(actions): 지우기와 닫기 사이에 놓이고 · 누르면 그 회차로 일을 하고 닫힘 · 지울 수 없는 회차에도 있음 · 폰에서는 닫기를 아래 줄에', { skip: SKIP, timeout: 60000 }, async () => {
+    const { ctx, page, errors } = await open('phone', { other: true, actions: true });
+    try {
+        const names = () => page.evaluate(() => Array.from(document.querySelectorAll('.kit-actions .kit-btn')).map(b => b.textContent));
+        await page.locator('.kit-run').nth(1).click();
+        await K.shown(page);
+        assert.deepEqual(await names(), ['이 회차 지우기', '⬇ CSV 저장', '닫기'], '이름과 할 일이 다 있는 것만');
+        // 폰: 단추 셋을 한 줄에 두면 글이 두 줄로 꺾임 → 앞의 둘이 한 줄, '닫기' 는 아래 줄에 넓게. 글은 모두 한 줄
+        const row = await page.evaluate(() => {
+            const els = Array.from(document.querySelectorAll('.kit-actions .kit-btn')), bs = els.map(b => b.getBoundingClientRect()), d = document.documentElement;
+            const lines = b => { const r = document.createRange(); r.selectNodeContents(b); return new Set(Array.from(r.getClientRects()).map(x => Math.round(x.top))).size; };
+            return { topSame: Math.abs(bs[0].top - bs[1].top) < 1, lastBelow: bs[2].top >= bs[0].bottom, lastWide: bs[2].width > bs[0].width + bs[1].width, minH: Math.min(...bs.map(b => b.height)),
+                right: Math.max(...bs.map(b => b.right)), vw: d.clientWidth, hOver: d.scrollWidth - d.clientWidth, lines: els.map(lines) };
+        });
+        assert.ok(row.topSame && row.lastBelow && row.lastWide, '앞의 둘은 한 줄 · 닫기는 아래 줄에 넓게: ' + JSON.stringify(row));
+        assert.ok(row.minH >= 44 && row.right <= row.vw && row.hOver === 0, '44px 이상 · 넘치지 않음: ' + JSON.stringify(row));
+        assert.deepEqual(row.lines, [1, 1, 1], '단추 글이 두 줄로 꺾이지 않음');
+        await page.locator('.kit-btn', { hasText: 'CSV 저장' }).click();
+        await K.gone(page);
+        assert.deepEqual(await page.evaluate(() => window.__calls), ['action 1 r2'], '그 회차와 자리를 넘겨 부름 (지우지 않음)');
+        assert.equal((await cards(page)).length, 5);
+        // 지울 수 없는 회차: 지우기는 없고 더한 단추는 있음
+        await page.locator('.kit-run').nth(4).click();
+        await K.shown(page);
+        assert.deepEqual(await names(), ['⬇ CSV 저장', '닫기']);
+        await page.locator('.kit-btn', { hasText: '닫기' }).click();
+        await K.gone(page);
+        assert.deepEqual(await page.evaluate(() => window.__calls), ['action 1 r2'], '닫기는 아무 일도 하지 않음');
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
 });

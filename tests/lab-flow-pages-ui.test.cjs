@@ -69,7 +69,11 @@ test('진행 방법 PR 2: 보고서 실험 7개 가설연역 + 가설·판정 �
             await P.click('nav.steps button[data-step="hypothesis"]');
             await P.waitForSelector('.step-panel[data-step="theory"] .rai-inline[data-sec="hypothesis"]:not([hidden])');
             await P.fill('.rai-inline[data-sec="hypothesis"] textarea', '만약 A 를 늘리면 B 가 커질 것이다.');
-            assert.equal(await P.isVisible('.step-panel[data-step="purpose"] .rai-inline[data-sec="problem"]'), false, name + ' 다른 단계 칸은 그 단계에서만');
+            // 다른 단계 칸은 그 단계에서만. 넓은 가로 화면에서 ① + ② 를 한 화면에 보이는 실험(단계 합치기, 2026-12-22 — 진자)은 ① 의 칸이 함께 보임
+            const joined = await P.evaluate(() => { const l = (document.querySelector('[data-lab]') || {})._kitFrame, j = l && l.joined ? l.joined() : null; return j ? j.join('+') : ''; });
+            assert.equal(joined, name === 'pendulum-report' ? 'purpose+theory' : '', name + ' 함께 보이는 단계');
+            assert.equal(await P.isVisible('.step-panel[data-step="purpose"] .rai-inline[data-sec="problem"]'), !!joined, name + ' 다른 단계 칸은 그 단계에서만');
+            assert.equal(await P.isVisible('.rai-inline[data-sec="verdict"]'), false, name + ' ⑥ 의 칸은 ⑥ 에서만');
             // ⑥ 보고서 AI: 가설연역 항목, 같은 글
             await pickVars(P);   // ③ 탐구 설계 변인 카드 '골라야 다음' (말루스는 카드 없음)
             await P.click('nav.steps button[data-step="conclude"]');
