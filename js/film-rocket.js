@@ -512,7 +512,7 @@
         if (PAST || !CLASS || (!PRESENT && !st.team)) return false;
         if (!following()) {
             followClass();
-            if (st.screen === 'wait' || st.screen === 'sent' || st.forced) { st.forced = false; show(st.lastReal && SCREENS[st.lastReal] ? resumeId(st.lastReal) : backTarget(), { back: true }); return true; }
+            if (st.screen === 'wait' || st.screen === 'sent' || st.forced) { st.forced = false; show(st.lastReal && st.lastReal !== 'enter' && SCREENS[st.lastReal] ? resumeId(st.lastReal) : backTarget(), { back: true }); return true; }   // 팀이 있으면 이름 화면으로는 돌아가지 않음
             return false;
         }
         if (busy()) { renderTop(); return true; }
@@ -946,6 +946,8 @@
                 if (r.ok) {
                     if (r.again) alert('이 폰은 이미 ‘' + r.name + '’ 팀이에요. 그 팀으로 이어서 해요.');
                     else if (r.takeover) alert('🔁 선생님이 넘겨 준 ‘' + r.name + '’ 팀 자리로 이어서 해요.' + (r.prev ? ' 점수·측정도 이어 받았어요.' : ''));
+                    // 설명 중에 들어온 팀도 '하던 곳'은 첫 화면으로 기억 (안 그러면 이름 화면이 남아, 선생님이 설명을 닫을 때 이름 화면으로 돌아갔음)
+                    st.lastReal = 'think-intro';
                     show('think-intro'); if (following()) followApply(); return;
                 }
                 if (isNetErr(r)) {   // 인터넷이 끊김 → 폰에 저장하고 진행, 연결되면 다시 입장
@@ -2165,7 +2167,7 @@
 
     // ---------- 시작 ----------
     initShare();
-    var startScreen = PRESENT ? 'think-intro' : PAST ? 'enter' : st.team ? (st.screen === 'wait' || st.screen === 'sent' ? (st.lastReal || 'think-intro') : st.screen) : 'enter';   // 지난 기록은 먼저 요약(우리 팀·결과 카드·그래프)
+    var startScreen = PRESENT ? 'think-intro' : PAST ? 'enter' : st.team ? (st.screen === 'wait' || st.screen === 'sent' ? (st.lastReal && st.lastReal !== 'enter' ? st.lastReal : 'think-intro') : st.screen) : 'enter';   // 지난 기록은 먼저 요약(우리 팀·결과 카드·그래프)
     if (startScreen !== 'enter' && /measure$/.test(startScreen)) startScreen = startScreen.replace(/measure$/, 'cond');   // 카메라 화면 가운데서 새로고침했으면 조건 화면부터
     st.lastScreen = st.screen;
     show(startScreen === 'enter' && st.team ? 'enter' : startScreen, { back: true });
