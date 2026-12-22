@@ -101,6 +101,7 @@ LabKit.drag(판, {
 ```js
 var list = LabKit.runs(document.getElementById('runs'), {
     title: '저장한 회차',
+    noun: '회차',                                  // 한 줄을 부르는 말 (안 주면 '회차'). '시료' 로 주면 단추 · 알림이 '이 시료 지우기', '시료 3개를 모두 지울까요?'
     empty: '아직 저장한 회차가 없어요. 위에서 시간을 재면 여기에 쌓여요.',
     name: (r, i) => (i + 1) + '회차',
     card: r => ({ sub: r.temp + ' °C', value: r.t.toFixed(2), unit: 's', flag: r.mixed ? '⚠ 함께 바뀜' : '' }),
@@ -119,7 +120,8 @@ list.set(runs);   // 회차가 바뀔 때마다
 - **회차 하나 지우기는 묻지 않는다.** `onDelete` · `onClear` 가 지운 뒤 '되살리는 함수'를 돌려주면 알림에 '↶ 되돌리기'가 붙는다(`false` 를 돌려주면 지우지 않은 것으로 봄).
 - **'회차 모두 지우기'만 한 번 묻는다**(빨간 확인 '회차 N개를 모두 지울까요?', N 은 지울 수 있는 회차 수). 잘못 누르면 잃는 것이 많고 되돌리기 알림은 6초 뒤 사라지기 때문이다. '모두 지우기'를 누른 뒤에야 `onClear` 를 부른다.
 - 새 회차가 늘면 그 카드를 잠깐 물들이고 끝으로 밀어 보여 준다. 처음 채울 때(만들 때 `items` 로 주거나 첫 `set`)는 조용히.
-- `card` 는 `{ sub, value, unit, flag }` — 윗줄은 '이름 · sub', 큰 글씨는 값. `detail` 은 `[이름, 값]` 줄들.
+- `card` 는 `{ sub, value, unit, flag, dot }` — 윗줄은 '이름 · sub', 큰 글씨는 값. `dot` 에 색(`'rgb(80,200,255)'`)을 주면 값 앞에 그 색의 점을 찍는다(양자점 실험: 그 시료의 형광 색. 색은 꾸밈이라 화면 읽기 프로그램은 읽지 않음 — 뜻은 값과 `flag` 에 글로). `detail` 은 `[이름, 값]` 줄들.
+- **한 줄을 부르는 말**(`noun`): 회차가 아닌 것을 쌓는 실험은 `noun: '시료'` 처럼 준다. 기본 제목('저장한 시료') · 기본 이름('시료 1') · 빈 목록 글 · '이 시료 지우기' · '시료 모두 지우기' · 알림 글이 모두 그 말로 바뀐다(조사 을/를 · 이/가 는 부품이 맞춤).
 - 자세히 팝업의 단추는 '이 회차 지우기'(지울 수 있을 때) · `actions` 로 더한 단추 · '닫기' 순서다. `actions` 는 그 회차 하나로 하는 일에만 쓴다(열평형 실험의 '⬇ CSV 저장' — 회차마다 시간 기록이 따로 있음). 누르면 팝업을 닫고 `run(회차, 자리)` 를 부른다. 단추가 셋이 되면 폰에서는 '닫기' 가 아래 줄로 내려간다(글이 두 줄로 꺾이지 않게).
 - 더 보기에는 준 것만 나온다: `more` 의 줄, `csv.onImport` 가 있으면 'CSV 파일 불러오기', `csv.columns` 가 있으면 'CSV 파일로 내려받기', `onClear` 가 있으면 '회차 모두 지우기'.
 - CSV 에는 목록의 회차가 모두 담긴다. 일부만 담으려면 `csv.items: () => 내려받을 회차들` (같은 조 다른 기기에서 받은 회차는 빼는 등 — 다시 불러올 때 내 회차로 겹쳐 들어가지 않게).
@@ -172,6 +174,8 @@ var lab = LabKit.frame({
   - `side`: 넓은 가로 화면의 두 칸에서 설 자리. `main` 왼쪽 · `side` 오른쪽 · `wide` 두 칸 위나 아래에 길게. 블록 하나만 `data-side` 로 바꿀 수 있다. 오른쪽 칸 블록이 하나도 없는 단계는 한 줄로 놓인다.
   - `render(el, ctx)`: 틀이 블록을 놓은 뒤 한 번 부른다. `ctx = { exp, key, step, hidden, lab, options }` (`options` 는 `LabKit.frame({ blocks: { 이름표: { … } } })` 에 적은 것). 돌려준 것은 `lab.block('이름표').part` 로 꺼내 쓴다. 블록 하나가 오류를 내도 나머지 화면은 그대로 그린다. 숨긴 블록은 그리지 않는다 — 종류에 `always: true` 를 주면 숨겨도 그린다(자리만 잡아 두는 블록).
 - **두 칸 모양**(`data-split`, 단계 `section` 에 적음): `main-wide` 왼쪽을 더 넓게 · `even` 같은 폭(`css/lab-base.css` 의 `.lab-split` 규칙 그대로) · `side-first` 좁은 화면(한 칸)에서 오른쪽 칸 블록이 먼저 — 오른쪽이 '먼저 할 일'(QR · 안내)일 때. 예: `<section data-step="data" data-split="main-wide side-first">`. 적지 않으면 왼쪽 먼저 · 기본 폭.
+  - **오른쪽 칸에 물음 칸 하나만 두면** 그 칸이 지금 진행 방법에 없을 때 오른쪽 칸이 통째로 접히고 왼쪽이 온 폭을 쓴다(`css/kit.css`). 양자점 2 이론: 가설연역에서는 이론 왼쪽 · 가설 쓰기 칸 오른쪽, 7단계에서는 이론만.
+  - **작은 탭(`data-subtabs`)을 두 칸 안에서 쓰려면** 탭으로 나눌 카드들을 블록 하나로 감싸고 그 블록에 `data-subtabs` 를 적는다(`<div data-block="text" data-key="order" data-side="side" data-subtabs="과정 나눠 보기"><div class="card" data-subtab="①">…`). 작은 탭은 카드를 바로 품은 곳에 적혀 있어야 하는데(`js/lab-ui.js` `autoSubtabs`), 두 칸으로 놓으면 블록이 칸 안으로 옮겨지기 때문이다. 단계 전체가 작은 탭이고 두 칸이 아니면 예전처럼 `section` 에 적는다 — 이때 가설 쓰기 칸 같은 물음 칸은 블록(`data-block="ask"`)으로 자리를 적어 둔다(적지 않으면 마지막 탭 안으로 들어가 다른 탭에서는 보이지 않음).
   - 오른쪽 칸은 화면에 붙어 따라오는데(`css/lab-base.css` `.lab-side`), 틀에서는 아래 단추 줄이 늘 화면에 붙어 있으므로 그만큼 낮게 잡는다(`css/kit.css`, `even` 은 붙지 않으므로 빼고) — 칸의 아래쪽이 단추 줄에 가리지 않게. 오른쪽 칸에 놓인 예상 ↔ 결과 블록(`compare`)은 두 상자를 위아래로 쌓는다(좁은 칸에서 글이 잘게 꺾이지 않게).
 - **이웃 단계 합치기**(`data-join`, 단계 `section` 에 적음. 2026-12-22 선생님 '탭으로 나누는 건 공간이 부족할 때만'): 짧은 단계에 `data-join` 을 적으면 **넓은 가로 화면**(폭 1000px 이상 + 가로 ≥ 세로, 두 칸 배치와 같은 조건)에서 바로 앞 단계와 한 화면에 나란히 놓인다 — 앞 단계 블록은 왼쪽 칸, 뒤 단계 블록은 오른쪽 칸. 예: `<section data-step="theory" data-join>`(1 목적 + 2 이론). 좁은 · 세로 화면은 그대로 한 단계씩.
   - 블록 하나를 반대쪽 칸으로 보내려면 `data-join-side="left|right"`(진자: 4 과정의 순서 글을 왼쪽 준비물 아래로, 변인 카드가 오른쪽 칸을 혼자 씀). 칸 폭은 `data-join="right-wide"`(2:3) · `"left-wide"`(3:2), 적지 않으면 같은 폭.
@@ -186,7 +190,7 @@ var lab = LabKit.frame({
 - 틀이 만드는 것은 예전 페이지가 손으로 적던 것과 같은 모양이다(`nav.steps` · `section.step-panel` · `.step-next` · `.lab-split`). 그래서 단계 열기(수업) · 진행 방법(가설연역) · 작은 탭(`data-subtab`) · 설명 장 답 가리기(`data-lesson-answer`) · 발표 보기 · 크게 보기가 그대로 움직인다.
 - 돌려받는 것: `lab.problems` · `lab.blocks('data')` · `lab.block('timer')` → `{ key, type, step, kind, side, hidden, el, part }` · `lab.slot('status' | 'seat' | 'bar')`(머리의 보내기 상태 · 내 자리 · 수업 띠 자리) · `lab.layout()` · `lab.show('data')` · `lab.current()` · `lab.joined()`(지금 한 화면에 함께 보이는 두 단계 `['materials', 'procedure']`, 아니면 `null`) · `lab.share` · `lab.report` · `lab.stepper`.
 - 틀 페이지 안의 단추 · 카드(`.card`) · 소제목(`h2`) 기본 모양도 `css/kit.css` 가 정한다(실험마다 따로 그리지 않게). 종류가 정해진 단추(탭 · 고르기 · 부품)는 자기 규칙이 이긴다.
-- 틀을 쓰는 실험 페이지: **발포 비타민 로켓(고등)** `projects/vitamin-rocket.html` (시범 실험, 2026-12-21 — 새 실험을 옮길 때 이 페이지와 `js/vitamin-rocket.js` 맨 아래 '시작'을 본보기로), **스마트폰 진자 분석 화면** `projects/pendulum-report.html` (2026-12-21 — 폰 측정 · 노트북 분석으로 나뉜 실험의 본보기: 기기 고르기 · 폰 안내를 `data-slot` 으로, QR 카드를 오른쪽 칸에), **열평형 실험** `projects/thermal-equilibrium.html` (2026-12-22 — 센서로 재는 실험의 본보기: 실시간 그래프를 그래프 블록에 두고 `lab.block('live').part.draw(…)` 로 그림, 저장한 회차는 회차 목록 블록 + 자세히 팝업의 `actions` 로 회차마다 CSV, 긴 단계는 합치지 않고 단계 안에서 두 칸). 나머지 실험은 하나씩 옮긴다(2026-12-21 선생님 '하나씩 바로 옮기기'). '내 자리'를 머리의 단추와 팝업으로 바꾸는 일은 아직(수업 띠가 머리 아래 `lab.slot('bar')` 에 예전 모양으로 들어감).
+- 틀을 쓰는 실험 페이지: **발포 비타민 로켓(고등)** `projects/vitamin-rocket.html` (시범 실험, 2026-12-21 — 새 실험을 옮길 때 이 페이지와 `js/vitamin-rocket.js` 맨 아래 '시작'을 본보기로), **스마트폰 진자 분석 화면** `projects/pendulum-report.html` (2026-12-21 — 폰 측정 · 노트북 분석으로 나뉜 실험의 본보기: 기기 고르기 · 폰 안내를 `data-slot` 으로, QR 카드를 오른쪽 칸에), **열평형 실험** `projects/thermal-equilibrium.html` (2026-12-22 — 센서로 재는 실험의 본보기: 실시간 그래프를 그래프 블록에 두고 `lab.block('live').part.draw(…)` 로 그림, 저장한 회차는 회차 목록 블록 + 자세히 팝업의 `actions` 로 회차마다 CSV, 긴 단계는 합치지 않고 단계 안에서 두 칸), **탄소 양자점 형광 실험** `projects/quantum-dot.html` (2026-12-22 — 폰 · 태블릿 카메라로 재는 실험의 본보기: 카메라 왼쪽 · 기록 칸 오른쪽을 측정 도구 블록 하나 안에, 잰 시료는 회차 목록 부품에 `noun: '시료'` · 색 점 `dot`, 그래프 둘은 그래프 블록 둘을 나란히). 나머지 실험은 하나씩 옮긴다(2026-12-21 선생님 '하나씩 바로 옮기기'). '내 자리'를 머리의 단추와 팝업으로 바꾸는 일은 아직(수업 띠가 머리 아래 `lab.slot('bar')` 에 예전 모양으로 들어감).
 
 ## 기본 블록 — 여러 실험이 똑같이 쓰는 아홉 가지 (`js/kit/blocks.js`)
 
@@ -250,7 +254,7 @@ function 다시_그리기() {
 | 그 밖 | 브라우저 기본 알림 창 130곳 남짓 (지금 수는 `node tools/screen-contract.cjs` 가 셈) | `LabKit.confirm` · `ask` · `info` · `notice` |
 | 📖 수업 자료 편집의 장 순서 (`js/lesson-editor.js` `.le-grip`) | 그 화면만의 끌기 코드 (위아래만) | `LabKit.drag(목록, { handle })` |
 | 📝 평가 계획서의 평가 요소 순서 (`js/assess.js` `draggable="true"`) | 브라우저 기본 끌기 — 손가락으로는 잘 안 됨 | `LabKit.drag(목록, { handle })` |
-| 보고서 실험 일곱 곳의 회차 표 (발포 비타민 로켓(고등)은 2026-12-21, 열평형은 2026-12-22 에 옮김) | 실험마다 따로 그린 표 + 줄마다 🗑 | `LabKit.runs` (실험 틀로 옮길 때) |
+| 보고서 실험 일곱 곳의 회차 표 (발포 비타민 로켓(고등)은 2026-12-21, 열평형 · 양자점은 2026-12-22 에 옮김) | 실험마다 따로 그린 표 + 줄마다 🗑 | `LabKit.runs` (실험 틀로 옮길 때) |
 | CSV 만들기 · 읽기 (`csvCell` · `toCsv` · `parseCsv` 가 파일 스무 개 남짓에 따로) | 실험마다 따로, 수식 막기가 있는 곳과 없는 곳이 섞임 | `LabKit.csv` |
 
 ## 부품 모아 보기 — 손으로 써 보는 곳 (`projects/kit-demo.html`)

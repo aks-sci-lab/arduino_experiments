@@ -1,4 +1,5 @@
 // 탄소 양자점 형광 실험 화면 (projects/quantum-dot.html)
+// 뼈대(머리 한 줄 · 단계 탭 · 이전/다음 단추 · 두 칸)는 실험 틀(js/kit/frame.js)이 그리고, 이 파일은 블록 안을 채운다 — 맨 아래 '시작'
 // 7단계: 1 목적 · 2 이론 · 3 준비물 · 4 과정 · 5 데이터(폰: 시료 정보·형광 색·분광기·저장 / 노트북: 📱 QR 카드·조 공유) · 6 결과(표·그래프·CSV) · 7 결론
 // 폰 측정 · 노트북 분석 이원화: 노트북·PC 는 측정 부분(.hide-on-laptop)을 숨김, ?role=phone 은 측정만, 태블릿은 둘 다
 // 계산은 js/quantum-dot-math.js. 사진·영상은 저장·전송하지 않고 숫자만.
@@ -11,7 +12,7 @@
     const CAL_KEY = 'quantum-dot-cal-v1';      // 분광기 보정은 기기(폰)마다 하나, 노트북·폰 화면이 같이 씀
     const NOTES_KEY = 'quantum-dot-notes-v1';
     const COLORS = ['#1565c0', '#2e7d32', '#c62828', '#6a1b9a', '#ef6c00', '#00838f', '#ad1457', '#4e342e', '#283593', '#558b2f'];
-    let share = null, steps = null, tabs = null;
+    let share = null, lab = null, tabs = null;   // lab = 실험 틀 (맨 아래 '시작'에서 LabKit.frame 이 돌려줌)
 
     const state = {
         samples: [],            // 이 기기가 잰 시료
@@ -103,28 +104,64 @@
     }
     $('btn-save').onclick = saveSample;
 
+    /* 이 기기에서 잰 시료: 옆으로 넘기는 카드 줄 (LabKit.runs, docs/kit.md). 카드를 누르면 자세히 · 지우기 — 묻지 않고 지운 뒤 '↶ 되돌리기' */
+    let mineList = null;
+    const MINE = {
+        title: '이 기기에서 잰 시료', noun: '시료',
+        empty: '아직 없어요. ② 형광 색이나 ③ 분광기를 기록하고 위의 💾 시료 저장을 누르면 여기에 쌓여요.',
+        name: s => '시료 ' + s.no,
+        card: s => {
+            const m = Q.metrics(s), p = s.photo, clip = clipOf(s);
+            return {
+                sub: (s.heatS != null ? s.heatS + '초' : '가열 ?') + ' · ' + (Q.ratioLabel(s) || '비율 ?'),
+                value: m.lambda != null ? (m.lambdaFrom === 'hue' ? '≈' : '') + fmt(m.lambda, 0) : '–', unit: m.lambda != null ? 'nm' : '',
+                dot: p ? 'rgb(' + p.r + ',' + p.g + ',' + p.b + ')' : '',
+                flag: s.mix ? '⚠ 두 가지가 바뀜' : clip ? '⚠ 포화 ' + Math.round(clip * 100) + '%' : ''
+            };
+        },
+        detail: s => {
+            const m = Q.metrics(s), c = s.cam || {}, at = s.at ? new Date(s.at) : null;
+            return [
+                // 이름은 폰 폭에서도 한 줄에 들어오게 짧게 (④ 지금 시료 저장 칸과 같은 말)
+                ['가열 시간', s.heatS != null ? s.heatS + ' 초' : '–'],
+                ['구연산 : 요소', Q.ratioLabel(s) || '–'],
+                ['물 · 희석 · 빛', [s.water != null ? s.water + ' mL' : '', s.dilution, s.light].filter(Boolean).join(' · ') || '–'],
+                ['형광 색', s.photo && s.photo.lambda != null ? '≈ ' + fmt(s.photo.lambda, 0) + ' nm (추정)' : s.photo ? '한 파장 색이 아님' : '기록 안 함'],
+                ['분광 봉우리', s.spec ? (s.spec.peakNm != null ? fmt(s.spec.peakNm, 1) + ' nm · 반치폭 ' + fmt(s.spec.fwhmNm, 0) + ' nm' : '화소 ' + fmt(s.spec.peakPx, 0) + ' (보정 없음)') : '기록 안 함'],
+                ['E = hc/λ', m.energy != null ? fmt(m.energy, 2) + ' eV' : '–'],
+                ['보정 밝기', m.corr != null ? fmt(m.corr, 3) : '–'],
+                ['노출', c.exposureMs != null ? fmt(c.exposureMs, 1) + ' ms · ISO ' + fmt(c.iso, 0) + (c.locked ? ' · 🔒 고정' : c.locked === false ? ' · 🔓 고정 안 됨' : '') : '노출 값 없음'],
+                s.mix ? ['⚠ 두 가지가 바뀜', s.mix.with.join(', ') + ' · ' + (s.mix.use === 'in' ? '맞춤에 넣음' : '맞춤에서 뺌')] : null,
+                s.memo ? ['메모', s.memo] : null,
+                at && !isNaN(at) ? ['잰 때', String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0')] : null
+            ];
+        },
+        onDelete: s => deleteSample(s.no)
+    };
     function renderMine() {
-        $('mine-n').textContent = state.samples.length ? '(' + state.samples.length + '개)' : '';
-        $('mine-list').innerHTML = state.samples.length ? state.samples.slice().reverse().map(s => {
-            const m = Q.metrics(s), p = s.photo;
-            return '<div class="mine-item">' + (p ? '<span class="dot" style="background:rgb(' + p.r + ',' + p.g + ',' + p.b + ')"></span>' : '') +
-                '<span class="txt"><b>' + esc(Q.sampleTitle(s)) + '</b><br>' + (m.lambda != null ? (m.lambdaFrom === 'hue' ? '≈' : '') + fmt(m.lambda, 1) + ' nm · ' + fmt(m.energy, 2) + ' eV' : '') +
-                (m.corr != null ? ' · 보정 밝기 ' + fmt(m.corr, 3) : '') + (s.memo ? ' · ' + esc(s.memo) : '') + '</span>' +
-                '<button type="button" class="danger" data-del="' + s.no + '" aria-label="시료 ' + s.no + ' 지우기">🗑</button>' + (s.mix ? mixHtml(s, 'm') : '') + '</div>';
-        }).join('') : '<p class="note">아직 없어요.</p>';
+        if (!mineList && window.LabKit && LabKit.runs) mineList = LabKit.runs($('mine-list'), MINE);
+        if (mineList) mineList.set(state.samples);
+        // 두 가지가 바뀐 시료: 맞춤에 넣을지 뺄지 고르는 칸은 카드 줄 아래에 (잰 기기에서 고름)
+        const mixed = state.samples.filter(s => s.mix);
+        $('mine-mix').hidden = !mixed.length;
+        $('mine-mix').innerHTML = mixed.length ? '<h3>⚠ 두 가지가 바뀐 시료 ' + mixed.length + '개</h3>' + mixed.map(s => '<div class="qd-mix-item"><b>' + esc(Q.sampleTitle(s)) + '</b>' + mixHtml(s, 'm') + '</div>').join('') : '';
         renderDraft();
     }
-    $('mine-list').addEventListener('click', e => {
-        const b = e.target.closest('[data-del]');
-        if (!b) return;
-        const no = Number(b.dataset.del);
-        if (!confirm('시료 ' + no + '을(를) 지울까요?')) return;
-        deleteSample(no);
-    });
+    // 시료 하나 지우기 → 되살리는 함수 (회차 목록의 '↶ 되돌리기'). 수업 태블릿이면 지운 것 · 되살린 것도 선생님 화면에 저절로 맞춰짐
     function deleteSample(no) {
+        const gone = state.samples.filter(s => s.no === no);
+        if (!gone.length) return false;
         state.samples = state.samples.filter(s => s.no !== no);
+        afterSamples();
+        return () => {
+            gone.forEach(s => { if (state.samples.some(x => x.no === s.no)) s.no = nextNo(); state.samples.push(s); });   // 그사이 같은 번호의 새 시료가 생겼으면 새 번호로
+            state.samples.sort((a, b) => a.no - b.no);
+            afterSamples();
+        };
+    }
+    function afterSamples() {
         save(); renderMine(); render();
-        if (IN_CLASS && !PHONE) sendToTeacher(0);   // 수업 태블릿: 지운 것도 선생님 화면에서 빠지게
+        if (IN_CLASS && !PHONE) sendToTeacher(0);
     }
 
     /* ---------- 카메라 ---------- */
@@ -362,8 +399,8 @@
         renderCal();
         $('cal-msg').textContent = '✅ λ = ' + fmt(cal.a, 1) + ' + ' + fmt(cal.b, 4) + ' × 화소 (선 ' + cal.n + '개' + (cal.n > 2 ? ', R² ' + fmt(cal.r2, 5) + ', 어긋남 ' + fmt(cal.rmse, 1) + ' nm' : '') + '). 이 폰이 기억해요. 폰·분광기를 움직이면 다시 보정하세요.';
     };
-    $('btn-cal-clear').onclick = () => {
-        if (cal && !confirm('저장한 보정을 지울까요?')) return;
+    $('btn-cal-clear').onclick = async () => {
+        if (cal && !(await LabKit.confirm('저장한 보정을 지울까요?', { text: '지우면 형광등이나 레이저로 다시 보정해야 파장(nm)으로 볼 수 있어요.', ok: '지우기', danger: true }))) return;
         cal = null; try { localStorage.removeItem(CAL_KEY); } catch (e) { /* 무시 */ }
         renderCal(); $('cal-msg').textContent = '보정을 지웠어요.';
     };
@@ -466,20 +503,21 @@
     }
 
     // 6. 결과: 가로·세로 그래프 (점 + 최소제곱 직선)
-    function drawXY(cv, series, xLabel, yLabel, fitLine) {
+    const part = key => { const b = lab && lab.block(key); return b ? b.part : null; };   // 틀이 그린 블록의 부품 (그래프 칸 등)
+    function drawXY(series, xLabel, yLabel, fitLine) {
         // 공통 그래프(js/lab-chart.js). 점 속 색 = 그 시료의 형광 색, 테두리 = 자료 출처 색, 속 빈 점 = 직선에서 뺀 시료
         const pts = series.flatMap(s => s.points);
         const xs = pts.map(p => p.x), x0 = pts.length ? Math.min(...xs) : 0, x1 = pts.length ? Math.max(...xs) : 1, px = (x1 - x0) * 0.08 || 1;
-        LabChart.draw(cv, {
+        part('xy').draw({
             x: { label: xLabel, pad: 0.08 }, y: { label: yLabel, pad: 0.12 },
             series: series.map(s => ({ label: s.label, color: s.color, line: false, dots: 6, outline: 2, pts: s.points.map(p => ({ x: p.x, y: p.y, fill: p.fill || undefined })) }))
                 .concat(fitLine && pts.length ? [{ label: '최소제곱 직선', color: '#888', dash: [5, 4], width: 1.5, tip: false, legend: false, pts: [{ x: x0 - px, y: fitLine.a + fitLine.b * (x0 - px) }, { x: x1 + px, y: fitLine.a + fitLine.b * (x1 + px) }] }] : []),
             empty: '그릴 값이 없어요 (가로·세로 값이 모두 있는 시료가 필요)', title: '시료 비교 그래프', file: '양자점-시료비교'
         });
     }
-    function drawSpectra(cv, list) {
+    function drawSpectra(list) {
         // 공통 그래프(js/lab-chart.js). 가로축 아래 무지개 띠, 값이 빈 파장에서는 선을 끊음
-        LabChart.draw(cv, {
+        part('spectra').draw({
             x: { min: Q.GRID0, max: Q.GRID1, label: '파장 (nm)' }, y: { min: 0, max: 1, label: '세기 (최대 = 1)' },
             colorBar: { color: nm => 'hsl(' + Math.max(0, Math.min(270, (650 - nm) * 270 / 230)) + ',90%,50%)', step: 5 },
             series: list.map((s, k) => {
@@ -546,7 +584,7 @@
     }
     let xManual = false;
     function renderCharts() {
-        if (state.tab !== 'result') return;
+        if (state.tab !== 'result' || !part('xy')) return;
         const all = everything(), yk = $('sel-y').value, gc = groupChange(all);
         if (gc && !xManual && $('sel-x').value !== gc.key) $('sel-x').value = gc.key;
         const xk = $('sel-x').value;
@@ -563,7 +601,7 @@
         const mixed = all.filter(s => s.mix), mixOut = mixed.filter(s => !Q.inFit(s)).length, mixIn = mixed.length - mixOut;
         const f = Q.linFit(pts.map(p => p.x), pts.map(p => p.y));
         const xl = xk === 'heat' ? '가열 시간 (초)' : '요소/구연산 (질량비)';
-        drawXY($('xy-chart'), series, xl, Y_INFO[yk][0], f);
+        drawXY(series, xl, Y_INFO[yk][0], f);
         $('xy-fit').innerHTML = (series.length ? '점 색 = 그 시료의 형광 색, 테두리 색: ' + series.map(s => '<span style="color:' + s.color + '">●</span> ' + esc(s.label)).join(' · ') + '<br>' : '') +
             (gc && gc.key !== xk ? '<span class="qd-xhint">ⓘ 우리 조가 바꾼 것은 <b>' + esc(VARS.vars.find(x => x.key === gc.key).name) + '</b>' + (gc.from === 'data' ? '(시료 값으로 짐작)' : '') + '이에요. 지금 가로축은 바꾸지 않은 것이라 직선이 뜻을 잃을 수 있어요. <button type="button" class="secondary" data-xfix="' + gc.key + '">가로축 되돌리기</button></span><br>' : '') +
             (f ? '최소제곱 직선: ' + Y_INFO[yk][0] + ' = ' + fmt(f.a, Y_INFO[yk][1]) + ' + (' + f.b.toPrecision(3) + ') × ' + xl.replace(/ \(.*\)/, '') + ' · 점 ' + f.n + '개, ' +
@@ -573,12 +611,11 @@
             (mixOut ? '<br>⚠ 시료 ' + mixOut + '개는 두 가지가 바뀌어 직선에서 뺐어요 (속 빈 점).' : '') + (mixIn ? '<br>⚠ 시료 ' + mixIn + '개는 두 가지가 바뀌었지만 직선에 넣었어요.' : '') +
             (yk === 'lambda' && all.some(s => Q.metrics(s).lambdaFrom === 'hue') ? '<br>≈ 표시 시료는 색상으로 구한 추정 파장이 섞여 있어요(분광기 값이 더 정확).' : '');
         const specs = all.filter(s => s.spec && Array.isArray(s.spec.grid) && s.spec.grid.some(v => v != null));
-        drawSpectra($('spec-chart'), specs);
+        drawSpectra(specs);
         $('spec-legend').innerHTML = specs.length ? specs.map((s, k) => '<span style="color:' + COLORS[k % COLORS.length] + '">━</span> ' + esc((s.ext ? s.source + ' · ' : '') + Q.sampleTitle(s)) + ' (' + fmt(s.spec.peakNm, 0) + ' nm)').join('<br>') + '<br>곡선은 각 시료의 최대를 1 로 맞춘 모양입니다(밝기 비교는 6-2 의 보정 밝기로).' : '';
     }
     $('sel-x').onchange = () => { xManual = true; renderCharts(); }; $('sel-y').onchange = renderCharts;
     $('xy-fit').addEventListener('click', e => { const b = e.target.closest('[data-xfix]'); if (b) { $('sel-x').value = b.dataset.xfix; xManual = false; renderCharts(); } });
-    window.addEventListener('resize', () => { if (state.tab === 'result') renderCharts(); });
 
     function downloadCsv() {
         const blob = new Blob(['﻿' + Q.toCsv(everything())], { type: 'text/csv;charset=utf-8' });
@@ -742,9 +779,10 @@
         $('color-box').hidden = tab !== 'color';
         $('spec-box').hidden = tab !== 'spec';
         $('stage-hint').textContent = tab === 'color' ? '빛나는 시료 부분을 눌러 초록 네모를 옮기세요.' : tab === 'spec' ? '무지개 띠의 시작(파랑 쪽)과 끝(빨강 쪽)을 차례로 누르세요.' : '';
-        // 카메라 카드를 지금 탭 바로 아래로
-        const panel = document.querySelector('.qd-measure .tab-panel[data-tab="' + tab + '"]');
-        if (panel && (tab === 'color' || tab === 'spec')) { panel.appendChild($('cam-card')); panel.appendChild($(tab === 'color' ? 'color-box' : 'spec-box')); }
+        // 카메라와 기록 칸은 탭 아래 두 칸 자리(.lab-split)에 그대로 둔다 — 넓은 가로 화면(태블릿 가로)에서 카메라 왼쪽 · 기록 오른쪽.
+        // (전에는 탭 칸 안으로 옮겨서 두 칸이 풀렸고, 태블릿에서 카메라가 화면을 다 차지해 '📸 기록' 단추가 아래로 밀렸음)
+        const cams = document.querySelector('.qd-measure .qd-cams');
+        if (cams) cams.hidden = !(tab === 'color' || tab === 'spec');
         if (tab === 'save') renderMine();
         if (tab === 'spec') renderCal();
     }
@@ -780,7 +818,9 @@
                 k = 'ok'; html = '✅ 선생님께 보냄 (' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ') · 이 기기 시료 ' + state.samples.length + '개';
             } else { k = 'no'; html = '⚠ 아직 선생님께 못 보냈어요' + (sendSt.err ? ' — ' + esc(sendSt.err) : '') + ' <button type="button" data-qd-resend>📤 다시 보내기</button>'; }
         }
-        document.querySelectorAll('.qd-sent').forEach(e => { e.hidden = !on; e.dataset.sent = k; e.innerHTML = on ? html : ''; });
+        // 머리 한 줄의 보내기 상태는 짧게(시각 없이), ④ 저장 칸에는 그대로
+        const short = k === 'ok' ? '✅ 선생님께 보냄 · 시료 ' + state.samples.length + '개' : k === 'no' ? '⚠ 아직 못 보냈어요 <button type="button" data-qd-resend>📤 다시 보내기</button>' : html;
+        document.querySelectorAll('.qd-sent').forEach(e => { e.hidden = !on; e.dataset.sent = k; e.innerHTML = on ? (e.id === 'sentLine' ? short : html) : ''; });
     }
     function sendToTeacher(delay) {
         if (!IN_CLASS || PHONE || !share || share.isPresent()) return;
@@ -804,12 +844,14 @@
     }
     document.addEventListener('click', e => { if (e.target.closest('[data-qd-resend]')) sendToTeacher(0); });
 
-    // ---------- 조 공유 (수업 참여 띠 · 📤 · 📥 · 📱 폰 연결) — docs/class-share.md ----------
-    if (window.ClassShare) {
-        share = ClassShare.init({
-            exp: 'qdot',
+    /* ---------- 시작: 실험 틀 (docs/kit.md) — 수업 연결 · 단계 · 보고서를 틀이 붙인다 ---------- */
+    lab = window.LabKit.frame({
+        exp: 'qdot',
+        steps: { key: PHONE ? 'quantum-dot-phone' : 'quantum-dot', start: PHONE ? 'data' : undefined, onShow: onStep, flows: true },
+        // 조 공유 (수업 참여 띠 · 📤 · 📥 · 📱 폰 연결) — docs/class-share.md
+        share: window.ClassShare ? {
             autoSendOnSave: IN_CLASS && !PHONE,   // 수업 태블릿·노트북: 저장·지울 때 저절로 (폰은 회차 골라 보내기 그대로)
-            barMount: '#class-bar-mount', shareMount: '#share-mount',
+            shareMount: '#share-mount',
             csvHint: '6. 결과 → CSV 다운로드',
             store: { load: () => state.share, save: o => { state.share = o; save(); } },
             getItems: () => Q.buildItems(state.samples),
@@ -832,27 +874,10 @@
                 el.innerHTML = '🆕 <b>폰에서 새 시료 ' + n + '개</b>가 들어왔어요. <button type="button" class="secondary" data-go="result">6. 결과에서 보기 →</button>';
             },
             deleteItem: id => deleteSample(Number(String(id).replace(/^s/, '')))
-        });
-    }
-    renderSent();
-    let cardMade = false;
-    function deviceKind() { return window.LabUI && LabUI.device ? LabUI.device().kind : 'tablet'; }
-    function makePhoneCard() {
-        if (cardMade || !share || PHONE || deviceKind() !== 'laptop' || !share.phoneCard) return;
-        cardMade = true;
-        share.phoneCard('#phone-card');
-    }
-    makePhoneCard();
-    window.addEventListener('lab-device', () => { makePhoneCard(); render(); });
-    if (window.LabUI && LabUI.deviceSwitch) LabUI.deviceSwitch('#device-switch');
-    tabs = window.LabUI && LabUI.initTabs('#qdTabs', { key: PHONE ? 'quantum-dot-meas-phone' : 'quantum-dot-meas', onShow: onMeasTab });
-    steps = window.LabUI && LabUI.initSteps({ key: PHONE ? 'quantum-dot-phone' : 'quantum-dot', start: PHONE ? 'data' : undefined, onShow: onStep, flows: true });
-    if (PHONE && steps && state.tab !== 'data') steps.show('data', true);
-    if (window.LabUI && LabUI.autoSubtabs) LabUI.autoSubtabs();
-    // 📝 보고서 · AI 피드백 + 단계 안 쓰기 칸('우리 생각'·변인 카드). 7단계와 가설연역이 같은 항목 키를 써서 칸이 한 벌만
-    if (window.ReportAI) {
-        const rai = ReportAI.init({
-            exp: 'qdot', mount: '#report-ai', contextFrom: '#tbl, #xy-fit',
+        } : null,
+        // 📝 보고서 · AI 피드백 + 단계 안 쓰기 칸('우리 생각'·변인 카드). 7단계와 가설연역이 같은 항목 키를 써서 칸이 한 벌만
+        report: {
+            contextFrom: '#tbl, #xy-fit',
             sections: [
                 { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '시료마다 형광 색이 왜 다를까? 실험 전에 떠오른 생각을 한두 줄로.', placeholder: '예: 우리 생각이 실험으로 확인할 수 있는 모양인지 봐 줘.' },
                 { key: 'theory', hint: '양자점 크기 ↔ 띠 틈 ↔ 빛의 색, E = hc/λ 를 내 말로.' },
@@ -868,9 +893,30 @@
                 { key: 'analysis', name: '자료 해석', hint: '그래프·맞춤 결과에서 무엇을 읽었는지, 숫자를 들어 쓰세요. 가설과 맞는지 함께.', asks: ['가열 시간이 길어질수록 봉우리 파장(또는 E)은 어떻게 변했나요? 6-2 그래프의 기울기로 답해요.', '재료 비율(요소의 양)에 따라 파장·보정 밝기는 어떻게 달라졌나요?', '색상으로 구한 파장(≈)과 분광기 봉우리 파장은 얼마나 달랐나요?', () => hasMix() ? '두 가지가 바뀐 시료(⚠)를 어떻게 다뤘나요? 넣거나 뺀 까닭은?' : ''] },
                 { key: 'verdict', asks: ['내 예상(변인 카드)과 결과가 같았나요? 가설은 지지되나요?', '스토크스 이동(365 nm 와 형광의 에너지 차이)은 얼마이고, 왜 생길까요?', '"가열이 길수록 양자점이 커진다"는 설명은 우리 결과로 어디까지 뒷받침되나요?', '노출이 고정되지 않았을 때 사진 밝기를 그대로 견주면 어떤 문제가 생기나요?'] }
             ]
-        });
-        moveOldNotes(rai);
+        }
+    });
+    share = lab.share;
+    // 그래프 칸의 캔버스에 예전 이름 (화면 편집 · 시험이 이 이름으로 찾음)
+    [['xy', 'xy-chart', '조건에 따른 변화 그래프'], ['spectra', 'spec-chart', '분광 곡선 그래프']].forEach(([key, id, label]) => { const g = part(key); if (g && g.canvas) { g.canvas.id = id; g.canvas.setAttribute('aria-label', label); } });
+    // 머리 한 줄의 보내기 상태 (수업으로 들어온 태블릿 · 노트북만 보임)
+    const sentLine = document.createElement('span');
+    sentLine.id = 'sentLine'; sentLine.className = 'qd-sent'; sentLine.hidden = true; sentLine.setAttribute('role', 'status'); sentLine.setAttribute('aria-live', 'polite');
+    lab.slot('status').appendChild(sentLine);
+    renderSent();
+    let cardMade = false;
+    function deviceKind() { return window.LabUI && LabUI.device ? LabUI.device().kind : 'tablet'; }
+    function makePhoneCard() {
+        if (cardMade || !share || PHONE || deviceKind() !== 'laptop' || !share.phoneCard) return;
+        cardMade = true;
+        share.phoneCard('#phone-card');
     }
+    makePhoneCard();
+    window.addEventListener('lab-device', () => { makePhoneCard(); render(); });
+    if (window.LabUI && LabUI.deviceSwitch) LabUI.deviceSwitch('#device-switch');
+    tabs = window.LabUI && LabUI.initTabs('#qdTabs', { key: PHONE ? 'quantum-dot-meas-phone' : 'quantum-dot-meas', onShow: onMeasTab });
+    if (PHONE && state.tab !== 'data') lab.show('data');
+    if (state.tab === 'result') render();   // 틀이 생기기 전에 열린 첫 단계가 6. 결과였으면 그래프를 지금 그림
+    moveOldNotes(lab.report);
     VARS_READY = true;
     renderVarCheck();
     refreshButtons();

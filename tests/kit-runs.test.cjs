@@ -87,10 +87,11 @@ test('조사 고르기: 받침이 있으면 을, 없으면 를 (숫자는 읽는
 
 test('카드 · 자세히 줄: 간단히 줘도 자세히 줘도 같은 모양으로', () => {
     const { cardOf, factsOf } = Runs._runsCalc;
-    assert.deepEqual(cardOf('17.90'), { sub: '', value: '17.90', unit: '', flag: '' });
-    assert.deepEqual(cardOf(17.9), { sub: '', value: '17.9', unit: '', flag: '' });
-    assert.deepEqual(cardOf({ sub: '40 °C', value: 17.9, unit: 's' }), { sub: '40 °C', value: '17.9', unit: 's', flag: '' });
-    assert.deepEqual(cardOf(null), { sub: '', value: '', unit: '', flag: '' });
+    assert.deepEqual(cardOf('17.90'), { sub: '', value: '17.90', unit: '', flag: '', dot: '' });
+    assert.deepEqual(cardOf(17.9), { sub: '', value: '17.9', unit: '', flag: '', dot: '' });
+    assert.deepEqual(cardOf({ sub: '40 °C', value: 17.9, unit: 's' }), { sub: '40 °C', value: '17.9', unit: 's', flag: '', dot: '' });
+    assert.deepEqual(cardOf({ value: 487, unit: 'nm', dot: 'rgb(80,200,255)' }), { sub: '', value: '487', unit: 'nm', flag: '', dot: 'rgb(80,200,255)' }, '값 앞에 찍을 점의 색');
+    assert.deepEqual(cardOf(null), { sub: '', value: '', unit: '', flag: '', dot: '' });
     assert.deepEqual(factsOf([['물의 온도', '40 °C'], { label: '걸린 시간', value: 17.9 }, null, ['', '']]), [{ label: '물의 온도', value: '40 °C' }, { label: '걸린 시간', value: '17.9' }]);
     assert.deepEqual(factsOf(null), []);
 });

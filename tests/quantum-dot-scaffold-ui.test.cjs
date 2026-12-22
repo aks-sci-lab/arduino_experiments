@@ -64,13 +64,13 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
         await P.goto(ORIGIN + '/projects/quantum-dot.html#step-1');
         await P.waitForSelector('#report-ai .rai-card', { state: 'attached' });
 
-        // ⑦ 1 목적: 현상 그림 + 물음이 먼저, 목적 글은 접힘, '우리 생각' 칸
+        // ⑦ 1 목적: 현상 그림 + 물음이 먼저, 목적 글은 접힘, '우리 생각' 칸 (틀: 그림 블록 옆 · 좁은 화면에서는 바로 아래의 물음 칸 블록)
         assert.equal(await P.isVisible('.qd-look svg'), true);
         assert.match(await P.textContent('.qd-look .qd-ask'), /무엇이 다른가요\? 왜 그럴까요\?/);
         assert.equal(await P.$eval('details.qd-purpose-more', d => d.open), false, '목적 글은 접힘(답이 먼저 안 보이게)');
-        assert.equal(await P.isVisible('.qd-look .rai-inline[data-sec="problem"] textarea'), true);
-        assert.match(await P.textContent('.qd-look .rai-inline[data-sec="problem"]'), /우리 생각/);
-        await P.fill('.qd-look .rai-inline[data-sec="problem"] textarea', '가열하면 알갱이 크기가 달라져서?');
+        assert.equal(await P.isVisible('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea'), true);
+        assert.match(await P.textContent('[data-step="purpose"] .rai-inline[data-sec="problem"]'), /우리 생각/);
+        await P.fill('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea', '가열하면 알갱이 크기가 달라져서?');
 
         // 4 과정: 변인 카드 — 바꿀 것 하나 → 나머지 🔒, 예상
         await P.click('nav.steps button[data-step="procedure"]');
@@ -115,7 +115,8 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
         assert.match(await P.textContent('#save-msg'), /시료 2 저장/);
 
         // 빛을 함께 바꾼 채 저장 → ⚠ 두 가지가 바뀐 시료, 기본은 맞춤에서 뺌
-        assert.match(await P.textContent('#mine-list'), /두 가지가 바뀌었어요 · 비춘 빛도/);
+        assert.match(await P.textContent('#mine-mix'), /두 가지가 바뀌었어요 · 비춘 빛도/, '카드 줄 아래 고르는 칸');
+        assert.match(await P.textContent('#mine-list .kit-run >> nth=1'), /시료 2 · 180초 · 1:1[\s\S]*≈\d+ nm[\s\S]*⚠ 두 가지가 바뀜/, '시료 카드에도 표시');
         await P.click('nav.steps button[data-step="result"]');
         const cmp6 = '.step-panel[data-step="result"] [data-rai-compare="design"]';
         await P.waitForSelector(cmp6 + ' .rai-cmp-grid');
@@ -175,7 +176,7 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
         }
         await ph.page.click('nav.steps button[data-step="procedure"]');
         await ph.page.check(vc + ' input[data-vc="change"][value="heat"]');
-        assert.deepEqual(await small(ph.page, '.step-panel[data-step="procedure"] label.rai-pill, .qd-look textarea'), []);
+        assert.deepEqual(await small(ph.page, '.step-panel[data-step="procedure"] label.rai-pill, [data-step="purpose"] .rai-inline textarea'), []);
         await ph.page.click('nav.steps button[data-step="data"]');
         await ph.page.click('#qdTabs button[data-tab="sample"]');
         assert.equal(await ph.page.isVisible('.tab-panel[data-tab="sample"] [data-var-warn]'), true, '폰도 ⚠');
@@ -212,7 +213,7 @@ test('양자점 수업: 우리 생각·변인 카드 → 선생님께 저장 · 
         await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '1'); await L.page.click('#cs-cjoin');
         await L.page.waitForSelector('#cs-cjoined:not([hidden])');
         await L.page.click('nav.steps button[data-step="purpose"]');
-        await L.page.fill('.qd-look .rai-inline[data-sec="problem"] textarea', '탄 정도가 달라서 색이 섞였다?');
+        await L.page.fill('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea', '탄 정도가 달라서 색이 섞였다?');
         await L.page.click('nav.steps button[data-step="procedure"]');
         const vc = '.rai-inline.rai-vc[data-sec="design"]';
         await L.page.check(vc + ' input[data-vc="change"][value="heat"]');
@@ -278,8 +279,8 @@ test('양자점 수업: 우리 생각·변인 카드 → 선생님께 저장 · 
         await H.page.selectOption('#cs-cjo', '1'); await H.page.selectOption('#cs-cnum', '1'); await H.page.click('#cs-cjoin');
         await H.page.waitForSelector('nav.steps button[data-step="design"]');
         assert.equal(await H.page.locator('.rai-inline[data-sec="problem"]').count(), 1, '탐구 문제 칸 하나');
-        assert.equal(await H.page.locator('.qd-look .rai-inline[data-sec="problem"]').count(), 1, '현상 그림 바로 아래');
-        assert.match(await H.page.textContent('.qd-look .rai-inline[data-sec="problem"]'), /탐구 문제/);
+        assert.equal(await H.page.locator('[data-step="purpose"] .rai-inline[data-sec="problem"]').count(), 1, '먼저 보기 그림 옆(좁은 화면에서는 바로 아래)에 하나');
+        assert.match(await H.page.textContent('[data-step="purpose"] .rai-inline[data-sec="problem"]'), /탐구 문제/);
         await H.page.click('nav.steps button[data-step="design"]');
         assert.equal(await H.page.locator('.rai-inline[data-sec="design"]').count(), 1, '탐구 설계 칸 하나');
         assert.equal(await H.page.locator('.rai-inline[data-sec="design"] textarea').count(), 0, '글 칸 대신 변인 카드');

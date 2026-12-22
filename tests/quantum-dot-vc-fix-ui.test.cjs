@@ -35,8 +35,9 @@ async function newPage(browser, app, opt, store) {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    page.on('dialog', d => d.accept());
-    return { page, errors };
+    const dialogs = [];   // 브라우저 기본 알림 창이 뜨면 여기에 (뜨지 않아야 함 — 공통 부품의 팝업 · 알림만 씀)
+    page.on('dialog', d => { dialogs.push(d.message()); d.accept(); });
+    return { page, errors, dialogs };
 }
 const sample = (no, heatS, lambda, extra) => Object.assign({ no, at: '2026-12-09T01:0' + no + ':00Z', heatS, citric: 1, urea: 1, water: 10, dilution: '1:10', light: '365 nm', memo: '',
     photo: { r: 80, g: 200, b: 255, lambda, Y: 0.4, clip: 0 }, cam: { exposureMs: 20, iso: 200, locked: true } }, extra || {});
@@ -86,7 +87,12 @@ test('양자점 가상 수업 뒤: 태블릿 저절로 보내기 · 기준 시�
         assert.equal(await pg.locator('[data-var-warn]:not([hidden])').count(), 0, '되돌리면 ⚠ 사라짐');
         // ① 시료 하나 지우면 저절로 보냄 → ✅
         await pg.click('[data-step="data"] button[data-tab="save"]');
-        await pg.click('[data-del="3"]');
+        // 카드 → 자세히 팝업 → 이 시료 지우기 (묻지 않고 지운 뒤 ↶ 되돌리기 알림)
+        await pg.click('#mine-list .kit-run >> nth=2');
+        assert.match(await pg.textContent('.kit-popup'), /시료 3[\s\S]*가열 시간[\s\S]*분광 봉우리/);
+        await pg.click('.kit-popup button:has-text("이 시료 지우기")');
+        await pg.waitForSelector('.kit-notice:has-text("시료 3을 지웠어요")');
+        assert.deepEqual(T.dialogs, [], '기본 알림 창으로 묻지 않음');
         await pg.waitForFunction(() => [...document.querySelectorAll('.qd-sent')].some(e => !e.hidden && e.dataset.sent === 'ok' && /시료 3개/.test(e.textContent)), null, { timeout: 15000 });
         const got = await app.post({ action: 'classExport', space: cls.space, classCode: cls.classCode });
         const items = (got.items || []).filter(it => it.exp === 'qdot');
