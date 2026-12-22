@@ -8,7 +8,7 @@ body { background: var(--c-card); overflow: hidden; }
 .lf-count { font-size: var(--fs-sm, .875rem); color: var(--c-muted); white-space: nowrap; }
 .lf-count .w, .lf-sum h2 { color: var(--c-danger); }
 .lf-head .kit-btn { flex: 0 0 auto; min-height: 44px; }
-.lf-x { min-width: 44px; }
+.lf-x, #lfPrev { min-width: 44px; }
 .lf-strip { display: flex; gap: var(--sp-3, 12px); overflow-x: auto; padding-bottom: 2px; flex: 0 0 auto; }
 .lf-grp { display: flex; flex-direction: column; gap: 2px; }
 .lf-grp > span { font-size: .75rem; font-weight: 700; color: var(--c-muted); white-space: nowrap; }
@@ -23,7 +23,9 @@ body { background: var(--c-card); overflow: hidden; }
 .lf-scr figcaption { font-weight: 700; font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lf-scr figcaption small { font-weight: 400; color: var(--c-muted); }
 .lf-box { position: relative; overflow: hidden; border: 2px solid var(--c-text); border-radius: 8px; background: var(--c-card); box-sizing: content-box; }
-.lf-box iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.lf-box iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+/* 전자칠판은 점검이 넘김(누르지 않게). 학생 노트북 · 폰은 눌러서 스크롤해 볼 수 있게 (2026-12-22 선생님 '학생 폰 화면이 스크롤이 안 돼') */
+.lf-scr[data-dev="board"] iframe { pointer-events: none; }
 .lf-scr.lf-dim { opacity: .15; }
 .lf-sum { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--sp-2, 8px); background: var(--c-card); }
 .lf-sum[hidden] { display: none; }

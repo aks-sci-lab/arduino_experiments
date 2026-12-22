@@ -2021,7 +2021,7 @@
     }
     function demoInit() { if (!demoState) { var db = memoryDb(); demoSeed(db); demoState = { db: db, core: core(db) }; } return demoState; }
     /* 개발자 모드 수업 문서 듣기 (2026-12-21 수업 흐름 점검): 메모리 저장소에는 실시간 알림이 없어 학생 화면이 몇 초마다 확인하느라
-       칠판보다 늦게 따라왔음 → 0.25초마다 메모리 문서를 보고 바뀌었을 때만 알림. 진짜 Firebase 는 아래 watchClassDoc 그대로 */
+       칠판보다 늦게 따라왔음 → 0.1초마다 메모리 문서를 보고 바뀌었을 때만 알림. 진짜 Firebase 는 아래 watchClassDoc 그대로 */
     function demoWatchDoc(url, cb) {
         var P = demoParent();
         if (P) return P.demo.watchDoc ? P.demo.watchDoc(url, cb) : null;
@@ -2034,7 +2034,7 @@
             var sig = JSON.stringify(o); if (sig === last) return; last = sig;
             try { cb(o); } catch (e) { clearInterval(t); }   // 듣던 학생 화면(틀)이 닫힘
         };
-        t = setInterval(tick, 250); setTimeout(tick, 0);
+        t = setInterval(tick, 100); setTimeout(tick, 0);   // 개발자 모드 수업 문서 듣기: 0.1초마다 (메모리라 가벼움)
         return function () { clearInterval(t); };
     }
     function demoHandle(body, auth) {

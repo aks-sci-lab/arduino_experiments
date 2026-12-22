@@ -191,9 +191,11 @@
             .report-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
             .home-split { grid-template-columns: 1fr 4fr 2fr; }
             .home-split:has(#trainingCard:not([hidden])) { grid-template-columns: 1fr 4fr 3fr; }
+            .home-split:has(#flowCard:not([hidden])) { grid-template-columns: 1.15fr 4fr 4fr; }
             .split-tools { grid-column: auto; }
             .split-tools .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .split-tools .pick-grid:has(#trainingCard:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .split-tools .pick-grid:has(#flowCard:not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
         .home-help summary::before { content: "▸"; margin-right: var(--sp-2); color: var(--c-muted); }
         .home-help[open] summary::before { content: "▾"; }
@@ -368,6 +370,8 @@
             <div class="pick-grid">
                 <a class="pick-card" href="walk-run-detector/index.html"><span class="ic" aria-hidden="true">🏃</span><b>걷기·뛰기 판정</b><span class="subj">정보</span><small>데이터로 학습하는 머신러닝</small></a>
                 <a class="pick-card" id="trainingCard" href="projects/training.html"><span class="ic" aria-hidden="true">🧑‍🏫</span><b>교사 연수</b><span class="subj">연수</span><small>웹앱 하나로 끝내는 과학실험 수업 (4교시)</small></a>
+                <!-- 🔍 수업 흐름 점검 (2026-12-22 선생님 '입장 과정이 너무 번거로워'): 교사 화면 · 노트북 · 모니터만, 실험을 고르면 바로 점검 팝업 -->
+                <a class="pick-card hide-on-phone" id="flowCard" href="projects/lesson-editor.html#flow=1"><span class="ic" aria-hidden="true">🔍</span><b>수업 흐름 점검</b><small>전자칠판 · 학생 화면을 나란히 넘겨 보기</small></a>
                 <a class="pick-card" href="projects/figure-maker.html"><span class="ic" aria-hidden="true">✏️</span><b>문항 출제용 그림·그래프</b><small>선생님용</small></a>
             </div>
             </section>
@@ -472,6 +476,7 @@
             $('homeAuth').hidden = r !== 'teacher';   // 구글 로그인은 교사 화면 맨 위 줄에만
             $('homeLabs').hidden = !(r === 'teacher' || (r === 'student' && solo));
             $('trainingCard').hidden = r !== 'teacher';   // 교사 연수 카드는 교사 화면에만 (2026-12-21)
+            $('flowCard').hidden = r !== 'teacher';       // 🔍 수업 흐름 점검도 교사 화면에만 (2026-12-22)
             $('soloBtn').setAttribute('aria-expanded', String(solo));
             $('soloBtn').textContent = solo ? '▲ 실험 목록 접기' : '🧪 수업 없이 실험해 보기';
             if (window.homeLead) window.homeLead(r);
@@ -592,6 +597,7 @@
             var a = e.target.closest && e.target.closest('a[href]');
             if (!a || a.closest('#customTeacherTools')) return;
             if (e.target.closest('.card-edit')) { e.preventDefault(); editCard(a); return; }
+            if (a.id === 'flowCard') return;   // 🔍 수업 흐름 점검은 편집 모드에서도 그 화면으로 (고칠 실험 페이지가 아님)
             var href = a.getAttribute('href').replace(/#.*$/, '');
             if (!/^projects\/[\w-]+\.html/.test(href)) return;
             e.preventDefault();

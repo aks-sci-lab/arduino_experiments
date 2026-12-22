@@ -1283,7 +1283,8 @@
             if (!r || !r.ok) { lsync.last = ''; return; }
             if (Array.isArray(r.lessonOpen) && watched() === c) { pres.open = r.lessonOpen.slice(); framePush(); }
         }); };
-        if (now || open.length) go(); else lsync.t = setTimeout(go, 400);
+        // 빨리 여러 장 넘길 때 쓰기를 한 번으로 모으는 짧은 기다림 (400 → 150ms, 2026-12-22 선생님 '교사 화면과 폰 화면이 동기화되는 데 시간이 걸려')
+        if (now || open.length) go(); else lsync.t = setTimeout(go, 150);
     }
     /* 옆의 학생 화면이 지금 띄운 장을 따라가게 (2026-11-23 나란히 보기): 같은 사이트 iframe 에 바로 알림 (저장소를 거치지 않아 바로 바뀜)
        · js/class-share.js (발표용) 가 학생과 같게 '👀 앞 화면을 봐요' 띠·답 가리기, 행사형(로켓)은 폰이 보는 화면(대기·답 칸·측정)

@@ -65,6 +65,23 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         const small = await fl.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).map(b => b.textContent));
         assert.deepEqual(small, [], '단추 44px');
 
+        // 한 장씩 (2026-12-22 선생님 '화살표로 누르면서'): 편집 화면에 초점이 있어도 → 키로 다음 장, ◀ 로 앞 장
+        const c0 = await fl.evaluate(() => LessonFlow.state.cur);
+        for (let i = 0; i < 5; i++) {   // 물음 장은 ▶ 한 번 더 = 풀이 열기(같은 장)
+            await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150);
+            await fl.waitForFunction(() => !LessonFlow.state.busy && !document.getElementById('lfNext').disabled, null, { timeout: 30000 });
+        }
+        const c1 = await fl.evaluate(() => LessonFlow.state.cur);
+        assert.ok(c1 >= c0 + 2, '→ 키로 넘어감 ' + c0 + ' → ' + c1);
+        await fl.click('#lfPrev');
+        await fl.waitForFunction(c1 => !LessonFlow.state.busy && LessonFlow.state.cur < c1, c1, { timeout: 30000 });
+        assert.match(await fl.textContent('#lfBottom'), /폰 스크롤/);
+        // 학생 폰 화면은 휠로 스크롤해 볼 수 있음 (전자칠판은 누를 수 없음)
+        const pb = await fl.locator('#lfPhone').boundingBox();
+        await T.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2); await T.mouse.wheel(0, 500);
+        await fl.waitForFunction(() => document.getElementById('lfPhone').contentWindow.scrollY > 50, null, { timeout: 5000 });
+        assert.equal(await fl.evaluate(() => getComputedStyle(document.getElementById('lfBoard')).pointerEvents), 'none');
+
         await fl.click('#lfRun');
         await fl.waitForFunction(() => LessonFlow.state.running && LessonFlow.state.res.filter(Boolean).length >= 6, null, { timeout: 60000 });
         await shot(T, '2-점검-넘기는-중');
@@ -98,6 +115,24 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         assert.equal([...app.db.docs.keys()].filter(k => /^labClasses\//.test(k)).length, 0, '진짜(가짜 서버) 수업은 만들지 않음');
         assert.equal(await T.evaluate(() => localStorage.getItem('class-share:me:2-0001')), null, '점검 학생 자리 기억은 지움');
         assert.deepEqual(errors, []);
+
+        // 메인 화면 🧰 수업 도구의 '🔍 수업 흐름 점검' → 실험 고르기 → 바로 점검 팝업 (2026-12-22 선생님 '입장 과정이 너무 번거로워')
+        const H = await ctx({ viewport: { width: 1920, height: 1080 } }, 'H');
+        await H.context().addInitScript(() => localStorage.setItem('home-role:v1', 'teacher'));
+        await H.goto(ROOT + 'index.html');
+        await H.waitForSelector('#flowCard', { state: 'visible' });
+        assert.equal(await H.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '메인 가로 스크롤 없음');
+        const cards = await H.$$eval('.split-tools .pick-card:not([hidden])', els => els.map(e => Math.round(e.getBoundingClientRect().top)));
+        assert.equal(new Set(cards).size, 1, '수업 도구 카드가 한 줄: ' + cards);
+        await shot(H, '5-메인-점검-카드');
+        await Promise.all([H.waitForURL(/lesson-editor\.html#flow=1/), H.click('#flowCard')]);
+        await H.waitForSelector('#viewPick:not([hidden]) .le-pick[data-exp="planck"]');
+        assert.match(await H.textContent('#pickTitle'), /수업 흐름을 점검/);
+        await H.click('.le-pick[data-exp="planck"]');
+        await H.waitForSelector('.kit-popup.le-flowpop .le-flowframe', { timeout: 30000 });
+        await H.waitForFunction(() => { const f = document.querySelector('.le-flowframe'); const d = f && f.contentDocument; return d && d.getElementById('lfNext') && !d.getElementById('lfNext').disabled; }, null, { timeout: 60000 });
+        await shot(H, '6-고르자마자-점검');
+        assert.deepEqual(errors.filter(e => !/^H: .*(firebase|google|ClassShare|LabStore)/i.test(e)), []);
     } finally {
         await browser.close(); api.close(); stat.close();
     }
