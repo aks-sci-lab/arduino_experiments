@@ -121,7 +121,7 @@ test('진자 분석 화면: 폰은 측정 화면 안내(그래도 여기서 보�
             assert.equal(await shown(p, 'nav.steps'), true);
             await p.waitForSelector('#qrCard:not([hidden])');
             assert.equal(await shown(p, '#groupCard'), false);
-            const first = await p.evaluate(() => [...document.querySelectorAll('.step-panel[data-step="data"] .pd-card')]
+            const first = await p.evaluate(() => [...document.querySelectorAll('.step-panel[data-step="data"] .card')]
                 .find(e => getComputedStyle(e).display !== 'none' && !e.hidden).id);
             assert.equal(first, 'qrCard', '5. 데이터에서 처음 보이는 카드 = 측정 화면 QR');
             assert.match(await p.getAttribute('#qrUrl', 'href'), /pendulum-measure\.html\?group=99-\d+-\d{4}&s=p[a-z0-9]{23}$/);
@@ -132,6 +132,14 @@ test('진자 분석 화면: 폰은 측정 화면 안내(그래도 여기서 보�
         {
             const { c, p } = await open(browser, { viewport: { width: 1280, height: 800 } }, base + '?device=phone');
             assert.equal(await shown(p, '#phoneNotice'), true);
+            await c.close();
+        }
+        // 폰 안내 규칙은 분석 화면에만: 같은 클래스(pd-steps-page)를 쓰는 예전 설정 화면은 폰에서도 글이 보임 (예전에는 빈 화면)
+        {
+            const { c, p, errors } = await open(browser, { ...devices['iPhone 13'] }, base.replace('pendulum-report.html', 'pendulum-setup.html'));
+            assert.ok(await p.evaluate(() => [...document.querySelectorAll('main > *')].some(e => e.getClientRects().length > 0)), '설정 화면이 폰에서 비어 있지 않음');
+            assert.equal(await noHScroll(p), true);
+            assert.deepEqual(errors, []);
             await c.close();
         }
     } finally {

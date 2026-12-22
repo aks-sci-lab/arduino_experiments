@@ -4,6 +4,7 @@
 // 페이지에는 그 실험만의 내용을 일곱 단계 안에 '블록'으로 적는다. 블록마다 바뀌지 않는 이름표(data-key)를 붙인다.
 //   <main data-lab="vrocket">
 //       <h1>🚀 발포 비타민 로켓</h1>                                       (없으면 실험 목록의 그림 글자 + 이름)
+//       <p data-slot="bar">…</p>                                          (머리 아래 띠 자리에 둘 안내. data-slot = status · seat · bar, 없어도 됨)
 //       <section data-step="purpose">
 //           <div class="card" data-block="text" data-key="look">…</div>
 //           <div class="card" data-block="text" data-key="ask">…</div>
@@ -22,6 +23,7 @@
 //       embed: true,                                      // 다른 화면 안에 넣는 틀(제작기 미리보기): 화면 높이를 채우지 않고 단추 줄도 제자리
 //   });
 //   lab.problems   약속을 어긴 곳(없어야 함)   lab.blocks('data')   lab.block('timer')   lab.slot('status')   lab.show('data')
+//   lab.slot(이름)  머리의 자리: status 보내기 상태 · seat 내 자리 · bar 머리 아래 띠(수업 띠가 여기 붙음)
 //   lab.block('runs').part   그 블록의 render 가 돌려준 것 (회차 목록이면 list.set 등)
 //   lab.destroy()            같은 자리에 틀을 다시 그리기 전에 (틀이 건 듣개 · 표시를 걷음)
 // 블록 종류 더하기: LabKit.block('이름', { kind: 'must' | 'optional' | 'extra', side: 'main' | 'side' | 'wide', render(el, ctx) → part })
@@ -29,6 +31,7 @@
 //   - kind: must = 꼭 있는 블록(옮길 수는 있어도 숨길 수 없음) · optional = 숨길 수 있는 블록 · extra = 골라 넣는 블록
 //   - side: 넓은 가로 화면의 두 칸 가운데 설 자리. main 왼쪽 · side 오른쪽 · wide 두 칸 위나 아래에 길게. 블록 하나만 data-side 로 바꿀 수 있음
 //   - 숨길 수 있는 종류의 블록이라도 그 블록에 data-must 를 붙이면 숨길 수 없음 (안전 수칙 등)
+//   - 단계(section)에 data-split="main-wide side-first": 두 칸에서 왼쪽을 더 넓게(main-wide) · 같은 폭(even) · 좁은 화면에서는 오른쪽 칸 블록이 먼저(side-first)
 // 틀이 만드는 것은 예전 페이지가 손으로 적던 것과 같은 모양이다(nav.steps · section.step-panel · .step-next · .lab-split).
 // 그래서 단계 열기(수업) · 설명 장 답 가리기 · 페이지 편집이 그대로 움직인다. js/lab-ui.js 다음에 불러온다.
 (function (root, factory) {
@@ -61,6 +64,7 @@
         return out.length ? out : STEPS;
     }
     var KINDS = ['must', 'optional', 'extra'], SIDES = ['main', 'side', 'wide'];
+    var SPLITS = ['main-wide', 'even'];   // 단계의 data-split 에 적을 수 있는 두 칸 모양 (+ side-first)
     var KEY_RE = /^[a-z][a-z0-9-]{0,39}$/;
 
     // 블록 종류 표. 여기에는 둘만: 글 · 그림 칸(text), 측정 도구(tool). 여러 실험이 함께 쓰는 기본 블록은 js/kit/blocks.js 가 더함
@@ -173,11 +177,12 @@
         var S = stepList(def.steps && def.steps.list), one = S.length === 1;   // 단계가 하나면 탭 · 이전/다음 단추 없이 그 한 화면만
 
         // 1. 페이지에 적힌 것 읽기
-        var h1 = null;
+        var h1 = null, held = [];
         kids(root).forEach(function (c) {
             if (c.tagName === 'SECTION' && c.hasAttribute('data-step')) { found.steps.push(c.getAttribute('data-step')); sections[c.getAttribute('data-step')] = c; return; }
             if (c.tagName === 'H1' && !h1) { h1 = c; return; }
             if (c.tagName === 'SCRIPT' || c.tagName === 'TEMPLATE' || c.tagName === 'STYLE') return;
+            if (c.hasAttribute('data-slot')) { held.push(c); return; }   // 머리 · 띠 자리에 둘 것 (아래 3 에서 옮김)
             found.stray.push('단계 밖에 있는 것은 틀이 놓을 자리를 몰라요: ' + brief(c));
         });
         Object.keys(sections).forEach(function (st) {
@@ -222,6 +227,12 @@
         var slots = { status: make('div', 'kit-head-slot kit-head-status'), seat: make('div', 'kit-head-slot kit-head-seat'), bar: make('div', 'kit-bar') };
         if (back) head.appendChild(back);
         head.appendChild(h1); head.appendChild(slots.status); head.appendChild(slots.seat);
+        // 페이지가 단계 밖에 data-slot 으로 적어 둔 것(기기 고르기 · '이 화면은 노트북용' 안내 등)을 그 자리로. 수업 띠는 그 뒤에 붙음
+        held.forEach(function (c) {
+            var name = c.getAttribute('data-slot');
+            if (slots[name]) slots[name].appendChild(c);
+            else problems.push('모르는 자리예요: data-slot="' + name + '" (status · seat · bar 가운데 하나) ' + brief(c));
+        });
         var nav = null;
         if (!one) {
             nav = make('nav', 'steps kit-steps');
@@ -247,8 +258,14 @@
             put(sec, r.top);
             if (r.split) {
                 var split = make('div', 'lab-split'), main = make('div', 'lab-main'), side = make('div', 'lab-side');
+                // 단계에 적은 두 칸 모양(data-split): main-wide 왼쪽을 더 넓게 · even 같은 폭 (css/lab-base.css 의 .lab-split 규칙 그대로),
+                //  side-first 좁은 화면(한 칸)에서 오른쪽 칸 블록이 먼저 — 오른쪽이 '먼저 할 일'(QR · 안내)일 때. 넓은 화면의 자리는 그대로
+                var how = String(sec.getAttribute('data-split') || '').split(/\s+/);
+                SPLITS.forEach(function (c) { if (how.indexOf(c) >= 0) split.classList.add(c); });
                 put(main, r.main); put(side, r.side);
-                split.appendChild(main); split.appendChild(side); sec.appendChild(split);
+                if (how.indexOf('side-first') >= 0) { split.appendChild(side); split.appendChild(main); }
+                else { split.appendChild(main); split.appendChild(side); }
+                sec.appendChild(split);
             }
             put(sec, r.bottom);
             put(off, r.off);

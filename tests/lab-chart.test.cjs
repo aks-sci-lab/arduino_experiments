@@ -105,13 +105,15 @@ const MOVED = {
     'ideal-gas': ['js/ideal-gas.js'], 'planck-led': ['js/planck-led.js'], 'malus-law': ['js/malus-law.js'],
     'quantum-dot': ['js/quantum-dot.js'], 'heart-rate': ['js/heart-rate.js'], 'data-lab': ['js/data-lab.js'],
     'face-hr-lab': ['js/face-hr-lab.js'], 'em-induction': [], 'free-fall': ['js/free-fall-manual.js'],
-    'pendulum-report': ['js/pendulum-report.js'], 'pendulum-measure': ['js/pendulum-measure.js']
+    // 실험 틀로 옮긴 페이지는 그래프 칸 블록(js/kit/blocks.js 의 graph)이 LabChart 로 그림 — 그 파일을 불러오는지도 봄
+    'pendulum-report': ['js/pendulum-report.js', 'js/kit/blocks.js'], 'pendulum-measure': ['js/pendulum-measure.js']
 };
 test('옮긴 페이지는 공통 그래프를 불러오고 Chart.js 를 부르지 않음', () => {
     for (const [page, files] of Object.entries(MOVED)) {
         const html = fs.readFileSync(path.join(ROOT, 'projects', page + '.html'), 'utf8');
         assert.match(html, /<script src="\.\.\/js\/lab-ui\.js"><\/script>\s*<script src="\.\.\/js\/lab-chart\.js"><\/script>/, page + ': lab-ui.js 다음 줄');
         assert.doesNotMatch(html, /chart\.js@|chart\.umd/, page + ': Chart.js 를 부르지 않음');
+        files.filter(f => f.startsWith('js/kit/')).forEach(f => assert.ok(html.includes('<script src="../' + f + '"'), page + ': ' + f + ' 를 불러옴'));
         const src = [html].concat(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'))).join('\n');
         assert.match(src, /LabChart\.(draw|mini)\(/, page + ': LabChart 로 그림');
         assert.doesNotMatch(src, /new Chart\(/, page + ': Chart.js 를 쓰지 않음');

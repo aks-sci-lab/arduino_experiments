@@ -169,13 +169,15 @@ var lab = LabKit.frame({
   - `kind`: `must` 꼭 있는 블록(옮길 수는 있어도 숨길 수 없음) · `optional` 숨길 수 있는 블록 · `extra` 골라 넣는 블록. 숨길 수 있는 종류라도 그 블록에 `data-must` 를 붙이면 숨길 수 없다(안전 수칙 등).
   - `side`: 넓은 가로 화면의 두 칸에서 설 자리. `main` 왼쪽 · `side` 오른쪽 · `wide` 두 칸 위나 아래에 길게. 블록 하나만 `data-side` 로 바꿀 수 있다. 오른쪽 칸 블록이 하나도 없는 단계는 한 줄로 놓인다.
   - `render(el, ctx)`: 틀이 블록을 놓은 뒤 한 번 부른다. `ctx = { exp, key, step, hidden, lab, options }` (`options` 는 `LabKit.frame({ blocks: { 이름표: { … } } })` 에 적은 것). 돌려준 것은 `lab.block('이름표').part` 로 꺼내 쓴다. 블록 하나가 오류를 내도 나머지 화면은 그대로 그린다. 숨긴 블록은 그리지 않는다 — 종류에 `always: true` 를 주면 숨겨도 그린다(자리만 잡아 두는 블록).
+- **두 칸 모양**(`data-split`, 단계 `section` 에 적음): `main-wide` 왼쪽을 더 넓게 · `even` 같은 폭(`css/lab-base.css` 의 `.lab-split` 규칙 그대로) · `side-first` 좁은 화면(한 칸)에서 오른쪽 칸 블록이 먼저 — 오른쪽이 '먼저 할 일'(QR · 안내)일 때. 예: `<section data-step="data" data-split="main-wide side-first">`. 적지 않으면 왼쪽 먼저 · 기본 폭.
+- **머리 · 띠 자리**(`data-slot`): 단계 밖(`main` 바로 아래)에 `data-slot="status"`(머리 한 줄 안) · `"seat"` · `"bar"`(머리 아래 띠, 수업 띠가 그 뒤에 붙음)로 적어 둔 것은 틀이 그 자리로 옮긴다 — 기기 고르기(`<span id="…" data-slot="status">` + `LabUI.deviceSwitch`), '이 화면은 노트북용이에요' 안내 등. 머리에 둔 기기 고르기는 넓은 가로 화면(두 칸)이 아니면 그림 글자 하나(📱 · 📟 · 💻)만 보이는 작은 고르기로 줄어 제목 자리를 남긴다. 모르는 자리 이름은 `lab.problems` 에 쌓인다.
 - **순서 바꾸기 · 숨기기**(`layout`): 단계 안에서만 옮긴다(다른 단계로는 옮기지 않음). 목록에 적힌 것이 먼저, 안 적힌 것은 페이지에 적힌 순서로 뒤에 놓인다. 숨긴 블록은 화면에서 빠지지만 문서에는 남는다(`.kit-off`). 지금은 코드의 목록만 읽는다 — 선생님이 화면에서 바꾸는 편집은 5단계에서 붙인다.
 - **약속을 어긴 곳**은 `lab.problems` 에 글로 쌓이고 콘솔에 한 번 찍힌다(화면은 되는 데까지 그림): 단계가 일곱 개가 아님, 이름표가 없거나 겹침, 모르는 블록 종류, 단계 밖에 놓인 것, 꼭 있는 블록을 숨기려 함, 다른 단계의 블록을 옮기려 함. 틀로 옮긴 페이지의 시험은 `lab.problems` 가 비어 있는지 본다.
 - **좁은 화면(640px 보다 좁음)에서도 머리는 한 줄**: 진행 방법(7단계 · 가설연역) 고르기는 지금 고른 것 하나만 알약으로 보이고, 누르면 팝업에서 고른다(`js/kit/popup.js` 를 불러온 페이지). 보내기 상태는 자리가 모자라면 줄인다(…). 넓은 화면에서는 고르기가 머리 오른쪽에 그대로 나란히.
 - 틀이 만드는 것은 예전 페이지가 손으로 적던 것과 같은 모양이다(`nav.steps` · `section.step-panel` · `.step-next` · `.lab-split`). 그래서 단계 열기(수업) · 진행 방법(가설연역) · 작은 탭(`data-subtab`) · 설명 장 답 가리기(`data-lesson-answer`) · 발표 보기 · 크게 보기가 그대로 움직인다.
 - 돌려받는 것: `lab.problems` · `lab.blocks('data')` · `lab.block('timer')` → `{ key, type, step, kind, side, hidden, el, part }` · `lab.slot('status' | 'seat' | 'bar')`(머리의 보내기 상태 · 내 자리 · 수업 띠 자리) · `lab.layout()` · `lab.show('data')` · `lab.current()` · `lab.share` · `lab.report` · `lab.stepper`.
 - 틀 페이지 안의 단추 · 카드(`.card`) · 소제목(`h2`) 기본 모양도 `css/kit.css` 가 정한다(실험마다 따로 그리지 않게). 종류가 정해진 단추(탭 · 고르기 · 부품)는 자기 규칙이 이긴다.
-- 틀을 쓰는 실험 페이지: **발포 비타민 로켓(고등)** `projects/vitamin-rocket.html` (시범 실험, 2026-12-21 — 새 실험을 옮길 때 이 페이지와 `js/vitamin-rocket.js` 맨 아래 '시작'을 본보기로). 나머지 실험은 선생님 승인 뒤에 옮긴다. '내 자리'를 머리의 단추와 팝업으로 바꾸는 일은 아직(수업 띠가 머리 아래 `lab.slot('bar')` 에 예전 모양으로 들어감).
+- 틀을 쓰는 실험 페이지: **발포 비타민 로켓(고등)** `projects/vitamin-rocket.html` (시범 실험, 2026-12-21 — 새 실험을 옮길 때 이 페이지와 `js/vitamin-rocket.js` 맨 아래 '시작'을 본보기로), **스마트폰 진자 분석 화면** `projects/pendulum-report.html` (2026-12-21 — 폰 측정 · 노트북 분석으로 나뉜 실험의 본보기: 기기 고르기 · 폰 안내를 `data-slot` 으로, QR 카드를 오른쪽 칸에). 나머지 실험은 하나씩 옮긴다(2026-12-21 선생님 '하나씩 바로 옮기기'). '내 자리'를 머리의 단추와 팝업으로 바꾸는 일은 아직(수업 띠가 머리 아래 `lab.slot('bar')` 에 예전 모양으로 들어감).
 
 ## 기본 블록 — 여러 실험이 똑같이 쓰는 아홉 가지 (`js/kit/blocks.js`)
 

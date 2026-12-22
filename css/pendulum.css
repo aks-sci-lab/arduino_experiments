@@ -76,16 +76,17 @@
 .pd-link.err { background: var(--c-err-bg); color: var(--c-err-text); }
 .pd-link.warn { background: var(--c-warn-bg); color: var(--c-warn-text); }
 
-/* ---------- 분석 화면 (projects/pendulum-report.html, 단계형) ---------- */
+/* ---------- 분석 화면 (projects/pendulum-report.html, 단계형) ----------
+   뼈대(머리 한 줄 · 단계 탭 · 카드 · 단추 기본 모양)는 실험 틀(css/kit.css)이 그림. 여기에는 이 화면만의 것(QR · 측정값 표 · 결과 칸) */
 .pd-steps-page { max-width: var(--w-step); margin: 0 auto; }
 .pd-steps-page h1 { font-size: var(--fs-h1); margin: var(--sp-2) 0; }
 .pd-formula { font-family: var(--font-mono); background: var(--c-fill); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-ctl); overflow-x: auto; }
 .pd-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
 .pd-qr-wrap { display: grid; gap: var(--sp-3); grid-template-columns: minmax(0, 1fr); align-items: center; }
-@media (min-width: 640px) { .pd-qr-wrap { grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); } }
+@media (min-width: 640px) { .pd-qr-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }   /* QR 과 안내가 반반 — 오른쪽 칸(좁은 카드)에서도 조 코드 · 단추가 줄바꿈되지 않게 */
 .pd-qr { background: #fff; border-radius: var(--r-card); padding: var(--sp-2); max-width: 300px; width: 100%; justify-self: center; }
 .pd-qr svg { width: 100%; height: auto; display: block; }
-.pd-code { font-size: var(--fs-reading); font-weight: 700; color: var(--c-primary); letter-spacing: .04em; }
+.pd-code { font-size: var(--fs-reading); font-weight: 700; color: var(--c-primary); letter-spacing: .04em; white-space: nowrap; }
 .pd-url { word-break: break-all; }
 .pd-conn { margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-card); background: var(--c-fill); font-weight: 600; font-size: var(--fs-sm); }
 .pd-conn.ok { background: var(--c-ok-bg); color: var(--c-ok-text); }
@@ -96,6 +97,10 @@
 .pd-table tr.fresh td { background: var(--c-primary-soft); }
 .pd-table td input[type="checkbox"] { width: 20px; height: 20px; }
 .pd-table td button { font-size: var(--fs-sm); padding: 2px 8px; min-height: 0; }
+/* 분석 화면(실험 틀)의 측정값 표: 태블릿 가로(두 칸)에서 마지막 '지우기' 칸이 카드 밖으로 잘리지 않게 칸 사이를 조금 좁힘 */
+@media (max-width: 1279px) {
+    main.pd-steps-page[data-lab] .pd-table th, main.pd-steps-page[data-lab] .pd-table td { padding-left: 5px; padding-right: 5px; }
+}
 .pd-import { margin-top: var(--sp-3); }
 .pd-drop {
     display: flex; align-items: center; justify-content: center; min-height: 72px; padding: var(--sp-3); text-align: center;
@@ -112,6 +117,7 @@
 html.big-view .pd-bigqr { zoom: calc(1 / 1.35); }
 .pd-bigqr #bigQrImg { height: 100%; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .pd-bigqr #bigQrImg svg { height: 100%; width: auto; max-width: 100%; max-height: 100%; aspect-ratio: 1; }
+.pd-bigqr > button { padding: var(--sp-2) var(--sp-4); border: 1px solid var(--c-line); border-radius: var(--r-ctl); background: var(--c-card); color: var(--c-text); font-size: var(--fs-base); cursor: pointer; }
 .pd-server button { min-height: 0; padding: 2px 8px; font-size: var(--fs-sm); margin-left: var(--sp-1); }
 
 /* 선생님 설정 화면 */
@@ -127,7 +133,8 @@ html.big-view .pd-bigqr { zoom: calc(1 / 1.35); }
 
 /* ---------- 폰 측정 · 노트북 분석 이원화 (js/lab-ui.js LabUI.device, css/lab-base.css .show-on-*) ----------
    측정 화면을 노트북으로 열면 .pd-keep(뒤로·제목·안내)만, '연습용 시뮬레이션'(.pd-practice)이면 측정·보내기 단추만 빼고 다 보임.
-   분석 화면을 폰으로 열면 .pd-keep 만, '그래도 여기서 보기'(.pd-force)면 다 보임. 태블릿은 늘 다 보임 */
+   분석 화면(실험 틀, main[data-lab])을 폰으로 열면 머리 한 줄과 띠 자리(안내 · 수업 띠)만, '그래도 여기서 보기'(.pd-force)면 다 보임. 태블릿은 늘 다 보임.
+   (예전 규칙은 .pd-steps-page 전체에 걸려, 같은 클래스를 쓰는 예전 설정 화면 pendulum-setup.html 이 폰에서 빈 화면이었음 — 분석 화면에만 걸리게 함) */
 .pd-titlebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-3); }
 .pd-titlebar h1 { margin-right: auto; }
 .pd-device-note {
@@ -141,7 +148,8 @@ html.device-laptop main.pendulum.dash.pd-practice #btnStart,
 html.device-laptop main.pendulum.dash.pd-practice #btnStop,
 html.device-laptop main.pendulum.dash.pd-practice #btnSend,
 html.device-laptop main.pendulum.dash.pd-practice #laptopNotice { display: none !important; }
-html.device-phone main.pd-steps-page:not(.pd-force) > :not(.pd-keep) { display: none !important; }
+html.device-phone main.pd-steps-page[data-lab]:not(.pd-force) > :not(.kit-head):not(.kit-bar) { display: none !important; }
+html.device-phone main.pd-steps-page[data-lab]:not(.pd-force) > .kit-head > .flow-pick { display: none !important; }   /* 안내만 보일 때는 진행 방법 고르기도 숨김 */
 html.device-phone main.pd-steps-page.pd-force #phoneNotice { display: none !important; }
 /* 튀는 측정 ⚠ (2026-12-09 가상 수업: 표준편차 큰 줄 · 직선에서 가장 먼 점) */
 .pd-table tr.warn td { background: var(--c-warn-bg); }

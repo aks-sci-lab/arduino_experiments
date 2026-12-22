@@ -226,6 +226,17 @@ html.kit-framed .cs-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)
     .kit-lab > .kit-head > .flow-pick button[aria-pressed="true"] { min-height: 44px; padding: 0 12px; border-radius: 22px; background: var(--c-card, #fff); border-color: var(--c-line, #e3e7ec); color: var(--c-text, #1f2933); font-weight: 600; white-space: nowrap; }
     .kit-lab > .kit-head > .flow-pick button[aria-pressed="true"]::after { content: " ▾"; color: var(--c-muted, #5f6b7a); }
 }
+/* 머리에 둔 '이 기기' 고르기(LabUI.deviceSwitch): 넓은 가로 화면(두 칸)이 아니면 그림 글자 하나만 보이는 작은 고르기로 줄여 제목 자리를 남김.
+   고르기 칸의 글은 감추고(펼친 목록의 글은 css/lab-base.css 가 색을 정해 그대로 보임) 지금 기기의 그림 글자를 그 위에 얹음 */
+@media not all and (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    .kit-lab > .kit-head > .kit-head-slot:has(.device-switch) { flex: none; }
+    .kit-lab > .kit-head .device-switch { position: relative; font-size: 0; gap: 0; }
+    .kit-lab > .kit-head .device-switch select { width: 3.5rem; font-size: 1rem; color: transparent; }
+    .kit-lab > .kit-head .device-switch::before { content: "💻"; position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 1.125rem; line-height: 1; pointer-events: none; }
+    html[data-device="phone"] .kit-lab > .kit-head .device-switch::before { content: "📱"; }
+    html[data-device="tablet"] .kit-lab > .kit-head .device-switch::before { content: "📟"; }
+    .kit-lab > .kit-head .device-switch::after { content: "▾"; position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-size: .875rem; line-height: 1; color: var(--c-muted, #5f6b7a); pointer-events: none; }
+}
 /* 단계 탭: 한 줄 알약. 화면보다 길면 탭 줄만 옆으로 넘김(페이지는 옆으로 움직이지 않음) */
 .kit-lab > nav.kit-steps {
     display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
