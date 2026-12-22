@@ -2,12 +2,14 @@
 // 시험용 페이지 tests/fixtures/frame/sample.html 을 기기 네 종류로 열어 틀의 화면 약속을 잰다:
 //   머리 한 줄 · 가로 스크롤 없음 · 단추 44px(이전 · 다음은 48px) · '다음' 단추가 모든 단계에서 같은 자리 · 넓은 가로 화면 두 칸.
 // 그리고 단계 넘기기 · 순서 바꾸기와 숨기기 · 블록 그리기 · 진행 방법(가설연역) · 발표 보기 · 크게 보기. 화면 사진은 KIT_SHOTS=<폴더> 를 줄 때
+// 이웃 단계 합치기(data-join, 2026-12-22): 넓은 가로 화면에서 두 단계가 한 화면 · 좁은 화면은 한 단계씩 · 가설연역 · 수업의 단계 잠금
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const K = require('./kit-page.cjs');
 const { loadLabStore } = require('./fake-lab-store.cjs');
+const { resize } = require('./ui-settle.cjs');
 let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
 const SKIP = !chromium && 'playwright 없음';
 const SHOTS = process.env.KIT_SHOTS ? path.resolve(process.env.KIT_SHOTS) : '';
@@ -419,6 +421,194 @@ test('수업 연결과 함께: 수업 띠는 머리 아래, 선생님이 열지 
         const toast = await page.evaluate(() => { const t = document.querySelector('.cs-toast'); return t && !t.hidden ? t.getBoundingClientRect().bottom : null; });
         assert.ok(toast != null && toast <= m.row.y + 1, '잠김 알림은 단추 줄 위 (' + toast + ' > ' + m.row.y + ')');
         await shot(page, 'phone', 'class-theory');
+        assert.deepEqual(errors, []);
+    } finally { await ctx.close(); }
+});
+
+// ---- 이웃 단계 합치기 (단계에 data-join — 2026-12-22 사용자 '탭으로 나누는 건 공간이 부족할 때만') ----
+const JOIN = 'join=theory,procedure&joinside=things:right&joinshape=procedure:right-wide';
+const joinState = page => page.evaluate(() => {
+    const box = e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width }; };
+    const vis = e => !!(e && e.getClientRects().length);
+    const key = k => { const e = document.querySelector('[data-key="' + k + '"]'); return vis(e) ? box(e) : null; };
+    const wait = document.querySelector('.kit-join-wait');
+    return {
+        joined: window.lab.joined(), cur: window.lab.current(), vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth,
+        grid: document.querySelector('[data-lab]').classList.contains('kit-joined'),
+        shown: Array.from(document.querySelectorAll('section.step-panel')).filter(x => !x.hidden).map(x => x.dataset.step),
+        tabs: Array.from(document.querySelectorAll('nav.steps button')).map(b => (b.getAttribute('aria-selected') === 'true' ? '●' : b.classList.contains('kit-also') ? '◐' : b.classList.contains('done') ? '✓' : '○') + b.dataset.step).join(' '),
+        rows: Array.from(document.querySelectorAll('.step-next')).filter(vis).map(r => Object.assign(box(r), { text: Array.from(r.querySelectorAll('button')).filter(vis).map(b => b.textContent.trim()) })),
+        key: { look: key('look'), ask: key('ask'), period: key('concept-period'), safety: key('safety'), things: key('things'), how: key('how') },
+        wait: vis(wait) ? Object.assign({ text: wait.textContent }, box(wait)) : null,
+        subtabs: document.querySelectorAll('.kit-part > nav.subtabs').length,
+        parts: Array.from(document.querySelectorAll('.kit-part')).filter(vis).map(box),
+    };
+});
+// 보이는 이전 · 다음 단추 누르기 (숨은 단계에도 단추 줄이 있어 보이는 것만 고름)
+const press = async (page, which) => {
+    await page.evaluate(w => {
+        const b = Array.from(document.querySelectorAll('.step-next [data-go]' + (w === 'prev' ? '.secondary' : ':not(.secondary)'))).filter(x => x.getClientRects().length)[0];
+        b.click();
+    }, which);
+    await K.frames(page);
+};
+
+test('이웃 단계 합치기 — 노트북: 두 단계가 한 화면에 나란히, 탭 둘이 켜지고 단추 줄은 하나 · 화면이 좁아지면 다시 한 단계씩', { skip: SKIP, timeout: 60000 }, async () => {
+    const { ctx, page, errors } = await open('laptop', JOIN);
+    try {
+        assert.deepEqual(await page.evaluate(() => window.lab.problems), [BROKEN]);
+        let s = await joinState(page);
+        const mid = s.vw / 2;
+        // 1 목적 + 2 이론: 왼쪽 목적 · 오른쪽 이론
+        assert.deepEqual([s.joined, s.shown, s.cur], [['purpose', 'theory'], ['purpose', 'theory'], 'purpose']);
+        assert.equal(s.tabs, '●purpose ◐theory ○materials ○procedure ○data ○result ○conclusion', '함께 보이는 단계의 탭도 켜짐');
+        assert.ok(s.key.look.r <= mid && s.key.ask.r <= mid && s.key.ask.y >= s.key.look.b - 1, '앞 단계 블록은 왼쪽 칸에 차례로');
+        assert.ok(s.key.period.x >= mid - 1, '뒤 단계 블록은 오른쪽 칸');
+        assert.equal(s.parts.length, 2, '칸 묶음 둘');
+        near(s.parts[1].y, s.parts[0].y, 1, '두 칸이 같은 높이에서 시작');
+        near(s.parts[0].w, s.parts[1].w, 1, '적지 않으면 같은 폭');
+        assert.equal(s.subtabs, 1, '합친 단계의 작은 탭은 그 칸 안에서 그대로');
+        assert.equal(s.rows.length, 1, '단추 줄은 하나');
+        assert.deepEqual(s.rows[0].text, ['다음: 3. 준비물 →'], '첫 화면이라 이전 단추는 없고, 다음은 합친 두 단계의 뒤로');
+        near(s.rows[0].b, s.vh, 1, '단추 줄은 화면 아래');
+        assert.ok(s.rows[0].x <= 1 && s.rows[0].r >= s.vw - 1, '단추 줄은 화면 폭 전체');
+        assert.ok(s.scrollW <= s.vw, '가로 스크롤 없음');
+        assert.deepEqual(await page.evaluate(() => window.shown.slice().sort()), ['purpose', 'theory'], '함께 보인 단계도 실험의 onShow 를 부름');
+        await shot(page, 'laptop', 'join-purpose-theory');
+
+        // 다음 → 3 준비물 + 4 과정. 블록 하나(things)는 오른쪽 칸으로 옮겼고, 오른쪽 칸을 더 넓게
+        await press(page, 'next');
+        s = await joinState(page);
+        assert.deepEqual([s.joined, s.shown, s.cur], [['materials', 'procedure'], ['materials', 'procedure'], 'materials']);
+        assert.equal(s.tabs, '✓purpose ✓theory ●materials ◐procedure ○data ○result ○conclusion', '함께 본 2 이론도 본 단계(✓)');
+        assert.ok(s.key.safety.r <= s.key.things.x, '옮긴 블록은 오른쪽 칸');
+        assert.ok(s.key.how.x >= s.key.safety.r && s.key.how.y >= s.key.things.b - 1, '오른쪽 칸에서 앞 단계 블록 아래에 뒤 단계 블록');
+        near(s.key.things.y, s.key.safety.y, 1);
+        assert.ok(s.key.things.w > s.key.safety.w * 1.3, 'right-wide: 오른쪽 칸이 더 넓음 (' + s.key.things.w + ' · ' + s.key.safety.w + ')');
+        assert.deepEqual(s.rows.map(r => r.text), [['← 이전: 2. 이론', '다음: 5. 데이터 →']], '이전은 합친 두 단계의 앞으로, 다음은 뒤로');
+        assert.ok(s.scrollW <= s.vw);
+        await shot(page, 'laptop', 'join-materials-procedure');
+        // 함께 보이는 단계의 탭을 누르면 같은 화면에서 고른 탭만 바뀜
+        await page.click('nav.steps button[data-step="procedure"]'); await K.frames(page);
+        s = await joinState(page);
+        assert.deepEqual([s.joined, s.cur], [['materials', 'procedure'], 'procedure']);
+        assert.equal(s.tabs, '✓purpose ✓theory ◐materials ●procedure ○data ○result ○conclusion');
+        assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('lab-steps:frame-sample')).seen.slice().sort()), ['materials', 'procedure', 'purpose', 'theory'], '본 단계는 이 브라우저에 기억');
+
+        // 합치지 않는 단계는 예전 그대로(두 칸 배치), 돌아오면 다시 합쳐짐
+        await press(page, 'next');
+        s = await joinState(page);
+        assert.deepEqual([s.joined, s.grid, s.shown, s.rows.map(r => r.text)], [null, false, ['data'], [['← 이전: 4. 과정', '다음: 6. 결과 →']]]);
+        const m = await measure(page);
+        near(m.row.b, m.vh, 1);
+        await press(page, 'prev');
+        s = await joinState(page);
+        assert.deepEqual([s.joined, s.cur], [['materials', 'procedure'], 'procedure']);
+
+        // 세로 화면으로 바뀌면(태블릿을 돌림) 한 단계씩, 블록 순서와 단추 글도 원래대로
+        await resize(page, 900, 1200);
+        await page.waitForFunction(() => !window.lab.joined());
+        await K.frames(page);
+        s = await joinState(page);
+        assert.deepEqual([s.grid, s.shown, s.cur], [false, ['procedure'], 'procedure']);
+        assert.deepEqual(s.rows.map(r => r.text), [['← 이전: 3. 준비물', '다음: 5. 데이터 →']]);
+        assert.equal(s.tabs, '✓purpose ✓theory ✓materials ●procedure ○data ○result ○conclusion'.replace('○data', '✓data'));
+        await show(page, 'materials');
+        s = await joinState(page);
+        assert.deepEqual([s.shown, s.rows.map(r => r.text)], [['materials'], [['← 이전: 2. 이론', '다음: 4. 과정 →']]]);
+        assert.ok(s.key.things.y >= s.key.safety.b - 1 && Math.abs(s.key.things.x - s.key.safety.x) <= 1, '한 칸에서는 적힌 순서대로');
+        near(s.rows[0].b, s.vh, 1);
+        // 다시 가로로
+        await resize(page, 1366, 768);
+        await page.waitForFunction(() => !!window.lab.joined());
+        s = await joinState(page);
+        assert.deepEqual([s.joined, s.shown], [['materials', 'procedure'], ['materials', 'procedure']]);
+        assert.deepEqual(s.rows.map(r => r.text), [['← 이전: 2. 이론', '다음: 5. 데이터 →']]);
+        assert.deepEqual(errors, []);
+    } finally { await ctx.close(); }
+});
+
+test('이웃 단계 합치기 — 폰: 합치지 않고 일곱 단계 그대로', { skip: SKIP, timeout: 60000 }, async () => {
+    const { ctx, page, errors } = await open('phone', JOIN);
+    try {
+        assert.deepEqual(await page.evaluate(() => window.lab.problems), [BROKEN]);
+        for (const st of SEVEN) {
+            await show(page, st);
+            const s = await joinState(page);
+            assert.deepEqual([s.joined, s.grid, s.shown, s.rows.length], [null, false, [st], 1], st);
+            near(s.rows[0].b, s.vh, 1, st + ' 단추 줄은 화면 아래');
+            assert.ok(s.scrollW <= s.vw, st + ' 가로 스크롤 없음');
+        }
+        assert.equal(await page.evaluate(() => document.querySelectorAll('.kit-also').length), 0);
+        assert.deepEqual(errors, []);
+    } finally { await ctx.close(); }
+});
+
+test('이웃 단계 합치기 — 가설연역: ① ② 가 한 화면, ③ 탐구 설계(준비물 + 과정)는 나란히', { skip: SKIP, timeout: 60000 }, async () => {
+    const { ctx, page, errors } = await open('laptop', 'flows=1&join=theory,procedure');
+    try {
+        await page.click('.flow-pick button[data-flow="hd"]'); await K.frames(page);
+        let s = await joinState(page);
+        const mid = s.vw / 2;
+        assert.deepEqual([s.joined, s.shown], [['purpose', 'theory'], ['purpose', 'theory']]);
+        assert.equal(s.tabs, '●problem ◐hypothesis ○design ○perform ○interpret ○conclude');
+        assert.deepEqual(s.rows.map(r => r.text), [['다음: ③ 탐구 설계 →']]);
+        await press(page, 'next');
+        s = await joinState(page);
+        assert.deepEqual([s.joined, s.shown], [['materials', 'procedure'], ['materials', 'procedure']]);
+        assert.equal(s.tabs, '✓problem ✓hypothesis ●design ○perform ○interpret ○conclude');
+        assert.ok(s.key.safety.r <= mid && s.key.things.r <= mid && s.key.how.x >= mid - 1, '③ 의 두 단계가 왼쪽 · 오른쪽 칸에');
+        assert.deepEqual(s.rows.map(r => r.text), [['← 이전: ② 가설 설정', '다음: ④ 탐구 수행 →']]);
+        near(s.rows[0].b, s.vh, 1);
+        await shot(page, 'laptop', 'join-hd-design');
+        await press(page, 'prev');
+        s = await joinState(page);
+        assert.equal(s.tabs, '◐problem ●hypothesis ✓design ○perform ○interpret ○conclude');
+        // 7단계로 돌아가도 그대로 합쳐져 있고 단추 글은 7단계 말로
+        await page.click('.flow-pick button[data-flow="report"]'); await K.frames(page);
+        s = await joinState(page);
+        assert.deepEqual([s.joined, s.rows.map(r => r.text)], [['purpose', 'theory'], [['다음: 3. 준비물 →']]]);
+        assert.deepEqual(errors, []);
+    } finally { await ctx.close(); }
+});
+
+test('이웃 단계 합치기 — 수업: 선생님이 열지 않은 단계는 함께 보이지 않고 그 칸에 안내, 열면 합쳐지고 다시 잠그면 돌아감', { skip: SKIP, timeout: 90000 }, async () => {
+    const app = loadLabStore();
+    const cls = await app.post({ action: 'createClass', ban: 3, nStudents: 4, groupSize: 2, exp: 'vrocket', stage: 1 });
+    assert.equal(cls.ok, true, cls.error);
+    const { ctx, page, errors } = await open('laptop', 'exp=vrocket&share=1&noh1=1&join=theory,procedure&c=' + cls.classCode + '&s=' + cls.space, { store: app });
+    try {
+        await page.waitForSelector('#cs-cpick:not([hidden])');
+        await page.selectOption('#cs-cjo', '1'); await page.selectOption('#cs-cnum', '1'); await page.click('#cs-cjoin');
+        await page.waitForSelector('#cs-cjoined:not([hidden])');
+        await page.waitForFunction(() => document.querySelectorAll('nav.steps button.cs-locked').length > 0 && !window.lab.joined());
+        await K.frames(page);
+        let s = await joinState(page);
+        assert.deepEqual([s.joined, s.shown, s.cur, s.grid], [null, ['purpose'], 'purpose', true], '1단계만 열림: 2 이론은 함께 보이지 않음(자리는 두 칸 그대로)');
+        assert.ok(/^●purpose ○theory /.test(s.tabs), '수업 정보가 오기 전에도 잠긴 2 이론은 한 번도 함께 보이지 않음(본 단계 ✓ 표시가 없음): ' + s.tabs);
+        assert.ok(s.wait, '잠긴 칸에 안내');
+        assert.equal(s.wait.text, '🔒 다음 단계(2. 이론)는 선생님이 열면 여기에 보여요');
+        assert.ok(s.wait.x >= s.vw / 2 - 1 && s.key.look.r <= s.vw / 2, '안내는 오른쪽 칸, 연 단계는 왼쪽 칸');
+        assert.deepEqual(s.rows.map(r => r.text), [['다음: 2. 이론 →']]);
+        await shot(page, 'laptop', 'join-class-wait');
+        await press(page, 'next');
+        assert.equal(await page.evaluate(() => window.lab.current()), 'purpose', '잠긴 단계로는 못 감');
+        // 선생님이 2단계를 엶 → 저절로 넘어가며 두 단계가 한 화면
+        await app.post({ action: 'classStage', space: cls.space, stage: 2 });
+        await page.waitForFunction(() => !!window.lab.joined(), null, { timeout: 15000 });
+        await K.frames(page);
+        s = await joinState(page);
+        assert.deepEqual([s.joined, s.shown, s.cur, s.wait], [['purpose', 'theory'], ['purpose', 'theory'], 'theory', null]);
+        assert.deepEqual(s.rows.map(r => r.text), [['다음: 3. 준비물 →']]);
+        assert.equal(await page.evaluate(() => window.lab.share && typeof window.lab.share.me === 'function' && window.lab.joined().join()), 'purpose,theory');
+        // 다시 1단계로 되돌리면 2 이론은 다시 숨음
+        await app.post({ action: 'classStage', space: cls.space, stage: 1 });
+        await page.waitForFunction(() => !window.lab.joined(), null, { timeout: 15000 });
+        await K.frames(page);
+        s = await joinState(page);
+        assert.deepEqual([s.shown, s.cur], [['purpose'], 'purpose']);
+        assert.ok(s.wait && /2\. 이론/.test(s.wait.text));
+        assert.ok(s.scrollW <= s.vw);
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
 });

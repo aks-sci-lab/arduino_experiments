@@ -50,8 +50,8 @@
         <div data-block="ask" data-key="problem"></div>
     </section>
 
-    <!-- 2 이론 -->
-    <section data-step="theory" hidden>
+    <!-- 2 이론 (넓은 가로 화면에서는 1 목적과 한 화면: 왼쪽 목적 · 오른쪽 이론. 가설연역의 가설 쓰기 칸은 왼쪽 탐구 문제 아래 — 쓰는 칸은 왼쪽, 읽는 글은 오른쪽) -->
+    <section data-step="theory" data-join hidden>
         <div class="card" data-block="text" data-key="theory">
             <h2>2. 이론</h2>
             <p>진폭이 작을 때 단진자의 주기는 <b>T = 2π√(ℓ/g)</b> 예요. ℓ 은 매단 곳부터 <b>무게중심</b>까지의 길이예요.</p>
@@ -68,7 +68,7 @@
             <p>즉, d 를 몰라도 <b>기울기만으로 g 를 구할 수 있어요</b>. 길이를 여러 번 바꿔 재야 하는 까닭이에요.</p>
             </div>
         </div>
-        <div data-block="ask" data-key="hypothesis"></div>
+        <div data-block="ask" data-key="hypothesis" data-join-side="left"></div>
     </section>
 
     <!-- 3 준비물 -->
@@ -84,10 +84,10 @@
         </div>
     </section>
 
-    <!-- 4 과정 -->
-    <section data-step="procedure" hidden>
+    <!-- 4 과정 (넓은 가로 화면에서는 3 준비물과 한 화면: 왼쪽 준비물 · 순서, 오른쪽 변인 카드) -->
+    <section data-step="procedure" data-join="right-wide" hidden>
         <div data-block="vars" data-key="vars"></div>
-        <div class="card" data-block="text" data-key="order" data-must>
+        <div class="card" data-block="text" data-key="order" data-must data-join-side="left">
             <h2>4. 과정</h2>
             <ol>
                 <li class="cs-hide-solo">5. 데이터에서 반·조를 넣고 <b>조 코드</b>를 만들어요. 화면에 QR 코드가 떠요.</li>

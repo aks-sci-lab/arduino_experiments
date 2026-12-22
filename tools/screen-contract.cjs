@@ -130,10 +130,14 @@ function measureInPage(a) {
     const small = ctl.filter(e => e.getBoundingClientRect().height < a.btnMin - 0.5);
     let minBtn = null; ctl.forEach(e => { const h = e.getBoundingClientRect().height; if (minBtn == null || h < minBtn) minBtn = h; });
     // '다음' 단추: 그 단계 맨 아래 이전·다음 줄(.step-next, 플랑크·이상기체는 .row.next)에서 다음 단계로 가는 단추
+    // 실험 틀이 넓은 가로 화면에서 이웃한 두 단계를 한 화면에 보이면(단계 합치기) 단추 줄은 뒤 단계의 것 하나이고 '다음'은 뒤 단계의 다음으로 감
     let next = null;
-    const want = a.steps[a.steps.indexOf(a.step) + 1];
-    if (panel && want) {
-        const rows = panel.querySelectorAll('.step-next, .row.next'), row = rows.length ? rows[rows.length - 1] : null;
+    const frame = (document.querySelector('[data-lab]') || {})._kitFrame, pair = frame && frame.joined ? frame.joined() : null;
+    const joined = pair && pair.indexOf(a.step) >= 0 ? pair : null, last = joined ? joined[1] : a.step;
+    const want = a.steps[a.steps.indexOf(last) + 1];
+    const rowPanel = last === a.step ? panel : document.querySelector('.step-panel[data-step="' + last + '"]');
+    if (rowPanel && want) {
+        const rows = rowPanel.querySelectorAll('.step-next, .row.next'), row = rows.length ? rows[rows.length - 1] : null;
         const bs = row ? Array.from(row.querySelectorAll('button')).filter(shown) : [];
         const b = bs.find(x => x.dataset.go === want) || null;
         // 화면 끝에서 거리: 보통은 페이지 맨 아래에서. 단추 줄이 화면 아래에 붙어 다니면(실험 틀의 sticky 줄) 화면(보이는 곳) 아래에서 — 내용 길이와 상관없이 같은 자리
@@ -143,12 +147,12 @@ function measureInPage(a) {
     const text = (document.body && document.body.innerText) || '', banned = [];
     a.banned.forEach(x => { let t = text; x.ok.forEach(o => { t = t.split(o).join(''); }); const n = t.split(x.word).length - 1; if (n) banned.push(x.word + '×' + n); });
     return {
-        vw: doc.clientWidth, vh: innerHeight, panelShown: !!panel && shown(panel),
+        vw: doc.clientWidth, vh: innerHeight, panelShown: !!panel && !panel.hidden && (shown(panel) || getComputedStyle(panel).display === 'contents'),   // 단계 합치기에서는 단계 상자 없이(display: contents) 안의 칸 묶음이 바로 놓임
         hOver: Math.max(0, doc.scrollWidth - doc.clientWidth),
         headH: nav ? Math.round(nav.getBoundingClientRect().top + scrollY) : null,   // 단계 탭 위에 놓인 것 전체 높이
         pageH, screens: Math.round(pageH / innerHeight * 100) / 100,
         controls: ctl.length, small: small.length, minBtn: minBtn == null ? null : Math.round(minBtn), smallEx: small.slice(0, 4).map(label),
-        next, banned,
+        next, banned, joined: joined ? joined.join('+') : null,
     };
 }
 
