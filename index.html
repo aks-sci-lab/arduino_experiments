@@ -185,13 +185,15 @@
             .split-tools { grid-column: 1 / -1; }
             .split-tools .pick-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         }
-        /* 큰 모니터(1700 이상, 24인치 1920 · 100% 배율): 카드가 좁아지지 않게 폭 1560px 안에서 보고서 실험 6칸 두 줄(6+5) + 행사·센서·도구 7칸 한 줄 */
+        /* 큰 모니터(1700 이상, 24인치 1920 · 100% 배율): 카드가 좁아지지 않게 폭 1560px 안에서 보고서 실험 6칸 두 줄(6+5) + 행사·센서·도구 한 줄 (교사 화면은 연수 카드까지 8칸, 2026-12-21) */
         @media (min-width: 1700px) {
             .container { max-width: 1560px; }
             .report-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
             .home-split { grid-template-columns: 1fr 4fr 2fr; }
+            .home-split:has(#trainingCard:not([hidden])) { grid-template-columns: 1fr 4fr 3fr; }
             .split-tools { grid-column: auto; }
             .split-tools .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .split-tools .pick-grid:has(#trainingCard:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         .home-help summary::before { content: "▸"; margin-right: var(--sp-2); color: var(--c-muted); }
         .home-help[open] summary::before { content: "▾"; }
@@ -365,6 +367,7 @@
             <h2 class="group-title">🧰 수업 도구</h2>
             <div class="pick-grid">
                 <a class="pick-card" href="walk-run-detector/index.html"><span class="ic" aria-hidden="true">🏃</span><b>걷기·뛰기 판정</b><span class="subj">정보</span><small>데이터로 학습하는 머신러닝</small></a>
+                <a class="pick-card" id="trainingCard" href="projects/training.html"><span class="ic" aria-hidden="true">🧑‍🏫</span><b>교사 연수</b><span class="subj">연수</span><small>웹앱 하나로 끝내는 과학실험 수업 (4교시)</small></a>
                 <a class="pick-card" href="projects/figure-maker.html"><span class="ic" aria-hidden="true">✏️</span><b>문항 출제용 그림·그래프</b><small>선생님용</small></a>
             </div>
             </section>
@@ -468,6 +471,7 @@
             $('roleSwitch').hidden = !r;
             $('homeAuth').hidden = r !== 'teacher';   // 구글 로그인은 교사 화면 맨 위 줄에만
             $('homeLabs').hidden = !(r === 'teacher' || (r === 'student' && solo));
+            $('trainingCard').hidden = r !== 'teacher';   // 교사 연수 카드는 교사 화면에만 (2026-12-21)
             $('soloBtn').setAttribute('aria-expanded', String(solo));
             $('soloBtn').textContent = solo ? '▲ 실험 목록 접기' : '🧪 수업 없이 실험해 보기';
             if (window.homeLead) window.homeLead(r);
