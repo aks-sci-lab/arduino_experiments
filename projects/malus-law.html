@@ -7,30 +7,21 @@
     <script src="../js/lab-ui.js"></script>
     <script src="../js/lab-chart.js"></script>
     <title>말루스 법칙 실험 (스마트폰 카메라)</title>
+    <link rel="stylesheet" href="../css/kit.css">
     <link rel="stylesheet" href="../css/class-share.css">
+    <link rel="stylesheet" href="../css/report-ai.css">
     <link rel="stylesheet" href="../css/malus-law.css">
 </head>
 <body>
-<div class="wrap">
-    <a class="back" href="../index.html">← 메인 페이지</a>
-    <h1>🔦 말루스 법칙 실험 (스마트폰 카메라)</h1>
-    <div class="device-row" id="device-switch"></div>
-    <div id="class-bar-mount"></div>
-    <p class="note">레이저 → 편광판(회전) → 종이/휴지 스크린 → 카메라 순으로 놓고, 편광판을 돌릴 때 스크린의 밝기가 어떻게 변하는지 탐구합니다. 카메라 접근은 <b>https</b> 주소에서만 동작합니다.</p>
-
-    <nav class="steps" role="tablist" aria-label="실험 단계">
-        <button role="tab" data-step="purpose"><b>1</b><span>목적</span></button>
-        <button role="tab" data-step="theory"><b>2</b><span>이론</span></button>
-        <button role="tab" data-step="materials"><b>3</b><span>준비물</span></button>
-        <button role="tab" data-step="procedure"><b>4</b><span>과정</span></button>
-        <button role="tab" data-step="data"><b>5</b><span>데이터</span></button>
-        <button role="tab" data-step="result"><b>6</b><span>결과</span></button>
-        <button role="tab" data-step="conclusion"><b>7</b><span>결론</span></button>
-    </nav>
+<!-- 실험 틀(js/kit/frame.js)이 머리 한 줄 · 단계 탭 · 이전/다음 단추 · 두 칸 배치를 그린다. 여기에는 일곱 단계와 그 안의 블록만 적는다 (docs/kit.md) -->
+<main data-lab="malus">
+    <h1>🔦 말루스 법칙 실험</h1>
+    <!-- 폰 측정 · 노트북 분석 이원화: 기기 고르기는 머리 한 줄 안에 (틀이 옮김) -->
+    <span id="device-switch" data-slot="status"></span>
 
     <!-- ===================== 1. 목적 ===================== -->
-    <section class="step-panel" data-step="purpose" hidden>
-        <div class="card">
+    <section data-step="purpose" data-split="even" hidden>
+        <div class="card" data-block="text" data-key="purpose" data-must>
             <h2>1. 실험 목적</h2>
             <ol class="text-list" data-lesson-answer="ml-purpose" data-lesson-stage="purpose">
                 <li>편광판을 돌린 각도 θ 에 따라 통과한 빛의 세기가 어떤 규칙(<b>말루스 법칙</b>)으로 변하는지 스마트폰·태블릿 카메라로 측정해 확인한다.</li>
@@ -38,7 +29,7 @@
                 <li>회차마다 빛의 세기·카메라 위치가 달라도 <b>정규화</b> (I − B) / A 로 여러 회차를 공정하게 비교하는 방법을 이해한다.</li>
             </ol>
         </div>
-        <div class="card box">
+        <div class="card box" data-block="text" data-key="todo">
             <h2>이 실험에서 하는 일</h2>
             <ol class="text-list">
                 <li><b>예측</b> — 각도에 따라 밝기가 어떻게 변할지 그래프로 그려 둔다.</li>
@@ -48,11 +39,14 @@
                 <li><b>결론</b> — 주장·증거·추론으로 결론을 쓰고 기록을 내보낸다.</li>
             </ol>
         </div>
-        <div class="step-next"><button data-go="theory">다음: 2. 이론 →</button></div>
+        <p class="note" data-block="text" data-key="about" data-side="side">레이저 → 편광판(회전) → 종이/휴지 스크린 → 카메라 순으로 놓고, 편광판을 돌릴 때 스크린의 밝기가 어떻게 변하는지 탐구합니다. 카메라 접근은 <b>https</b> 주소에서만 동작합니다.</p>
+        <div data-block="ask" data-key="problem" data-side="side"></div>
     </section>
 
     <!-- ===================== 2. 이론 ===================== -->
-    <section class="step-panel" data-step="theory" hidden data-subtabs="이론 나눠 보기">
+    <section data-step="theory" data-split="main-wide" hidden>
+        <!-- 작은 탭은 블록 하나 안에 (두 칸 배치에서는 블록이 칸으로 옮겨지므로 단계에 바로 적지 않음) -->
+        <div data-block="text" data-key="theory" data-subtabs="이론 나눠 보기" data-must>
         <div class="card" data-subtab="편광">
             <h2>2-1. 빛의 편광</h2>
             <p>빛은 전기장과 자기장이 진행 방향에 <b>수직으로</b> 진동하며 나아가는 전자기파(횡파)입니다. 햇빛이나 전구 빛은 전기장의 진동 방향이 여러 방향으로 섞여 있는데, 이런 빛을 <b>편광되지 않은 빛</b>이라고 합니다.</p>
@@ -95,12 +89,13 @@
             <p>카메라 사진의 픽셀 값(0~255)은 빛의 세기에 정비례하지 않습니다. 사람 눈에 자연스럽게 보이도록 <b>감마</b>라는 변환을 거쳤기 때문입니다. 이 페이지는 감마 보정으로 픽셀 값을 다시 빛의 세기에 비례하는 값으로 바꿔 계산합니다.</p>
             <p data-lesson-answer="ml-camera" data-lesson-stage="procedure">픽셀 값이 255 에 닿으면(<b>포화</b>) 그보다 밝은 빛도 255 로 잘려 cos² 곡선의 꼭대기가 눌립니다. 또 카메라가 밝기에 따라 노출을 스스로 바꾸면 측정값이 비교되지 않으므로 <b>노출을 고정</b>해야 합니다.</p>
         </div>
-        <div class="step-next"><button class="secondary" data-go="purpose">← 이전: 1. 목적</button><button data-go="materials">다음: 3. 준비물 →</button></div>
+        </div>
+        <div data-block="ask" data-key="hypothesis" data-side="side"></div>
     </section>
 
     <!-- ===================== 3. 준비물 ===================== -->
-    <section class="step-panel" data-step="materials" hidden>
-        <div class="card">
+    <section data-step="materials" hidden>
+        <div class="card" data-block="text" data-key="materials" data-must>
             <h2>3. 준비물</h2>
             <ul class="text-list">
                 <li><b>광원</b>: 레이저 포인터(빨강 또는 초록, 권장). 레이저가 없으면 LED 손전등이나 모니터 화면(모니터 빛은 이미 편광되어 있음)</li>
@@ -113,15 +108,14 @@
             </ul>
             <div class="warn">⚠️ <b>안전</b>: 레이저 빛을 눈으로 직접 보거나 다른 사람의 눈에 비추지 마세요. 거울·유리처럼 빛을 반사하는 물건은 치웁니다.</div>
         </div>
-        <div class="step-next"><button class="secondary" data-go="theory">← 이전: 2. 이론</button><button data-go="procedure">다음: 4. 과정 →</button></div>
     </section>
 
     <!-- ===================== 4. 과정 ===================== -->
-    <section class="step-panel" data-step="procedure" hidden>
-        <div class="card">
+    <section data-step="procedure" data-split="main-wide side-first" hidden>
+        <div class="card" data-block="text" data-key="order" data-side="side" data-must>
             <h2>4. 실험 과정</h2>
             <ol class="text-list">
-                <li>아래에서 <b>예측</b>하고, <b>측정 계획</b>과 <b>이상한 값 판단 기준</b>을 정합니다.</li>
+                <li>① ② ③ 탭에서 <b>예측</b>하고, <b>측정 계획</b>과 <b>이상한 값 판단 기준</b>을 정합니다.</li>
                 <li>레이저 → 편광판(회전) → 종이/휴지 스크린 → 카메라 순으로 놓습니다. 폰은 스크린 뒤에서 빛 번짐을 찍도록 거치대나 테이프로 고정합니다.</li>
                 <li><b>5. 데이터</b>에서 카메라를 켜고, 초록 사각형(측정 영역)을 빛 번짐 전체가 들어가게 맞춘 뒤 <b>노출 고정</b>을 누릅니다(아이폰 등은 사진 불러오기).</li>
                 <li>가장 밝은 각도에서 포화 픽셀이 거의 0% 가 되도록 종이를 겹치거나 노출을 낮춥니다.</li>
@@ -130,51 +124,65 @@
                 <li><b>6. 결과</b>에서 데이터를 점검하고 모델과 정규화를 비교한 뒤, <b>7. 결론</b>을 씁니다.</li>
             </ol>
         </div>
+        <div data-block="ask" data-key="design" data-side="side"></div>
 
-        <div id="tutorial-box" data-subtabs="과정 나눠 보기">
+        <div id="tutorial-box" data-subtabs="과정 나눠 보기" data-block="tool" data-key="plan" data-must>
         <div class="card" data-subtab="① 예측">
             <h2>① 예측하기 <span class="note">(측정 전에)</span></h2>
             <p class="note">편광판을 0°에서 180°까지 돌린다고 생각해 봅시다. <b>0°를 가장 밝은 위치</b>로 정하면, 각도가 커질 때 밝기는 어떻게 변할까요? 측정하기 전에 예측해 두면 나중에 결과와 비교할 수 있습니다.</p>
-            <div class="choice-list" id="hyp-list">
-                <label><input type="radio" name="hyp" value="linear"> <span>각도에 비례해 일정하게 어두워진다</span></label>
-                <label><input type="radio" name="hyp" value="cos"> <span>처음엔 천천히, 나중엔 빠르게 어두워진다 (cos θ 모양)</span></label>
-                <label><input type="radio" name="hyp" value="cos2"> <span>cos θ 보다 더 빨리 어두워진다 (cos²θ 모양)</span></label>
-                <label><input type="radio" name="hyp" value="other"> <span>잘 모르겠다 / 다른 모양</span></label>
+            <!-- 넓은 가로 화면에서는 두 칸: 고르기 · 이유 | 예상 그래프 그리기 (css/malus-law.css 의 .ml-two) -->
+            <div class="ml-two ml-pred">
+                <div>
+                    <div class="choice-list" id="hyp-list">
+                        <label><input type="radio" name="hyp" value="linear"> <span>각도에 비례해 일정하게 어두워진다</span></label>
+                        <label><input type="radio" name="hyp" value="cos"> <span>처음엔 천천히, 나중엔 빠르게 어두워진다 (cos θ 모양)</span></label>
+                        <label><input type="radio" name="hyp" value="cos2"> <span>cos θ 보다 더 빨리 어두워진다 (cos²θ 모양)</span></label>
+                        <label><input type="radio" name="hyp" value="other"> <span>잘 모르겠다 / 다른 모양</span></label>
+                    </div>
+                    <label class="block">왜 그렇게 예측했나요?
+                        <textarea id="hyp-reason" rows="2" placeholder="예: 편광판이 빛의 일부만 통과시키니까…"></textarea>
+                    </label>
+                </div>
+                <div>
+                    <p class="note" style="margin-bottom:4px"><b>예상 그래프 그리기:</b> 아래 칸에 손가락으로 그려 보세요. (가로: <b>가장 밝은 위치에서</b> 편광판을 돌린 각도 0~180°, 세로: 밝기)</p>
+                    <canvas id="sketch" class="sketch"></canvas>
+                    <div class="row"><button id="btn-sketch-clear" class="secondary">지우고 다시 그리기</button><span id="sketch-status" class="note"></span></div>
+                </div>
             </div>
-            <p class="note" style="margin-bottom:4px"><b>예상 그래프 그리기:</b> 아래 칸에 손가락으로 그려 보세요. (가로: <b>가장 밝은 위치에서</b> 편광판을 돌린 각도 0~180°, 세로: 밝기)</p>
-            <canvas id="sketch" class="sketch"></canvas>
-            <div class="row"><button id="btn-sketch-clear" class="secondary">지우고 다시 그리기</button><span id="sketch-status" class="note"></span></div>
-            <label class="block">왜 그렇게 예측했나요?
-                <textarea id="hyp-reason" rows="2" placeholder="예: 편광판이 빛의 일부만 통과시키니까…"></textarea>
-            </label>
         </div>
 
         <div class="card" data-subtab="② 계획">
             <h2>② 측정 계획 세우기</h2>
             <p class="note">어떤 각도를 몇 번씩 잴지 정해 보세요. <b>밝기가 빠르게 변하는 곳</b>과 <b>가장 어두운 곳 근처</b>는 어떻게 재면 좋을까요?</p>
-            <div class="row">
-                <label>시작 <input type="number" id="plan-start" value="0" step="1"> °</label>
-                <label>끝 <input type="number" id="plan-end" value="180" step="1"> °</label>
-                <label>간격 <input type="number" id="plan-step" value="15" min="1" max="90" step="1"> °</label>
+            <div class="ml-two">
+                <div>
+                    <div class="row">
+                        <label>시작 <input type="number" id="plan-start" value="0" step="1"> °</label>
+                        <label>끝 <input type="number" id="plan-end" value="180" step="1"> °</label>
+                        <label>간격 <input type="number" id="plan-step" value="15" min="1" max="90" step="1"> °</label>
+                    </div>
+                    <label class="block">각도를 직접 적기 (선택, 쉼표로 구분 — 적으면 위 범위 대신 사용)
+                        <input type="text" id="plan-custom" placeholder="예: 0, 15, 30, 40, 45, 50, 60, 75, 85, 90, 95">
+                    </label>
+                    <div class="row">
+                        <label>같은 각도 반복 <input type="number" id="plan-repeats" value="1" min="1" max="10" step="1"> 번</label>
+                    </div>
+                </div>
+                <div>
+                    <div class="choice-list">
+                        <b class="small">주변 빛(배경광)은 어떻게 할까요?</b>
+                        <label><input type="radio" name="plan-dark" value="measure" checked> <span>레이저를 끄고 배경을 따로 재서 뺀다</span></label>
+                        <label><input type="radio" name="plan-dark" value="none"> <span>빼지 않는다 (최소 밝기 B 로 해석한다)</span></label>
+                    </div>
+                    <div id="plan-preview" class="plan-preview"></div>
+                    <label class="block">이렇게 계획한 이유
+                        <textarea id="plan-reason" rows="2" placeholder="예: 45° 근처에서 밝기가 빨리 변할 것 같아 촘촘히 재기로 했다"></textarea>
+                    </label>
+                </div>
             </div>
-            <label class="block">각도를 직접 적기 (선택, 쉼표로 구분 — 적으면 위 범위 대신 사용)
-                <input type="text" id="plan-custom" placeholder="예: 0, 15, 30, 40, 45, 50, 60, 75, 85, 90, 95">
-            </label>
-            <div class="row">
-                <label>같은 각도 반복 <input type="number" id="plan-repeats" value="1" min="1" max="10" step="1"> 번</label>
-            </div>
-            <div class="choice-list">
-                <b class="small">주변 빛(배경광)은 어떻게 할까요?</b>
-                <label><input type="radio" name="plan-dark" value="measure" checked> <span>레이저를 끄고 배경을 따로 재서 뺀다</span></label>
-                <label><input type="radio" name="plan-dark" value="none"> <span>빼지 않는다 (최소 밝기 B 로 해석한다)</span></label>
-            </div>
-            <div id="plan-preview" class="plan-preview"></div>
-            <label class="block">이렇게 계획한 이유
-                <textarea id="plan-reason" rows="2" placeholder="예: 45° 근처에서 밝기가 빨리 변할 것 같아 촘촘히 재기로 했다"></textarea>
-            </label>
         </div>
 
-        <div class="card" data-subtab="③ 판단 기준·설정">
+        <div class="card" data-subtab="③ 판단 기준">
             <h2>③ 이상한 값 판단 기준 정하기</h2>
             <p class="note">측정하다 보면 이상해 보이는 값이 나옵니다. <b>데이터를 보기 전에</b> 어떤 값을 의심할지 정해 두세요. 결과를 본 뒤에 마음에 들지 않는 값을 빼면 공정하지 않기 때문입니다.</p>
             <div class="choice-list">
@@ -194,7 +202,7 @@
         </div>
         </div>
 
-        <details class="card settings-box">
+        <details class="card settings-box" data-block="tool" data-key="settings" data-side="side">
             <summary>⚙ 설정 (자동화 기능)</summary>
             <h2>자동화 기능 켜고 끄기</h2>
             <p class="note"><b>학습 모드</b>는 학생이 직접 판단해야 할 부분을 남겨 둡니다. 시간이 부족한 수업에서는 <b>빠른 모드</b>로 바꿀 수 있습니다.</p>
@@ -205,80 +213,89 @@
             </div>
             <div class="settings" id="settings-list"></div>
         </details>
-        <div class="step-next"><button class="secondary" data-go="materials">← 이전: 3. 준비물</button><button data-go="data">다음: 5. 데이터 →</button></div>
     </section>
 
     <!-- ===================== 5. 데이터 ===================== -->
-    <section class="step-panel" data-step="data" hidden>
-    <!-- 💻 노트북·PC 는 분석만: 폰으로 재서 보낸 회차를 받는다 (폰 측정 · 노트북 분석 이원화, 2026-11-17) -->
-    <div class="card show-on-laptop laptop-guide">
-        <h2>📱 폰으로 측정해 보내기</h2>
-        <p class="note">이 노트북은 <b>분석용</b>입니다. 측정은 폰 카메라로 합니다. 아래 QR 을 폰으로 찍어 각도별 밝기를 재고, 보낼 회차를 골라 📤 보내면 <b>6. 결과</b> 표·그래프에 저절로 들어옵니다.</p>
-        <div id="phone-card" class="show-on-laptop"></div>
-        <p class="note">사이트 저장소가 없거나 인터넷이 안 되면: 폰에서 <b>6. 결과 → CSV 다운로드</b> 로 저장한 파일을 아래 <span class="cs-hide-solo">'👥 조 공유' 칸의 </span><b>📂 CSV 불러오기</b>로 넣으세요. 이 기기가 노트북이 아니면 맨 위 '이 기기'를 바꾸세요.</p>
-    </div>
-    <p class="note show-on-phone phone-solo">📱 노트북이 있으면 노트북에서 이 페이지를 열고 '📱 폰으로 측정해 보내기' QR 을 찍으세요. 노트북이 없으면 이 폰에서 측정·분석을 모두 할 수 있습니다.</p>
-    <div id="share-mount"></div>
-    <div id="phone-note" class="ok" role="status" hidden></div>
-    <!-- 가로 넓은 화면(태블릿 가로): 카메라 왼쪽 | 측정 기록 오른쪽 (css/lab-base.css .lab-split) -->
-    <div class="lab-split"><div class="lab-main">
-    <div class="card hide-on-laptop">
-        <h2>1. 카메라 준비</h2>
-        <details class="tip">
-            <summary>📖 정확하게 측정하는 요령</summary>
-            <ol>
-                <li>스크린(종이/휴지) 뒤에서 카메라가 레이저 번짐을 찍도록 폰을 거치대나 테이프로 고정합니다.</li>
-                <li>화면을 눌러 초록 사각형(측정 영역)을 빛 번짐에 맞추고, <b>번짐 전체가 사각형 안에 들어가도록</b> 영역 크기를 키웁니다. 그러면 폰이 조금 흔들려도 값이 거의 변하지 않습니다.</li>
-                <li><b>노출 고정</b>을 누르세요(안드로이드 크롬). 지원하지 않는 기기(아이폰 등)는 기본 카메라 앱에서 노출을 고정해 찍은 뒤 <b>사진 불러오기</b>를 씁니다.</li>
-                <li>가장 밝은 각도에서 <b>포화 픽셀</b>이 거의 0%가 되도록 종이를 겹치거나 노출을 낮춥니다.</li>
-            </ol>
-        </details>
-        <div class="row">
-            <button id="btn-cam">📷 카메라 켜기</button>
-            <button id="btn-lock" class="secondary" disabled>🔒 노출 고정</button>
-            <button id="btn-photo" class="secondary">🖼️ 사진 불러오기</button>
-            <input type="file" id="file-photo" accept="image/*" hidden>
+    <section data-step="data" data-split="even" hidden>
+        <!-- 💻 노트북·PC 는 분석만: 폰으로 재서 보낸 회차를 받는다 (폰 측정 · 노트북 분석 이원화, 2026-11-17) -->
+        <div class="card show-on-laptop laptop-guide" data-block="tool" data-key="phone" data-side="wide">
+            <h2>📱 폰으로 측정해 보내기</h2>
+            <p class="note">이 노트북은 <b>분석용</b>입니다. 측정은 폰 카메라로 합니다. 아래 QR 을 폰으로 찍어 각도별 밝기를 재고, 보낼 회차를 골라 📤 보내면 <b>6. 결과</b> 표·그래프에 저절로 들어옵니다.</p>
+            <div id="phone-card" class="show-on-laptop"></div>
+            <p class="note">사이트 저장소가 없거나 인터넷이 안 되면: 폰에서 <b>6. 결과 → CSV 다운로드</b> 로 저장한 파일을 아래 <span class="cs-hide-solo">'👥 조 공유' 칸의 </span><b>📂 CSV 불러오기</b>로 넣으세요. 이 기기가 노트북이 아니면 맨 위 '이 기기'를 바꾸세요.</p>
         </div>
-        <div id="cam-msg" class="warn" hidden></div>
-        <div class="stage"><canvas id="view" width="640" height="360"></canvas><video id="video" playsinline muted autoplay></video></div>
-        <div class="row">
-            <button id="btn-zoom" class="secondary">🔍 측정 영역 확대 보기</button>
-            <span class="note">화면을 누르거나 끌어서 측정 영역을 옮기세요.</span>
+        <p class="note show-on-phone phone-solo" data-block="text" data-key="phone-solo" data-side="wide">📱 노트북이 있으면 노트북에서 이 페이지를 열고 '📱 폰으로 측정해 보내기' QR 을 찍으세요. 노트북이 없으면 이 폰에서 측정·분석을 모두 할 수 있습니다.</p>
+        <div id="phone-note" class="ok" role="status" data-block="text" data-key="phone-note" data-side="wide" hidden></div>
+        <!-- 가로 넓은 화면(태블릿 가로): 카메라 왼쪽 | 측정 기록 오른쪽 (틀의 두 칸) -->
+        <div class="card hide-on-laptop" data-block="tool" data-key="camera" data-must>
+            <h2>1. 카메라 준비</h2>
+            <details class="tip">
+                <summary>📖 정확하게 측정하는 요령</summary>
+                <ol>
+                    <li>스크린(종이/휴지) 뒤에서 카메라가 레이저 번짐을 찍도록 폰을 거치대나 테이프로 고정합니다.</li>
+                    <li>화면을 눌러 초록 사각형(측정 영역)을 빛 번짐에 맞추고, <b>번짐 전체가 사각형 안에 들어가도록</b> 영역 크기를 키웁니다. 그러면 폰이 조금 흔들려도 값이 거의 변하지 않습니다.</li>
+                    <li><b>노출 고정</b>을 누르세요(안드로이드 크롬). 지원하지 않는 기기(아이폰 등)는 기본 카메라 앱에서 노출을 고정해 찍은 뒤 <b>사진 불러오기</b>를 씁니다.</li>
+                    <li>가장 밝은 각도에서 <b>포화 픽셀</b>이 거의 0%가 되도록 종이를 겹치거나 노출을 낮춥니다.</li>
+                </ol>
+            </details>
+            <div class="row">
+                <button id="btn-cam">📷 카메라 켜기</button>
+                <button id="btn-lock" class="secondary" disabled>🔒 노출 고정</button>
+                <button id="btn-photo" class="secondary">🖼️ 사진 불러오기</button>
+                <input type="file" id="file-photo" accept="image/*" hidden>
+            </div>
+            <div id="cam-msg" class="warn" hidden></div>
+            <div class="stage"><canvas id="view" width="640" height="360"></canvas><video id="video" playsinline muted autoplay></video></div>
+            <!-- 측정하는 동안 볼 값 · 경고는 카메라 화면 바로 아래에 (맞추는 것들은 그 아래: 처음 한 번만 씀) -->
+            <div class="live">
+                <div>현재 밝기 <b id="live-val">–</b></div>
+                <div>포화 픽셀 <b id="live-sat">–</b></div>
+                <div>영역 최대 <b id="live-max">–</b></div>
+            </div>
+            <div id="edge-warn" class="warn" hidden>⚠️ 빛 번짐이 측정 영역 밖으로 넘칩니다. <b>영역 크기</b>를 키워 번짐 전체가 초록 사각형 안에 들어가게 하세요. 그래야 폰이 조금 움직여도 값이 변하지 않습니다.</div>
+            <div id="sat-warn" class="warn" hidden>⚠️ 포화된 픽셀이 있습니다. 밝기가 255에서 잘려 cos² 곡선이 눌립니다. 종이를 겹치거나 노출·ISO를 낮추세요.</div>
+            <div class="row">
+                <button id="btn-zoom" class="secondary">🔍 측정 영역 확대 보기</button>
+                <span class="note">화면을 누르거나 끌어서 측정 영역을 옮기세요.</span>
+            </div>
+            <div class="row"><label style="flex:1">영역 크기 <input type="range" id="roi-size" min="10" max="400" value="100"></label><span id="roi-size-txt" class="note"></span></div>
+            <div id="manual-box" hidden>
+                <div class="row" id="row-exp" hidden><label style="flex:1">노출 시간 <input type="range" id="sl-exp"></label><span id="txt-exp" class="note"></span></div>
+                <div class="row" id="row-iso" hidden><label style="flex:1">ISO <input type="range" id="sl-iso"></label><span id="txt-iso" class="note"></span></div>
+            </div>
+            <div class="row">
+                <label>채널
+                    <select id="sel-channel">
+                        <option value="r">R (빨간 레이저)</option>
+                        <option value="g">G (초록 레이저)</option>
+                        <option value="b">B (파란 레이저)</option>
+                        <option value="y">밝기(휘도)</option>
+                        <option value="max">최대 채널</option>
+                    </select>
+                </label>
+                <label>감마 보정
+                    <select id="sel-gamma">
+                        <option value="srgb">sRGB (기본)</option>
+                        <option value="2.2">γ = 2.2</option>
+                        <option value="none">없음</option>
+                    </select>
+                </label>
+            </div>
+            <div id="chan-warn" class="warn" hidden>ℹ️ 데이터가 있으면 채널/감마를 바꿀 수 없습니다. 바꾸려면 데이터를 지우세요.</div>
+            <!-- 가끔만 보는 것(평균 프레임 수 · 도움말)은 짧은 이 칸 아래에: 태블릿 두 칸에서 오른쪽 측정 칸이 길어지지 않게 -->
+            <div class="row">
+                <label>평균 프레임 수 <input type="number" id="frames" value="30" min="1" max="300" style="width:70px"></label>
+            </div>
+            <details class="tip">
+                <summary>ℹ️ 빛 위치 자동 추적과 이동 경고의 한계</summary>
+                <ul>
+                    <li>자동 추적은 <b>화면 속 빛 번짐의 위치</b>를 따라 초록 사각형을 옮길 뿐입니다. 편광판이나 폰이 <b>돌아간 것(각도·영점 변화)</b>은 보정하지 못합니다.</li>
+                    <li>이동 경고는 초록 사각형의 위치 변화로 판단합니다. 추적을 끄거나 가장 어두운 각도 근처라 추적을 건너뛰면 실제로 움직여도 경고하지 못할 수 있고, 손으로 사각형을 옮기면 움직이지 않았어도 경고할 수 있습니다.</li>
+                    <li>그래서 <b>폰과 스크린은 거치대나 테이프로 고정</b>하는 것이 가장 확실합니다.</li>
+                </ul>
+            </details>
         </div>
-        <div class="row"><label style="flex:1">영역 크기 <input type="range" id="roi-size" min="10" max="400" value="100"></label><span id="roi-size-txt" class="note"></span></div>
-        <div id="manual-box" hidden>
-            <div class="row" id="row-exp" hidden><label style="flex:1">노출 시간 <input type="range" id="sl-exp"></label><span id="txt-exp" class="note"></span></div>
-            <div class="row" id="row-iso" hidden><label style="flex:1">ISO <input type="range" id="sl-iso"></label><span id="txt-iso" class="note"></span></div>
-        </div>
-        <div class="row">
-            <label>채널
-                <select id="sel-channel">
-                    <option value="r">R (빨간 레이저)</option>
-                    <option value="g">G (초록 레이저)</option>
-                    <option value="b">B (파란 레이저)</option>
-                    <option value="y">밝기(휘도)</option>
-                    <option value="max">최대 채널</option>
-                </select>
-            </label>
-            <label>감마 보정
-                <select id="sel-gamma">
-                    <option value="srgb">sRGB (기본)</option>
-                    <option value="2.2">γ = 2.2</option>
-                    <option value="none">없음</option>
-                </select>
-            </label>
-        </div>
-        <div class="live">
-            <div>현재 밝기 <b id="live-val">–</b></div>
-            <div>포화 픽셀 <b id="live-sat">–</b></div>
-            <div>영역 최대 <b id="live-max">–</b></div>
-        </div>
-        <div id="edge-warn" class="warn" hidden>⚠️ 빛 번짐이 측정 영역 밖으로 넘칩니다. <b>영역 크기</b>를 키워 번짐 전체가 초록 사각형 안에 들어가게 하세요. 그래야 폰이 조금 움직여도 값이 변하지 않습니다.</div>
-        <div id="sat-warn" class="warn" hidden>⚠️ 포화된 픽셀이 있습니다. 밝기가 255에서 잘려 cos² 곡선이 눌립니다. 종이를 겹치거나 노출·ISO를 낮추세요.</div>
-        <div id="chan-warn" class="warn" hidden>ℹ️ 데이터가 있으면 채널/감마를 바꿀 수 없습니다. 바꾸려면 데이터를 지우세요.</div>
-    </div>
-    </div><div class="lab-side">
-        <div class="card hide-on-laptop">
+        <div class="card hide-on-laptop" data-block="tool" data-key="measure" data-side="side" data-must>
             <h2>2. 측정</h2>
             <div id="plan-banner" class="plan-banner"></div>
             <div class="row run-row">
@@ -297,29 +314,19 @@
                 <button id="btn-step-dn" class="secondary">◀ 이전</button>
                 <button id="btn-step-up" class="secondary">다음 ▶</button>
             </div>
-            <div class="row">
-                <label>평균 프레임 수 <input type="number" id="frames" value="30" min="1" max="300" style="width:70px"></label>
-            </div>
-            <p class="note" style="margin:4px 0">버튼을 누른 뒤 대기 시간 동안 폰에서 손을 떼세요. 각도 칸에서 <b>Enter</b>, 블루투스 키보드의 <b>Enter</b>로도 기록됩니다.</p>
-            <details class="tip">
-                <summary>ℹ️ 빛 위치 자동 추적과 이동 경고의 한계</summary>
-                <ul>
-                    <li>자동 추적은 <b>화면 속 빛 번짐의 위치</b>를 따라 초록 사각형을 옮길 뿐입니다. 편광판이나 폰이 <b>돌아간 것(각도·영점 변화)</b>은 보정하지 못합니다.</li>
-                    <li>이동 경고는 초록 사각형의 위치 변화로 판단합니다. 추적을 끄거나 가장 어두운 각도 근처라 추적을 건너뛰면 실제로 움직여도 경고하지 못할 수 있고, 손으로 사각형을 옮기면 움직이지 않았어도 경고할 수 있습니다.</li>
-                    <li>그래서 <b>폰과 스크린은 거치대나 테이프로 고정</b>하는 것이 가장 확실합니다.</li>
-                </ul>
-            </details>
             <div id="move-warn" class="warn" hidden></div>
             <div class="row"><button id="btn-record" class="good big" disabled>✅ 측정 기록</button><span id="rec-status" class="note"></span></div>
             <div id="recent" class="recent"></div>
+            <p class="note" style="margin:4px 0">버튼을 누른 뒤 대기 시간 동안 폰에서 손을 떼세요. 각도 칸에서 <b>Enter</b>, 블루투스 키보드의 <b>Enter</b>로도 기록됩니다.</p>
         </div>
-    </div></div>
-        <div class="step-next"><button class="secondary" data-go="procedure">← 이전: 4. 과정</button><button data-go="result">다음: 6. 결과 →</button></div>
+        <div id="share-mount" data-block="text" data-key="share" data-side="wide"></div>
     </section>
 
     <!-- ===================== 6. 결과 ===================== -->
-    <section class="step-panel" data-step="result" hidden>
-        <div class="card">
+    <section data-step="result" hidden>
+        <!-- 길어서 작은 탭 셋으로 나눔. 넓은 화면에서는 탭 안에서 표 · 그래프를 옆으로 나란히 (css/malus-law.css 의 .ml-*) -->
+        <div data-block="tool" data-key="analysis" data-subtabs="결과 나눠 보기" data-must>
+        <div class="card ml-check" data-subtab="① 점검">
             <h2>1. 데이터 점검 <span id="cnt" class="note"></span></h2>
             <p class="note" id="crit-summary"></p>
             <div class="tbl-wrap"><table>
@@ -332,22 +339,30 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" data-subtab="② 모델 비교">
             <h2>2. 어떤 모델이 맞을까?</h2>
             <p class="note">비교해 볼 모델을 고르세요. 각 모델을 회차마다 I = A·f(θ − θ₀) + B 꼴로 데이터에 맞춥니다. 어느 모델이 더 잘 맞는지는 그래프와 <b>잔차</b>(측정값 − 모델값)를 보고 직접 판단하세요.</p>
-            <div class="choice-list row-list" id="model-list"></div>
-            <div id="model-table-wrap" class="tbl-wrap" hidden><table>
-                <thead><tr><th>모델</th><th>회차별 R² (평균)</th><th>정규화 잔차 RMS</th></tr></thead>
-                <tbody id="model-table"></tbody>
-            </table></div>
-            <canvas id="chart-models" class="chart"></canvas>
-            <p class="note">점: 측정값(회차별 색, 빈 원은 결측). 선: 고른 모델 (실선 cos², 긴 점선 |cos|, 짧은 점선 직선).</p>
-            <div class="row"><label>잔차를 볼 모델 <select id="resid-model"></select></label></div>
-            <canvas id="chart-resid" class="chart small"></canvas>
-            <p class="note" data-lesson-answer="ml-resid" data-lesson-stage="conclusion">잔차가 0 주위에 고르게 흩어지면 모델이 잘 맞는 것입니다. 잔차에 물결 같은 <b>규칙적인 모양</b>이 남으면 모델이 빠뜨린 것이 있다는 신호입니다.</p>
+            <div class="ml-model">
+                <div class="ml-col">
+                    <div class="choice-list row-list" id="model-list"></div>
+                    <div id="model-table-wrap" class="tbl-wrap" hidden><table>
+                        <thead><tr><th>모델</th><th>회차별 R² (평균)</th><th>정규화 잔차 RMS</th></tr></thead>
+                        <tbody id="model-table"></tbody>
+                    </table></div>
+                </div>
+                <div class="ml-col">
+                    <canvas id="chart-models" class="chart"></canvas>
+                    <p class="note">점: 측정값(회차별 색, 빈 원은 결측). 선: 고른 모델 (실선 cos², 긴 점선 |cos|, 짧은 점선 직선).</p>
+                </div>
+                <div class="ml-col">
+                    <div class="row"><label>잔차를 볼 모델 <select id="resid-model"></select></label></div>
+                    <canvas id="chart-resid" class="chart small"></canvas>
+                    <p class="note" data-lesson-answer="ml-resid" data-lesson-stage="conclusion">잔차가 0 주위에 고르게 흩어지면 모델이 잘 맞는 것입니다. 잔차에 물결 같은 <b>규칙적인 모양</b>이 남으면 모델이 빠뜨린 것이 있다는 신호입니다.</p>
+                </div>
+            </div>
         </div>
 
-        <div class="card">
+        <div class="card" data-subtab="③ 정규화">
             <h2>3. 정규화 전/후 비교</h2>
             <div id="norm-gate" class="gate" hidden>
                 <p><b>생각해 보기:</b> 회차마다 레이저 세기나 카메라 위치가 조금씩 달라 곡선의 높이가 다릅니다. 여러 회차의 결과를 <b>공정하게 비교</b>하려면 어떻게 하면 좋을까요?</p>
@@ -355,28 +370,32 @@
                 <div class="row"><button id="btn-norm-open" class="secondary">생각을 적었어요 → 정규화 보기</button><span id="norm-gate-msg" class="note"></span></div>
             </div>
             <div id="norm-body">
-                <p class="note">정규화: 회차마다 따로 모델을 맞춘 뒤 <b>(I − B) / A</b> 로 바꿔 모든 회차를 0~1 범위로 맞춥니다. 아래 모델은 위에서 고른 <b>잔차를 볼 모델</b>을 따릅니다.</p>
-                <div class="seg" id="norm-view">
-                    <button data-view="before">정규화 전</button>
-                    <button data-view="after">정규화 후</button>
-                    <button data-view="both">나란히</button>
+                <p class="note">정규화: 회차마다 따로 모델을 맞춘 뒤 <b>(I − B) / A</b> 로 바꿔 모든 회차를 0~1 범위로 맞춥니다. 여기서 쓰는 모델은 '② 모델 비교' 에서 고른 <b>잔차를 볼 모델</b>을 따릅니다.</p>
+                <div class="ml-norm-top">
+                    <div class="seg" id="norm-view">
+                        <button data-view="before">정규화 전</button>
+                        <button data-view="after">정규화 후</button>
+                        <button data-view="both">나란히</button>
+                    </div>
+                    <div class="results" id="norm-results"></div>
                 </div>
-                <div class="results" id="norm-results"></div>
-                <canvas id="chart-before" class="chart"></canvas>
-                <canvas id="chart-after" class="chart"></canvas>
-                <label class="row-inline"><input type="checkbox" id="show-pred" checked> 내 예측 그래프 겹쳐 보기 (정규화 후)</label>
-                <canvas id="chart-line" class="chart"></canvas>
-                <p class="note">마지막 그래프: 정규화 밝기를 모델 모양 f(θ − θ₀) 에 대해 그린 것입니다. 모델이 맞으면 점들이 기울기 1인 점선 위에 놓입니다.</p>
+                <div class="ml-charts">
+                    <div class="ml-fig"><canvas id="chart-before" class="chart"></canvas></div>
+                    <div class="ml-fig"><canvas id="chart-after" class="chart"></canvas>
+                        <label class="row-inline"><input type="checkbox" id="show-pred" checked> 내 예측 그래프 겹쳐 보기 (정규화 후)</label></div>
+                    <div class="ml-fig"><canvas id="chart-line" class="chart"></canvas>
+                        <p class="note">마지막 그래프: 정규화 밝기를 모델 모양 f(θ − θ₀) 에 대해 그린 것입니다. 모델이 맞으면 점들이 기울기 1인 점선 위에 놓입니다.</p></div>
+                </div>
             </div>
         </div>
-
-        <div class="step-next"><button class="secondary" data-go="data">← 이전: 5. 데이터</button><button data-go="conclusion">다음: 7. 결론 →</button></div>
+        </div>
     </section>
 
     <!-- ===================== 7. 결론 ===================== -->
-    <section class="step-panel" data-step="conclusion" hidden>
-        <div class="card">
-            <h2>1. 결론 쓰기</h2>
+    <section data-step="conclusion" data-split="main-wide side-first" hidden>
+        <div data-block="tool" data-key="write" data-side="side" data-subtabs="결론 나눠 보기">
+        <div class="card" data-subtab="✍ 결론 쓰기">
+            <h2>결론 쓰기</h2>
             <div id="verdict" hidden></div>
             <label class="block"><b>주장</b> — 편광판 각도와 밝기는 어떤 관계인가요?
                 <textarea id="cer-claim" rows="2"></textarea></label>
@@ -387,9 +406,9 @@
             <div class="row"><button id="btn-copy-report" class="secondary">📋 실험 기록 전체 복사 (예측·계획·결론)</button><span id="report-status" class="note"></span></div>
         </div>
 
-        <div class="card cs-hide-solo">
-            <h2>2. 선생님께 보내기 (조 공유)</h2>
-            <p class="note">내가 잰 회차들을 사이트 저장소와 같은 조 노트북에 보냅니다. <b>구글 로그인은 필요 없습니다.</b> 조 코드는 <b>5. 데이터</b> 맨 위 '👥 조 공유'에서 정합니다. 결측 처리를 고쳤으면 다시 보내세요(같은 회차는 고쳐 씁니다).</p>
+        <div class="card cs-hide-solo" data-subtab="📤 내기">
+            <h2>선생님께 보내기 (조 공유)</h2>
+            <p class="note">내가 잰 회차들을 사이트 저장소와 같은 조 노트북에 보냅니다. <b>구글 로그인은 필요 없습니다.</b> 조 코드는 <b>5. 데이터</b>의 '👥 조 공유'에서 정합니다. 결측 처리를 고쳤으면 다시 보내세요(같은 회차는 고쳐 씁니다).</p>
             <div class="row"><button id="btn-send2" class="good">📤 선생님께 보내기</button><span id="send2-status" class="note"></span></div>
         </div>
 
@@ -432,11 +451,12 @@
                 <p class="note">브라우저 보안상 전송 성공 여부는 앱에서 확인할 수 없으니 시트에 행이 생겼는지 확인하세요. URL을 아는 사람은 누구나 시트에 쓸 수 있으므로 URL을 공유하지 마세요.</p>
             </details>
         </details>
+        </div>
+        <div data-block="ask" data-key="verdict" data-side="main"></div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
-        <div id="report-ai"></div>
-        <div class="step-next"><button class="secondary" data-go="result">← 이전: 6. 결과</button></div>
+        <div data-block="report" data-key="report" data-side="main" id="report-ai"></div>
     </section>
-</div>
+</main>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <script>window.LabFB && LabFB.fill(['app','auth']); /* 학교망이 gstatic 을 막으면 jsdelivr 에서 */</script>
@@ -444,13 +464,15 @@
 <script src="../js/pendulum-cloud.js"></script><script src="../js/lab-store.js"></script>
 <script src="../js/class-cloud.js"></script>
 <script src="../js/class-share.js"></script>
+<script src="../js/report-ai.js"></script>
+<!-- 공통 부품: 팝업 · 실험 틀 · 기본 블록 (docs/kit.md) -->
+<script src="../js/kit/popup.js"></script>
+<script src="../js/kit/frame.js"></script>
+<script src="../js/kit/blocks.js"></script>
 <script src="../js/malus-math.js"></script>
 <script src="../js/malus-share.js"></script>
 <script src="../js/malus-tutorial.js"></script>
 <script src="../js/malus-law.js"></script>
 <script src="../js/malus-sheets.js"></script>
-<link rel="stylesheet" href="../css/report-ai.css">
-<script src="../js/report-ai.js"></script>
-<script>document.addEventListener('DOMContentLoaded', function () { ReportAI.init({ exp: 'malus', mount: '#report-ai', contextFrom: '#crit-summary, #model-table-wrap, #norm-results' }); });</script>
 </body>
 </html>

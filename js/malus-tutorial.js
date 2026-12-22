@@ -161,12 +161,13 @@
     $('btn-sketch-clear').onclick = () => { data.sketch = new Array(N).fill(null); save(); redraw(); listeners.change.forEach(cb => cb(api.get())); };
 
     // ---------- 측정 시작 ----------
-    $('btn-plan-start').onclick = () => {
+    $('btn-plan-start').onclick = async () => {
         readForm();
         const angles = M.planAngles(data.plan);
         if (angles.length < 3) { $('plan-msg').textContent = '⚠️ 서로 다른 각도가 3개 이상 필요합니다.'; return; }
         const noPred = !data.hyp && !data.sketch.some(v => v != null);
-        if (noPred && !confirm('아직 예측을 하지 않았습니다. 예측 없이 측정을 시작할까요?')) return;
+        // 예측 없이 시작할지는 공통 팝업(js/kit/popup.js)으로 물음
+        if (noPred && !(await window.LabKit.confirm('아직 예측을 하지 않았어요', { text: '예측 없이 측정을 시작할까요?', ok: '예측 없이 시작', cancel: '예측하러 가기' }))) return;
         data.startedAt = new Date().toISOString();
         save();
         $('plan-msg').textContent = '';
