@@ -376,7 +376,16 @@
     var loading = {};
     /* 발표 보기가 부르는 곳: 기본 내용 + (구글 로그인한 선생님이면) 내 고친 자료를 덮어 씀.
        LessonSlides.noEdits = true 면 기본만 (편집 화면이 기본을 따로 볼 때) */
+    // 🔍 수업 흐름 점검(projects/lesson-flow.html, 2026-12-21): 점검 화면 안의 개발자 모드 발표 보기는 편집 화면이 지금 고치고 있는 자료(저장 전 포함)로 그림
+    function flowDef(exp) {
+        try {
+            var P = root && root.parent && root.parent !== root ? root.parent : null, F = P && P.LAB_FLOW_DEF;
+            return F && F.exp === exp && F.def && F.def.stages && P.LabStore && P.LabStore.demo && P.LabStore.demo.on ? copy(F.def) : null;
+        } catch (e) { return null; }   // 다른 사이트 틀 안
+    }
     function load(exp, base) {
+        var fd = flowDef(exp);
+        if (fd) return Promise.resolve(fd);
         return loadBase(exp, base).then(function (def) {
             var LS = root && root.LabStore;
             if (!LS || LessonSlides.noEdits || !/^[a-z0-9]+$/.test(String(exp || ''))) return def;

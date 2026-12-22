@@ -68,6 +68,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `projects/custom-lab.html` — 선생님이 만든 실험 한 페이지로 세 가지 화면
 - `projects/pendulum-report.html` — 스마트폰 진자 2·3단계
 - `projects/lesson-editor.html` — 📖 수업 자료 편집
+- `projects/lesson-flow.html`, `js/lesson-flow.js` — 🔍 수업 흐름 점검(편집 화면 팝업, 전자칠판 · 학생 화면 나란히 규칙 점검)
 - `js/report-ai.js`, `css/report-ai.css`, `js/class-teacher-ai.js` — 보고서 쓰기 · AI 피드백
 - `js/assess-grade.js`, `js/class-teacher-grade.js` — 📝 보고서 채점(AI 초안 → 선생님 확정)
 - `js/assess-defense.js`, `js/report-defense.js` — 🎓 AI 디펜스(학생 한 명씩 AI 가 질문, 교사 화면 ③ 이 질문 만듦)

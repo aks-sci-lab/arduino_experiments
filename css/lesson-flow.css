@@ -1,0 +1,57 @@
+/* 🔍 수업 흐름 점검 (projects/lesson-flow.html, js/lesson-flow.js) — 편집 화면 팝업 안 한 화면: 머리 · 장 칩 · 세 화면 · 점검 결과 */
+html, body { height: 100%; margin: 0; }
+body { background: var(--c-card); overflow: hidden; }
+.lf-app { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--sp-2, 8px); padding: var(--sp-2, 8px) var(--sp-3, 12px); }
+.lf-head { display: flex; align-items: center; gap: var(--sp-2, 8px); min-width: 0; }
+.lf-title { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-h2, 1.125rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-title small { margin-left: 6px; font-weight: 400; color: var(--c-muted); }
+.lf-count { font-size: var(--fs-sm, .875rem); color: var(--c-muted); white-space: nowrap; }
+.lf-count .w, .lf-sum h2 { color: var(--c-danger); }
+.lf-head .kit-btn { flex: 0 0 auto; min-height: 44px; }
+.lf-x { min-width: 44px; }
+.lf-strip { display: flex; gap: var(--sp-3, 12px); overflow-x: auto; padding-bottom: 2px; flex: 0 0 auto; }
+.lf-grp { display: flex; flex-direction: column; gap: 2px; }
+.lf-grp > span { font-size: .75rem; font-weight: 700; color: var(--c-muted); white-space: nowrap; }
+.lf-grp > div { display: flex; gap: 3px; }
+.lf-chip { width: 34px; min-height: 44px; padding: 0; border-radius: 8px; border: 1px solid var(--c-line); background: var(--c-fill); color: var(--c-muted); font-size: .875rem; cursor: pointer; }
+.lf-chip.ok { background: var(--c-ok-bg); border-color: var(--c-ok-text); color: var(--c-ok-text); font-weight: 700; }
+.lf-chip.warn { background: var(--c-warn-bg); border-color: var(--c-warn-text); color: var(--c-danger); font-weight: 700; }
+.lf-chip.cur { outline: 3px solid var(--c-primary); outline-offset: 1px; }
+.lf-screens { position: relative; flex: 1; min-height: 0; display: flex; gap: var(--sp-3, 12px); justify-content: center; align-items: flex-start; }
+.lf-scr { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lf-scr[hidden] { display: none; }
+.lf-scr figcaption { font-weight: 700; font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-scr figcaption small { font-weight: 400; color: var(--c-muted); }
+.lf-box { position: relative; overflow: hidden; border: 2px solid var(--c-text); border-radius: 8px; background: var(--c-card); box-sizing: content-box; }
+.lf-box iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.lf-scr.lf-dim { opacity: .15; }
+.lf-sum { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--sp-2, 8px); background: var(--c-card); }
+.lf-sum[hidden] { display: none; }
+.lf-sum h2 { margin: 4px 0; font-size: 1.0625rem; }
+.lf-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2, 8px); }
+.lf-row { display: flex; align-items: center; gap: var(--sp-2, 8px); padding: 10px 12px; border: 1px solid var(--c-warn-text); border-radius: 10px; background: var(--c-warn-bg); }
+.lf-n { min-width: 44px; font-weight: 700; color: var(--c-danger); }
+.lf-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lf-rt small { color: var(--c-muted); }
+.lf-okline { margin: 4px 0; color: var(--c-ok-text); font-weight: 700; }
+.lf-note, .lf-hint { margin: 0; color: var(--c-muted); font-size: var(--fs-sm, .875rem); }
+.lf-bottom { flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--sp-2, 8px); }
+.lf-bottom[hidden] { display: none; }
+.lf-checks { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.lf-checks li { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 8px; background: var(--c-ok-bg); border: 1px solid var(--c-ok-bg); font-size: .8125rem; }
+.lf-checks li b { color: var(--c-ok-text); }
+.lf-checks small { color: var(--c-muted); line-height: 1.35; overflow-wrap: anywhere; }
+.lf-checks li.warn { flex: 2.4; background: var(--c-warn-bg); border: 2px solid var(--c-warn-text); }
+.lf-checks li.warn b { color: var(--c-danger); }
+.lf-checks li.warn span { line-height: 1.4; overflow-wrap: anywhere; }
+.lf-fix { display: flex; align-items: center; gap: var(--sp-2, 8px); padding: 6px 10px; border-radius: 8px; background: var(--c-primary-soft); }
+.lf-fix p { flex: 1; margin: 0; font-size: var(--fs-sm, .875rem); }
+.lf-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.lf-acts .kit-btn, .lf-row .kit-btn { min-height: 44px; }
+.lf-checks li.soft { flex: 1.6; background: var(--c-primary-soft); border-color: var(--c-primary-soft); }
+.lf-checks li.soft b { color: var(--c-primary-dark); }
+.lf-soft { margin: 0; color: var(--c-muted); font-size: var(--fs-sm, .875rem); }
+.lf-acts .kit-btn, .lf-row .kit-btn { flex: 0 0 auto; width: auto; white-space: nowrap; padding: 0 16px; }
+.lf-rt span { overflow-wrap: anywhere; }
+/* 점검 화면은 편집 팝업 안 — 페이지 ✏️ 편집 단추(js/lab-ui.js)는 숨김 */
+.lab-edit-fab { display: none !important; }

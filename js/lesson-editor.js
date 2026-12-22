@@ -787,4 +787,48 @@
             else $('saveMsg').textContent = '⚠ 되돌리지 못했어요: ' + ((r && r.error) || '');
         });
     });
+    // ---------- 🔍 수업 흐름 점검 (2026-12-21 선생님 "웹페이지에 봇을 만들어서 확인") ----------
+    // 팝업 안에 projects/lesson-flow.html: 지금 고치고 있는 자료(저장 전 포함)로 개발자 모드 전자칠판 + 진짜 학생 노트북 · 폰을 나란히 넘기며 규칙 점검.
+    // 편집은 노트북 · 24인치 모니터에서만 (2026-12-15 사용자) → 폭 1000px 아래 · 폰에서는 단추를 숨김
+    function flowWide() { return window.innerWidth >= 1000 && !(window.LabUI && LabUI.device && LabUI.device() === 'phone'); }
+    function flowBtn() { $('btnFlow').hidden = !flowWide(); }
+    window.addEventListener('resize', flowBtn); flowBtn();
+    // 지금 편집 중인 장들 → 발표 보기가 그릴 자료 (숨긴 장 빼고, 내가 바꾼 그림은 data URL 로). flowAt = 이 화면의 [단계, 목록 자리] — '✏ 이 장 고치기' 가 돌아올 곳
+    function flowDef() {
+        var out = { title: (st.def && st.def.title) || '', stages: {}, edited: true };
+        st.keys.forEach(function (k) {
+            var list = [];
+            st.stages[k].forEach(function (e, i) {
+                var sl = LS.entrySlide(e); if (!sl) return;
+                sl = LS.imgSlide(sl, st.imgs);
+                var c = {}; Object.keys(sl).forEach(function (f) { c[f] = sl[f]; }); c.flowAt = [k, i];
+                list.push(c);
+            });
+            if (list.length) out.stages[k] = list;
+        });
+        return out;
+    }
+    var flowPop = null;
+    $('btnFlow').addEventListener('click', function () {
+        if (!st.exp || !window.LabKit) return;
+        window.LAB_FLOW_DEF = { exp: st.exp, def: flowDef() };
+        var fr = document.createElement('iframe');
+        fr.className = 'le-flowframe'; fr.title = '수업 흐름 점검';
+        fr.src = 'lesson-flow.html#exp=' + st.exp;
+        flowPop = LabKit.popup({ label: '수업 흐름 점검', body: fr });
+        if (flowPop.el) flowPop.el.classList.add('le-flowpop');
+        flowPop.then(function () { flowPop = null; fr.src = 'about:blank'; });
+    });
+    window.LessonFlowHost = {
+        close: function () { if (flowPop) flowPop.close(null); },
+        // 걸린 장 → 그 단계 탭의 그 장을 고르고 팝업을 닫음
+        edit: function (o) {
+            if (flowPop) flowPop.close(null);
+            if (!o || !st.stages[o.stage]) return;
+            var i = Number(o.index);
+            if (!(st.stages[o.stage][i])) i = 0;
+            pickStage(o.stage, i);
+            notice('✏ ' + stageName(o.stage) + ' ' + (st.stages[o.stage].slice(0, i + 1).filter(function (e) { return !e.hide; }).length) + '번 장을 골랐어요');
+        }
+    };
 })();
