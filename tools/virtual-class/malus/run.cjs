@@ -87,6 +87,13 @@ function scene(jo, run, theta, r) {
         const step = (pg, k) => pg.click('nav.steps button[data-step="' + k + '"]').catch(() => {});
 
         // ── 학생 활동 ──
+        // 작은 탭 안에 든 칸이면 그 탭을 엶 (틀로 옮긴 뒤: 6 결과는 점검 · 모델 비교 · 정규화, 7 결론은 결론 쓰기 · 내기)
+        const openTabOf = (pg, sel) => pg.evaluate(q => {
+            const el = document.querySelector(q), box = el && el.closest('.tab-panel');
+            if (!box || box.getClientRects().length) return;
+            const b = box.parentElement.querySelector(':scope > nav.subtabs button[data-tab="' + box.dataset.tab + '"]');
+            if (b) b.click();
+        }, sel).catch(() => {});
         async function predictAndPlan(jo) {
             const g = G[jo], pg = g.pg, p = PLAN[jo];
             await step(pg, 'procedure'); await pg.waitForTimeout(300);
@@ -170,12 +177,14 @@ function scene(jo, run, theta, r) {
             const g = G[jo], pg = g.pg;
             if (!g.tab) await pg.waitForTimeout(3500);   // 노트북: 자동 불러오기
             await step(pg, 'result'); await pg.waitForTimeout(600);
+            await openTabOf(pg, '#model-list');
             for (const k of ['linear', 'cos', 'cos2']) await pg.check('#model-list input[value="' + k + '"]').catch(() => {});
             await pg.waitForTimeout(400);
             g.cnt = (await pg.textContent('#cnt').catch(() => '')).trim();
             g.model = (await pg.textContent('#model-table').catch(() => '')).replace(/\s+/g, ' ').trim();
             g.flags = await pg.$$eval('#tbody tr', rs => rs.filter(r => /⚠|의심|포화/.test(r.textContent)).length).catch(() => 0);
             g.critSummary = (await pg.textContent('#crit-summary').catch(() => '')).trim();
+            await openTabOf(pg, '#norm-body');
             if (await pg.isVisible('#norm-gate')) {
                 g.normGate = true;
                 await pg.fill('#norm-answer', LOW.includes(jo) ? '모르겠음' : '최대 밝기로 나눠서 비율로 본다');
@@ -190,6 +199,7 @@ function scene(jo, run, theta, r) {
             await step(pg, 'conclusion'); await pg.waitForTimeout(400);
             await pg.fill('#cer-claim', LOW.includes(jo) ? '각도가 커지면 어두워진다' : '밝기는 cos²θ 에 비례한다').catch(() => {});
             await pg.fill('#cer-evidence', 'cos² 모델 R² 가 가장 큼').catch(() => {});
+            await openTabOf(pg, '#btn-send2');
             await pg.click('#btn-send2').catch(() => {}); await pg.waitForTimeout(1500);
             g.send2 = (await pg.textContent('#send2-status').catch(() => '')).trim();
             if (jo === 1) { await S.shot(pg, '결론'); tdump('07-결론-태블릿', await S.seen(pg)); }

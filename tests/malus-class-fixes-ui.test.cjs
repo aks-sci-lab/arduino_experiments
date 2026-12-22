@@ -42,6 +42,14 @@ async function newPage(browser, app, opt, seed) {
     return { page, errors };
 }
 
+// 작은 탭 안에 든 칸이면 그 탭을 엶 (틀로 옮긴 뒤: 6 결과는 점검 · 모델 비교 · 정규화, 7 결론은 결론 쓰기 · 내기)
+const openTabOf = (pg, sel) => pg.evaluate(s => {
+    const el = document.querySelector(s), box = el && el.closest('.tab-panel');
+    if (!box || box.getClientRects().length) return;
+    const b = box.parentElement.querySelector(':scope > nav.subtabs button[data-tab="' + box.dataset.tab + '"]');
+    if (b) b.click();
+}, sel);
+
 // 태블릿이 잰 한 회차: 0~90°, 30° 한 점은 포화(sat 5 %)
 const PTS = [0, 15, 30, 45, 60, 75, 90].map((th, i) => ({ run: 1, theta: th, raw: 0.9 * Math.cos(th * Math.PI / 180) ** 2 + 0.02, sd: 0.002, sat: th === 30 ? 0.05 : 0, ch: 'r', gamma: 'srgb', t: 1765000000000 + i * 1000 }));
 
@@ -73,6 +81,8 @@ test('말루스 가상 수업 고침: 포화 ⚠ · 태블릿 폰 단추 숨김 
         assert.match(flagged[2], /포화/);
         assert.equal(flagged.filter(f => /포화/.test(f)).length, 1);
         // 정규화 생각해 보기: '모르겠음' 처럼 짧게 적어도 열림, 비면 안내
+        assert.equal(await B.page.isVisible('#norm-gate'), false, '정규화는 작은 탭 ③ 안에 (열기 전에는 안 보임)');
+        await openTabOf(B.page, '#norm-gate');
         assert.equal(await B.page.isVisible('#norm-gate'), true, '학습 모드는 생각해 보기부터');
         {
             await B.page.click('#btn-norm-open');
@@ -83,6 +93,7 @@ test('말루스 가상 수업 고침: 포화 ⚠ · 태블릿 폰 단추 숨김 
         }
         // 태블릿이 선생님께 보냄
         await B.page.click('nav.steps button[data-step="conclusion"]');
+        await openTabOf(B.page, '#btn-send2');
         await B.page.click('#btn-send2');
         await B.page.waitForFunction(() => /보냈|✅/.test(document.querySelector('#send2-status').textContent), null, { timeout: 15000 });
 
@@ -93,6 +104,7 @@ test('말루스 가상 수업 고침: 포화 ⚠ · 태블릿 폰 단추 숨김 
         await L.page.waitForFunction(() => document.querySelectorAll('#tbody tr').length === 7, null, { timeout: 20000 });
         await L.page.click('nav.steps button[data-step="conclusion"]');
         await L.page.waitForFunction(() => document.querySelectorAll('#tbody tr').length === 7, null, { timeout: 20000 });
+        await openTabOf(L.page, '#btn-send2');
         await L.page.click('#btn-send2');
         const msg = await L.page.textContent('#send2-status');
         assert.match(msg, /이미 선생님께 갔어요/);

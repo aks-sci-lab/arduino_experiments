@@ -1,11 +1,13 @@
 // 말루스 법칙 실험: 스마트폰 카메라(또는 촬영한 사진)로 각도별 밝기를 측정하고 분석한다.
-// 보고서 순서 7단계(js/lab-ui.js 의 LabUI.initSteps): 1 목적 · 2 이론 · 3 준비물 · 4 과정(예측·계획·판단 기준은 malus-tutorial.js, 자동화 설정) · 5 데이터(조 공유·측정) · 6 결과(분석, 📥 불러온 값 포함) · 7 결론(결론·선생님께 보내기·다른 내보내기)
+// 화면 뼈대는 실험 틀(js/kit/frame.js, docs/kit.md)이 그린다 — 머리 한 줄 · 단계 탭 · 두 칸 · 수업 연결 · 보고서. 이 파일은 틀이 만든 칸을 채운다.
+// 보고서 순서 7단계: 1 목적 · 2 이론 · 3 준비물 · 4 과정(예측·계획·판단 기준은 malus-tutorial.js, 자동화 설정) · 5 데이터(조 공유·측정) · 6 결과(분석, 📥 불러온 값 포함) · 7 결론(결론·선생님께 보내기·다른 내보내기)
 (function () {
     'use strict';
     const M = window.MalusMath;
     const T = window.MalusTutorial;
     const MS = window.MalusShare;
-    let share = null;    // 조 공유 (아래 '조 공유'에서 ClassShare.init)
+    let share = null;    // 조 공유 (아래 '시작'에서 틀이 ClassShare.init 을 불러 lab.share 로 줌)
+    let lab = null;      // 실험 틀 (아래 '시작')
     const $ = id => document.getElementById(id);
     // 📱 노트북 QR 로 연 폰 화면(?role=phone&group=…)이면 카메라·측정만 보이고, 기록은 노트북 화면과 따로 저장한다
     const PHONE = !!(window.ClassShare && ClassShare.readPhoneParams && ClassShare.readPhoneParams(location.search));
@@ -554,23 +556,31 @@
         save(); render(); savedRun();
     }
 
-    // 삭제는 결측 처리와 달리 기록에 남지 않으므로 어느 화면에서든 확인을 받는다
+    // 삭제는 결측 처리와 달리 기록에 남지 않는다 → 묻지 않고 지운 뒤, 아래 알림의 '되돌리기'로 살릴 수 있게 (공통 알림, docs/kit.md)
     function deletePoint(p) {
         const i = state.points.indexOf(p);
         if (i < 0) return;
-        if (!confirm(p.run + '회차 ' + p.theta + '° 측정값을 삭제할까요?\n(결측 처리와 달리 기록에 남지 않습니다. 잘못 누른 기록만 삭제하세요)')) return;
         state.points.splice(i, 1);
         save(); render(); savedRun();
+        window.LabKit.notice(p.run + '회차 ' + p.theta + '° 측정값을 삭제했어요', {
+            undo: () => {
+                if (state.points.indexOf(p) >= 0) return;
+                state.points.splice(Math.min(i, state.points.length), 0, p);
+                save(); render(); savedRun();
+            }
+        });
     }
 
-    function setExcluded(p, on) {
+    async function setExcluded(p, on) {
         if (!on) { p.excluded = false; p.reason = ''; save(); render(); savedRun(); return; }
-        const msg = settings.requireReason
-            ? '이 값을 결측 처리하는 이유를 적어 주세요. (필수)\n예: 측정 중 폰이 밀림, 판단 기준의 "반복 차이"에 걸림'
-            : '결측 처리하는 이유 (선택)';
-        const reason = window.prompt(msg, '');
-        if (reason == null) return;
-        if (settings.requireReason && !reason.trim()) { alert('이유를 적어야 결측 처리할 수 있습니다.'); return; }
+        // 이유를 적는 팝업 (공통 부품). 사유 필수 설정이면 빈칸으로는 닫히지 않음
+        const must = !!settings.requireReason;
+        const reason = await window.LabKit.ask(p.run + '회차 ' + p.theta + '° 를 결측 처리하는 이유' + (must ? '' : ' (선택)'), {
+            text: must ? '이유를 적어야 결측 처리할 수 있어요.' : '적지 않고 확인을 눌러도 돼요.',
+            placeholder: '예: 측정 중 폰이 밀림, 반복값 차이가 큼', maxLength: 80, ok: '결측 처리',
+            check: v => must && !v ? '이유를 적어야 결측 처리할 수 있습니다.' : ''
+        });
+        if (reason == null || state.points.indexOf(p) < 0) return;
         p.excluded = true;
         p.reason = reason.trim();
         save(); render(); savedRun();
@@ -712,7 +722,7 @@
             }));
             drawChart($('chart-resid'), { series: res, curves: [{ pts: [{ x: minT, y: 0 }, { x: maxT, y: 0 }], color: '#999', dash: [6, 4] }], xl: '각도 θ (°)', yl: '잔차', xmin: minT, xmax: maxT, symmetric: true });
         } else {
-            drawChart($('chart-resid'), { series: [], xl: '각도 θ (°)', yl: '잔차', message: '위에서 모델을 하나 이상 고르세요' });
+            drawChart($('chart-resid'), { series: [], xl: '각도 θ (°)', yl: '잔차', message: '모델을 하나 이상 고르세요' });
         }
 
         renderNormalization(pts, km ? an[km] : null, km, dataSeries, minT, maxT);
@@ -728,9 +738,11 @@
         const showB = state.normView !== 'after', showA = state.normView !== 'before';
         $('chart-before').hidden = !showB;
         $('chart-after').hidden = !showA;
+        // 넓은 화면에서는 그래프가 옆으로 나란히(.ml-charts) — 숨긴 그래프는 칸째로 숨겨 남은 그래프가 자리를 나눠 쓴다
+        [['chart-before', showB], ['chart-after', showA]].forEach(([id, on]) => { const fig = $(id).closest('.ml-fig'); if (fig) fig.hidden = !on; });
         const cell = (t, v) => '<div>' + t + '<b>' + v + '</b></div>';
         if (!an) {
-            $('norm-results').innerHTML = '<div style="grid-column:1/-1">2번에서 모델을 고르면 정규화 결과가 보입니다.</div>';
+            $('norm-results').innerHTML = '<div style="grid-column:1/-1">② 모델 비교에서 모델을 고르면 정규화 결과가 보입니다.</div>';
             if (showB) drawChart($('chart-before'), { series: dataSeries, xl: '각도 θ (°)', yl: '정규화 전: 밝기 I', xmin: minT, xmax: maxT });
             if (showA) drawChart($('chart-after'), { series: [], xl: 'θ − θ₀ (°)', yl: '정규화 후', message: '모델을 고르세요' });
             drawChart($('chart-line'), { series: [], xl: 'f(θ − θ₀)', yl: '(I − B) / A', message: '모델을 고르세요' });
@@ -914,8 +926,7 @@
     }
     // 예전 4탭 화면의 마지막 탭 → 새 단계 (새 단계 기록이 아직 없을 때 한 번만)
     const OLD_TAB = { explore: 'procedure', measure: 'data', analyze: 'result', settings: 'procedure' };
-    let steps = null;
-    function showStep(step) { if (steps) steps.show(step, true); }
+    function showStep(step) { if (lab) lab.show(step); }
 
     // ---------- 설정 화면 ----------
     function renderSettings() {
@@ -967,7 +978,16 @@
     $('angle').onchange = () => { save(); renderMeasure(); };
     $('frames').onchange = save;
     $('btn-csv').onclick = downloadCsv;
-    $('btn-clear').onclick = () => { if (confirm('측정 데이터를 모두 지울까요?')) { state.points = []; state.refPos = null; state.run = 1; $('move-warn').hidden = true; save(); render(); savedRun(); } };
+    // 모두 지우기: 확인 팝업 뒤에 지우고, 잠깐 동안은 알림의 '되돌리기'로 살릴 수 있음
+    $('btn-clear').onclick = async () => {
+        const n = state.points.length;
+        if (!n) return;
+        if (!(await window.LabKit.confirm('측정 데이터를 모두 지울까요?', { text: '이 기기에서 잰 측정값 ' + n + '개가 지워져요.', ok: '모두 지우기', danger: true }))) return;
+        const keep = { points: state.points, refPos: state.refPos, run: state.run };
+        state.points = []; state.refPos = null; state.run = 1; $('move-warn').hidden = true;
+        save(); render(); savedRun();
+        window.LabKit.notice('측정값 ' + n + '개를 지웠어요', { undo: () => { if (state.points.length) return; state.points = keep.points; state.refPos = keep.refPos; state.run = keep.run; save(); render(); savedRun(); } });
+    };
     $('btn-zoom').onclick = () => setZoom(!state.zoom);
     $('btn-new-run').onclick = newRun;
     $('resid-model').onchange = e => { state.residModel = e.target.value; save(); renderAnalysis(); };
@@ -1012,12 +1032,21 @@
 
     load();
 
-    // ---------- 조 공유 (수업 참여 띠 · 📤 선생님께 보내기 · 📥 불러오기, 구글 로그인 없음) ----------
-    // 주소에 ?c=수업코드 가 있으면 조·번호를 고르는 띠, 5. 데이터 맨 위에 조 공유 칸. 사용법: docs/class-share.md
-    if (window.ClassShare && MS) {
-        share = ClassShare.init({
-            exp: 'malus',
-            barMount: '#class-bar-mount', shareMount: '#share-mount',
+    // ---------- 시작: 실험 틀 (docs/kit.md) — 수업 연결 · 단계 · 보고서를 틀이 붙인다 ----------
+    // 조 공유(수업 참여 띠 · 📤 선생님께 보내기 · 📥 불러오기, 구글 로그인 없음): 주소에 ?c=수업코드 가 있으면 머리 아래에 조·번호 띠,
+    // 5. 데이터 아래쪽에 조 공유 칸. 사용법: docs/class-share.md
+    let hasStepRecord = false;
+    try { hasStepRecord = localStorage.getItem('lab-steps:malus-law') != null; } catch (e) { /* 무시 */ }
+    lab = window.LabKit.frame({
+        exp: 'malus',
+        steps: {
+            flows: true,
+            key: PHONE ? 'malus-law-phone' : 'malus-law',
+            start: PHONE ? 'data' : !hasStepRecord && OLD_TAB[state.oldTab] && !location.hash ? OLD_TAB[state.oldTab] : undefined,
+            onShow: onStep
+        },
+        share: window.ClassShare && MS ? {
+            shareMount: '#share-mount',
             csvHint: '6. 결과 → CSV 다운로드',
             sendButtons: ['#btn-send2'],
             store: { load: () => state.share, save: o => { state.share = o; save(); } },
@@ -1059,8 +1088,16 @@
                 if (!state.points.some(p => p.run === state.run)) state.refPos = null;
                 save(); render();
             }
-        });
-    }
+        } : null,
+        // 📝 보고서 쓰기 · AI 피드백(7. 결론의 보고서 블록) + 단계 안 쓰기 칸(우리 생각 · 가설 · 탐구 설계 · 가설 판정은 물음 칸 블록에)
+        report: { contextFrom: '#crit-summary, #model-table-wrap, #norm-results' }
+    });
+    share = lab.share || null;
+    // 6. 결과의 작은 탭(점검 · 모델 비교 · 정규화): 숨겨져 있던 탭의 그래프는 폭이 0 이라, 탭을 열 때 다시 그린다
+    document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('.step-panel[data-step="result"] nav.subtabs button, .step-panel[data-step="result"] .subtab-next button');
+        if (b) requestAnimationFrame(renderAnalysis);
+    });
     // 💻 노트북·PC 는 측정 화면을 숨기고 5. 데이터 맨 위에 폰용 QR 카드 (폰 측정 · 노트북 분석 이원화)
     // 노트북일 때만 만든다 (카드가 조 코드를 저절로 정하므로 폰·태블릿에서는 만들지 않음). '이 기기'를 노트북으로 바꾸면 그때 만든다
     let cardMade = false;
@@ -1075,20 +1112,14 @@
     if (window.LabUI && LabUI.deviceSwitch) LabUI.deviceSwitch('#device-switch');
     $('btn-send2').onclick = () => {
         if (!share) { $('send2-status').textContent = '조 공유를 불러오지 못했습니다. 6. 결과의 CSV 다운로드를 쓰세요.'; return; }
-        if (!share.group()) { $('send2-status').textContent = '먼저 5. 데이터 맨 위 \'👥 조 공유\'에서 조 코드를 정하세요.'; return; }
+        if (!share.group()) { $('send2-status').textContent = '먼저 5. 데이터의 \'👥 조 공유\'에서 조 코드를 정하세요.'; return; }
         // 이 노트북이 직접 잰 값은 없고 태블릿·폰에서 받은 값만 있으면: 그 기기가 이미 선생님께 보냈음
         if (!state.points.length && MS.extCount(allExt()) > 0) { $('send2-status').textContent = '✅ 측정값은 태블릿·폰에서 이미 선생님께 갔어요. 이 노트북에서 더 보낼 것은 없어요.'; return; }
         share.send('#send2-status');
     };
     setZoom(state.zoom);
     renderSettings();
-    let hasStepRecord = false;
-    try { hasStepRecord = localStorage.getItem('lab-steps:malus-law') != null; } catch (e) { /* 무시 */ }
-    steps = window.LabUI && LabUI.initSteps({ flows: true,
-        key: PHONE ? 'malus-law-phone' : 'malus-law',
-        start: PHONE ? 'data' : !hasStepRecord && OLD_TAB[state.oldTab] && !location.hash ? OLD_TAB[state.oldTab] : undefined,
-        onShow: onStep
-    });
+    render();
     // 폰은 5. 데이터(카메라·측정)만 쓴다
     if (PHONE && state.tab !== 'data') showStep('data');
     requestAnimationFrame(frame);

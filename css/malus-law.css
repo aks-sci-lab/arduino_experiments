@@ -1,22 +1,13 @@
-/* 말루스 법칙 실험 페이지 */
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { display: block; font-family: var(--font); background: #f4f6f8; margin: 0; padding: 12px; color: #222; }
-.wrap { max-width: var(--w-step, 860px); margin: 0 auto; }
-h1 { font-size: 1.35em; margin: 4px 0 8px; }
-h2 { font-size: 1.05em; margin: 0 0 10px; }
-.card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+/* 말루스 법칙 실험 페이지 (색·글꼴·간격은 css/lab-base.css 변수)
+   뼈대(머리 한 줄 · 단계 탭 · 단추 줄 · 두 칸 · 카드와 단추 기본 모양)는 실험 틀(css/kit.css)이 그린다. 여기에는 이 실험만의 것만 */
 .note { font-size: .88em; color: #555; line-height: 1.5; }
 .warn { background: #fff3cd; color: #7a5b00; padding: 8px 10px; border-radius: 6px; font-size: .88em; margin: 8px 0; }
 .warn[hidden], .ok[hidden] { display: none; }
 .ok { background: #e6f4ea; color: #1e6b34; padding: 8px 10px; border-radius: 6px; font-size: .88em; margin: 8px 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .row label { font-size: .9em; display: flex; align-items: center; gap: 6px; }
-button { padding: 10px 14px; border: none; border-radius: 6px; background: var(--c-primary); color: #fff; font-size: .95em; cursor: pointer; }
-button.secondary { background: var(--c-secondary); }
-button.good { background: var(--c-success); }
-button.danger { background: var(--c-danger); }
-button:disabled { opacity: .45; cursor: default; }
+.kit-lab button.good { background: var(--c-success); }
+.kit-lab button.danger { background: var(--c-danger); }
 input[type=number], select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 1em; }
 input[type=number] { width: 90px; }
 input[type=range] { flex: 1; min-width: 140px; }
@@ -38,7 +29,6 @@ td button { padding: 4px 8px; font-size: .8em; }
 canvas.chart { width: 100%; height: 280px; display: block; background: #fff; border: 1px solid #e9ecef; border-radius: 6px; margin-top: 8px; }
 details summary { cursor: pointer; font-weight: 600; }
 details ol, details ul { padding-left: 20px; line-height: 1.6; font-size: .9em; }
-.back { display: inline-block; margin-bottom: 6px; font-size: .9em; }
 tr.excluded td { color: #aaa; text-decoration: line-through; }
 tr.excluded td.acts { text-decoration: none; }
 td.acts { white-space: nowrap; }
@@ -55,7 +45,6 @@ details.theory { margin-top: 8px; }
 details.theory summary { min-height: var(--tap); display: flex; align-items: center; color: var(--c-primary); }
 details.settings-box summary { min-height: var(--tap); display: flex; align-items: center; }
 details.settings-box[open] summary { margin-bottom: 8px; }
-.step-next { overflow-wrap: anywhere; }
 
 /* 내보내기 */
 .sep { border: none; border-top: 1px solid var(--c-line); margin: 12px 0; }
@@ -71,7 +60,7 @@ textarea, input[type=text] { width: 100%; padding: 8px; border: 1px solid #ccc; 
 .choice-list.row-list { flex-direction: row; flex-wrap: wrap; gap: 6px 14px; }
 .small { font-size: .9em; }
 .row-inline { display: flex; align-items: center; gap: 6px; font-size: .9em; margin-top: 8px; }
-button.big { padding: 12px 18px; font-size: 1.05em; }
+.kit-lab button.big { min-height: 52px; padding: 0 20px; font-size: 1.05em; }
 .start-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
 /* 예측 그래프 */
@@ -120,9 +109,10 @@ body.malus-phone #share-mount,
 body.malus-phone #phone-note,
 body.malus-phone .step-next,
 body.malus-phone .plan-banner [data-go] { display: none !important; }
+/* 📱 폰 화면은 측정만: 진행 방법 고르기도 뺌 */
+body.malus-phone .kit-head .flow-pick { display: none !important; }
 #phone-note { margin: 0 0 12px; }
-/* 폰 측정 · 노트북 분석 이원화: 제목 아래 '이 기기' 고르기, 노트북 안내 카드 */
-.device-row { margin: -4px 0 10px; }
+/* 폰 측정 · 노트북 분석 이원화: 노트북 안내 카드 ('이 기기' 고르기는 틀이 머리 한 줄로 옮김) */
 .laptop-guide h2 { margin-top: 0; }
 body.malus-phone .phone-solo { display: none !important; }
 /* ?role=phone 으로 연 화면은 기기 추측과 관계없이 측정 화면 (노트북에서 폰 주소를 열어 볼 때도) */
@@ -143,3 +133,31 @@ html.flow-hd [data-lesson-answer][data-lesson-stage="conclusion"].cs-ans-hide::a
 /* 태블릿은 이 기기 카메라로 직접 재므로 수업 띠·조 공유 칸의 '📱 폰으로 측정하기' 를 숨김
    (가상 수업: 태블릿 조가 이 단추를 보고 폰이 더 있어야 하는지 헷갈림). 노트북에서는 그대로 */
 html.device-tablet #cs-phone, html.device-tablet #cs-cphone { display: none !important; }
+
+/* ---- 실험 틀로 옮기며 더한 것 (2026-12-22) ---- */
+/* 작은 탭 한 칸에 카드가 둘일 때 사이 간격 (2 이론의 말루스 법칙, 4 과정의 ③, 7 결론의 내기) */
+.kit-lab .tab-panel > .card + .card { margin-top: var(--sp-3); }
+/* 6 결과: 작은 탭 셋(점검 · 모델 비교 · 정규화). 넓은 가로 화면에서는 탭 안에서 표 · 그래프를 옆으로 나란히 */
+.ml-fig[hidden] { display: none; }
+.ml-check .tbl-wrap { max-height: max(180px, calc(100vh - 540px)); }   /* 표는 남는 높이만큼, 그 안에서만 넘김 */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    /* ② 모델 비교: 모델 고르기 · 표 | 모델 그래프 | 잔차 그래프 */
+    /* 그래프 높이는 화면 높이에 맞춤 (노트북 768px 에서 한 화면, 전자칠판에서는 크게) */
+    .ml-model { --ml-h: clamp(190px, calc(100vh - 525px), 420px); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.1fr) minmax(0, 1.1fr); gap: var(--sp-4); align-items: start; }
+    .ml-model canvas.chart { margin-top: 0; height: var(--ml-h); }
+    .ml-model canvas.chart.small { height: calc(var(--ml-h) - 52px); }   /* 위에 '잔차를 볼 모델' 고르기 한 줄이 있어 그만큼 낮게 → 두 그래프의 아랫선이 맞음 */
+    .ml-model .ml-col > .row:first-child { margin-top: 0; }
+    /* ③ 정규화: 보기 고르기 | 숫자 셋, 그 아래 그래프(정규화 전 · 후 · 직선)를 옆으로 */
+    .ml-norm-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--sp-4); align-items: center; }
+    .ml-norm-top .seg, .ml-norm-top .results { margin: 0; }
+    .ml-charts { display: flex; gap: var(--sp-4); align-items: flex-start; margin-top: var(--sp-3); }
+    .ml-charts > .ml-fig { flex: 1 1 0; min-width: 0; }
+    .ml-charts canvas.chart { margin-top: 0; height: clamp(190px, calc(100vh - 535px), 420px); }
+    /* 4 과정의 ① 예측 · ② 계획: 탭 안을 두 칸으로 (예측: 고르기 · 이유 | 그리기, 계획: 각도 | 배경광 · 미리 보기 · 이유) */
+    .ml-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+    .ml-two.ml-pred { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .ml-two > div > :first-child { margin-top: 0; }
+    .ml-two > div > :last-child { margin-bottom: 0; }
+    /* 4 과정 오른쪽 칸의 순서 목록: 줄 간격을 조금 좁혀 ⚙ 설정까지 한 화면에 */
+    .lab-side [data-key="order"] .text-list, .lab-side[data-key="order"] .text-list { line-height: 1.5; }
+}

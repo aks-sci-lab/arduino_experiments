@@ -83,6 +83,13 @@ function staticServer() {
     });
 }
 const SCRIPT_ID = 'FAKE_SCRIPT_ID_0123456789abcdef';
+// 작은 탭 안에 든 칸이면 그 탭을 엶 (틀로 옮긴 뒤: 7 결론은 결론 쓰기 · 📤 내기)
+const openTabOf = (pg, sel) => pg.evaluate(s => {
+    const el = document.querySelector(s), box = el && el.closest('.tab-panel');
+    if (!box || box.getClientRects().length) return;
+    const b = box.parentElement.querySelector(':scope > nav.subtabs button[data-tab="' + box.dataset.tab + '"]');
+    if (b) b.click();
+}, sel);
 
 async function openLaptop(browser, base, app, query, width, seed) {
     const ctx = await browser.newContext({ viewport: { width, height: 800 } });
@@ -156,6 +163,7 @@ test('노트북 두 대 같은 조: 보내기 → 다른 노트북 자동 불러
 
         // 7. 결론의 📤 선생님께 보내기 (B 는 잰 것이 없음 → 보내도 줄이 늘지 않음), 다른 내보내기는 접혀 있음
         await A.page.click('nav.steps button[data-step="conclusion"]');
+        await openTabOf(A.page, '#btn-send2');   // '📤 내기' 탭
         assert.equal(await A.page.isVisible('#btn-gs-oauth'), false, '구글 로그인 내보내기는 접기 안');
         await A.page.click('#btn-send2');
         await A.page.waitForFunction(() => /보냈|✅/.test(document.getElementById('send2-status').textContent));
@@ -197,6 +205,8 @@ test('?c= 없이 열면: 띠·조 공유 칸·선생님께 보내기 없음, 로
         await L.page.click('nav.steps button[data-step="result"]');
         assert.match(await L.page.textContent('#cnt'), /^\(13개\)$/);
         await L.page.click('nav.steps button[data-step="conclusion"]');
+        await openTabOf(L.page, '#btn-send2');   // '📤 내기' 탭을 열어도 (다른 내보내기만 있음)
+        assert.equal(await L.page.isVisible('details.more-export'), true, '내기 탭에 다른 내보내기');
         assert.equal(await L.page.isVisible('#btn-send2'), false);
         assert.ok(await noSideScroll(L.page));
         assert.deepEqual(L.errors, []);
