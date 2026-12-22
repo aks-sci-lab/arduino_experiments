@@ -126,6 +126,18 @@
         var info = CC.expInfo(exp) || { name: exp };
         var $q = function (sel) { return typeof sel === 'string' ? document.querySelector(sel) : sel; };
         var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+        // opts.words: 참여 화면 안내 글 가운데 몇 줄을 그 페이지가 바꿈(2026-12-22 교사 연수 — 참여자가 어른). 없는 것은 아래 기본 글 그대로.
+        //   페이지 코드가 적는 글만 받음(사용자 입력 아님). done · bandPhone · bandLook 은 <b> 를 쓸 수 있음
+        var WORDS = {
+            barNote: '· 측정값은 조원·선생님과 자동으로 나눠요',
+            done: '🏁 <b>수업이 끝났어요</b> — 쓴 것은 저장돼 있어요. 선생님 안내를 기다려요',
+            lockTitle: '🔒 선생님이 열면 넘어가요', opened: '▶ 선생님이 다음 단계를 열었어요', locked: '🔒 아직 잠겨 있어요 — 선생님이 열면 저절로 넘어가요',
+            ansHide: '🔒 선생님 설명 뒤에 열려요',
+            bandPhone: '✍️ <b>내 화면에서 해요</b> — 다 하면 앞 화면을 봐요', bandLook: '👀 <b>앞 화면을 봐요</b> — 선생님이 설명 중이에요',
+            respLabel: '내 답 (100자까지)', respSent: '✅ 보냈어요 — 바꾸고 싶으면 다시 골라도 돼요', respHint: '답을 고르면 바로 선생님 화면에 모여요 (이름은 나오지 않아요)',
+            respEmpty: '답을 적어 주세요', respFail: '보내지 못했어요. 다시 눌러 주세요'
+        };
+        function word(k) { var w = opts.words; return w && typeof w[k] === 'string' && w[k] ? w[k] : WORDS[k]; }
         var LS = null; try { LS = window.localStorage; } catch (e) { LS = null; }
         var KEY = 'class-share:' + exp;
         // 📱 폰으로 연 화면이면(?role=phone) 조 코드·수업 자리를 주소에서 받고, 노트북 화면의 저장과 섞이지 않게 따로 저장한다
@@ -448,7 +460,7 @@
             els.cpick.hidden = !!me; els.cjoined.hidden = !me;
             if (me) {
                 var g = CC.groupFor(i, me.jo);
-                els.cme.innerHTML = '나: <b>' + esc(me.jo) + '조 ' + esc(me.num) + '번</b>' + (PHONE ? ' 📱' : '') + ' <span class="cs-note">· 조 코드 ' + esc(g ? g.code : '') + ' · 측정값은 조원·선생님과 자동으로 나눠요</span>';
+                els.cme.innerHTML = '나: <b>' + esc(me.jo) + '조 ' + esc(me.num) + '번</b>' + (PHONE ? ' 📱' : '') + ' <span class="cs-note">· 조 코드 ' + esc(g ? g.code : '') + ' ' + esc(word('barNote')) + '</span>';
                 if (els.cphone) els.cphone.hidden = !opts.phone || !!PHONE;
                 if (els.cchange) els.cchange.hidden = !!PHONE;
                 return;
@@ -487,7 +499,7 @@
             if (!on) { if (el) el.hidden = true; return; }
             if (!el) {
                 el = document.createElement('p'); el.id = 'cs-done-band'; el.className = 'cs-done-band'; el.setAttribute('role', 'status');
-                el.innerHTML = '🏁 <b>수업이 끝났어요</b> — 쓴 것은 저장돼 있어요. 선생님 안내를 기다려요';
+                el.innerHTML = word('done');
                 document.body.insertBefore(el, document.body.firstChild);
             }
             el.hidden = false;
@@ -569,10 +581,10 @@
             stepButtons().forEach(function (b) {
                 var lock = isLocked(stepKey(b));
                 b.classList.toggle('cs-locked', lock);
-                if (lock) { b.setAttribute('aria-disabled', 'true'); b.title = '🔒 선생님이 열면 넘어가요'; } else { b.removeAttribute('aria-disabled'); if (b.title === '🔒 선생님이 열면 넘어가요') b.removeAttribute('title'); }
+                if (lock) { b.setAttribute('aria-disabled', 'true'); b.title = word('lockTitle'); } else { b.removeAttribute('aria-disabled'); if (b.title === word('lockTitle')) b.removeAttribute('title'); }
             });
             var cur = currentStep();
-            if (moved && moved.to) { goStep(moved.to); gateToast('▶ 선생님이 다음 단계를 열었어요'); }
+            if (moved && moved.to) { goStep(moved.to); gateToast(word('opened')); }
             else if (cur && isLocked(cur) && open) goStep(open[open.length - 1]);   // 잠긴 단계에 있으면(주소 #step-5 등) 열린 마지막 단계로
         }
         // 잠긴 단계로 가는 누름·화살표를 막음 (페이지의 단추 처리보다 먼저)
@@ -581,13 +593,13 @@
             var t = e.target.closest && e.target.closest('nav.steps button[data-step], nav.tabs button[data-tab], [data-go]');
             if (!t || !isLocked(stepKey(t))) return;
             e.preventDefault(); e.stopImmediatePropagation();
-            gateToast('🔒 아직 잠겨 있어요 — 선생님이 열면 저절로 넘어가요');
+            gateToast(word('locked'));
         }, true);
         document.addEventListener('keydown', function (e) {
             if (!GATE || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
             if (!e.target.closest || !e.target.closest('nav.steps, nav.tabs')) return;
             var keys = stepButtons().map(stepKey), i = keys.indexOf(currentStep()), j = i + (e.key === 'ArrowRight' ? 1 : -1);
-            if (j >= 0 && j < keys.length && isLocked(keys[j])) { e.preventDefault(); e.stopImmediatePropagation(); gateToast('🔒 아직 잠겨 있어요 — 선생님이 열면 저절로 넘어가요'); }
+            if (j >= 0 && j < keys.length && isLocked(keys[j])) { e.preventDefault(); e.stopImmediatePropagation(); gateToast(word('locked')); }
         }, true);
         // ----- 👀 선생님 설명 화면 (교사 🎬 발표 보기의 설명 장, 2026-11-21 선생님 "👀 앞을 봐요 + 답 가리기") -----
         // 수업 문서 lesson.on 이면 위에 '👀 앞 화면을 봐요' 띠 + <html class="cs-look">.
@@ -599,7 +611,7 @@
             Array.prototype.forEach.call(document.querySelectorAll('[data-lesson-answer]'), function (el) {
                 var hide = look.used && look.open.indexOf(el.getAttribute('data-lesson-answer')) < 0;
                 if (el.classList.contains('cs-ans-hide') !== hide) el.classList.toggle('cs-ans-hide', hide);
-                if (hide) el.setAttribute('aria-label', '🔒 선생님 설명 뒤에 열려요'); else if (el.getAttribute('aria-label') === '🔒 선생님 설명 뒤에 열려요') el.removeAttribute('aria-label');
+                if (hide) el.setAttribute('aria-label', word('ansHide')); else if (el.getAttribute('aria-label') === word('ansHide')) el.removeAttribute('aria-label');
             });
         }
         // 띠 높이만큼 단계 탭·두 칸 오른쪽(그래프)을 아래로 붙임 (css/lab-base.css --cs-band-h, 띠가 결과 줄을 가리지 않게)
@@ -641,7 +653,7 @@
             if (look.band) {
                 look.band.hidden = !look.on;
                 // 장의 mode: 'phone' = 물음을 내 화면(폰·노트북)에서 하는 장 → '✍️ 내 화면에서 해요'(기기 상관없이 같은 문구), 그 밖 = '👀 앞 화면을 봐요'
-                look.band.innerHTML = look.mode === 'phone' ? '✍️ <b>내 화면에서 해요</b> — 다 하면 앞 화면을 봐요' : '👀 <b>앞 화면을 봐요</b> — 선생님이 설명 중이에요';
+                look.band.innerHTML = word(look.mode === 'phone' ? 'bandPhone' : 'bandLook');
                 look.band.classList.toggle('phone', look.mode === 'phone');
                 bandFit();
             }
@@ -691,24 +703,24 @@
             } else {
                 var keep = rsp.el.querySelector('textarea');
                 var val = keep && !fresh ? keep.value : (m && m.text) || '';
-                h += '<label class="cs-resp-tl">내 답 (100자까지)<textarea maxlength="100" rows="2">' + esc(val) + '</textarea></label>' +
+                h += '<label class="cs-resp-tl">' + esc(word('respLabel')) + '<textarea maxlength="100" rows="2">' + esc(val) + '</textarea></label>' +
                     '<button type="button" class="cs-btn" data-send="1"' + (rsp.busy ? ' disabled' : '') + '>' + (m ? '✏️ 고쳐 보내기' : '📤 보내기') + '</button>';
             }
-            h += '<p class="cs-note" role="status">' + esc(rsp.msg || (m ? '✅ 보냈어요 — 바꾸고 싶으면 다시 골라도 돼요' : '답을 고르면 바로 선생님 화면에 모여요 (이름은 나오지 않아요)')) + '</p>';
+            h += '<p class="cs-note" role="status">' + esc(rsp.msg || word(m ? 'respSent' : 'respHint')) + '</p>';
             var focus = document.activeElement && rsp.el.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA';
             rsp.el.innerHTML = h;
             if (focus) { var ta = rsp.el.querySelector('textarea'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
         }
         function respSend(a) {
             if (!rsp.key || !cls.me) return;
-            if (a.text != null && !String(a.text).trim()) { rsp.msg = '답을 적어 주세요'; respDraw(rsp.q); return; }
+            if (a.text != null && !String(a.text).trim()) { rsp.msg = word('respEmpty'); respDraw(rsp.q); return; }
             var key = rsp.key;
             rsp.busy = true; rsp.msg = '⏳ 보내는 중…'; respDraw(rsp.q);
             CC.answerSave(srv().url, Object.assign({ classCode: CLASS, jo: cls.me.jo, num: cls.me.num, phone: !!PHONE, key: key }, a)).then(function (r) {
                 rsp.busy = false;
                 if (rsp.key !== key) return;
                 if (r && r.ok) { rsp.mine = a.choice != null ? { choice: a.choice } : { text: String(a.text).trim().slice(0, 100) }; rsp.msg = ''; }
-                else rsp.msg = '⚠ ' + ((r && r.error) || '보내지 못했어요. 다시 눌러 주세요');
+                else rsp.msg = '⚠ ' + ((r && r.error) || word('respFail'));
                 respDraw(rsp.q);
             });
         }

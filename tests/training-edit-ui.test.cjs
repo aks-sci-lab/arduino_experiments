@@ -62,10 +62,10 @@ test('연수 페이지: ✏️ 편집 단추 → 글 고치기 · AI 채팅 → 
         const h2 = 'section[data-step="intro"] .tr-child h2';
         await T.click(h2);
         await T.waitForSelector('.pe-pop[open]');
-        await T.fill('#peText', '🧒 AI 는 이런 아이랍니다');
+        await T.fill('#peText', '비유: 유능하지만 우리 학교는 모르는 아이');
         await shot(T, '3-연수-글고치기.png');
         await T.click('.pe-pop[open] [data-act="text"]');
-        assert.equal(await T.textContent(h2), '🧒 AI 는 이런 아이랍니다');
+        assert.equal(await T.textContent(h2), '비유: 유능하지만 우리 학교는 모르는 아이');
         // 💬 AI 채팅: 이 실험 전체 범위가 연수 설명 장과 이어짐
         await T.click('#peAI');
         await T.waitForSelector('.pe-chat:not([hidden])');
@@ -83,11 +83,11 @@ test('연수 페이지: ✏️ 편집 단추 → 글 고치기 · AI 채팅 → 
         const S = await ctx({ viewport: { width: 1280, height: 800 } }, null, 'S');
         await S.goto(ROOT + 'projects/training.html?c=' + mine.classCode + '&s=' + mine.space);
         await S.waitForFunction(() => document.documentElement.classList.contains('pe-applied'));
-        assert.equal(await S.textContent(h2), '🧒 AI 는 이런 아이랍니다');
+        assert.equal(await S.textContent(h2), '비유: 유능하지만 우리 학교는 모르는 아이');
         assert.equal(await S.$$eval('.pe-bar', l => l.length), 0, '참여 교사 화면에 편집 띠 없음');
         const S2 = await ctx({ viewport: { width: 1280, height: 800 } }, null, 'S2');
         await S2.goto(ROOT + 'projects/training.html'); await S2.waitForTimeout(800);
-        assert.equal(await S2.textContent(h2), '🧒 AI 는 이런 아이예요', '수업 없이 연 화면은 그대로');
+        assert.equal(await S2.textContent(h2), '비유: 유능하지만 우리 교실은 모르는 아이', '수업 없이 연 화면은 그대로');
         assert.deepEqual(errors, []);
     } finally { await browser.close(); api.close(); stat.close(); }
 });

@@ -58,6 +58,21 @@ test('개발자 모드: 로그인 없이 예시 수업 → 🎬 발표 보기 ·
         await p.waitForSelector('#presentPane.ls-on #pSlides .ls-slide', { timeout: 20000 });
         assert.ok((await p.textContent('#pSlides .ls-title')).length > 0);
 
+        // ⚙ 설정 → 🤖 보고서 AI: 수업 고르는 칸에 예시 수업이 들어 있음 (2026-12-22 교사 연수 3교시 점검: 개발자 모드에서는 칸이 비고 '수업을 먼저 만들어 주세요' 만 보였음)
+        await p.goto(ORIGIN + '/projects/class-teacher.html?demo=1');
+        await p.waitForSelector('#viewMain:not([hidden])', { timeout: 15000 });
+        assert.ok(await p.evaluate(() => document.querySelectorAll('#aiView option').length) >= 5, '보고서 AI 수업 목록');
+        assert.match(await p.evaluate(() => [...document.querySelectorAll('#aiView option')].map(o => o.textContent).join(' | ')), /플랑크/);
+        // 교사 연수 예시 수업(측정값 없음): 발표 보기 아래 띠에 빈 화면만 나오던 🧩 모아 보기 단추가 없음, 플랑크에는 있음
+        await p.goto(ORIGIN + '/projects/class-teacher.html?demo=1#class=cdemotraining00000000000&view=present');
+        await p.waitForSelector('#presentPane.ls-on #pSlides .ls-slide', { timeout: 20000 });
+        assert.match(await p.textContent('#pSlides .ls-title'), /웹앱 하나로/);
+        assert.match(await p.textContent('#pSlides .ls-kicker'), /교사 연수/, '연수 장의 머리말');
+        assert.equal(await p.evaluate(() => document.getElementById('btnPGather').hidden), true, '연수 수업엔 🧩 모아 보기 없음');
+        await p.goto(ORIGIN + '/projects/class-teacher.html?demo=1#class=cdemoplanck0000000000000&view=present');
+        await p.waitForSelector('#presentPane.ls-on #pSlides .ls-slide', { timeout: 20000 });
+        assert.equal(await p.evaluate(() => document.getElementById('btnPGather').hidden), false, '플랑크 수업엔 🧩 모아 보기 있음');
+
         // 만들기·지우기는 막힘
         const r = await p.evaluate(() => LabStore.call('lab:', { action: 'createClass', ban: 1, nStudents: 4, groupSize: 2, exp: 'planck' }));
         assert.equal(r.ok, false); assert.match(r.error, /개발자 모드/);

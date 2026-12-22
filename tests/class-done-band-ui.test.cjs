@@ -56,7 +56,8 @@ test('🏁 수업 마치기: 보고서 실험·비타민 로켓·연수 학생 �
             assert.equal(await p.locator('#cs-done-band:not([hidden])').count(), 0);
             await app.post({ action: 'classDone', space: cls.space, classCode: cls.classCode, done: true });
             await p.waitForSelector('#cs-done-band:not([hidden])', { timeout: 15000 });
-            assert.match(await p.textContent('#cs-done-band'), /수업이 끝났어요/, exp);
+            // 교사 연수는 참여자가 교사 → 끝 띠도 연수 말투 (js/training.js 의 words.done)
+            assert.match(await p.textContent('#cs-done-band'), exp === 'training' ? /연수가 끝났습니다/ : /수업이 끝났어요/, exp);
             assert.equal(await p.locator('.cs-look-band:not([hidden])').count(), 0, exp + ': 👀 띠가 남음');
             await app.post({ action: 'classDone', space: cls.space, classCode: cls.classCode, done: false });
             await p.waitForSelector('#cs-done-band', { state: 'hidden', timeout: 15000 });

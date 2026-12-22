@@ -183,7 +183,7 @@ const TXT = { 'my-tr-goal': ['학생 8조 모두 측정값을 선생님 화면�
                                 if (p.n === 4) await tapPut(pg, sel, zs + ' h3'); else await drag(pg, sel, zs);
                             }
                             a.zones = await pg.$$eval('#tr-zones .tr-zone', zs => zs.map(z => z.dataset.zone + ':' + [...z.querySelectorAll('.tr-chip')].map(c => c.dataset.id).join(',')));
-                            a.hint = (await pg.textContent('section[data-step="p3"] .tab-panel[data-tab="seed"]').catch(() => '')).replace(/\s+/g, ' ').match(/(⚠|💡|흐린)[^.!?]{0,80}/g);
+                            a.hint = (await pg.textContent('section[data-step="p3"] .tab-panel[data-tab="seed"]').catch(() => '')).replace(/\s+/g, ' ').match(/(⚠|💡|모호한|흐린)[^.!?]{0,80}/g);
                             await pg.click('#tr-make'); await pg.waitForTimeout(500);
                             a.request = (await pg.textContent('#tr-pop .tr-pre').catch(() => '')).trim().slice(0, 600);
                             if (p.n === 1 || p.n === 3) await S.shot(pg, '3부-초보-부탁글-' + p.n);
