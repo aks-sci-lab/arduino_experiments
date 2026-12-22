@@ -50,6 +50,13 @@ const PAGES = {
 const VC = '.rai-inline.rai-vc[data-sec="design"]';
 const selected = pg => pg.evaluate(() => { const b = document.querySelector('nav.steps button[aria-selected="true"]'); return b ? b.dataset.step : ''; });
 const hscroll = pg => pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+// 찾는 칸이 작은 탭 안에 숨어 있으면 그 탭부터 연다 (이상기체 6 결과 · 7 결론: 예상 ↔ 결과가 '종합 · 정리' · '요약 · 결론' 탭 안)
+const openTabOf = (pg, sel) => pg.evaluate(s => {
+    const el = document.querySelector(s), box = el && el.closest('.tab-panel');
+    if (!box || box.getClientRects().length) return;
+    const b = box.parentElement.querySelector(':scope > nav.subtabs button[data-tab="' + box.dataset.tab + '"]');
+    if (b) b.click();
+}, sel);
 const setFlow = f => ({ fn: v => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('lab-flow', v); sessionStorage.setItem('seeded', '1'); } } catch (e) { /* 무시 */ } }, arg: f });
 
 test('변인 카드 골라야 다음: 보고서 실험 5개 (수업 없이, 노트북)', { skip: !chromium && 'playwright 없음', timeout: 400000 }, async () => {
@@ -99,6 +106,8 @@ test('변인 카드 골라야 다음: 보고서 실험 5개 (수업 없이, 노�
             // 6 결과: 예상 ↔ 결과, 결과 방향 고르기
             await P.click('nav.steps button[data-step="result"]');
             const cmp = '.step-panel[data-step="result"] [data-rai-compare="design"]';
+            await openTabOf(P, cmp);
+            assert.equal(await P.isVisible(cmp), true, name + ' 예상 ↔ 결과가 보임');
             assert.match(await P.textContent(cmp), /내 예상[\s\S]*조건 A → 조건 B[\s\S]*커진다[\s\S]*결과/, name + ' 예상이 결과 옆에');
             await P.check(cmp + ' input[data-obs][value="same"]');
             await P.waitForFunction(s => /예상과 달라요/.test(document.querySelector(s).textContent), cmp);

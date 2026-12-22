@@ -22,7 +22,7 @@
         extend: false,           // 결과 그래프를 절대 영도까지 연장
         draft: { v: '', p: '', t: '', gp: '', gt: '' },
         text: { hypo: '', result: '', concl: '', a1: '', a2: '', a3: '', a4: '', a5: '' },
-        student: { id: '', name: '', members: '' },
+        student: { name: '', members: '' },   // 인쇄할 보고서에 넣을 이름 (이 기기에만) — 학번은 받지 않음
         submitted: '',           // (예전) 마지막 구글 제출 시각 — 지금은 쓰지 않음
         ext: {}                  // 다른 노트북·CSV 에서 불러온 값 { 출처: { from, sentAt, boyle, gay } } (js/ideal-gas-share.js)
     };
@@ -40,6 +40,8 @@
         for (const k of ['tab', 'method', 'dir', 'gInt', 'submitted']) if (typeof d[k] === 'string') state[k] = d[k];
         state.extend = !!d.extend;
         for (const k of ['setup', 'draft', 'text', 'student']) Object.assign(state[k], d[k] || {});
+        // 학번은 받지 않는다 — 예전에 이 기기에 적어 둔 학번은 읽지 않고, 저장돼 있던 것도 지운다
+        if (d.student && 'id' in d.student) { delete state.student.id; try { delete d.student.id; localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch (e) { /* 저장 못 해도 계속 */ } }
         state.boyle = Array.isArray(d.boyle) ? d.boyle : [];
         state.gay = Array.isArray(d.gay) ? d.gay : [];
         state.ext = {};
@@ -431,6 +433,9 @@
             (span && (span.p > STABLE_P || span.t > STABLE_T) ? ' — ⚠️ 아직 값이 변하는 중이었습니다. 이상하면 지우고 안정된 뒤 다시 기록하세요.' : '');
         $('in-v').value = ''; state.draft.v = '';
         save(); renderData(); renderResults(); sendToTeacher(800);
+        // 방금 기록한 줄이 표 안에서 보이게 (표가 길면 표 안에서만 스크롤됨 — 화면은 움직이지 않음)
+        const row = $('boyle-body').rows[state.boyle.length - 1], wrap = row && row.closest('.tbl-wrap');
+        if (wrap) { const d = row.getBoundingClientRect().bottom - wrap.getBoundingClientRect().bottom; if (d > 0) wrap.scrollTop += d + 2; }
         $('in-v').focus();
     }
 
@@ -573,17 +578,29 @@
             $('copy-status').textContent = '복사하지 못했습니다. CSV 다운로드를 이용하세요.';
         }
     });
-    $('btn-clear-all').addEventListener('click', () => {
-        if (!confirm('실험 1·2 의 모든 측정값(불러온 값 포함)을 지울까요? (쓴 글은 남습니다)')) return;
-        stopAuto(); state.boyle = []; state.gay = []; state.ext = {}; save(); renderAll(); sendToTeacher(0);
+    // 지우기: 공통 팝업으로 한 번 묻고, 지운 뒤에는 알림의 '↶ 되돌리기'로 되살릴 수 있음 (docs/kit.md)
+    const K = window.LabKit;
+    function cleared(text, back) {
+        save(); renderAll(); sendToTeacher(0);
+        K.notice(text, { undo: () => { back(); save(); renderAll(); sendToTeacher(0); } });
+    }
+    $('btn-clear-all').addEventListener('click', async () => {
+        if (!(await K.confirm('모든 측정값을 지울까요?', { text: '실험 1·2 의 측정값과 불러온 값이 모두 지워져요. 쓴 글은 남아요.', ok: '모두 지우기', danger: true }))) return;
+        const was = { boyle: state.boyle, gay: state.gay, ext: state.ext };
+        stopAuto(); state.boyle = []; state.gay = []; state.ext = {};
+        cleared('모든 측정값을 지웠어요', () => { state.boyle = was.boyle; state.gay = was.gay; state.ext = was.ext; });
     });
-    $('btn-clear-boyle').addEventListener('click', () => {
-        if (!state.boyle.length || !confirm('실험 1 기록을 모두 지울까요?')) return;
-        state.boyle = []; save(); renderAll(); sendToTeacher(0);
+    $('btn-clear-boyle').addEventListener('click', async () => {
+        if (!state.boyle.length || !(await K.confirm('실험 1 기록을 모두 지울까요?', { text: '기록한 ' + state.boyle.length + '점이 지워져요.', ok: '지우기', danger: true }))) return;
+        const was = state.boyle;
+        state.boyle = [];
+        cleared('실험 1 기록을 지웠어요', () => { state.boyle = was; });
     });
-    $('btn-clear-gay').addEventListener('click', () => {
-        if (!state.gay.length || !confirm('실험 2 기록을 모두 지울까요?')) return;
-        stopAuto(); state.gay = []; save(); renderAll(); sendToTeacher(0);
+    $('btn-clear-gay').addEventListener('click', async () => {
+        if (!state.gay.length || !(await K.confirm('실험 2 기록을 모두 지울까요?', { text: '기록한 ' + state.gay.length + '점이 지워져요.', ok: '지우기', danger: true }))) return;
+        const was = state.gay;
+        stopAuto(); state.gay = [];
+        cleared('실험 2 기록을 지웠어요', () => { state.gay = was; });
     });
 
     // ---------- 보고서 (미리보기·인쇄·제출한 보고서 보기) ----------
@@ -609,7 +626,8 @@
         const mats = $('mat-table').outerHTML.replace(' id="mat-table"', '');
         return '<div class="card">' +
             '<h1>이상기체 상태 방정식 검증 실험 보고서</h1>' +
-            '<div class="meta">학번 <b>' + esc(st.id || '–') + '</b> · 이름 <b>' + esc(st.name || '–') + '</b>' + (st.members ? ' · 모둠원 ' + esc(st.members) : '') +
+            // 학번은 예전에 제출된 보고서(?report=)에 들어 있을 때만 그대로 보여 준다 — 새로 받지는 않음
+            '<div class="meta">' + (st.id ? '학번 <b>' + esc(st.id) + '</b> · ' : '') + '이름 <b>' + esc(st.name || '–') + '</b>' + (st.members ? ' · 모둠원 ' + esc(st.members) : '') +
             (meta.email ? '<br>계정 ' + esc(meta.email) : '') + '<br>' + esc(meta.when) + '</div>' +
             '<h2>1. 실험 목표</h2><ol class="big-list">' + goals + '</ol><h3>가설</h3>' + answer(tx.hypo) +
             '<h2>2. 실험 이론</h2><ul>' +
@@ -665,7 +683,7 @@
     const dataSig = () => state.boyle.length + '|' + state.gay.length + '|' + JSON.stringify(state.boyle[state.boyle.length - 1] || 0) + JSON.stringify(state.gay[state.gay.length - 1] || 0);
     function renderSent() {
         const els = document.querySelectorAll('.ig-sent');
-        if (!IN_CLASS || !share || share.isPresent() || !myPoints() && !sendSt.at) { els.forEach(e => { e.hidden = true; }); return; }
+        if (!IN_CLASS || !share || share.isPresent() || !myPoints() && !sendSt.at) { els.forEach(e => { e.hidden = true; e.textContent = ''; }); return; }
         let k = 'busy', html = '📤 선생님께 보내는 중…';
         if (!sendSt.busy && !sendSt.timer) {
             if (sendSt.at && sendSt.sig === dataSig()) {
@@ -675,7 +693,9 @@
                 k = 'no'; html = '⚠ 아직 선생님께 못 보냈어요' + (sendSt.err ? ' — ' + esc(sendSt.err) : '') + ' <button type="button" data-ig-resend>📤 다시 보내기</button>';
             }
         }
-        els.forEach(e => { e.hidden = false; e.dataset.sent = k; e.innerHTML = html; });
+        // 머리 한 줄의 보내기 상태는 짧게(시각 없이), 5. 데이터의 기록 칸에는 그대로
+        const short = k === 'ok' ? '✅ 선생님께 보냄 · 실험 1 ' + state.boyle.length + '점 · 실험 2 ' + state.gay.length + '점' : k === 'no' ? '⚠ 아직 못 보냈어요 <button type="button" data-ig-resend>📤 다시 보내기</button>' : html;
+        els.forEach(e => { e.hidden = false; e.dataset.sent = k; e.innerHTML = e.id === 'sentLine' ? short : html; });
     }
     function sendToTeacher(delay) {
         if (!IN_CLASS || !share || share.isPresent()) return;
@@ -707,12 +727,11 @@
     // 같은 조 다른 노트북이 보낸 것은 state.ext 에 따로 두어 표·그래프·결과에 합친다 (js/ideal-gas-share.js)
     let share = null;
     const myPoints = () => state.boyle.length + state.gay.length;
-    function initShare() {
+    function shareOptions() {
         if (!window.ClassShare || !window.PendulumCloud || !window.ClassCloud) return null;
-        return window.ClassShare.init({
-            exp: 'idealgas',
+        return {
             autoSendOnSave: IN_CLASS,   // 수업이면 기록·지우기 때 저절로 보냄
-            barMount: '#class-bar-mount', shareMount: '#share-mount',
+            shareMount: '#share-mount',
             csvHint: '6. 결과 → CSV 다운로드',
             sendButtons: ['#btn-send2'],
             getStep: () => state.tab,
@@ -742,11 +761,11 @@
             },
             incomingCount: () => GS.extCount(state.ext),
             clearIncoming() { state.ext = {}; save(); renderAll(); }
-        });
+        };
     }
     $('btn-send2').addEventListener('click', () => {
         if (!share) { $('send2-status').textContent = '조 공유 기능을 불러오지 못했습니다. 6. 결과에서 CSV 를 받아 선생님께 내세요.'; return; }
-        if (!window.PendulumCloud.isGroupCode(share.group())) { $('send2-status').textContent = '먼저 5. 데이터 수집 맨 위 \'👥 조 공유\'에서 조 코드를 정하세요.'; return; }
+        if (!window.PendulumCloud.isGroupCode(share.group())) { $('send2-status').textContent = '먼저 5. 데이터 수집 아래쪽 \'👥 조 공유\'에서 조 코드를 정하세요.'; return; }
         share.send('#send2-status');
     });
 
@@ -779,7 +798,7 @@
     }
     function signIn() {
         if (!auth) return;
-        auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => alert('로그인 실패: ' + err.message));
+        auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => K.notice('로그인하지 못했어요: ' + err.message, { kind: 'warn', ms: 0 }));
     }
     // 본인 또는 선생님만 읽을 수 있다 (firestore.rules)
     async function loadReport() {
@@ -821,9 +840,16 @@
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-del-b], [data-del-g]');
         if (!b) return;
-        if (b.dataset.delB != null) state.boyle.splice(+b.dataset.delB, 1);
-        else state.gay.splice(+b.dataset.delG, 1);
-        save(); renderData(); renderResults(); sendToTeacher(800);
+        const list = b.dataset.delB != null ? state.boyle : state.gay, at = +(b.dataset.delB != null ? b.dataset.delB : b.dataset.delG);
+        const gone = list.splice(at, 1)[0];
+        const again = () => { save(); renderData(); renderResults(); sendToTeacher(800); };
+        again();
+        // 잘못 눌러도 바로 되살릴 수 있게 (그 사이 다른 줄을 지웠어도 제자리 가까이에 넣음)
+        if (gone) K.notice((list === state.boyle ? '실험 1 ' : '실험 2 ') + (at + 1) + '번 기록을 지웠어요', { undo: () => { list.splice(Math.min(at, list.length), 0, gone); again(); } });
+    });
+    document.addEventListener('click', e => {
+        if (!e.target.closest('[data-step="result"] .subtabs button, [data-step="result"] [data-tab-go]')) return;
+        requestAnimationFrame(renderResults);
     });
     $('btn-connect').addEventListener('click', connect);
     $('btn-disconnect').addEventListener('click', disconnect);
@@ -843,8 +869,8 @@
         renderLive();
         if (share) share.render();
     }
-    // 단계 탭: 공통 부품 LabUI.initSteps (7단계 / 가설연역 6단계, docs/inquiry-types-design.md). 페이지 쪽은 7단계 패널 키만 안다
-    let steps = null;
+    // 단계 탭 · 이전/다음 단추는 실험 틀(js/kit/frame.js)이 그린다 (7단계 / 가설연역 6단계). 페이지 쪽은 7단계 패널 키만 안다
+    let lab = null;
     function onStep(t) {
         if (!TABS.includes(t)) t = 'purpose';
         state.tab = t;
@@ -852,10 +878,7 @@
         renderAll();   // 숨겨져 있던 그래프는 보일 때 크기에 맞춰 다시 그린다
         if (share) share.stepChanged();   // 수업 참여 중이면 선생님께 지금 단계를 알림
     }
-    function showTab(t, scroll) {
-        if (!steps) steps = window.LabUI && LabUI.initSteps({ key: 'ideal-gas', start: t, onShow: onStep, flows: true });
-        else steps.show(t, scroll);
-    }
+    function showTab(t) { if (lab) lab.show(t); }
 
     // 저장된 값을 화면 입력 칸에 넣기
     function applyControls() {
@@ -875,8 +898,32 @@
         $('rv-body').innerHTML = '<div class="card"><p class="note">보고서를 불러오는 중…</p></div>';
         startReportView();
     } else {
-        share = initShare();
-        showTab(state.tab);
+        // 실험 틀: 머리 한 줄 · 단계 탭 · 두 칸 배치 · 수업 연결 · 보고서를 한 번에 (docs/kit.md)
+        lab = K.frame({
+            exp: 'idealgas',
+            steps: { key: 'ideal-gas', start: state.tab, onShow: onStep, flows: true },
+            share: shareOptions(),
+            // 📝 보고서 쓰기 · AI 피드백 + 4. 과정의 변인 카드 (실험 1 = 압력을, 실험 2 = 온도를 바꿈)
+            report: {
+                vars: {
+                    vars: [{ key: 'pres', name: '용기 압력 P (실험 1 — 감압)', keepWhen: [] },
+                        { key: 'temp', name: '온도 t (실험 2 — 가열·냉각)', keepWhen: ['pres'], keepName: '온도 t (방 온도 그대로 — 펌프질 뒤 식기를 기다림)' },
+                        { key: 'vol', name: '부피 V', keepWhen: ['temp'], keepName: '부피 V (밀폐 용기 그대로)' },
+                        { key: 'amount', name: '기체의 양 (새지 않게 밀폐)' }, { key: 'device', name: '용기·주사기·센서' }],
+                    choose: ['pres', 'temp'],
+                    measure: { '': '실험 1 → 주사기 부피 V · 실험 2 → 압력 P (바꿀 것을 고르면 하나로)', pres: '주사기 부피(V)', temp: '용기 압력(P)' },
+                    predictQ: { '': '— {var}을(를) 바꾸면 잴 값은?', pres: '— {var}을(를) 낮추면(감압) 주사기 부피(V)는?', temp: '— {var}을(를) 높이면 용기 압력(P)은?' },
+                    predict: [{ key: 'up', label: '커진다' }, { key: 'down', label: '작아진다' }, { key: 'same', label: '거의 같다' }, { key: 'unknown', label: '잘 모르겠다' }]
+                },
+                contextFrom: '#concl-sum, #res-boyle, #res-gay, #res-comb'
+            }
+        });
+        share = lab.share || null;
+        // 보낸 표시를 머리 한 줄에도 (수업으로 들어온 화면에서만 글이 생김)
+        const sentLine = document.createElement('span');
+        sentLine.id = 'sentLine'; sentLine.className = 'ig-sent'; sentLine.hidden = true; sentLine.setAttribute('role', 'status'); sentLine.setAttribute('aria-live', 'polite');
+        lab.slot('status').appendChild(sentLine);
+        renderAll();
         if (myPoints()) sendToTeacher(3000);   // 수업이면 새로 열 때도 한 번 (이미 보낸 값이면 같은 줄을 고쳐 씀)
     }
     // 같은 브라우저의 다른 창(탭)에서 바꾼 내용을 따라간다. 그렇지 않으면 이 창이 저장할 때 다른 창의 기록을 덮어쓴다.

@@ -99,21 +99,23 @@ test('말루스·양자점·자유낙하: 가로 태블릿 두 칸, 양자점 6.
 test('이상기체·전자기 유도·진자 분석·열평형: 노트북 가로 두 칸, 세로 화면 한 칸·폭 그대로', { skip: !chromium }, async () => {
     const browser = await chromium.launch();
     const pages = [
-        ['/projects/ideal-gas.html', 5, 'data'], ['/projects/ideal-gas.html', 6, 'result'],
+        // 이상기체 6. 결과는 작은 탭 안에서 표 옆에 그래프(틀로 옮긴 뒤, 2026-12-22) — 두 칸 묶음 이름만 다름
+        ['/projects/ideal-gas.html', 5, 'data'], ['/projects/ideal-gas.html', 6, 'result', ['.ig-res-boyle', '#res-boyle-table', '.ig-res-chart']],
         ['/projects/em-induction.html', 5, 'data'], ['/projects/em-induction.html', 6, 'result'],
         ['/projects/pendulum-report.html', 5, 'data'], ['/projects/pendulum-report.html', 6, 'result'],
         ['/projects/thermal-equilibrium.html', 5, 'data'], ['/projects/thermal-equilibrium.html', 6, 'result'],
     ];
     try {
-        for (const [p, n, step] of pages) {
+        for (const [p, n, step, own] of pages) {
             const url = p + '?device=laptop#step-' + n;
             const { ctx, page, errors } = await open(browser, url, { width: 1366, height: 768 });
-            const r = await page.evaluate(s => {
-                const sp = document.querySelector('.step-panel[data-step="' + s + '"] .lab-split');
+            const r = await page.evaluate(o => {
+                const q = o.own || ['.lab-split', ':scope > .lab-main', ':scope > .lab-side'];
+                const sp = document.querySelector('.step-panel[data-step="' + o.s + '"] ' + q[0]);
                 if (!sp) return null;
-                const a = sp.querySelector(':scope > .lab-main').getBoundingClientRect(), b = sp.querySelector(':scope > .lab-side').getBoundingClientRect();
+                const a = sp.querySelector(q[1]).getBoundingClientRect(), b = sp.querySelector(q[2]).getBoundingClientRect();
                 return { a: { x: a.left, w: a.width }, b: { x: b.left, w: b.width }, top: Math.abs(a.top - b.top), cols: getComputedStyle(sp).display };
-            }, step);
+            }, { s: step, own: own || null });
             assert.ok(r, url + ' 에 .lab-split');
             assert.equal(r.cols, 'grid', url);
             assert.ok(r.top < 2, url + ' 두 칸이 같은 높이에서 시작');

@@ -88,7 +88,9 @@ test('수업이면 기록할 때마다 저절로 보내고 ✅ 표시 · 수업 
         await pg.click('nav.steps [data-step="result"]');
         await pg.waitForSelector('#res-check [data-check="outlier"]');
         assert.match(await pg.textContent('#res-check'), /4번 점/);
-        assert.equal(await pg.isVisible('[data-step="result"] .ig-sent'), true);
+        // 보낸 표시는 어느 단계에서나 머리 한 줄에 (실험 틀로 옮긴 뒤, 2026-12-22)
+        assert.equal(await pg.isVisible('.kit-head #sentLine'), true);
+        assert.match(await pg.textContent('#sentLine'), /선생님께 보냄 · 실험 1 6점/);
         // 한 점 지우면 다시 보냄
         await pg.click('nav.steps [data-step="data"]');
         await pg.click('[data-del-b="3"]');
