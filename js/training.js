@@ -150,13 +150,28 @@
                 document.documentElement.classList.add('tr-dragging');
             }
             e.preventDefault();
+            drag.x = e.clientX; drag.y = e.clientY; autoScroll();
             drag.ghost.style.left = (e.clientX - drag.ghost.offsetWidth / 2) + 'px';
             drag.ghost.style.top = (e.clientY - 22) + 'px';
             var over = document.elementFromPoint(e.clientX, e.clientY);
             b.root.querySelectorAll('.tr-zone, .tr-tray').forEach(function (z) { z.classList.toggle('over', !!over && z.contains(over)); });
         }, { passive: false });
+        // 화면 위·아래 끝으로 끌면 페이지가 따라 움직임 (2026-12-21 4교시 연수 가상 수업: 1366×768 에서 🌳 아래 카드를 위 칸으로 못 끌었음)
+        function autoScroll() {
+            if (drag.timer) return;
+            drag.timer = setInterval(function () {
+                if (!drag.ghost) { clearInterval(drag.timer); drag.timer = null; return; }
+                var bar = document.querySelector('nav.steps'), top = bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().bottom : 0;
+                var dy = drag.y < top + 60 ? -14 : drag.y > window.innerHeight - 60 ? 14 : 0;
+                if (!dy) return;
+                window.scrollBy(0, dy);
+                var over = document.elementFromPoint(drag.x, drag.y);
+                b.root.querySelectorAll('.tr-zone, .tr-tray').forEach(function (z) { z.classList.toggle('over', !!over && z.contains(over)); });
+            }, 30);
+        }
         function end(e) {
             if (!drag.id) return;
+            if (drag.timer) { clearInterval(drag.timer); drag.timer = null; }
             var id = drag.id; drag.id = null;
             if (!drag.ghost) return;
             drag.ghost.remove(); drag.ghost = null;
@@ -338,7 +353,14 @@
 
     // ---------- 단계 · 작은 탭 · 수업 ----------
     var steps = window.LabUI && LabUI.initSteps({ key: 'training', onShow: function () { if (share) share.stepChanged(); drawMine(); } });
-    if (window.LabUI) LabUI.initTabs('#tr-p3tabs', { key: 'training-p3' });
+    var p3tabs = window.LabUI ? LabUI.initTabs('#tr-p3tabs', { key: 'training-p3' }) : null;
+    // 칠판 장을 따라 4교시 작은 탭도 바뀜 (2026-12-21 4교시 연수 가상 수업: 칠판은 B-1 · B-2 인데 노트북은 A 탭에 머묾).
+    //   js/lesson-content/training.js 의 key 'tr-tab-<탭>' 장. 'pick' = 갈래 활동 → 🌱/🌳 중 고른 것은 그대로, 아니면 🌱
+    function followTab(key) {
+        var m = /^tr-tab-([a-z]+)$/.exec(key || ''); if (!m || !p3tabs) return;
+        var cur = p3tabs.current(), want = m[1] === 'pick' ? (cur === 'seed' || cur === 'tree' ? cur : 'seed') : m[1];
+        if (want !== cur) p3tabs.show(want, true);
+    }
     var share = null;
     if (window.ClassShare) {
         share = ClassShare.init({
@@ -347,6 +369,7 @@
             getStep: function () { return steps && steps.current ? steps.current() : ''; },
             getPoints: points,
             getSubmitted: function () { return !!st.done; },
+            onLesson: function (l) { if (l && l.on) followTab(l.key); },
             // 📋 진행 상황에 4교시 결과 한 줄 (2026-12-09 가상 수업: 만들어 보기 활동 결과가 교사 화면에 안 보임)
             getNote: function () {
                 var w = st.made ? seedCheck().filter(function (t) { return t[0] === 'warn'; }).length : 0;

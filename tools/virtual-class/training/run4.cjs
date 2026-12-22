@@ -88,6 +88,7 @@ const TXT = { 'my-tr-goal': ['학생 8조 모두 측정값을 선생님 화면�
                 // 칠판 단계 ↔ 참여 노트북 단계가 같은가 (교사2 · 교사7 기준)
                 for (const n of [2, 7]) {
                     await L[n].waitForTimeout(n === 2 ? 1200 : 0);
+                    row['tab' + n] = await L[n].evaluate(() => { const b = document.querySelector('#tr-p3tabs button[aria-selected="true"]'); return b ? b.dataset.tab : ''; });
                     row['lap' + n] = await L[n].evaluate(() => { const s = [...document.querySelectorAll('section.step-panel')].find(x => !x.hidden && x.offsetParent); const b = document.querySelector('nav.steps button[aria-selected="true"], nav.steps button.on, nav.steps button.active'); const locked = [...document.querySelectorAll('nav.steps button')].filter(x => x.disabled || x.classList.contains('locked') || x.getAttribute('aria-disabled') === 'true').map(x => x.dataset.step); return { step: s ? s.dataset.step : '', locked: locked.join(',') }; });
                 }
                 if (/로켓 수업 체험/.test(info.title) && !seen.has('rk')) {   // 1교시: 노트북에서 로켓 수업 들어가기 (폰 대신)
@@ -105,6 +106,12 @@ const TXT = { 'my-tr-goal': ['학생 8조 모두 측정값을 선생님 화면�
                 }
                 if (/보고서 AI 깨보기/.test(info.title) && !seen.has('mission')) {   // 2교시 미션: 플랑크 수업 7. 결론에 닿는가
                     seen.add('mission');
+                    // 강사: 🔧 안내대로 플랑크 수업 📋 진행 상황 → 모두 열기
+                    rep.noteSaysOpenAll = /모두 열기/.test(info.title + JSON.stringify(Ld)) || null;
+                    await TL.goto(S.ROOT + 'projects/class-teacher.html#class=' + rep.planckSpace + '&view=run'); await TL.waitForTimeout(2500);
+                    rep.openAllBtn = await TL.isVisible('#btnStageAll');
+                    if (rep.openAllBtn) { await TL.click('#btnStageAll'); await TL.waitForTimeout(800); if (await TL.isVisible('#btnStageAll')) { /* 확인 팝업이 있으면 */ } }
+                    await S.shot(TL, '2교시-플랑크-모두열기');
                     const pg = L[6];
                     await pg.click('nav.steps button[data-step="p1"]').catch(() => {}); await pg.waitForTimeout(400);
                     await pg.fill('#tr-code', rep.planckCode);
@@ -117,7 +124,8 @@ const TXT = { 'my-tr-goal': ['학생 8조 모두 측정값을 선생님 화면�
                         const last = await np.$('nav.steps button:last-child');
                         if (last) { await last.click().catch(() => {}); await np.waitForTimeout(800); }
                         m.afterClick = (await S.seen(np)).slice(0, 700);
-                        m.aiBox = await np.isVisible('.rai-ask textarea, #raiPrompt, textarea[data-rai]').catch(() => false);
+                        m.aiBox = await np.evaluate(() => [...document.querySelectorAll('section[data-step="conclusion"] textarea, .step-panel:not([hidden]) textarea')].filter(t => t.offsetParent).length).catch(() => 0);
+                        m.step = await np.evaluate(() => { const s = [...document.querySelectorAll('section.step-panel')].find(x => !x.hidden); return s ? s.dataset.step : ''; }).catch(() => '');
                         await S.shot(np, '2교시-미션-7결론');
                         await np.close();
                     } else m.note = '새 탭 안 열림';
