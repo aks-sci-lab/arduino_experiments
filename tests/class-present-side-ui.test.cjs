@@ -9,6 +9,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
+const { resize } = require('./ui-settle.cjs');   // 크기를 바꾼 뒤 페이지가 맞출 때까지 기다림 (정해 둔 0.15초는 느린 기기에서 모자람, 2026-12-23 PR 341)
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
 let chromium = null, devices = null; try { ({ chromium, devices } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
 const REPO = path.join(__dirname, '..');
@@ -90,7 +91,7 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
         await A.waitForSelector('#ev-app[data-screen="think-all"]');
         assert.equal(await T.isVisible('#btnPReveal'), true, '풀이가 있는 장이면 🔓 풀이');
         if (SHOTS) for (const [w, h] of SIZES) { await T.setViewportSize({ width: w, height: h }); await T.waitForTimeout(250); await T.screenshot({ path: path.join(SHOTS, 'rocket-side-' + w + 'x' + h + '.png') }); }
-        for (const [w, h] of SIZES) { await T.setViewportSize({ width: w, height: h }); await T.waitForTimeout(150); await barOneLine(T, '로켓 ' + w + '×' + h);
+        for (const [w, h] of SIZES) { await resize(T, w, h); await barOneLine(T, '로켓 ' + w + '×' + h);
             const dd = await box(T, '#pSlides'), ff = await box(T, '#presentFrame');
             assert.ok(dd && ff && dd.x + dd.width <= ff.x + 1, w + ' 나란히');
             assert.ok(ff.height >= h * 0.6, w + ' 폰 틀 높이: ' + Math.round(ff.height));
@@ -196,7 +197,7 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
         await T.waitForFunction(() => { const e = document.getElementById('presentFrame').contentDocument.querySelector('[data-lesson-answer="qd-measure"]'); return e && !e.classList.contains('cs-ans-hide'); }, null, { timeout: 15000 });
         assert.equal(await hidden(), false, '풀이를 열면 학생 화면의 답도 열림');
         if (SHOTS) for (const [w, h] of SIZES) { await T.setViewportSize({ width: w, height: h }); await T.waitForTimeout(250); await T.screenshot({ path: path.join(SHOTS, 'qdot-side-' + w + 'x' + h + '.png') }); }
-        for (const [w, h] of SIZES) { await T.setViewportSize({ width: w, height: h }); await T.waitForTimeout(150); await barOneLine(T, '양자점 ' + w + '×' + h); await qrTopLeft(T, '양자점 ' + w);
+        for (const [w, h] of SIZES) { await resize(T, w, h); await barOneLine(T, '양자점 ' + w + '×' + h); await qrTopLeft(T, '양자점 ' + w);
             const dd = await box(T, '#pSlides'), ff = await box(T, '#presentFrame');
             assert.ok(ff.height >= h * 0.8, w + ' 7단계 학생 화면은 칸 높이를 다 씀'); assert.ok(dd.width >= ff.width, w + ' 설명 장이 더 넓음'); }
         await T.setViewportSize({ width: 1920, height: 1080 });

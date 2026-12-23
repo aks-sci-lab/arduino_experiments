@@ -29,7 +29,8 @@ test('가족 체험형 로켓: 설명 장에 그래프 안내 없음 + 들어가
     const sum = think[4];
     assert.equal(sum.kind, 'concept');
     assert.match(sum.title, /힘 · 기체 발생 · 압력/);
-    assert.match(sum.body, /쉬운 말[\s\S]*운동 상태[\s\S]*빠르기[\s\S]*일정한 넓이/);
+    assert.match(sum.body, /운동 상태[\s\S]*새로운 기체[\s\S]*일정한 <b>넓이/);
+    assert.match(sum.note, /쉬운 말[\s\S]*운동 상태[\s\S]*빠르기[\s\S]*일정한 넓이/, '쉬운 말은 선생님용으로 (2026-12-23 글 넘침 고침)');
 });
 
 test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 표시 + 정리 처음→지금 비교 + 결과 비교 표(그래프·Chart.js 없음)', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {

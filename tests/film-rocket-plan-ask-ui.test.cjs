@@ -27,9 +27,9 @@ test('로켓 설명 장 분량: 20장 안팎, 한 장 글 80자 안(쉬운 말·
     assert.equal(Object.keys(st).map(k => st[k].length).join(','), '5,5,6,6');   // 2026-12-12 점검: 정리도 장 하나에 물음 하나(다시 풀기 세 장 · 정리 문장 두 장 · 결과 카드) = 22장   // 2026-12-11 개편: 1차시 '두 가지를 함께 바꾸면?'·2차시 '위 필름통에 물을 넣으면?' 한 장씩(+2) = 19장   // (2026-12-06 20장, 2026-12-11 처음 생각은 다시 한 장에 물음 하나(+2) · 날개·앞코 장과 안전 장 둘을 뺌(-3) = 17장)
     const all = Object.values(st).flat();
     const text = h => String(h || '').replace(/<p class="ls-(easy|aside)">[\s\S]*?<\/p>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').length;
-    const over = all.filter(s => !s.summary).map(s => [s.title, text(s.body) + text(s.ask), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80);
+    const over = all.map(s => [s.title, text(s.body) + text(s.ask), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80);
     assert.deepEqual(over, [], '80자 넘는 장');
-    assert.equal(all.filter(s => s.summary).length, 1, '정리 표 한 장만 예외');
+    assert.equal(all.filter(s => s.summary).length, 0, '80자 예외 장 없음 (2026-12-23 정리 표도 줄임)');
     assert.ok(!all.some(s => /^이렇게 (찍고 )?재요$/.test(s.title)), "'이렇게 재요' 장은 측정 장 안으로");
     for (const k of ['do-t1', 'do-t2', 'build']) {
         const s = all.find(x => x.key === k);
