@@ -189,7 +189,7 @@ async function start(opts) {
         async toSlide(T, re, max) {
             for (let k = 0; k < (max || 25) && !re.test(await S.title(T)); k++) {
                 await T.click('#btnPNext'); await T.waitForTimeout(500);
-                if (await T.isVisible('#pAsk')) return { ask: (await T.textContent('#pAskText')).trim(), title: await S.title(T) };
+                if (await T.isVisible('#pOpenPop')) return { ask: (await T.textContent('#pOpenPop .ct-openname')).trim(), title: await S.title(T) };
             }
             return { title: await S.title(T) };
         },

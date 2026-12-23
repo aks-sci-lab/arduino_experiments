@@ -121,7 +121,7 @@ test('자유낙하 수업: 발표 보기 설명 장 → 태블릿·노트북 응
             await T.page.keyboard.press('ArrowRight');
             await T.page.waitForTimeout(200);
             if (n === 1) for (const P of [L, B]) await waitHidden(P.page, KEYS.filter(k => k !== 'ff-purpose'));
-            const ask = T.page.locator('#pAsk:not([hidden]) button, .ct-ask:not([hidden]) button.good').first();
+            const ask = T.page.locator('#pOpenPop .kit-btn.primary').first();
             if (await ask.count()) await ask.click().catch(() => {});
         }
         assert.deepEqual(KEYS.filter(k => !open().includes(k)), [], '1차시 장 풀이를 모두 열면');

@@ -230,8 +230,8 @@ const TXT = { 'my-tr-goal': ['학생 8조 모두 측정값을 선생님 화면�
                 }
             }
             const before = JSON.stringify([lessonDoc().lesson, info.title]);
-            await swipe(-260); await TP.waitForTimeout(700);
-            if (await tapT('#pAsk:not([hidden]) #btnPAskYes')) await TP.waitForTimeout(1500);
+            await swipe(-260); await TP.waitForTimeout(900);
+            if (await tapT('#pOpenPop .kit-btn.primary')) await TP.waitForTimeout(1500);
             const after = JSON.stringify([lessonDoc().lesson, (await slideInfo() || {}).title]);
             if (after === before) { rep.end = info.title; break; }
         }
