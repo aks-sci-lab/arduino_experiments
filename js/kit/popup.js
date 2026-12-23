@@ -6,6 +6,7 @@
 //   LabKit.ask('팀 이름', { value, placeholder, maxLength, check: 글 => '고칠 점' | '' })   → Promise<글 | null>
 //   LabKit.info('센서를 찾지 못했어요', { text: '전원을 켜고 다시 눌러 주세요' })   → Promise (닫으면 끝)
 //   LabKit.popup({ title, text, body: 요소, items, actions: [{ label, value, kind: 'primary' | 'danger' }], dismiss })   → Promise<value | null>
+//     full: true 면 화면 가득(카메라처럼 화면을 다 써야 하는 일): 제목 줄 오른쪽의 '✕ 닫기' · Esc · 뒤로 가기로 닫힌다
 //   LabKit.notice('3회차를 지웠어요', { undo: 되살리는 함수 })   → { close() }   (아래에 잠깐 보이는 알림, 되돌리기 단추)
 // 팝업은 바깥을 누르거나 Esc, 손잡이를 아래로 끌어 내리면 닫힌다(null). dismiss: false 면 단추로만 닫힌다.
 // 팝업이 떠 있을 때 뒤로 가기(안드로이드 뒤로 단추 · 옆으로 쓸기)를 하면 페이지를 떠나지 않고 맨 위 팝업만 닫힌다 (끄려면 LabKit.backCloses = false).
@@ -98,8 +99,15 @@
         box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.tabIndex = -1;
         handle.setAttribute('aria-hidden', 'true');
         box.appendChild(handle);
-        if (o.title) { var h = el('h2', 'kit-title', o.title); h.id = 'kit-title-' + (++seq); box.appendChild(h); box.setAttribute('aria-labelledby', h.id); }
+        var top = null;
+        if (o.full) {   // 화면 가득: 카메라처럼 화면을 다 써야 하는 일. 바깥이 없어 제목 줄에 닫기 단추를 둠 (손잡이 없음)
+            layer.classList.add('kit-full');
+            top = el('div', 'kit-top'); box.appendChild(top);
+        }
+        if (o.title) { var h = el('h2', 'kit-title', o.title); h.id = 'kit-title-' + (++seq); (top || box).appendChild(h); box.setAttribute('aria-labelledby', h.id); }
         else box.setAttribute('aria-label', o.label || '팝업');
+        var shut = null;
+        if (top && canDismiss) { shut = button('kit-x', '✕ 닫기'); top.appendChild(shut); }
         if (o.text) box.appendChild(el('p', 'kit-text', o.text));
 
         var api = { el: box, layer: layer, close: close, result: result,
@@ -127,6 +135,7 @@
             else if (!ev.shiftKey && cur === last) { ev.preventDefault(); first.focus(); }
         }
         scrim.addEventListener('click', function () { if (canDismiss) close(null); });
+        if (shut) shut.addEventListener('click', function () { close(null); });
         if (canDismiss) {
             // 손잡이를 아래로 끌어 내리면 닫힘 (폰에서 창을 내리듯)
             var drag = null;

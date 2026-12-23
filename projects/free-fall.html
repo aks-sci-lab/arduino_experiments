@@ -69,9 +69,24 @@
         .cam-tips { margin: 0 0 var(--sp-3); padding-left: 1.2em; }
         .cam-big { width: 100%; min-height: 56px; font-size: 1.1rem; }
         .cam-view { position: relative; background: #000; border-radius: var(--r-ctl); overflow: hidden; flex: 1 1 auto; min-height: 0; }
-        /* 카메라가 켜지면 카드 높이 = 첫 화면에 남는 높이 (머리 · 단계 탭 · 작은 탭 아래부터 단추 줄 위까지). 안내 한 줄 · 카메라 화면 · 🔒 · ● 단추가 스크롤 없이 보임 */
-        #cam-box:has(> #cam-live:not([hidden])) { height: max(340px, calc(var(--ff-vh) - 278px - var(--cs-band-h, 0px))); }
-        #cam-live { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+        /* 카메라는 화면 가득 팝업 안에서 (2026-12-23 선생님 '자유낙하에서는 카메라 팝업 띄워서 하는걸로'). js/free-fall-camera.js 가 켜는 동안
+           #cam-msg · #cam-live · #cam-info 를 팝업의 .cam-pop 으로 옮김. 수업 띠 · 단계 탭에 밀리지 않고 화면을 다 씀.
+           세로 화면: 안내 한 줄 · 카메라 화면(남는 높이 전부) · 🔒 ● 단추. 가로 화면: 카메라 화면 | 안내 · 단추(세로로 쌓음) */
+        .cam-pop { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+        .cam-pop > #cam-live { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+        .cam-pop .cam-msg { order: 0; margin: 0; }
+        .cam-pop .cam-bar { margin: 0; }
+        .cam-pop .cam-bar button { min-height: 64px; font-size: 1.15rem; }
+        .cam-pop .cam-info { margin: 0; }
+        @media (orientation: landscape) and (min-width: 700px) {
+            .cam-pop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 280px); grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr) auto;
+                grid-template-areas: "view ." "view msg" "view bar" "view ." "view info"; column-gap: var(--sp-3); row-gap: var(--sp-2); }
+            .cam-pop > #cam-live { display: contents; }
+            .cam-pop .cam-view { grid-area: view; }
+            .cam-pop .cam-msg { grid-area: msg; }
+            .cam-pop .cam-bar { grid-area: bar; grid-template-columns: minmax(0, 1fr); align-content: center; }
+            .cam-pop .cam-info { grid-area: info; }
+        }
         .cam-view video { display: block; width: 100%; height: 100%; object-fit: contain; }
         .cam-guide { position: absolute; inset: 8px; border: 2px dashed rgba(255,255,255,.75); border-radius: 6px; pointer-events: none; display: flex; align-items: flex-start; }
         .cam-guide span { background: rgba(0,0,0,.55); color: #fff; font-size: var(--fs-sm); padding: 4px 8px; border-radius: 4px; margin: 4px; line-height: 1.4; }
@@ -81,8 +96,8 @@
         .cam-left { position: absolute; left: 8px; bottom: 8px; background: rgba(183,28,28,.9); color: #fff; font-weight: bold; padding: 6px 10px; border-radius: 6px; }
         .cam-bar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-2); }
         .cam-bar button { min-height: 56px; font-size: 1.05rem; }
-        .kit-lab #cam-box #cam-rec { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
-        .kit-lab #cam-box #cam-rec.on { background: var(--c-text); border-color: var(--c-text); }
+        #cam-live #cam-rec.on { background: var(--c-text); border-color: var(--c-text); }   /* 녹화 중: ■ 멈춤 */
+        .cam-bar button:disabled { opacity: .5; }
         #cam-retake { width: 100%; }
         #cam-box { display: flex; flex-direction: column; }
         .cam-msg { order: -1; margin: 0 0 var(--sp-2); font-weight: bold; color: var(--c-warn-text); line-height: 1.4; }   /* 지금 할 일은 카메라 화면 위에 */
@@ -349,7 +364,7 @@
                     </ul>
                     <button type="button" id="cam-on" class="cam-big">📷 카메라 켜기</button>
                 </div>
-                <div id="cam-live" hidden>
+                <div id="cam-live" hidden>   <!-- 카메라를 켜면 화면 가득 팝업 안으로 옮겨짐 -->
                     <div class="cam-view">
                         <video id="cam-video" playsinline muted autoplay></video>
                         <div class="cam-guide" aria-hidden="true">
@@ -358,8 +373,8 @@
                         <div id="cam-left" class="cam-left" aria-live="polite"></div>
                     </div>
                     <div class="cam-bar">
-                        <button type="button" id="cam-lock">🔒 노출 고정</button>
-                        <button type="button" id="cam-rec" class="cam-rec">● 녹화</button>
+                        <button type="button" id="cam-lock" class="kit-btn primary">🔒 노출 고정</button>
+                        <button type="button" id="cam-rec" class="cam-rec kit-btn danger">● 녹화</button>
                     </div>
                 </div>
                 <button type="button" id="cam-retake" hidden>🔁 다시 찍기</button>
