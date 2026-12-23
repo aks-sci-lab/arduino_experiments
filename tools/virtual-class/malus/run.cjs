@@ -248,8 +248,8 @@ function scene(jo, run, theta, r) {
             // 풀이 연 뒤 가림 확인용: ml-law 장 전·후
             if (key === 'ml-law' && !seen.has('law-before')) { seen.add('law-before'); rep.gate['ml-law-풀이전'] = await hiddenOn(G[1].pg); }
             const before = JSON.stringify([lessonDoc().lesson, info.title]);
-            await swipe(-260); await TP.waitForTimeout(700);
-            if (await tapT('#pAsk:not([hidden]) #btnPAskYes')) await TP.waitForTimeout(1200);
+            await swipe(-260); await TP.waitForTimeout(900);
+            if (await tapT('#pOpenPop .kit-btn.primary')) await TP.waitForTimeout(1200);
             if (key === 'ml-law' && !seen.has('law-after')) { seen.add('law-after'); await TP.waitForTimeout(1500); rep.gate['ml-law-풀이뒤'] = await hiddenOn(G[1].pg); }
             const after = JSON.stringify([lessonDoc().lesson, (await slideInfo() || {}).title]);
             if (after === before) { rep.end = { title: info.title, toast: ((await TP.textContent('#pToast').catch(() => '')) || '').trim() }; break; }

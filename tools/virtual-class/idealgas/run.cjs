@@ -240,8 +240,8 @@ const KEYS = ['ig-goal', 'ig-press', 'ig-boyle', 'ig-gay', 'ig-zero', 'ig-syring
             }
             // 넘기기: 손가락으로 왼쪽 밀기. 단계 끝 '열까요?' 는 손가락으로 누름
             const before = JSON.stringify([lessonDoc().lesson, info.title]);
-            await swipe(-260); await TP.waitForTimeout(700);
-            if (await tapT('#pAsk:not([hidden]) #btnPAskYes')) { await TP.waitForTimeout(1200); }
+            await swipe(-260); await TP.waitForTimeout(900);
+            if (await tapT('#pOpenPop .kit-btn.primary')) { await TP.waitForTimeout(1200); }
             const after = JSON.stringify([lessonDoc().lesson, (await slideInfo() || {}).title]);
             if (after === before) {
                 // 넘어가지 않음: 마지막 장이면 끝

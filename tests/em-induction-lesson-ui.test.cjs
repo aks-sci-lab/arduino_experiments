@@ -122,7 +122,7 @@ test('전자기 유도 수업: 발표 보기 설명 장 → 응답 모음 → �
         for (let n = 0; n < 30 && !first.every(k => open().includes(k)); n++) {
             await T.page.keyboard.press('ArrowRight');
             await T.page.waitForTimeout(200);
-            const ask = T.page.locator('#pAsk:not([hidden]) button, .ct-ask:not([hidden]) button.good').first();
+            const ask = T.page.locator('#pOpenPop .kit-btn.primary').first();
             if (await ask.count()) await ask.click().catch(() => {});
         }
         assert.deepEqual(first.filter(k => !open().includes(k)), [], '1차시 장 풀이를 모두 열면');
