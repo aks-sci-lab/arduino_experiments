@@ -48,6 +48,11 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         await T.click('#slideList .le-pickslide[data-i="1"]');
         await T.evaluate(() => { const ed = document.querySelector('#slideForm .le-rich[data-f="body"]'); ed.innerHTML = '<p>' + '길게 쓴 설명 글이에요 '.repeat(9) + '</p>'; ed.dispatchEvent(new Event('input', { bubbles: true })); });
         await T.waitForFunction(() => /저장하지 않은/.test(document.getElementById('dirtyMsg').textContent));
+        // 4 과정 첫 장이 아직 잠긴 5. 데이터를 말하게 고침 → 점검이 '잠긴 단계' 를 찾아야 함 (2026-12-23 수업 자료의 걸린 장을 모두 고쳐, 시험이 직접 만듦)
+        await T.click('#stageTabs button:has-text("과정")');
+        await T.click('#slideList .le-pickslide[data-i="0"]');
+        await T.evaluate(() => { const ed = document.querySelector('#slideForm .le-rich[data-f="body"]'); ed.innerHTML = '<p>5. 데이터 에서 재요</p>'; ed.dispatchEvent(new Event('input', { bubbles: true })); });
+        const lockTitle = await T.inputValue('#slideForm input[data-f="title"]');
         const savedBefore = JSON.stringify([...app.db.docs.keys()].filter(k => /^lessonEdits\//.test(k)));
         await shot(T, '1-편집-단추');
 
@@ -108,15 +113,15 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         assert.equal(seen, 26, '모든 장을 봄');
         assert.match(await fl.textContent('#lfSumBox'), /폰 스크롤: \d+장에서/, '폰 스크롤은 끝 화면에 한 줄로');
         const rows = await fl.$$eval('#lfSumBox .lf-row', els => els.map(e => e.textContent));
-        // ① 저장 전 고친 글 → 글 넘침  ② '이제 노트북으로 재요'(4 과정)가 잠긴 5. 데이터를 말함
+        // ① 저장 전 고친 글 → 글 넘침  ② 고친 4 과정 첫 장이 잠긴 5. 데이터를 말함
         assert.ok(rows.some(r => /오늘 알아낼 것/.test(r) && /글 넘침/.test(r) && /프로젝터 글이 \d+자/.test(r)), '고친 글 넘침: ' + rows.join(' / '));
-        assert.ok(rows.some(r => /이제 노트북·태블릿으로 재요/.test(r) && /잠긴 단계/.test(r) && /5\. 데이터/.test(r)), '잠긴 단계: ' + rows.join(' / '));
+        assert.ok(rows.some(r => r.includes(lockTitle) && /잠긴 단계/.test(r) && /5\. 데이터/.test(r)), '잠긴 단계: ' + rows.join(' / '));
         // 같은 단계는 모두 통과 (전자칠판을 학생 화면이 따라감)
         assert.deepEqual(await fl.evaluate(() => LessonFlow.state.res.map((r, k) => r && r.find(c => c.id === 'same' && !c.ok) ? k + 1 : 0).filter(Boolean)), [], '전자칠판과 다른 단계인 장');
         await shot(T, '3-걸린-장-목록');
 
         // 칩 누르기 → 그 장으로 가서 결과를 보임
-        const k = await fl.evaluate(() => LessonFlow.state.slides.findIndex(x => /이제 노트북/.test(x.slide.title)));
+        const k = await fl.evaluate(() => LessonFlow.state.slides.findIndex(x => /5\. 데이터 에서 재요/.test(x.slide.body)));
         await fl.click('#lfStrip .lf-chip[data-k="' + k + '"]');
         await fl.waitForFunction(k => LessonFlow.state.cur === k && !LessonFlow.state.busy, k, { timeout: 60000 });
         assert.match(await fl.textContent('#lfBottom'), /잠긴 단계[\s\S]*5\. 데이터/);
@@ -127,7 +132,7 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         await fl.click('#lfBottom [data-edit]');
         await T.waitForSelector('.le-flowpop', { state: 'detached' });
         assert.match(await T.textContent('#stageTabs [aria-selected="true"]'), /과정/);
-        assert.match(await T.inputValue('#slideForm input[data-f="title"]'), /이제 노트북·태블릿으로 재요/);
+        assert.equal(await T.inputValue('#slideForm input[data-f="title"]'), lockTitle);
         assert.match(await T.textContent('#dirtyMsg'), /저장하지 않은/, '고치던 글은 그대로');
         // 진짜 저장소에는 아무것도 쓰지 않음 · 학생 자리 기억은 되돌림
         assert.equal(JSON.stringify([...app.db.docs.keys()].filter(k => /^lessonEdits\//.test(k))), savedBefore);
