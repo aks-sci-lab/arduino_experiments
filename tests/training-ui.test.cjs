@@ -209,7 +209,7 @@ test('응답 물음: 칠판 · 옆 학생 화면 · 참가자 폰이 같은 물�
         await T.page.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
         await T.page.waitForSelector('#presentPane.ls-on #pSlides .ls-slide', { timeout: 20000 });
         const fr = T.page.frameLocator('#presentFrame');
-        await fr.locator('.step-panel[data-step="intro"]').waitFor();
+        await fr.locator('.step-panel[data-step="intro"]').waitFor({ state: 'attached' });   // 첫 장은 앞을 보는 장이라 옆 학생 화면이 비어 있음(PR 337) → 보이기가 아니라 문서에 있는지만 기다림
         await T.page.keyboard.press('ArrowRight');
         const ask = '수업 준비에 AI 를 얼마나 활용해 보셨습니까?';
         // 옆 학생 화면: 같은 물음 · 같은 선택지(누를 수 없음), 다른 본문은 안 보임
