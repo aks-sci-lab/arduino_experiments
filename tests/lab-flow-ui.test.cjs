@@ -170,6 +170,8 @@ test('진행 방법 화면: 수업 없이 고르기·기억, 가설연역 수업
         // 단계를 열면 설명부터 (2026-11-23): 🎬 발표 보기로 넘어감
         await T.waitForSelector('#presentPane:not([hidden])');
         for (const S of P) await S.waitForFunction(() => { const b = document.querySelector('nav.steps button[aria-selected="true"]'); return b && b.dataset.step === 'hypothesis'; }, null, { timeout: 15000 });
+        // 새 단계는 앞을 보는 설명 장부터라 학생 화면이 비어 있음(2026-12-23) → 비우기만 풀어 그 뒤의 단계 탭을 봄
+        for (const S of P) await S.addStyleTag({ content: 'html.cs-blank body > :not(.cs-look-band):not(#x) { visibility: visible !important; } html.cs-blank .cs-look-band.cs-look-band { position: sticky; inset: 0 auto auto auto; font-size: 1rem; }' });
         assert.equal(await S1.isVisible('nav.steps button[data-step="design"].cs-locked'), true, '③ 은 아직 잠김');
         // 진행 보기의 '보고 있는 단계' 이름 (학생 화면은 패널 키 theory 를 보냄)
         await app.post({ action: 'heartbeat', space, 'class': (await app.post({ action: 'joinInfo', space })).classCode, jo: 1, num: 1, step: 'theory', exp: 'qdot', device: 'x1' });

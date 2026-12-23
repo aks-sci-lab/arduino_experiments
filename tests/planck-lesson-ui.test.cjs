@@ -160,6 +160,9 @@ test('플랑크 가상 수업 뒤: 태블릿 첫 화면 넣는 줄 · V₀ 못 �
         await T.page.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
         await T.page.waitForSelector('#presentPane.ls-on #pSlides .ls-slide', { timeout: 20000 });
 
+        // 측정하는 동안 = ✍️ 내 화면 장 (앞을 보는 장이면 학생 화면을 비움, 2026-12-23)
+        await T.page.waitForTimeout(500);
+        assert.equal((await app.post({ action: 'classLesson', space: cls.space, classCode: cls.classCode, lesson: { on: true, stage: 'data', i: 0, key: '', mode: 'phone' } })).ok, true);
         const S = await newPage(browser, app, devices['Galaxy Tab S4']);
         const p = S.page;
         await p.goto(ORIGIN + '/projects/planck-led.html?c=' + cls.classCode + '&s=' + cls.space);
