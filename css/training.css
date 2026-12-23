@@ -4,6 +4,8 @@
 /* 위 안내 띠 · 수업 띠 · 응답 물음 · 선택지: 폰에서 낱말 가운데가 끊기지 않게(선택지가 '수업 자료 제작에 활용' 처럼 김) */
 .cs-look-band, .cs-bar, .cs-resp-q, .cs-resp-choices button { word-break: keep-all; }
 [data-lesson-answer].cs-ans-hide::after { content: '🔒 강사의 설명 뒤에 열립니다'; }
+/* 응답 물음이 뜬 동안은 전자칠판과 같은 물음 · 답 칸만 (js/class-share.js opts.respOnly) */
+html.cs-resp-only .wrap { display: none; }
 .wrap { max-width: var(--w-step, 860px); margin: 0 auto; padding: 0 var(--sp-3) var(--sp-4); box-sizing: border-box; }
 .wrap .card { background: var(--c-card); border-radius: var(--r-card); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3); box-shadow: var(--shadow); }
 .wrap .card > h2:first-child { margin-top: 0; }

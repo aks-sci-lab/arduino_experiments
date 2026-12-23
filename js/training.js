@@ -374,6 +374,7 @@
             getStep: function () { return steps && steps.current ? steps.current() : ''; },
             getPoints: points,
             getSubmitted: function () { return !!st.done; },
+            respOnly: true,   // 응답 물음이 뜬 동안은 답 칸만 (css/training.css html.cs-resp-only) — 전자칠판과 다른 본문이 함께 보이지 않게
             onLesson: function (l) { if (l && l.on) followTab(l.key); },
             // 참여자가 교사 → 공통 안내 띠 · 응답 칸 글을 연수 말투로 (기본 글은 학생용). '강사' = 연수를 진행하는 사람, 앞 화면 = 전자칠판
             words: {
