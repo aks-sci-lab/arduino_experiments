@@ -1300,6 +1300,8 @@
         var last = lesson.list && lesson.list[lesson.i];
         var L = { on: !!lesson.on, stage: lesson.gate || '', i: lesson.i || 0, key: s && s.key ? s.key : (!lesson.on && last && last.key ? last.key : ''), reveal: !!(lesson.on && lesson.rev),
             mode: s && s.mode === 'phone' && !(lesson.rev && s.reveal) ? 'phone' : 'look' };
+        // 📱 응답 물음도 함께 → 옆 학생 화면에 학생과 같은 답 칸 (2026-12-23 선생님 '여전히 안맞아')
+        var q = LSx && LSx.respQ ? LSx.respQ(s) : null; if (q) L.q = q;
         var open = (pres.open || []).slice();
         if (s && s.key && lesson.rev) revealKeys(s).forEach(function (k) { if (open.indexOf(k) < 0) open.push(k); });
         try {

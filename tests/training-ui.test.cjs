@@ -194,6 +194,46 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
     }
 });
 
+// 2026-12-23 사용자 '여전히 안맞아': 칠판은 응답 물음인데 옆 학생 화면은 답 칸 없이 본문만 보였음 · 참가자 화면도 답 칸 아래에 다른 본문이 함께 보였음
+test('응답 물음: 칠판 · 옆 학생 화면 · 참가자 폰이 같은 물음 — 다른 본문은 숨김, 늦게 자리를 골라도 바로, 넘기면 되돌아옴', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+    const app = loadLabStore();
+    const browser = await chromium.launch();
+    try {
+        const cls = await app.post({ action: 'createClass', ban: 1, nStudents: 8, groupSize: 4, exp: 'training', stage: 1 });
+        const L = await newPage(browser, app, { viewport: { width: 390, height: 844 } });
+        await L.page.goto(ORIGIN + '/projects/training.html?c=' + cls.classCode + '&s=' + cls.space);
+        await L.page.waitForSelector('#cs-cpick:not([hidden])');
+        const T = await newPage(browser, app, { viewport: { width: 1840, height: 1000 } }, true);
+        await T.page.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
+        await T.page.waitForSelector('#presentPane.ls-on #pSlides .ls-slide', { timeout: 20000 });
+        const fr = T.page.frameLocator('#presentFrame');
+        await fr.locator('.step-panel[data-step="intro"]').waitFor();
+        await T.page.keyboard.press('ArrowRight');
+        const ask = '수업 준비에 AI 를 얼마나 활용해 보셨습니까?';
+        // 옆 학생 화면: 같은 물음 · 같은 선택지(누를 수 없음), 다른 본문은 안 보임
+        await fr.locator('.cs-resp .cs-resp-choices button').first().waitFor({ timeout: 5000 });
+        assert.match(await T.page.textContent('#pSlides'), new RegExp(ask.replace('?', '\\?')));
+        assert.equal(await fr.locator('.cs-resp-q').textContent(), '📱 ' + ask);
+        assert.equal(await fr.locator('.cs-resp-choices button:disabled').count(), 4);
+        assert.equal(await fr.locator('.wrap').isVisible(), false, '옆 화면 본문 숨김');
+        // 물음이 뜬 뒤에 자리를 고른 폰: 다음 확인(20초)을 기다리지 않고 바로 답 칸
+        await L.page.waitForSelector('.cs-look-band.phone', { timeout: 15000 });
+        assert.equal(await L.page.isVisible('.wrap'), true, '자리를 고르기 전에는 고르는 칸이 보임');
+        await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '2'); await L.page.click('#cs-cjoin');
+        await L.page.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 2500 });
+        assert.equal(await L.page.isVisible('.wrap'), false, '폰 본문 숨김');
+        assert.equal(await L.page.locator('.cs-resp-choices button:enabled').count(), 4);
+        if (SHOTS) { await T.page.screenshot({ path: SHOTS + '/9-칠판과-옆화면-응답물음.png' }); await L.page.screenshot({ path: SHOTS + '/10-폰-응답물음.png' }); }
+        // 다음 장(비유)으로 넘기면 답 칸이 걷히고 본문이 되돌아옴
+        await T.page.keyboard.press('ArrowRight'); await T.page.keyboard.press('ArrowRight');
+        await T.page.waitForFunction(() => /모르는 아이/.test(document.querySelector('#pSlides .ls-title').textContent));
+        await fr.locator('.cs-resp').waitFor({ state: 'hidden', timeout: 5000 });
+        await L.page.waitForSelector('.cs-resp', { state: 'hidden', timeout: 15000 });
+        for (const f of [fr.locator('html'), L.page.locator('html')]) assert.doesNotMatch(await f.getAttribute('class') || '', /cs-resp-only/);
+        assert.deepEqual(L.errors, []); assert.deepEqual(T.errors, []);
+    } finally { await browser.close(); }
+});
+
 test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르고 놓기로 부탁 글 · 규칙 카드 맞춰 보기 · 375px 가로 스크롤 없음', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
     const app = loadLabStore();
     const browser = await chromium.launch();

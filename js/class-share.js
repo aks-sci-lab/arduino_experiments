@@ -476,6 +476,7 @@
         function applyMe() {
             var g = CC.groupFor(cls.info, cls.me.jo);
             if (!g) return;
+            respCard(cls.info.lesson);   // 물음이 떠 있을 때 자리를 고른 기기도 바로 답 칸이 뜨게 (예전에는 다음 확인까지 최대 20초)
             if (!PHONE) st.auto = true;
             // 태블릿: 수업으로 들어오면 조 코드는 저절로 — 조 공유 칸은 접어 측정 칸을 첫 화면에 (2026-12-09 플랑크 가상 수업)
             if (els.share && window.LabUI && LabUI.device && (LabUI.device() || {}).kind === 'tablet') els.share.open = false;
@@ -668,11 +669,15 @@
             }
         }
         /* 📱 선생님이 만든 응답 물음 (③ 2026-11-23): 교사가 띄운 물음(수업 문서 lesson.q)의 답 칸 — 고르기(2~6개) 또는 짧은 글(100자).
-           기기마다 답 하나(labClasses/{수업}/answers/{key~조-번호[-p]}), 다시 고르면 고쳐 씀. 발표용(iframe)·자리를 안 고른 화면은 띄우지 않음. 물음·답 글은 esc */
+           기기마다 답 하나(labClasses/{수업}/answers/{key~조-번호[-p]}), 다시 고르면 고쳐 씀. 자리를 안 고른 화면은 띄우지 않음. 물음·답 글은 esc
+           · 발표용(교사 발표 보기 옆 화면): 학생과 같은 답 칸을 보이되 누를 수 없고 저장소도 부르지 않음 (2026-12-23 선생님 '여전히 안맞아' — 칠판은 물음인데 옆 화면은 답 칸 없이 본문만 보였음)
+           · opts.respOnly: 답 칸이 뜬 동안 <html class="cs-resp-only"> → 그 페이지가 물음과 상관없는 본문을 숨김 (교사 연수) */
         var rsp = { el: null, key: '', mine: null, busy: false, msg: '' };
         function respCard(L) {
-            var q = L && L.on && L.q && /^my-/.test(String(L.key || '')) ? L.q : null;
-            if (!q || PRESENT || !cls.me) { if (rsp.el) rsp.el.hidden = true; rsp.key = ''; return; }
+            var q = L && L.on && !(cls.info && cls.info.done) && L.q && /^my-/.test(String(L.key || '')) ? L.q : null;
+            var show = !!q && (PRESENT || !!cls.me);
+            if (opts.respOnly) document.documentElement.classList.toggle('cs-resp-only', show);
+            if (!show) { if (rsp.el) rsp.el.hidden = true; rsp.key = ''; return; }
             if (!rsp.el) {
                 rsp.el = document.createElement('section'); rsp.el.className = 'cs-card cs-resp'; rsp.el.setAttribute('aria-live', 'polite');
                 if (look.band && look.band.parentNode) look.band.parentNode.insertBefore(rsp.el, look.band.nextSibling); else document.body.insertBefore(rsp.el, document.body.firstChild);
@@ -684,27 +689,28 @@
             }
             var first = rsp.key !== L.key || rsp.qsig !== JSON.stringify(q);
             if (first) {
-                rsp.key = L.key; rsp.qsig = JSON.stringify(q); rsp.mine = null; rsp.msg = '';
-                CC.answerMine(srv().url, { classCode: CLASS, jo: cls.me.jo, num: cls.me.num, phone: !!PHONE, key: L.key })
+                rsp.key = L.key; rsp.qsig = JSON.stringify(q); rsp.mine = null; rsp.msg = ''; rsp.busy = false;   // 앞 물음을 보내는 중에 넘어와도 새 답 칸은 바로 누를 수 있게
+                if (!PRESENT) CC.answerMine(srv().url, { classCode: CLASS, jo: cls.me.jo, num: cls.me.num, phone: !!PHONE, key: L.key })
                     .then(function (r) { if (r && r.ok && r.answer && rsp.key === L.key) { rsp.mine = r.answer; respDraw(q); } });
                 try { window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
             }
             rsp.el.hidden = false;
             rsp.q = q;
-            respDraw(q, first);
+            // 같은 물음이면 다시 그리지 않음: 20초 확인·수업 문서 소식마다 새로 그리면 쓰던 한글이 깨지고 커서가 끝으로 감 (2026-12-22 연수 가상 수업)
+            if (first) respDraw(q, true);
         }
         function respDraw(q, fresh) {
             var m = rsp.mine, h = '<h2 class="cs-resp-q">📱 ' + esc(q.text) + '</h2>';
             if (q.type === 'pick') {
                 h += '<div class="cs-resp-choices">' + q.choices.map(function (c, i) {
                     var on = m && m.choice === i;
-                    return '<button type="button" data-ch="' + i + '" aria-pressed="' + !!on + '"' + (rsp.busy ? ' disabled' : '') + '><b>' + 'ABCDEF'[i] + '</b> ' + esc(c) + (on ? ' ✔' : '') + '</button>';
+                    return '<button type="button" data-ch="' + i + '" aria-pressed="' + !!on + '"' + (rsp.busy || PRESENT ? ' disabled' : '') + '><b>' + 'ABCDEF'[i] + '</b> ' + esc(c) + (on ? ' ✔' : '') + '</button>';
                 }).join('') + '</div>';
             } else {
                 var keep = rsp.el.querySelector('textarea');
                 var val = keep && !fresh ? keep.value : (m && m.text) || '';
-                h += '<label class="cs-resp-tl">' + esc(word('respLabel')) + '<textarea maxlength="100" rows="2">' + esc(val) + '</textarea></label>' +
-                    '<button type="button" class="cs-btn" data-send="1"' + (rsp.busy ? ' disabled' : '') + '>' + (m ? '✏️ 고쳐 보내기' : '📤 보내기') + '</button>';
+                h += '<label class="cs-resp-tl">' + esc(word('respLabel')) + '<textarea maxlength="100" rows="2"' + (PRESENT ? ' disabled' : '') + '>' + esc(val) + '</textarea></label>' +
+                    '<button type="button" class="cs-btn" data-send="1"' + (rsp.busy || PRESENT ? ' disabled' : '') + '>' + (m ? '✏️ 고쳐 보내기' : '📤 보내기') + '</button>';
             }
             h += '<p class="cs-note" role="status">' + esc(rsp.msg || word(m ? 'respSent' : 'respHint')) + '</p>';
             var focus = document.activeElement && rsp.el.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA';
