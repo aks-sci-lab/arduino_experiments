@@ -45,6 +45,24 @@ html.kit-open { overflow: hidden; }   /* 팝업이 떠 있는 동안 뒤 화면�
 .kit-text { margin: 0; color: var(--c-muted, #5f6b7a); line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
 .kit-body { display: flex; flex-direction: column; gap: var(--sp-2, 8px); min-width: 0; }
 
+/* 화면 가득 팝업 (LabKit.popup({ full: true })): 카메라처럼 화면을 다 써야 하는 일. 제목 줄 오른쪽에 닫기 단추, 손잡이 없음 */
+.kit-layer.kit-full { justify-content: stretch; align-items: stretch; }
+.kit-layer.kit-full .kit-popup {
+    width: 100%; max-width: none; height: 100%; max-height: none; border-radius: 0; box-shadow: none; gap: var(--sp-2, 8px);
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+    animation: kit-fade .16s ease-out;
+}
+.kit-layer.kit-full .kit-handle { display: none; }
+.kit-layer.kit-full .kit-body { flex: 1 1 auto; min-height: 0; }
+.kit-layer.kit-full .kit-body > * { flex: 1 1 auto; min-height: 0; }   /* 넣은 내용(body 요소)이 남는 높이를 다 씀 */
+.kit-top { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2, 8px); min-height: 44px; }
+.kit-top .kit-title { flex: 1 1 auto; min-width: 0; }
+.kit-x {
+    flex: 0 0 auto; margin-left: auto; min-height: 44px; padding: 0 14px; border: 1px solid var(--c-line, #e3e7ec); border-radius: 22px;
+    background: var(--c-card, #fff); color: var(--c-text, #1f2933); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.kit-x:hover { background: var(--c-fill, #f1f3f5); }
+
 /* 고르기: 한 줄에 하나, 손가락으로 누르기 좋은 높이 */
 .kit-list { display: flex; flex-direction: column; gap: var(--sp-2, 8px); margin: 0; padding: 0; list-style: none; }
 .kit-item {
@@ -99,6 +117,7 @@ html.kit-open { overflow: hidden; }   /* 팝업이 떠 있는 동안 뒤 화면�
     .kit-popup { padding: 20px; border-radius: 22px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); animation: kit-pop .18s ease-out; }
     .kit-handle { display: none; }
     .kit-layer.closing .kit-popup { animation: kit-fade .16s ease-in reverse forwards; }
+    .kit-layer.kit-full .kit-popup { border-radius: 0; box-shadow: none; }
 }
 
 /* ---------- 알림 ---------- */

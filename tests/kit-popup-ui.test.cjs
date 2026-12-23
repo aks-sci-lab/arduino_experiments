@@ -361,6 +361,55 @@ test('움직임 줄이기 설정이면 닫자마자 사라짐', { skip: SKIP, ti
     } finally { await ctx.close(); }
 });
 
+// 화면 가득 팝업 (2026-12-23, 자유 낙하 카메라): 화면을 다 덮고, 손잡이 대신 제목 줄 오른쪽에 '✕ 닫기'
+for (const dev of ['phone', 'tablet', 'laptop']) {
+    test('화면 가득 팝업 (' + K.DEVICES[dev].name + "): 화면을 다 덮음 · 내용이 남는 높이를 다 씀 · '✕ 닫기' · Esc · 코드에서 닫기", { skip: SKIP, timeout: 60000 }, async () => {
+        const { ctx, page, errors } = await K.openKit(browser, dev);
+        try {
+            const openFull = o => page.evaluate(o => {
+                const body = document.createElement('div'); body.id = 'full-body'; body.style.cssText = 'display:flex;flex-direction:column';
+                const fill = document.createElement('div'); fill.id = 'full-fill'; fill.style.cssText = 'flex:1 1 auto;min-height:0;background:#000';
+                body.appendChild(fill);
+                window.__full = LabKit.popup(Object.assign({ title: '📷 찍기', body, full: true }, o || {}));
+                window.__fullValue = 'open'; window.__full.then(v => { window.__fullValue = v; });
+            }, o);
+            await openFull(); await K.shown(page);
+            const m = await page.evaluate(() => {
+                const d = document.documentElement, r = e => { const b = document.querySelector(e).getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height, b: b.bottom, r: b.right }; };
+                return { vw: d.clientWidth, vh: innerHeight, box: r('.kit-popup'), title: r('.kit-title'), x: r('.kit-x'), fill: r('#full-fill'), hOver: d.scrollWidth - d.clientWidth,
+                    handle: getComputedStyle(document.querySelector('.kit-handle')).display, locked: d.classList.contains('kit-open'),
+                    named: !!document.getElementById(document.querySelector('.kit-popup').getAttribute('aria-labelledby')), focusIn: document.querySelector('.kit-popup').contains(document.activeElement),
+                    focusOnX: document.activeElement === document.querySelector('.kit-x') };
+            });
+            assert.ok(Math.abs(m.box.l) < 1 && Math.abs(m.box.t) < 1 && Math.abs(m.box.w - m.vw) < 1 && Math.abs(m.box.h - m.vh) < 1, '화면을 다 덮음: ' + JSON.stringify(m.box));
+            assert.equal(m.handle, 'none', '손잡이 없음 (끌어 내릴 바깥이 없음)');
+            assert.ok(m.x.h >= 44 && m.x.r <= m.vw && m.x.t >= 0 && m.title.r <= m.x.l, "'✕ 닫기' 는 제목 줄 오른쪽에, 44px 이상");
+            assert.ok(m.fill.h > m.vh - 120 && m.fill.b <= m.vh, '내용이 남는 높이를 다 씀: ' + JSON.stringify(m.fill));
+            assert.equal(m.hOver, 0); assert.equal(m.locked, true); assert.equal(m.named, true); assert.equal(m.focusIn, true);
+            assert.equal(m.focusOnX, false, '열자마자 닫기 단추에 초점을 두지 않음 (Enter 한 번에 닫히지 않게)');
+            if (SHOTS) await shot(page, dev, 'full');
+
+            await page.click('.kit-x'); await K.gone(page);
+            assert.equal(await page.evaluate(() => window.__fullValue), null, "'✕ 닫기' → null");
+            await openFull(); await K.shown(page);
+            await page.keyboard.press('Escape'); await K.gone(page);
+            assert.equal(await page.evaluate(() => window.__fullValue), null, 'Esc → null');
+            await openFull(); await K.shown(page);
+            await page.evaluate(() => window.__full.close('done', true));
+            assert.equal(await page.evaluate(() => document.querySelectorAll('.kit-layer').length), 0, '코드에서 바로 닫기');
+            assert.equal(await page.evaluate(() => window.__fullValue), 'done');
+            // dismiss: false 면 닫기 단추가 없음 (코드로만 닫힘)
+            await openFull({ dismiss: false }); await K.shown(page);
+            assert.equal(await page.locator('.kit-x').count(), 0);
+            await page.keyboard.press('Escape'); await K.frames(page);
+            assert.equal(await page.evaluate(() => window.__fullValue), 'open');
+            await page.evaluate(() => window.__full.close(null, true));
+            assert.equal(await page.evaluate(() => document.documentElement.classList.contains('kit-open')), false);
+            assert.deepEqual(errors, []);
+        } finally { await ctx.close(); }
+    });
+}
+
 test('팝업이 떠 있는 동안 알림은 화면 위쪽: 팝업의 줄 · 단추를 가리지 않고, 팝업이 닫히면 다시 아래로', { skip: SKIP, timeout: 60000 }, async () => {
     for (const dev of ['phone', 'laptop']) {
         const { ctx, page, errors } = await K.openKit(browser, dev);

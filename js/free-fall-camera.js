@@ -7,6 +7,9 @@
      시각: requestVideoFrameCallback 의 captureTime → mediaTime → expectedDisplayTime, 없으면 requestAnimationFrame + performance.now
    - 메모리: 기기 메모리에 맞춘 장 수만 남김(넘치면 앞에서부터 지움 = 마지막 몇 초가 남음)
    - 영상·사진은 폰 메모리에만, 서버로 보내지 않음. 페이지를 떠나면 사라짐
+   - 카메라는 화면 가득 팝업 안에서 (2026-12-23 선생님 '자유낙하에서는 카메라 팝업 띄워서 하는걸로'):
+     📷 카메라 켜기 → 팝업(안내 한 줄 · 카메라 화면 · 🔒 노출 고정 · ● 녹화) → ■ 멈추면 팝업이 닫히고 점 찍기로.
+     ✕ 닫기 · 뒤로 가기로 닫으면 카메라를 끄고 처음으로. 수업 띠 · 단계 탭에 밀리지 않고 화면을 다 씀
    계산 도우미(pickClock·frameBudget·shortExposure·errorText·measuredFps)는 Node 시험에서도 씀
    ======================================== */
 (function (root, factory) {
@@ -100,19 +103,48 @@
 
     /* 화면 부품. opts:
        { box, onFrames(frames, info), onRetake(), onStatus(text) }
-       box 안의 요소: #cam-video #cam-on #cam-lock #cam-rec #cam-retake #cam-msg #cam-info #cam-left #cam-live #cam-start */
+       box 안의 요소: #cam-video #cam-on #cam-lock #cam-rec #cam-retake #cam-msg #cam-info #cam-left #cam-live #cam-start
+       카메라를 켠 동안에는 #cam-msg · #cam-live · #cam-info 가 화면 가득 팝업(LabKit.popup full) 안으로 옮겨졌다가, 닫히면 제자리로 돌아옴 */
     function create(opts) {
         const doc = document;
-        const $ = id => doc.getElementById(id);
+        const found = {};   // 한 번 찾은 요소는 기억: 팝업이 닫히며 잠깐 문서 밖에 있어도 찾을 수 있게
+        const $ = id => found[id] || (found[id] = doc.getElementById(id));
         const video = $('cam-video');
         const st = { stream: null, track: null, caps: {}, locked: false, lockNote: '', recording: false, frames: [], clock: null,
             t0: 0, timer: null, stopAt: 0, rvfc: false, handle: null, work: null, wctx: null, limit: 0, dropped: 0 };
 
         const msg = (t, ok) => { const m = $('cam-msg'); if (m) { m.textContent = t || ''; m.className = 'cam-msg' + (ok ? ' ok' : ''); } };
+        // 화면 가득 팝업: 카메라를 켠 동안만. 안내 · 카메라 화면 · 단추를 팝업으로 옮겼다가 닫을 때 카드로 돌려놓음
+        const home = $('cam-live').parentNode;
+        let pop = null;
+        function putBack() {
+            home.insertBefore($('cam-live'), $('cam-retake'));
+            home.appendChild($('cam-msg')); home.appendChild($('cam-info'));
+        }
+        function openPop() {
+            const kit = typeof window !== 'undefined' ? window.LabKit : null;
+            if (pop || !kit || typeof kit.popup !== 'function') return;   // 팝업 부품이 없으면 카드 안에서 그대로
+            const body = doc.createElement('div');
+            body.className = 'cam-pop';
+            body.appendChild($('cam-msg')); body.appendChild($('cam-live')); body.appendChild($('cam-info'));
+            const p = pop = kit.popup({ title: '📷 찍기', body, full: true });
+            p.then(() => {
+                if (pop !== p) return;          // 코드에서 닫음(찍기 끝 · 다시 켜기)
+                pop = null; putBack();          // ✕ 닫기 · Esc · 뒤로 가기: 카메라를 끄고 처음으로
+                stop(); show('start'); msg('');
+            });
+        }
+        function closePop() {
+            if (!pop) return;
+            const p = pop; pop = null;
+            putBack();
+            p.close('done', true);
+        }
         function show(mode) {   // 'start' | 'live' | 'done'
             $('cam-start').hidden = mode !== 'start';
             $('cam-live').hidden = mode !== 'live';
             $('cam-retake').hidden = mode !== 'done';
+            if (mode === 'live') openPop(); else closePop();
         }
         function info() {
             const s = st.track && st.track.getSettings ? st.track.getSettings() : {};
@@ -139,10 +171,10 @@
             st.track = st.stream.getVideoTracks()[0];
             st.caps = st.track && st.track.getCapabilities ? st.track.getCapabilities() : {};
             st.locked = false; st.lockNote = '';
+            show('live');                     // 팝업을 먼저 띄우고(영상 요소를 옮긴 뒤) 영상을 붙임 — 재생 중에 옮기면 멈추는 브라우저가 있음
             video.srcObject = st.stream;
             video.muted = true; video.setAttribute('playsinline', '');
             try { await video.play(); } catch (e) { /* 자동 재생 막힘: 녹화 단추를 누르면 다시 */ }
-            show('live');
             $('cam-rec').disabled = false;
             $('cam-lock').disabled = false;
             $('cam-lock').textContent = '🔒 노출 고정';
