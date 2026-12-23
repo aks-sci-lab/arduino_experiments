@@ -299,8 +299,8 @@ const FAKE_CAM = () => {
                 }
             }
             const before = JSON.stringify([lessonDoc().lesson, info.title]);
-            await swipe(-260); await TP.waitForTimeout(700);
-            if (await tapT('#pAsk:not([hidden]) #btnPAskYes')) await TP.waitForTimeout(1200);
+            await swipe(-260); await TP.waitForTimeout(900);
+            if (await tapT('#pOpenPop .kit-btn.primary')) await TP.waitForTimeout(1200);
             const after = JSON.stringify([lessonDoc().lesson, (await slideInfo() || {}).title]);
             if (after === before) { rep.end = { title: info.title, toast: ((await TP.textContent('#pToast').catch(() => '')) || '').trim() }; break; }
         }
