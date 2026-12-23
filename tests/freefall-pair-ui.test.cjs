@@ -2,7 +2,7 @@
 // 기준 길이를 안 재고 점 찍기 → 안내, g 가 크게 다르면 결과 맨 위 경고
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadLabStore, chromium, devices, servers, open, overflow } = require('./accelerometer-ui-helpers.cjs');
+const { loadLabStore, chromium, devices, servers, open, overflow, setMm } = require('./accelerometer-ui-helpers.cjs');
 
 const FAKE_CAM = () => {
     const W = 480, H = 640;
@@ -46,7 +46,7 @@ async function shootOnce(P, mmpx, k) {
     await P.waitForFunction(() => document.getElementById('cam-video').videoWidth > 0);
     await P.click('#cam-rec'); await P.waitForTimeout(2000); await P.click('#cam-rec');
     await P.waitForFunction(() => frames.length > 0);
-    if (mmpx) await P.fill('#pixel-to-mm', String(mmpx));
+    if (mmpx) await setMm(P, mmpx);   // 점 찍기 팝업: 폰은 ⚙️ 설정 안에
     const cs = await P.evaluate(ballCenters);
     // 한 번 떨어지는 동안의 사진 전체에서 k 장을 고르게 고름. 예전에는 처음 이어진 10장(약 0.15초)만 눌러서, 사진과 시각이 한 장만 어긋나도
     //  g 가 몇 m/s² 씩 달라지고 바쁜 기계에서는 음수(평균 −2.50)까지 나와 가끔 실패했다 (2026-12-23 PR 자동 시험, 까닭은 docs/history/2026-12-16-freefall-camera-test.md)

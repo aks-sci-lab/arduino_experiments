@@ -4,7 +4,7 @@
 //  가짜 저장소·CDN 대역은 tests/accelerometer-ui-helpers.cjs. Playwright 가 없으면 건너뜀.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadLabStore, chromium, devices, servers, open, overflow, smallButtons, fakeFrames, tapFall, shake } = require('./accelerometer-ui-helpers.cjs');
+const { loadLabStore, chromium, devices, servers, open, overflow, smallButtons, fakeFrames, setMm, reopenPick, tapFall, shake } = require('./accelerometer-ui-helpers.cjs');
 
 const LAPTOP = { viewport: { width: 1280, height: 800 } };
 const visible = (page, sel) => page.isVisible(sel);
@@ -100,14 +100,14 @@ test('자유낙하: 노트북은 영상·점 찍기 없이 QR 카드, 폰에서 
         assert.equal(await visible(P, '#cam-on'), true, '폰: 📷 카메라 켜기');
         assert.equal(await visible(P, '.phone-only'), true, '폰 순서 안내, 바로 5. 데이터');
         await fakeFrames(P, 8);
-        await P.fill('#pixel-to-mm', '2');
+        await setMm(P, 2);
         await P.click('#btn-manual-track');
         await tapFall(P, 5);
         assert.equal(await P.evaluate(() => dataPoints.length), 5);
         await P.click('#btn-strobo');
         await P.waitForSelector('.cs-phone');   // 합성하면 ③ 사진 · 보내기가 저절로 열림
         await P.evaluate(() => { videoTag = 'second'; });
-        await P.click('.ff-measure > nav.subtabs button:nth-of-type(2)');   // 같은 점으로 한 번 더 합성하려고 ② 점 찍기로
+        await reopenPick(P);   // 같은 점으로 한 번 더 합성하려고 ② 점 찍기에서 팝업을 다시 엶 (2026-12-23 점 찍기 팝업)
         await P.click('#btn-strobo');
         await P.waitForFunction(() => document.querySelectorAll('.cs-run').length === 2);
         await P.locator('.cs-run input[type=checkbox]').first().uncheck();

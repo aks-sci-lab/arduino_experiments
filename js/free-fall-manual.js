@@ -2,6 +2,7 @@
    자유낙하 및 2차원 운동 분석
    - 보고서 순서 7단계 화면: 뼈대는 실험 틀(js/kit/frame.js, 맨 아래 '시작'), 1. 목적 맨 위에서 실험 종류(자유낙하 / 2차원 운동) 고르기
    - 5. 데이터는 작은 탭 ① 찍기 → ② 점 찍기 → ③ 표 · 사진 (찍으면 ②, 합성하면 ③ 으로 저절로 넘어감). 노트북은 분석만이라 탭 없이 QR | 표
+   - ② 점 찍기는 화면 가득 팝업 안에서 (2026-12-23 선생님 '폰에서 점 찍기도 팝업으로 옮기기'): 찍으면 저절로 열리고, ✓ 합성 실행이면 닫힘 (아래 '점 찍기 팝업')
    - 📷 웹앱 안에서 바로 찍기(js/free-fall-camera.js): 프레임마다 실제 시각 → t, 영상 파일 올리기 없음
    - 모바일 터치 확대 선택
    - 픽셀-실제 길이 보정 (자 양 끝을 눌러 mm/px 재기)
@@ -210,6 +211,70 @@ stepSlider.addEventListener('input', (e) => {
     stepVal.innerText = e.target.value;
 });
 
+/* ========================================
+   점 찍기 팝업 (2026-12-23 선생님 '폰에서 점 찍기도 팝업으로 옮기기')
+   - 점 찍는 화면(#pick-body: 안내 · 장면 · 프레임 줄 · 재기 · 합성 실행 · 설정)은 화면 가득 팝업 안에서만 씀.
+     장면을 찍으면 저절로 열리고, ✓ 합성 실행을 누르면 닫히며 ③ 표 · 사진으로. '✕ 닫기' · 뒤로 가기로 닫아도 찍은 점은 그대로 남고,
+     ② 점 찍기의 '✏️ 점 찍기 열기'로 다시 연다. 닫혀 있을 때 카드에는 안내 한 줄과 그 단추만 보임.
+     합성한 뒤 다시 열면 점을 고칠 수 있음 (다시 합성하면 같은 회차가 고쳐짐)
+   - 어디까지 했는지는 #pick-body 의 data-phase 에: none(장면 없음) → ready(기준 길이 재기 · 시작) → pick(점 찍는 중) → done(합성함). 배치는 CSS 가 이것을 봄
+   - 장면 크기: 팝업에서 장면 칸(#video-container)이 남는 높이를 다 쓰고, 그 칸에 가로세로 비를 지켜 가장 크게 들어가도록 폭(--pick-w)을 적음
+   ======================================== */
+const pickBody = document.getElementById('pick-body');
+const pickHome = pickBody.parentNode;
+const btnPickOpen = document.getElementById('btn-pick-open');
+const stageBox = document.getElementById('video-container');
+let pickPop = null, btnPickSet = null;
+const PICK_OPEN = { ready: '✏️ 점 찍기 열기', pick: '✏️ 점 찍기 이어 하기', done: '✏️ 점 찍기 다시 열기' };
+function setPhase(p) { pickBody.dataset.phase = p; btnPickOpen.textContent = PICK_OPEN[p] || PICK_OPEN.ready; }
+function fitStage() {
+    if (!pickPop || !(canvas.width > 0 && canvas.height > 0)) return;
+    const w = stageBox.clientWidth, h = stageBox.clientHeight;
+    if (w > 0 && h > 0) stageBox.style.setProperty('--pick-w', Math.max(80, Math.floor(Math.min(w, h * canvas.width / canvas.height))) + 'px');
+}
+if (window.ResizeObserver) new ResizeObserver(fitStage).observe(stageBox);
+// ⚙️ 설정(자 길이 · mm/px · 다중섬광 간격) 펼치기 · 접기 — 좁은 화면에서만 (넓은 화면은 늘 보임)
+function showPickSet(on) {
+    pickBody.classList.toggle('set-open', !!on);
+    if (btnPickSet) btnPickSet.setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+function pickBack() {
+    showPickSet(false);
+    pickBody.classList.remove('pick-pop');
+    pickHome.insertBefore(pickBody, btnPickOpen);
+    zoomOverlay.style.display = 'none';
+    btnPickSet = null;
+}
+function openPick() {
+    if (pickPop || !frames.length || !window.LabKit || typeof LabKit.popup !== 'function') return;
+    btnPickSet = document.createElement('button');
+    btnPickSet.type = 'button'; btnPickSet.id = 'btn-pick-set'; btnPickSet.textContent = '⚙️ 설정';
+    btnPickSet.setAttribute('aria-controls', 'track-controls'); btnPickSet.setAttribute('aria-expanded', 'false');
+    btnPickSet.addEventListener('click', () => showPickSet(!pickBody.classList.contains('set-open')));
+    pickBody.classList.add('pick-pop');
+    const p = pickPop = LabKit.popup({ title: '✏️ 점 찍기', body: pickBody, head: btnPickSet, full: true });
+    if (pickBody.dataset.phase === 'done') resumePick();
+    fitStage();
+    p.then(() => { if (pickPop === p) { pickPop = null; pickBack(); } });   // ✕ 닫기 · Esc · 뒤로 가기: 찍은 점은 그대로 두고 카드로
+}
+// 합성한 뒤 다시 열면 점을 고칠 수 있게 점 찍는 상태로 되돌림 (같은 장면 = 같은 회차라, 다시 합성하면 그 회차가 고쳐짐)
+function resumePick() {
+    isSelectingMode = true;
+    frameNavControls.hidden = false;
+    trackingInfo.style.display = 'block';
+    setPhase('pick');
+    displayFrame(currentFrameIndex);
+    statusMsg.classList.remove('ff-warn-line');
+    statusMsg.innerText = '점을 고칠 수 있어요. ↩️ 취소로 지우거나 이어서 누른 뒤 ✓ 합성 실행.';
+}
+function closePick() {
+    if (!pickPop) return;
+    const p = pickPop; pickPop = null;
+    pickBack();
+    p.close('done', true);
+}
+btnPickOpen.addEventListener('click', openPick);
+
 // 장면이 있을 때만 보이는 것들(재기 · 시작 단추, 이 회차는 · 합성 실행, 기준 길이 · 간격 설정)
 function showTools(on) {
     document.querySelectorAll('.ff-tools').forEach(el => { el.hidden = !on; });
@@ -222,6 +287,7 @@ function openMeasureTab(n) {
 // 장면을 화면 높이 안에 다 보이게: 가로세로 비를 CSS 에 알려 줌 (폭 = 남는 높이 × 비)
 function fitCanvas(c) {
     if (c.width > 0 && c.height > 0) c.style.setProperty('--ff-ar', (c.width / c.height).toFixed(4));
+    if (c === canvas) pickBody.classList.toggle('tall', c.height > c.width);   // 세로로 긴 장면: 폰에서는 프레임 줄을 장면 옆에 세움
 }
 // 합성 사진이 있는지: ③ 표 · 사진을 두 칸(사진 | 표)으로 놓을지 정함
 function showStrobo(on) {
@@ -251,8 +317,10 @@ const camera = window.FreeFallCamera && document.getElementById('cam-box') ? Fre
     onRetake: () => {
         // 다시 찍기: 점 찍던 화면을 접고 카메라로
         isSelectingMode = false;
+        closePick();
         showTools(false);
-        frameNavControls.style.display = 'none';
+        setPhase('none');
+        frameNavControls.hidden = true;
         trackingInfo.style.display = 'none';
         statusMsg.innerText = "1단계: 🔒 노출 고정 → ● 녹화 → 공을 떨어뜨리고 ■ 멈춤.";
         statusMsg.classList.remove('ff-warn-line');
@@ -265,9 +333,11 @@ function finishExtraction() {
         fitCanvas(canvas); fitCanvas(canvasStrobo);
         displayFrame(currentFrameIndex);
         showTools(true);
-        openMeasureTab(2);   // 장면이 준비됐으면 바로 ② 점 찍기
-        btnManualTrack.style.display = 'inline-block';
-        btnStrobo.style.display = 'none';   // 점 찍기를 시작하면 다시 보임
+        setPhase('ready');
+        openMeasureTab(2);   // 장면이 준비됐으면 바로 ② 점 찍기 …
+        openPick();          // … 를 화면 가득 팝업으로
+        frameNavControls.hidden = true;
+        trackingInfo.style.display = 'none';
         const sel = document.getElementById('ff-val'); if (sel) delete sel.dataset.touched;
         if (typeof renderValPick === 'function') renderValPick(true);
         frameTotal.innerText = `/ ${frames.length}`;
@@ -330,17 +400,17 @@ btnManualTrack.addEventListener('click', () => {
     dataPoints = [];
     currentFrameIndex = 0;
 
-    btnManualTrack.style.display = 'none';
-    frameNavControls.style.display = 'flex';
+    frameNavControls.hidden = false;
     trackingInfo.style.display = 'block';
-    btnStrobo.style.display = 'inline-block';
+    setPhase('pick');
+    showPickSet(false);   // 설정을 펼쳐 두었으면 접어 장면을 크게
 
     displayFrame(0);
     statusMsg.innerText = "3단계: 프레임마다 공 중심을 누르세요. 길게 누르면 확대해서 고를 수 있어요.";
     // 기준 길이를 안 재고 시작하면 알림 (막지 않음, 2026-12-09 자유낙하 가상 수업: 하 수준 조가 건너뛰어 g ≈ 1)
     const noCalib = Math.abs(parseFloat(pixelToMmInput.value) - 1) < 1e-9;
     statusMsg.classList.toggle('ff-warn-line', noCalib);
-    if (noCalib) statusMsg.innerText = '📏 아직 기준 길이를 안 쟀어요 — 위 \'📏 기준 길이 재기\'를 누르고 자 양 끝을 눌러요. 안 재면 g 가 엉뚱하게 나와요. (그다음 공 중심을 누르면 돼요)';
+    if (noCalib) statusMsg.innerText = '📏 아직 기준 길이를 안 쟀어요 — \'📏 기준 길이 재기\'를 누르고 자 양 끝을 눌러요. 안 재면 g 가 엉뚱하게 나와요. (그다음 공 중심을 누르면 돼요)';
 });
 
 /* ========================================
@@ -417,8 +487,13 @@ function updateZoomOverlay(x, y) {
     zoomX = x;
     zoomY = y;
     
-    const left = Math.min(x / canvas.width * 100, 85);
-    zoomOverlay.style.left = left + '%';
+    // 확대 창은 손가락에 가리지 않게 장면의 반대쪽 구석에: 왼쪽 절반을 누르면 오른쪽에, 위쪽을 누르면 아래에.
+    //  크기는 장면에 맞춰(높이의 45 % 안) — 장면이 작게 보여도(옆으로 눕힌 폰) 누른 자리를 덮지 않음
+    const onLeft = x < canvas.width / 2, onTop = y < canvas.height * 0.45;
+    const cr = canvas.getBoundingClientRect(), sr = stageBox.getBoundingClientRect(), px = v => Math.round(v + 8) + 'px';
+    zoomOverlay.style.width = Math.round(Math.max(96, Math.min(220, cr.width * 0.6, cr.height * 0.45))) + 'px';
+    zoomOverlay.style.left = onLeft ? 'auto' : px(cr.left - sr.left); zoomOverlay.style.right = onLeft ? px(sr.right - cr.right) : 'auto';
+    zoomOverlay.style.top = onTop ? 'auto' : px(cr.top - sr.top); zoomOverlay.style.bottom = onTop ? px(sr.bottom - cr.bottom) : 'auto';
     
     const sourceCanvas = canvas;
     const sourceX = Math.max(0, Math.min(x - ZOOM_RADIUS / ZOOM_SCALE, sourceCanvas.width - ZOOM_RADIUS / ZOOM_SCALE * 2));
@@ -520,11 +595,17 @@ const calibInfo = document.getElementById('calib-info');
 let calibrating = false;
 let calibPoints = [];
 
+// 재기 단추 글: 그림과 글을 따로 둠 (좁은 화면에서는 그림 위 · 글 아래로 쌓임)
+function calibLabel(on) {
+    btnCalibrate.classList.toggle('on', on);
+    btnCalibrate.firstElementChild.textContent = on ? '✖' : '📏';
+    btnCalibrate.lastElementChild.textContent = on ? '재기 취소' : '기준 길이 재기';
+}
 function setCalibrating(on) {
     calibrating = on;
     calibPoints = [];
-    btnCalibrate.classList.toggle('on', on);
-    btnCalibrate.innerText = on ? '✖ 재기 취소' : '📏 기준 길이 재기';
+    calibLabel(on);
+    if (on) showPickSet(false);   // 자 양 끝을 누를 수 있게 장면을 크게
     if (on) {
         calibInfo.innerText = '화면에서 자의 0 눈금(한쪽 끝)을 누르세요.';
     }
@@ -556,8 +637,7 @@ function addCalibrationPoint(x, y) {
     const px = Math.hypot(b.x - a.x, b.y - a.y);
     const mm = parseFloat(refLengthInput.value);
     calibrating = false;
-    btnCalibrate.classList.remove('on');
-    btnCalibrate.innerText = '📏 기준 길이 재기';
+    calibLabel(false);
     if (!(px > 2) || !(mm > 0)) {
         calibInfo.innerText = '두 점이 너무 가깝거나 자 길이가 비어 있습니다. 다시 재세요.';
         return;
@@ -697,8 +777,10 @@ btnStrobo.addEventListener('click', () => {
     }
 
     isSelectingMode = false;
-    frameNavControls.style.display = 'none';
+    frameNavControls.hidden = true;
     trackingInfo.style.display = 'none';
+    setPhase('done');
+    closePick();   // 팝업을 닫고 ③ 표 · 사진으로 (다시 고치려면 ② 점 찍기의 ✏️ 점 찍기 열기)
     statusMsg.innerText = PHONE_LINK ? "분석 완료! ③ 사진 · 보내기에서 📤 고른 회차 보내기를 누르면 노트북 6. 결과에 들어가요."
         : "분석 완료! 합성된 사진은 ③ 표 · 사진에, 그래프와 맞춤 결과는 6. 결과에서 확인하세요.";
     analysisDone = true;

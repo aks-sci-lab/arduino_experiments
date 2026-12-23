@@ -404,6 +404,24 @@ for (const dev of ['phone', 'tablet', 'laptop']) {
             await page.keyboard.press('Escape'); await K.frames(page);
             assert.equal(await page.evaluate(() => window.__fullValue), 'open');
             await page.evaluate(() => window.__full.close(null, true));
+            // head: 제목 줄에 단추 하나를 더 놓음 (2026-12-23 자유 낙하 점 찍기의 ⚙️ 설정). 제목과 '✕ 닫기' 사이, 44px 이상, 눌러도 팝업은 그대로
+            await page.evaluate(() => {
+                const b = document.createElement('button'); b.type = 'button'; b.id = 'full-head'; b.textContent = '⚙️ 설정';
+                b.addEventListener('click', () => { window.__headClicks = (window.__headClicks || 0) + 1; });
+                const body = document.createElement('div'); body.textContent = '내용';
+                window.__full = LabKit.popup({ title: '✏️ 점 찍기', body, head: b, full: true });
+            });
+            await K.shown(page);
+            const h = await page.evaluate(() => {
+                const r = s => document.querySelector(s).getBoundingClientRect(), t = r('.kit-title'), b = r('#full-head'), x = r('.kit-x');
+                return { seat: document.getElementById('full-head').parentNode.className, tr: t.right, bl: b.left, br: b.right, bh: b.height, xl: x.left, xr: x.right, sameRow: Math.abs((b.top + b.bottom) - (x.top + x.bottom)) < 2, vw: document.documentElement.clientWidth };
+            });
+            assert.equal(h.seat, 'kit-top', 'head 단추는 제목 줄 안에');
+            assert.ok(h.tr <= h.bl + 1 && h.br <= h.xl + 1 && h.xr <= h.vw && h.bh >= 44 && h.sameRow, "head 단추는 제목과 '✕ 닫기' 사이, 44px 이상: " + JSON.stringify(h));
+            await page.click('#full-head');
+            assert.equal(await page.evaluate(() => window.__headClicks), 1);
+            assert.equal(await page.evaluate(() => document.querySelectorAll('.kit-layer').length), 1, 'head 단추를 눌러도 팝업은 그대로');
+            await page.evaluate(() => window.__full.close(null, true));
             assert.equal(await page.evaluate(() => document.documentElement.classList.contains('kit-open')), false);
             assert.deepEqual(errors, []);
         } finally { await ctx.close(); }

@@ -57,11 +57,12 @@ html.kit-open { overflow: hidden; }   /* 팝업이 떠 있는 동안 뒤 화면�
 .kit-layer.kit-full .kit-body > * { flex: 1 1 auto; min-height: 0; }   /* 넣은 내용(body 요소)이 남는 높이를 다 씀 */
 .kit-top { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2, 8px); min-height: 44px; }
 .kit-top .kit-title { flex: 1 1 auto; min-width: 0; }
-.kit-x {
-    flex: 0 0 auto; margin-left: auto; min-height: 44px; padding: 0 14px; border: 1px solid var(--c-line, #e3e7ec); border-radius: 22px;
+.kit-top > button {   /* '✕ 닫기' 와 제목 줄에 넣은 단추(head) */
+    flex: 0 0 auto; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--c-line, #e3e7ec); border-radius: 22px;
     background: var(--c-card, #fff); color: var(--c-text, #1f2933); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;
 }
-.kit-x:hover { background: var(--c-fill, #f1f3f5); }
+.kit-x { margin-left: auto; }
+.kit-top > button:hover { background: var(--c-fill, #f1f3f5); }
 
 /* 고르기: 한 줄에 하나, 손가락으로 누르기 좋은 높이 */
 .kit-list { display: flex; flex-direction: column; gap: var(--sp-2, 8px); margin: 0; padding: 0; list-style: none; }

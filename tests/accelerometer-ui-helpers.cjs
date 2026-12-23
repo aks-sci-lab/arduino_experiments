@@ -79,9 +79,28 @@ async function fakeFrames(P, n) {
         finishExtraction();
     }, n);
 }
+// 점 찍기 팝업(2026-12-23)에서 축척(mm/px)을 손으로 넣음: 좁은 화면에서는 ⚙️ 설정을 눌러야 그 칸이 보임
+async function setMm(P, v) {
+    if (!(await P.isVisible('#pixel-to-mm'))) await P.click('#btn-pick-set');
+    await P.fill('#pixel-to-mm', String(v));
+}
+// 닫힌 점 찍기 팝업을 다시 엶 (② 점 찍기의 '✏️ 점 찍기 …' 단추)
+async function reopenPick(P) {
+    await P.click('.ff-measure > nav.subtabs button:nth-of-type(2)');
+    await P.click('#btn-pick-open');
+    await P.waitForSelector('.kit-layer.kit-full .pick-pop');
+}
+// 점 찍기 팝업을 잼: 팝업 크기 · 팝업 안 스크롤 · 장면 · 프레임 줄 · 안내 · 합성 실행 자리, 44px 보다 낮은 단추
+const pickFit = P => P.evaluate(() => {
+    const b = s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
+    const pop = document.querySelector('.kit-layer.kit-full .kit-popup');
+    return { vw: innerWidth, vh: innerHeight, pop: b('.kit-layer.kit-full .kit-popup'), scroll: pop ? pop.scrollHeight - pop.clientHeight : -1, side: document.documentElement.scrollWidth - innerWidth,
+        cv: b('#canvas'), nav: b('#frame-nav-controls'), msg: b('#status-msg'), go: b('#btn-strobo'), set: b('#track-controls'),
+        small: Array.from(pop ? pop.querySelectorAll('button, select, input') : []).filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).map(e => e.id || e.className) };
+});
 // 자유낙하하는 공 자리(캔버스 좌표, 2 mm/px·g = 9.8 m/s²)를 손가락으로 차례로 누름
-async function tapFall(P, count) {
-    const want = Array.from({ length: count }, (_, i) => ({ x: 200, y: 20 + 0.5 * 9800 * (i / 30) ** 2 / 2 }));
+async function tapFall(P, count, from) {
+    const want = Array.from({ length: count }, (_, i) => ({ x: 200, y: 20 + 0.5 * 9800 * ((i + (from || 0)) / 30) ** 2 / 2 }));
     for (const w of want) {
         await P.locator('#canvas').scrollIntoViewIfNeeded();   // 손가락은 화면 안만 누를 수 있음
         const box = await P.locator('#canvas').boundingBox();
@@ -103,4 +122,4 @@ async function shake(P, k) {
     await P.click('#btn-stop');
 }
 
-module.exports = { loadLabStore, chromium, devices, servers, open, overflow, smallButtons, phoneLink, fakeFrames, tapFall, shake };
+module.exports = { loadLabStore, chromium, devices, servers, open, overflow, smallButtons, phoneLink, fakeFrames, setMm, reopenPick, pickFit, tapFall, shake };
