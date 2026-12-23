@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const { loadLabStore, chromium, devices, servers, open, overflow, smallButtons } = require('./accelerometer-ui-helpers.cjs');
+const { resize } = require('./ui-settle.cjs');
 
 const SHOTS = process.env.FF_SHOTS ? path.join(__dirname, '..', 'docs', 'screens', 'freefall-camera') : null;
 // 공: 0.8초마다 다시 떨어짐. y = 40 + ½·980·τ² px, x = 60 + 300·τ px → 10 mm/px 이면 g = 9.8 m/s², vₓ = 3 m/s
@@ -29,6 +30,7 @@ const FAKE_CAM = () => {
         if (window.__camDeny) { const e = new Error('denied'); e.name = 'NotAllowedError'; throw e; }
         const s = cv.captureStream(60);
         const tr = s.getVideoTracks()[0];
+        (window.__camTracks = window.__camTracks || []).push(tr);
         let set = { width: W, height: H, frameRate: 60, exposureMode: 'continuous', exposureTime: 160, iso: 100 };
         tr.getCapabilities = () => ({ exposureMode: ['continuous', 'manual'], exposureTime: { min: 1, max: 1250, step: 1 }, iso: { min: 50, max: 3200, step: 1 }, whiteBalanceMode: ['continuous'] });
         tr.getSettings = () => Object.assign({}, set);
@@ -68,16 +70,35 @@ function fallGs(cs) {
 // 5. 데이터의 작은 탭 열기 (2026-12-23 틀로 옮김): 1 = ① 찍기, 2 = ② 점 찍기, 3 = ③ 표 · 사진 (QR 로 연 폰은 ③ 사진 · 보내기)
 const tab = (P, n) => P.click('.ff-measure > nav.subtabs button:nth-of-type(' + n + ')');
 const tabOn = (P, n) => P.getAttribute('.ff-measure > nav.subtabs button:nth-of-type(' + n + ')', 'aria-selected');
-async function record(P, ms) {
+// 📷 카메라는 화면 가득 팝업 안에서 (2026-12-23 선생님 '자유낙하에서는 카메라 팝업 띄워서 하는걸로'): 팝업과 그 안의 카메라 부품 자리
+const camFit = () => {
+    const d = document.documentElement, r = id => document.getElementById(id).getBoundingClientRect();
+    const box = document.querySelector('.kit-layer.kit-full .kit-popup'), b = box ? box.getBoundingClientRect() : null;
+    return { vw: d.clientWidth, vh: innerHeight, hOver: d.scrollWidth - d.clientWidth, scrollY,
+        inPop: !!box && ['cam-msg', 'cam-live', 'cam-info'].every(id => box.contains(document.getElementById(id))),
+        cover: !!b && Math.abs(b.left) < 1 && Math.abs(b.top) < 1 && Math.abs(b.width - d.clientWidth) < 1 && Math.abs(b.height - innerHeight) < 1,
+        title: box ? box.querySelector('.kit-title').textContent : '', x: box && box.querySelector('.kit-x') ? Math.round(box.querySelector('.kit-x').getBoundingClientRect().height) : 0,
+        msg: r('cam-msg').top, msgL: r('cam-msg').left, video: r('cam-video').top, videoR: r('cam-video').right, videoH: Math.round(r('cam-video').height), videoW: Math.round(r('cam-video').width),
+        lockL: r('cam-lock').left, lockB: r('cam-lock').bottom, recT: r('cam-rec').top, rec: r('cam-rec').bottom, recR: r('cam-rec').right,
+        btnH: Math.round(Math.min(r('cam-lock').height, r('cam-rec').height)), info: r('cam-info').bottom };
+};
+// 팝업이 닫힌 뒤: 팝업 없음 · 카메라 부품이 카드 안 제자리(순서 그대로) · 카메라 꺼짐
+const camHome = () => ({ layers: document.querySelectorAll('.kit-layer').length, locked: document.documentElement.classList.contains('kit-open'),
+    order: Array.from(document.getElementById('cam-box').children).map(e => e.id).join(' '), live: !document.getElementById('cam-live').hidden,
+    src: !!document.getElementById('cam-video').srcObject, tracks: (window.__camTracks || []).map(t => t.readyState).join(' ') });
+const HOME = 'cam-start cam-live cam-retake cam-msg cam-info';
+async function camOn(P) {
     await P.click('#cam-on');
     await P.waitForSelector('#cam-live:not([hidden])');
     await P.waitForFunction(() => document.getElementById('cam-video').videoWidth > 0);
-    // 2026-12-23 틀로 옮김: 안내 한 줄 · 카메라 화면 · 🔒 · ● 단추가 스크롤 없이 한 화면에 (맨 아래 단추 줄 위까지)
-    const fit = await P.evaluate(() => {
-        const r = id => document.getElementById(id).getBoundingClientRect(), floor = document.querySelector('.step-panel[data-step="data"] .step-next').getBoundingClientRect().top;
-        return { msg: r('cam-msg').top, video: r('cam-video').top, videoH: Math.round(r('cam-video').height), rec: r('cam-rec').bottom, floor, scrollY };
-    });
-    assert.ok(fit.scrollY === 0 && fit.msg < fit.video && fit.rec <= fit.floor + 1 && fit.videoH >= 150, '카메라 화면과 녹화 단추가 첫 화면에: ' + JSON.stringify(fit));
+}
+async function record(P, ms) {
+    await camOn(P);
+    // 세로 폰: 팝업이 화면을 다 덮고, 안내 한 줄 · 카메라 화면(화면 높이의 반 넘게) · 🔒 · ● 단추가 스크롤 없이 한 화면에
+    const fit = await P.evaluate(camFit);
+    assert.ok(fit.inPop && fit.cover && fit.scrollY === 0 && fit.hOver === 0, '카메라는 화면 가득 팝업 안에: ' + JSON.stringify(fit));
+    assert.match(fit.title, /찍기/);
+    assert.ok(fit.msg < fit.video && fit.rec <= fit.vh + 1 && fit.info <= fit.vh + 1 && fit.videoH >= fit.vh * 0.5 && fit.btnH >= 56 && fit.x >= 44, '카메라 화면과 녹화 단추가 한 화면에: ' + JSON.stringify(fit));
     await P.click('#cam-lock');
     await P.waitForFunction(() => /고정/.test(document.getElementById('cam-msg').textContent));
     if (SHOTS) await P.screenshot({ path: path.join(SHOTS, '1-phone-camera.png') });
@@ -87,6 +108,9 @@ async function record(P, ms) {
     await P.waitForTimeout(ms);
     await P.click('#cam-rec');
     await P.waitForFunction(() => frames.length > 0);
+    // 찍기가 끝나면 팝업이 닫히고 카메라 부품은 카드로 돌아옴
+    const home = await P.evaluate(camHome);
+    assert.deepEqual([home.layers, home.locked, home.order, home.live, home.src], [0, false, HOME, false, false], '찍은 뒤: ' + JSON.stringify(home));
 }
 // 한 번 떨어지는 동안(y 가 계속 커지는) 이어진 프레임 k 개를 골라 손가락으로 누름
 async function tapBall(P, k) {
@@ -130,6 +154,30 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         assert.equal(await P.isVisible('#cam-on'), true);
         assert.equal(await P.locator('input[type=file][accept*=video], #fps-input').count(), 0);
         assert.match(await P.textContent('#cam-start'), /고정.*자.*길 전체.*밝은 곳/s, '찍기 전 안내');
+
+        // 팝업을 닫으면(✕ 닫기 · Esc · 뒤로 가기 · 단계가 바뀌어 모두 닫힘) 카메라를 끄고 처음(📷 카메라 켜기)으로
+        const closes = [
+            ['✕ 닫기', () => P.click('.kit-x')],
+            ['Esc', () => P.keyboard.press('Escape')],
+            ['뒤로 가기', () => P.goBack()],
+            ['모두 닫기(LabKit.closeAll)', () => P.evaluate(() => LabKit.closeAll())],
+            ['녹화 중에 ✕ 닫기', async () => { await P.click('#cam-rec'); await P.waitForFunction(() => /녹화 중/.test(document.getElementById('cam-left').textContent)); await P.click('.kit-x'); }],
+        ];
+        for (const [name, close] of closes) {
+            await camOn(P);
+            assert.equal((await P.evaluate(camFit)).inPop, true, name + ': 팝업 안에서 켜짐');
+            await close();
+            await P.waitForFunction(() => !document.querySelector('.kit-layer'));
+            const h = await P.evaluate(camHome);
+            assert.deepEqual([h.layers, h.locked, h.order, h.live, h.src], [0, false, HOME, false, false], name + ': ' + JSON.stringify(h));
+            assert.ok(/^(ended ?)+$/.test(h.tracks), name + ': 카메라 꺼짐 ' + h.tracks);
+            assert.equal(await P.isVisible('#cam-on'), true, name + ': 📷 카메라 켜기로 돌아옴');
+            assert.equal(await P.textContent('#cam-msg'), '', name + ': 안내 글 비움');
+            assert.equal(await P.evaluate(() => document.documentElement.classList.contains('ff-recording')), false);
+            assert.match(await P.url(), /free-fall\.html/, name + ': 페이지는 그대로');
+            assert.equal(await P.evaluate(() => frames.length), 0, name + ': 찍힌 장면 없음');
+        }
+        assert.equal(await P.textContent('#cam-rec'), '● 녹화', '녹화 중에 닫아도 단추는 처음 글로');
         await record(P, 2500);
 
         // 요청: 뒤 카메라·높은 fps
@@ -220,6 +268,7 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         await tab(P, 1);
         await P.click('#cam-retake');
         await P.waitForSelector('#cam-live:not([hidden])');
+        assert.equal((await P.evaluate(camFit)).inPop, true, '다시 찍기도 화면 가득 팝업에서');
         assert.equal(await P.isVisible('#track-controls'), false, '다시 찍는 동안 점 찍기 접음');
         await P.waitForFunction(() => document.getElementById('cam-video').videoWidth > 0);
         const tag = await P.evaluate(() => videoTag);
@@ -241,6 +290,15 @@ test('📟 갤럭시 탭(크롬 가짜 카메라): 진짜 getUserMedia 길로 �
         await T.click('#cam-on');
         await T.waitForSelector('#cam-live:not([hidden])');
         await T.waitForFunction(() => document.getElementById('cam-video').videoWidth > 0);
+        // 태블릿 세로: 화면 가득 팝업, 안내 · 카메라 화면 · 단추가 위에서 아래로
+        const up = await T.evaluate(camFit);
+        assert.ok(up.inPop && up.cover && up.hOver === 0 && up.msg < up.video && up.rec <= up.vh + 1 && up.videoH >= up.vh * 0.5, '태블릿 세로: ' + JSON.stringify(up));
+        // 태블릿 가로(눕혀서 찍기): 카메라 화면은 왼쪽에 크게, 안내 · 단추는 오른쪽에 세로로 쌓임
+        await resize(T, up.vh, up.vw);
+        const side = await T.evaluate(camFit);
+        assert.ok(side.inPop && side.cover && side.hOver === 0, '태블릿 가로: ' + JSON.stringify(side));
+        assert.ok(side.videoR <= side.lockL && side.videoR <= side.msgL && side.lockB <= side.recT && side.recR <= side.vw && side.rec <= side.vh && side.videoW >= side.vw * 0.6 && side.btnH >= 56, '가로: 카메라 화면 | 안내 · 단추: ' + JSON.stringify(side));
+        await resize(T, up.vw, up.vh);
         await T.click('#cam-lock');
         await T.waitForFunction(() => document.getElementById('cam-msg').textContent.length > 0 && !/켜는 중/.test(document.getElementById('cam-msg').textContent));
         await T.click('#cam-rec');
