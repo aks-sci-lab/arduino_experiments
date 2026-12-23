@@ -86,6 +86,11 @@ test('양자점 설명 화면: key 8개 가림 → 교사 풀이 열기 → 열�
             await P.page.waitForFunction(() => { const b = document.querySelector('.cs-look-band'); return b && !b.hidden; }, null, { timeout: 15000 });
             await waitMap(P.page, KEYS);
         }
+        // 앞을 보는 장이라 두 화면은 비어 있음(2026-12-23) → 비우기만 풀어 그 뒤의 🔒 가리기를 봄
+        for (const P of [L, F]) {
+            await P.page.waitForFunction(() => document.documentElement.classList.contains('cs-blank'));
+            await P.page.addStyleTag({ content: 'html.cs-blank body > :not(.cs-look-band):not(#x) { visibility: visible !important; } html.cs-blank .cs-look-band.cs-look-band { position: sticky; inset: 0 auto auto auto; font-size: 1rem; }' });
+        }
         // 가린 자리는 🔒 안내만 (글은 안 보임)
         await L.page.click('nav.steps button[data-step="theory"]');
         const lock = await L.page.evaluate(() => { const e = document.querySelector('[data-lesson-answer="qd-box"]'); return { vis: getComputedStyle(e).visibility, after: getComputedStyle(e, '::after').content }; });
@@ -195,12 +200,13 @@ test('양자점 설명 화면: 학생이 고르거나 쓰는 장(mode phone)은 
         assert.match((await slide(T.page)).title, /먼저 보기/);
         await L.page.waitForFunction(() => { const b = document.querySelector('.cs-look-band'); return b && !b.hidden && /내 화면에서 해요/.test(b.textContent); }, null, { timeout: 15000 });
         assert.equal(app.db.docs.get('labClasses/' + cls.space).lesson.mode, 'phone');
-        // 풀이를 열면 앞 화면을 봐요
+        // '우리 생각' 칸에 쓰다가 풀이를 열면 앞 화면을 봐요 (화면은 비고 쓰던 글은 남음)
+        await L.page.fill('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea', '알갱이 크기?');
         await T.page.keyboard.press('ArrowRight');
         assert.equal((await slide(T.page)).rev, '1');
-        await L.page.waitForFunction(() => /앞 화면을 봐요/.test(document.querySelector('.cs-look-band').textContent), null, { timeout: 15000 });
-        // '우리 생각' 칸은 띠가 떠 있어도 쓸 수 있음
-        await L.page.fill('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea', '알갱이 크기?');
+        await L.page.waitForFunction(() => document.documentElement.classList.contains('cs-blank') && /앞 화면을 봐요/.test(document.querySelector('.cs-look-band').textContent), null, { timeout: 15000 });
+        assert.equal(await L.page.isVisible('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea'), false, '앞을 보는 동안 화면이 빔');
+        assert.equal(await L.page.inputValue('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea'), '알갱이 크기?');
         assert.deepEqual(L.errors, []); assert.deepEqual(T.errors, []);
     } finally {
         await browser.close();

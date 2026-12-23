@@ -152,13 +152,15 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
         await T.page.keyboard.press('ArrowRight');   // 비유: 유능하지만 우리 교실은 모르는 아이
         await T.page.waitForFunction(() => /모르는 아이/.test(document.querySelector('#pSlides .ls-title').textContent));
         // 참여자는 교사 → 안내 띠가 연수 말투('앞 화면' 대신 전자칠판, '선생님' 대신 강사)
-        await L.page.waitForFunction(() => /전자칠판을 봐 주세요[\s\S]*강사가 설명/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
+        await L.page.waitForFunction(() => document.documentElement.classList.contains('cs-blank') && /전자칠판을 봐 주세요/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
         await T.page.keyboard.press('ArrowRight');
         await T.page.waitForFunction(() => /맡기려면/.test(document.querySelector('#pSlides .ls-title').textContent));
         await L.page.waitForFunction(() => document.querySelector('[data-lesson-answer="tr-three"]').classList.contains('cs-ans-hide'), null, { timeout: 15000 });
         assert.deepEqual(await L.page.evaluate(() => { const el = document.querySelector('[data-lesson-answer="tr-three"]'); return [el.getAttribute('aria-label'), getComputedStyle(el, '::after').content.replace(/"/g, '')]; }),
             ['🔒 강사의 설명 뒤에 열립니다', '🔒 강사의 설명 뒤에 열립니다'], '가린 칸 글');
-        assert.doesNotMatch(await L.page.evaluate(() => document.body.innerText), /선생님|앞 화면|해요|봐요/, '참여 화면에 학생용 말투 없음');
+        // 앞을 보는 장 → 참여 화면은 비움 (2026-12-23). 말투는 비우기를 잠깐 풀고 화면 전체에서 확인
+        assert.equal((await L.page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim(), '👀 전자칠판을 봐 주세요');
+        assert.doesNotMatch(await L.page.evaluate(() => { const h = document.documentElement; h.classList.remove('cs-blank'); const t = document.body.innerText; h.classList.add('cs-blank'); return t; }), /선생님|앞 화면|해요|봐요/, '참여 화면에 학생용 말투 없음');
         // 측정값이 없는 수업 → 전자칠판 아래 띠에 빈 화면만 나오던 🧩 모아 보기 단추를 보이지 않음
         assert.equal(await T.page.evaluate(() => document.getElementById('btnPGather').hidden), true, '연수 수업엔 🧩 모아 보기 없음');
         if (SHOTS) await L.page.screenshot({ path: SHOTS + '/4-노트북-풀이전-가림-1366.png' });
