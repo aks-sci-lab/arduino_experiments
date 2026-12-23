@@ -575,6 +575,25 @@
             gateSt.toast.textContent = text; gateSt.toast.hidden = false;
             clearTimeout(gateSt.timer); gateSt.timer = setTimeout(function () { gateSt.toast.hidden = true; }, 2500);
         }
+        /* 이 기기가 이 수업에서 마지막으로 맞춘 '열린 단계 수'를 기억 → 화면을 열 때 수업보다 뒤처져 있으면 따라잡음 (2026-12-23 '새로 고치거나 늦게 들어오면 1단계')
+           - 기억한 수와 같음(새로 고침): 그대로 — 단계 부품이 저장해 둔 '하던 단계'에 섬. 앞 단계를 다시 보던 학생도 제자리
+           - 지금이 더 큼(꺼 둔 사이 선생님이 단계를 엶): 켜 있던 화면과 같게, 새로 열린 첫 단계로
+           - 기억이 없음(늦게 들어온 기기): 수업의 지금 단계로. '모두 열림'은 지금이 어느 단계인지 알 수 없으므로 선생님이 띄운 설명 장의 단계로, 그것도 없으면 그대로
+           주소에 #step-5 처럼 단계를 적어 연 화면은 그 단계 그대로 */
+        var SEEN_KEY = KEY + ':stage';
+        function seenOn() { return !!(CLASS && LS && !PHONE && !PRESENT && GATE && opts.gateDom !== false && cls.info && cls.info.exp === exp && cls.info.stage != null); }
+        function seenSave() {
+            if (!seenOn()) return;
+            try { LS.setItem(SEEN_KEY, JSON.stringify({ c: CLASS, n: CC.stageInfo(exp, cls.info.stage, flowNow()).n })); } catch (e) { /* 저장 불가: 무시 */ }
+        }
+        function catchUp() {
+            if (!seenOn() || cls.info.done || /^#step-\d$/.test(location.hash)) return null;
+            var was = null; try { was = JSON.parse(LS.getItem(SEEN_KEY) || 'null'); } catch (e) { was = null; }
+            var si = CC.stageInfo(exp, cls.info.stage, flowNow());
+            if (was && was.c === CLASS && was.n > 0) return si.n > was.n ? { to: si.keys[was.n], from: si.keys[was.n - 1] } : null;
+            var L = cls.info.lesson, to = !si.all ? si.cur : L && si.keys.indexOf(L.stage) >= 0 ? L.stage : '';
+            return to && to !== currentStep() ? { to: to, from: currentStep(), quiet: true } : null;
+        }
         function applyGate(moved) {
             var open = openSteps();
             if (typeof opts.onStage === 'function') { try { opts.onStage(open, { moved: moved, info: cls.info }); } catch (e) { /* 실험 쪽 오류 */ } }
@@ -585,8 +604,9 @@
                 if (lock) { b.setAttribute('aria-disabled', 'true'); b.title = word('lockTitle'); } else { b.removeAttribute('aria-disabled'); if (b.title === word('lockTitle')) b.removeAttribute('title'); }
             });
             var cur = currentStep();
-            if (moved && moved.to) { goStep(moved.to); gateToast(word('opened')); }
+            if (moved && moved.to) { goStep(moved.to); if (!moved.quiet) gateToast(word('opened')); }
             else if (cur && isLocked(cur) && open) goStep(open[open.length - 1]);   // 잠긴 단계에 있으면(주소 #step-5 등) 열린 마지막 단계로
+            seenSave();
         }
         // 잠긴 단계로 가는 누름·화살표를 막음 (페이지의 단추 처리보다 먼저)
         document.addEventListener('click', function (e) {
@@ -771,7 +791,7 @@
             gateSt.gate = !PHONE && !!(GATE || typeof opts.onStage === 'function');
             if (!gateSt.gate && (PRESENT || !CLASS)) return;
             gateSt.on = true;
-            if (gateSt.gate) { gateSt.prev = cls.info.stage; applyGate(null); }
+            if (gateSt.gate) { gateSt.prev = cls.info.stage; applyGate(catchUp()); }
             applyLesson(cls.info);
             var poll = function () {
                 clearTimeout(gateSt.poll);
