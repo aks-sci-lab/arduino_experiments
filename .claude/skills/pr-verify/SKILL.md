@@ -57,6 +57,7 @@ cd <작업 폴더> && NODE_PATH=$E/node_modules $E/node_modules/.bin/firebase em
 - 기기: 노트북 `{ viewport: { width: 1280, height: 900 } }`, 폰 `devices['iPhone 13']`, 태블릿 `devices['Galaxy Tab S4']`, 또는 주소 `?device=`.
 - 볼 것: 노트북에 측정 단추가 없는지·QR 카드, 폰에 측정 단추, 태블릿 둘 다, `document.documentElement.scrollWidth > innerWidth`(가로 스크롤), `pageerror` 없음. 7단계 실험은 1단계로 열고 5단계를 눌러도 QR 이 나오는지.
 - 사용자에게 보여 줄 캡처는 `SendUserFile` 로(폰 하나·노트북 하나면 충분).
+- **화면 맞춤**(2026-12-23 사용자 '여전히 안맞아' — 점검이 '모두 일치'라고 했는데 사용자가 본 화면은 달랐음): 수업 화면을 따라오게 하는 코드(`js/class-share.js`·`js/class-teacher.js`·실험 페이지의 `onLesson`)나 수업 자료(`js/lesson-content/`)를 고친 PR 은 최신 `main` 과 합친 폴더에서 `node tools/lesson-match.cjs` 를 돌린다(설명 장이 있는 실험을 모두 끝까지 넘기며 전자칠판·옆 학생 화면·학생 노트북·폰에 **눈에 보이는 것**을 견줌, 10분쯤. 사진은 `--shots <폴더>`). '새로 걸린 장'이 나오면 PR 세션에 돌려보내고, '이제 안 걸리는 장'이 나오면 `--write` 로 고친 기록(`tests/lesson-match.known.json`)을 같은 PR 에 넣게 한다. **여러 PR 을 함께 머지할 때는 합친 폴더에서 한 번 더** — 따로는 모두 통과해도 합치면 어긋난다(2026-12-23 PR 335·337: 한쪽은 옆 학생 화면에 본문이 보이기를 기다리고 다른 쪽은 그 화면을 비움). 사용자에게 '일치'라고 알릴 때는 이 도구의 숫자(실험 수·걸음 수·기록에 남은 걸림 수)를 적고, 단계 이름만 견준 결과를 '일치'라고 쓰지 않는다(`docs/ui-rules.md` '화면 맞춤').
 - **새 수업(실험 페이지·수업에 쓰는 화면)을 만들거나 크게 고친 PR** 은 머지를 묻기 전에 '가상 수업: 교사'·'가상 수업: 학생' 세션에 그 브랜치로 가상 수업을 맡기고(세션 번호 `docs/MANAGEMENT.md`, 규칙 `AGENTS.md` '가상 수업'), 돌아온 '상' 항목은 같은 PR 로 돌려보낸다.
 
 ## 5. 결과 정리
