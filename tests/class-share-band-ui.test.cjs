@@ -77,11 +77,15 @@ test('✍️ 띠: 넘어간 줄을 덮지 않음 · 내려 읽으면 얇게 · �
             assert.ok(Math.abs(c.navTop - c.band) <= 1, '단계 탭이 띠 바로 아래');
             await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
             assert.equal((await cover()).slim, false, '맨 위로 오면 다시 크게');
-            // 👀 앞 화면을 보는 장은 내려도 크게
+            // 👀 앞 화면을 보는 장은 화면을 비움 → ✍️ 장으로 돌아오면 다시 띠
             await app.post({ action: 'classLesson', space: cls.space, classCode: cls.classCode, lesson: { on: true, stage: 'result', i: 1, key: 'em-y', mode: 'look' } });
             await p.waitForSelector('.cs-look-band:not(.phone):not([hidden])', { timeout: 15000 });
-            await p.evaluate(() => window.scrollTo(0, 900)); await p.waitForTimeout(300);
+            await p.waitForFunction(() => document.documentElement.classList.contains('cs-blank'));
             assert.equal((await cover()).slim, false);
+            assert.equal((await cover()).band, await p.evaluate(() => innerHeight), '앞을 보는 장은 화면을 모두 덮음 (2026-12-23)');
+            await app.post({ action: 'classLesson', space: cls.space, classCode: cls.classCode, lesson: { on: true, stage: 'result', i: 0, key: 'em-x', mode: 'phone' } });
+            await p.waitForFunction(() => !document.documentElement.classList.contains('cs-blank'), null, { timeout: 15000 });
+            await p.evaluate(() => window.scrollTo(0, 900)); await p.waitForTimeout(300);
             // 좁은 화면으로 돌려 띠가 두 줄이 되어도 단계 탭은 띠 바로 아래 (높이를 다시 잼)
             await p.setViewportSize({ width: 360, height: 740 }); await p.waitForTimeout(400);
             const r = await cover();

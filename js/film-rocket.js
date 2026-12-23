@@ -63,6 +63,7 @@
             pull: function () { return Promise.resolve({ ok: true }); },   // 다른 팀 것은 불러오지 않음
             // 선생님이 여는 단계 (교사 화면 '▶ 다음 단계 열기'): 열리지 않은 단계는 🔒, 새로 열리면 그 단계 첫 화면으로
             gateDom: false,
+            lookBlank: false,   // 👀 대기 화면(SCREENS.wait)을 스스로 그림 — 마저 만들기·남은 측정 단추가 있어 덮지 않음
             // 설명 화면 풀이가 열리면(2026-11-21 '점수 퀴즈 정답 표시도 풀이 뒤로') 퀴즈 화면의 ⭕·📘·점수를 다시 그림
             onLesson: function () {
                 if (followApply()) return;   // 발표용(나란히 보기)도 폰이 보는 화면을 그대로 보임   // 폰은 응답만 (선생님이 띄운 장에 맞춤)

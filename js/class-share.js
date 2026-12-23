@@ -133,7 +133,7 @@
             done: '🏁 <b>수업이 끝났어요</b> — 쓴 것은 저장돼 있어요. 선생님 안내를 기다려요',
             lockTitle: '🔒 선생님이 열면 넘어가요', opened: '▶ 선생님이 다음 단계를 열었어요', locked: '🔒 아직 잠겨 있어요 — 선생님이 열면 저절로 넘어가요',
             ansHide: '🔒 선생님 설명 뒤에 열려요',
-            bandPhone: '✍️ <b>내 화면에서 해요</b> — 다 하면 앞 화면을 봐요', bandLook: '👀 <b>앞 화면을 봐요</b> — 선생님이 설명 중이에요',
+            bandPhone: '✍️ <b>내 화면에서 해요</b> — 다 하면 앞 화면을 봐요', bandLook: '👀 <b>앞 화면을 봐요</b> — 선생님이 설명 중이에요', bandBlank: '👀 <b>앞 화면을 봐요</b>',
             respLabel: '내 답 (100자까지)', respSent: '✅ 보냈어요 — 바꾸고 싶으면 다시 골라도 돼요', respHint: '답을 고르면 바로 선생님 화면에 모여요 (이름은 나오지 않아요)',
             respEmpty: '답을 적어 주세요', respFail: '보내지 못했어요. 다시 눌러 주세요'
         };
@@ -503,7 +503,7 @@
                 document.body.insertBefore(el, document.body.firstChild);
             }
             el.hidden = false;
-            if (look.band) { look.band.hidden = true; try { document.documentElement.classList.remove('cs-look'); } catch (e) { /* 무시 */ } bandFit(); }
+            if (look.band) { look.band.hidden = true; try { document.documentElement.classList.remove('cs-look', 'cs-blank'); } catch (e) { /* 무시 */ } bandFit(); }
         }
         async function startClass() {
             if (PRESENT) return cls.info ? Object.assign({ ok: true }, cls.info) : { ok: false, error: '발표용 화면' };
@@ -602,7 +602,7 @@
             if (j >= 0 && j < keys.length && isLocked(keys[j])) { e.preventDefault(); e.stopImmediatePropagation(); gateToast(word('locked')); }
         }, true);
         // ----- 👀 선생님 설명 화면 (교사 🎬 발표 보기의 설명 장, 2026-11-21 선생님 "👀 앞을 봐요 + 답 가리기") -----
-        // 수업 문서 lesson.on 이면 위에 '👀 앞 화면을 봐요' 띠 + <html class="cs-look">.
+        // 수업 문서 lesson.on 이면 위에 '👀 앞 화면을 봐요' 띠 + <html class="cs-look">. 앞 화면을 보는 장이면 화면을 비움(cs-blank, 아래 bandDraw).
         // 이 수업이 설명 화면을 한 번이라도 썼으면(lesson 칸이 있으면) 학생 화면의 [data-lesson-answer="key"] 는 key 가 lessonOpen 에 들어올 때까지 가림.
         // 설명 화면을 안 쓴 수업·수업 없이 연 화면·발표용(iframe) 은 그대로 다 보임
         var look = { used: false, on: false, open: [], band: null, obs: null, raf: 0, key: '', reveal: false, stage: '' };
@@ -620,7 +620,7 @@
         function bandFit() {
             if (!look.band) return;
             var root = document.documentElement, nav = document.querySelector('nav.steps');
-            var bh = look.on && !look.band.hidden ? look.band.offsetHeight : 0, nh = nav && nav.offsetParent !== null ? nav.offsetHeight : 0;
+            var bh = look.on && !look.band.hidden && !root.classList.contains('cs-blank') ? look.band.offsetHeight : 0, nh = nav && nav.offsetParent !== null ? nav.offsetHeight : 0;
             try { root.style.setProperty('--cs-band-h', bh + 'px'); root.style.setProperty('--cs-cover-h', (bh + nh) + 'px'); } catch (e) { /* 무시 */ }
             if (!look.fitOn) {
                 look.fitOn = true;
@@ -637,6 +637,23 @@
             var want = look.on && look.mode === 'phone' && (slim ? y > 40 : y > 140);
             if (want !== slim) look.band.classList.toggle('slim', want);
         }
+        // 👀 앞 화면을 보는 장에서는 학생 화면을 비움 — '앞 화면을 봐요' 한마디만 (2026-12-23 선생님 '앞을 보라고 할때는 화면에 아무것도 표시 안되게')
+        //  띠가 화면 전체를 덮고 나머지는 보이지도 눌리지도 않게(css html.cs-blank). 페이지는 그대로 있어 쓰던 글·측정값·보던 자리는 남음.
+        //  조·번호를 아직 안 고른 화면은 고를 수 있어야 하므로 예전처럼 띠만. 대기 화면을 스스로 그리는 행사형(필름통 로켓)은 opts.lookBlank: false
+        function bandDraw() {
+            if (!look.band) return;
+            var blank = look.on && look.mode === 'look' && !look.band.hidden && opts.lookBlank !== false && !!(cls.me || PRESENT);
+            var was = look.blank, y = look.y;
+            if (blank && !was) look.y = window.scrollY || 0;
+            look.blank = blank;
+            try { document.documentElement.classList.toggle('cs-blank', blank); } catch (e) { /* 무시 */ }
+            // 장의 mode: 'phone' = 물음을 내 화면(폰·노트북)에서 하는 장 → '✍️ 내 화면에서 해요'(기기 상관없이 같은 문구), 그 밖 = '👀 앞 화면을 봐요'
+            var h = word(look.mode === 'phone' ? 'bandPhone' : blank ? 'bandBlank' : 'bandLook');
+            if (look.html !== h) { look.html = h; look.band.innerHTML = h; }
+            look.band.classList.toggle('phone', look.mode === 'phone');
+            bandFit();
+            if (was && !blank) { try { window.scrollTo(0, y); } catch (e) { /* 무시 */ } }   // 띠가 자리를 비웠다 돌아오며 밀린 만큼 되돌림 (보던 자리 그대로)
+        }
         function applyLesson(d, pushed) {
             if ((PRESENT && !pushed) || !CLASS || !d) return;
             var before = JSON.stringify([look.used, look.open, look.on, look.mode, look.key, look.reveal, look.stage]);
@@ -652,10 +669,7 @@
             }
             if (look.band) {
                 look.band.hidden = !look.on;
-                // 장의 mode: 'phone' = 물음을 내 화면(폰·노트북)에서 하는 장 → '✍️ 내 화면에서 해요'(기기 상관없이 같은 문구), 그 밖 = '👀 앞 화면을 봐요'
-                look.band.innerHTML = word(look.mode === 'phone' ? 'bandPhone' : 'bandLook');
-                look.band.classList.toggle('phone', look.mode === 'phone');
-                bandFit();
+                bandDraw();
             }
             hideAnswers();
             respCard(d.lesson);
@@ -796,7 +810,7 @@
             var r = await CC.joinTeam(srv().url, { classCode: CLASS, name: name, device: st.device });
             if (!r.ok) return r;
             cls.me = { c: CLASS, jo: Number(r.jo), num: 1, team: String(r.name || '') };
-            saveMe(); renderBar(); applyMe(); tellClass();
+            saveMe(); renderBar(); applyMe(); bandDraw(); tellClass();
             els.cmsg.textContent = r.again ? '이 폰은 이미 \u2018' + r.name + '\u2019 팀이에요. 그 팀으로 이어서 해요.' : '';
             return r;
         }
@@ -835,7 +849,7 @@
                 var jo = Number(els.cjo.value), num = Number(els.cnum.value);
                 if (!jo || !num) return;
                 cls.me = { c: CLASS, jo: jo, num: num };
-                saveMe(); renderBar(); applyMe();
+                saveMe(); renderBar(); applyMe(); bandDraw();
                 els.cmsg.textContent = '✅ ' + jo + '조 ' + num + '번으로 참여했습니다.';
             });
             els.cchange.addEventListener('click', function () {
