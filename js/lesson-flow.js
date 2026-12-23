@@ -257,7 +257,7 @@
         open.forEach(function (k) { var el = d.querySelector('[data-lesson-answer="' + k + '"]'); if (el && el.classList.contains('cs-ans-hide')) hidden.push(k); });
         var sk = L && L.key ? L.key : '';
         return {
-            dev: dev, ready: joined && !!key, step: key, steps: keys, hscroll: Math.max(0, d.documentElement.scrollWidth - w.innerWidth), pages: Math.round(d.documentElement.scrollHeight / w.innerHeight * 10) / 10,
+            dev: dev, ready: joined && !!key, step: key, steps: keys, hscroll: Math.max(0, d.documentElement.scrollWidth - w.innerWidth), pages: d.documentElement.classList.contains('cs-blank') ? 1 : Math.round(d.documentElement.scrollHeight / w.innerHeight * 10) / 10,   // 앞을 보는 장은 화면을 비움 = 스크롤 없음
             resp: r ? { shown: !!rr, inView: !!rr && rr.top < w.innerHeight - 20 && rr.bottom > 0 } : null,
             answerHidden: hidden, hasKey: sk ? !!d.querySelector('[data-lesson-answer="' + sk + '"]') : null
         };
