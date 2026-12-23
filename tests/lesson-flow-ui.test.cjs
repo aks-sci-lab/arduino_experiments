@@ -90,7 +90,11 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         await fl.waitForFunction(() => !LessonFlow.state.busy, null, { timeout: 30000 });
         assert.ok(await fl.evaluate(c2 => LessonFlow.state.cur > c2 || LessonFlow.state.reveal, c2), '폰 화면 초점에서 → 키');
         assert.match(await fl.textContent('#lfBottom'), /폰 스크롤/);
-        // 학생 폰 화면은 휠로 스크롤해 볼 수 있음 (전자칠판은 누를 수 없음)
+        // 학생 폰 화면은 휠로 스크롤해 볼 수 있음 (전자칠판은 누를 수 없음) — 앞을 보는 장은 화면이 비므로(2026-12-23) ✍️ 내 화면 장까지 넘긴 뒤
+        for (let i = 0; i < 20 && await fl.evaluate(() => document.getElementById('lfPhone').contentDocument.documentElement.classList.contains('cs-blank')); i++) {
+            await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150);
+            await fl.waitForFunction(() => !LessonFlow.state.busy && !document.getElementById('lfNext').disabled, null, { timeout: 30000 });
+        }
         const pb = await fl.locator('#lfPhone').boundingBox();
         await T.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2); await T.mouse.wheel(0, 500);
         await fl.waitForFunction(() => document.getElementById('lfPhone').contentWindow.scrollY > 50, null, { timeout: 5000 });
