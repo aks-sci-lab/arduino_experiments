@@ -36,6 +36,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - 화면 시험은 가짜 저장소 `tests/fake-lab-store.cjs`, 기기는 Playwright `devices['iPhone 13']`·`['Galaxy Tab S4']` 또는 주소 `?device=`. 화면 크기를 바꾼 뒤 잴 때는 `tests/ui-settle.cjs` 의 `resize`(바꾸자마자 재면 가끔 실패).
 - 시험은 저장소 파일을 바꾸지 않는다(화면 사진은 `…_SHOTS` 환경 변수를 줄 때만 저장).
 - **화면 계약**: `node tools/screen-contract.cjs` 가 보고서 실험을 단계·기기 네 종류로 열어 잰다(화면 사진 묶음은 `--shots <폴더>`). 보고서 실험 화면을 고쳤으면 돌려 보고, 지금 값 기록은 `docs/screen-contract.md`(`--write`). 공통 파일을 고쳐 '화면은 그대로여야' 할 때는 고치기 전 · 후에 `--shots <폴더> --more` 로 찍어 `--compare <앞> <뒤>` 로 견준다(다른 사진 0장).
+- **화면 맞춤**: `node tools/lesson-match.cjs` 가 설명 장이 있는 실험을 모두 끝까지 넘기며 전자칠판 · 옆 학생 화면 · 학생 노트북 · 폰에 **눈에 보이는 것**이 맞는지 잰다(약속은 `docs/ui-rules.md` '화면 맞춤'). 수업 화면을 따라오게 하는 코드(`js/class-share.js`·`js/class-teacher.js`·`onLesson`)나 수업 자료를 고쳤으면 돌린다. 지금 걸리는 장 기록은 `tests/lesson-match.known.json`(고쳐서 안 걸리면 `--write`) — 기록에 없는 걸림이면 PR 자동 시험이 실패. '일치'라고 알릴 때는 이 도구의 숫자로(단계 이름만 견준 것을 '일치'라고 쓰지 않음).
 
 ## 코드 규칙
 
@@ -102,6 +103,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `firestore.rules` — Firestore 보안 규칙
 - `tools/run-tests.cjs`, `.github/workflows/pr-tests.yml` — 시험 돌리기 도구 · PR 자동 시험
 - `tools/screen-contract.cjs`, `docs/screen-contract.md` — 화면 사진 · 화면 계약 도구와 지금 값 기록
+- `tools/lesson-match.cjs`, `tests/lesson-match.known.json` — 화면 맞춤 점검 도구(전자칠판 · 옆 학생 화면 · 학생 화면에 보이는 것 견주기)와 지금 걸리는 장 기록
 - `js/kit/`, `css/kit.css`, `docs/kit.md`, `projects/kit-demo.html` — 공통 부품(팝업 · 알림 · 끌어 놓기 · 회차 목록)과 쓰는 법 · 부품 모아 보기(손으로 써 보는 곳)
 - `docs/history/` — 진행 기록, PR 마다 파일 하나
 - `.claude/skills/` — Claude Code 대화가 이 저장소에서 쓰는 작업 방법
