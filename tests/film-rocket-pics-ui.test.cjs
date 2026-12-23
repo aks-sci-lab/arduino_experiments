@@ -29,7 +29,7 @@ test('설명 장: ① 한 번 → ② 한 번 → 견줘요 (2026-12-06 평균 �
     assert.match(d1.flow[0].img, /½ 알/); assert.match(d1.flow[1].img, /1 알/);   // 2026-12-11 ① ② 번호는 흐름 칸 머리에
     assert.match(d1.flow[2].img, /①[\s\S]*②/, '막대 그림 위에도');
     for (const s of [d1, d2]) assert.doesNotMatch(JSON.stringify(s), /평균|3번/, s.key + ' 평균·3번 없음');
-    assert.match(d2.body, /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/);
+    assert.match(d2.note, /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/);   // 2026-12-23 글 넘침 고침: 쏘는 순서는 선생님용으로
     const plan = all.find(s => s.key === 'plan-t1');
     assert.doesNotMatch(plan.body.replace(/<p class="ls-aside">🔒 같게 둘 것[^<]*<\/p>/, ''), /온도/, '바꿀 것 보기에 물의 온도 없음 (같게 둘 것 줄에는 있음)');
     // 교사 예비 실험 값 칸에서도 물의 온도 범위를 뺌
