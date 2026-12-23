@@ -1,6 +1,7 @@
 // 🎬 발표 보기: ▶ 하나로 넘기기와 단계 열기 (2026-12-11 선생님 "수업 진행과 차시 열기가 이원화 되어서 불편해", "다음을 누르면 그냥 화면이 넘어가")
 //  · 띠에 따로 있던 초록 '▶ 다음 단계' 단추와 '열까요?' 확인 줄이 없음
-//  · 다음 단계가 잠긴 끝(설명 마지막 장)에 오면 ▶ 가 초록 '▶ ○○ 열기' → 0.7초 안에 누른 것은 무시, 그 뒤 ▶ 한 번에 열고 그 단계 첫 장
+//  · 다음 단계가 잠긴 끝(설명 마지막 장)에서 ▶ → '다음 단계를 열까요?' 팝업 → 0.7초 안에 누른 것은 무시, 그 뒤 '▶ 열기'(또는 → · Enter)에 열고 그 단계 첫 장
+//  · 띠의 ▶ 는 글·자리·폭이 늘 그대로 (2026-12-23 선생님 "열기는 팝업으로 띄워서 배치 일관성 유지")
 //  · 연 뒤 알림의 '↩ 되돌리기' → 다시 잠그고 앞 단계 마지막 장
 //  · 로켓 처음 생각은 장 하나에 물음 하나 ("질문 하나에 답 하나로 진행해"): 옆 폰 화면·막대도 그 물음만
 const test = require('node:test');
@@ -53,18 +54,29 @@ test('발표 보기: ▶ 하나로 다음 장 → 다음 단계 열기, 되돌�
         }
         assert.equal([...app.db.docs.keys()].filter(k => k.startsWith('labClasses/' + r.space + '/teams/')).length, 0, '발표용은 팀 자리를 잡지 않음');
 
-        // 들어가기 마지막 장까지 → ▶ 가 초록 '1차시 … 열기'
-        for (let i = 0; i < 30 && !(await T.isVisible('#btnPNext.ct-pnext-open')); i++) await T.click('#btnPNext');
-        assert.match(await T.textContent('#btnPNext'), /1차시.*열기/);
-        assert.equal(stage(r.space), 1, '바뀌기만 하고 아직 열지 않음');
+        // 들어가기 마지막 장까지 → ▶ 를 누르면 팝업 '다음 단계를 열까요? 1차시 …'. 띠의 단추 자리는 그대로
+        const bar = () => T.evaluate(() => ['btnPPrev', 'btnPNext', 'btnPBack', 'btnPQr', 'btnPExit'].map(id => { const b = document.getElementById(id).getBoundingClientRect(); return [id, Math.round(b.x), Math.round(b.width)].join(' '); }));
+        const pop = T.locator('#pOpenPop'), bar0 = await bar();
+        for (let i = 0; i < 30 && !(await pop.count()); i++) await T.keyboard.press('ArrowRight');
+        assert.match(await pop.textContent(), /다음 단계를 열까요\?.*1차시.*열기/);
+        assert.equal(await T.textContent('#btnPNext'), '▶', '띠의 ▶ 는 글이 바뀌지 않음');
+        assert.deepEqual(await bar(), bar0, '띠 단추의 자리와 폭이 그대로');
+        assert.equal(stage(r.space), 1, '묻기만 하고 아직 열지 않음');
         const last = await title();
-        await T.click('#btnPNext');   // 바뀐 지 0.7초 안: 무시 (빨리 두 번 눌러 잘못 열리지 않게)
+        await T.keyboard.press('ArrowRight'); await T.mouse.click(20, 1060);   // 뜬 지 0.7초 안: 무시 (빨리 두 번 눌러 열리거나 닫히지 않게)
         assert.equal(await title(), last); assert.equal(stage(r.space), 1, '빨리 두 번 누르면 열리지 않음');
-        if (SHOTS) await T.screenshot({ path: SHOTS + '/2-단계끝-초록열기.png' });
+        assert.equal(await pop.count(), 1, '빨리 두 번 눌러도 팝업은 그대로');
         await T.waitForTimeout(750);
-        await T.click('#btnPNext');
-        await T.waitForFunction(() => /2/.test(document.getElementById('pStage').textContent) && !document.getElementById('btnPNext').classList.contains('ct-pnext-open'), null, { timeout: 10000 });
-        assert.equal(stage(r.space), 2, '▶ 한 번에 1차시 열림');
+        if (SHOTS) await T.screenshot({ path: SHOTS + '/2-단계끝-열기팝업.png' });
+        // 그만두는 길: ← · Esc · 바깥 · 그만두기 → 하던 장 그대로
+        for (const quit of [() => T.keyboard.press('ArrowLeft'), () => T.keyboard.press('Escape'), () => T.mouse.click(20, 20), () => T.click('#pOpenPop .kit-btn:not(.primary)')]) {
+            await quit(); await pop.waitFor({ state: 'detached' });
+            assert.equal(await title(), last); assert.equal(stage(r.space), 1, '그만두면 열리지 않음');
+            await T.click('#btnPNext'); await pop.waitFor(); await T.waitForTimeout(750);
+        }
+        await T.click('#pOpenPop .kit-btn.primary');
+        await T.waitForFunction(() => /2/.test(document.getElementById('pStage').textContent) && !document.getElementById('pOpenPop'), null, { timeout: 10000 });
+        assert.equal(stage(r.space), 2, '▶ 열기 → 1차시 열림');
         assert.match(await title(), /펑/, '그 단계 첫 장');
         await T.waitForSelector('#pToast:not([hidden]) #btnPUndo');
         assert.match(await T.textContent('#pToast'), /열었어요/);
@@ -74,9 +86,8 @@ test('발표 보기: ▶ 하나로 다음 장 → 다음 단계 열기, 되돌�
         await T.waitForFunction(() => /되돌렸어요/.test(document.getElementById('pToast').textContent), null, { timeout: 10000 });
         assert.equal(stage(r.space), 1, '되돌리면 다시 잠김');
         assert.equal(await title(), last, '앞 단계 마지막 장으로');
-        assert.match(await T.textContent('#btnPNext'), /1차시.*열기/);
-        // 키(→)로도 같게
-        await T.waitForTimeout(750);
+        // 키(→)로도 같게: → 팝업, 한 번 더 → 열기
+        await T.keyboard.press('ArrowRight'); await pop.waitFor(); await T.waitForTimeout(750);
         await T.keyboard.press('ArrowRight');
         await T.waitForFunction(() => /펑/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 10000 });
         for (let i = 0; i < 40 && stage(r.space) !== 2; i++) await T.waitForTimeout(100);

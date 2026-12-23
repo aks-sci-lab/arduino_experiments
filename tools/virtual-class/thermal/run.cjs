@@ -186,8 +186,8 @@ const FIX = ['뚜껑을 덮는다', '스티로폼 컵으로 감싼다', '빨리 
                 if (!key && L.mode === 'phone' && /변인 통제/.test(info.title)) { tdump('04-변인장때-' + G[TAB].devName, await S.seen(G[TAB].pg)); await S.shot(G[TAB].pg, '변인장때'); }
             }
             const before = JSON.stringify([lessonDoc().lesson, info.title]);
-            await swipe(-260); await TP.waitForTimeout(700);
-            if (await tapT('#pAsk:not([hidden]) #btnPAskYes')) await TP.waitForTimeout(1500);
+            await swipe(-260); await TP.waitForTimeout(900);
+            if (await tapT('#pOpenPop .kit-btn.primary')) await TP.waitForTimeout(1500);
             const after = JSON.stringify([lessonDoc().lesson, (await slideInfo() || {}).title]);
             if (after === before) { rep.end = { title: info.title, toast: ((await TP.textContent('#pToast').catch(() => '')) || '').trim() }; break; }
         }

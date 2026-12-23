@@ -22,7 +22,7 @@ const VC = require('./lib.cjs');
             if (key !== last) rows.push({ 장: key, 글자: n, 읽기초: Math.round(n / 300 * 60) });
             last = key;
             await T.click('#btnPNext'); await T.waitForTimeout(400);
-            if (await T.isVisible('#pAsk')) { await T.click('#btnPAskYes'); await T.waitForTimeout(700); }
+            if (await T.isVisible('#pOpenPop')) { await T.waitForTimeout(750); await T.click('#pOpenPop .kit-btn.primary'); await T.waitForTimeout(700); }
             const t2 = await S.title(T), r2 = await T.evaluate(() => (document.querySelector('#pSlides .ls-slide') || {}).dataset?.revealed === '1');
             if (k > 2 && t2 === t && r2 === rev) break;
         }

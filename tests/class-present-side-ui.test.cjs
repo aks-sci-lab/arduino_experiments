@@ -154,9 +154,9 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
         await waitFrame(T, 't1-safe');
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'rocket-side-measure-1920.png') });
         // 1차시 마지막 장(🎯 도전) 다음 → 학생 화면을 단독으로 띄우지 않고 '2차시를 열까요?' (2026-11-27 사용자 결정)
-        for (let k = 0; k < 14 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) await T.keyboard.press('ArrowRight');
-        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true, '마지막 장 다음은 열기 확인');
-        assert.match(await T.textContent('#btnPNext'), /2차시/);
+        for (let k = 0; k < 14 && !(await T.isVisible('#pOpenPop')); k++) await T.keyboard.press('ArrowRight');
+        assert.equal(await T.isVisible('#pOpenPop'), true, '마지막 장 다음은 열기 확인');
+        assert.match(await T.textContent('#pOpenPop'), /2차시/);
         assert.match(await slideTitle(T), /도전/, '설명 장(도전) 그대로');
         d = await box(T, '#pSlides'); f = await box(T, '#presentFrame');
         assert.ok(d && f && d.x + d.width <= f.x + 1, '학생 화면은 옆 칸에만');

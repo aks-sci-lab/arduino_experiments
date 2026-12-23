@@ -61,10 +61,10 @@ const VC = require('./lib.cjs');
         res.slide = (await T.textContent('#pSlides .ls-title')).trim();
         res.font4k = await S.minFont(T);
         await S.shot(T, '발표-4K');
-        await S.app.db.update('labClasses/' + res.space, { stage: 1 });   // 단계 열기 시험: 1 로 되돌린 뒤 띠의 '▶ 다음 단계'
+        await S.app.db.update('labClasses/' + res.space, { stage: 1 });   // 단계 열기 시험: 1 로 되돌린 뒤 띠의 ▶ → 열기 팝업
         await T.reload(); await T.waitForSelector('#presentPane:not([hidden]) #pSlides .ls-slide', { timeout: 15000 }); await T.waitForTimeout(1500);
-        await T.click('#btnPOpen'); await T.waitForTimeout(600);
-        if (await T.isVisible('#btnPAskYes')) await T.click('#btnPAskYes');
+        for (let i = 0; i < 30 && !(await T.isVisible('#pOpenPop')); i++) { await T.click('#btnPNext'); await T.waitForTimeout(300); }
+        await T.waitForTimeout(750); await T.click('#pOpenPop .kit-btn.primary');
         await T.waitForTimeout(1500);
         res.stageAfterOpen = (await S.app.db.get('labClasses/' + res.space)).stage;
         res.slideAfterOpen = (await T.textContent('#pSlides .ls-title')).trim();
