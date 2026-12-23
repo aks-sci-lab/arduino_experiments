@@ -107,6 +107,7 @@
         function nextRow(p) { var a = p.querySelectorAll('.step-next, .row.next'); return a.length ? a[a.length - 1] : null; }
         var origNext = panels.map(function (p) { var n = nextRow(p); return n ? n.innerHTML : null; });
         var steps, order, buttons, saved, seen, cur = null, key;
+        var touched = false;   // 학생이 단계를 직접 골랐거나 페이지가 단계를 정해 줌(api.show) — 그러면 수업 정보가 와도 그 단계를 이어서 봄
         // 단계 목록: [{ key, no, label, panels }]
         function makeSteps() {
             if (flow === 'hd') return FLOWS.hd.steps;
@@ -144,7 +145,7 @@
             buttons = Array.prototype.slice.call(nav.querySelectorAll('button[data-step]'));
             buttons.forEach(function (b) {
                 b.setAttribute('role', 'tab');
-                if (!b._stepBound) { b._stepBound = true; b.addEventListener('click', function () { show(b.dataset.step, true); }); }
+                if (!b._stepBound) { b._stepBound = true; b.addEventListener('click', function () { touched = true; show(b.dataset.step, true); }); }
             });
             panels.forEach(function (p, i) {
                 var h = p.querySelector('h2'), tag = h && h.querySelector('.flow-tag');
@@ -191,12 +192,12 @@
         // 왼쪽·오른쪽 화살표로 단계 옮기기
         nav.addEventListener('keydown', function (e) {
             var i = order.indexOf(cur);
-            if (e.key === 'ArrowRight' && i < order.length - 1) { show(order[i + 1]); buttons[i + 1].focus(); }
-            else if (e.key === 'ArrowLeft' && i > 0) { show(order[i - 1]); buttons[i - 1].focus(); }
+            if (e.key === 'ArrowRight' && i < order.length - 1) { touched = true; show(order[i + 1]); buttons[i + 1].focus(); }
+            else if (e.key === 'ArrowLeft' && i > 0) { touched = true; show(order[i - 1]); buttons[i - 1].focus(); }
         });
         document.addEventListener('click', function (e) {
             var go = e.target.closest && e.target.closest('[data-go]');
-            if (go && stepOf(go.dataset.go)) show(go.dataset.go, true);
+            if (go && stepOf(go.dataset.go)) { touched = true; show(go.dataset.go, true); }
         });
         // 진행 방법 고르기 (수업 없이 연 화면만, 📱 폰 측정 화면은 숨김)
         var pick = null;
@@ -221,7 +222,7 @@
             pick.querySelectorAll('button[data-flow]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.flow === flow ? 'true' : 'false'); });
         }
         var api = {
-            show: show,
+            show: function (step, scroll) { touched = true; show(step, scroll); },
             current: function () { var g = steps[order.indexOf(cur)]; return g ? g.panels[g.panels.length - 1] : cur; },
             flow: function () { return flow; },
             flowStep: function () { return cur; },
@@ -240,14 +241,21 @@
                 if (f === flow) { renderPick(); return false; }
                 var here = api.current();   // 지금 보던 패널을 새 방법에서도 이어서
                 flow = f; build(); renderPick();
-                show(here);
+                // 수업 정보는 화면이 뜬 뒤에 옴 → 페이지가 처음 연 방법과 수업의 방법이 다르면 여기로 온다. 이때 보던 단계는 고른 것이 아니라
+                //  다른 방법의 첫 단계일 뿐이므로, 처음 열 때와 똑같이 이 방법에 저장해 둔 단계로 (2026-12-23 '새로 고치면 1단계로 돌아가요')
+                show(o && o.lock && !touched ? firstStep(here) : here);
                 try { document.dispatchEvent(new CustomEvent('lab-flow', { detail: { flow: flow } })); } catch (e) { /* 무시 */ }
                 return true;
             }
         };
+        // 화면을 처음 열 때 설 단계: 주소 #step-5 > 페이지가 정한 단계(opts.start) > 이 방법에 저장해 둔 단계 > 첫 단계
+        //  here: 방법이 바뀌기 전에 보던 패널 (setFlow 만 줌 — opts.start 로 연 페이지는 이미 그 단계라 그대로 이어서)
+        function firstStep(here) {
+            var h = /^#step-(\d)$/.exec(location.hash);
+            return (h && order[Number(h[1]) - 1]) || (opts.start && (here || opts.start)) || saved.step || here || order[0];
+        }
         build(); renderPick(); tidyHead();
-        var fromHash = /^#step-(\d)$/.exec(location.hash);
-        show(fromHash && order[Number(fromHash[1]) - 1] ? order[Number(fromHash[1]) - 1] : (opts.start || saved.step || order[0]));
+        show(firstStep());
         activeSteps = api;
         try { document.dispatchEvent(new CustomEvent('lab-flow', { detail: { flow: flow } })); } catch (e) { /* 무시 */ }
         return api;
