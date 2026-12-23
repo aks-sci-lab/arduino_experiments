@@ -60,7 +60,7 @@ const VC = require('../rocket5/lib.cjs'), R = require('../rocket5/team.cjs'), P 
         await A.waitForTimeout(3000); res.A_after_reveal = await S.scr(A, 400); await S.shot(A, '풀이뒤-폰');
         // 1차시 열기까지
         res.askT1 = await S.toSlide(T, /펑/);
-        if (await T.isVisible('#pAsk')) { await T.click('#btnPAskYes'); await T.waitForTimeout(1500); }
+        if (await T.isVisible('#pOpenPop')) { await T.waitForTimeout(750); await T.click('#pOpenPop .kit-btn.primary'); await T.waitForTimeout(1500); }
         res.t1first = await S.title(T);
         res.plan = await S.toSlide(T, /우리 팀 실험 계획/);
         await A.waitForTimeout(4000);
@@ -93,7 +93,7 @@ const VC = require('../rocket5/lib.cjs'), R = require('../rocket5/team.cjs'), P 
         res.trials = await A.evaluate(() => window.__filmRocket.state().t1.trials.map(t => [t.value, t.y, t.method]));
         // 2차시 열기 (#209: 마지막 장 다음 = 열까요?)
         res.askT2 = await S.toSlide(T, /로켓을 만들어요/);
-        if (await T.isVisible('#pAsk')) { await T.click('#btnPAskYes'); await T.waitForTimeout(2500); }
+        if (await T.isVisible('#pOpenPop')) { await T.waitForTimeout(750); await T.click('#pOpenPop .kit-btn.primary'); await T.waitForTimeout(2500); }
         res.t2first = await S.title(T);
         await S.waitScreen(A, 't2-build', 20000);
         for (const k of ['body', 'fins', 'nose', 'clay']) await A.click('[data-build="' + k + '"]');
@@ -113,7 +113,7 @@ const VC = require('../rocket5/lib.cjs'), R = require('../rocket5/team.cjs'), P 
         await S.toSlide(T, /도전: 딱 아이 키/); await A.waitForTimeout(4000);
         res.ch2 = await R.challenge(S, A, 't2', { pct: 96 });
         res.askEnd = await S.toSlide(T, /처음 생각, 지금 생각/);
-        if (await T.isVisible('#pAsk')) { await T.click('#btnPAskYes'); await T.waitForTimeout(2500); }
+        if (await T.isVisible('#pOpenPop')) { await T.waitForTimeout(750); await T.click('#pOpenPop .kit-btn.primary'); await T.waitForTimeout(2500); }
         await A.waitForTimeout(4000);
         const endThink = async (pg, picks, tag) => { const seen = [];
             for (let g = 0; g < 10; g++) { const id = await S.screen(pg); seen.push(id);

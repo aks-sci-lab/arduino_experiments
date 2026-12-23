@@ -27,7 +27,7 @@ const VC = require('./lib.cjs');
                 if (key !== last) rows.push([key, o && o.over ? '넘침 ' + (o.sh - o.ch) + 'px' : '', f.ratio + '%', f.at]);
                 last = key;
                 await T.click('#btnPNext'); await T.waitForTimeout(450);
-                if (await T.isVisible('#pAsk')) { await T.click('#btnPAskYes'); await T.waitForTimeout(800); }
+                if (await T.isVisible('#pOpenPop')) { await T.waitForTimeout(750); await T.click('#pOpenPop .kit-btn.primary'); await T.waitForTimeout(800); }
                 if ((await S.title(T)) === t && !(await T.evaluate(() => (document.querySelector('#pSlides .ls-slide') || {}).dataset?.revealed === '1')) && rev) break;
                 if (k > 2 && (await S.title(T)) === t && (await T.evaluate(() => (document.querySelector('#pSlides .ls-slide') || {}).dataset?.revealed === '1')) === rev) break;   // 마지막 장에서 머묾
             }

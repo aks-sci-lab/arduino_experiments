@@ -195,8 +195,8 @@ const VC_CHANGE = { 7: 'amp' };   // 변인 카드 바꿀 것 (나머지 len)
                 await G[1].pg.click('nav.steps button[data-step="conclusion"]').catch(() => {}); await S.shot(G[1].pg, '결론'); tdump('07-결론-' + G[1].dev, await S.seen(G[1].pg));
             }
             const before = JSON.stringify([lessonDoc().lesson, info.title]);
-            await swipe(-260); await TP.waitForTimeout(700);
-            if (await tapT('#pAsk:not([hidden]) #btnPAskYes')) await TP.waitForTimeout(1200);
+            await swipe(-260); await TP.waitForTimeout(900);
+            if (await tapT('#pOpenPop .kit-btn.primary')) await TP.waitForTimeout(1200);
             const after = JSON.stringify([lessonDoc().lesson, (await slideInfo() || {}).title]);
             if (after === before) { rep.end = { title: info.title, toast: ((await TP.textContent('#pToast').catch(() => '')) || '').trim() }; break; }
         }

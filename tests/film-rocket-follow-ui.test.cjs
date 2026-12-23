@@ -86,7 +86,7 @@ test('로켓 폰은 응답만: 대기 → 응답 장 → 보냄 → 대기, 새�
             }
         }
         // 풀이 → 다음 장(핵심 개념 정리 표, 보는 장) → 👀 대기
-        await T.keyboard.press('ArrowRight'); await T.keyboard.press('ArrowRight');
+        for (let i = 0; i < 4 && !/힘 · 기체 발생 · 압력/.test(await T.textContent('#pSlides .ls-title')); i++) await T.keyboard.press('ArrowRight');   // 마지막 장이라 더 누르면 열기 팝업
         for (const P of [A, B]) await go(P, 'wait');
 
         // 1차시 열기 → 첫 장 '기체'(퀴즈 응답 장) → 폰은 q-gas, 고르면 '골랐어요 ✓', 풀이를 열면 ⭕ +10점
@@ -126,8 +126,8 @@ test('로켓 폰은 응답만: 대기 → 응답 장 → 보냄 → 대기, 새�
         assert.equal(await A.evaluate(() => window.__filmRocket.state().t1.trials.length), 1, '잰 값은 저장');
 
         // 1차시 마지막 장(🎯 도전)까지 → 다음은 '2차시를 열까요?' (학생 화면 단독 없음, 2026-11-27) — 폰은 도전 화면에서 멈추지 않음
-        for (let k = 0; k < 12 && !(await T.isVisible('#btnPNext.ct-pnext-open')); k++) await T.keyboard.press('ArrowRight');
-        assert.equal(await T.isVisible('#btnPNext.ct-pnext-open'), true);
+        for (let k = 0; k < 12 && !(await T.isVisible('#pOpenPop')); k++) await T.keyboard.press('ArrowRight');
+        assert.equal(await T.isVisible('#pOpenPop'), true);
         assert.match(await T.textContent('#pSlides .ls-title'), /도전/);
         // 한 가지 값만 잰 팀은 도전 대신 '하나만 바꿔 한 번 더'(t1-more), 아직 안 잰 팀도 같음 — 어느 쪽도 👀 대기에 멈추지 않음
         await go(A, 't1-more'); await go(B, 't1-more');

@@ -40,7 +40,7 @@ const VC = require('./lib.cjs'), R = require('./team.cjs');
         res.ans_force = (await S.answers(T)).slice(0, 300);
         // 1차시 열기까지
         res.askT1 = await S.toSlide(T, /펑/);
-        if (await T.isVisible('#pAsk')) { await T.click('#btnPAskYes'); await T.waitForTimeout(1500); }
+        if (await T.isVisible('#pOpenPop')) { await T.waitForTimeout(750); await T.click('#pOpenPop .kit-btn.primary'); await T.waitForTimeout(1500); }
         res.t1first = await S.title(T);
         res.plan = await S.toSlide(T, /우리 팀 실험 계획/);
         await A.waitForTimeout(4000);
@@ -66,7 +66,7 @@ const VC = require('./lib.cjs'), R = require('./team.cjs');
         res.trials = await A.evaluate(() => window.__filmRocket.state().t1.trials.map(t => [t.value, t.y, t.method]));
         // 2차시 열기 (#209: 마지막 장 다음 = 열까요?)
         res.askT2 = await S.toSlide(T, /로켓을 만들어요/);
-        if (await T.isVisible('#pAsk')) { await T.click('#btnPAskYes'); await T.waitForTimeout(2500); }
+        if (await T.isVisible('#pOpenPop')) { await T.waitForTimeout(750); await T.click('#pOpenPop .kit-btn.primary'); await T.waitForTimeout(2500); }
         res.t2first = await S.title(T);
         await S.waitScreen(A, 't2-build', 20000);
         for (const k of ['body', 'fins', 'nose', 'clay']) await A.click('[data-build="' + k + '"]');
@@ -86,7 +86,7 @@ const VC = require('./lib.cjs'), R = require('./team.cjs');
         await S.toSlide(T, /도전: 딱 아이 키/); await A.waitForTimeout(4000);
         res.ch2 = await R.challenge(S, A, 't2', { pct: 96 });
         res.askEnd = await S.toSlide(T, /처음 생각, 지금 생각/);
-        if (await T.isVisible('#pAsk')) { await T.click('#btnPAskYes'); await T.waitForTimeout(2500); }
+        if (await T.isVisible('#pOpenPop')) { await T.waitForTimeout(750); await T.click('#pOpenPop .kit-btn.primary'); await T.waitForTimeout(2500); }
         await A.waitForTimeout(4000);
         res.endSeen = [];
         for (let g = 0; g < 6; g++) { const id = await S.screen(A); res.endSeen.push(id); if (!/^end-(force|accel|pressure)$/.test(id)) break; await A.click('.ev-choice >> nth=0'); await A.waitForTimeout(400); const f = await S.forward(A); if (!f) break; }
