@@ -146,7 +146,7 @@
             $('cam-rec').disabled = false;
             $('cam-lock').disabled = false;
             $('cam-lock').textContent = '🔒 노출 고정';
-            msg('폰을 고정하고 화면에 공이 지나갈 길 전체와 자가 함께 보이게 맞춘 뒤 🔒 노출 고정 → ● 녹화를 누르세요.');
+            msg('🔒 노출 고정 → ● 녹화를 누르세요.');   // 맞출 것(폰 고정 · 자 · 길 전체 · 밝은 곳)은 카메라 화면 위 안내 띠에
             info();
             return true;
         }
@@ -266,7 +266,7 @@
                 w: st.work.width, h: st.work.height, camFps: s.frameRate || null, exposureTime: s.exposureTime || null, iso: s.iso || null };
             stop();          // 카메라를 꺼 배터리·메모리를 아낌 (🔁 다시 찍기로 다시 켬)
             show('done');
-            msg('찍었어요: ' + frames.length + '장, 실제 ' + (fps ? fps.toFixed(1) : '?') + ' fps' + (st.dropped ? ' (앞부분 ' + st.dropped + '장은 메모리 때문에 지움)' : '') + '. 이제 아래에서 기준 길이를 재고 점을 찍으세요.', true);
+            msg('찍었어요: ' + frames.length + '장, 실제 ' + (fps ? fps.toFixed(1) : '?') + ' fps' + (st.dropped ? ' (앞부분 ' + st.dropped + '장은 메모리 때문에 지움)' : '') + '. 이제 ② 점 찍기에서 기준 길이를 재고 점을 찍으세요.', true);
             if (opts.onFrames) opts.onFrames(frames, out);
         }
 

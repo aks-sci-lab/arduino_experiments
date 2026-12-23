@@ -70,7 +70,7 @@ test('플랑크 5. 데이터: 노트북 가로는 입력 왼쪽 · 그래프 오
 test('말루스·양자점·자유낙하: 가로 태블릿 두 칸, 양자점 6. 결과는 그래프 둘 나란히', { skip: !chromium }, async () => {
     const browser = await chromium.launch();
     try {
-        for (const [url, sel] of [['/projects/malus-law.html?device=tablet#step-5', 'data'], ['/projects/free-fall.html?device=tablet#step-5', 'data'], ['/projects/quantum-dot.html?device=laptop#step-6', 'result']]) {
+        for (const [url, sel] of [['/projects/malus-law.html?device=tablet#step-5', 'data'], ['/projects/quantum-dot.html?device=laptop#step-6', 'result']]) {
             const { ctx, page, errors } = await open(browser, url, { width: 1180, height: 820 }, /tablet/.test(url));
             const r = await page.evaluate(s => {
                 const sp = document.querySelector('.step-panel[data-step="' + s + '"] .lab-split');
@@ -87,11 +87,33 @@ test('말루스·양자점·자유낙하: 가로 태블릿 두 칸, 양자점 6.
             assert.ok(await page.$('.lab-head > h1'), url + ' 머리 묶음');
             await ctx.close();
         }
-        // 자유낙하는 장면(왼쪽)이 넓고, 좁은 화면에서는 안내·단추가 위(HTML 순서)
-        const { ctx, page } = await open(browser, '/projects/free-fall.html?device=tablet#step-5', { width: 820, height: 1180 }, true);
-        const order = await page.evaluate(() => { const sp = document.querySelector('.lab-split.main-wide'); return [...sp.children].map(c => c.className); });
-        assert.deepEqual(order, ['lab-side', 'lab-main']);
-        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.lab-split.main-wide')).display), 'block');
+        // 자유낙하 (2026-12-23 틀로 옮김): 5. 데이터는 작은 탭 ① 찍기 · ② 점 찍기 · ③ 표 · 사진.
+        //  가로 태블릿은 ① = QR 카드 | 카메라, ② = 장면(왼쪽, 넓게) | 안내 · 단추. 좁은(세로) 화면에서는 안내가 위, 장면이 아래(HTML 순서)
+        const FF = '/projects/free-fall.html?device=tablet#step-5';
+        const pick = pg => pg.evaluate(() => {
+            const s = document.querySelector('.ff-pick > .ff-stage').getBoundingClientRect(), m = document.getElementById('status-msg').getBoundingClientRect();
+            return { sx: s.left, sw: s.width, sTop: s.top, mx: m.left, mw: m.width, mTop: m.top, mBottom: m.bottom };
+        });
+        {
+            const { ctx, page, errors } = await open(browser, FF, { width: 1180, height: 820 }, true);
+            const r = await page.evaluate(() => {
+                const a = document.querySelector('.ff-shoot > .ff-qr').getBoundingClientRect(), b = document.getElementById('cam-box').getBoundingClientRect();
+                return { top: Math.abs(a.top - b.top), ax: a.left, aw: a.width, bx: b.left, bw: b.width };
+            });
+            assert.ok(r.aw > 100 && r.bw > 100, FF + ' ① 찍기: QR 카드와 카메라 카드가 보임');
+            assert.ok(r.top < 2 && r.bx > r.ax + r.aw - 2, FF + ' ① 찍기: QR 카드 | 카메라 두 칸 ' + JSON.stringify(r));
+            await page.click('.ff-measure > nav.subtabs button:nth-of-type(2)');
+            const p = await pick(page);
+            assert.ok(p.sw > 100 && Math.abs(p.sTop - p.mTop) < 2 && p.mx > p.sx + p.sw - 2, FF + ' ② 점 찍기: 장면 왼쪽 | 안내 오른쪽 ' + JSON.stringify(p));
+            assert.ok(p.sw > p.mw, FF + ' 장면 칸이 더 넓음');
+            assert.deepEqual(errors, [], FF);
+            assert.ok(await page.$('.lab-head > h1'), FF + ' 머리 묶음');
+            await ctx.close();
+        }
+        const { ctx, page } = await open(browser, FF, { width: 820, height: 1180 }, true);
+        await page.click('.ff-measure > nav.subtabs button:nth-of-type(2)');
+        const q = await pick(page);
+        assert.ok(q.sTop >= q.mBottom - 1 && Math.abs(q.sx - q.mx) < 2, FF + ' 세로 화면: 안내가 위, 장면이 아래 ' + JSON.stringify(q));
         await ctx.close();
     } finally { await browser.close(); }
 });

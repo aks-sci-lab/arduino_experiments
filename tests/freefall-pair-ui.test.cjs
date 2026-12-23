@@ -39,6 +39,7 @@ const ballCenters = () => frames.map(f => {
 });
 async function shootOnce(P, mmpx, k) {
     await P.click('.steps button[data-step=data]');
+    await P.click('.ff-measure > nav.subtabs button:nth-of-type(1)');   // ① 찍기 (2026-12-23 틀로 옮김: 5. 데이터는 작은 탭 ① 찍기 · ② 점 찍기 · ③ 표 · 사진)
     if (await P.isVisible('#cam-retake')) await P.click('#cam-retake');
     if (await P.isVisible('#cam-on')) await P.click('#cam-on');
     await P.waitForSelector('#cam-live:not([hidden])');

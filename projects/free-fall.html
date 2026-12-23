@@ -6,125 +6,73 @@
     <link rel="stylesheet" href="../css/lab-base.css">
     <script src="../js/lab-ui.js"></script>
     <script src="../js/lab-chart.js"></script>
+    <link rel="stylesheet" href="../css/kit.css">
     <link rel="stylesheet" href="../css/class-share.css">
+    <link rel="stylesheet" href="../css/report-ai.css">
     <meta name="description" content="자유낙하 궤적 분석 & 다중섬광사진 - 수동 객체 선택 방식">
     <title>자유낙하 다중섬광사진 및 수동 궤적 분석</title>
-    <link rel="stylesheet" href="../css/style.css">
     <style>
-        /* 기본 틀: 단계형 실험 폭(--w-step) */
-        body {
-            display: block;
-            max-width: var(--w-step);
-            margin: 0 auto;
-            padding: var(--sp-3);
-            background: var(--c-bg);
-        }
-        .container {
-            width: auto;
-            max-width: none;
-            background: var(--c-card);
-            padding: var(--sp-4);
-            border-radius: var(--r-card);
-            box-shadow: var(--shadow);
-        }
-        h1 { font-size: var(--fs-h1); margin: 0 0 var(--sp-1); color: var(--c-text); }
-        h2 { font-size: var(--fs-h2); color: var(--c-text); margin-top: var(--sp-5); border-bottom: 2px solid var(--c-line); padding-bottom: var(--sp-2); }
-        .step-panel > h2:first-child { margin-top: var(--sp-2); }
-        h3 { font-size: var(--fs-base); margin: var(--sp-4) 0 var(--sp-2); }
-        .step-panel { line-height: 1.65; }
-        .step-panel ul, .step-panel ol { padding-left: 1.3em; }
-        .step-panel li { margin: var(--sp-1) 0; }
-
-        /* 식·설명 상자 */
-        .formula {
-            font-family: var(--font-mono);
-            background: var(--c-fill);
-            border-radius: var(--r-ctl);
-            padding: var(--sp-2) var(--sp-3);
-            margin: var(--sp-2) 0;
-            overflow-x: auto;
-        }
-        .box {
-            background: var(--c-primary-soft);
-            border-left: 4px solid var(--c-primary);
-            border-radius: var(--r-ctl);
-            padding: var(--sp-2) var(--sp-3);
-            margin: var(--sp-3) 0;
-        }
-        #group-table tr.muted td { color: var(--c-muted); }
-        #group-table tr.on td { background: var(--c-primary-soft); }
-        #group-table td.acts { white-space: nowrap; }
-        #group-table td.acts button { margin: 2px; }
-        .ff-val-tag { color: var(--c-primary); }
-        .ff-val-tag.v2 { color: var(--c-success); }
-        .ff-pair { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-card); line-height: 1.6; }
-        .ff-verdict.big { color: var(--c-success); font-weight: 700; }
-        .ff-verdict.small, .ff-verdict.more { color: var(--c-primary-dark); font-weight: 700; }
-        .ff-sent { margin: 6px 0; font-weight: 700; }
-        .ff-sent.ok { color: var(--c-success); }
-        .ff-sent.err { color: var(--c-danger); }
-        .ff-warn { font-weight: 700; }
-        #status-msg.ff-warn-line { color: var(--c-danger); font-weight: 700; }
-        #ff-val { min-height: 44px; font-size: 1rem; }
-        #group-table td.acts .del { background: var(--c-danger); }
-        #device-switch .device-switch { white-space: nowrap; margin-bottom: var(--sp-2); }
-        .phone-only { display: none; }
-        body.is-phone .phone-only { display: block; }
-        .phone-only ol { margin: var(--sp-1) 0 0; padding-left: 1.3em; }
-        #view-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
-        #view-bar[hidden] { display: none; }
+        /* 자유낙하 · 2차원 운동 분석 (보고서 순서 7단계). 색 · 간격은 lab-base.css 변수만 쓴다.
+           뼈대(머리 한 줄 · 단계 탭 · 단추 줄 · 두 칸 · 카드와 단추 기본 모양)는 실험 틀(css/kit.css)이 그린다. 여기에는 이 실험만의 것만 */
+        :root { --ff-vh: 100vh; }
+        @supports (height: 100dvh) { :root { --ff-vh: 100dvh; } }   /* 폰 브라우저의 주소 줄이 접히고 펴져도 보이는 높이에 맞춤 */
+        .card h3 { font-size: var(--fs-base); margin: var(--sp-4) 0 var(--sp-2); }
+        .card p, .card li { line-height: 1.65; }
+        .card ul, .card ol { padding-left: 1.3em; margin: var(--sp-1) 0; }
+        .card li { margin: var(--sp-1) 0; }
+        .formula { font-family: var(--font-mono); background: var(--c-fill); border-radius: var(--r-ctl); padding: var(--sp-2) var(--sp-3); margin: var(--sp-2) 0; overflow-x: auto; }
+        .box { background: var(--c-primary-soft); border-left: 4px solid var(--c-primary); border-radius: var(--r-ctl); padding: var(--sp-2) var(--sp-3); margin: var(--sp-3) 0; }
         .box.warn { background: var(--c-warn-bg); color: var(--c-warn-text); border-left-color: var(--c-warn-text); }
         table.simple { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
         table.simple th, table.simple td { border: 1px solid var(--c-line); padding: 6px 8px; text-align: left; vertical-align: top; }
         table.simple th { background: var(--c-fill); }
         .checklist li { list-style: "☐ "; }
-
-        /* 실험 종류 고르기(.seg) 아래 설명 */
         .mode-switch { margin-top: 0; }
+        .phone-only { display: none; }
+        body.is-phone .phone-only { display: block; }
+        .phone-only ol { margin: var(--sp-1) 0 0; padding-left: 1.3em; }
+        .ff-phone-steps { margin: 0; grid-column: 1 / -1; }
+        /* 노트북의 QR 로 연 화면(폰 · 태블릿)은 측정만: QR 카드 자리를 비우지 않음 */
+        body.is-phone .ff-qr { display: none; }
+        body.is-phone .ff-shoot { grid-template-columns: minmax(0, 1fr) !important; }
+        details.box > summary { cursor: pointer; font-weight: 700; min-height: 32px; }
 
-        /* 이 페이지의 일반 버튼 (단계 탭은 lab-base.css 모양 그대로) */
-        button:not(.steps button):not(.cs-resp button) {
-            padding: 10px 18px;
-            font-size: 15px;
-            font-weight: bold;
-            color: #fff;
-            background-color: var(--c-primary);
-            border: none;
-            border-radius: var(--r-ctl);
-            cursor: pointer;
-            transition: background-color 0.2s;
+        /* 2. 이론: 글 세 덩이를 화면 폭에 맞춰 두세 단으로 (탭으로 나누지 않음) */
+        .ff-topic > h3:first-child { margin-top: 0; }
+        .ff-topic { margin-bottom: var(--sp-4); }
+        .ff-topic:last-child { margin-bottom: 0; }
+        @media (min-width: 1000px) and (orientation: landscape) {
+            .ff-cols { columns: 3 290px; column-gap: 28px; }
+            .kit-lab .step-panel[data-step="theory"] > .lab-split { grid-template-columns: minmax(0, 2.7fr) minmax(0, 1fr); }
+            .ff-cols h3 { break-after: avoid; }
+            .ff-cols p, .ff-cols li, .ff-cols .formula { break-inside: avoid; }
         }
-        button:not(.steps button):not(.cs-resp button):hover:not(:disabled) { background-color: var(--c-primary-dark); opacity: 1; }
-        button:not(.steps button):not(.cs-resp button):disabled { background-color: #ccc; cursor: not-allowed; }
-        .step-next button.prev { background-color: var(--c-secondary); }
 
-        #btn-manual-track { display: none; }
-        #btn-strobo { display: none; }
-        #btn-strobo:hover:not(:disabled), #btn-csv:hover:not(:disabled) { background-color: var(--c-success); filter: brightness(.9); }
-        #btn-undo-point { background-color: var(--c-secondary); display: none; }
-        #btn-clear-points { background-color: var(--c-danger); display: none; }
-        #btn-clear-points:hover:not(:disabled) { background-color: var(--c-danger); filter: brightness(.9); }
-        #btn-calibrate { background-color: var(--c-secondary); }
-        #btn-calibrate.on { background-color: var(--c-danger); }
+        /* 이 실험만의 단추 색 */
+        .kit-lab #btn-strobo, .kit-lab #btn-csv { background: var(--c-success); border-color: var(--c-success); }
+        .kit-lab #btn-strobo:hover:not(:disabled), .kit-lab #btn-csv:hover:not(:disabled) { filter: brightness(.9); }
+        .kit-lab #btn-clear-points, .kit-lab #group-table td.acts .del, .kit-lab #btn-calibrate.on { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
+        .kit-lab #btn-download-strobo { background: var(--c-info); border-color: var(--c-info); }
+        #btn-manual-track, #btn-strobo { display: none; }
 
-        /* 데이터 단계: 영상·조작 */
-        .controls, .slider-controls {
-            margin: var(--sp-4) 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: var(--sp-3);
-            flex-wrap: wrap;
-            background-color: var(--c-fill);
-            padding: var(--sp-3);
-            border-radius: var(--r-card);
-        }
+        /* 5. 데이터: 작은 탭 ① 찍기 · ② 점 찍기 · ③ 표 · 사진 (노트북은 분석만이라 탭 없이 QR | 표) */
+        .ff-measure > .tab-panel > .subtab-next { display: none; }   /* 탭은 찍기 → 점 찍기 → 합성 실행을 따라 저절로 넘어감 */
+        .ff-shoot, .ff-out { display: grid; gap: var(--sp-3); align-items: start; grid-template-columns: minmax(0, 1fr); }
+        .ff-out > #share-mount, .ff-out > .cs-phone { grid-column: 1 / -1; min-width: 0; }
+        .ff-out > #share-mount:empty { display: none; }
+        /* 📱 노트북의 QR 로 연 폰: '고른 회차 보내기' 띠는 ③ 맨 위에 (js 가 옮김). 보내기 단추가 회차 목록보다 먼저 보이게 */
+        .ff-out > .cs-phone { display: flex; flex-direction: column; margin: 0; }
+        .ff-out > .cs-phone > #cs-runs { order: 1; }
+        .ff-qr .note { margin: var(--sp-2) 0 0; }
+        .ff-qr > #phone-card.cs-card { border: 0; padding: 0; margin: 0; box-shadow: none; background: none; }   /* 카드 안의 카드가 되지 않게 */
         /* 📷 촬영 화면 */
-        .cam-box { margin: var(--sp-4) 0; padding: var(--sp-3); background: var(--c-fill); border-radius: var(--r-card); }
         .cam-tips { margin: 0 0 var(--sp-3); padding-left: 1.2em; }
         .cam-big { width: 100%; min-height: 56px; font-size: 1.1rem; }
-        .cam-view { position: relative; background: #000; border-radius: var(--r-ctl); overflow: hidden; }
-        .cam-view video { display: block; width: 100%; max-height: 58vh; object-fit: contain; }
+        .cam-view { position: relative; background: #000; border-radius: var(--r-ctl); overflow: hidden; flex: 1 1 auto; min-height: 0; }
+        /* 카메라가 켜지면 카드 높이 = 첫 화면에 남는 높이 (머리 · 단계 탭 · 작은 탭 아래부터 단추 줄 위까지). 안내 한 줄 · 카메라 화면 · 🔒 · ● 단추가 스크롤 없이 보임 */
+        #cam-box:has(> #cam-live:not([hidden])) { height: max(340px, calc(var(--ff-vh) - 278px - var(--cs-band-h, 0px))); }
+        #cam-live { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+        .cam-view video { display: block; width: 100%; height: 100%; object-fit: contain; }
         .cam-guide { position: absolute; inset: 8px; border: 2px dashed rgba(255,255,255,.75); border-radius: 6px; pointer-events: none; display: flex; align-items: flex-start; }
         .cam-guide span { background: rgba(0,0,0,.55); color: #fff; font-size: var(--fs-sm); padding: 4px 8px; border-radius: 4px; margin: 4px; line-height: 1.4; }
         .ff-recording .cam-guide { border-color: #e53935; }
@@ -133,102 +81,145 @@
         .cam-left { position: absolute; left: 8px; bottom: 8px; background: rgba(183,28,28,.9); color: #fff; font-weight: bold; padding: 6px 10px; border-radius: 6px; }
         .cam-bar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-2); }
         .cam-bar button { min-height: 56px; font-size: 1.05rem; }
-        #cam-box #cam-rec { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
-        #cam-box #cam-rec.on { background: var(--c-text); border-color: var(--c-text); }
-        #cam-retake { width: 100%; margin-top: var(--sp-2); }
-        .cam-msg { margin: var(--sp-2) 0 0; font-weight: bold; color: var(--c-warn-text); }
+        .kit-lab #cam-box #cam-rec { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
+        .kit-lab #cam-box #cam-rec.on { background: var(--c-text); border-color: var(--c-text); }
+        #cam-retake { width: 100%; }
+        #cam-box { display: flex; flex-direction: column; }
+        .cam-msg { order: -1; margin: 0 0 var(--sp-2); font-weight: bold; color: var(--c-warn-text); line-height: 1.4; }   /* 지금 할 일은 카메라 화면 위에 */
         .cam-msg.ok { color: var(--c-ok-text); }
         .cam-msg:empty, .cam-info:empty { display: none; }
         .cam-info { margin: var(--sp-1) 0 0; }
+
+        /* ② 점 찍기: 좁은 화면은 안내 → 재기 · 시작 → 장면 → 합성 실행 → 설정 순서, 넓은 가로 화면은 장면 왼쪽 | 나머지 오른쪽 */
+        .ff-pick { display: grid; gap: var(--sp-2); grid-template-columns: minmax(0, 1fr); }
+        #status-msg { font-weight: bold; color: var(--c-warn-text); padding: 8px 10px; background: var(--c-warn-bg); border-left: 4px solid var(--c-warn-text); border-radius: 4px; line-height: 1.5; }
+        #status-msg.ff-warn-line { color: var(--c-danger); }
+        .ff-acts, .ff-finish { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+        .ff-acts[hidden], .ff-finish[hidden], #track-controls[hidden] { display: none; }
+        .ff-acts button, .ff-finish button { min-height: 48px; }
+        #calib-info { flex: 1 1 100%; font-size: var(--fs-sm); color: var(--c-muted); line-height: 1.5; }
+        #track-controls { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; background: var(--c-fill); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-ctl); }
         .control-group { display: flex; align-items: center; gap: var(--sp-2); font-weight: bold; flex-wrap: wrap; }
         .control-group input[type="number"] { width: 80px; padding: 6px; font-size: 15px; text-align: center; min-height: var(--tap); }
         .control-group input[type="range"] { cursor: pointer; }
-
-        #video-container { position: relative; display: block; margin: var(--sp-4) 0; width: 100%; }
-        canvas {
-            border: 2px solid var(--c-text);
-            border-radius: var(--r-ctl);
-            background-color: #fff;
-            width: 100%;
-            height: auto;
-            cursor: crosshair;
-            display: block;
-            touch-action: none;
+        #ff-val { min-height: 44px; font-size: 1rem; max-width: 100%; }
+        #tracking-info { color: var(--c-ok-text); font-weight: bold; padding: 6px 10px; background: var(--c-ok-bg); border-left: 4px solid var(--c-success); border-radius: 4px; display: none; }
+        .ff-stage { min-width: 0; }
+        #video-container { position: relative; display: block; width: 100%; }
+        /* 장면은 화면 높이 안에 다 보이게 (폭 = 남는 높이 × 장면의 가로세로 비, js 가 --ff-ar 를 적음) */
+        #canvas, #canvas-strobo {
+            border: 2px solid var(--c-text); border-radius: var(--r-ctl); background: #fff; display: block; margin: 0 auto;
+            width: min(100%, calc(max(240px, var(--ff-vh) - var(--ff-room, 190px) - var(--cs-band-h, 0px)) * var(--ff-ar, 1.3333))); height: auto;
         }
-
-        #status-msg {
-            font-size: 1.05em;
-            font-weight: bold;
-            color: var(--c-warn-text);
-            margin: var(--sp-4) 0;
-            padding: 10px;
-            background-color: var(--c-warn-bg);
-            border-left: 4px solid var(--c-warn-text);
-            border-radius: 4px;
+        #canvas { cursor: crosshair; touch-action: none; }
+        .frame-nav { margin: var(--sp-2) 0 0; display: flex; justify-content: center; gap: var(--sp-2); align-items: center; flex-wrap: wrap; background: var(--c-fill); padding: 6px; border-radius: var(--r-ctl); }
+        .frame-nav button { padding: 0 12px; }
+        .frame-nav input { width: 60px; padding: 6px; text-align: center; min-height: var(--tap); }
+        .frame-nav span, .frame-nav label { font-size: var(--fs-sm); font-weight: bold; }
+        @media (max-width: 520px) {
+            /* 폰: 윗줄 ⬅️ 이전 · 프레임 번호 · 다음 ➡️, 아랫줄 ↩️ 취소 · 🗑️ 초기화 (이전 · 다음이 다른 줄로 갈리지 않게) */
+            .frame-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); }
+            .frame-nav label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            .frame-nav button { padding: 0 6px; }
+            #btn-undo-point { grid-column: 1 / 3; }
+            #btn-clear-points { grid-column: 3 / 5; }
         }
-        .notice { font-size: 0.95em; color: var(--c-muted); margin-top: 10px; padding: 10px; background-color: var(--c-primary-soft); border-left: 4px solid var(--c-primary); border-radius: 4px; }
-        #tracking-info { font-size: 1em; color: var(--c-ok-text); font-weight: bold; margin-top: 10px; padding: 8px; background-color: var(--c-ok-bg); border-left: 4px solid var(--c-success); border-radius: 4px; display: none; }
-        #calib-info { font-size: var(--fs-sm); color: var(--c-muted); width: 100%; text-align: center; }
-
-        #strobo-container { display: none; width: 100%; margin-top: var(--sp-4); text-align: center; }
-        #strobo-container button { margin-top: 10px; }
-
-        .frame-nav { margin: 10px 0 15px 0; display: flex; justify-content: center; gap: var(--sp-2); align-items: center; flex-wrap: wrap; background-color: var(--c-fill); padding: 10px; border-radius: var(--r-ctl); font-size: 0.95em; }
-        .frame-nav button:not(.steps button):not(.cs-resp button) { padding: 6px 12px; font-size: 13px; min-width: 50px; }
-        .frame-nav input { width: 60px; padding: 6px; font-size: 13px; text-align: center; min-height: var(--tap); }
-        .frame-nav span { font-size: 13px; font-weight: bold; }
-
         /* 확대 보기 (모바일 길게 누르기) */
         .zoom-overlay { position: fixed; right: 16px; top: 80px; width: 220px; height: 220px; border: 2px solid var(--c-text); border-radius: 8px; background: #fff; z-index: 9999; box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
-        .zoom-overlay canvas { border: none; }
+        .zoom-overlay canvas { border: none; display: block; width: 100%; height: auto; }
 
-        /* 측정값 표 */
-        .table-wrap { max-height: 320px; overflow: auto; border: 1px solid var(--c-line); border-radius: var(--r-ctl); }
+        /* ③ 표 · 사진 */
+        .ff-table h3 { margin-top: 0; }
+        .table-wrap { max-height: max(200px, calc(var(--ff-vh) - 488px - var(--cs-band-h, 0px))); overflow: auto; border: 1px solid var(--c-line); border-radius: var(--r-ctl); }
         .table-wrap table.simple { border: none; }
         .table-wrap th { position: sticky; top: 0; }
         .table-wrap td, .table-wrap th { text-align: right; }
+        #strobo-container { display: none; text-align: center; }
+        .ff-strobo-head { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-2); }
+        .ff-strobo-head h3 { margin: 0 auto 0 0; }
 
-        /* 결과 단계: 그래프·맞춤 */
-        .chart-container { width: 100%; margin: var(--sp-4) auto 0; display: none; }
-        .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin-bottom: var(--sp-4); }
+        /* 6. 결과: 그래프 · 맞춤 왼쪽 | 회차 표 오른쪽 */
+        .ff-fit-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2); }
+        .ff-fit-head h2 { margin: 0; }
+        #view-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: 0; padding: 2px var(--sp-2) 2px var(--sp-3); flex: 1 1 auto; }
+        #view-bar button { min-height: 44px; margin-left: auto; }
+        #view-bar[hidden] { display: none; }
+        .ff-warn { font-weight: 700; }
+        .fit-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: var(--sp-2); margin: var(--sp-2) 0; }
+        .fit-result[hidden] { display: none; }
+        .fit-result div { background: var(--c-fill); border-radius: var(--r-ctl); padding: 4px var(--sp-2); line-height: 1.35; min-width: 0; }
+        .fit-result div:first-child { grid-column: 1 / -1; }
+        .fit-result small { display: block; color: var(--c-muted); font-size: .75rem; line-height: 1.25; }   /* 이름이 길면 두 줄로 (끝을 자르지 않음) */
+        .fit-result b { font-size: 1.1rem; }
+        .chart-container { width: 100%; display: none; }
+        .chart-container h3 { margin: var(--sp-2) 0 var(--sp-1); }
+        .chart-container canvas { display: block; width: 100%; border: 1px solid var(--c-line); border-radius: var(--r-ctl); }
+        #chart { height: 320px; }
+        #chart-x-t, #chart-y-t { height: 240px; }
+        #chart-y-x { height: 280px; }
+        .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
         .chart-grid > div { min-width: 0; }
-        .chart-container canvas { border: 1px solid var(--c-line); cursor: default; }
-        .fit-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--sp-2); margin: var(--sp-3) 0; }
-        .fit-result div { background: var(--c-fill); border-radius: var(--r-ctl); padding: var(--sp-2) var(--sp-3); }
-        .fit-result small { display: block; color: var(--c-muted); }
-        .fit-result b { font-size: 1.2rem; }
+        /* 회차가 아직 없으면 오른쪽 칸을 접어 그래프 카드가 온 폭을 씀 */
+        .kit-lab .lab-split:has(> .lab-side > #group-results[hidden]:only-child) { display: block; }
+        .kit-lab .lab-split > .lab-side:has(> #group-results[hidden]:only-child) { display: none; }
+        .ff-runs h3 { margin: 0 0 var(--sp-2); }
+        #group-mean:empty { display: none; }
+        .ff-runs .table-wrap { max-height: max(180px, calc(var(--ff-vh) - 560px - var(--cs-band-h, 0px))); }
+        @media (max-width: 999px) { .ff-runs .table-wrap { max-height: 320px; } }   /* 한 칸으로 쌓이는 화면: 회차 서너 줄이 보이게 */
+        #group-table tr.muted td { color: var(--c-muted); }
+        #group-table tr.on td { background: var(--c-primary-soft); }
+        #group-table td.acts { white-space: nowrap; }
+        #group-table td.acts button { margin: 2px; padding: 0 10px; }
+        #group-table th:first-child, #group-table td:first-child { min-width: 6.5em; }   /* 폰: 첫 칸 글자가 세로로 서지 않게 (표가 넓으면 표 안에서만 옆으로 밂) */
+        #group-table td { vertical-align: middle; }
+        #group-table th:nth-child(2), #group-table td:nth-child(2) { display: none; }   /* 종류는 회차 이름(1회 자유낙하)에 이미 있음 */
+        body[data-ff-mode="free-fall"] #group-table th:nth-child(7), body[data-ff-mode="free-fall"] #group-table td:nth-child(7) { display: none; }   /* 수평 속도는 2차원 운동에서만 */
+        .ff-val-tag { color: var(--c-primary); white-space: nowrap; }
+        .ff-val-tag.v2 { color: var(--c-success); }
+        .ff-pair { margin: 6px 0 0; padding: 6px 12px; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-card); line-height: 1.45; }
+        .ff-verdict.big { color: var(--c-success); font-weight: 700; }
+        .ff-verdict.small, .ff-verdict.more { color: var(--c-primary-dark); font-weight: 700; }
+        .ff-sent { margin: 6px 0; font-weight: 700; }
+        .ff-sent.ok { color: var(--c-success); }
+        .ff-sent.err { color: var(--c-danger); }
+        .ff-help > summary { cursor: pointer; color: var(--c-muted); font-size: var(--fs-sm); min-height: 32px; }
+        .ff-help .note { margin: var(--sp-1) 0; }
 
-        @media (max-width: 720px) {
-            body { padding: var(--sp-2); }
-            .container { padding: var(--sp-3); }
-            .controls, .slider-controls { padding: 10px; gap: var(--sp-2); }
-            canvas { border-width: 1px; }
-            .chart-grid { grid-template-columns: 1fr; }
+        /* 💻 좁은 창의 노트북: 탭 없이 QR 카드 → 측정값 표 차례로 */
+        html.device-laptop .ff-measure > nav.subtabs { display: none; }
+        html.device-laptop .ff-measure > .tab-panel { display: block !important; margin-bottom: var(--sp-3); }   /* [hidden] 규칙(lab-base.css)을 이김 */
+        html.device-laptop .ff-measure > .tab-panel:nth-of-type(2) { display: none !important; }   /* ② 점 찍기 칸 (nav 다음의 둘째 div) */
+        @media (min-width: 1000px) and (orientation: landscape) {
+            /* 넓은 가로 화면: 탭 안을 두 칸으로 */
+            html.device-tablet .ff-shoot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }   /* 태블릿만 QR 카드 | 카메라 (폰은 카메라만, 노트북은 QR 만) */
+            .ff-pick, #strobo-container { --ff-room: 357px; }   /* 장면 + 프레임 줄이 단추 줄 위에 다 보이게: 머리 · 단계 탭 · 작은 탭 · 프레임 줄 · 단추 줄을 뺀 높이 */
+            .ff-pick { grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); grid-template-rows: auto auto auto 1fr; align-items: start; }
+            .ff-pick > .ff-stage { grid-column: 1; grid-row: 1 / 5; }
+            .ff-pick > #status-msg, .ff-pick > .ff-acts, .ff-pick > .ff-finish, .ff-pick > #track-controls { grid-column: 2; }
+            .ff-out.has-strobo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+            #group-table td:first-child br { display: none; }   /* 누구 · 회차 이름 · ① ② 를 한 줄로 (줄 높이를 줄여 표에 더 많이 보이게) */
+            #group-table td:first-child small { margin: 0 6px; }
+            .fit-result { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* 값 네 개를 한 줄에 */
+            #chart { height: clamp(170px, calc(var(--ff-vh) - 590px - var(--cs-band-h, 0px)), 420px); }
+            #chart-x-t, #chart-y-t, #chart-y-x { height: clamp(170px, calc((var(--ff-vh) - 600px - var(--cs-band-h, 0px)) / 2), 260px); }
+            /* 💻 노트북(분석만): 탭 없이 QR 카드 | 측정값 표 */
+            html.device-laptop .ff-measure { display: grid; grid-template-columns: minmax(300px, 2fr) 3fr; gap: var(--sp-3); align-items: start; }
+            html.device-laptop .ff-measure > .tab-panel { margin-bottom: 0; }
         }
     </style>
 </head>
 <body>
-    <main class="container">
-        <h1>자유낙하 및 2차원 운동 분석</h1>
-        <div id="device-switch"></div>
-        <!-- 수업 참여 띠 (?c=수업코드 일 때만): js/class-share.js 가 채움 -->
-        <div id="class-bar-mount"></div>
-        <p class="note">웹앱에서 바로 찍은 장면에서 물체의 중심을 직접 골라 다중섬광사진을 만들고, 위치–시간 그래프로 운동을 분석합니다.</p>
+<!-- 실험 틀(js/kit/frame.js)이 머리 한 줄 · 단계 탭 · 이전/다음 단추 · 두 칸 배치를 그린다. 여기에는 일곱 단계와 그 안의 블록만 적는다 (docs/kit.md) -->
+<main data-lab="freefall">
+    <h1>🏀 자유낙하 · 2차원 운동 분석</h1>
+    <!-- 기기 고르기(폰 측정 · 노트북 분석, 태블릿은 둘 다): 틀이 머리 한 줄로 옮김 -->
+    <span id="device-switch" data-slot="status"></span>
 
-        <nav class="steps" role="tablist" aria-label="실험 단계">
-            <button role="tab" data-step="purpose"><b>1</b><span>목적</span></button>
-            <button role="tab" data-step="theory"><b>2</b><span>이론</span></button>
-            <button role="tab" data-step="materials"><b>3</b><span>준비물</span></button>
-            <button role="tab" data-step="procedure"><b>4</b><span>과정</span></button>
-            <button role="tab" data-step="data"><b>5</b><span>데이터</span></button>
-            <button role="tab" data-step="result"><b>6</b><span>결과</span></button>
-            <button role="tab" data-step="conclusion"><b>7</b><span>결론</span></button>
-        </nav>
-
-        <!-- ===== 1. 목적 ===== -->
-        <section class="step-panel" data-step="purpose" role="tabpanel">
+    <!-- ===== 1. 목적 ===== -->
+    <section data-step="purpose" data-split="even" hidden>
+        <div class="card" data-block="text" data-key="purpose" data-must>
             <h2>1. 목적</h2>
-            <p class="note">먼저 할 실험을 고르세요. 고른 실험은 이 브라우저에 기억됩니다.</p>
+            <p class="note">웹앱에서 바로 찍은 장면에서 물체의 중심을 직접 골라 다중섬광사진을 만들고, 위치–시간 그래프로 운동을 분석합니다. 먼저 할 실험을 고르세요. 고른 실험은 이 브라우저에 기억됩니다.</p>
             <nav class="seg pick mode-switch" aria-label="실험 종류 고르기">
                 <a href="#" role="button" class="tab-btn" data-tab="free-fall" aria-current="page"><span class="ic" aria-hidden="true">🏀</span>자유낙하<small>중력가속도 g 구하기</small></a>
                 <a href="#" role="button" class="tab-btn" data-tab="projectile"><span class="ic" aria-hidden="true">↗️</span>2차원 운동<small>수평으로 던진 물체</small></a>
@@ -239,12 +230,16 @@
             <div data-mode="projectile" data-lesson-answer="ff-purpose" hidden>
                 <p>수평으로 던진(또는 굴러 떨어진) 공의 운동을 찍어, 공의 위치를 <b>수평(x)</b>과 <b>수직(y)</b> 두 방향으로 나누어 분석한다. 수평 방향은 <b>속도가 일정한 운동(등속 운동)</b>, 수직 방향은 <b>가속도가 일정한 운동(등가속도 운동, 자유낙하와 같음)</b>임을 확인한다.</p>
             </div>
-            <div class="step-next"><button data-go="theory">다음: 2. 이론 →</button></div>
-        </section>
+        </div>
+        <div data-block="ask" data-key="problem" data-side="side"></div>
+    </section>
 
-        <!-- ===== 2. 이론 ===== -->
-        <section class="step-panel" data-step="theory" role="tabpanel" hidden>
+    <!-- ===== 2. 이론 ===== -->
+    <section data-step="theory" data-split="main-wide" hidden>
+        <div class="card" data-block="text" data-key="theory" data-must>
             <h2>2. 이론</h2>
+            <div class="ff-cols">
+            <div class="ff-topic">
             <h3>자유낙하</h3>
             <p>공기 저항을 무시하면 떨어지는 물체는 중력만 받아 일정한 가속도 g 로 빨라진다. 처음 속도가 0 이면 떨어진 거리 y 는</p>
             <div data-lesson-answer="ff-quad">
@@ -252,7 +247,8 @@
             <p>이다. 시간이 2배가 되면 떨어진 거리는 4배 — 거리는 시간의 제곱에 비례한다. 같은 시간 간격 Δt 마다 움직인 거리는 g·Δt² 씩 일정하게 늘어난다.</p>
             </div>
             <p data-lesson-answer="ff-fit">기록을 시작한 순간 이미 움직이고 있었다면 y = y₀ + v₀t + ½gt² 이 되므로, 측정값을 <b>2차 함수 y = a + bt + ct²</b> 로 맞추고 <b>g = 2c</b> 로 구한다.</p>
-
+            </div>
+            <div class="ff-topic">
             <h3>다중섬광사진</h3>
             <p>어두운 곳에서 일정한 시간 간격으로 섬광(플래시)을 터뜨리며 한 장에 여러 번 찍으면, 움직이는 물체의 위치가 한 사진에 여러 개 찍힌다. 이 페이지에서는 웹앱으로 바로 찍은 프레임을 겹쳐 같은 사진을 만든다.</p>
             <ul>
@@ -260,16 +256,21 @@
                 <li>합성할 때 각 자리에서 <b>더 어두운 색</b>을 남기므로, <b>밝은 배경 앞의 어두운 공</b>이 잘 보인다.</li>
                 <li>화면의 길이(픽셀)를 실제 길이로 바꾸려면 기준 길이가 필요하다: 실제 길이(mm) = 픽셀 수 × (mm/px).</li>
             </ul>
-
+            </div>
+            <div class="ff-topic">
             <h3>포물선 운동의 분해</h3>
             <p>수평으로 던진 공은 수평 방향으로는 힘을 받지 않고(공기 저항 무시), 수직 방향으로는 중력만 받는다. 두 방향의 운동은 서로 영향을 주지 않으므로 따로 볼 수 있다.</p>
             <p class="formula">수평: x = vₓ t  (속도 일정 → x–t 그래프는 직선)<br>수직: y = v_y0 t − ½ g t²  (위쪽 +, y–t 그래프는 포물선)</p>
             <p>두 식에서 t 를 없애면 궤적 y–x 도 포물선이 된다.</p>
-            <div class="step-next"><button class="prev" data-go="purpose">← 1. 목적</button><button data-go="materials">다음: 3. 준비물 →</button></div>
-        </section>
+            </div>
+            </div>
+        </div>
+        <div data-block="ask" data-key="hypothesis" data-side="side"></div>
+    </section>
 
-        <!-- ===== 3. 준비물 ===== -->
-        <section class="step-panel" data-step="materials" role="tabpanel" hidden>
+    <!-- ===== 3. 준비물 ===== -->
+    <section data-step="materials" hidden>
+        <div class="card" data-block="text" data-key="things" data-must>
             <h2>3. 준비물</h2>
             <table class="simple">
                 <thead><tr><th>준비물</th><th>설명</th></tr></thead>
@@ -284,71 +285,61 @@
                 </tbody>
             </table>
             <div class="box warn">영상 파일은 올리지 않는다. 5. 데이터의 📷 찍기로만 찍는다 (찍은 장면은 폰 메모리에만 있고, 페이지를 떠나면 사라진다).</div>
-            <div class="step-next"><button class="prev" data-go="theory">← 2. 이론</button><button data-go="procedure">다음: 4. 과정 →</button></div>
-        </section>
+        </div>
+    </section>
 
-        <!-- ===== 4. 과정 ===== -->
-        <section class="step-panel" data-step="procedure" role="tabpanel" hidden>
-    <div data-rai-slot="design"></div>
+    <!-- ===== 4. 과정 ===== -->
+    <section data-step="procedure" data-split="even" hidden>
+        <!-- 변인 카드(바꿀 것 · 재는 것 · 같게 둘 것 · 예상): js/report-ai.js 가 채움 -->
+        <div data-block="vars" data-key="vars"></div>
+        <div class="card" data-block="text" data-key="order" data-side="side" data-must data-subtabs="과정 나눠 보기">
             <h2>4. 과정</h2>
-            <h3>① 촬영하기</h3>
+            <h3 data-subtab="① 촬영 준비">① 촬영하기</h3>
             <ol>
                 <li>휴대폰을 삼각대에 고정하고, 화면이 운동하는 면과 나란하도록(정면에서) 놓는다.</li>
                 <li>자를 공이 움직일 자리와 같은 거리에 세워 화면에 함께 찍히게 한다.</li>
                 <li data-mode="free-fall">공을 가만히 놓아 떨어뜨리고, 공이 화면 위에서 아래까지 지나가도록 찍는다.</li>
                 <li data-mode="projectile" hidden>공을 책상 끝에서 수평으로 굴려 떨어뜨리고, 떨어지는 포물선 전체가 화면에 들어오게 찍는다.</li>
             </ol>
-            <h3>② 웹앱으로 찍기</h3>
+            <h3 data-subtab="② 찍기">② 웹앱으로 찍기</h3>
             <ol>
                 <li>5. 데이터에서 <b>📷 카메라 켜기</b>를 누르고, 화면에 자와 공이 지나갈 길 전체가 보이게 맞춘다.</li>
                 <li><b>🔒 노출 고정</b>을 누른다 (밝기가 바뀌지 않고, 움직이는 공이 덜 번지게 짧은 노출로 맞춘다).</li>
                 <li><b>● 녹화</b>를 누르고 공을 놓는다. 공이 바닥에 닿으면 바로 <b>■ 멈춤</b> (최대 5 초). 잘못 찍었으면 <b>🔁 다시 찍기</b>.</li>
             </ol>
-            <h3>③ 기준 길이 정하기</h3>
+            <h3 data-subtab="③ 기준 길이">③ 기준 길이 정하기</h3>
             <ol>
                 <li><b>30 cm 자</b>를 공이 떨어지는 길 <b>바로 옆</b>, 공과 <b>같은 거리</b>(같은 면)에 세워 함께 찍는다. 기본값은 300 mm 이다 — 다른 자를 쓰면 '자 실제 길이'를 바꾼다.</li>
                 <li>'📏 기준 길이 재기'를 누르고 화면에서 자의 <b>0 눈금과 30 cm 눈금</b>을 차례로 누르면 mm/px 값이 자동으로 들어간다. (직접 숫자로 넣어도 된다.)</li>
             </ol>
-            <h3>④ 점 찍기</h3>
+            <h3 data-subtab="④ 점 찍기">④ 점 찍기</h3>
             <ol>
                 <li>'수동 선택 시작'을 누르고 프레임마다 물체 중심을 누른다. 누르면 다음 프레임으로 넘어간다.</li>
                 <li>모바일에서는 길게 눌러 확대 화면을 보며 손가락을 움직인 뒤 떼면 그 자리가 선택된다. 화면을 좌우로 밀면 프레임을 넘긴다.</li>
                 <li>잘못 찍었으면 '↩️ 취소'(마지막 점) 또는 '🗑️ 초기화'(모든 점)를 누른다. 같은 프레임을 다시 누르면 그 점을 바꾼다.</li>
                 <li>점을 다 찍으면 '✓ 합성 실행'을 눌러 다중섬광사진을 만들고, 6. 결과에서 그래프와 맞춤 결과를 본다. 'CSV 다운로드'로 측정값을 받을 수 있다.</li>
             </ol>
+            <h3 data-subtab="📱 폰으로">📱 폰으로 찍고 노트북 · 태블릿에서 분석하기</h3>
             <p class="note cs-show-solo"><b>폰으로 찍고 노트북에서 분석하기:</b> 노트북 5. 데이터 맨 위 <b>📱 폰으로 측정해 보내기</b> QR 을 폰으로 찍는다. 폰에서 📷 찍고 점을 찍어 '✓ 합성 실행' → 보낼 회차를 골라 📤 보내면, 노트북 6. 결과의 '📱 폰에서 받은 결과'에 들어온다(📈 보기로 그래프·g).</p>
             <p class="note cs-hide-solo"><b>폰으로 찍고 노트북·태블릿에서 분석하기:</b> 노트북·태블릿 5. 데이터의 👥 조 공유에서 조 코드를 정하고 <b>📱 폰으로 측정하기</b>를 눌러 나온 QR 을 폰으로 찍는다. 폰에서 📷 찍고 점을 찍어 '✓ 합성 실행' → 보낼 회차를 골라 📤 보내면, 노트북·태블릿 6. 결과의 '조 결과 모아 보기'에 📱 폰 회차가 ①·② 표시와 함께 들어온다(📈 보기로 그래프·g).</p>
-            <div class="step-next"><button class="prev" data-go="materials">← 3. 준비물</button><button data-go="data">다음: 5. 데이터 →</button></div>
-        </section>
+        </div>
+    </section>
 
-        <!-- ===== 5. 데이터 ===== -->
-        <section class="step-panel" data-step="data" role="tabpanel" hidden>
-            <h2>5. 데이터 <small class="note" id="data-mode-label">(자유낙하)</small></h2>
-            <!-- 💻 노트북·PC: 측정(영상 찍기·점 찍기)은 폰에서 — 폰 측정 · 노트북 분석 이원화 (AGENTS.md UI 규칙) -->
-            <div id="phone-card" class="hide-on-phone"></div>
-            <p class="box show-on-tablet ff-tab-note" id="tablet-note">📱 <b>폰으로 찍기</b>: 위 QR 을 조의 폰으로 찍어 폰에서 📷 찍고 점을 찍어 보내면, 이 태블릿 아래 표와 6. 결과에 저절로 들어와요. 이 태블릿으로 직접 찍어도 돼요(아래).</p>
-            <!-- 👥 조 공유 (구글 로그인 없이 조 코드로 사이트 저장소에 보내기·같은 조 노트북에서 불러오기): js/class-share.js 가 채움 -->
-            <div id="share-mount"></div>
-
-            <!-- 📱 폰으로 연 화면에만 보이는 안내 (노트북의 '📱 폰으로 측정하기' QR) -->
-            <div class="box phone-only">
-                <b>📱 폰에서 하는 순서</b>
-                <ol>
-                    <li>아래 <b>📷 카메라 켜기</b> → <b>🔒 노출 고정</b> → <b>● 녹화</b>, 공을 놓고 바닥에 닿으면 <b>■ 멈춤</b>.</li>
-                    <li>📏 기준 길이 재기: 30 cm 자의 0 눈금과 30 cm 눈금을 차례로 누른다.</li>
-                    <li>'수동 선택 시작' → 프레임마다 공 중심을 손가락으로 누른다. 정확히 하려면 <b>길게 누른 채 움직여</b> 확대 화면을 보고 손을 뗀다.</li>
-                    <li>'✓ 합성 실행'을 누르면 회차 하나가 생긴다. 🔁 다시 찍어 여러 번 해도 된다.</li>
-                    <li>맨 위 📱 띠에서 보낼 회차를 골라 <b>📤 고른 회차 보내기</b> → 노트북 6. 결과에 들어간다. (장면은 보내지 않고 찍은 점·기준 길이·실제 fps·프레임 시각만 보냄)</li>
-                </ol>
+    <!-- ===== 5. 데이터 ===== -->
+    <section data-step="data" hidden>
+        <!-- 📱 노트북의 QR 로 연 폰 화면에만 보이는 안내 (눌러서 펼침: 카메라가 첫 화면에 보이게) -->
+        <!-- 측정: 작은 탭 ① 찍기 → ② 점 찍기 → ③ 표 · 사진 (찍으면 ②, 합성하면 ③ 으로 저절로 넘어감).
+             💻 노트북 · PC 는 분석만 — 탭 없이 QR 카드와 측정값 표 (폰 측정 · 노트북 분석, AGENTS.md 화면 방식) -->
+        <div class="ff-measure" data-block="tool" data-key="measure" data-must data-subtabs="측정 나눠 보기">
+        <div class="ff-shoot" data-subtab="① 찍기">
+            <div class="card ff-qr hide-on-phone">
+                <div id="phone-card"></div>
+                <p class="note show-on-tablet ff-tab-note" id="tablet-note">📱 <b>폰으로 찍기</b>: 이 QR 을 조의 폰으로 찍어 폰에서 📷 찍고 점을 찍어 보내면, 이 태블릿의 ③ 표 · 사진과 6. 결과에 저절로 들어와요. 이 태블릿으로 직접 찍어도 돼요(📷 카메라 켜기).</p>
+                <p class="note show-on-laptop" id="laptop-note">💻 이 노트북에서는 <b>분석만</b> 합니다. 이 QR 을 폰으로 찍어 폰에서 📷 찍고 점을 찍은 뒤, 보낼 회차를 골라 📤 보내면 측정값 표와 6. 결과에 들어옵니다.
+                    카메라가 있는 이 기기로 직접 찍으려면 맨 위 '이 기기'를 <b>태블릿</b>으로 바꾸세요.</p>
             </div>
-
-            <p class="box show-on-laptop" id="laptop-note">💻 이 노트북에서는 <b>분석만</b> 합니다. 위 QR 을 폰으로 찍어 폰에서 📷 찍고 점을 찍은 뒤, 보낼 회차를 골라 📤 보내면 아래 표와 6. 결과에 들어옵니다.
-                카메라가 있는 이 기기로 직접 찍으려면 맨 위 '이 기기'를 <b>태블릿</b>으로 바꾸세요.</p>
-
-            <!-- 측정 (폰·태블릿) -->
-            <div class="hide-on-laptop">
             <!-- 📷 웹앱 안에서 바로 찍기 (js/free-fall-camera.js) — 영상 파일 올리기는 없음 -->
-            <div id="cam-box" class="cam-box">
+            <div id="cam-box" class="card cam-box hide-on-laptop">
                 <div id="cam-start">
                     <ul class="cam-tips">
                         <li>📐 폰을 <b>삼각대·책</b>에 기대어 움직이지 않게 고정해요.</li>
@@ -375,120 +366,123 @@
                 <p id="cam-msg" class="cam-msg" aria-live="polite"></p>
                 <p id="cam-info" class="note cam-info"></p>
             </div>
+            <!-- 📱 폰에서 하는 순서: 카메라가 첫 화면에 오게 카메라 카드 아래에 (접혀 있음) -->
+            <details class="box phone-only ff-phone-steps">
+                <summary>📱 폰에서 하는 순서 (눌러서 보기)</summary>
+                <ol>
+                    <li>위 <b>📷 카메라 켜기</b> → <b>🔒 노출 고정</b> → <b>● 녹화</b>, 공을 놓고 바닥에 닿으면 <b>■ 멈춤</b>.</li>
+                    <li>📏 기준 길이 재기: 30 cm 자의 0 눈금과 30 cm 눈금을 차례로 누른다.</li>
+                    <li>'수동 선택 시작' → 프레임마다 공 중심을 손가락으로 누른다. 정확히 하려면 <b>길게 누른 채 움직여</b> 확대 화면을 보고 손을 뗀다.</li>
+                    <li>'✓ 합성 실행'을 누르면 회차 하나가 생긴다. 🔁 다시 찍어 여러 번 해도 된다.</li>
+                    <li><b>③ 사진 · 보내기</b>에서 보낼 회차를 골라 <b>📤 고른 회차 보내기</b> → 노트북 6. 결과에 들어간다. (장면은 보내지 않고 찍은 점·기준 길이·실제 fps·프레임 시각만 보냄)</li>
+                </ol>
+            </details>
+        </div>
 
-            <!-- 가로 넓은 화면(태블릿 가로): 장면(점 찍기) 왼쪽 | 단계 안내·기준 길이·단추 오른쪽 (css/lab-base.css .lab-split) -->
-            <div class="lab-split main-wide"><div class="lab-side">
-            <div id="status-msg">1단계: 📷 카메라 켜기 → 🔒 노출 고정 → ● 녹화 → 공을 떨어뜨리고 ■ 멈춤.</div>
-
-            <!-- 프레임 간격·기준 길이·물체 선택 -->
-            <div class="slider-controls" id="track-controls" style="display:none;">
-                <div class="control-group">
-                    <label for="step-slider">다중섬광 프레임 간격:</label>
-                    <input type="range" id="step-slider" min="1" max="15" value="2">
-                    <span id="step-val">2</span>
+        <div class="card ff-pick hide-on-laptop" data-subtab="② 점 찍기">
+            <div id="status-msg">1단계: ① 찍기에서 📷 카메라 켜기 → 🔒 노출 고정 → ● 녹화 → 공을 떨어뜨리고 ■ 멈춤.</div>
+            <!-- 장면이 있을 때만: 기준 길이 재기 · 점 찍기 시작 -->
+            <div class="ff-acts ff-tools" hidden>
+                <button id="btn-calibrate" type="button" class="secondary">📏 기준 길이 재기</button>
+                <button id="btn-manual-track" type="button">수동 선택 시작</button>
+                <div id="calib-info">📏 기준 길이 재기 → 30 cm 자의 0 눈금과 30 cm 눈금을 차례로 눌러요. 재지 않으면 1 px = 1 mm 로 계산합니다.</div>
+            </div>
+            <div class="ff-stage">
+                <div id="video-container">
+                    <canvas id="canvas" width="640" height="480"></canvas>
+                    <div class="zoom-overlay" id="zoom-overlay" style="display:none;">
+                        <canvas id="zoom-canvas" width="220" height="220"></canvas>
+                    </div>
                 </div>
+                <!-- 프레임 넘기기 · 찍은 점 되돌리기 (장면 바로 아래) -->
+                <div class="frame-nav" id="frame-nav-controls" style="display:none;">
+                    <button id="btn-prev-frame" type="button" class="secondary">⬅️ 이전</button>
+                    <div>
+                        <label for="frame-input">프레임:</label>
+                        <input type="number" id="frame-input" value="1" min="1">
+                    </div>
+                    <span id="frame-total">/ 0</span>
+                    <button id="btn-next-frame" type="button" class="secondary">다음 ➡️</button>
+                    <button id="btn-undo-point" type="button" class="secondary">↩️ 취소</button>
+                    <button id="btn-clear-points" type="button">🗑️ 초기화</button>
+                </div>
+            </div>
+            <!-- 점을 다 찍은 뒤: 이 회차는 ① · ② → ✓ 합성 실행 -->
+            <div class="ff-finish ff-tools" hidden>
+                <div class="control-group ff-val-row">
+                    <label for="ff-val">이 회차는 <span id="ff-val-name"></span>:</label>
+                    <select id="ff-val" onchange="this.dataset.touched='1'"></select>
+                </div>
+                <div id="tracking-info">선택된 점: <span id="selected-count">0</span>개</div>
+                <button id="btn-strobo" type="button">✓ 합성 실행</button>
+            </div>
+            <!-- 기준 길이 · 다중섬광 간격 -->
+            <div class="ff-tools" id="track-controls" hidden>
                 <div class="control-group">
                     <label for="ref-length-mm">자 실제 길이:</label>
                     <input type="number" id="ref-length-mm" value="300" step="1" min="1">
                     <span>mm</span>
-                    <button id="btn-calibrate" type="button">📏 기준 길이 재기</button>
                 </div>
                 <div class="control-group">
                     <label for="pixel-to-mm">픽셀→실제 길이:</label>
                     <input type="number" id="pixel-to-mm" value="1" step="0.01" min="0.01">
                     <span>mm/px</span>
                 </div>
-                <div id="calib-info">📏 기준 길이 재기 → 30 cm 자의 0 눈금과 30 cm 눈금을 차례로 눌러요. 재지 않으면 1 px = 1 mm 로 계산합니다.</div>
-                <div class="control-group ff-val-row">
-                    <label for="ff-val">이 회차는 <span id="ff-val-name"></span>:</label>
-                    <select id="ff-val" onchange="this.dataset.touched='1'"></select>
-                </div>
-                <button id="btn-manual-track">수동 선택 시작</button>
-                <button id="btn-strobo" style="background-color: var(--c-success);">✓ 합성 실행</button>
-                <button id="btn-csv" style="display:none; background-color: var(--c-success);">📊 CSV 다운로드</button>
-            </div>
-
-            <div id="tracking-info">선택된 점: <span id="selected-count">0</span>개</div>
-            <div class="notice">※ 캔버스 위의 물체 중심을 클릭하여 선택하세요. 모바일에서는 길게 눌러 확대 선택이 가능합니다.</div>
-            </div><div class="lab-main">
-
-            <!-- 비디오 및 캔버스 -->
-            <div id="video-container">
-                <canvas id="canvas" width="640" height="480"></canvas>
-                <div class="zoom-overlay" id="zoom-overlay" style="display:none;">
-                    <canvas id="zoom-canvas" width="220" height="220"></canvas>
+                <div class="control-group">
+                    <label for="step-slider">다중섬광 프레임 간격:</label>
+                    <input type="range" id="step-slider" min="1" max="15" value="2">
+                    <span id="step-val">2</span>
                 </div>
             </div>
+        </div>
 
-            <!-- 프레임 네비게이션 (canvas 바로 아래) -->
-            <div class="frame-nav" id="frame-nav-controls" style="display:none;">
-                <button id="btn-prev-frame">⬅️ 이전</button>
-                <div>
-                    <label for="frame-input">프레임:</label>
-                    <input type="number" id="frame-input" value="1" min="1">
-                </div>
-                <span id="frame-total">/ 0</span>
-                <button id="btn-next-frame">다음 ➡️</button>
-                <button id="btn-undo-point">↩️ 취소</button>
-                <button id="btn-clear-points">🗑️ 초기화</button>
-            </div>
-            </div></div>
-
-            <!-- 측정값 표 -->
-            </div>
-
-            <h3>측정값 표</h3>
-            <p class="note" id="table-note">t 는 첫 프레임부터 지난 시간, x·y 는 화면 왼쪽 위를 원점으로 한 위치(아래가 +)입니다.</p>
-            <div class="table-wrap">
-                <table class="simple" id="data-table">
-                    <thead><tr><th>번호</th><th>t (s)</th><th>x (mm)</th><th>y (mm)</th></tr></thead>
-                    <tbody id="data-table-body"><tr><td colspan="4" style="text-align:center">아직 찍은 점이 없습니다.</td></tr></tbody>
-                </table>
-            </div>
-
+        <div class="ff-out" data-subtab="③ 표 · 사진">
             <!-- 합성된 다중섬광사진 -->
-            <div id="strobo-container" class="hide-on-laptop">
-                <h2>합성된 다중섬광사진</h2>
+            <div id="strobo-container" class="card hide-on-laptop">
+                <div class="ff-strobo-head">
+                    <h3>합성된 다중섬광사진</h3>
+                    <button id="btn-download-strobo" type="button">🖼️ 사진 다운로드</button>
+                    <button id="btn-go-result" type="button" data-go="result">📈 6. 결과 보기 →</button>
+                </div>
                 <canvas id="canvas-strobo"></canvas>
-                <button id="btn-download-strobo" style="background-color: var(--c-info);">🖼️ 사진 다운로드</button>
-                <button id="btn-go-result" data-go="result">📈 6. 결과에서 그래프 보기 →</button>
             </div>
+            <!-- 측정값 표 -->
+            <div class="card ff-table">
+                <h3>측정값 표 <small class="note" id="data-mode-label">(자유낙하)</small></h3>
+                <p class="note" id="table-note">t 는 첫 프레임부터 지난 시간, x·y 는 화면 왼쪽 위를 원점으로 한 위치(아래가 +)입니다.</p>
+                <div class="table-wrap">
+                    <table class="simple" id="data-table">
+                        <thead><tr><th>번호</th><th>t (s)</th><th>x (mm)</th><th>y (mm)</th></tr></thead>
+                        <tbody id="data-table-body"><tr><td colspan="4" style="text-align:center">아직 찍은 점이 없습니다.</td></tr></tbody>
+                    </table>
+                </div>
+                <button id="btn-csv" type="button" style="display:none; margin-top: var(--sp-2);">📊 CSV 다운로드</button>
+            </div>
+            <!-- 👥 조 공유 (구글 로그인 없이 조 코드로 사이트 저장소에 보내기 · 같은 조 노트북에서 불러오기): js/class-share.js 가 채움.
+                 찍는 화면(① · ②)이 길어지지 않게 ③ 안에 둠 -->
+            <div id="share-mount"></div>
+        </div>
+        </div>
+    </section>
 
-            <div class="step-next"><button class="prev" data-go="procedure">← 4. 과정</button><button data-go="result">다음: 6. 결과 →</button></div>
-        </section>
-
-        <!-- ===== 6. 결과 ===== -->
-        <section class="step-panel" data-step="result" role="tabpanel" hidden>
-    <div data-rai-compare="design"></div>
-            <h2>6. 결과</h2>
+    <!-- ===== 6. 결과 ===== -->
+    <section data-step="result" data-split="even" hidden>
+        <div data-block="compare" data-key="compare" data-side="wide"></div>
+        <!-- 그래프 · 맞춤 결과 -->
+        <div class="card ff-fit" data-block="tool" data-key="fit" data-must>
+            <div class="ff-fit-head">
+                <h2>6. 결과</h2>
+                <!-- 📈 보기로 다른 회차(내 예전 회차·📥 받은 회차)를 띄웠을 때 -->
+                <div id="view-bar" class="box" hidden>
+                    <span>📈 보는 회차: <b id="view-who"></b></span>
+                    <button type="button" id="btn-view-mine" class="secondary">지금 찍은 점으로 돌아가기</button>
+                </div>
+            </div>
             <p class="box phone-only">📱 분석은 노트북의 6. 결과에서 합니다(보낸 회차가 그쪽에 들어가요). 여기서는 확인만 해도 됩니다.</p>
             <p class="box" id="result-empty">아직 결과가 없습니다. 5. 데이터에서 점을 찍고 '✓ 합성 실행'을 누르세요.</p>
-
-            <!-- 📈 보기로 다른 회차(내 예전 회차·📥 받은 회차)를 띄웠을 때 -->
-            <div id="view-bar" class="box" hidden>
-                <span>📈 보는 회차: <b id="view-who"></b></span>
-                <button type="button" id="btn-view-mine">지금 찍은 점으로 돌아가기</button>
-            </div>
             <p id="ff-warn" class="box warn ff-warn" role="alert" hidden></p>
             <div id="fit-result" class="fit-result" hidden></div>
             <p class="note" id="fit-note" hidden></p>
-
-            <!-- 👥 조 결과 모아 보기: 내 결과 + 같은 조 다른 노트북에서 불러온 결과(📥) -->
-            <div id="group-results" class="box" hidden>
-                <h3 class="cs-hide-solo">👥 조 결과 모아 보기</h3><h3 class="cs-show-solo">📱 폰에서 받은 결과 모아 보기</h3>
-                <p class="note cs-show-solo">📱 는 폰에서 보낸 회차입니다(그래프에는 첫 점을 맞춰 점선으로 겹칩니다). <b>📈 보기</b>를 누르면 그 회차로 그래프와 g 를 다시 계산합니다.</p>
-                <p class="note cs-hide-solo">한 번 찍은 장면을 '✓ 합성 실행'하면 회차 하나가 생깁니다(다시 누르면 그 회차를 고침). 5. 데이터의 👥 조 공유에서 📤 보내면 사이트 저장소와 같은 조 노트북에 갑니다. 📥 는 같은 조 다른 노트북·📱 폰에서 불러온 회차입니다(그래프에는 첫 점을 맞춰 점선으로 겹칩니다). <b>📈 보기</b>를 누르면 그 회차로 그래프와 g 를 다시 계산합니다 — 폰에서 점을 찍어 보낸 회차도 노트북에서 이렇게 분석합니다.</p>
-                <div class="table-wrap">
-                    <table class="simple" id="group-table">
-                        <thead><tr><th>누구</th><th>종류</th><th>점</th><th>g (m/s²)</th><th>오차 (%)</th><th>R²</th><th>vₓ (m/s)</th><th></th></tr></thead>
-                        <tbody id="group-table-body"></tbody>
-                    </table>
-                </div>
-                <p class="note" id="group-mean"></p>
-                <p class="ff-pair" id="group-pair" hidden></p>
-                <p class="ff-sent" id="ff-sent" hidden></p>
-            </div>
-
             <!-- 자유낙하 그래프 -->
             <div class="chart-container" id="chart-wrapper">
                 <h3 id="chart-title">자유낙하 t-y 그래프</h3>
@@ -513,14 +507,33 @@
                     <canvas id="chart-y-x"></canvas>
                 </div>
             </div>
-            <div class="step-next"><button class="prev" data-go="data">← 5. 데이터</button><button data-go="conclusion">다음: 7. 결론 →</button></div>
-        </section>
+        </div>
+        <!-- 👥 조 결과 모아 보기: 내 결과 + 같은 조 다른 노트북에서 불러온 결과(📥) -->
+        <div id="group-results" class="card ff-runs" data-block="tool" data-key="runs" data-side="side" hidden>
+            <h3 class="cs-hide-solo">👥 조 결과 모아 보기</h3><h3 class="cs-show-solo">📱 폰에서 받은 결과 모아 보기</h3>
+            <div class="table-wrap">
+                <table class="simple" id="group-table">
+                    <thead><tr><th>누구</th><th>종류</th><th>점</th><th>g (m/s²)</th><th>오차 (%)</th><th>R²</th><th>vₓ (m/s)</th><th></th></tr></thead>
+                    <tbody id="group-table-body"></tbody>
+                </table>
+            </div>
+            <p class="note" id="group-mean"></p>
+            <p class="ff-pair" id="group-pair" hidden></p>
+            <p class="ff-sent" id="ff-sent" hidden></p>
+            <details class="ff-help">
+                <summary>이 표 보는 법</summary>
+                <p class="note cs-show-solo">📱 는 폰에서 보낸 회차입니다(그래프에는 첫 점을 맞춰 점선으로 겹칩니다). <b>📈 보기</b>를 누르면 그 회차로 그래프와 g 를 다시 계산합니다.</p>
+                <p class="note cs-hide-solo">한 번 찍은 장면을 '✓ 합성 실행'하면 회차 하나가 생깁니다(다시 누르면 그 회차를 고침). 5. 데이터의 👥 조 공유에서 📤 보내면 사이트 저장소와 같은 조 노트북에 갑니다. 📥 는 같은 조 다른 노트북·📱 폰에서 불러온 회차입니다(그래프에는 첫 점을 맞춰 점선으로 겹칩니다). <b>📈 보기</b>를 누르면 그 회차로 그래프와 g 를 다시 계산합니다 — 폰에서 점을 찍어 보낸 회차도 노트북에서 이렇게 분석합니다.</p>
+            </details>
+        </div>
+    </section>
 
-        <!-- ===== 7. 결론 ===== -->
-        <section class="step-panel" data-step="conclusion" role="tabpanel" hidden>
-    <div data-rai-compare="design"></div>
+    <!-- ===== 7. 결론 ===== -->
+    <section data-step="conclusion" data-split="main-wide side-first" hidden>
+        <div class="card" data-block="text" data-key="review" data-side="side" data-subtabs="결론 나눠 보기">
             <h2>7. 결론</h2>
-            <h3>분석 질문</h3>
+            <h3 data-subtab="분석 질문">분석 질문</h3>
+            <div data-rai-compare="design"></div>
             <ol data-mode="free-fall">
                 <li>t–y 그래프는 직선인가, 포물선인가? 그 모양이 뜻하는 운동은 무엇인가?</li>
                 <li>2차 함수 맞춤으로 구한 g 는 얼마인가? 9.8 m/s² 와 비교한 오차율 (|측정값 − 9.8| ÷ 9.8 × 100 %)는?</li>
@@ -535,7 +548,7 @@
                 <li>같은 높이에서 가만히 떨어뜨린 공과 수평으로 던진 공은 어느 것이 먼저 바닥에 닿을까? 그 까닭을 수직 방향 운동으로 설명해 보자.</li>
                 <li>Y-X 궤적이 포물선이 되는 까닭을 두 방향의 식으로 설명해 보자.</li>
             </ol>
-            <h3>오차 원인 점검</h3>
+            <h3 data-subtab="오차 원인 점검">오차 원인 점검</h3>
             <ul class="checklist">
                 <li>자를 공이 움직이는 면과 같은 거리에 두었는가? (거리가 다르면 원근 때문에 mm/px 가 달라진다)</li>
                 <li>휴대폰이 기울지 않고 운동 면을 정면으로 보았는가? 화면 가장자리의 렌즈 휘어짐은 없는가?</li>
@@ -545,22 +558,25 @@
                 <li>공기 저항이 큰 가벼운 공(풍선·종이공 등)을 쓰지는 않았는가?</li>
                 <li>삼각대가 흔들리거나 촬영 중 화면이 움직이지 않았는가?</li>
             </ul>
-            <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
-            <div id="report-ai"></div>
-            <div class="step-next"><button class="prev" data-go="result">← 6. 결과</button><button data-go="purpose">처음으로: 1. 목적</button></div>
-        </section>
-    </main>
+        </div>
+        <div data-block="ask" data-key="verdict" data-side="main"></div>
+        <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
+        <div data-block="report" data-key="report" data-side="main" id="report-ai"></div>
+    </section>
+</main>
 
-    <!-- 조 공유: 사이트 저장소(Firestore, js/lab-store.js, 링크의 ?s= 가 있으면 그 공간). 구글 로그인 없음 -->
-    <script src="../js/pendulum-config.js"></script>
-    <script src="../js/pendulum-cloud.js"></script><script src="../js/lab-store.js"></script>
-    <script src="../js/class-cloud.js"></script>
-    <script src="../js/class-share.js"></script>
-    <script src="../js/accelerometer-share.js"></script>
-    <script src="../js/free-fall-camera.js"></script>
-    <script src="../js/free-fall-manual.js" defer></script>
-<link rel="stylesheet" href="../css/report-ai.css">
+<!-- 조 공유: 사이트 저장소(Firestore, js/lab-store.js, 링크의 ?s= 가 있으면 그 공간). 구글 로그인 없음 -->
+<script src="../js/pendulum-config.js"></script>
+<script src="../js/pendulum-cloud.js"></script><script src="../js/lab-store.js"></script>
+<script src="../js/class-cloud.js"></script>
+<script src="../js/class-share.js"></script>
+<script src="../js/accelerometer-share.js"></script>
+<script src="../js/free-fall-camera.js"></script>
 <script src="../js/report-ai.js"></script>
-<script>document.addEventListener('DOMContentLoaded', function () { ReportAI.init({ exp: 'freefall', mount: '#report-ai', vars: {vars:[{key:"ball",name:"공의 질량 (공 종류)"},{key:"height",name:"떨어뜨리는 높이"},{key:"cam",name:"카메라 거리·각도"},{key:"scale",name:"기준 길이 (자)"}],choose:["ball","height"],measure:"그래프에서 구한 중력 가속도 g",predictQ:"— {var}을(를) 늘리면 구한 g 는?",predict:[{key:"up",label:"커진다"},{key:"down",label:"작아진다"},{key:"same",label:"거의 같다"},{key:"unknown",label:"잘 모르겠다"}]}, contextFrom: '#fit-result, #group-results' }); });</script>
+<!-- 공통 부품 · 실험 틀 · 기본 블록 (docs/kit.md) -->
+<script src="../js/kit/popup.js"></script>
+<script src="../js/kit/frame.js"></script>
+<script src="../js/kit/blocks.js"></script>
+<script src="../js/free-fall-manual.js"></script>
 </body>
 </html>

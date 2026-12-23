@@ -103,10 +103,16 @@ const FAKE_CAM = o => {
         const centers = pg => pg.evaluate(() => frames.map(f => { const d = f.img.data, w = f.img.width; let sx = 0, sy = 0, n = 0;
             for (let i = 0; i < d.length; i += 4) if (d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60) { const p = i / 4; sx += p % w; sy += Math.floor(p / w); n++; }
             return n > 20 ? { x: sx / n, y: sy / n } : null; }));
+        // 5 데이터의 작은 탭 열기 (2026-12-23 틀로 옮긴 뒤): 1 = ① 찍기, 2 = ② 점 찍기, 3 = ③ 표 · 사진(QR 로 연 폰은 ③ 사진 · 보내기). 탭이 없는 화면에서는 아무 일도 없음
+        const openTab = async (pg, n) => {
+            await pg.evaluate(k => { const b = document.querySelectorAll('.ff-measure > nav.subtabs button')[k - 1]; if (b && b.getAttribute('aria-selected') !== 'true') b.click(); }, n);
+            await pg.waitForTimeout(150);
+        };
         async function shoot(jo, gpx, label, val) {
             const g = G[jo], p = PLAN[jo], pg = g.cam;
             await pg.evaluate(a => { window.__ff.gpx = a; }, gpx);
             await pg.click('nav.steps button[data-step="data"]').catch(() => {});
+            await openTab(pg, 1);
             if (await pg.isVisible('#cam-retake')) await pg.click('#cam-retake');
             if (await pg.isVisible('#cam-on')) await pg.click('#cam-on');
             await pg.waitForSelector('#cam-live:not([hidden])', { timeout: 10000 });
@@ -171,6 +177,8 @@ const FAKE_CAM = o => {
         async function send(jo) {
             const g = G[jo], pg = g.cam;
             if (g.phone) {
+                await pg.click('nav.steps button[data-step="data"]').catch(() => {});
+                await openTab(pg, 3);
                 const b = await pg.$('#cs-rsend'); if (!b) return (g.send = 'rsend 없음');
                 await pg.evaluate(() => document.querySelectorAll('.cs-run input[type=checkbox]').forEach(c => { if (!c.checked) c.click(); }));
                 await b.click(); await pg.waitForTimeout(2500); g.send = (await pg.textContent('#cs-pmsg').catch(() => '')).trim();
@@ -182,6 +190,7 @@ const FAKE_CAM = o => {
                 const vis = await pg.isVisible('#cs-send');
                 g.sendVisibleOnResult = vis;
                 await pg.click('nav.steps button[data-step="data"]');
+                await openTab(pg, 3);
                 g.sendVisibleOnData = await pg.isVisible('#cs-send');
                 await pg.evaluate(() => { const d = document.getElementById('cs-share'); if (d) d.open = true; });
                 await pg.click('#cs-send'); await pg.waitForTimeout(2500);

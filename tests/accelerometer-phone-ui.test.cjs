@@ -71,7 +71,11 @@ test('📱 자유낙하: 폰에서 프레임에 손가락으로 점 찍기 → �
 
         const { page: P } = await open(browser, S, devices['Pixel 7'], 'P', errors);
         await P.goto(link);
-        await P.waitForSelector('.cs-phone');
+        // 2026-12-23 틀로 옮김: 5. 데이터는 작은 탭 ① 찍기 · ② 점 찍기 · ③ 사진 · 보내기. '고른 회차 보내기' 띠는 맨 위가 아니라 ③ 안에
+        await P.waitForSelector('.ff-out > .cs-phone', { state: 'attached' });
+        const tab = n => P.click('.ff-measure > nav.subtabs button:nth-of-type(' + n + ')');
+        assert.equal(await P.isVisible('#cam-on'), true, '바로 5. 데이터의 ① 찍기 (카메라 켜기가 첫 화면에)');
+        assert.equal(await P.isVisible('.cs-phone'), false, '보내기 띠는 ③ 을 열어야 보임');
         assert.equal(await P.isVisible('.phone-only'), true, '폰 안내 + 바로 5. 데이터');
         assert.equal(await overflow(P), 0, '폰 가로 스크롤');
         // 영상 대신 10프레임(30 fps)을 넣는다: 400×300 그림
@@ -102,6 +106,8 @@ test('📱 자유낙하: 폰에서 프레임에 손가락으로 점 찍기 → �
         await P.waitForFunction(() => document.querySelectorAll('.cs-run').length === 1);
         // 두 번째 '영상'(같은 점, 다른 회차)
         await P.evaluate(() => { videoTag = 'second'; });
+        assert.equal(await P.isVisible('.cs-phone'), true, '합성하면 ③ 사진 · 보내기가 저절로 열림');
+        await tab(2);
         await P.click('#btn-strobo');
         await P.waitForFunction(() => document.querySelectorAll('.cs-run').length === 2);
         assert.match(await P.textContent('.cs-runs'), /1회 자유낙하.*2회 자유낙하/s);

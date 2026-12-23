@@ -1,6 +1,7 @@
 /* ========================================
    자유낙하 및 2차원 운동 분석
-   - 보고서 순서 7단계 화면 (LabUI.initSteps), 1. 목적 맨 위에서 실험 종류(자유낙하 / 2차원 운동) 고르기
+   - 보고서 순서 7단계 화면: 뼈대는 실험 틀(js/kit/frame.js, 맨 아래 '시작'), 1. 목적 맨 위에서 실험 종류(자유낙하 / 2차원 운동) 고르기
+   - 5. 데이터는 작은 탭 ① 찍기 → ② 점 찍기 → ③ 표 · 사진 (찍으면 ②, 합성하면 ③ 으로 저절로 넘어감). 노트북은 분석만이라 탭 없이 QR | 표
    - 📷 웹앱 안에서 바로 찍기(js/free-fall-camera.js): 프레임마다 실제 시각 → t, 영상 파일 올리기 없음
    - 모바일 터치 확대 선택
    - 픽셀-실제 길이 보정 (자 양 끝을 눌러 mm/px 재기)
@@ -22,7 +23,6 @@ const btnUndoPoint = document.getElementById('btn-undo-point');
 const btnClearPoints = document.getElementById('btn-clear-points');
 
 const statusMsg = document.getElementById('status-msg');
-const trackControls = document.getElementById('track-controls');
 const frameNavControls = document.getElementById('frame-nav-controls');
 const stroboContainer = document.getElementById('strobo-container');
 const trackingInfo = document.getElementById('tracking-info');
@@ -69,6 +69,7 @@ function setAnalysisMode(mode, save) {
         if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     document.querySelectorAll('[data-mode]').forEach(el => { el.hidden = el.dataset.mode !== mode; });
+    document.body.dataset.ffMode = mode;
 
     const chartTitle = document.getElementById('chart-title');
     chartTitle.innerText = mode === 'free-fall' ? '자유낙하 t-y 그래프' : '2차원 운동 궤적 (X-Y 그래프)';
@@ -118,7 +119,7 @@ function renderDataTable() {
     const v = typeof viewRun !== 'undefined' ? viewRun : null;
     const rows = (v ? v.rows : measuredRows()).slice().sort((a, b) => a.t - b.t);
     if (rows.length === 0) {
-        body.innerHTML = '<tr><td colspan="4" style="text-align:center">' + (isLaptop() ? '아직 들어온 회차가 없습니다. 위 QR 로 폰에서 측정해 보내세요.' : '아직 찍은 점이 없습니다.') + '</td></tr>';
+        body.innerHTML = '<tr><td colspan="4" style="text-align:center">' + (isLaptop() ? '아직 들어온 회차가 없습니다. QR 로 폰에서 측정해 보내세요.' : '아직 찍은 점이 없습니다.') + '</td></tr>';
         return;
     }
     body.innerHTML = rows.map((r, i) =>
@@ -209,6 +210,26 @@ stepSlider.addEventListener('input', (e) => {
     stepVal.innerText = e.target.value;
 });
 
+// 장면이 있을 때만 보이는 것들(재기 · 시작 단추, 이 회차는 · 합성 실행, 기준 길이 · 간격 설정)
+function showTools(on) {
+    document.querySelectorAll('.ff-tools').forEach(el => { el.hidden = !on; });
+}
+// 5. 데이터의 작은 탭 열기: 1 = ① 찍기, 2 = ② 점 찍기, 3 = ③ 표 · 사진 (노트북은 탭이 없어 아무 일도 없음)
+function openMeasureTab(n) {
+    const b = document.querySelectorAll('.ff-measure > nav.subtabs button')[n - 1];
+    if (b && b.getAttribute('aria-selected') !== 'true') b.click();
+}
+// 장면을 화면 높이 안에 다 보이게: 가로세로 비를 CSS 에 알려 줌 (폭 = 남는 높이 × 비)
+function fitCanvas(c) {
+    if (c.width > 0 && c.height > 0) c.style.setProperty('--ff-ar', (c.width / c.height).toFixed(4));
+}
+// 합성 사진이 있는지: ③ 표 · 사진을 두 칸(사진 | 표)으로 놓을지 정함
+function showStrobo(on) {
+    stroboContainer.style.display = on ? 'block' : 'none';
+    const out = stroboContainer.closest('.ff-out');
+    if (out) out.classList.toggle('has-strobo', on);
+}
+
 /* 📷 웹앱 안에서 바로 찍기 (js/free-fall-camera.js): 녹화가 끝나면 프레임(줄인 그림 + 실제 시각)이 여기로 */
 function loadFrames(list, info) {
     videoTag = Date.now().toString(36);   // 새로 찍은 장면 = 새 회차
@@ -221,7 +242,7 @@ function loadFrames(list, info) {
     canvas.width = w; canvas.height = h;
     canvasStrobo.width = w; canvasStrobo.height = h;
     selectedCount.innerText = '0';
-    stroboContainer.style.display = 'none';
+    showStrobo(false);
     renderDataTable();
     finishExtraction();
 }
@@ -230,7 +251,7 @@ const camera = window.FreeFallCamera && document.getElementById('cam-box') ? Fre
     onRetake: () => {
         // 다시 찍기: 점 찍던 화면을 접고 카메라로
         isSelectingMode = false;
-        trackControls.style.display = 'none';
+        showTools(false);
         frameNavControls.style.display = 'none';
         trackingInfo.style.display = 'none';
         statusMsg.innerText = "1단계: 🔒 노출 고정 → ● 녹화 → 공을 떨어뜨리고 ■ 멈춤.";
@@ -241,9 +262,12 @@ const camera = window.FreeFallCamera && document.getElementById('cam-box') ? Fre
 function finishExtraction() {
     if (frames.length > 0) {
         currentFrameIndex = 0;
+        fitCanvas(canvas); fitCanvas(canvasStrobo);
         displayFrame(currentFrameIndex);
-        trackControls.style.display = 'flex';
+        showTools(true);
+        openMeasureTab(2);   // 장면이 준비됐으면 바로 ② 점 찍기
         btnManualTrack.style.display = 'inline-block';
+        btnStrobo.style.display = 'none';   // 점 찍기를 시작하면 다시 보임
         const sel = document.getElementById('ff-val'); if (sel) delete sel.dataset.touched;
         if (typeof renderValPick === 'function') renderValPick(true);
         frameTotal.innerText = `/ ${frames.length}`;
@@ -312,7 +336,7 @@ btnManualTrack.addEventListener('click', () => {
     btnStrobo.style.display = 'inline-block';
 
     displayFrame(0);
-    statusMsg.innerText = "3단계: 캔버스 위의 물체 중심을 클릭하세요. 모바일에서는 길게 눌러 확대 선택이 가능합니다.";
+    statusMsg.innerText = "3단계: 프레임마다 공 중심을 누르세요. 길게 누르면 확대해서 고를 수 있어요.";
     // 기준 길이를 안 재고 시작하면 알림 (막지 않음, 2026-12-09 자유낙하 가상 수업: 하 수준 조가 건너뛰어 g ≈ 1)
     const noCalib = Math.abs(parseFloat(pixelToMmInput.value) - 1) < 1e-9;
     statusMsg.classList.toggle('ff-warn-line', noCalib);
@@ -508,7 +532,7 @@ function setCalibrating(on) {
 }
 
 btnCalibrate.addEventListener('click', () => {
-    if (frames.length === 0) { alert('먼저 영상을 불러오세요.'); return; }
+    if (frames.length === 0) { window.LabKit.notice('먼저 ① 찍기에서 장면을 찍으세요.', { kind: 'warn' }); return; }
     setCalibrating(!calibrating);
 });
 
@@ -583,12 +607,20 @@ btnUndoPoint.addEventListener('click', () => {
 });
 
 btnClearPoints.addEventListener('click', () => {
-    if (confirm('선택된 모든 점을 초기화하시겠습니까?')) {
-        dataPoints = [];
-        selectedCount.innerText = '0';
+    if (!dataPoints.length) return;
+    const keep = dataPoints, tag = videoTag;
+    dataPoints = [];
+    selectedCount.innerText = '0';
+    renderDataTable();
+    displayFrame(currentFrameIndex);
+    // 묻지 않고 지운 뒤 되돌리기 (docs/kit.md). 그 사이 새 장면을 찍었거나 다시 점을 찍었으면 되돌리지 않음
+    window.LabKit.notice('찍은 점 ' + keep.length + '개를 모두 지웠어요', { undo: () => {
+        if (videoTag !== tag || dataPoints.length) return;
+        dataPoints = keep;
+        selectedCount.innerText = dataPoints.length;
         renderDataTable();
         displayFrame(currentFrameIndex);
-    }
+    } });
 });
 
 /* ========================================
@@ -597,12 +629,12 @@ btnClearPoints.addEventListener('click', () => {
 
 btnStrobo.addEventListener('click', () => {
     if (dataPoints.length === 0) {
-        alert('선택된 점이 없습니다. 먼저 물체 중심을 선택해주세요.');
+        window.LabKit.notice('찍은 점이 없어요. 먼저 장면에서 물체 중심을 눌러 주세요.', { kind: 'warn' });
         return;
     }
 
     const step = parseInt(stepSlider.value);
-    stroboContainer.style.display = 'block';
+    showStrobo(true);
 
     const offCanvas = document.createElement('canvas');
     offCanvas.width = canvas.width;
@@ -667,13 +699,14 @@ btnStrobo.addEventListener('click', () => {
     isSelectingMode = false;
     frameNavControls.style.display = 'none';
     trackingInfo.style.display = 'none';
-    statusMsg.innerText = "분석 완료! 합성된 사진은 아래에, 그래프와 맞춤 결과는 6. 결과에서 확인하세요.";
+    statusMsg.innerText = PHONE_LINK ? "분석 완료! ③ 사진 · 보내기에서 📤 고른 회차 보내기를 누르면 노트북 6. 결과에 들어가요."
+        : "분석 완료! 합성된 사진은 ③ 표 · 사진에, 그래프와 맞춤 결과는 6. 결과에서 확인하세요.";
     analysisDone = true;
     document.getElementById('result-empty').hidden = true;
     renderDataTable();
     drawGraph(true);
     btnCsv.style.display = 'inline-block';
-    stroboContainer.scrollIntoView({ behavior: 'smooth' });
+    openMeasureTab(3);   // 합성했으면 바로 ③ 표 · 사진 (QR 로 연 폰은 ③ 사진 · 보내기)
 });
 
 /* ========================================
@@ -711,9 +744,8 @@ function drawGraph(record) {
         if (record) setRun('free-fall', rows, pixelToMm, { g, r2: fit ? fit.r2 : null, errPct: g === null ? null : Math.abs(g - 9.8) / 9.8 * 100 });
         const scatterData = rows.map(r => ({ x: +r.t.toFixed(4), y: +r.y.toFixed(2) }));
 
-        // 공통 그래프(js/lab-chart.js). 세로축은 아래로 갈수록 + (낙하 거리)
+        // 공통 그래프(js/lab-chart.js). 세로축은 아래로 갈수록 + (낙하 거리). 높이는 페이지 CSS(#chart 등)가 화면 높이에 맞춰 정함
         LabChart.draw(document.getElementById('chart'), {
-            height: 320,
             x: { label: '경과 시간 (초)' }, y: { label: '낙하 거리 (mm)', reverse: true },
             series: [
                 { label: '낙하 거리 (mm)', pts: scatterData, color: '#c62828', width: 1.5, dots: 6 },
@@ -752,7 +784,6 @@ function drawGraph(record) {
         
         // 공통 그래프(js/lab-chart.js)
         LabChart.draw(document.getElementById('chart-x-t'), {
-            height: 240,
             x: { label: '시간 (초)' }, y: { label: 'X (mm)' },
             series: [
                 { label: 'X 위치 (mm)', pts: scatterDataXT, color: '#1565c0', width: 1.5, dots: 5 },
@@ -761,7 +792,6 @@ function drawGraph(record) {
             legend: true, title: 'X-t 그래프', file: '2차원운동-x-t'
         });
         LabChart.draw(document.getElementById('chart-y-t'), {
-            height: 240,
             x: { label: '시간 (초)' }, y: { label: 'Y (mm)' },
             series: [
                 { label: 'Y 위치 (mm)', pts: scatterDataYT, color: '#2f9e44', width: 1.5, dots: 5 },
@@ -770,7 +800,6 @@ function drawGraph(record) {
             legend: true, title: 'Y-t 그래프', file: '2차원운동-y-t'
         });
         LabChart.draw(document.getElementById('chart-y-x'), {
-            height: 300,
             x: { label: 'X (mm)' }, y: { label: 'Y (mm)' },
             series: [{ label: '궤적', pts: scatterDataYX, color: '#c62828', width: 1.5, dots: 5 }],
             title: 'Y-X 궤적', file: '2차원운동-궤적'
@@ -798,7 +827,7 @@ if (!Array.isArray(ffRuns)) {
 }
 ffRuns = ffRuns.filter(r => r && typeof r.id === 'string' && AccelShare.FF_MODES[r.mode] && Array.isArray(r.rows) && r.rows.length);
 let incomingFF = readJson(IN_KEY, {});      // { '노트북:id': { from, title, n, summary, mode, rows } }
-let share = null, currentStep = 'purpose', steps = null, role = 'laptop';
+let share = null, lab = null, currentStep = 'purpose', role = 'laptop';
 let videoTag = Date.now().toString(36);     // 지금 연 영상 (새 영상을 추출할 때 바뀜)
 let viewRun = null;                         // 📈 보기로 띄운 회차 { key, who, title, mode, rows, mmPerPx }
 
@@ -906,13 +935,22 @@ function renderSent() {
     el.innerHTML = '⚠ 아직 선생님께 못 보냈어요' + (sendState.err ? ' — ' + escTxt(sendState.err) : '') + ' <button type="button" id="ff-resend">📤 선생님께 다시 보내기</button>';
 }
 document.addEventListener('click', e => { if (e.target && e.target.id === 'ff-resend') sendToTeacher(true); });
-function deleteRun(id) {
-    ffRuns = ffRuns.filter(r => r.id !== id);
+function runsChanged() {
     writeJson(RUNS_KEY, ffRuns);
-    if (viewRun && viewRun.key === 'me:' + id) setViewRun(null);
     renderGroupResults();
     renderValPick(true);
     if (share) { share.render(); if (IN_CLASS && role !== 'phone' && !PHONE_LINK) sendToTeacher(); }
+}
+function deleteRun(id) {
+    ffRuns = ffRuns.filter(r => r.id !== id);
+    if (viewRun && viewRun.key === 'me:' + id) setViewRun(null);
+    runsChanged();
+}
+// 지운 회차를 제자리에 되돌림 (같은 id 가 그 사이 다시 생겼으면 그대로 둠)
+function restoreRun(run, at) {
+    if (!run || ffRuns.some(r => r.id === run.id)) return;
+    ffRuns.splice(Math.min(at, ffRuns.length), 0, run);
+    runsChanged();
 }
 function shareItems() {
     return ffRuns.map(r => {
@@ -937,7 +975,7 @@ function showRun(v) {
     document.getElementById('result-empty').hidden = true;
     if (window.LabChart) drawGraph();
     renderGroupResults();
-    if (steps) steps.show('result');
+    if (lab) lab.show('result');
 }
 // 받은 결과를 그래프에 겹칠 점선 (첫 점을 지금 그래프의 첫 점에 맞춤, 보고 있는 회차는 빼고)
 function incomingDatasets(mode, myRows, pick) {
@@ -988,7 +1026,15 @@ document.getElementById('group-table-body').addEventListener('click', e => {
     const list = document.getElementById('group-results')._list || [];
     const v = e.target.closest('[data-view]'), d = e.target.closest('[data-del]');
     if (v) { const r = list[Number(v.dataset.view)]; if (r) showRun({ key: r.key, who: r.who, title: r.title, mode: r.mode, rows: r.rows, mmPerPx: r.mmPerPx }); }
-    if (d) { const r = list[Number(d.dataset.del)]; if (r && r.mine && confirm(`'${r.title}' 회차를 지울까요? (보낸 회차면 다시 📤 보낼 때 사이트 저장소에서도 빠집니다)`)) deleteRun(r.mine); }
+    if (d) {
+        // 묻지 않고 지운 뒤 되돌리기 (docs/kit.md). 보낸 회차면 다시 📤 보낼 때 사이트 저장소에서도 빠짐(수업에서는 저절로 다시 보냄)
+        const r = list[Number(d.dataset.del)];
+        if (!r || !r.mine) return;
+        const at = ffRuns.findIndex(x => x.id === r.mine), gone = ffRuns[at];
+        if (!gone) return;
+        deleteRun(r.mine);
+        window.LabKit.notice("'" + r.title + "' 회차를 지웠어요", { undo: () => restoreRun(gone, at) });
+    }
 });
 document.getElementById('btn-view-mine').addEventListener('click', () => {
     setViewRun(null);
@@ -996,59 +1042,56 @@ document.getElementById('btn-view-mine').addEventListener('click', () => {
     if (analysisDone && dataPoints.length > 0 && window.LabChart) drawGraph();
     else document.getElementById('result-empty').hidden = false;
 });
-function initShare() {
+function shareOptions() {
     if (!window.ClassShare || !window.AccelShare) return null;
-    try {
-        return ClassShare.init({
-            exp: 'freefall',
-            barMount: '#class-bar-mount', shareMount: '#share-mount',
-            csvHint: '5. 데이터 → 📊 CSV 다운로드',
-            phone: true,        // 노트북 '📱 폰으로 측정하기' → 폰에서 영상 찍기·점 찍기 → 고른 회차를 노트북으로
-            onRole: r => {
-                role = r;
-                document.body.classList.toggle('is-phone', r === 'phone');
-                if (r === 'phone') forcePhoneView();
-                if (steps && r === 'phone') steps.show('data');
-            },
-            deleteItem: id => deleteRun(id),
-            onPhoneData: () => { if (steps && currentStep !== 'result') steps.show('result'); },
-            getItems: shareItems,
-            autoSendOnSave: IN_CLASS && !PHONE_LINK,   // 수업 노트북·태블릿: ✓ 합성 실행마다 저절로 선생님께
-            onIncoming: items => {
-                const r = AccelShare.replaceIncoming(incomingFF, items, it => {
-                    const v = AccelShare.freeFallFromData(it.data);
-                    return v ? Object.assign(v, { mmPerPx: it.data && it.data.mmPerPx }) : null;
-                });
-                if (!r.changed) return false;
-                const old = incomingFF;
-                incomingFF = r.store;
-                writeJson(IN_KEY, incomingFF);
-                if (viewRun && viewRun.key.startsWith('in:') && !incomingFF[viewRun.key.slice(3)]) setViewRun(null);
-                renderGroupResults();
-                // 💻 노트북: 폰에서 새로 온 회차를 바로 표·그래프·결과로 (내 점을 찍고 있지 않을 때)
-                const fresh = Object.keys(r.store).filter(k => /^p/.test(String(r.store[k].device || '')) && (!old[k] || String(old[k].sentAt) !== String(r.store[k].sentAt)));
-                // 태블릿: 내가 점을 찍고 있지 않을 때만 (찍는 중이면 표·알림만)
-                const busy = !isLaptop() && dataPoints.length > 0 && !analysisDone;
-                if (isBigScreen() && fresh.length && !busy && (!viewRun || viewRun.key.startsWith('in:'))) {
-                    const k = fresh[fresh.length - 1], it = incomingFF[k];
-                    showRun({ key: 'in:' + k, who: '📥 ' + it.from, title: it.title, mode: it.mode, rows: it.rows, mmPerPx: it.mmPerPx });
-                    return true;
-                }
-                if (((analysisDone && dataPoints.length > 0) || viewRun) && window.LabChart) drawGraph();
+    return {
+        shareMount: '#share-mount',
+        csvHint: '5. 데이터 → ③ 표 · 사진 → 📊 CSV 다운로드',
+        phone: true,        // 노트북 '📱 폰으로 측정하기' → 폰에서 영상 찍기·점 찍기 → 고른 회차를 노트북으로
+        onRole: r => {
+            role = r;
+            document.body.classList.toggle('is-phone', r === 'phone');
+            if (r === 'phone') forcePhoneView();
+            if (lab && r === 'phone') lab.show('data');
+        },
+        deleteItem: id => deleteRun(id),
+        onPhoneData: () => { if (lab && currentStep !== 'result') lab.show('result'); },
+        getItems: shareItems,
+        autoSendOnSave: IN_CLASS && !PHONE_LINK,   // 수업 노트북·태블릿: ✓ 합성 실행마다 저절로 선생님께
+        onIncoming: items => {
+            const r = AccelShare.replaceIncoming(incomingFF, items, it => {
+                const v = AccelShare.freeFallFromData(it.data);
+                return v ? Object.assign(v, { mmPerPx: it.data && it.data.mmPerPx }) : null;
+            });
+            if (!r.changed) return false;
+            const old = incomingFF;
+            incomingFF = r.store;
+            writeJson(IN_KEY, incomingFF);
+            if (viewRun && viewRun.key.startsWith('in:') && !incomingFF[viewRun.key.slice(3)]) setViewRun(null);
+            renderGroupResults();
+            // 💻 노트북: 폰에서 새로 온 회차를 바로 표·그래프·결과로 (내 점을 찍고 있지 않을 때)
+            const fresh = Object.keys(r.store).filter(k => /^p/.test(String(r.store[k].device || '')) && (!old[k] || String(old[k].sentAt) !== String(r.store[k].sentAt)));
+            // 태블릿: 내가 점을 찍고 있지 않을 때만 (찍는 중이면 표·알림만)
+            const busy = !isLaptop() && dataPoints.length > 0 && !analysisDone;
+            if (isBigScreen() && fresh.length && !busy && (!viewRun || viewRun.key.startsWith('in:'))) {
+                const k = fresh[fresh.length - 1], it = incomingFF[k];
+                showRun({ key: 'in:' + k, who: '📥 ' + it.from, title: it.title, mode: it.mode, rows: it.rows, mmPerPx: it.mmPerPx });
                 return true;
-            },
-            incomingCount: () => Object.keys(incomingFF).length,
-            clearIncoming: () => {
-                incomingFF = {}; writeJson(IN_KEY, incomingFF);
-                if (viewRun && viewRun.key.startsWith('in:')) setViewRun(null);
-                renderGroupResults();
-                if (((analysisDone && dataPoints.length > 0) || viewRun) && window.LabChart) drawGraph();
-            },
-            getStep: () => currentStep,
-            getPoints: () => dataPoints.length || ffRuns.reduce((n, r) => n + r.rows.length, 0),
-            pollWhen: () => ['data', 'result', 'conclusion'].includes(currentStep)
-        });
-    } catch (e) { console.error('조 공유 준비 실패', e); return null; }
+            }
+            if (((analysisDone && dataPoints.length > 0) || viewRun) && window.LabChart) drawGraph();
+            return true;
+        },
+        incomingCount: () => Object.keys(incomingFF).length,
+        clearIncoming: () => {
+            incomingFF = {}; writeJson(IN_KEY, incomingFF);
+            if (viewRun && viewRun.key.startsWith('in:')) setViewRun(null);
+            renderGroupResults();
+            if (((analysisDone && dataPoints.length > 0) || viewRun) && window.LabChart) drawGraph();
+        },
+        getStep: () => currentStep,
+        getPoints: () => dataPoints.length || ffRuns.reduce((n, r) => n + r.rows.length, 0),
+        pollWhen: () => ['data', 'result', 'conclusion'].includes(currentStep)
+    };
 }
 
 btnDownloadStrobo.addEventListener('click', () => {
@@ -1097,17 +1140,43 @@ btnCsv.addEventListener('click', () => {
 
 
 /* ========================================
-   7단계 화면 (js/lab-ui.js 의 LabUI.initSteps)
-   - 결과 단계가 보일 때 숨어 있던 그래프 크기를 다시 잡는다
+   시작: 실험 틀(js/kit/frame.js)이 머리 한 줄 · 단계 탭 · 단추 줄 · 두 칸을 그리고, 조 공유(ClassShare) · 보고서(ReportAI)도 함께 붙인다
    ======================================== */
 (function initPage() {
     let savedMode = 'free-fall';
     try { savedMode = localStorage.getItem(MODE_KEY) || 'free-fall'; } catch (e) { /* 저장 불가 */ }
     setAnalysisMode(savedMode, false);
 
-    share = initShare();
+    lab = window.LabKit.frame({
+        exp: 'freefall',
+        steps: {
+            flows: true,
+            key: 'free-fall',
+            start: PHONE_LINK ? 'data' : undefined,   // 노트북의 QR 로 연 폰은 바로 5. 데이터(찍기 · 점 찍기)
+            onShow: step => {
+                currentStep = step;
+                if (share) share.stepChanged();
+                if (step === 'data') renderValPick();
+                if (step === 'result') renderGroupResults();
+            }
+        },
+        share: shareOptions(),
+        // 📝 보고서 쓰기 · AI 피드백(7. 결론의 보고서 블록) + 변인 카드(4. 과정) · 예상 ↔ 결과(6 · 7)
+        report: {
+            vars: { vars: [{ key: 'ball', name: '공의 질량 (공 종류)' }, { key: 'height', name: '떨어뜨리는 높이' }, { key: 'cam', name: '카메라 거리·각도' }, { key: 'scale', name: '기준 길이 (자)' }],
+                choose: ['ball', 'height'], measure: '그래프에서 구한 중력 가속도 g', predictQ: '— {var}을(를) 늘리면 구한 g 는?',
+                predict: [{ key: 'up', label: '커진다' }, { key: 'down', label: '작아진다' }, { key: 'same', label: '거의 같다' }, { key: 'unknown', label: '잘 모르겠다' }] },
+            contextFrom: '#fit-result, #group-results'
+        }
+    });
+    share = lab.share || null;
+    // 📱 노트북의 QR 로 연 폰: '고른 회차 보내기' 띠를 맨 위(수업 띠 자리) 대신 ③ 으로 옮김 — 찍기 → 점 찍기 → 보내기 차례가 되고, 카메라가 첫 화면에 옴
+    if (PHONE_LINK) {
+        const out = document.querySelector('.ff-out'), strip = document.querySelector('.kit-lab .cs-phone');
+        if (out && strip) { out.dataset.subtab = '③ 사진 · 보내기'; out.insertBefore(strip, out.firstChild); }
+    }
     renderGroupResults();
-    // 💻 노트북·PC 는 측정 없이 분석만: 5. 데이터 맨 위에 '📱 폰으로 측정해 보내기' QR 카드 (폰·태블릿에서는 숨김이라 만들지 않음 — 조 코드를 저절로 만들기 때문)
+    // 💻 노트북·PC 는 측정 없이 분석만: 5. 데이터에 '📱 폰으로 측정해 보내기' QR 카드 (폰에서는 숨김이라 만들지 않음 — 조 코드를 저절로 만들기 때문)
     let cardOn = false;
     const syncDevice = () => {
         if (share && isBigScreen() && !cardOn) {
@@ -1119,16 +1188,5 @@ btnCsv.addEventListener('click', () => {
     if (window.LabUI && LabUI.deviceSwitch) LabUI.deviceSwitch('#device-switch');
     window.addEventListener('lab-device', syncDevice);
     syncDevice();
-    if (window.LabUI && LabUI.initSteps) {
-        steps = LabUI.initSteps({ flows: true,
-            key: 'free-fall',
-            onShow: step => {
-                currentStep = step;
-                if (share) share.stepChanged();
-                if (step === 'data') renderValPick();
-                if (step === 'result') renderGroupResults();
-            }
-        });
-        if (steps && role === 'phone') steps.show('data');   // 폰으로 연 화면은 바로 5. 데이터(영상 찍기·점 찍기)
-    }
+    if (role === 'phone') lab.show('data');   // 폰으로 연 화면은 바로 5. 데이터(찍기 · 점 찍기)
 })();
