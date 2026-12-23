@@ -121,9 +121,13 @@ const FAKE_CAM = o => {
             await pg.click('#cam-rec'); await pg.waitForTimeout(2200); await pg.click('#cam-rec');
             await pg.waitForFunction(() => frames.length > 0, null, { timeout: 15000 });
             if (!g.shotCam) { g.shotCam = true; await S.shot(pg, '찍은뒤'); tdump('05-찍은뒤-' + jo + '조', await S.seen(pg)); }
-            if (p.mmpx != null) await pg.fill('#pixel-to-mm', String(p.mmpx));
+            // 2026-12-23 점 찍기는 화면 가득 팝업 안에서: 찍으면 저절로 열림. 좁은 화면은 ⚙️ 설정을 눌러야 mm/px 칸이 보임
+            await pg.waitForSelector('.kit-layer.kit-full .pick-pop', { timeout: 10000 });
+            if (p.mmpx != null) {
+                if (!(await pg.isVisible('#pixel-to-mm'))) await pg.click('#btn-pick-set');
+                await pg.fill('#pixel-to-mm', String(p.mmpx));
+            }
             const defVal = await pg.$eval('#ff-val', s => s.value).catch(() => '');
-            if (val && defVal !== String(val)) await pg.selectOption('#ff-val', String(val)).catch(() => {});
             const cs = await centers(pg);
             let st = -1;
             for (let i = 1; i + p.k <= cs.length && st < 0; i++) {   // 놓는 순간이 아닌 곳부터 (b ≠ 0)
@@ -134,6 +138,7 @@ const FAKE_CAM = o => {
             const size = await pg.evaluate(() => [canvas.width, canvas.height]);
             await pg.evaluate(i => displayFrame(i), st);
             await pg.click('#btn-manual-track');
+            if (val && defVal !== String(val)) await pg.selectOption('#ff-val', String(val)).catch(() => {});   // 회차 값 고르기는 점 찍기를 시작하면 보임
             await pg.evaluate(i => displayFrame(i), st);
             for (let j = st; j < st + p.k; j++) {
                 await pg.locator('#canvas').scrollIntoViewIfNeeded();

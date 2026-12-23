@@ -7,7 +7,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
-const { loadLabStore, chromium, devices, servers, open, overflow, smallButtons } = require('./accelerometer-ui-helpers.cjs');
+const { loadLabStore, chromium, devices, servers, open, overflow, smallButtons, setMm, reopenPick, pickFit } = require('./accelerometer-ui-helpers.cjs');
 const { resize } = require('./ui-settle.cjs');
 
 const SHOTS = process.env.FF_SHOTS ? path.join(__dirname, '..', 'docs', 'screens', 'freefall-camera') : null;
@@ -108,9 +108,11 @@ async function record(P, ms) {
     await P.waitForTimeout(ms);
     await P.click('#cam-rec');
     await P.waitForFunction(() => frames.length > 0);
-    // 찍기가 끝나면 팝업이 닫히고 카메라 부품은 카드로 돌아옴
+    // 찍기가 끝나면 카메라 팝업이 닫히고 카메라 부품은 카드로 돌아옴. 그 자리에 점 찍기 팝업 하나가 열림 (2026-12-23)
+    await P.waitForSelector('.kit-layer.kit-full .pick-pop');
     const home = await P.evaluate(camHome);
-    assert.deepEqual([home.layers, home.locked, home.order, home.live, home.src], [0, false, HOME, false, false], '찍은 뒤: ' + JSON.stringify(home));
+    assert.deepEqual([home.layers, home.order, home.live, home.src], [1, HOME, false, false], '찍은 뒤: ' + JSON.stringify(home));
+    assert.equal(await P.evaluate(() => !!document.querySelector('.kit-layer .cam-pop')), false, '카메라 팝업은 닫힘');
 }
 // 한 번 떨어지는 동안(y 가 계속 커지는) 이어진 프레임 k 개를 골라 손가락으로 누름
 async function tapBall(P, k) {
@@ -198,15 +200,28 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         assert.match(await P.textContent('#cam-msg'), /실제 [\d.]+ fps/);
         assert.match(await P.textContent('#status-msg'), /실제 [\d.]+ fps/);
         assert.equal(await tabOn(P, 2), 'true', '찍으면 ② 점 찍기가 저절로 열림');
+        // 2026-12-23 점 찍기도 화면 가득 팝업으로: 찍으면 저절로 열림. '✕ 닫기'로 닫으면 ② 점 찍기 카드에 안내와 다시 여는 단추
+        await P.waitForSelector('.kit-layer.kit-full .pick-pop');
+        assert.equal(await P.isVisible('#cam-live'), false, '찍은 뒤 카메라 끔');
+        assert.equal(await P.isVisible('#btn-calibrate'), true, '팝업에 📏 기준 길이 재기');
+        await P.click('.kit-layer.kit-full .kit-x');
+        await P.waitForFunction(() => !document.querySelector('.kit-layer'));
+        assert.equal(await P.isVisible('#btn-pick-open'), true, '닫으면 ✏️ 점 찍기 열기');
+        assert.equal(await P.isVisible('#canvas'), false, '닫혀 있을 때 장면은 카드에 보이지 않음');
         await tab(P, 1);
         assert.equal(await P.isVisible('#cam-retake'), true, '🔁 다시 찍기 (① 찍기에)');
-        assert.equal(await P.isVisible('#cam-live'), false, '찍은 뒤 카메라 끔');
-        await tab(P, 2);
+        await reopenPick(P);
 
-        await P.fill('#pixel-to-mm', '10');
+        await setMm(P, 10);
         const { start, cs } = await tapBall(P, 12);
         const pts = await P.evaluate(() => dataPoints.map(d => ({ f: d.frameIndex, t: d.time, y: d.y })));
         assert.equal(pts.length, 12);
+        // 세로로 긴 장면(폰을 세워 찍음): 프레임 줄이 장면 오른쪽에 세로로 서서 장면이 크게. 장면 · 프레임 줄 · ✓ 합성 실행이 스크롤 없이 한 화면
+        const pf = await pickFit(P);
+        assert.ok(pf.pop.w >= pf.vw - 1 && pf.pop.h >= pf.vh - 1, '점 찍기 팝업이 화면을 다 덮음');
+        assert.ok(pf.nav.x >= pf.cv.r - 1 && pf.nav.w <= 64 && pf.cv.h >= pf.vh * 0.55 && pf.go.b <= pf.vh + 1 && pf.scroll <= 0 && pf.side === 0, '세로 장면이 한 화면에: ' + JSON.stringify(pf));
+        assert.ok(Math.abs(pf.cv.w / pf.cv.h - 480 / 640) < 0.02, '장면의 가로세로 비 그대로');
+        assert.deepEqual(pf.small, [], '점 찍기 팝업 단추 44px');
         pts.forEach((p, j) => { assert.equal(p.f, start + j); assert.equal(p.t, fr.t[start + j], 't = 그 프레임의 실제 시각'); });
         if (SHOTS) { await P.evaluate(() => displayFrame(dataPoints[dataPoints.length - 1].frameIndex)); await P.locator('#canvas').scrollIntoViewIfNeeded(); await P.screenshot({ path: path.join(SHOTS, '3-points.png') }); }
         assert.equal(await overflow(P), 0, '폰 가로 스크롤');
@@ -231,7 +246,7 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         await P.click('.steps button[data-step=purpose]');
         await P.click('.mode-switch [data-tab=projectile]');
         await P.click('.steps button[data-step=data]');
-        await tab(P, 2);
+        await reopenPick(P);   // 합성하면 팝업이 닫힘 → 다시 열어 같은 점으로 한 번 더
         await P.click('#btn-strobo');
         await P.click('.steps button[data-step=result]');
         const fit2 = await P.textContent('#fit-result');
@@ -270,11 +285,14 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         await P.waitForSelector('#cam-live:not([hidden])');
         assert.equal((await P.evaluate(camFit)).inPop, true, '다시 찍기도 화면 가득 팝업에서');
         assert.equal(await P.isVisible('#track-controls'), false, '다시 찍는 동안 점 찍기 접음');
+        assert.equal(await P.evaluate(() => document.getElementById('pick-body').dataset.phase), 'none', '다시 찍으면 점 찍기는 처음으로');
         await P.waitForFunction(() => document.getElementById('cam-video').videoWidth > 0);
         const tag = await P.evaluate(() => videoTag);
         await P.click('#cam-rec'); await P.waitForTimeout(800); await P.click('#cam-rec');
         await P.waitForFunction(t => videoTag !== t, tag);
         assert.equal(await P.evaluate(() => dataPoints.length), 0, '새 장면이면 점도 새로');
+        await P.waitForSelector('.kit-layer.kit-full .pick-pop');
+        assert.equal(await P.isVisible('#btn-manual-track'), true, '새 장면: 점 찍기 팝업이 처음(재기 · 시작)부터');
         assert.deepEqual(errors, []);
     } finally { await browser.close(); S.api.close(); S.site.close(); }
 });
@@ -310,7 +328,9 @@ test('📟 갤럭시 탭(크롬 가짜 카메라): 진짜 getUserMedia 길로 �
         assert.equal(r.inc, true);
         assert.ok(r.fps > 5, 'fps ' + r.fps);
         assert.ok(r.w <= 640);
-        assert.equal(await T.isVisible('#track-controls'), true, '바로 기준 길이·점 찍기');
+        await T.waitForSelector('.kit-layer.kit-full .pick-pop');
+        assert.equal(await T.isVisible('#btn-calibrate'), true, '바로 기준 길이 · 점 찍기 (화면 가득 팝업)');
+        assert.equal(await T.isVisible('#track-controls'), true, '태블릿은 설정(자 길이 · mm/px)이 늘 보임');
         assert.equal(await overflow(T), 0);
 
         // 카메라 거절 → 쉬운 말 (375px 폰 폭)

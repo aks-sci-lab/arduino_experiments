@@ -88,12 +88,22 @@ test('말루스·양자점·자유낙하: 가로 태블릿 두 칸, 양자점 6.
             await ctx.close();
         }
         // 자유낙하 (2026-12-23 틀로 옮김): 5. 데이터는 작은 탭 ① 찍기 · ② 점 찍기 · ③ 표 · 사진.
-        //  가로 태블릿은 ① = QR 카드 | 카메라, ② = 장면(왼쪽, 넓게) | 안내 · 단추. 좁은(세로) 화면에서는 안내가 위, 장면이 아래(HTML 순서)
+        //  가로 태블릿은 ① = QR 카드 | 카메라. ② 점 찍기는 화면 가득 팝업 안에서(2026-12-23): 가로 화면은 장면(왼쪽, 넓게) | 안내 · 단추,
+        //  좁은(세로) 화면에서는 안내가 위, 장면이 아래
         const FF = '/projects/free-fall.html?device=tablet#step-5';
-        const pick = pg => pg.evaluate(() => {
-            const s = document.querySelector('.ff-pick > .ff-stage').getBoundingClientRect(), m = document.getElementById('status-msg').getBoundingClientRect();
-            return { sx: s.left, sw: s.width, sTop: s.top, mx: m.left, mw: m.width, mTop: m.top, mBottom: m.bottom };
-        });
+        const pick = async pg => {
+            assert.equal(await pg.isVisible('#canvas'), false, FF + ' 장면을 찍기 전에는 ② 점 찍기에 안내만');
+            await pg.evaluate(() => {
+                canvas.width = 400; canvas.height = 300; canvasStrobo.width = 400; canvasStrobo.height = 300;
+                frames = Array.from({ length: 4 }, (_, i) => ({ img: new ImageData(400, 300), time: i / 30 })); fps = 30;
+                finishExtraction();
+            });
+            await pg.waitForSelector('.kit-layer.kit-full .pick-pop');
+            return pg.evaluate(() => {
+                const s = document.getElementById('canvas').getBoundingClientRect(), m = document.getElementById('status-msg').getBoundingClientRect();
+                return { sx: s.left, sw: s.width, sTop: s.top, mx: m.left, mw: m.width, mTop: m.top, mBottom: m.bottom };
+            });
+        };
         {
             const { ctx, page, errors } = await open(browser, FF, { width: 1180, height: 820 }, true);
             const r = await page.evaluate(() => {
@@ -104,7 +114,7 @@ test('말루스·양자점·자유낙하: 가로 태블릿 두 칸, 양자점 6.
             assert.ok(r.top < 2 && r.bx > r.ax + r.aw - 2, FF + ' ① 찍기: QR 카드 | 카메라 두 칸 ' + JSON.stringify(r));
             await page.click('.ff-measure > nav.subtabs button:nth-of-type(2)');
             const p = await pick(page);
-            assert.ok(p.sw > 100 && Math.abs(p.sTop - p.mTop) < 2 && p.mx > p.sx + p.sw - 2, FF + ' ② 점 찍기: 장면 왼쪽 | 안내 오른쪽 ' + JSON.stringify(p));
+            assert.ok(p.sw > 100 && p.mx > p.sx + p.sw - 2, FF + ' ② 점 찍기 팝업: 장면 왼쪽 | 안내 오른쪽 ' + JSON.stringify(p));
             assert.ok(p.sw > p.mw, FF + ' 장면 칸이 더 넓음');
             assert.deepEqual(errors, [], FF);
             assert.ok(await page.$('.lab-head > h1'), FF + ' 머리 묶음');
@@ -113,7 +123,7 @@ test('말루스·양자점·자유낙하: 가로 태블릿 두 칸, 양자점 6.
         const { ctx, page } = await open(browser, FF, { width: 820, height: 1180 }, true);
         await page.click('.ff-measure > nav.subtabs button:nth-of-type(2)');
         const q = await pick(page);
-        assert.ok(q.sTop >= q.mBottom - 1 && Math.abs(q.sx - q.mx) < 2, FF + ' 세로 화면: 안내가 위, 장면이 아래 ' + JSON.stringify(q));
+        assert.ok(q.sTop >= q.mBottom - 1 && q.sx >= q.mx - 2 && q.sw > 400, FF + ' 세로 화면 팝업: 안내가 위, 장면이 아래 ' + JSON.stringify(q));
         await ctx.close();
     } finally { await browser.close(); }
 });

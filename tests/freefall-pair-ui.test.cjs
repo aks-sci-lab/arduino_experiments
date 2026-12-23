@@ -2,7 +2,7 @@
 // 기준 길이를 안 재고 점 찍기 → 안내, g 가 크게 다르면 결과 맨 위 경고
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadLabStore, chromium, devices, servers, open, overflow } = require('./accelerometer-ui-helpers.cjs');
+const { loadLabStore, chromium, devices, servers, open, overflow, setMm } = require('./accelerometer-ui-helpers.cjs');
 
 const FAKE_CAM = () => {
     const W = 480, H = 640;
@@ -46,7 +46,7 @@ async function shootOnce(P, mmpx, k) {
     await P.waitForFunction(() => document.getElementById('cam-video').videoWidth > 0);
     await P.click('#cam-rec'); await P.waitForTimeout(2000); await P.click('#cam-rec');
     await P.waitForFunction(() => frames.length > 0);
-    if (mmpx) await P.fill('#pixel-to-mm', String(mmpx));
+    if (mmpx) await setMm(P, mmpx);   // 점 찍기 팝업: 폰은 ⚙️ 설정 안에
     const cs = await P.evaluate(ballCenters);
     let st = -1;
     for (let i = 0; i + k <= cs.length && st < 0; i++) { let ok = true; for (let j = i; j < i + k; j++) if (!cs[j] || (j > i && !(cs[j].y > cs[j - 1].y + 0.5)) || cs[j].y > 560) { ok = false; break; } if (ok) st = i; }

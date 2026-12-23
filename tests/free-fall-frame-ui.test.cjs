@@ -11,7 +11,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { settle } = require('./ui-settle.cjs');
-const { loadLabStore, chromium, devices, servers, open, overflow, smallButtons, fakeFrames, tapFall } = require('./accelerometer-ui-helpers.cjs');
+const { loadLabStore, chromium, devices, servers, open, overflow, smallButtons, fakeFrames, setMm, reopenPick, pickFit, tapFall } = require('./accelerometer-ui-helpers.cjs');
 
 // 저장한 회차 넷: ① 골프공 두 번, ② 탁구공 두 번 (60 fps, 점 10개, y = ½ g t² mm)
 function rowsOf(g, seed) {
@@ -155,7 +155,7 @@ test('자유낙하 틀: 노트북 가설연역 — 탐구 문제 · 가설 칸�
     } finally { await browser.close(); S.api.close(); S.site.close(); }
 });
 
-test('자유낙하 틀: 태블릿 — 작은 탭 ① 찍기 → ② 점 찍기 → ③ 표 · 사진이 저절로 넘어감 · 장면이 첫 화면에 · 초기화 되돌리기', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
+test('자유낙하 틀: 태블릿 — 작은 탭 ① 찍기 → ② 점 찍기(화면 가득 팝업) → ③ 표 · 사진이 저절로 넘어감 · 닫아도 점은 그대로 · 초기화 되돌리기 · 다시 열어 고치기', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
     const app = loadLabStore(), S = await servers(app), browser = await chromium.launch(), errors = [];
     try {
         const { page: T, dialogs } = await newPage(browser, S, Object.assign({}, devices['Galaxy Tab S4 landscape']), seed('report', []), errors, 'T');
@@ -172,19 +172,25 @@ test('자유낙하 틀: 태블릿 — 작은 탭 ① 찍기 → ② 점 찍기 �
         assert.equal(await over(T), 0, '① 찍기 한 화면');
         assert.equal(await T.isVisible('#share-mount'), false, '조 공유 칸은 ③ 안에 (찍는 화면을 길게 하지 않음)');
 
-        // 장면이 준비되면 ② 점 찍기가 저절로 열림. 장면 왼쪽 | 안내 · 단추 오른쪽
+        // 장면이 준비되면 ② 점 찍기가 화면 가득 팝업으로 저절로 열림 (2026-12-23 선생님 '폰에서 점 찍기도 팝업으로 옮기기').
+        //  가로 화면: 장면 왼쪽(넓게) | 안내 · 프레임 줄 · 단추 · 설정 오른쪽
         await fakeFrames(T, 8);
         await settle(T);
         assert.equal(await tabOn(T, 2), 'true', '장면이 준비되면 ② 점 찍기');
+        await T.waitForSelector('.kit-layer.kit-full .pick-pop');
+        assert.match(await T.textContent('.kit-layer.kit-full .kit-top'), /점 찍기/);
         assert.equal(await T.isVisible('#btn-calibrate'), true);
         assert.equal(await T.isVisible('#btn-strobo'), false, '점 찍기를 시작하기 전에는 합성 실행 없음');
-        await T.fill('#pixel-to-mm', '2');
+        assert.equal(await T.isVisible('#btn-pick-set'), false, '넓은 화면은 설정이 늘 보여 ⚙️ 설정 단추가 없음');
+        await setMm(T, 2);
         await T.click('#btn-manual-track');
         await settle(T);
-        const cv = await box(T, '#canvas'), nav = await box(T, '#frame-nav-controls'), msg = await box(T, '#status-msg'), bottom = await floor(T, 'data');
-        assert.ok(msg.x > cv.r - 1, '안내가 장면 오른쪽');
-        assert.ok(cv.h >= 240 && nav.y >= cv.b - 1 && nav.b <= bottom + 1, '장면과 프레임 줄이 첫 화면에: ' + JSON.stringify({ cv, nav, bottom }));
-        assert.ok(Math.abs(cv.w / cv.h - 400 / 300) < 0.02, '장면의 가로세로 비 그대로');
+        const f = await pickFit(T);
+        assert.ok(f.pop.w >= f.vw - 1 && f.pop.h >= f.vh - 1, '팝업이 화면을 다 덮음: ' + JSON.stringify(f.pop));
+        assert.ok(f.msg.x > f.cv.r - 1 && f.nav.x > f.cv.r - 1 && f.go.x > f.cv.r - 1, '안내 · 프레임 줄 · 합성 실행이 장면 오른쪽');
+        assert.ok(f.cv.h >= f.vh * 0.7 && f.nav.b <= f.vh + 1 && f.go.b <= f.vh + 1 && f.set.b <= f.vh + 1 && f.scroll <= 0, '장면 · 프레임 줄 · 합성 실행 · 설정이 스크롤 없이 한 화면에: ' + JSON.stringify(f));
+        assert.ok(Math.abs(f.cv.w / f.cv.h - 400 / 300) < 0.02, '장면의 가로세로 비 그대로');
+        assert.deepEqual(f.small, [], '단추 44px');
         await tapFall(T, 5);
         assert.equal(await T.evaluate(() => dataPoints.length), 5);
         // ↩️ 취소 · 🗑️ 초기화가 보임 (옮기기 전에는 과정 설명에만 있고 화면에는 숨어 있었음)
@@ -197,17 +203,40 @@ test('자유낙하 틀: 태블릿 — 작은 탭 ① 찍기 → ② 점 찍기 �
         assert.equal(await T.evaluate(() => dataPoints.length), 0, '묻지 않고 바로 지움');
         await T.click('.kit-notice button:has-text("되돌리기")');
         assert.equal(await T.evaluate(() => dataPoints.length), 4, '되돌리면 찍은 점이 그대로');
-        assert.ok(await over(T) <= 30, '② 점 찍기 넘침 ' + await over(T));
 
-        // ✓ 합성 실행 → ③ 표 · 사진이 저절로 열림: 합성 사진 | 측정값 표
+        // '✕ 닫기': 찍은 점은 그대로. ② 점 찍기 카드에는 안내와 '✏️ 점 찍기 이어 하기'만 (한 화면) → 다시 열면 하던 곳부터
+        await T.click('.kit-layer.kit-full .kit-x');
+        await T.waitForFunction(() => !document.querySelector('.kit-layer'));
+        await settle(T);
+        const bottom = await floor(T, 'data');
+        assert.equal(await T.evaluate(() => dataPoints.length), 4, '닫아도 찍은 점은 그대로');
+        assert.match(await T.textContent('#btn-pick-open'), /점 찍기 이어 하기/);
+        assert.equal(await T.isVisible('#canvas'), false, '닫혀 있을 때 장면은 카드에 없음');
+        assert.equal(await T.isVisible('#status-msg'), true, '안내 한 줄은 카드에');
+        assert.ok((await box(T, '#btn-pick-open')).b <= bottom + 1 && await over(T) === 0, '닫힌 ② 점 찍기는 한 화면 (넘침 ' + await over(T) + ')');
+        await T.click('#btn-pick-open');
+        await T.waitForSelector('.kit-layer.kit-full .pick-pop');
+        assert.equal(await T.isVisible('#frame-nav-controls'), true, '다시 열면 하던 곳부터');
+
+        // ✓ 합성 실행 → 팝업이 닫히고 ③ 표 · 사진이 저절로 열림: 합성 사진 | 측정값 표
         await T.click('#btn-strobo');
         await settle(T);
+        assert.equal(await T.evaluate(() => document.querySelectorAll('.kit-layer').length), 0, '합성하면 팝업이 닫힘');
         assert.equal(await tabOn(T, 3), 'true', '합성하면 ③ 표 · 사진');
         const st = await box(T, '#strobo-container'), tb = await box(T, '.ff-table');
         assert.ok(tb.x > st.r - 1 && Math.abs(tb.y - st.y) < 2, '합성 사진 | 측정값 표');
         assert.equal(await T.locator('#data-table-body tr').count(), 4);
         assert.ok((await box(T, '#btn-csv')).b <= bottom + 1 && (await box(T, '#canvas-strobo')).b <= bottom + 1, '합성 사진과 CSV 단추가 첫 화면에');
         assert.match(await T.textContent('#status-msg'), /③ 표 · 사진/);
+        // 합성한 뒤 다시 열면 점을 고칠 수 있음: 같은 장면이라 다시 합성하면 같은 회차가 고쳐짐 (회차가 늘지 않음)
+        await reopenPick(T);
+        assert.match(await T.textContent('#status-msg'), /점을 고칠 수 있어요/);
+        assert.equal(await T.isVisible('#frame-nav-controls'), true, '다시 열면 프레임 줄 · ↩️ 취소가 보임');
+        await tapFall(T, 1, 4);
+        assert.equal(await T.evaluate(() => dataPoints.length), 5, '점을 하나 더 찍음');
+        await T.click('#btn-strobo');
+        await settle(T);
+        assert.equal(await T.locator('#data-table-body tr').count(), 5, '고친 점으로 표가 바뀜');
         // 📈 6. 결과 보기 → 결과 단계
         await T.click('#btn-go-result');
         await settle(T);
@@ -244,15 +273,24 @@ test('자유낙하 틀: 노트북의 QR 로 연 폰 — 카메라 켜기가 첫 
         await fakeFrames(Ph, 8);
         await settle(Ph);
         assert.equal(await tabOn(Ph, 2), 'true', '장면이 준비되면 ② 점 찍기');
-        await Ph.fill('#pixel-to-mm', '2');
+        // 2026-12-23 점 찍기는 화면 가득 팝업 안에서. 폰은 설정(자 길이 · mm/px)이 접혀 있고 ⚙️ 설정을 눌러야 펼쳐짐 (장면을 크게)
+        await Ph.waitForSelector('.kit-layer.kit-full .pick-pop');
+        assert.equal(await Ph.isVisible('#track-controls'), false, '폰: 설정은 접혀 있음');
+        assert.equal(await Ph.isVisible('#btn-pick-set'), true, '폰: ⚙️ 설정 단추');
+        await setMm(Ph, 2);
+        assert.equal(await Ph.getAttribute('#btn-pick-set', 'aria-expanded'), 'true');
         await Ph.click('#btn-manual-track');
         await settle(Ph);
-        // 프레임 줄: ⬅️ 이전 · 번호 · 다음 ➡️ 이 한 줄, ↩️ 취소 · 🗑️ 초기화가 그 아랫줄
+        assert.equal(await Ph.isVisible('#track-controls'), false, '점 찍기를 시작하면 설정을 접음');
+        // 가로로 긴 장면: 프레임 줄(⬅️ 이전 · 번호 · 다음 ➡️ · ↩️ 취소 · 🗑️ 초기화)이 장면 바로 아래 한 줄, 그 아래 재기 · 회차 값 · ✓ 합성 실행. 스크롤 없이 한 화면
+        const f = await pickFit(Ph);
         const prev = await box(Ph, '#btn-prev-frame'), next = await box(Ph, '#btn-next-frame'), undo = await box(Ph, '#btn-undo-point'), clear = await box(Ph, '#btn-clear-points');
-        assert.ok(Math.abs(prev.y - next.y) < 2 && next.x > prev.r, '이전 · 다음이 같은 줄');
-        assert.ok(undo.y > prev.b - 1 && Math.abs(undo.y - clear.y) < 2, '취소 · 초기화는 아랫줄');
-        assert.equal(await overflow(Ph), 0, '가로 스크롤 없음 (② 점 찍기)');
-        assert.deepEqual(await smallButtons(Ph), [], '폰 44px');
+        assert.ok(f.pop.w >= f.vw - 1 && f.pop.h >= f.vh - 1, '팝업이 화면을 다 덮음: ' + JSON.stringify(f.pop));
+        assert.ok(next.x > prev.r && undo.x > next.r - 1 && clear.x > undo.r - 1 && [next, undo, clear].every(b => Math.abs(b.y - prev.y) < 2), '프레임 줄 한 줄');
+        assert.ok(f.nav.y >= f.cv.b - 1 && f.go.y >= f.nav.b - 1 && f.go.b <= f.vh + 1 && f.scroll <= 0, '장면 · 프레임 줄 · 합성 실행이 스크롤 없이 한 화면에: ' + JSON.stringify(f));
+        assert.ok(f.cv.w >= f.vw * 0.9 && Math.abs(f.cv.w / f.cv.h - 400 / 300) < 0.02, '장면이 화면 폭을 거의 다 씀');
+        assert.equal(f.side, 0, '가로 스크롤 없음 (② 점 찍기)');
+        assert.deepEqual(f.small, [], '폰 44px');
         await tapFall(Ph, 5);
         assert.equal(await Ph.evaluate(() => dataPoints.length), 5);
         await Ph.click('#btn-strobo');

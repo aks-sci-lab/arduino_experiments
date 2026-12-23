@@ -85,7 +85,8 @@ test('📱 자유낙하: 폰에서 프레임에 손가락으로 점 찍기 → �
             fps = 30;
             finishExtraction();
         });
-        await P.fill('#pixel-to-mm', '2');
+        await P.waitForSelector('.kit-layer.kit-full .pick-pop');   // 2026-12-23: 장면이 준비되면 점 찍기가 화면 가득 팝업으로 열림
+        await H.setMm(P, 2);
         await P.click('#btn-manual-track');
         // 공이 자유낙하하는 자리(캔버스 좌표)를 화면 좌표로 바꿔 손가락으로 톡 누름: y = 20 + ½·g·t² (2 mm/px, g = 9.8 m/s²)
         const want = [0, 1, 2, 3, 4, 5].map(i => ({ x: 200, y: 20 + 0.5 * 9800 * (i / 30) ** 2 / 2 }));
@@ -107,7 +108,7 @@ test('📱 자유낙하: 폰에서 프레임에 손가락으로 점 찍기 → �
         // 두 번째 '영상'(같은 점, 다른 회차)
         await P.evaluate(() => { videoTag = 'second'; });
         assert.equal(await P.isVisible('.cs-phone'), true, '합성하면 ③ 사진 · 보내기가 저절로 열림');
-        await tab(2);
+        await H.reopenPick(P);   // 합성하면 팝업이 닫힘 → ② 점 찍기에서 다시 열어 같은 점으로 한 번 더
         await P.click('#btn-strobo');
         await P.waitForFunction(() => document.querySelectorAll('.cs-run').length === 2);
         assert.match(await P.textContent('.cs-runs'), /1회 자유낙하.*2회 자유낙하/s);

@@ -49,11 +49,10 @@
         }
 
         /* 이 실험만의 단추 색 */
-        .kit-lab #btn-strobo, .kit-lab #btn-csv { background: var(--c-success); border-color: var(--c-success); }
-        .kit-lab #btn-strobo:hover:not(:disabled), .kit-lab #btn-csv:hover:not(:disabled) { filter: brightness(.9); }
-        .kit-lab #btn-clear-points, .kit-lab #group-table td.acts .del, .kit-lab #btn-calibrate.on { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
+        .kit-lab #btn-csv, .ff-do #btn-strobo { background: var(--c-success); border-color: var(--c-success); color: #fff; }   /* ✓ 합성 실행은 팝업 안(.ff-do)에 있음 */
+        .kit-lab #btn-csv:hover:not(:disabled), .ff-do #btn-strobo:hover:not(:disabled) { filter: brightness(.9); }
+        .kit-lab #group-table td.acts .del { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
         .kit-lab #btn-download-strobo { background: var(--c-info); border-color: var(--c-info); }
-        #btn-manual-track, #btn-strobo { display: none; }
 
         /* 5. 데이터: 작은 탭 ① 찍기 · ② 점 찍기 · ③ 표 · 사진 (노트북은 분석만이라 탭 없이 QR | 표) */
         .ff-measure > .tab-panel > .subtab-next { display: none; }   /* 탭은 찍기 → 점 찍기 → 합성 실행을 따라 저절로 넘어감 */
@@ -105,42 +104,90 @@
         .cam-msg:empty, .cam-info:empty { display: none; }
         .cam-info { margin: var(--sp-1) 0 0; }
 
-        /* ② 점 찍기: 좁은 화면은 안내 → 재기 · 시작 → 장면 → 합성 실행 → 설정 순서, 넓은 가로 화면은 장면 왼쪽 | 나머지 오른쪽 */
+        /* ② 점 찍기는 화면 가득 팝업 안에서 (2026-12-23 선생님 '폰에서 점 찍기도 팝업으로 옮기기'). 장면을 찍으면 js/free-fall-manual.js 가
+           #pick-body 를 팝업으로 옮겨 열고(openPick), 닫히면 이 카드로 돌려놓음. 카드에는 안내 한 줄과 '✏️ 점 찍기 열기' 단추만 보임.
+           팝업 안: 세로 화면은 안내 → 장면(남는 높이 전부) → 프레임 줄 → 재기 · 이 회차는 · 합성 실행, 가로 화면은 장면 왼쪽 | 나머지 오른쪽.
+           장면 폭은 js 가 남는 칸에 맞춰 --pick-w 로 적음(가로세로 비를 지킴) */
         .ff-pick { display: grid; gap: var(--sp-2); grid-template-columns: minmax(0, 1fr); }
+        .ff-pick > #pick-body > :not(.pick-top), .ff-pick > #pick-body .pick-sub { display: none !important; }
+        #btn-pick-open[hidden], .frame-nav[hidden], .ff-do[hidden], #track-controls[hidden] { display: none; }
+        .pick-top { display: grid; gap: 4px; min-width: 0; }
         #status-msg { font-weight: bold; color: var(--c-warn-text); padding: 8px 10px; background: var(--c-warn-bg); border-left: 4px solid var(--c-warn-text); border-radius: 4px; line-height: 1.5; }
         #status-msg.ff-warn-line { color: var(--c-danger); }
-        .ff-acts, .ff-finish { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
-        .ff-acts[hidden], .ff-finish[hidden], #track-controls[hidden] { display: none; }
-        .ff-acts button, .ff-finish button { min-height: 48px; }
-        #calib-info { flex: 1 1 100%; font-size: var(--fs-sm); color: var(--c-muted); line-height: 1.5; }
-        #track-controls { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; background: var(--c-fill); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-ctl); }
+        .pick-sub { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); align-items: baseline; font-size: var(--fs-sm); line-height: 1.45; }
+        #calib-info { color: var(--c-muted); }
+        #tracking-info { display: none; font-weight: bold; color: var(--c-ok-text); white-space: nowrap; }
+        .pick-pop { display: flex; flex-direction: column; gap: var(--sp-2); min-height: 0; min-width: 0; }
+        .pick-pop .pick-top { flex: 0 0 auto; }
+        .pick-pop #status-msg { padding: 6px 10px; font-size: .95rem; line-height: 1.4; }
+        .pick-pop .ff-stage { flex: 1 1 0; min-height: 120px; min-width: 0; display: flex; }
+        #video-container { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        /* 합성 사진은 화면 높이 안에 다 보이게 (폭 = 남는 높이 × 장면의 가로세로 비, js 가 --ff-ar 를 적음) */
+        #canvas, #canvas-strobo { border: 2px solid var(--c-text); border-radius: var(--r-ctl); background: #fff; display: block; margin: 0 auto; box-sizing: border-box; height: auto; }
+        #canvas-strobo { width: min(100%, calc(max(240px, var(--ff-vh) - var(--ff-room, 190px) - var(--cs-band-h, 0px)) * var(--ff-ar, 1.3333))); }
+        #canvas { flex: 0 0 auto; width: var(--pick-w, 100%); max-width: 100%; margin: 0; cursor: crosshair; touch-action: none; }
+        /* 프레임 줄: 이전 · 프레임 번호 · 다음 · 취소 · 초기화 (한 줄) */
+        .frame-nav { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: stretch; }
+        .frame-nav .kit-btn, .ff-do .kit-btn { flex: 1 1 0; min-height: 52px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; line-height: 1.2; }
+        .frame-no { display: flex; align-items: center; gap: 4px; font-size: var(--fs-sm); font-weight: bold; white-space: nowrap; }
+        .frame-no label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .frame-no input { width: 52px; min-height: 44px; padding: 4px; text-align: center; font: inherit; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-card); color: var(--c-text); }
+        /* 재기 · 시작 → (점 찍는 동안) 재기 · 이 회차는 · 합성 실행 */
+        .ff-do { flex: 0 0 auto; display: flex; gap: 6px; align-items: stretch; }
+        #btn-calibrate.on { border-color: var(--c-primary); color: var(--c-primary); background: var(--c-primary-soft); }
+        .ff-do #btn-strobo { flex: 1 1 auto; padding: 0 14px; white-space: nowrap; }
+        #pick-body:not([data-phase="ready"]) #btn-calibrate { flex: 0 0 auto; padding: 0 12px; white-space: nowrap; }   /* 점 찍는 동안: 재기는 작게, 합성 실행을 크게 */
+        .ff-val-row { flex: 1.5 1 110px; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; font-size: .75rem; font-weight: bold; color: var(--c-muted); }
+        .ff-val-row label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #ff-val { width: 100%; min-height: 44px; font-size: 1rem; padding: 0 6px; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-card); color: var(--c-text); }
+        /* 단계마다 보이는 것: ready = 재기 · 수동 선택 시작, pick · done = 재기 · 이 회차는 · ✓ 합성 실행 */
+        #pick-body[data-phase="ready"] .ff-val-row, #pick-body:not([data-phase="ready"]) #btn-manual-track, #pick-body[data-phase="ready"] #btn-strobo, #pick-body[data-phase="none"] #btn-strobo { display: none; }
+        /* ⚙️ 설정(자 길이 · mm/px · 다중섬광 간격): 좁은 화면에서는 제목 줄의 ⚙️ 설정을 눌러야 펼쳐짐, 넓은 화면은 늘 보임 */
+        #track-controls { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; background: var(--c-fill); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-ctl); }
+        .pick-pop #track-controls { display: none; }
+        .pick-pop.set-open #track-controls { display: flex; }
         .control-group { display: flex; align-items: center; gap: var(--sp-2); font-weight: bold; flex-wrap: wrap; }
-        .control-group input[type="number"] { width: 80px; padding: 6px; font-size: 15px; text-align: center; min-height: var(--tap); }
-        .control-group input[type="range"] { cursor: pointer; }
-        #ff-val { min-height: 44px; font-size: 1rem; max-width: 100%; }
-        #tracking-info { color: var(--c-ok-text); font-weight: bold; padding: 6px 10px; background: var(--c-ok-bg); border-left: 4px solid var(--c-success); border-radius: 4px; display: none; }
-        .ff-stage { min-width: 0; }
-        #video-container { position: relative; display: block; width: 100%; }
-        /* 장면은 화면 높이 안에 다 보이게 (폭 = 남는 높이 × 장면의 가로세로 비, js 가 --ff-ar 를 적음) */
-        #canvas, #canvas-strobo {
-            border: 2px solid var(--c-text); border-radius: var(--r-ctl); background: #fff; display: block; margin: 0 auto;
-            width: min(100%, calc(max(240px, var(--ff-vh) - var(--ff-room, 190px) - var(--cs-band-h, 0px)) * var(--ff-ar, 1.3333))); height: auto;
+        .control-group input[type="number"] { width: 84px; padding: 6px; font-size: 15px; text-align: center; min-height: var(--tap); border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-card); color: var(--c-text); }
+        .control-group input[type="range"] { cursor: pointer; min-height: var(--tap); flex: 1 1 60px; min-width: 60px; }
+        #btn-pick-set[aria-expanded="true"] { border-color: var(--c-primary); color: var(--c-primary); }
+        /* 좁은 칸(폰, 가로 화면의 오른쪽 칸): 단추는 그림 위 · 글 아래로 쌓아 한 줄에 다 들어가게 */
+        @media (max-width: 520px), (orientation: landscape) and (min-width: 700px) {
+            .pick-pop .frame-nav .kit-btn, .pick-pop:not([data-phase="ready"]) #btn-calibrate { flex-direction: column; gap: 0; font-size: .72rem; font-weight: 600; }
+            .pick-pop .frame-nav .kit-btn > span[aria-hidden], .pick-pop:not([data-phase="ready"]) #btn-calibrate > span[aria-hidden] { order: -1; font-size: 1.15rem; line-height: 1.2; }
+            .pick-pop:not([data-phase="ready"]) #btn-calibrate { padding: 0 8px; }
         }
-        #canvas { cursor: crosshair; touch-action: none; }
-        .frame-nav { margin: var(--sp-2) 0 0; display: flex; justify-content: center; gap: var(--sp-2); align-items: center; flex-wrap: wrap; background: var(--c-fill); padding: 6px; border-radius: var(--r-ctl); }
-        .frame-nav button { padding: 0 12px; }
-        .frame-nav input { width: 60px; padding: 6px; text-align: center; min-height: var(--tap); }
-        .frame-nav span, .frame-nav label { font-size: var(--fs-sm); font-weight: bold; }
+        /* 폰 + 세로로 긴 장면(폰을 세워 찍음): 프레임 줄을 장면 오른쪽에 세로로 세워 장면을 더 크게 (아래 한 줄을 아낌) */
         @media (max-width: 520px) {
-            /* 폰: 윗줄 ⬅️ 이전 · 프레임 번호 · 다음 ➡️, 아랫줄 ↩️ 취소 · 🗑️ 초기화 (이전 · 다음이 다른 줄로 갈리지 않게) */
-            .frame-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); }
-            .frame-nav label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-            .frame-nav button { padding: 0 6px; }
-            #btn-undo-point { grid-column: 1 / 3; }
-            #btn-clear-points { grid-column: 3 / 5; }
+            .pick-pop.tall[data-phase="pick"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "stage nav" "do do"; column-gap: 6px; }
+            .pick-pop.tall[data-phase="pick"].set-open { grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "top top" "set set" "stage nav" "do do"; }
+            .pick-pop.tall[data-phase="pick"] .pick-top { grid-area: top; }
+            .pick-pop.tall[data-phase="pick"] #track-controls { grid-area: set; }
+            .pick-pop.tall[data-phase="pick"] .ff-stage { grid-area: stage; }
+            .pick-pop.tall[data-phase="pick"] .ff-do { grid-area: do; }
+            .pick-pop.tall[data-phase="pick"] .frame-nav { grid-area: nav; display: flex; flex-direction: column; justify-content: center; width: 56px; }
+            .pick-pop.tall[data-phase="pick"] .frame-nav .kit-btn { flex: 0 0 52px; padding: 0 2px; }
+            .pick-pop.tall[data-phase="pick"] .frame-no { flex-direction: column; gap: 0; }
+            .pick-pop.tall[data-phase="pick"] .frame-no input { width: 100%; box-sizing: border-box; }
+            .pick-pop.set-open .frame-nav { display: none !important; }   /* ⚙️ 설정을 펼친 동안에는 프레임 줄을 접음 (좁은 화면) */
         }
-        /* 확대 보기 (모바일 길게 누르기) */
-        .zoom-overlay { position: fixed; right: 16px; top: 80px; width: 220px; height: 220px; border: 2px solid var(--c-text); border-radius: 8px; background: #fff; z-index: 9999; box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+        @media (min-height: 800px), (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
+            .pick-pop #track-controls { display: flex; order: 9; }
+            #btn-pick-set { display: none; }
+        }
+        @media (orientation: landscape) and (min-width: 700px) {
+            .pick-pop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); grid-template-rows: auto auto auto auto minmax(0, 1fr); grid-template-areas: "stage top" "stage nav" "stage do" "stage set" "stage ."; column-gap: var(--sp-3); }
+            .pick-pop .ff-stage { grid-area: stage; min-height: 0; }
+            .pick-pop .pick-top { grid-area: top; }
+            .pick-pop .frame-nav { grid-area: nav; }
+            .pick-pop .ff-do { grid-area: do; }
+            .pick-pop #track-controls { grid-area: set; }
+        }
+        /* 옆으로 눕힌 폰(높이가 낮음): ⚙️ 설정을 펼친 동안에는 안내 · 프레임 줄을 접어 스크롤 없이 */
+        @media (orientation: landscape) and (min-width: 700px) and (max-height: 599px) {
+            .pick-pop.set-open .pick-top, .pick-pop.set-open .frame-nav { display: none !important; }
+        }
+        /* 확대 보기 (길게 누르기): 장면 위, 손가락 반대쪽 구석에 (js 가 자리를 정함) */
+        .zoom-overlay { position: absolute; top: 8px; right: 8px; width: min(220px, 60%); aspect-ratio: 1; border: 2px solid var(--c-text); border-radius: 8px; background: #fff; z-index: 5; box-shadow: 0 8px 20px rgba(0,0,0,0.3); pointer-events: none; overflow: hidden; }
         .zoom-overlay canvas { border: none; display: block; width: 100%; height: auto; }
 
         /* ③ 표 · 사진 */
@@ -207,10 +254,7 @@
         @media (min-width: 1000px) and (orientation: landscape) {
             /* 넓은 가로 화면: 탭 안을 두 칸으로 */
             html.device-tablet .ff-shoot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }   /* 태블릿만 QR 카드 | 카메라 (폰은 카메라만, 노트북은 QR 만) */
-            .ff-pick, #strobo-container { --ff-room: 357px; }   /* 장면 + 프레임 줄이 단추 줄 위에 다 보이게: 머리 · 단계 탭 · 작은 탭 · 프레임 줄 · 단추 줄을 뺀 높이 */
-            .ff-pick { grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); grid-template-rows: auto auto auto 1fr; align-items: start; }
-            .ff-pick > .ff-stage { grid-column: 1; grid-row: 1 / 5; }
-            .ff-pick > #status-msg, .ff-pick > .ff-acts, .ff-pick > .ff-finish, .ff-pick > #track-controls { grid-column: 2; }
+            #strobo-container { --ff-room: 357px; }   /* 합성 사진이 단추 줄 위에 다 보이게: 머리 · 단계 탭 · 작은 탭 · 단추 줄을 뺀 높이 */
             .ff-out.has-strobo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
             #group-table td:first-child br { display: none; }   /* 누구 · 회차 이름 · ① ② 를 한 줄로 (줄 높이를 줄여 표에 더 많이 보이게) */
             #group-table td:first-child small { margin: 0 6px; }
@@ -395,60 +439,65 @@
         </div>
 
         <div class="card ff-pick hide-on-laptop" data-subtab="② 점 찍기">
-            <div id="status-msg">1단계: ① 찍기에서 📷 카메라 켜기 → 🔒 노출 고정 → ● 녹화 → 공을 떨어뜨리고 ■ 멈춤.</div>
-            <!-- 장면이 있을 때만: 기준 길이 재기 · 점 찍기 시작 -->
-            <div class="ff-acts ff-tools" hidden>
-                <button id="btn-calibrate" type="button" class="secondary">📏 기준 길이 재기</button>
-                <button id="btn-manual-track" type="button">수동 선택 시작</button>
-                <div id="calib-info">📏 기준 길이 재기 → 30 cm 자의 0 눈금과 30 cm 눈금을 차례로 눌러요. 재지 않으면 1 px = 1 mm 로 계산합니다.</div>
-            </div>
-            <div class="ff-stage">
-                <div id="video-container">
-                    <canvas id="canvas" width="640" height="480"></canvas>
-                    <div class="zoom-overlay" id="zoom-overlay" style="display:none;">
-                        <canvas id="zoom-canvas" width="220" height="220"></canvas>
+            <!-- 점 찍는 화면: 장면을 찍으면 화면 가득 팝업 안으로 옮겨져 열림 (js/free-fall-manual.js openPick). 팝업이 닫혀 있을 때 이 카드에는 안내 한 줄과 여는 단추만 보임 -->
+            <div id="pick-body" data-phase="none">
+                <div class="pick-top">
+                    <div id="status-msg">1단계: ① 찍기에서 📷 카메라 켜기 → 🔒 노출 고정 → ● 녹화 → 공을 떨어뜨리고 ■ 멈춤.</div>
+                    <div class="pick-sub">
+                        <span id="tracking-info">선택된 점: <span id="selected-count">0</span>개</span>
+                        <span id="calib-info" class="ff-tools" hidden>📏 기준 길이 재기 → 30 cm 자의 0 눈금과 30 cm 눈금을 차례로 눌러요. 재지 않으면 1 px = 1 mm 로 계산합니다.</span>
                     </div>
                 </div>
-                <!-- 프레임 넘기기 · 찍은 점 되돌리기 (장면 바로 아래) -->
-                <div class="frame-nav" id="frame-nav-controls" style="display:none;">
-                    <button id="btn-prev-frame" type="button" class="secondary">⬅️ 이전</button>
-                    <div>
+                <!-- ⚙️ 설정: 기준 길이 · 다중섬광 간격 (좁은 화면은 제목 줄의 ⚙️ 설정으로 펼침) -->
+                <div class="ff-tools" id="track-controls" hidden>
+                    <div class="control-group">
+                        <label for="ref-length-mm">자 실제 길이:</label>
+                        <input type="number" id="ref-length-mm" value="300" step="1" min="1">
+                        <span>mm</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="pixel-to-mm">픽셀→실제 길이:</label>
+                        <input type="number" id="pixel-to-mm" value="1" step="0.01" min="0.01">
+                        <span>mm/px</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="step-slider">다중섬광 프레임 간격:</label>
+                        <input type="range" id="step-slider" min="1" max="15" value="2">
+                        <span id="step-val">2</span>
+                    </div>
+                </div>
+                <div class="ff-stage">
+                    <div id="video-container">
+                        <canvas id="canvas" width="640" height="480"></canvas>
+                        <div class="zoom-overlay" id="zoom-overlay" style="display:none;">
+                            <canvas id="zoom-canvas" width="220" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <!-- 프레임 넘기기 · 찍은 점 되돌리기 (점 찍는 동안만) -->
+                <div class="frame-nav" id="frame-nav-controls" hidden>
+                    <button id="btn-prev-frame" type="button" class="kit-btn"><span aria-hidden="true">⬅️</span><span>이전</span></button>
+                    <div class="frame-no">
                         <label for="frame-input">프레임:</label>
                         <input type="number" id="frame-input" value="1" min="1">
+                        <span id="frame-total">/ 0</span>
                     </div>
-                    <span id="frame-total">/ 0</span>
-                    <button id="btn-next-frame" type="button" class="secondary">다음 ➡️</button>
-                    <button id="btn-undo-point" type="button" class="secondary">↩️ 취소</button>
-                    <button id="btn-clear-points" type="button">🗑️ 초기화</button>
+                    <button id="btn-next-frame" type="button" class="kit-btn"><span>다음</span><span aria-hidden="true">➡️</span></button>
+                    <button id="btn-undo-point" type="button" class="kit-btn"><span aria-hidden="true">↩️</span><span>취소</span></button>
+                    <button id="btn-clear-points" type="button" class="kit-btn"><span aria-hidden="true">🗑️</span><span>초기화</span></button>
+                </div>
+                <!-- 기준 길이 재기 · 점 찍기 시작 → (점 찍는 동안) 재기 · 이 회차는 ① · ② · ✓ 합성 실행 -->
+                <div class="ff-do ff-tools" hidden>
+                    <button id="btn-calibrate" type="button" class="kit-btn"><span aria-hidden="true">📏</span><span>기준 길이 재기</span></button>
+                    <button id="btn-manual-track" type="button" class="kit-btn primary">수동 선택 시작</button>
+                    <div class="ff-val-row">
+                        <label for="ff-val">이 회차는 <span id="ff-val-name"></span></label>
+                        <select id="ff-val" onchange="this.dataset.touched='1'"></select>
+                    </div>
+                    <button id="btn-strobo" type="button" class="kit-btn primary">✓ 합성 실행</button>
                 </div>
             </div>
-            <!-- 점을 다 찍은 뒤: 이 회차는 ① · ② → ✓ 합성 실행 -->
-            <div class="ff-finish ff-tools" hidden>
-                <div class="control-group ff-val-row">
-                    <label for="ff-val">이 회차는 <span id="ff-val-name"></span>:</label>
-                    <select id="ff-val" onchange="this.dataset.touched='1'"></select>
-                </div>
-                <div id="tracking-info">선택된 점: <span id="selected-count">0</span>개</div>
-                <button id="btn-strobo" type="button">✓ 합성 실행</button>
-            </div>
-            <!-- 기준 길이 · 다중섬광 간격 -->
-            <div class="ff-tools" id="track-controls" hidden>
-                <div class="control-group">
-                    <label for="ref-length-mm">자 실제 길이:</label>
-                    <input type="number" id="ref-length-mm" value="300" step="1" min="1">
-                    <span>mm</span>
-                </div>
-                <div class="control-group">
-                    <label for="pixel-to-mm">픽셀→실제 길이:</label>
-                    <input type="number" id="pixel-to-mm" value="1" step="0.01" min="0.01">
-                    <span>mm/px</span>
-                </div>
-                <div class="control-group">
-                    <label for="step-slider">다중섬광 프레임 간격:</label>
-                    <input type="range" id="step-slider" min="1" max="15" value="2">
-                    <span id="step-val">2</span>
-                </div>
-            </div>
+            <button type="button" id="btn-pick-open" class="ff-tools cam-big" hidden>✏️ 점 찍기 열기</button>
         </div>
 
         <div class="ff-out" data-subtab="③ 표 · 사진">

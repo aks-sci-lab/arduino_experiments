@@ -7,6 +7,7 @@
 //   LabKit.info('센서를 찾지 못했어요', { text: '전원을 켜고 다시 눌러 주세요' })   → Promise (닫으면 끝)
 //   LabKit.popup({ title, text, body: 요소, items, actions: [{ label, value, kind: 'primary' | 'danger' }], dismiss })   → Promise<value | null>
 //     full: true 면 화면 가득(카메라처럼 화면을 다 써야 하는 일): 제목 줄 오른쪽의 '✕ 닫기' · Esc · 뒤로 가기로 닫힌다
+//       head: 요소 를 주면 제목 줄에서 '✕ 닫기' 바로 앞에 놓인다 (⚙️ 설정 같은 단추 하나)
 //   LabKit.notice('3회차를 지웠어요', { undo: 되살리는 함수 })   → { close() }   (아래에 잠깐 보이는 알림, 되돌리기 단추)
 // 팝업은 바깥을 누르거나 Esc, 손잡이를 아래로 끌어 내리면 닫힌다(null). dismiss: false 면 단추로만 닫힌다.
 // 팝업이 떠 있을 때 뒤로 가기(안드로이드 뒤로 단추 · 옆으로 쓸기)를 하면 페이지를 떠나지 않고 맨 위 팝업만 닫힌다 (끄려면 LabKit.backCloses = false).
@@ -107,6 +108,7 @@
         if (o.title) { var h = el('h2', 'kit-title', o.title); h.id = 'kit-title-' + (++seq); (top || box).appendChild(h); box.setAttribute('aria-labelledby', h.id); }
         else box.setAttribute('aria-label', o.label || '팝업');
         var shut = null;
+        if (top && o.head) top.appendChild(o.head);
         if (top && canDismiss) { shut = button('kit-x', '✕ 닫기'); top.appendChild(shut); }
         if (o.text) box.appendChild(el('p', 'kit-text', o.text));
 
