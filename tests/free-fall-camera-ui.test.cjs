@@ -65,10 +65,19 @@ function fallGs(cs) {
     return out;
 }
 
+// 5. 데이터의 작은 탭 열기 (2026-12-23 틀로 옮김): 1 = ① 찍기, 2 = ② 점 찍기, 3 = ③ 표 · 사진 (QR 로 연 폰은 ③ 사진 · 보내기)
+const tab = (P, n) => P.click('.ff-measure > nav.subtabs button:nth-of-type(' + n + ')');
+const tabOn = (P, n) => P.getAttribute('.ff-measure > nav.subtabs button:nth-of-type(' + n + ')', 'aria-selected');
 async function record(P, ms) {
     await P.click('#cam-on');
     await P.waitForSelector('#cam-live:not([hidden])');
     await P.waitForFunction(() => document.getElementById('cam-video').videoWidth > 0);
+    // 2026-12-23 틀로 옮김: 안내 한 줄 · 카메라 화면 · 🔒 · ● 단추가 스크롤 없이 한 화면에 (맨 아래 단추 줄 위까지)
+    const fit = await P.evaluate(() => {
+        const r = id => document.getElementById(id).getBoundingClientRect(), floor = document.querySelector('.step-panel[data-step="data"] .step-next').getBoundingClientRect().top;
+        return { msg: r('cam-msg').top, video: r('cam-video').top, videoH: Math.round(r('cam-video').height), rec: r('cam-rec').bottom, floor, scrollY };
+    });
+    assert.ok(fit.scrollY === 0 && fit.msg < fit.video && fit.rec <= fit.floor + 1 && fit.videoH >= 150, '카메라 화면과 녹화 단추가 첫 화면에: ' + JSON.stringify(fit));
     await P.click('#cam-lock');
     await P.waitForFunction(() => /고정/.test(document.getElementById('cam-msg').textContent));
     if (SHOTS) await P.screenshot({ path: path.join(SHOTS, '1-phone-camera.png') });
@@ -116,7 +125,8 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         const { ctx, page: P } = await open(browser, S, devices['iPhone 13'], 'P', errors);
         await ctx.addInitScript(FAKE_CAM);
         await P.goto(link);
-        await P.waitForSelector('.cs-phone');
+        await P.waitForSelector('.ff-out > .cs-phone', { state: 'attached' });   // '고른 회차 보내기' 띠는 ③ 사진 · 보내기 안에
+        assert.equal(await P.isVisible('.cs-phone'), false, '찍기 전에는 보내기 띠가 카메라를 밀어내지 않음');
         assert.equal(await P.isVisible('#cam-on'), true);
         assert.equal(await P.locator('input[type=file][accept*=video], #fps-input').count(), 0);
         assert.match(await P.textContent('#cam-start'), /고정.*자.*길 전체.*밝은 곳/s, '찍기 전 안내');
@@ -139,8 +149,11 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         assert.equal(fr.cam.locked, true);
         assert.match(await P.textContent('#cam-msg'), /실제 [\d.]+ fps/);
         assert.match(await P.textContent('#status-msg'), /실제 [\d.]+ fps/);
-        assert.equal(await P.isVisible('#cam-retake'), true, '🔁 다시 찍기');
+        assert.equal(await tabOn(P, 2), 'true', '찍으면 ② 점 찍기가 저절로 열림');
+        await tab(P, 1);
+        assert.equal(await P.isVisible('#cam-retake'), true, '🔁 다시 찍기 (① 찍기에)');
         assert.equal(await P.isVisible('#cam-live'), false, '찍은 뒤 카메라 끔');
+        await tab(P, 2);
 
         await P.fill('#pixel-to-mm', '10');
         const { start, cs } = await tapBall(P, 12);
@@ -151,6 +164,9 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         assert.equal(await overflow(P), 0, '폰 가로 스크롤');
         assert.deepEqual(await smallButtons(P), [], '폰 44px');
         await P.click('#btn-strobo');
+        assert.equal(await tabOn(P, 3), 'true', '합성하면 ③ 사진 · 보내기가 저절로 열림');
+        assert.equal(await P.isVisible('#cs-rsend'), true, '📤 고른 회차 보내기');
+        assert.equal(await overflow(P), 0, '폰 가로 스크롤 (③)');
         await P.click('.steps button[data-step=result]');
         const g = Number(/g = 2c\s*(-?[\d.]+)/.exec(await P.textContent('#fit-result'))[1]);
         // g 를 9.8 과 바로 견주지 않는 까닭 (2026-12-16, 자동 시험에서 g 2.5 로 실패): 누른 12장은 0.2초쯤의 짧은 구간이라
@@ -167,6 +183,7 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         await P.click('.steps button[data-step=purpose]');
         await P.click('.mode-switch [data-tab=projectile]');
         await P.click('.steps button[data-step=data]');
+        await tab(P, 2);
         await P.click('#btn-strobo');
         await P.click('.steps button[data-step=result]');
         const fit2 = await P.textContent('#fit-result');
@@ -177,6 +194,7 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
 
         // 보내기: 실제 fps·프레임 시각·촬영 정보 (그림은 안 보냄)
         await P.waitForFunction(() => document.querySelectorAll('.cs-run').length === 2);
+        await P.click('.steps button[data-step=data]');   // 보내기는 5. 데이터의 ③ 에서
         await P.click('#cs-rsend');
         await P.waitForFunction(() => /보냈/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
         const group = /group=([\d-]+)/.exec(link)[1];
@@ -199,6 +217,7 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
 
         // 🔁 다시 찍기 → 새 회차
         await P.click('.steps button[data-step=data]');
+        await tab(P, 1);
         await P.click('#cam-retake');
         await P.waitForSelector('#cam-live:not([hidden])');
         assert.equal(await P.isVisible('#track-controls'), false, '다시 찍는 동안 점 찍기 접음');

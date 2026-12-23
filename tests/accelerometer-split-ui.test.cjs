@@ -95,7 +95,8 @@ test('자유낙하: 노트북은 영상·점 찍기 없이 QR 카드, 폰에서 
 
         const { page: P } = await open(browser, S, devices['iPhone 13'], 'P', errors);
         await P.goto(link);
-        await P.waitForSelector('.cs-phone');
+        // 2026-12-23 틀로 옮김: '고른 회차 보내기' 띠는 맨 위가 아니라 작은 탭 ③ 사진 · 보내기 안에 (카메라가 첫 화면에)
+        await P.waitForSelector('.ff-out > .cs-phone', { state: 'attached' });
         assert.equal(await visible(P, '#cam-on'), true, '폰: 📷 카메라 켜기');
         assert.equal(await visible(P, '.phone-only'), true, '폰 순서 안내, 바로 5. 데이터');
         await fakeFrames(P, 8);
@@ -104,7 +105,9 @@ test('자유낙하: 노트북은 영상·점 찍기 없이 QR 카드, 폰에서 
         await tapFall(P, 5);
         assert.equal(await P.evaluate(() => dataPoints.length), 5);
         await P.click('#btn-strobo');
+        await P.waitForSelector('.cs-phone');   // 합성하면 ③ 사진 · 보내기가 저절로 열림
         await P.evaluate(() => { videoTag = 'second'; });
+        await P.click('.ff-measure > nav.subtabs button:nth-of-type(2)');   // 같은 점으로 한 번 더 합성하려고 ② 점 찍기로
         await P.click('#btn-strobo');
         await P.waitForFunction(() => document.querySelectorAll('.cs-run').length === 2);
         await P.locator('.cs-run input[type=checkbox]').first().uncheck();
