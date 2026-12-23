@@ -90,6 +90,8 @@ test('선생님이 여는 단계: 교사 진행 화면 → 학생 폰 둘 저절
         await T.waitForFunction(() => /2 이론.*까지 열었어요/.test(document.getElementById('stageMsg').textContent));
         await T.waitForSelector('#pSlides .ls-slide');
         for (const S of P) await S.waitForFunction(() => { const b = document.querySelector('nav.steps button[aria-selected="true"]'); return b && b.dataset.step === 'theory'; }, null, { timeout: 15000 });
+        // 새 단계는 앞을 보는 설명 장부터라 학생 화면이 비어 있음(2026-12-23) → 비우기만 풀어 그 뒤의 단계 탭을 봄
+        for (const S of P) await S.addStyleTag({ content: 'html.cs-blank body > :not(.cs-look-band):not(#x) { visibility: visible !important; } html.cs-blank .cs-look-band.cs-look-band { position: sticky; inset: 0 auto auto auto; font-size: 1rem; }' });
         assert.equal(await S1.isVisible('nav.steps button[data-step="materials"].cs-locked'), true, '3단계는 아직 잠김');
         assert.equal(await S1.isVisible('nav.steps button[data-step="purpose"].cs-locked'), false, '지난 단계는 다시 볼 수 있음');
         await S1.click('nav.steps button[data-step="purpose"]'); assert.equal(await selected(S1), 'purpose');

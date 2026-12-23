@@ -67,6 +67,11 @@ html:not(.cs-solo) .cs-show-solo { display: none !important; }
 /* ✍️ 내 화면에서 하는 장: 내려 읽는 동안은 얇은 한 줄 (가리는 높이를 줄임), 맨 위로 오면 다시 크게 */
 .cs-look-band.phone.slim { padding: 3px 10px; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom-width: 2px; }
 /* 단계 탭·경고·답 칸으로 넘어갈 때 띠 + 단계 탭 아래에서 멈춤 (띠·탭이 그 줄을 덮지 않게) */
+/* 👀 앞 화면을 보는 장: 학생 화면을 비우고 '앞 화면을 봐요' 한마디만 (js/class-share.js bandDraw, 2026-12-23) */
+html.cs-blank { overflow: hidden; }
+html.cs-blank body > :not(.cs-look-band) { visibility: hidden !important; }
+html.cs-blank .cs-look-band { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; gap: .4em; padding: var(--sp-4);
+    font-size: clamp(1.6rem, 6vw, 3rem); background: var(--c-bg); color: var(--c-text); border: 0; }
 html.cs-look { scroll-padding-top: calc(var(--cs-cover-h, 0px) + 12px); }
 [data-lesson-answer].cs-ans-hide { visibility: hidden; position: relative; min-height: 3.2em; }
 [data-lesson-answer].cs-ans-hide::after { content: '🔒 선생님 설명 뒤에 열려요'; visibility: visible; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;

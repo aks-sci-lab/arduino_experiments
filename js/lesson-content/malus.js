@@ -160,7 +160,7 @@
                 { kind: 'concept', min: 3, title: '📏 실제 측정에 맞춘 식',
                     body: '<p class="formula">I = A · cos²(θ − θ₀) + B</p><p>💬 A 변하는 크기 · θ₀ 가장 밝은 눈금 · B 배경</p>',
                     note: '편광판 눈금 0° 가 가장 밝은 곳과 안 맞고(θ₀), 가장 어두워도 0 이 아니라서(B: 주변 빛·카메라 잡음·편광판이 못 막은 빛) 이 식으로 맞춥니다.' },
-                { kind: 'ask', min: 4, title: '⚖️ 회차끼리 견주려면?', key: 'ml-norm',
+                { kind: 'ask', min: 4, title: '⚖️ 회차끼리 견주려면?', mode: 'phone', key: 'ml-norm',
                     body: '<p>6. 결과 ③ \'생각해 보기\'에 먼저 적어요.</p>',
                     ask: '회차마다 곡선 높이가 달라요. 모양만 견주려면?',
                     reveal: '<p class="formula">(I − B) / A</p><p>💬 말로: 0(가장 어두움)~1(가장 밝음)로 맞추기 — <b>정규화</b>.</p>',

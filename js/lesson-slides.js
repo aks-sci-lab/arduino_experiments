@@ -189,7 +189,7 @@
                 if (s && s.opens && s.opens.indexOf && s.opens.forEach) s.opens.forEach(function (k) { if (seenKey[k]) bad.push(at + ': opens ' + k + ' 가 다른 장 key 와 겹쳐요'); else seenKey[k] = at; });
                 if (s && s.kind === 'vars' && !(s.vars && s.vars.change && s.vars.measure && Array.isArray(s.vars.keep) && s.vars.keep.length)) bad.push(at + ': vars 는 change·keep[]·measure');
                                 if (s && s.revealImg && !s.reveal) bad.push(at + ': revealImg 는 reveal 과 함께');
-                // mode: 이 장을 띄울 때 학생 폰 띠 ('look' 👀 앞 화면을 봐요 · 'phone' ✍️ 내 화면에서 해요)
+                // mode: 이 장을 띄울 때 학생 화면 ('look' 👀 앞 화면을 봐요 — 화면을 비움 · 'phone' ✍️ 내 화면에서 해요 — 자기 화면을 써야 하는 장은 꼭 이것)
                 if (s && s.mode != null && s.mode !== 'look' && s.mode !== 'phone') bad.push(at + ": mode 는 'look' 또는 'phone'");
                 // words: 그 장만의 머리말 · 안내 글 (글만, 60자까지) · flowArrow: 참 · 거짓
                 if (s && s.words != null && !(typeof s.words === 'object' && !Array.isArray(s.words) && Object.keys(s.words).every(function (k) { return /^(kind|wait|resp|note)$/.test(k) && wordOk(s.words[k]); }))) bad.push(at + ': words 는 { kind · wait · resp · note: 글(60자까지, 태그 없이) }');
