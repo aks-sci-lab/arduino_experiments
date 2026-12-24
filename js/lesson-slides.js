@@ -396,7 +396,18 @@
                 b.used = true;
                 res.push({ ref: b.ref, base: b.s, hide: e.hide === true, set: e.set && typeof e.set === 'object' ? copy(e.set) : {} });
             });
-            base.forEach(function (b) { if (!b.used) res.push({ ref: b.ref, base: b.s, hide: false, set: {} }); });
+            // 고친 자료에 없는 기본 장(내용 파일에 나중에 더했거나 제목 · key 가 바뀐 장)은 기본 순서의 제자리에 끼움:
+            //   기본 순서로 바로 앞 장의 뒤, 앞 장이 없으면 뒤에 오는 장의 바로 앞, 둘 다 없으면 맨 뒤.
+            //   (2026-12-24: 예전에는 모두 맨 뒤에 붙여서, 저장해 둔 자료가 있는 선생님은 제목이 바뀐 '수업 체험' 장이 그 단계의 맨 끝으로 밀렸음)
+            var posOf = function (b) { if (!b.used) return -1; for (var n = 0; n < res.length; n++) if (res[n].base === b.s) return n; return -1; };
+            base.forEach(function (b, i) {
+                if (b.used) return;
+                var item = { ref: b.ref, base: b.s, hide: false, set: {} }, k = -1, j;
+                for (j = i - 1; j >= 0 && k < 0; j--) k = posOf(base[j]);
+                if (k >= 0) res.splice(k + 1, 0, item);
+                else { for (j = i + 1; j < base.length && k < 0; j++) k = posOf(base[j]); if (k >= 0) res.splice(k, 0, item); else res.push(item); }
+                b.used = true;
+            });
             out[sk] = res;
         });
         return { stageKeys: keys, stages: out };
