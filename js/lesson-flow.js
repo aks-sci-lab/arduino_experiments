@@ -613,14 +613,6 @@
         });
         // 이 장에서 점검 학생이 대신 채운 것 → 화면에 알림 (진짜 학생은 스스로 골라야 넘어감)
         if (did && st.cur >= 0) st.filled[st.cur] = true;
-        // 행사형(필름통 로켓): 물음 화면(처음 생각 · 생각 퀴즈 · 다시 풀기)이면 첫 답을 고름. 답하지 않은 팀에게는 지나간 퀴즈가 다음 응답 장 앞에 끼어들어(js/film-rocket.js missedQuiz)
-        //  전자칠판 옆 학생 화면(답을 다 낸 팀이 보는 화면)과 달라지기 때문 — 장에 도착했을 때의 화면은 답하기 전에 이미 읽었음
-        var Ph = st.team ? frame('lfPhone') : null, app = Ph && Ph.d.getElementById('ev-app');
-        if (app && /^(q-|think-all$|end-(force|bubble|pressure)$)/.test(app.getAttribute('data-screen') || '')) {
-            var box = app.querySelector('.ev-choices');
-            var ch = box && !box.querySelector('.ev-choice.on, .ev-choice.ok, .ev-choice.no') ? box.querySelector('.ev-choice[data-k]:not([disabled])') : null;
-            if (ch && ch.getClientRects().length) ch.click();
-        }
     }
     // 전자칠판에 지금 보이는 것(설명 장인지 · 장 · 풀이를 열었는지) — 누른 것이 먹었는지를 수업 문서보다 먼저 알 수 있음
     function boardSig() {

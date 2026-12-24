@@ -422,32 +422,9 @@
     function following() { return !!(CLASS && !PAST && share && lessonNow().on && !classDone() && (PRESENT || (st.team && !st.team.pending))); }
     function conceptOf(k) { return M.CONCEPTS.filter(function (c) { return c.key === k; })[0] || null; }
     // 띄운 장 → 폰 화면 (측정 장이면 { free: 't1' })
-    // 놓친 점수 퀴즈 (가상 수업 5차 중 3, 5b 중 1): 아직 안 고른 점수 퀴즈 가운데 이미 지나간 것(풀이가 열렸거나 그 차시가 지남)을
-    // 다음 응답 장 앞에 하나씩 — 차시를 넘어도 사라지지 않음. 한 장에서는 하나만 (고를 때까지 그대로), 남은 것은 다음 응답 장에서
-    var MISSABLE = ['gas', 'control', 'action', 'mass'];
-    var QUIZ_STAGE = { gas: 't1', control: 't1', action: 't2', mass: 't2' }, STAGE_ORD = { think: 0, t1: 1, t2: 2, end: 3 };
-    function quizTried(k) { return !!(st.quiz[k] && st.quiz[k].tries); }
-    function quizPassed(k) {
-        var L = lessonNow();
-        return !held(k) || (STAGE_ORD[L.stage] || 0) > STAGE_ORD[QUIZ_STAGE[k]];
-    }
-    function missedQuiz() {
-        if (PRESENT || !(share && share.lessonUsed && share.lessonUsed())) return '';   // 발표용 옆 화면은 팀이 아님
-        if (lessonNow().stage === 'end') return '';   // 정리(4분)에서는 지나간 퀴즈로 한 화면 더 돌지 않음 (2026-12-09 전체 기능 가상 수업)
-        var at = lessonNow().key || '', inSeq = SEQ[at] || [];
-        // 만들기·측정·도전 장에서는 지나간 퀴즈를 끼우지 않음 (2026-12-11 점검: 2차시를 열자 만들기보다 1차시 퀴즈가 먼저 뜸)
-        if (at === 'build' || /^(do|ch)-/.test(at)) return '';
-        if (st.miss && st.miss.at === at) return quizTried(st.miss.k) ? '' : 'q-' + st.miss.k;
-        for (var i = 0; i < MISSABLE.length; i++) {
-            var k = MISSABLE[i];
-            if (SCREENS['q-' + k] && !quizTried(k) && k !== at && inSeq.indexOf(k) < 0 && quizPassed(k)) { st.miss = { k: k, at: at }; save(); return 'q-' + k; }
-        }
-        return '';
-    }
-    function missingNow(k) { return !!(st.miss && st.miss.k === k && st.miss.at === (lessonNow().key || '')); }
+    // 답하지 않은 퀴즈가 있어도 폰은 띄운 장을 바로 따라감 (2026-12-24 사용자 결정 '전자칠판을 바로 따라가기' — 지나간 퀴즈를 다음 응답 장 앞에 끼우던 2026-11-28 방식은 없앰)
     function followTarget() {
         var t = followTarget0();
-        if (typeof t === 'string' && t !== 'wait' && t !== 'sent' && t !== 'end-card') { var miss = missedQuiz(); if (miss) return miss; }
         if (buildPending() && (t === 'wait' || t === 'sent' || (t && t.free))) return 't2-build';
         return t;
     }
@@ -653,9 +630,8 @@
     var LATE_TXT = '<p class="ev-small ev-late ev-keep">풀이를 본 뒤 골라서 5점이에요</p>';
     function quizHint(k, q) {
         if (q && q.tries) return q.late ? LATE_TXT : '';
-        var miss = missingNow(k) ? '⏪ 지나간 문제예요 · ' : '';
-        if (lateNow(k)) return '<p class="ev-small ev-late ev-keep">' + miss + '풀이를 본 뒤 골라서 5점이에요</p>';
-        return miss ? '<p class="ev-small ev-late ev-keep">' + miss + '지금 골라요</p>' : '<p class="ev-small">처음에 맞히면 10점, 두 번째에 맞히면 5점!</p>';
+        if (lateNow(k)) return '<p class="ev-small ev-late ev-keep">풀이를 본 뒤 골라서 5점이에요</p>';
+        return '<p class="ev-small">처음에 맞히면 10점, 두 번째에 맞히면 5점!</p>';
     }
     var HOLD_TXT = '<p class="ev-hold" role="status">골랐어요 ✓ — <b>앞 화면을 봐요</b>. 선생님이 풀이를 보여 주면 맞았는지 나와요.</p>';
     function heldChoices(opts, picks) {

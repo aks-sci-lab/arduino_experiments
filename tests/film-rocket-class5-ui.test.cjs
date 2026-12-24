@@ -3,7 +3,7 @@
 //  상 2 🎬 발표 화면 🏆 결과판: 순위·점수 없이 팀마다 한 줄(바꾼 것 → 우리 숫자 · 도전), 같은 바꿀 것끼리, 6팀이 4K 100/150/200 % 한 화면
 //  상 3 답 모음(6팀) 글자 ≥ 화면 높이 2 %, 보기 글 줄임표 없음
 //  상 4 🖼 결과 카드 장 = 폰 결과 카드, 설명을 닫으면 결과 카드 그대로 (정리 퀴즈 처음부터 다시 풀지 않음)
-//  중 1·2 줄인 팀: 계획 ① → ② 차례·'줄였더니', 오차은 ① · ② 끼리 · 중 3 놓친 퀴즈 한 번 · 중 4 도전 화면 결과 표·결과판 ❌
+//  중 1·2 줄인 팀: 계획 ① → ② 차례·'줄였더니', 오차은 ① · ② 끼리 · 중 3 놓친 퀴즈가 있어도 전자칠판을 바로 따라감 · 중 4 도전 화면 결과 표·결과판 ❌
 //  중 5 2차시 첫 진입은 조건으로·안전 한 번 · 중 7 수업 중 ⭐ 숨김
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -71,7 +71,7 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         const T = await ctx({ viewport: { width: 1920, height: 1080 } }, 'T', true);
         await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present');
         await T.waitForSelector('#pSlides .ls-title');
-        // 중 3: gas 장 풀이가 열린 뒤 들어온 팀(F)은 다음 응답 장(변인 통제 퀴즈) 앞에 gas 퀴즈를 한 번 (늦게 골라 5점)
+        // 중 3: gas 장 풀이가 열린 뒤 들어온 팀(F)은 다음 응답 장(변인 통제 퀴즈) 앞에 gas 퀴즈를 끼우지 않고 전자칠판을 바로 따라감 (2026-12-24 사용자 결정)
         await toSlide(T, /펑/); await go(A, 'q-gas'); await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');
         await T.keyboard.press('ArrowRight');   // 풀이
         await T.waitForFunction(() => document.querySelector('#pSlides .ls-slide').dataset.revealed === '1');
@@ -82,10 +82,7 @@ test('5차 상 1~4 · 중 3~7: 폰(iPhone 13) · 교사 발표 화면(4K)', { sk
         // (바쁠 때는 계획 장을 받아 변인 통제 퀴즈 없이 계획 화면으로 → 이 시험이 가끔 실패, 2026-12-21)
         await go(A, 'q-control');
         const F = await join(url, '늦은가족');
-        await go(F, 'q-gas');
-        await F.click('.ev-choice[data-k="ok"]');
         await go(F, 'q-control');
-        assert.equal(await F.evaluate(() => window.__filmRocket.state().quiz.gas.late), true, '늦게 고름 = 5점');
         await F.click('.ev-choice[data-k="ok"]');
         // 중 7: 수업(설명 화면을 쓰는 반)에서는 ⭐ 점수 숨김
         assert.equal(await F.isVisible('#ev-score'), false);
