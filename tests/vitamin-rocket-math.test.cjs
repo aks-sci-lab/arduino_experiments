@@ -87,6 +87,12 @@ test('조 공유: 요약에 조 점검 먼저, NaN 없음, 받은 회차 합치�
     const r = M.applyIncoming({}, items.map(x => Object.assign({ device: 'AB12' }, x)));
     assert.equal(r.changed, true); assert.equal(Object.keys(r.ext).length, 2);
     assert.equal(M.applyIncoming(r.ext, items.map(x => Object.assign({ device: 'AB12' }, x))).changed, false);
+    // 누가 쟀는지: 기기 번호(nab3k9z 같은 글자)를 그대로 보이지 않고 읽기 쉬운 이름으로
+    const who = (extra) => Object.values(M.applyIncoming({}, [Object.assign({}, items[0], extra)]).ext)[0].from;
+    assert.equal(who({ device: 'nab3k9z', from: '노트북 3K9Z' }), '노트북 3K9Z');
+    assert.equal(who({ device: 'pab3k9z', from: '📱 폰 3K9Z' }), '폰 3K9Z');
+    assert.equal(who({ device: 'nab3k9z' }), '기기 3K9Z');
+    assert.equal(who({}), '조원');
 });
 
 test('연습용 값: 물이 많으면·따뜻하면·잘게 나누면 빨리, 점토를 붙이면 덜 높이', () => {

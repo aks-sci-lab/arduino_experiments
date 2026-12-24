@@ -100,7 +100,7 @@
     // ---------- 5-2 ⏱ 초시계 ----------
     const tm = { phase: 'idle', t0: 0, tLaunch: 0, tLand: 0, raf: 0 };
     const now = () => performance.now() / 1000;
-    const TAP_LABEL = { idle: '▶ 뚜껑 닫고 세웠어요 (시작)', wait: '💥 발사! (펑 하는 순간)', fly: '⬇ 착지 (바닥에 닿는 순간)', done: '✅ 다 쟀어요 — 💾 저장' };
+    const TAP_LABEL = { idle: '▶ 뚜껑 닫고 세웠어요 (시작)', wait: '💥 발사! (날아오르는 순간)', fly: '⬇ 착지 (바닥에 닿는 순간)', done: '✅ 다 쟀어요 — 💾 저장' };
     function tick() {
         const t = tm.phase === 'wait' || tm.phase === 'fly' ? now() - tm.t0 : tm.phase === 'done' ? (tm.tLand || tm.tLaunch) - tm.t0 : 0;
         $('clock').textContent = t.toFixed(2);
@@ -205,7 +205,7 @@
             rows.push(['뜬 시간', r.tFlight ? fmt(r.tFlight) + ' s' : '–']);
             rows.push(['최고 높이 h', r.tFlight ? fmt(M.height(r.tFlight)) + ' m' : '–']);
             if (m) rows.push(['⚠ 함께 바뀜', m.names.join(' · ') + '도 바뀜 — 견주기에서 뺌']);
-            if (r._ext) rows.push(['📥 받은 회차', (r.from || '조원') + ' 기기에서 잼']);
+            if (r._ext) rows.push(['📥 받은 회차', r.from ? r.from + '에서 잼' : '조원 기기에서 잼']);
             return rows;
         },
         canDelete: r => !r._ext,
@@ -308,9 +308,10 @@
         const auto = M.autoCheck(allRuns(), plan(), reportText());
         $('rubricBody').innerHTML = M.RUBRIC.criteria.map(c => {
             const a = auto[c.key];
+            // 🤖 우리 조 칸은 기준 바로 옆 — 폰에서는 표가 화면보다 넓어 맨 끝 칸이 화면 밖에 있었음(2026-12-24)
             return '<tr data-crit="' + c.key + '"><th>' + esc(c.name) + '<br><small>' + c.weight + '%</small></th>' +
-                M.RUBRIC.levels.map(l => '<td' + (a && a.level === l ? ' class="vr-hit"' : '') + '>' + esc(c.desc[l]) + '</td>').join('') +
-                '<td>' + (a ? '<b class="vr-lv lv-' + esc(a.level) + '">' + esc(a.level) + '</b><br><small>' + esc(a.why) + '</small>' : '<small>✍️ 보고서 글로 매겨요 (선생님)</small>') + '</td></tr>';
+                '<td class="vr-auto">' + (a ? '<b class="vr-lv lv-' + esc(a.level) + '">' + esc(a.level) + '</b><br><small>' + esc(a.why) + '</small>' : '<small>✍️ 보고서 글로 매겨요 (선생님)</small>') + '</td>' +
+                M.RUBRIC.levels.map(l => '<td' + (a && a.level === l ? ' class="vr-hit"' : '') + '>' + esc(c.desc[l]) + '</td>').join('') + '</tr>';
         }).join('');
     }
 
@@ -395,15 +396,15 @@
             contextFrom: '[data-key="control"], [data-key="means"], #verdictBox',
             sections: [
                 { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '무엇을 바꾸면 발사 시간·높이가 어떻게 달라질까? "○○을 늘리면 …할 것이다, 왜냐하면 …" 으로 한두 줄.' },
-                { key: 'theory', hint: '기체 발생(반응 빠르기)·압력과 빈 공간·작용 반작용, h = g t²/8 을 내 말로 정리해요.' },
+                { key: 'theory', hint: '기체 발생(반응 속도)·압력과 빈 공간·작용 반작용, h = g t²/8 을 내 말로 정리해요.' },
                 { key: 'design', name: '변인·예상', step: 'procedure', inline: true, vars: VARS, hint: '바꿀 것은 하나만, ① → ② 값과 예상을 먼저 정해요.' },
                 { key: 'method', hint: '같게 둔 조건, 반복 횟수, 시간 재는 방법(누가 언제 누르는지)을 적어요.' },
                 { key: 'analysis', asks: ['①·② 평균과 ↕ 오차(범위)는 각각 얼마인가요?', '차이가 오차보다 큰가요? 그래서 무엇을 말할 수 있나요?', '⚠ 함께 바뀐 회차가 있었다면 왜 뺐나요?'] },
-                { key: 'conclusion', asks: ['가설은 지지·기각·판단 보류 중 무엇인가요? 숫자 근거는?', '그 결과를 기체·압력·반응 빠르기로 어떻게 설명하나요?', '시간 재기의 한계(반응 시간 등)와 개선 방법은?'] }
+                { key: 'conclusion', asks: ['가설은 지지·기각·판단 보류 중 무엇인가요? 숫자 근거는?', '그 결과를 기체·압력·반응 속도로 어떻게 설명하나요?', '시간 재기의 한계(반응 시간 등)와 개선 방법은?'] }
             ],
             hdSections: [
                 { key: 'problem', hint: '관찰에서 실험으로 답할 수 있는 탐구 문제 한 줄 — 예: "물의 양은 발사 시간에 영향을 줄까?"' },
-                { key: 'hypothesis', hint: '"(바꿀 것)을 ①→② 로 바꾸면 (잴 것)이 ~할 것이다. 왜냐하면 ~" — 재서 확인할 수 있게, 까닭은 기체·압력·반응 빠르기로.' },
+                { key: 'hypothesis', hint: '"(바꿀 것)을 ①→② 로 바꾸면 (잴 것)이 ~할 것이다. 왜냐하면 ~" — 재서 확인할 수 있게, 까닭은 기체·압력·반응 속도로.' },
                 { key: 'design', vars: VARS, hint: '조작(바꿀 것 하나)·종속(잴 것)·통제(같게 둘 것) 변인, ① → ② 값, 반복 횟수, 예상을 정해요.' },
                 { key: 'analysis', name: '자료 해석', hint: '①·② 평균, ↕ 오차, 차이를 숫자로. 차이가 오차보다 큰지 판단해요.', asks: ['①·② 평균과 ↕ 오차(범위)는 각각 얼마인가요?', '차이가 오차보다 큰가요?', '⚠ 함께 바뀐 회차를 어떻게 다뤘나요?'] },
                 { key: 'verdict', asks: ['가설은 지지·기각·판단 보류 중 무엇인가요? 차이와 오차 두 숫자로 근거를 대요.', '시간 재기의 한계(반응 시간·뚜껑 상태·물 온도 변화)와 줄이는 방법은?'] }

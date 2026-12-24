@@ -21,9 +21,9 @@
     <section data-step="purpose">
         <div class="card" data-block="look" data-key="look">
             <h2>👀 먼저 보기: 어떤 로켓이 먼저, 더 높이 날까?</h2>
-            <p class="note">필름통에 물과 발포 비타민을 넣고 뚜껑을 닫으면 잠시 뒤 '펑' 하고 날아올라요. <b>무엇이 발사 시간과 높이를 정할까?</b> 가설을 세우고, 바꿀 것 하나만 바꿔 반복해서 재고, 자료로 가설을 판정해요. (태블릿·노트북 하나로 시간을 재요)</p>
+            <p class="note">필름통에 물과 발포 비타민을 넣고 뚜껑을 닫아 세워 두면 잠시 뒤 뚜껑이 열리면서 날아올라요. <b>무엇이 발사 시간과 높이를 정할까?</b> 가설을 세우고, 바꿀 것 하나만 바꿔 반복해서 재고, 자료로 가설을 판정해요. (태블릿·노트북 하나로 시간을 재요)</p>
             <figure class="vr-fig">
-                <svg viewBox="0 0 380 190" role="img" aria-label="필름통 두 개. 왼쪽은 물이 적고 오른쪽은 물이 많다. 뚜껑을 아래로 세워 두면 기체가 모여 펑 하고 위로 날아간다">
+                <svg viewBox="0 0 380 190" role="img" aria-label="필름통 두 개. 왼쪽은 물이 적고 오른쪽은 물이 많다. 뚜껑을 아래로 세워 두면 기체가 모여 뚜껑이 열리며 위로 날아간다">
                     <rect x="0" y="170" width="380" height="20" fill="#eceff1"/>
                     <g transform="translate(70 70)">
                         <rect x="0" y="0" width="56" height="96" rx="8" fill="#fff" stroke="#455a64" stroke-width="3"/>
@@ -41,12 +41,12 @@
                     </g>
                     <path d="M190 120 L190 30 M180 42 L190 30 L200 42" stroke="#ef6c00" stroke-width="4" fill="none"/>
                     <text x="190" y="140" text-anchor="middle" font-size="22">💥</text>
-                    <text x="190" y="186" text-anchor="middle" font-size="12" fill="#455a64">뚜껑을 아래로 세워 두면 '펑'!</text>
+                    <text x="190" y="186" text-anchor="middle" font-size="12" fill="#455a64">뚜껑을 아래로 세워 두면 발사!</text>
                 </svg>
             </figure>
             <p class="vr-ask">🤔 <b>발사까지 걸리는 시간과 날아오르는 높이는 무엇에 따라 달라질까요?</b><br><span class="note">"○○을(를) 늘리면 발사가 빨라질 것이다, 왜냐하면 …"처럼 무엇을 바꾸면 무엇이 달라질지 넣어 써 보세요.</span></p>
         </div>
-        <div data-block="ask" data-key="think" data-sec="problem"></div>
+        <div data-block="ask" data-key="think" data-sec="problem" data-lesson-at="vr-think"></div>
         <details class="vr-purpose" data-block="text" data-key="purpose" data-lesson-answer="vr-purpose" data-lesson-stage="purpose">
             <summary>🎯 실험 목적 보기</summary>
             <div class="card">
@@ -72,13 +72,13 @@
                 <p>물에 녹으면 산과 염기가 반응해 <b>이산화 탄소 기체</b>가 생겨요. 닫힌 통 안에 기체가 쌓이면 <b>압력</b>이 커져요.</p>
             </div>
         </div>
-        <div class="card" data-block="text" data-key="concept-rate" data-subtab="반응 빠르기">
-            <h2>2-2. 반응 빠르기에 영향을 주는 것</h2>
+        <div class="card" data-block="text" data-key="concept-rate" data-subtab="반응 속도">
+            <h2>2-2. 반응 속도에 영향을 주는 것</h2>
             <p class="vr-ask">🤔 <b>기체가 더 빨리 생기게 하려면 무엇을 바꿀 수 있을까요?</b></p>
             <div data-lesson-answer="vr-rate" data-lesson-stage="theory">
                 <ul class="text-list">
                     <li><b>온도</b>: 높을수록 입자 충돌이 잦고 세져 반응이 빨라져요 (대략 10 °C 오를 때 2배 안팎).</li>
-                    <li><b>겉넓이</b>: 조각을 잘게 나누면 물에 닿는 면이 넓어져 빨라져요.</li>
+                    <li><b>표면적</b>: 조각을 잘게 나누면 물에 닿는 면이 넓어져 빨라져요.</li>
                     <li><b>반응물의 양</b>: 발포 비타민을 더 넣으면 같은 시간에 기체가 더 많이 생겨요.</li>
                 </ul>
             </div>
@@ -94,7 +94,7 @@
         </div>
         <div class="card" data-block="text" data-key="concept-height" data-subtab="날아오르는 높이">
             <h2>2-4. 뜬 시간으로 높이 구하기</h2>
-            <p>뚜껑이 열리면 기체와 물이 아래로 뿜어지고, 그 <b>반작용</b>으로 로켓이 위로 날아요.</p>
+            <p>뚜껑이 열리면 기체와 물이 아래로 뿜어지고, 그 <b>반작용</b>으로 로켓이 위로 날아요 (작용 반작용 · 운동량 보존). 같은 힘을 받아도 질량이 큰 로켓은 더 느리게 출발해요.</p>
             <p class="vr-ask">🤔 <b>자 없이 시간만 재서 높이를 알 수 있을까요?</b></p>
             <div data-lesson-answer="vr-height" data-lesson-stage="theory">
                 <p class="formula">h = g · t² / 8</p>
@@ -123,7 +123,7 @@
             <ul class="text-list">
                 <li><b>보안경</b>을 쓰고, 뚜껑을 닫은 통을 <b>얼굴 쪽으로 향하지 않아요</b>.</li>
                 <li>뚜껑을 닫아 바닥에 세운 뒤 <b>바로 1 m 물러나요</b>. 안 날아가도 30초 동안은 다가가지 않아요.</li>
-                <li>물은 <b>통의 ⅓ 이하</b>, 따뜻한 물은 <b>50 °C 이하</b>. 위에 천장·조명이 없는 곳에서 쏴요.</li>
+                <li>물은 <b>20 mL 이하</b>(통의 절반쯤), 따뜻한 물은 <b>50 °C 이하</b>. 위에 천장·조명이 없는 곳에서 쏴요.</li>
                 <li>안쪽으로 끼우는 뚜껑(필름통)만 써요. 돌려 잠그는 병은 쓰지 않아요.</li>
             </ul>
         </div>
@@ -148,7 +148,7 @@
                 <li>위 <b>변인 카드</b>에서 바꿀 것 하나와 <b>① → ②</b> 값, 예상을 정해요. 나머지 조건은 모두 같게 둬요.</li>
                 <li><b>5. 데이터</b>에서 이번 회차 조건(물·비타민·온도·조각·점토)을 맞춰요. 화면이 ⚠ 를 띄우면 바꿀 것 말고 다른 것이 달라진 거예요.</li>
                 <li>통에 물을 넣고 → 비타민을 넣자마자 뚜껑을 닫아 거꾸로 세우며 <b>⏱ 시작</b>을 눌러요.</li>
-                <li>'펑' 하면 <b>💥 발사</b>, 떨어져 바닥에 닿으면 <b>⬇ 착지</b>를 눌러요. 조원 한 명은 계속 지켜보며 눌러요.</li>
+                <li>로켓이 날아오르는 순간 <b>💥 발사</b>, 떨어져 바닥에 닿으면 <b>⬇ 착지</b>를 눌러요. 단추는 조원 한 명이 끝까지 눌러요.</li>
                 <li><b>💾 저장</b> → ① 조건으로 <b>3번</b>, ② 조건으로 <b>3번</b> 재요. 매번 통 안을 헹구고 물기를 닦아요.</li>
                 <li><b>6. 결과</b>에서 차이와 오차를 견주어 가설을 판정해요.</li>
             </ol>
@@ -249,11 +249,11 @@
     <!-- ===================== 7. 결론 ===================== -->
     <section data-step="conclusion">
         <div data-block="compare" data-key="compare-end"></div>
-        <div class="card" data-block="text" data-key="rubric">
+        <div class="card" data-block="text" data-key="rubric" data-lesson-at="vr-rubric">
             <h2>📋 평가 기준 · 우리 조 점검</h2>
             <p class="note">이 실험은 <b>가설 검증</b>과 <b>변인 통제</b>를 중점으로 평가해요. 🤖 표시는 이 화면이 우리 자료로 미리 매겨 본 수준(참고용)이에요.</p>
             <div class="vr-tbl"><table class="vr-rubric">
-                <thead><tr><th>기준</th><th>상</th><th>중</th><th>하</th><th>🤖 우리 조</th></tr></thead>
+                <thead><tr><th>기준</th><th>🤖 우리 조</th><th>상</th><th>중</th><th>하</th></tr></thead>
                 <tbody id="rubricBody"></tbody>
             </table></div>
         </div>

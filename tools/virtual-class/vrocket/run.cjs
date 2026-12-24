@@ -28,7 +28,7 @@ const GROUPS = [
         m1: [[c({ water: 5 }), 16.5, 1.40], [c({ water: 5 }), 17.2, 1.38], [c({ water: 5 }), 15.8, 1.45]], m2: [[c({ water: 15, tablet: 1 }), 7.2, 1.60], [c({ water: 15, tablet: 1 }), 6.8, 1.55], [c({ water: 15, tablet: 1 }), 7.5, 1.50]],
         verdict: '[판정] 지지\n물을 많이 넣으니 7초로 빨라졌다.' },
     { jo: 4, dev: 'tab', who: '하(한 번씩만)', change: 'piece', v1: '통째로', v2: '4조각', pred: 'faster',
-        hyp: '조각을 잘게 나누면 겉넓이가 넓어져 발사가 빨라질 것이다.',
+        hyp: '조각을 잘게 나누면 표면적이 넓어져 발사가 빨라질 것이다.',
         m1: [[c({ piece: 'whole' }), 15.5, 1.40]], m2: [[c({ piece: 'quarter' }), 9.8, 1.42]],
         verdict: '[판정] 지지\n4조각이 9.8 s 로 통째 15.5 s 보다 빨랐다.' },
     { jo: 5, dev: 1366, who: '중(예상이 틀림)', change: 'tablet', v1: '¼ 알', v2: '½ 알', pred: 'slower',
@@ -225,7 +225,7 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
                             const pg = G[gr.jo].pg;
                             await pg.evaluate(t => ReportAI.current.setSection('verdict', t), gr.verdict);
                             await go(pg, 'conclusion'); await pg.evaluate(() => window.__vrocket.renderAll());
-                            G[gr.jo].rubric = await pg.$$eval('#rubricBody tr', trs => trs.map(t => [t.dataset.crit, (t.querySelector('.vr-lv') || {}).textContent || '', (t.querySelector('td:last-child small') || {}).textContent || '']));
+                            G[gr.jo].rubric = await pg.$$eval('#rubricBody tr', trs => trs.map(t => [t.dataset.crit, (t.querySelector('.vr-lv') || {}).textContent || '', (t.querySelector('td.vr-auto small') || {}).textContent || '']));
                             if ([1, 7].includes(gr.jo)) { await S.shot(pg, '평가기준-' + gr.jo + '조', true); tdump('07-평가기준-' + gr.jo + '조', await S.seen(pg)); }
                         }
                         rep.rai = await raiPart();

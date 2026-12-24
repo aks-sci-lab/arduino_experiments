@@ -299,14 +299,16 @@
             try { d = typeof it.data === 'string' ? JSON.parse(it.data) : it.data; } catch (e) { d = null; }
             if (!d || !d.cond) return;
             var k = (it.device || 'ext') + ':' + it.id;
-            var run = { no: d.no || 1, cond: cleanCond(d.cond), tWait: num(d.tWait), tFlight: num(d.tFlight), how: d.how || '', at: d.at || 0, from: it.device || '조원' };
+            // 누가 쟀는지는 읽기 쉬운 이름으로('노트북 AB12' · '폰 AB12' — ClassShare.incomingFrom 이 붙여 줌). 기기 번호를 그대로 보이지 않음
+            var who = String(it.from || '').replace(/^📱\s*/, '') || (it.device ? '기기 ' + String(it.device).slice(-4).toUpperCase() : '조원');
+            var run = { no: d.no || 1, cond: cleanCond(d.cond), tWait: num(d.tWait), tFlight: num(d.tFlight), how: d.how || '', at: d.at || 0, from: who };
             if (JSON.stringify(next[k]) !== JSON.stringify(run)) { next[k] = run; changed = true; }
         });
         return { ext: next, changed: changed };
     }
 
     // ---------- 연습용 값 (센서·로켓 없이 화면 연습, 가상 수업) ----------
-    // 반응 빠르기 r ∝ 양 × 겉넓이 × 2^((T−20)/10), 뚜껑이 열리는 압력까지 모을 기체 ∝ 빈 공간(통 35 mL − 물)
+    // 반응 속도 r ∝ 양 × 표면적 × 2^((T−20)/10), 뚜껑이 열리는 압력까지 모을 기체 ∝ 빈 공간(통 35 mL − 물)
     function simulate(cond, rnd) {
         rnd = rnd || Math.random;
         var c = cleanCond(cond);
