@@ -207,7 +207,7 @@
     // 같은 장을 여러 번 본 결과(물음 → 풀이)를 하나로: 같은 id 가 한 번이라도 걸리면 걸림
     function merge(a, b) {
         if (!a) return b; if (!b) return a;
-        return a.map(function (x) { var y = b.filter(function (z) { return z.id === x.id; })[0]; return y && ((!y.ok && x.ok) || (y.soft && x.ok && !x.soft)) ? y : x; });
+        return a.map(function (x) { var y = b.filter(function (z) { return z.id === x.id; })[0]; return y && ((!y.ok && x.ok) || (y.soft && x.ok && !x.soft) || (y.id === 'visit' && y.ok && x.ok)) ? y : x; });   // 체험 수업은 지금 걸음의 설명으로 (열기 전 → 함께 열림)
     }
 
     var LONG_PAGES = 1.5;   // 폰 화면 길이가 이 배수를 넘으면 '참고'
@@ -311,6 +311,21 @@
         out.forEach(function (x, k) { x.dup = dups[k]; });
         return out;
     }
+    /* 편집 화면을 연 뒤에 사이트의 수업 자료가 바뀌었으면(배포) 편집 화면은 예전 자료를 들고 있어 점검에도 예전 장이 보임 (2026-12-24 선생님 '변경내용이 반영 안되어있어')
+       → 방금 새로 불러온 기본 자료와 편집 화면의 기본 자료를 견줘, 다르면 새로 고침을 알림 */
+    function staleCheck() {
+        var S = null; try { S = P && P.LessonSlides; } catch (e) { return; }
+        if (!S || !S.loadBase) return;
+        Promise.all([LS.loadBase(exp), S.loadBase(exp)]).then(function (r) {
+            if (!r[0] || !r[1] || JSON.stringify(r[0]) === JSON.stringify(r[1])) return;
+            var n = doc.createElement('div'), t = doc.createElement('span'), b = doc.createElement('button');
+            n.className = 'lf-stale'; n.id = 'lfStale'; n.setAttribute('role', 'alert');
+            t.textContent = '⚠ 이 편집 화면을 연 뒤에 사이트의 수업 자료가 바뀌었어요. 지금 보이는 것은 예전 장이에요.';
+            b.type = 'button'; b.className = 'kit-btn primary'; b.textContent = '새로 고침';
+            b.addEventListener('click', function () { P.location.reload(); });
+            n.append(t, b); $('lfStrip').parentNode.insertBefore(n, $('lfStrip')); layout();
+        }, function () { /* 못 견주면 그대로 */ });
+    }
     function start() {
         if (!exp || !CC || !CC.EXPS[exp] || !CC.gateSteps(exp, '')) { count('⚠ 단계를 여는 실험이 아니에요'); return; }
         if (!(Store && Store.demo && Store.demo.on)) { count('⚠ 개발자 모드가 아니에요'); return; }
@@ -321,7 +336,7 @@
         st.steps = st.gates.map(function (k, i) { return { key: k, n: i + 1, name: String(CC.stepName(exp, k, '') || k).replace(/^\d+\s*[.·]?\s*/, '') }; });
         var own = flowDef();
         // 부모(편집 화면)가 준 자료를 내 창에도 둠 → 전자칠판 틀(발표 보기)의 LessonSlides.load 가 이것을 씀
-        if (own) root.LAB_FLOW_DEF = { exp: exp, def: own };
+        if (own) { root.LAB_FLOW_DEF = { exp: exp, def: own }; staleCheck(); }
         (own ? Promise.resolve(own) : LS.loadBase(exp)).then(function (def) {
             if (!def) { count('⚠ 이 실험에는 설명 장이 없어요'); return; }
             st.def = def; st.slides = buildSlides();
@@ -595,10 +610,21 @@
        ① 틀 안에서 사람이 누른 키는 전자칠판이 받지 않음: → ← (PageDown · PageUp)는 점검이 받아 한 장 넘기고, 나머지는 버림 — 점검이 스스로 누르는 키(press)만 전자칠판으로
        ② 한 걸음이 끝날 때마다 초점을 점검 화면으로 되찾음 */
     function boardKeys() {
-        var B = frame('lfBoard'); if (!B || B.w.__lfKeys) return;
-        B.w.__lfKeys = true;
+        var B = frame('lfBoard'); if (!B) return;
+        trapKeys(B.w);
+        // 전자칠판 안의 틀(함께 만든 수업의 교사 화면 · 옆 학생 화면)도: 교사 화면이 열리면 스스로 초점을 가져가서, 그대로 두면 → 가 그 안의 장만 넘기고 점검은 멈춰 있었음 (2026-12-24)
+        (function inner(d, depth) {
+            Array.prototype.forEach.call(d.querySelectorAll('iframe'), function (f) {
+                try { if (!f.contentDocument || f.contentDocument.readyState !== 'complete' || f.contentWindow.location.href === 'about:blank') return; trapKeys(f.contentWindow); if (depth < 3) inner(f.contentDocument, depth + 1); } catch (e) { /* 다른 사이트 틀 · 여는 중 */ }
+            });
+        })(B.d, 1);
+    }
+    setInterval(boardKeys, 300);
+    function trapKeys(w) {
+        if (w.__lfKeys) return;
+        w.__lfKeys = true;
         ['keydown', 'keyup', 'keypress'].forEach(function (type) {
-            B.w.addEventListener(type, function (e) {
+            w.addEventListener(type, function (e) {
                 if (!e.isTrusted || e.key === 'Tab') return;
                 var k = e.key, dir = k === 'ArrowRight' || k === 'PageDown' ? 1 : k === 'ArrowLeft' || k === 'PageUp' ? -1 : 0;
                 e.preventDefault(); e.stopPropagation();

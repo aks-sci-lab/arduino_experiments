@@ -112,3 +112,11 @@ test('저장소: 구글 로그인한 선생님 본인 계정에만 (다른 선�
     assert.equal((await T1({ action: 'lessonEditReset', exp: 'rocket' })).ok, true);
     assert.equal((await T1({ action: 'lessonEditGet', exp: 'rocket' })).edit, null, '되돌리기 = 지우기');
 });
+
+test('고친 자료: 제목 끝의 시간만 바뀐 장도 제자리에 (2026-12-24 연수 \'플랑크 수업 체험 (16분)\' → \'(11분)\')', () => {
+    const def = { title: 't', stages: { p1: [{ kind: 'how', title: '가' }, { kind: 'how', title: '플랑크 수업 체험 (11분)', key: 'tr-go-planck' }, { kind: 'how', title: '나' }] } };
+    const M = L.applyEdit(def, { v: 1, exp: 'training', stages: { p1: [{ ref: 's:p1:0', of: '가' }, { ref: 's:p1:1', of: '플랑크 수업 체험 (16분)', set: { note: '내 메모' } }, { ref: 's:p1:2', of: '나' }] } });
+    assert.deepEqual(M.stages.p1.map(x => x.title), ['가', '플랑크 수업 체험 (11분)', '나']);
+    assert.equal(M.stages.p1[1].note, '내 메모');
+    assert.equal(M.stages.p1[1].key, 'tr-go-planck');
+});

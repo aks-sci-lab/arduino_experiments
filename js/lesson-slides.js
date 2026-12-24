@@ -330,6 +330,7 @@
     }
     /* 기본 내용 + 고친 자료 → 단계마다 항목 목록 (편집 화면이 그대로 씀)
        항목 = { ref, base(기본 장), hide, set } | { add, kind, title, … }(새 장). stageKeys: 기본 단계 다음에 고친 자료에만 있는 단계 */
+    function noMin(t) { return String(t).replace(/\s*\(\d+분\)\s*$/, ''); }
     function resolveEdit(def, edit) {
         var st = (def && def.stages) || {}, es = edit && edit.stages && typeof edit.stages === 'object' ? edit.stages : {};
         var keys = Object.keys(st), out = {};
@@ -344,6 +345,7 @@
                 // 같은 자리 + 같은 제목 → 같은 제목 → (key 자리면) 같은 key — 내용 파일이 나중에 바뀌어도 되도록
                 var b = free.filter(function (x) { return x.ref === e.ref && (of == null || x.t === of); })[0] ||
                         (of ? free.filter(function (x) { return x.t === of; })[0] : null) ||
+                        (of ? free.filter(function (x) { return noMin(x.t) === noMin(of); })[0] : null) ||   // 제목 끝의 시간만 바뀐 장 ('… (16분)' → '… (11분)')
                         (/^k:/.test(String(e.ref)) ? free.filter(function (x) { return x.ref === e.ref; })[0] : null);
                 if (!b) return;
                 b.used = true;
