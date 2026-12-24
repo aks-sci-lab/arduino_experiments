@@ -1019,6 +1019,7 @@
     }
     function closePresent() {
         if (!pres.space) return;
+        visitClose();
         lessonOff();   // 학생 화면의 👀 띠를 내림 (수업 문서 lesson.on = false)
         setPanel('');
         pres.space = ''; closeAsk(); setFrame('about:blank');
@@ -1179,7 +1180,8 @@
     }
     function paintNext(c, si) {
         var nb = $('btnPNext'), g = edgeGate(c, si), t = g ? '다음 단계 열기: ' + stepNames(c)(g) : '다음';
-        nb.classList.toggle('good', !!g); nb.classList.toggle('secondary', !g);
+        var vn = visitNow(); if (vn && visit.seen !== vn.id && !pres.panel) { g = ''; t = visitName(vn) + ' 교사 화면 열기'; } else vn = null;
+        nb.classList.toggle('good', !!g || !!vn); nb.classList.toggle('secondary', !g && !vn);
         nb.title = t + ' (→)'; nb.setAttribute('aria-label', t);
         nb.disabled = !!g && !!state.stageBusy;
     }
@@ -1215,6 +1217,7 @@
         lesson.def = null; lessonOff();
         if (!LSx) return;
         var space = c.space;
+        if (VISIT.step) return visitStep(c);
         // 지금 장·마침 여부는 수업 문서를 새로 읽어서 (예전에 받아 둔 목록의 lesson 은 오래됐을 수 있음, 5b 하 5·6)
         var fresh = function (def) {
             if (!def || !CC.classInfo) return def;
@@ -1338,9 +1341,70 @@
         }
         if (respSlide()) respFetch();
         // (2026-12-11 선생님 '이 qr 빼기': 첫 장 오른쪽 위 QR 이 그림을 가려서 뺌 — 학생 연결은 아래 막대 '📱 QR' 단추로)
+        // 🎬 함께 만든 수업의 교사 화면 열기 (▶ 와 같음)
+        var vn = visitNow(), vx = box.querySelector('.ls-text');
+        if (vn && vn.step && visit.opened !== vn.id) { visit.opened = vn.id; CC.classStage(vn.space, CC.STAGE_ALL).catch(function () { visit.opened = ''; }); }
+        if (!vn) visit.seen = '';
+        else if (vx) {
+            var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'ct-visit-open'; vb.textContent = '🎬 ' + visitName(vn).replace(/ \(.*$/, '') + ' 교사 화면 열기';
+            vb.addEventListener('click', function () { visitOpen(vn); });
+            vx.appendChild(vb);
+        }
         LSx.fit(box);
         renderPresentBar();
         lessonSync();
+    }
+    /* ---------- 🎬 함께 만든 수업의 교사 화면을 이 전자칠판 안에서 (2026-12-24 선생님 '교사용 전자칠판 화면은 안가져온거같아', 교사 연수) ----------
+       설명 장 key 'tr-go-<실험>[-<단계>]' (js/training.js 가 참가자 화면에 그 실험을 여는 것과 같은 key) → ▶ 한 번 더(또는 장의 단추)로
+       그 수업(수업 문서 setup.visits)의 🎬 발표 보기를 화면 가득 띄움 → 참가자의 그 실험 화면이 여기서 넘기는 장을 따라옴. '✕ 연수 전자칠판'으로 돌아와 이어서.
+       · 안쪽은 같은 교사 화면 페이지(?visit=<실험>). 단계가 적힌 장(보고서 AI 미션)은 설명 장을 띄우지 않고 그 단계의 학생 화면만 — 참가자 화면을 비우지 않게. 이때 그 수업의 단계는 장에 도착하면 모두 열어 줌(예전에는 강사가 따로 '모두 열기'를 눌러야 했음)
+       · 닫을 때는 안쪽 발표 보기를 먼저 닫음 → 참가자 실험 화면의 '앞 화면을 봐요' 도 내려감 */
+    var VISIT = (function () { var q = new URLSearchParams(location.search), ok = function (v) { return /^[a-z0-9]{1,20}$/.test(v || '') ? v : ''; }; return { exp: ok(q.get('visit')), step: ok(q.get('step')) }; })();
+    var visit = { box: null, frame: null, seen: '', opened: '' };
+    function visitNow() {
+        var c = watched(), s = lesson.on && lesson.list[lesson.i], m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec((s && s.key) || '');
+        var v = m && c && c.setup && c.setup.visits && c.setup.visits[m[1]];
+        return v && v.s && !VISIT.exp ? { exp: m[1], step: m[2] || '', space: String(v.s), id: s.key, title: String(s.title || '').replace(/<[^>]*>/g, '') } : null;
+    }
+    function visitName(v) { var e = CC.expInfo(v.exp); return e ? e.icon + ' ' + e.name : v.exp; }
+    function visitOpen(v) {
+        if (visit.box) return;
+        visit.seen = v.id;
+        var box = visit.box = document.createElement('div'), bar = document.createElement('div'), b = document.createElement('b'), x = document.createElement('button'), f = document.createElement('iframe');
+        box.id = 'ctVisit'; box.className = 'ct-visit'; bar.className = 'ct-visit-bar';
+        b.textContent = visitName(v) + ' · ' + v.title;
+        x.type = 'button'; x.id = 'btnVisitClose'; x.className = 'secondary'; x.textContent = '✕ 연수 전자칠판';
+        x.addEventListener('click', visitClose);
+        f.title = visitName(v) + ' 교사 화면'; f.allow = 'fullscreen';
+        bar.append(b, x); box.append(bar, f); document.body.appendChild(box);
+        document.documentElement.classList.add('ct-visiting');
+        renderPresentBar();
+        var u = new URL(location.href); u.search = ''; u.searchParams.set('visit', v.exp); if (v.step) u.searchParams.set('step', v.step);
+        u.hash = 'class=' + v.space + '&view=present';
+        visit.frame = f;
+        f.addEventListener('load', visitFocus);
+        f.src = u.href;
+    }
+    function visitFocus() { try { visit.frame.contentWindow.focus(); } catch (e) { /* 닫힘 */ } }
+    function visitClose() {
+        var box = visit.box, f = visit.frame; if (!box) return;
+        visit.box = visit.frame = null;
+        box.hidden = true; box.id = '';
+        document.documentElement.classList.remove('ct-visiting');
+        try { var L = f.contentWindow.location; L.replace(L.href.split('#')[0] + '#');   // 주소를 통째로 (짧은 '#' 은 바깥 화면 주소로 풀림)
+        } catch (e) { /* 아직 안 열림 */ }
+        setTimeout(function () { box.remove(); }, 2000);   // 안쪽 발표 보기가 '설명 닫음'을 알린 뒤에 치움
+        window.focus();
+        renderPresentBar();
+    }
+    // (안쪽 화면) 단계가 적힌 장: 설명 장 없이 그 단계의 학생 화면만. 앞서 켜 둔 설명이 남아 있으면 끔
+    function visitStep(c) {
+        if (c.lesson && c.lesson.on) { c.lesson = Object.assign({}, c.lesson, { on: false }); CC.classLesson(c.space, c.lesson, []); }
+        var t0 = Date.now(), t = setInterval(function () {
+            frameToGate(VISIT.step);
+            var b = stepBtns(frameDoc()).filter(function (x) { return x.dataset.step === VISIT.step; })[0];
+            if (pres.space !== c.space || (b && b.getAttribute('aria-selected') === 'true') || Date.now() - t0 > 60000) clearInterval(t);
+        }, 400);
     }
     function lessonOff() {
         var was = lesson.on;
@@ -1507,8 +1571,11 @@
     function presentMove(dir) {
         // '다음 단계를 열까요?' 팝업이 떠 있으면: → 는 열기(뜬 지 0.7초 뒤부터), ← 는 그만두기
         if (pres.ask) { if (dir < 0) closeAsk(); else if (askReady()) openNext(); return; }
+        if (visit.box) { visitClose(); if (dir < 0) return; }   // 안쪽 교사 화면이 떠 있는데 바깥에 온 ▶ : 닫고 연수 다음 장으로 (사람이 누른 키는 presentKey 가 안쪽으로 보냄)
         if (pres.panel) { setPanel(''); return; }   // 🏆·🧩 를 띄운 동안 → ← 는 하던 설명·학생 화면으로 돌아감
         // 설명 장: ← 는 앞 장(첫 장이면 앞 단계 마지막 장) · → 는 다음 장(마지막 장 다음은 다음 단계 첫 장·열기 확인, lessonEdge)
+        var vn = dir > 0 ? visitNow() : null;
+        if (vn && visit.seen !== vn.id) { visitOpen(vn); return; }
         if (lesson.on) { if (!lessonMove(dir)) lessonEdge(dir); return; }
         var d = frameDoc(), c = watched();
         if (!d || !c) return;
@@ -1548,6 +1615,14 @@
     }
     function presentKey(e) {
         if (state.sub !== 'present' || e.altKey || e.ctrlKey || e.metaKey) return;
+        // 안쪽 교사 화면이 떠 있을 때 초점이 바깥에 남아 있으면 그 키를 안쪽으로
+        if (visit.box && e.isTrusted) {
+            if (/^(ArrowRight|ArrowLeft|PageDown|PageUp| )$/.test(e.key) && !(e.target && e.target.id === 'btnVisitClose')) {
+                e.preventDefault(); visitFocus();
+                try { var vw = visit.frame.contentWindow; vw.document.body.dispatchEvent(new vw.KeyboardEvent('keydown', { key: e.key, bubbles: true, cancelable: true })); } catch (x) { /* 여는 중 */ }
+            }
+            return;
+        }
         if (!$('runPop').hidden) { if (e.key === 'Escape') { e.preventDefault(); runPop(false); } return; }   // 팝업을 띄운 동안은 장을 넘기지 않음
         var t = e.target, tag = t && t.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;

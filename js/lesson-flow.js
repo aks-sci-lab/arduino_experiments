@@ -307,7 +307,7 @@
         return Promise.all((Store.demo.classes(CC) || []).filter(function (d) { return (CC.EXPS[exp].visits || []).indexOf(d.exp) >= 0; }).map(function (d) {
             var key = 'class-share:me:' + d.code, space = ('cdemo' + d.exp + '000000000000000000000000').slice(0, 24);
             try { st.visitSeats.push([key, localStorage.getItem(key)]); localStorage.removeItem(key); } catch (e) { /* 무시 */ }
-            return CC.EXPS[d.exp].team ? CC.teamRelease(space, 1) : CC.classStage(space, CC.STAGE_ALL);
+            return CC.EXPS[d.exp].team ? CC.teamRelease(space, 1) : null;   // 단계는 전자칠판이 염 (js/class-teacher.js)
         })).then(null, function () { /* 못 열어도 점검은 그대로 */ });
     }
     // 학생 화면 위에 열린 다른 수업의 틀 (없으면 null)
@@ -580,7 +580,17 @@
         var B = frame('lfBoard'); if (!B) return '';
         var pane = B.d.getElementById('presentPane'), sl = B.d.querySelector('#pSlides .ls-slide');
         var t = function (q) { var e = sl && sl.querySelector(q); return e ? plain(e.textContent) : ''; };
-        return [pane && pane.classList.contains('ls-on') ? 1 : 0, t('.ls-kicker'), t('.ls-title'), sl && sl.querySelector('.ls-reveal') ? 'r' : ''].join('|');
+        return [visitOn() ? 'v' : '', pane && pane.classList.contains('ls-on') ? 1 : 0, t('.ls-kicker'), t('.ls-title'), sl && sl.querySelector('.ls-reveal') ? 'r' : ''].join('|');
+    }
+    // 전자칠판 안에 함께 만든 수업의 교사 화면이 떠 있는지 (js/class-teacher.js visitOpen — 교사 연수의 로켓 · 플랑크)
+    function visitOn() { var B = frame('lfBoard'); return !!(B && B.d.querySelector('#ctVisit:not([hidden])')); }
+    // 그 화면이 다 열릴 때까지 (많아야 8초)
+    function visitReady() {
+        var t0 = Date.now();
+        return (function poll() {
+            var ok = false; try { var d = frame('lfBoard').d.querySelector('#ctVisit iframe').contentDocument; ok = !!d.querySelector('#presentPane:not([hidden])') && (!!d.querySelector('#pSlides .ls-slide') || !!d.querySelector('#presentFrame').contentDocument.querySelector('nav.steps')); } catch (e) { /* 여는 중 */ }
+            return ok || Date.now() - t0 > 8000 ? wait(300) : wait(100).then(poll);
+        })();
     }
     // 다음 단계 열기 확인: '열까요?' 팝업(#pOpenPop)이 떴거나 ▶ 가 초록 '열기'로 바뀜 — 뜬 지 0.7초가 지나야 눌림 (js/class-teacher.js ARM_MS)
     function askPop() { var B = frame('lfBoard'), p = B && B.d.getElementById('pOpenPop'); return !!(p && p.getClientRects().length); }
@@ -607,6 +617,8 @@
                         return wait(60).then(classDoc).then(function (c) {
                             if (sig(c) !== s0) return wait(180).then(function () { return true; });
                             // 전자칠판은 넘어감 → 수업 문서가 따라올 때까지 (끝내 안 오면 그대로 읽음 — ① 같은 단계가 '전자칠판에 보이는 장이 다름'으로 잡음)
+                            // 함께 만든 수업의 교사 화면이 열림 → 연수 수업 문서는 그대로이므로 그 화면만 기다림
+                            if (visitOn() && b0.charAt(0) !== 'v') return visitReady().then(function () { return true; });
                             if (boardSig() !== b0) return docMoved(3000).then(function () { return true; });
                             // 방금 누른 것이 '열까요?' 팝업을 띄움 → 0.7초 뒤 한 번 더 (누른 횟수로 치지 않음)
                             if (dir > 0 && !pop0 && askPop() && pops < 2) { pops++; tries--; return again(); }

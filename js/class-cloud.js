@@ -305,7 +305,8 @@
     function reopenCode(space, fetchImpl) { return post('lab:' + space, { action: 'reopenCode' }, fetchImpl, 20000); }
     // 📺 전자칠판 연결 (js/class-board.js): 전자칠판 = 번호 받기·내 수업·끊기, 선생님 = 번호로 연결·목록·끊기
     function boardStart(fetchImpl) { return post('lab:', { action: 'boardStart' }, fetchImpl, 20000); }
-    function boardMine(code, fetchImpl) { return post('lab:', code ? { action: 'boardMine', code: String(code) } : { action: 'boardMine' }, fetchImpl, 20000); }
+    // visit: 연결된 수업과 함께 만든 수업(setup.visits)의 실험 이름 — 연수 전자칠판 안에서 그 수업을 엶
+    function boardMine(code, fetchImpl, visit) { var b = { action: 'boardMine' }; if (code) b.code = String(code); if (visit) b.visit = String(visit); return post('lab:', b, fetchImpl || undefined, 20000); }
     function boardLink(space, o, fetchImpl) { return post('lab:' + space, o && o.board ? { action: 'boardLink', board: String(o.board) } : { action: 'boardLink', code: String(o && o.code || '') }, fetchImpl, 20000); }
     function boardList(fetchImpl) { return post('lab:', { action: 'boardList' }, fetchImpl, 20000); }
     function boardEnd(o, fetchImpl) { o = o || {}; var b = { action: 'boardEnd' }; if (o.board) b.board = String(o.board); if (o.code) b.code = String(o.code); return post('lab:', b, fetchImpl, 20000); }

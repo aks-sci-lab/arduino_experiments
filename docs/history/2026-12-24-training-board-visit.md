@@ -1,0 +1,4 @@
+- 2026-12-24: **연수 전자칠판 안에서 로켓·플랑크 수업의 교사 화면을 엶 (규칙 바뀜)**(사용자 '이거 학생 스마트폰 화면은 가져왔는데 교사용 전자칠판 화면은 안가져온거같아') — 설명 장 key `tr-go-<실험>[-<단계>]` 에서 ▶ 를 한 번 더(또는 장의 초록 단추) 누르면 그 수업의 발표 보기가 화면 가득 뜨고, 안에서 넘기는 장을 참가자의 그 실험 화면이 따라옴. '✕ 연수 전자칠판'으로 돌아옴(`js/class-teacher.js` visitOpen, `class-teacher.html?visit=<실험>`). 왜: 예전에는 강사가 다른 탭으로 옮겨 가야 했고, 참가자 화면만 실험으로 바뀌어 칠판과 어긋남.
+  - 보고서 AI 미션 장(`-conclusion`): 도착하면 플랑크 수업의 단계를 모두 열고(강사의 '모두 열기' 필요 없음), ▶ 면 설명 장 없이 7. 결론 학생 화면만 띄움 — 참가자 화면을 '앞 화면을 봐요'로 비우지 않게.
+  - 로그인 없이 연결한 전자칠판도: 연결된 수업의 `setup.visits` 에 있고 주인이 같은 수업까지 봄(`firestore.rules` isBoardVisit, `js/lab-store.js` boardVisit).
+  - 수업 흐름 점검도 이 화면을 한 걸음으로 보여 줌. 시험 `tests/training-board-visit-ui.test.cjs`, `tests/firestore-rules-board.test.cjs`.

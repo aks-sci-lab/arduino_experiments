@@ -10,6 +10,8 @@
     var CC = window.ClassCloud;
     var $ = function (id) { return document.getElementById(id); };
     var POLL_MS = 2500, WATCH_MS = 60000, PEND_KEY = 'class-board:pending';
+    // 연수 전자칠판 안에 띄운 '함께 만든 수업'의 교사 화면(?visit=<실험>, js/class-teacher.js visitOpen)이면 연결된 수업 대신 그 수업
+    var VISIT = (/[?&]visit=([a-z0-9]{1,20})(?:&|$)/.exec(location.search) || [])[1] || '';
     var host = function () { return window.ClassTeacherHost || null; };
     var st = { code: '', until: 0, poll: 0, tick: 0, watch: 0, user: null, sheet: null };
 
@@ -69,7 +71,7 @@
     }
     // 연결이 끝났는지 (폰에서 끊음·8시간 지남) 1분마다
     async function check() {
-        var r = null; try { r = await CC.boardMine(); } catch (e) { return; }
+        var r = null; try { r = await CC.boardMine('', null, VISIT); } catch (e) { return; }
         if (!r || !r.ok || r.network) return;
         if (!r.board) return off('🔌 전자칠판 연결이 끝났어요. 다시 열려면 ‘📺 전자칠판 — 로그인 없이 열기’를 누르세요.');
         if (r.space !== (host().current() || {}).space) { host().boardOff(); open(r); }   // 폰에서 다른 수업으로 바꿈
@@ -92,7 +94,7 @@
         // 저장소가 잠깐 답하지 못해도(느린 인터넷) 바로 로그인 화면으로 떨어지지 않게 세 번까지
         var seen = [];
         for (var t = 0; t < 3; t++) {
-            var r = null; try { r = await CC.boardMine(); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
+            var r = null; try { r = await CC.boardMine('', null, VISIT); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
             seen.push(!r ? 'null' : r.ok ? (r.board ? 'board' : 'no-board') : (r.network ? 'network' : 'error:' + (r.error || '')));
             if (r && r.ok) { if (r.board) return open(r); break; }
             await new Promise(function (res) { setTimeout(res, 1500); });
@@ -105,7 +107,7 @@
     // ================= 머리·발표 띠의 '📺 전자칠판 연결 · ~까지 · 끊기' =================
     function renderBadge(u) {
         var b = $('boardBadge'), p = $('btnPBoardEnd');
-        b.hidden = !u; p.hidden = !u;
+        b.hidden = !u; p.hidden = !u || !!VISIT;
         if (u) $('boardBadgeText').textContent = '📺 전자칠판 연결 · ' + timeText(u.until) + '까지';
         $('btnBoardLink').hidden = !!u;
     }

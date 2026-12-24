@@ -435,7 +435,18 @@
                 rep: cls.rep || undefined })   // 📝 보고서 1 쓰는 중 · 2 최종 제출 (js/report-ai.js 가 setReport)
                 .then(function (r) { els.cmsg.innerHTML = r.ok ? '' : '⚠ 선생님께 진행 상황을 보내지 못했습니다: ' + esc(r.error); });
         }
+        // 🪑 조·번호를 고르기 전에는 고르는 화면만 (2026-12-24 선생님 '시작할때는 조 선택 화면만 보이게')
+        //  참여 띠가 화면 전체를 덮고 나머지는 보이지도 눌리지도 않게(css html.cs-choose). 고르면 원래 자리의 띠로 돌아감. 페이지는 그대로 있어 잰 값은 남음.
+        //  덮지 않는 때: 자리를 기억하는 기기 · 📱 폰 측정 화면 · 발표용 · 수업을 못 찾음 · 다른 실험의 수업 · 끝난 수업 · 팀 이름 화면을 스스로 그리는 행사형(teamPicker: false)
+        //  수업 정보를 기다리는 동안에도 덮되(본문이 잠깐 비쳤다 사라지지 않게), 8초가 넘으면 걷음 — 인터넷이 느려도 측정은 할 수 있게
+        function chooseOnly() {
+            var i = cls.info;
+            var on = !!(CLASS && bar && !PHONE && !PRESENT && opts.teamPicker !== false && !cls.me && !cls.failed && (i ? i.exp === exp && !i.done : !cls.slow && !loadMe()));
+            try { document.documentElement.classList.toggle('cs-choose', on); } catch (e) { /* 무시 */ }
+            if (els.cask) { els.cask.hidden = !(on && i); els.cask.textContent = i && i.mode === 'team' ? '팀 이름을 적어 주세요' : '조와 번호를 골라 주세요'; }
+        }
         function renderBar() {
+            chooseOnly();
             if (cardEl) renderCard();
             if (!bar) return;
             var i = cls.info, me = cls.me;
@@ -494,6 +505,7 @@
         // 🏁 수업 마치기(수업 문서 done) — 모든 실험 학생 화면 맨 위에 같은 띠 (2026-12-09 전체 기능 가상 수업: 보고서 실험·비타민 로켓·연수에 끝 표시가 없고 👀 띠가 남음)
         // 행사형(필름통 로켓)은 결과 카드에 제 띠가 있어 opts.doneBand: false
         function doneMark() {
+            chooseOnly();   // 수업을 찾지 못했거나 끝났으면 고르는 화면을 걷음
             var on = !!(CLASS && !PRESENT && cls.info && cls.info.done && opts.doneBand !== false);
             try { document.documentElement.classList.toggle('cs-done', !!(CLASS && !PRESENT && cls.info && cls.info.done)); } catch (e) { /* 무시 */ }
             var el = document.getElementById('cs-done-band');
@@ -852,6 +864,7 @@
             bar = document.createElement('div');
             bar.className = 'cs-card cs-bar';
             bar.innerHTML = '<div id="cs-cinfo"><b>🏫 수업 참여</b> <span class="cs-note">불러오는 중…</span></div>' +
+                '<p id="cs-cask" class="cs-ask" hidden></p>' +
                 '<div class="cs-row" id="cs-cpick" hidden><label>조 <select id="cs-cjo" class="cs-in"></select></label><label>번호 <select id="cs-cnum" class="cs-in"></select></label>' +
                 '<button type="button" id="cs-cjoin" class="cs-btn good">참여하기</button></div>' +
                 '<div class="cs-row" id="cs-cteam" hidden><label>팀 이름 <input type="text" id="cs-tname" class="cs-in" maxlength="12" autocomplete="off" placeholder="예: 별빛 가족"></label>' +
@@ -862,7 +875,7 @@
             var where = opts.barMount ? $q(opts.barMount) : null;
             if (where) where.appendChild(bar);
             else { var h1 = document.querySelector('h1'); if (h1) h1.insertAdjacentElement('afterend', bar); else document.body.insertBefore(bar, document.body.firstChild); }
-            ['cinfo', 'cpick', 'cjo', 'cnum', 'cjoin', 'cjoined', 'cme', 'cchange', 'cmsg', 'cphone', 'cteam', 'tname', 'tjoin'].forEach(function (k) { els[k] = document.getElementById('cs-' + k); });
+            ['cinfo', 'cask', 'cpick', 'cjo', 'cnum', 'cjoin', 'cjoined', 'cme', 'cchange', 'cmsg', 'cphone', 'cteam', 'tname', 'tjoin'].forEach(function (k) { els[k] = document.getElementById('cs-' + k); });
             els.tjoin.addEventListener('click', async function () {
                 els.tjoin.disabled = true;
                 var r = await joinTeam(els.tname.value);
@@ -884,6 +897,8 @@
                 if (cls.me && cls.info) CC.leaveSeat(srv().url, { classCode: CLASS, jo: cls.me.jo, num: cls.me.num, phone: !!PHONE }).catch(function () { /* 다음 3분 신호가 없으면 '쉬는 중'으로 */ });
                 cls.me = null; clearInterval(cls.timer); clearTimeout(cls.pending); cls.pending = null; saveMe(); renderBar();
             });
+            chooseOnly();
+            setTimeout(function () { if (!cls.info) { cls.slow = true; chooseOnly(); } }, 8000);
             startClass();
         }
 
