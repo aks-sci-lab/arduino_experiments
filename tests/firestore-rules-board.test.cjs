@@ -113,7 +113,7 @@ test('규칙: 전자칠판 연결 — 번호 + 주인 승인, 그 수업 하나,
         const sp = e => tr.also.filter(x => x.exp === e)[0].space, p4 = await B1({ action: 'boardStart' });
         assert.equal((await T1({ action: 'boardLink', space: tr.space, code: p4.code })).ok, true);
         assert.equal((await B1({ action: 'boardMine' })).space, tr.space);
-        for (const e of ['planck', 'rocket']) {
+        for (const e of ['planck', 'vrocket']) {
             assert.equal((await B1({ action: 'boardMine', visit: e })).space, sp(e), e);
             assert.equal((await B1({ action: 'classStatus', space: sp(e) })).ok, true, e + ' 진행 읽음');
             assert.equal((await B1({ action: 'classStage', space: sp(e), stage: 2 })).ok, true, e + ' 단계 열기');
