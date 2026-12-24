@@ -24,6 +24,9 @@ body { background: var(--c-card); overflow: hidden; }
 .lf-scr figcaption small { font-weight: 400; color: var(--c-muted); }
 .lf-box { position: relative; overflow: hidden; border: 2px solid var(--c-text); border-radius: 8px; background: var(--c-card); box-sizing: content-box; }
 .lf-box iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+/* 다른 수업에 입장한 학생 화면: 새 탭처럼 원래 학생 화면 위에 겹침 */
+.lf-box iframe.lf-visit { background: var(--c-card); }
+.lf-box iframe[hidden] { display: none; }
 /* 전자칠판은 점검이 넘김(누르지 않게). 학생 노트북 · 폰은 눌러서 스크롤해 볼 수 있게 (2026-12-22 선생님 '학생 폰 화면이 스크롤이 안 돼') */
 .lf-scr[data-dev="board"] iframe { pointer-events: none; }
 .lf-scr.lf-dim { opacity: .15; }
