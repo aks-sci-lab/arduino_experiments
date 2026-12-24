@@ -99,8 +99,10 @@ test('양자점 설명 장: 답 가리기 key ↔ 학생 화면 data-lesson-answ
     const { lesson } = require('../js/lesson-content/qdot.js');
     const html = fs.readFileSync(path.join(__dirname, '..', 'projects', 'quantum-dot.html'), 'utf8');
     const pageKeys = new Set([...html.matchAll(/data-lesson-answer="([a-z0-9-]+)"/g)].map(m => m[1]));
+    // 자리만 가리키는 key(data-lesson-at, 2026-12-24)는 가림 짝에서 뺌 — 자리 짝은 tests/lesson-place.test.cjs
+    const atKeys = new Set([...html.matchAll(/data-lesson-at="([a-z0-9 -]+)"/g)].flatMap(m => m[1].split(' ')));
     const slideKeys = new Map();
-    for (const st of STEPS) lesson.stages[st].forEach(c => { if (c.key && !/^my-/.test(c.key)) { assert.match(c.key, /^[a-z0-9-]+$/); assert.ok(c.ask && c.reveal, c.key + ' 은 물음 → 풀이 장'); slideKeys.set(c.key, st); } });
+    for (const st of STEPS) lesson.stages[st].forEach(c => { if (c.key && !/^my-/.test(c.key) && !(atKeys.has(c.key) && !pageKeys.has(c.key))) { assert.match(c.key, /^[a-z0-9-]+$/); assert.ok(c.ask && c.reveal, c.key + ' 은 물음 → 풀이 장'); slideKeys.set(c.key, st); } });
     assert.deepEqual([...pageKeys].sort(), [...slideKeys.keys()].sort(), '학생 화면 가림 표시와 장의 key 가 짝');
     // 가열 시간에 따른 색의 방향은 예상(4 과정) 뒤, 결과(6)에서
     assert.equal(slideKeys.get('qd-heat-dir'), 'result');

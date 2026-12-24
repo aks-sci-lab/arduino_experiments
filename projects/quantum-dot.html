@@ -203,7 +203,7 @@
         <!-- 변인 카드: 바꿀 것 하나 · 재는 것 · 같게 둘 것 · 예상 (보고서 항목 'design', js/report-ai.js) -->
         <div data-block="vars" data-key="vars"></div>
         <div data-block="text" data-key="order" data-side="side" data-must data-subtabs="과정 나눠 보기">
-        <div class="card" data-subtab="① 시료 만들기">
+        <div class="card" data-subtab="① 시료 만들기" data-lesson-at="qd-make1 qd-make2">
             <h2>4-1. 탄소 양자점 만들기</h2>
             <ol class="text-list">
                 <li>비커에 구연산·요소를 표대로 달아 넣고 물 10 mL 를 부어 다 녹을 때까지 젓습니다.</li>
@@ -214,7 +214,7 @@
             </ol>
             <p class="note">💡 너무 진하면 빛이 시료 앞부분에서 다 흡수되고 형광이 오히려 어두워집니다(자기 흡수). 희석하면 더 밝아질 수 있어요.</p>
         </div>
-        <div class="card" data-subtab="② 분광기 만들기">
+        <div class="card" data-subtab="② 분광기 만들기" data-lesson-at="qd-spec">
             <h2>4-2. 간이 분광기 만들기</h2>
             <ol class="text-list">
                 <li>상자 한쪽 끝에 <b>좁은 틈(슬릿)</b>을 냅니다: 2 cm × 3 cm 구멍을 뚫고 면도날 두 장(또는 검정 테이프 두 장)을 0.5 mm 정도 띄워 붙입니다.</li>
@@ -248,7 +248,7 @@
 
     <!-- ===================== 5. 데이터 ===================== -->
     <section data-step="data" hidden>
-        <div id="phone-card" class="show-on-laptop" data-block="tool" data-key="phone"></div>
+        <div id="phone-card" data-lesson-at="qd-sample" class="show-on-laptop" data-block="tool" data-key="phone"></div>
         <p class="note show-on-phone phone-solo" data-block="text" data-key="phone-solo">📱 노트북이 있으면 노트북에서 이 페이지를 열고 '📱 폰으로 측정해 보내기' QR 을 찍으세요. 노트북이 없으면 이 폰에서 측정·분석을 모두 할 수 있습니다.</p>
         <div id="phone-note" class="ok" role="status" data-block="text" data-key="phone-note" hidden></div>
 
@@ -377,7 +377,7 @@
             <p id="lock-note" class="warn" hidden></p>
             <div id="mix-box" class="qd-mix-box" hidden></div>
         </div>
-        <div class="card" data-block="graph" data-key="xy" data-side="main" data-must>
+        <div class="card" data-block="graph" data-key="xy" data-lesson-at="qd-slope my-qd-shift qd-heat-dir my-qd-mix" data-side="main" data-must>
             <h2>6-2. 조건에 따른 변화</h2>
             <div class="row">
                 <label>가로축 <select id="sel-x"><option value="heat">가열 시간 (초)</option><option value="ratio">요소/구연산 (질량비)</option></select></label>
@@ -418,7 +418,7 @@
             </details>
         </div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js, 틀이 붙임) -->
-        <div data-block="report" data-key="report" data-side="main" id="report-ai"></div>
+        <div data-block="report" data-key="report" data-lesson-at="qd-report qd-submit" data-side="main" id="report-ai"></div>
     </section>
 </main>
 

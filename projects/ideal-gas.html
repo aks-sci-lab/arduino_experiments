@@ -220,7 +220,7 @@
                 <li>주사기를 <b>눕혀서</b> 눈금이 밖에서 보이게 넣고, 센서 모듈과 보조배터리도 넣은 다음 뚜껑을 닫습니다. 센서 구멍이 막히지 않게 합니다.</li>
             </ol>
 
-            <h3 data-subtab="실험 1">③ 실험 1: 압력과 부피 (보일 법칙)</h3>
+            <h3 data-subtab="실험 1" data-lesson-at="my-ig-wait">③ 실험 1: 압력과 부피 (보일 법칙)</h3>
             <ol>
                 <li>5. 데이터 수집 탭에서 <b>실험 1</b>을 고릅니다. 1분쯤 기다려 '안정' 표시가 나오면, 주사기 눈금 V 를 읽어 입력하고 <b>✅ 기록</b>을 누릅니다 (펌프질 0회).</li>
                 <li>펌프질을 1~2회 합니다. 피스톤이 밀려 나오고 압력·온도가 다시 <b>안정</b>될 때까지 <b>20~30초</b> 기다린 뒤, 눈금을 읽어 기록합니다.</li>
@@ -290,8 +290,8 @@
         </div>
         <div class="card" data-block="tool" data-key="record" data-side="main" data-must>
             <div class="methods">
-                <label><input type="radio" name="method" value="boyle" checked><b>🧪 실험 1: 압력과 부피 (보일 법칙)</b><br><span class="note">펌프질할 때마다 주사기 눈금 V 를 읽어 그때의 압력과 함께 기록합니다.</span></label>
-                <label><input type="radio" name="method" value="gay"><b>🔥 실험 2: 온도와 압력 (샤를·게이뤼삭 법칙)</b><br><span class="note">밀폐한 용기를 데우고 식히는 동안 압력과 온도를 자동으로 기록합니다.</span></label>
+                <label><input type="radio" name="method" value="boyle" data-lesson-at="ig-run1" checked><b>🧪 실험 1: 압력과 부피 (보일 법칙)</b><br><span class="note">펌프질할 때마다 주사기 눈금 V 를 읽어 그때의 압력과 함께 기록합니다.</span></label>
+                <label><input type="radio" name="method" value="gay" data-lesson-at="ig-run2"><b>🔥 실험 2: 온도와 압력 (샤를·게이뤼삭 법칙)</b><br><span class="note">밀폐한 용기를 데우고 식히는 동안 압력과 온도를 자동으로 기록합니다.</span></label>
             </div>
 
             <div id="box-boyle">
@@ -357,7 +357,7 @@
             <div class="ig-sent" data-sent="" role="status" aria-live="polite" hidden></div>
         </div>
         <!-- 👥 조 공유: js/class-share.js 가 채움 -->
-        <div id="share-mount" data-block="text" data-key="share" data-side="wide"></div>
+        <div id="share-mount" data-lesson-at="ig-group" data-block="text" data-key="share" data-side="wide"></div>
     </section>
 
     <!-- ===================== 6. 실험 결과 ===================== -->
@@ -367,7 +367,7 @@
             <div id="res-check" class="ig-check" role="status"></div>
         </div>
         <div data-block="tool" data-key="results" data-must data-subtabs="결과 나눠 보기">
-            <div class="card" data-subtab="실험 1 (보일)">
+            <div class="card" data-subtab="실험 1 (보일)" data-lesson-at="my-ig-icpt">
                 <h3>실험 1: 압력과 부피 (보일 법칙)</h3>
                 <div class="ig-res ig-res-boyle">
                     <div id="res-boyle-table"></div>
@@ -382,7 +382,7 @@
                     <div class="results" id="res-boyle"></div>
                 </div>
             </div>
-            <div class="card" data-subtab="실험 2 (샤를)">
+            <div class="card" data-subtab="실험 2 (샤를)" data-lesson-at="my-ig-t0">
                 <h3>실험 2: 온도와 압력 (샤를·게이뤼삭 법칙)</h3>
                 <div class="ig-res ig-res-gay">
                     <div id="res-gay-table"></div>
@@ -504,7 +504,7 @@
         </div>
         <div data-block="ask" data-key="verdict" data-side="main"></div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
-        <div data-block="report" data-key="report" data-side="main" id="report-ai"></div>
+        <div data-block="report" data-key="report" data-lesson-at="ig-report" data-side="main" id="report-ai"></div>
     </section>
 </main>
 

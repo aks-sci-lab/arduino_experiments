@@ -127,7 +127,7 @@
         <div data-block="ask" data-key="design" data-side="side"></div>
 
         <div id="tutorial-box" data-subtabs="과정 나눠 보기" data-block="tool" data-key="plan" data-must>
-        <div class="card" data-subtab="① 예측">
+        <div class="card" data-subtab="① 예측" data-lesson-at="ml-guess">
             <h2>① 예측하기 <span class="note">(측정 전에)</span></h2>
             <p class="note">편광판을 0°에서 180°까지 돌린다고 생각해 봅시다. <b>0°를 가장 밝은 위치</b>로 정하면, 각도가 커질 때 밝기는 어떻게 변할까요? 측정하기 전에 예측해 두면 나중에 결과와 비교할 수 있습니다.</p>
             <!-- 넓은 가로 화면에서는 두 칸: 고르기 · 이유 | 예상 그래프 그리기 (css/malus-law.css 의 .ml-two) -->
@@ -151,7 +151,7 @@
             </div>
         </div>
 
-        <div class="card" data-subtab="② 계획">
+        <div class="card" data-subtab="② 계획" data-lesson-at="my-ml-dense">
             <h2>② 측정 계획 세우기</h2>
             <p class="note">어떤 각도를 몇 번씩 잴지 정해 보세요. <b>밝기가 빠르게 변하는 곳</b>과 <b>가장 어두운 곳 근처</b>는 어떻게 재면 좋을까요?</p>
             <div class="ml-two">
@@ -339,7 +339,7 @@
             </div>
         </div>
 
-        <div class="card" data-subtab="② 모델 비교">
+        <div class="card" data-subtab="② 모델 비교" data-lesson-at="my-ml-model">
             <h2>2. 어떤 모델이 맞을까?</h2>
             <p class="note">비교해 볼 모델을 고르세요. 각 모델을 회차마다 I = A·f(θ − θ₀) + B 꼴로 데이터에 맞춥니다. 어느 모델이 더 잘 맞는지는 그래프와 <b>잔차</b>(측정값 − 모델값)를 보고 직접 판단하세요.</p>
             <div class="ml-model">
@@ -362,7 +362,7 @@
             </div>
         </div>
 
-        <div class="card" data-subtab="③ 정규화">
+        <div class="card" data-subtab="③ 정규화" data-lesson-at="ml-norm">
             <h2>3. 정규화 전/후 비교</h2>
             <div id="norm-gate" class="gate" hidden>
                 <p><b>생각해 보기:</b> 회차마다 레이저 세기나 카메라 위치가 조금씩 달라 곡선의 높이가 다릅니다. 여러 회차의 결과를 <b>공정하게 비교</b>하려면 어떻게 하면 좋을까요?</p>
@@ -454,7 +454,7 @@
         </div>
         <div data-block="ask" data-key="verdict" data-side="main"></div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
-        <div data-block="report" data-key="report" data-side="main" id="report-ai"></div>
+        <div data-block="report" data-key="report" data-lesson-at="ml-report" data-side="main" id="report-ai"></div>
     </section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>

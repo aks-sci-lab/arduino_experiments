@@ -57,7 +57,7 @@ description: 센서 기반 실험실에 새 실험 페이지(또는 기존 실�
 
 ## 7. 수업 설명 장·과학 내용 문장 점검
 
-- 새 수업은 교사 🎬 발표 보기에 띄울 설명 장 `js/lesson-content/<exp>.js`(`LessonContent.add`)를 함께 만든다. 물음 ❓ 먼저·풀이는 다음 키, 학생 화면의 답 자리는 `data-lesson-answer="장 key"`, 선생님 말은 `note`(🔧 선생님용 접기). 기준: `js/lesson-content/qdot.js`·`rocket.js`
+- 새 수업은 교사 🎬 발표 보기에 띄울 설명 장 `js/lesson-content/<exp>.js`(`LessonContent.add`)를 함께 만든다. 물음 ❓ 먼저·풀이는 다음 키, 학생 화면의 답 자리는 `data-lesson-answer="장 key"`, 장이 말하는 학생 화면 칸(작은 탭 · 그래프 · QR · 보고서)은 `data-lesson-at="장 key"`(✍️ 장만, 같은 단계 — 학생 노트북이 그 칸을 저절로 보여 줌), 선생님 말은 `note`(🔧 선생님용 접기). 기준: `js/lesson-content/qdot.js`·`rocket.js`
 - 설명 장이 생기면 🎬 발표 보기는 학생 화면을 단독으로 띄우지 않는다(마지막 장 다음은 다음 단계 첫 장·열기 확인, 학생 화면은 '⇔ 나란히' 옆 칸만, 2026-11-27 사용자 결정). 그러니 **모든 단계에 설명 장을 두고**, 학생이 폰·노트북으로 할 일(측정·응답)은 그 단계의 `mode: 'phone'` 장으로 띄운다
 - 화면 글·설명 장·보고서 AI 안내에서 **과학 내용 문장 세 가지**를 찾아 고친다(교수 세션 공통 원칙 10, `docs/virtual-class/professor/common.md`)
   - (가) **설명 가설을 사실처럼** 쓴 문장 → '~라고 생각해요', '한 가지 설명은', '우리 실험으로 확인해 볼 것' (예: '가열하면 조각이 자라고' → 가설)
