@@ -828,6 +828,10 @@
     });
     window.LessonFlowHost = {
         close: function () { if (flowPop) flowPop.close(null); },
+        // 💬 코멘트 저장 · 읽기 · PC 연결: 점검 화면은 개발자 모드라 이 화면(로그인한 선생님)이 대신 부름 (js/lesson-flow-notes.js)
+        notes: function (b) { return /^flow(Note|Pc)[A-Z][a-z]+$/.test(String(b && b.action)) ? call(b) : Promise.resolve({ ok: false, error: '알 수 없는 요청이에요' }); },
+        // 이 실험을 선생님이 따로 고쳐 쓰는지 (저장소의 설명 장을 고쳐도 선생님 수업에는 안 보일 수 있음)
+        own: function () { return !!(st.edits && st.edits[st.exp]) || !!st.dirty; },
         // 걸린 장 → 그 단계 탭의 그 장을 고르고 팝업을 닫음
         edit: function (o) {
             if (flowPop) flowPop.close(null);

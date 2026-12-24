@@ -856,6 +856,70 @@
         }
         share(K, { assessPlanGet: assessPlanGet, assessPlanList: assessPlanList, assessPlanReset: assessPlanReset, assessPlanSave: assessPlanSave });
     }
+    // ── 부분: 수업 흐름 점검 코멘트 ──
+    function partFlowNotes(K) {
+        var db = K.db;
+        var getOrNull = lend(K, 'getOrNull'), needGoogle = lend(K, 'needGoogle');
+        /* ---------- 💬 수업 흐름 점검 코멘트 (2026-12-24 선생님 '학생 화면 노트북 화면도 모두 코멘트 달아서 수정할 거야', '점검기능에 통합', 'cli로 연동') ----------
+           선생님 구글 계정에 코멘트마다 문서 하나 flowNotes/{uid}/notes/{id} = { v, exp, data(JSON 글: 장 · 화면 · 자리 · 코멘트), state 'open'|'fixed', reply, createdAt, updatedAt }. 교사 자료라 expireAt 없음
+           PC 의 Claude Code(tools/flow-notes.cjs)는 전자칠판 연결과 같은 6자리 번호(labBoardPairs)를 받아 보이고, 선생님이 점검 화면에서 그 번호로 승인 → flowLinks/{PC uid} = { owner, code, createdAt, expireAt(180일) }.
+           연결된 PC 는 그 선생님 코멘트를 읽고 '고침' 표시만 할 수 있음 (글 · 자리는 못 바꾸고 다른 자료는 못 봄 — firestore.rules) */
+        var NOTE_ID_RE = /^n[a-z0-9]{15}$/, NOTE_EXP_RE = /^[a-z0-9]{1,20}$/, NOTE = { TEXT: 1000, DATA: 6000, MAX: 300, DAYS: 180, PAIR_MS: 10 * 60000 };
+        function notePath(auth, id) { return 'flowNotes/' + auth.uid + '/notes' + (id ? '/' + id : ''); }
+        function noteId(b) { var id = String(b.id || ''); if (!NOTE_ID_RE.test(id)) fail('코멘트 번호가 올바르지 않습니다.'); return id; }
+        function noteOut(id, d) {
+            var o = {}; try { o = JSON.parse(String(d.data || '{}')) || {}; } catch (e) { o = {}; }
+            return { id: id, exp: String(d.exp || ''), note: o, state: d.state === 'fixed' ? 'fixed' : 'open', reply: String(d.reply || ''), createdAt: iso(d.createdAt), updatedAt: iso(d.updatedAt) };
+        }
+        async function flowNoteList(b, auth) {
+            needGoogle(auth);
+            var exp = String(b.exp || ''), rows = await db.query(notePath(auth), exp ? [['exp', exp]] : []);
+            return { ok: true, notes: rows.map(function (r) { return noteOut(r.id, r.data); }).sort(function (a, z) { return String(a.createdAt).localeCompare(String(z.createdAt)); }) };
+        }
+        // 새로 달기(id 없음) · 고치기(id 있음 — 고치면 다시 '고칠 것'으로)
+        async function flowNoteSave(b, auth) {
+            needGoogle(auth);
+            var exp = String(b.exp || ''), n = b.note;
+            if (!NOTE_EXP_RE.test(exp)) fail('알 수 없는 실험입니다.');
+            if (!n || typeof n !== 'object' || Array.isArray(n)) fail('코멘트 모양이 올바르지 않습니다.');
+            if (!String(n.text || '').trim()) fail('코멘트를 써 주세요.');
+            if (String(n.text).length > NOTE.TEXT) fail('코멘트는 ' + NOTE.TEXT + '자까지예요.');
+            var data = JSON.stringify(n);
+            if (data.length > NOTE.DATA) fail('코멘트가 너무 깁니다.');
+            var id = b.id ? noteId(b) : '', old = id ? await getOrNull(notePath(auth, id)) : null;
+            if (id && !old) fail('그 코멘트를 찾지 못했어요. 이미 지웠을 수 있어요.');
+            if (!id) {
+                if ((await db.query(notePath(auth), [['exp', exp]])).length >= NOTE.MAX) fail('이 실험에 코멘트가 ' + NOTE.MAX + '개 있어요. 고친 코멘트를 지운 뒤 달아 주세요.');
+                id = 'n' + randomChars(15);
+            }
+            if (old) await db.update(notePath(auth, id), { data: data, state: 'open', reply: '', updatedAt: db.stamp() });
+            else await db.set(notePath(auth, id), { v: 1, exp: exp, data: data, state: 'open', reply: '', createdAt: db.stamp(), updatedAt: db.stamp() });
+            return { ok: true, id: id };
+        }
+        async function flowNoteDelete(b, auth) { needGoogle(auth); await db.del(notePath(auth, noteId(b))); return { ok: true }; }
+        // PC 연결: 번호로 승인 · 목록 · 끊기
+        async function flowPcLink(b, auth) {
+            needGoogle(auth);
+            var code = String(b.code || '').replace(/\s/g, '');
+            if (!/^[0-9]{6}$/.test(code)) fail('PC 에 보이는 6자리 번호를 넣어 주세요.');
+            var p = await getOrNull('labBoardPairs/' + code);
+            if (!p || !p.uid || !(new Date(p.createdAt).getTime() > db.now().getTime() - NOTE.PAIR_MS)) fail('그 번호를 찾지 못했어요. 10분이 지났으면 PC 에서 번호를 다시 받아 주세요.');
+            await db.set('flowLinks/' + p.uid, { owner: auth.uid, code: code, createdAt: db.stamp(), expireAt: new Date(db.now().getTime() + NOTE.DAYS * 86400000) }, { create: true });
+            return { ok: true, pc: String(p.uid) };
+        }
+        async function flowPcList(b, auth) {
+            needGoogle(auth);
+            var now = db.now(), rows = await db.query('flowLinks', [['owner', auth.uid]]);
+            return { ok: true, pcs: rows.filter(function (r) { return new Date(r.data.expireAt) > now; }).map(function (r) { return { pc: r.id, at: iso(r.data.createdAt), until: iso(r.data.expireAt) }; }) };
+        }
+        async function flowPcEnd(b, auth) {
+            needGoogle(auth);
+            var pc = String(b.pc || ''), d = /^[A-Za-z0-9_-]{1,128}$/.test(pc) ? await getOrNull('flowLinks/' + pc) : null;
+            if (d && d.owner === auth.uid) await db.del('flowLinks/' + pc);
+            return { ok: true };
+        }
+        share(K, { flowNoteDelete: flowNoteDelete, flowNoteList: flowNoteList, flowNoteSave: flowNoteSave, flowPcEnd: flowPcEnd, flowPcLink: flowPcLink, flowPcList: flowPcList });
+    }
     // ── 부분: 수업 만들기 · 입장 ──
     function partClassMake(K) {
         var db = K.db;
@@ -1595,6 +1659,7 @@
     function partHandle(K) {
         var aiAnswer = lend(K, 'aiAnswer'), aiAsk = lend(K, 'aiAsk'), aiClaim = lend(K, 'aiClaim'), aiDeskBeat = lend(K, 'aiDeskBeat'), aiList = lend(K, 'aiList'),
             aiMine = lend(K, 'aiMine'), aiVerify = lend(K, 'aiVerify'), answerList = lend(K, 'answerList'), answerMine = lend(K, 'answerMine'),
+            flowNoteDelete = lend(K, 'flowNoteDelete'), flowNoteList = lend(K, 'flowNoteList'), flowNoteSave = lend(K, 'flowNoteSave'), flowPcEnd = lend(K, 'flowPcEnd'), flowPcLink = lend(K, 'flowPcLink'), flowPcList = lend(K, 'flowPcList'),
             answerSave = lend(K, 'answerSave'), assessPlanGet = lend(K, 'assessPlanGet'), assessPlanList = lend(K, 'assessPlanList'),
             assessPlanReset = lend(K, 'assessPlanReset'), assessPlanSave = lend(K, 'assessPlanSave'), bleSensorDelete = lend(K, 'bleSensorDelete'),
             bleSensorList = lend(K, 'bleSensorList'), bleSensorSave = lend(K, 'bleSensorSave'), boardEnd = lend(K, 'boardEnd'), boardLink = lend(K, 'boardLink'),
@@ -1656,6 +1721,12 @@
                 if (a === 'assessPlanSave') return await assessPlanSave(body, auth);
                 if (a === 'assessPlanReset') return await assessPlanReset(body, auth);
                 if (a === 'assessPlanList') return await assessPlanList(body, auth);
+                if (a === 'flowNoteDelete') return await flowNoteDelete(body, auth);
+                if (a === 'flowNoteList') return await flowNoteList(body, auth);
+                if (a === 'flowNoteSave') return await flowNoteSave(body, auth);
+                if (a === 'flowPcEnd') return await flowPcEnd(body, auth);
+                if (a === 'flowPcLink') return await flowPcLink(body, auth);
+                if (a === 'flowPcList') return await flowPcList(body, auth);
                 if (a === 'pageEditGet') return await pageEditGet(body, auth);
                 if (a === 'siteEditGet') return await siteEditGet(body, auth);
                 if (a === 'siteEditSave') return await siteEditSave(body, auth);
@@ -1714,7 +1785,7 @@
         }
         share(K, { handle: handle });
     }
-    var PARTS = [partBase, partMeasure, partClass, partMedia, partAnswers, partEdits, partAssess, partClassMake, partSeats, partBoard, partClassView, partDev, partAi, partReport, partDefense, partGrade, partBle, partHandle];
+    var PARTS = [partBase, partMeasure, partClass, partMedia, partAnswers, partEdits, partAssess, partFlowNotes, partClassMake, partSeats, partBoard, partClassView, partDev, partAi, partReport, partDefense, partGrade, partBle, partHandle];
     /* 진짜 인터넷 문제인지 (시간 초과·오프라인·fetch 실패·도구를 못 불러옴). 로그인 꺼짐·권한·한도 오류는 아님
        → network: true 는 이때만 붙인다 (필름통 로켓 등은 이때만 '폰에 저장하고 나중에 보내기', 아니면 진짜 이유를 보여 줌) */
     function isNetworkError(err) {
@@ -2065,7 +2136,7 @@
         var st = demoInit();
         // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
         var a = String(body && body.action || '');
-        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|pageImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset|siteEditSave|gradeSave)$/.test(a))
+        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|pageImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset|siteEditSave|gradeSave|flowNoteSave|flowNoteDelete|flowPcLink|flowPcEnd)$/.test(a))
             return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있어요 (만들기·저장·지우기는 진짜 화면에서).' });
         return st.core.handle(body, auth).then(function (r) {
             if (a === 'classLesson' && r && r.ok && r.lesson && r.lesson.q) demoAnswers(st.db, body.space || '', r.lesson);

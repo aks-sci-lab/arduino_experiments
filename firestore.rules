@@ -500,6 +500,35 @@ service cloud.firestore {
                             request.resource.data.createdAt == request.time && okExpire(request.resource.data);
       allow delete: if signedIn() && (request.auth.uid == buid || resource.data.owner == request.auth.uid);
     }
+    // ----- 💬 수업 흐름 점검 코멘트 (2026-12-24, js/lab-store.js flowNote… · flowPc…, tools/flow-notes.cjs) -----
+    // 선생님 계정에 코멘트마다 하나. 본인만 읽고 쓰고 지움. 번호로 연결한 PC 는 읽기 + '고침' 표시(state · reply)만. 교사 자료라 expireAt 없음
+    function isFlowPc(uid) {
+      let link = get(/databases/$(database)/documents/flowLinks/$(request.auth.uid)).data;
+      return link.owner == uid && link.expireAt > request.time;
+    }
+    match /flowNotes/{uid}/notes/{id} {
+      allow read: if signedIn() && ((isGoogle() && request.auth.uid == uid) || isFlowPc(uid));
+      allow delete: if isGoogle() && request.auth.uid == uid;
+      allow create, update: if isGoogle() && request.auth.uid == uid && id.matches('^n[a-z0-9]{15}$') &&
+                            request.resource.data.keys().hasOnly(['v', 'exp', 'data', 'state', 'reply', 'createdAt', 'updatedAt']) &&
+                            request.resource.data.exp.matches('^[a-z0-9]{1,20}$') &&
+                            shortStr(request.resource.data.data, 6000) && shortStr(request.resource.data.reply, 500) &&
+                            request.resource.data.state in ['open', 'fixed'] && request.resource.data.updatedAt == request.time;
+      allow update: if signedIn() && isFlowPc(uid) &&
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'reply', 'updatedAt']) &&
+                    request.resource.data.state in ['open', 'fixed'] && shortStr(request.resource.data.reply, 500) &&
+                    request.resource.data.updatedAt == request.time;
+    }
+    // PC 연결: 전자칠판처럼 PC(익명)가 labBoardPairs 에 만든 번호를 선생님이 점검 화면에 넣어 승인. 이미 연결된 PC 는 끊은 뒤에만 다시
+    match /flowLinks/{pc} {
+      allow get: if signedIn() && (request.auth.uid == pc || (isGoogle() && resource.data.owner == request.auth.uid));
+      allow list: if isGoogle() && resource.data.owner == request.auth.uid;
+      allow create: if isGoogle() && request.auth.uid != pc && request.resource.data.owner == request.auth.uid &&
+                    request.resource.data.keys().hasOnly(['owner', 'code', 'createdAt', 'expireAt']) &&
+                    pairOk(pc, request.resource.data.code) &&
+                    request.resource.data.createdAt == request.time && okExpire(request.resource.data);
+      allow delete: if signedIn() && (request.auth.uid == pc || resource.data.owner == request.auth.uid);
+    }
     // 개발 데이터 (선생님 기기만, docs/dev-data.md). GitHub Actions 는 서비스 계정으로 읽음
     match /devlog/{doc} {
       allow read: if isGoogle() && isTeacher(request);
