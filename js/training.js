@@ -116,14 +116,18 @@
         Object.keys(go.frames).forEach(function (k) { go.frames[k].hidden = k !== exp; });
         $('tr-go-name').textContent = e.icon + ' ' + e.name;
         go.on = exp; goBox.hidden = false; document.documentElement.classList.add('tr-go-on');
+        goHold(f, step);
         if (step) goStep(f, step);
     }
+    // '변인을 정해야' 장(4. 과정으로 바로 여는 장)에서만 변인 카드를 골라야 다음 단계로 (js/report-ai.js holdVars)
+    function goHold(f, step) { try { f.contentDocument.documentElement.classList.toggle('rai-hold-vars', step === 'procedure'); } catch (e) { /* 여는 중 */ } }
     // 그 수업의 단계로 옮김 (강사가 아직 열지 않은 단계면 열릴 때까지 1분 기다림)
     function goStep(f, step) {
         var t0 = Date.now();
         clearInterval(go.timer);
         go.timer = setInterval(function () {
             var b = null; try { b = f.contentDocument.querySelector('nav.steps button[data-step="' + step + '"]'); } catch (e) { /* 여는 중 */ }
+            if (b) goHold(f, step);
             if (b && b.getAttribute('aria-selected') !== 'true' && !b.classList.contains('cs-locked')) b.click();
             var on = b && b.getAttribute('aria-selected') === 'true';
             if (on) goScroll(f, step);

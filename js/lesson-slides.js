@@ -178,6 +178,7 @@
                 if (s && s.flow != null && !(Array.isArray(s.flow) && s.flow.length && s.flow.length <= 6 && s.flow.every(function (x) { return x && /^<svg[\s>]/i.test(String(x.img || '')) && !/<script|\son\w+\s*=|javascript:/i.test(String(x.img) + String(x.t || '')); }))) bad.push(at + ': flow 는 [{ n, img(svg), t }] 1~6칸');
                 if (s && !s.body && !s.ask && !s.vars && !s.flow) bad.push(at + ': body·ask·vars 중 하나는 있어야 해요');
                 if (s && s.reveal && !s.ask) bad.push(at + ': reveal 은 ask 와 함께');
+                // key: (✍️ 장이면) 학생 화면에서 이 장이 말하는 자리([data-lesson-at~="key"], js/class-share.js placeGo)와도 짝.
                 // key: 그 장의 풀이가 학생 화면 어느 답([data-lesson-answer])과 짝인지 (영어 소문자·숫자·-, 한 실험 안에서 하나씩)
                 if (s && s.key != null) {
                     if (typeof s.key !== 'string' || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(s.key)) bad.push(at + ': key 는 영어 소문자·숫자·- (40자까지)');

@@ -185,7 +185,7 @@
         <div data-block="vars" data-key="vars"></div>
         <div class="card" data-block="text" data-key="order" data-side="side" data-must data-subtabs="과정 나눠 보기">
             <h2>4. 실험 과정</h2>
-            <h3 data-subtab="회로">① 회로 연결</h3>
+            <h3 data-subtab="회로" data-lesson-at="em-circuit">① 회로 연결</h3>
             <div class="tbl-wrap">
             <table class="left">
                 <thead><tr><th>연결점</th><th>ADS1115</th><th>의미</th></tr></thead>
@@ -225,7 +225,7 @@
                 <li>자석을 코일에 넣었다 빼 보며 부호가 반대로 나오는지(렌츠 법칙) 확인합니다.</li>
             </ol>
 
-            <h3 data-subtab="측정">④ 측정하기 (5. 데이터 단계에서)</h3>
+            <h3 data-subtab="측정" data-lesson-at="my-em-speed">④ 측정하기 (5. 데이터 단계에서)</h3>
             <ol>
                 <li>PC 크롬·엣지에서 <b>아두이노 연결 (USB)</b> 을 누르고 포트를 고릅니다. 센서가 없으면 <b>시뮬레이션</b>을 누릅니다.</li>
                 <li>코일 감은 수 N, 션트 저항 R, 전압 이득, 측정 시간을 실제 값에 맞게 넣습니다.</li>
@@ -311,7 +311,7 @@
     <!-- ================= 6. 결과 ================= -->
     <section data-step="result" hidden>
         <div data-block="tool" data-key="results" data-must data-subtabs="결과 나눠 보기">
-        <div class="card" data-subtab="① 그래프 · 분석">
+        <div class="card" data-subtab="① 그래프 · 분석" data-lesson-at="my-em-peak2">
             <div class="em-view-head">
             <h2>6. 실험 결과</h2>
             <h3 id="viewTitle">마지막 측정 그래프</h3>
@@ -327,7 +327,7 @@
             </div>
             </div>
             <div>
-            <h3>분석 결과</h3>
+            <h3 data-lesson-at="em-table my-em-flux">분석 결과</h3>
             <div class="result-grid" id="results"><div>측정을 완료하면 결과가 표시됩니다.</div></div>
             </div>
             </div>
@@ -348,7 +348,7 @@
             <p class="muted">📈 를 누르면 그 측정의 그래프를 '① 그래프 · 분석' 탭에서 봅니다.<span class="cs-hide-solo"> 파란 줄(📥)은 같은 조 다른 노트북에서 불러온 측정입니다.</span></p>
             <p class="note cs-show-solo">수업 QR 로 들어오지 않아 선생님께 보내기는 없어요. CSV 로 저장하거나 인쇄(PDF)해서 선생님이 정한 방법으로 내세요.</p>
             <div class="row cs-hide-solo" style="margin-top:8px">
-                <button id="btnSend2" class="ok">📤 선생님께 보내기</button>
+                <button id="btnSend2" data-lesson-at="em-group" class="ok">📤 선생님께 보내기</button>
                 <span id="send2Status" class="muted">저장한 측정(요약·그래프)을 조 코드로 보냅니다. 조 코드는 5. 데이터의 '👥 조 공유'에서 정합니다.</span>
             </div>
         </div>
@@ -389,7 +389,7 @@
         </div>
         <div data-block="ask" data-key="verdict" data-side="main"></div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
-        <div data-block="report" data-key="report" data-side="main" id="report-ai"></div>
+        <div data-block="report" data-key="report" data-lesson-at="em-report" data-side="main" id="report-ai"></div>
     </section>
 </main>
 

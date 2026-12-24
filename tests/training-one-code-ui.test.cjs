@@ -116,6 +116,9 @@ test('🔍 수업 흐름 점검: 연수의 로켓 · 플랑크 장에서 학생 
         for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'purpose');
         await go('변인을 정해야');
         for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'procedure');
+        // 변인 카드를 고르지 않으면 5. 데이터로 못 감 (이 장은 막는 것을 체험하는 장 — 수업이 이끌면 풀리는 규칙보다 먼저, js/report-ai.js holdVars)
+        const data = () => page.evaluate(() => { const d = document.getElementById('lfLaptop').contentDocument.querySelector('#tr-go iframe:not([hidden])').contentDocument, b = d.querySelector('nav.steps button[data-step="data"]'); b.click(); return [b.classList.contains('cs-locked'), d.querySelector('nav.steps [aria-selected=true]').dataset.step]; });
+        assert.deepEqual(await data(), [false, 'procedure']);
         await go('보고서 AI 깨보기');
         for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'conclusion');
         await go('보고서 AI 는 어떻게');

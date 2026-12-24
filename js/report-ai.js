@@ -958,18 +958,62 @@
         function gateNow() {
             if (!GATE || st.submitted || document.documentElement.classList.contains('device-phone')) return null;
             var box = gateBox(); if (!box || varsReady(vars())) return null;
-            if (lateFresh()) return null;
+            if (!holdVars() && (lateFresh() || classLed())) return null;
             var sp = stepsApi(), panel = box.closest('.step-panel');
             if (!sp || !panel) return null;
             var cs = sp.stepOf ? sp.stepOf(panel.dataset.step) : panel.dataset.step, ord = stepOrder();
             return { box: box, cardStep: cs, idx: ord.indexOf(cs), ord: ord };
         }
+        // 교사 연수의 '변인을 정해야 다음 단계가 열립니다' 장에서 연 화면: 막는 것을 체험하는 장이라 풀지 않음 (js/training.js goStep 이 붙이고 뗌)
+        function holdVars() { return document.documentElement.classList.contains('rai-hold-vars'); }
         // 수업에서 결론 단계까지 열린 뒤 처음 쓰는 기기(선생님께 저장된 이 기기 보고서도 없음): 변인 카드로 막지 않고 카드 위에 안내만
         //     (측정은 이미 끝났고, 앞 기기의 카드는 선생님 표에 같은 번호로 묶여 있음)
         function lateFresh() {
             if (!freshDevice || !classCode() || !run.loadedServer) return false;
             var ord = stepOrder(), last = ord.length ? document.querySelector('nav.steps button[data-step="' + ord[ord.length - 1] + '"]') : null;
             return !!(last && !last.classList.contains('cs-locked'));
+        }
+        // 선생님이 수업을 카드 뒤 단계로 이끌었으면 막지 않음 (2026-12-24 실제 화면 점검: 전자칠판은 5 · 6 인데 안 채운 조의 노트북만 4. 과정에 멈춰 있었음)
+        //     이끌었다 = 단계를 하나씩 여는 수업에서 카드 다음 단계를 열었거나, 카드 뒤 단계의 설명 장을 띄움. 처음부터 '모두 열림'이고 설명 장도 없으면 예전처럼 막음.
+        //     한 번 풀리면 이 수업 · 이 기기에서는 그대로(새로 고쳐도). 대신 카드 뒤 단계마다 '아직 안 채웠어요' 한 줄(ledNote)
+        var LED_KEY = 'report-ai:led:' + exp, ledFor = '';
+        function classLed() {
+            var c = GATE ? classCode() : ''; if (!c) return false;
+            if (ledFor === c) return true;
+            var was = ''; try { was = localStorage.getItem(LED_KEY) || ''; } catch (e) { was = ''; }
+            if (was === c) { ledFor = c; return true; }
+            var box = gateBox(), panel = box && box.closest('.step-panel'), sp = stepsApi(); if (!panel || !sp) return false;
+            var ord = stepOrder(), at = ord.indexOf(sp.stepOf ? sp.stepOf(panel.dataset.step) : panel.dataset.step); if (at < 0) return false;
+            var locked = function (k) { var b = document.querySelector('nav.steps button[data-step="' + k + '"]'); return !!b && b.classList.contains('cs-locked'); };
+            var sh = shareObj(), L = sh && sh.lessonNow ? sh.lessonNow() : null;
+            var led = (ord.some(locked) && at + 1 < ord.length && !locked(ord[at + 1])) || !!(L && L.on && ord.indexOf(L.stage) > at);
+            if (led) { ledFor = c; try { localStorage.setItem(LED_KEY, c); } catch (e) { /* 저장 불가: 이 화면에서만 */ } }
+            return led;
+        }
+        // 카드 뒤 단계의 한 줄 알림: '🔮 변인 카드를 아직 안 채웠어요 [지금 채우기]' — 누르면 보던 화면 위에 카드가 팝업으로(다른 단계로 옮기지 않음)
+        var led = { el: null, open: false };
+        function ledNote() {
+            var box = gateBox(), sp = stepsApi(), nav = document.querySelector('nav.steps'), on = false;
+            if (box && !led.open && sp && nav && !st.submitted && !document.documentElement.classList.contains('device-phone') && classLed() && !varsReady(vars())) {
+                var panel = box.closest('.step-panel'), ord = stepOrder(), cur = sp.flowStep ? sp.flowStep() : sp.current();
+                on = !!panel && ord.indexOf(cur) > ord.indexOf(sp.stepOf ? sp.stepOf(panel.dataset.step) : panel.dataset.step);
+            }
+            if (!on) { if (led.el && !led.el.hidden) led.el.hidden = true; return; }
+            if (!led.el) {
+                led.el = document.createElement('div'); led.el.className = 'rai-led'; led.el.setAttribute('role', 'status');
+                led.el.innerHTML = '<span>🔮 <b>변인 카드</b>를 아직 안 채웠어요</span><button type="button">지금 채우기</button>';
+                led.el.querySelector('button').addEventListener('click', ledOpen);
+                nav.parentNode.insertBefore(led.el, nav.nextSibling);
+            }
+            if (led.el.hidden) led.el.hidden = false;
+        }
+        function ledOpen() {
+            var box = gateBox(); if (!box || led.open) return;
+            if (!window.LabKit || !LabKit.popup) { var sp = stepsApi(); if (sp) sp.show(box.closest('.step-panel').dataset.step); box.scrollIntoView({ block: 'center' }); return; }   // 팝업 부품이 없는 페이지: 카드로
+            var mark = document.createComment('변인 카드 자리'), hold = document.createElement('div'); hold.className = 'rai-led-pop';
+            box.parentNode.insertBefore(mark, box); hold.appendChild(box); led.open = true; ledNote();
+            var back = function () { mark.parentNode.insertBefore(box, mark); mark.remove(); led.open = false; renderGate(); };
+            LabKit.popup({ title: '🔮 변인 카드', body: hold, actions: [{ label: '다 했어요', value: true, kind: 'primary' }] }).then(back, back);
         }
         function lateNote() {
             var box = gateBox(), n = box && box.querySelector('.rai-late-note'), on = !!(box && lateFresh() && !varsReady(vars()));
@@ -995,7 +1039,7 @@
         }
         // 카드 뒤 단계로 가는 '다음' 단추를 끄고 한 줄 안내
         function renderGate() {
-            lateNote();
+            lateNote(); ledNote();
             var g = gateNow();
             document.querySelectorAll('.rai-gate-note').forEach(function (n) { n.remove(); });
             document.querySelectorAll('[data-go].rai-gated').forEach(function (b) { b.disabled = false; b.classList.remove('rai-gated'); b.removeAttribute('aria-describedby'); });
@@ -1015,6 +1059,9 @@
             });
         }
         if (GATE) {
+            // 단계를 옮기거나 선생님이 단계를 열면 막음 · 한 줄 알림을 다시 맞춤
+            var gnav = document.querySelector('nav.steps');
+            if (gnav && window.MutationObserver) new MutationObserver(function () { renderGate(); }).observe(gnav, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-selected'] });
             // 위 단계 단추·'다음'·화살표 키로 카드 뒤 단계로 가려 하면 → 안내 + 카드로 (수업 단계 잠금은 js/class-share.js 가 먼저 막음)
             document.addEventListener('click', function (e) {
                 var b = e.target.closest && e.target.closest('nav.steps button[data-step], [data-go]'); if (!b) return;

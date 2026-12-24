@@ -12,7 +12,7 @@ const by = (r, id) => r.find(c => c.id === id);
 
 test('모두 맞으면 여덟 가지 모두 통과', () => {
     const r = LF.judge(base());
-    assert.deepEqual(r.map(c => c.id), ['same', 'lock', 'resp', 'over', 'link', 'scroll', 'look', 'side']);
+    assert.deepEqual(r.map(c => c.id), ['same', 'lock', 'resp', 'over', 'link', 'scroll', 'look', 'side', 'place']);
     assert.ok(r.every(c => c.ok), JSON.stringify(r.filter(c => !c.ok)));
 });
 
@@ -186,7 +186,25 @@ test('⑧ 옆 학생 화면: 이웃 단계를 합친 노트북 · 화면을 스�
     assert.deepEqual(LF.sideDiff(Object.assign(own('q-force'), { dev: 'side' }), own('wait'), true), []);
 });
 
-// ⑨ 체험 수업 (2026-12-24 선생님 '교사용 전자칠판 화면은 안가져온거같아'): 전자칠판과 학생 화면에 '눈에 보이는 수업'이 같은지
+test('⑨ 말하는 자리: 장의 key 와 짝인 자리가 노트북 · 옆 학생 화면의 첫 화면에 없으면 걸림 (2026-12-24 실제 화면 점검)', () => {
+    const at = (a, more) => by(LF.judge(base(Object.assign({ on: true, mode: 'phone', students: [stud('laptop', 'procedure', { at: a }), stud('phone', 'procedure', { at: { shown: false, inView: false } })] }, more))), 'place');
+    assert.equal(at({ shown: true, inView: true }).ok, true, '폰은 답만 하므로 보지 않음');
+    assert.match(at({ shown: true, inView: false }).text, /노트북에서 화면 아래에 있어/);
+    assert.match(at({ shown: false, inView: false }).text, /잠긴 단계이거나 다른 작은 탭/);
+    assert.equal(at(null).ok, true, '자리를 정하지 않은 장');
+    assert.equal(at({ shown: false, inView: false }, { mode: 'look' }).ok, true, '앞을 보는 장은 화면을 비움');
+});
+
+test('② 잠긴 단계: 칸 번호(5-1)로 말해도 그 단계 · ⑧ 옆 학생 화면: 진짜 화면의 QR 이 옆 화면에 없으면 걸림', () => {
+    const s = { kind: 'how', title: '① 조건 넣고 센서 연결', body: '<ol><li><b>5-1</b> 액체·질량(g) 넣기</li></ol>' };
+    assert.equal(by(LF.judge(base({ slide: s })), 'lock').ok, false);
+    assert.deepEqual(LF.stepMentions('2026-5-12 · 15-1', STEPS).map(x => x.key), [], '날짜 · 다른 수는 아님');
+    const L = q => stud('laptop', 'procedure', { qr: q }), S = q => stud('side', 'procedure', { qr: q });
+    assert.match(by(LF.judge(base({ students: [L(true)], side: S(false) })), 'side').text, /QR 이 있는데 옆 학생 화면에는 없어요/);
+    assert.equal(by(LF.judge(base({ students: [L(true)], side: S(true) })), 'side').ok, true);
+});
+
+// ⑩ 체험 수업 (2026-12-24 선생님 '교사용 전자칠판 화면은 안가져온거같아'): 전자칠판과 학생 화면에 '눈에 보이는 수업'이 같은지
 test('체험 수업: 전자칠판에 교사 화면이 없거나 학생 화면만 먼저 열리면 걸림, 함께 열리면 통과', () => {
     const LF = require('../js/lesson-flow.js');
     const visits = { rocket: { name: '로켓', team: true }, planck: { name: '플랑크', team: false } };

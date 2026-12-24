@@ -619,6 +619,7 @@
             if (moved && moved.to) { goStep(moved.to); if (!moved.quiet) gateToast(word('opened')); }
             else if (cur && isLocked(cur) && open) goStep(open[open.length - 1]);   // 잠긴 단계에 있으면(주소 #step-5 등) 열린 마지막 단계로
             seenSave();
+            placeGo();   // 기다리던 설명 장의 자리가 이제 열린 단계면
         }
         // 잠긴 단계로 가는 누름·화살표를 막음 (페이지의 단추 처리보다 먼저)
         document.addEventListener('click', function (e) {
@@ -654,10 +655,13 @@
             if (!look.band) return;
             var root = document.documentElement, nav = document.querySelector('nav.steps');
             var bh = look.on && !look.band.hidden && !root.classList.contains('cs-blank') ? look.band.offsetHeight : 0, nh = nav && nav.offsetParent !== null ? nav.offsetHeight : 0;
+            // 띠 밑에 붙은 답 칸(cs-at)도 위를 가리는 높이에 넣음
+            try { root.style.setProperty('--cs-band-top', bh + 'px'); } catch (e) { /* 무시 */ }
+            if (rsp.el && !rsp.el.hidden && root.classList.contains('cs-at') && !root.classList.contains('cs-blank') && getComputedStyle(rsp.el).position === 'sticky') bh += rsp.el.offsetHeight;
             try { root.style.setProperty('--cs-band-h', bh + 'px'); root.style.setProperty('--cs-cover-h', (bh + nh) + 'px'); } catch (e) { /* 무시 */ }
             if (!look.fitOn) {
                 look.fitOn = true;
-                if (window.ResizeObserver) { var ro = new ResizeObserver(function () { bandFit(); }); ro.observe(look.band); if (nav) ro.observe(nav); }
+                if (window.ResizeObserver) { var ro = new ResizeObserver(function () { bandFit(); }); ro.observe(look.band); if (nav) ro.observe(nav); look.ro = ro; }
                 else window.addEventListener('resize', bandFit);
                 window.addEventListener('scroll', bandSlim, { passive: true });
             }
@@ -706,6 +710,7 @@
             }
             hideAnswers();
             respCard(d.lesson);
+            placeSet(); bandFit();
             // 실험 페이지가 스스로 가리는 것(행사형 점수 퀴즈의 ⭕·점수)은 opts.onLesson 으로 알림
             if (before !== JSON.stringify([look.used, look.open, look.on, look.mode, look.key, look.reveal, look.stage]) && typeof opts.onLesson === 'function') { try { opts.onLesson({ used: look.used, on: look.on, mode: look.mode, open: look.open.slice(), key: look.key, reveal: look.reveal, stage: look.stage }); } catch (e) { /* 실험 쪽 오류 */ } }
             // 화면을 새로 그려도(행사형은 화면마다 다시 그림) 답 가리기가 이어지게
@@ -713,6 +718,57 @@
                 look.obs = new MutationObserver(function () { if (!look.raf) look.raf = (window.requestAnimationFrame || setTimeout)(hideAnswers); });
                 look.obs.observe(document.body, { childList: true, subtree: true });
             }
+        }
+        /* 설명 장이 말하는 자리로 (2026-12-24 실제 화면 점검 '작은 탭이 달라요 · 말하는 그래프가 화면 아래에 있어요'):
+           ✍️ 내 화면에서 하는 장(mode 'phone')의 key 와 짝인 자리 [data-lesson-at~="key"] 가 페이지에 있으면, 장이 바뀔 때 한 번만
+           그 단계로 가서 → 그 자리가 든 작은 탭(고르기 단추면 그것)을 열고 → 띠 · 단계 탭 · 답 칸 바로 아래에 보이게 내림. 그 뒤로는 학생이 자유롭게 움직임.
+           · 아직 잠긴 단계면 기다렸다가 단계가 열릴 때(applyGate) · 글을 쓰는 중이면 손을 멈춘 뒤에 · 📱 폰 측정 화면은 하지 않음 · 짝인 자리가 없는 장은 예전 그대로
+           · 답 칸이 함께 뜨는 장이면 <html class="cs-at"> → 답 칸을 띠 밑에 붙여 그래프와 함께 보이게 (css) */
+        var place = { key: '', done: true, typed: 0, timer: null };
+        document.addEventListener('input', function (e) { if (e.isTrusted) place.typed = Date.now(); }, true);
+        function placeEls(key) { return key && /^[a-z0-9-]+$/.test(key) ? Array.prototype.slice.call(document.querySelectorAll('[data-lesson-at~="' + key + '"]')) : []; }
+        function placeStep(el) { var p = el.closest('.step-panel[data-step]'); return p ? stepKey(p) : ''; }
+        function placeSet() {
+            var key = look.on && look.mode === 'phone' && !PHONE && opts.gateDom !== false && (cls.me || PRESENT) ? look.key : '';
+            if (key && !placeEls(key).length) key = '';
+            try { document.documentElement.classList.toggle('cs-at', !!key); } catch (e) { /* 무시 */ }
+            if (key === place.key) return;
+            place.key = key; place.done = !key;
+            if (key) placeLater(0);
+        }
+        function placeLater(ms) { clearTimeout(place.timer); place.timer = setTimeout(placeGo, ms); }
+        function placeGo() {
+            if (place.done || !place.key) return;
+            // 새로 고친 화면: 작은 탭은 문서를 다 읽은 뒤에 만들어지므로(js/lab-ui.js autoSubtabs) 그때까지 기다림
+            if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { placeLater(0); }, { once: true }); return; }
+            var els = placeEls(place.key), step = els.length ? placeStep(els[0]) : '';
+            if (!els.length || (step && isLocked(step))) return;   // 단계가 열리면 applyGate 가 다시 부름
+            var wait = PRESENT ? 0 : place.typed + 3000 - Date.now();
+            if (wait > 0) { placeLater(wait); return; }
+            if (step && currentStep() !== step) { goStep(step); if (currentStep() !== step) { place.done = true; return; } }
+            els.forEach(function (el) {
+                for (var box = el.closest('.tab-panel[data-tab]'); box; box = box.parentElement && box.parentElement.closest('.tab-panel[data-tab]')) {
+                    var tab = Array.prototype.filter.call(box.parentElement.querySelectorAll('nav button[data-tab]'), function (b) { return b.dataset.tab === box.dataset.tab; })[0];
+                    if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+                }
+                if (el.matches('input[type="radio"]') && !el.checked) el.click();
+            });
+            place.done = true;
+            placeScroll(els);
+        }
+        // 그 자리의 윗부분(300 ~ 400px)이 이미 보이면 그대로, 아니면 붙어 있는 것들 바로 아래로
+        function placeScroll(els) {
+            bandFit();
+            var el = els.filter(function (x) { return x.getClientRects().length; }).pop(); if (!el) return;
+            // 붙어 있는 것들의 높이 (발표용은 화면을 키우고 줄이므로(zoom) 변수 대신 실제로 잼)
+            var stuck = function (x) { return x && x.getClientRects().length ? x.getBoundingClientRect().height : 0; }, resp = rsp.el && !rsp.el.hidden ? rsp.el : null;
+            if (resp && getComputedStyle(resp).position !== 'sticky') return;   // 작은 화면: 답 칸이 흘러가므로 답 칸을 보이는 채로 둠(작은 탭만 맞춤)
+            var cover = stuck(look.band) + stuck(resp) + stuck(document.querySelector('nav.steps')), top = el.getBoundingClientRect().top, h = el.getBoundingClientRect().height;
+            // 작은 탭 바로 아래면 탭 줄부터 보이게 (어느 탭인지 알 수 있게)
+            var panel = el.closest('.tab-panel[data-tab]'), tabs = panel && panel.parentElement.querySelector(':scope > nav'), tt = tabs && tabs.getClientRects().length ? tabs.getBoundingClientRect().top : NaN;
+            if (top - tt < 140) { h += top - tt; top = tt; }
+            if (top >= cover && top + Math.max(300, Math.min(h, 400)) <= window.innerHeight) return;   // 제목만 짝인 자리는 그 아래 그래프까지 300px
+            window.scrollBy(0, top - cover - 8);
         }
         /* 📱 선생님이 만든 응답 물음 (③ 2026-11-23): 교사가 띄운 물음(수업 문서 lesson.q)의 답 칸 — 고르기(2~6개) 또는 짧은 글(100자).
            기기마다 답 하나(labClasses/{수업}/answers/{key~조-번호[-p]}), 다시 고르면 고쳐 씀. 자리를 안 고른 화면은 띄우지 않음. 물음·답 글은 esc
@@ -727,6 +783,7 @@
             if (!rsp.el) {
                 rsp.el = document.createElement('section'); rsp.el.className = 'cs-card cs-resp'; rsp.el.setAttribute('aria-live', 'polite');
                 if (look.band && look.band.parentNode) look.band.parentNode.insertBefore(rsp.el, look.band.nextSibling); else document.body.insertBefore(rsp.el, document.body.firstChild);
+                if (look.ro) look.ro.observe(rsp.el);
                 rsp.el.addEventListener('click', function (e) {
                     var b = e.target.closest('button'); if (!b || rsp.busy) return;
                     if (b.hasAttribute('data-ch')) respSend({ choice: Number(b.getAttribute('data-ch')) });
@@ -1078,7 +1135,14 @@
             });
         }
         function phoneCard(where) {
-            if (PRESENT) { var pe = typeof where === 'string' ? document.querySelector(where) : where; if (pe) pe.hidden = true; return null; }
+            // 발표용(옆 학생 화면): 학생 화면과 같은 QR 카드 모양을 그림으로만 — 진짜 QR 은 조마다 다름 (2026-12-24, 예전에는 숨겨서 옆 화면이 비어 보였음)
+            if (PRESENT) {
+                var pe = typeof where === 'string' ? document.querySelector(where) : where; if (!pe) return null;
+                pe.classList.add('cs-card', 'cs-phonecard');
+                pe.innerHTML = '<div class="cs-pcard"><div class="cs-qr cs-qr-show" aria-hidden="true">' + QR_SHOW + '</div><div class="cs-pcard-txt"><p><b>폰 카메라로 QR 을 찍으세요.</b> 폰에서 측정하고 보낼 회차를 골라 📤 보내면 몇 초 안에 이 ' + devWord() + '에 들어와요.</p>' +
+                    '<p class="cs-note">여기는 보여 주는 화면이에요 — QR 은 조마다 달라서 학생 화면에서 찍어요.</p></div></div>';
+                return null;
+            }
             if (!cardEl) window.addEventListener('lab-device', function () { setTimeout(renderCard, 0); });
             cardEl = typeof where === 'string' ? document.querySelector(where) : where;
             // 단계 탭·접기 안에 있어 처음엔 안 보이다가 보이게 되면 그때 그림
@@ -1140,7 +1204,9 @@
         return api;
     }
 
-    var EXPORTS = { init: init, buildPayloads: buildPayloads, incomingFrom: incomingFrom, rowId: rowId, newDeviceId: newDeviceId, deviceLabel: deviceLabel, fixState: fixState,
+    // 발표용 QR 자리 그림 (찍히지 않는 그림: 모서리 네모 셋 + '조마다 다른 QR')
+    var QR_SHOW = '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><g fill="none" stroke="currentColor" stroke-width="5"><rect x="10" y="10" width="22" height="22"/><rect x="68" y="10" width="22" height="22"/><rect x="10" y="68" width="22" height="22"/></g><text x="50" y="48" font-size="10" text-anchor="middle" fill="currentColor">조마다</text><text x="50" y="61" font-size="10" text-anchor="middle" fill="currentColor">다른 QR</text></svg>';
+    var EXPORTS = { init: init, QR_SHOW: QR_SHOW, buildPayloads: buildPayloads, incomingFrom: incomingFrom, rowId: rowId, newDeviceId: newDeviceId, deviceLabel: deviceLabel, fixState: fixState,
         isPhoneDevice: isPhoneDevice, newPairSpace: newPairSpace, readPhoneParams: readPhoneParams, phoneUrl: phoneUrl, current: null };
     return EXPORTS;
 });

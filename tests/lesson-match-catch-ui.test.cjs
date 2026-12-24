@@ -151,3 +151,27 @@ test('수업 흐름 점검: 전자칠판 틀 안에 초점이 있어도 사람�
         assert.deepEqual(errors, [], '페이지 오류 없음');
     } finally { await browser.close(); }
 });
+
+// 2026-12-24 실제 화면 점검: 단계는 같은데 학생 노트북의 작은 탭이 장과 다르거나, 말하는 자리가 화면 아래에 있던 것을 예전 규칙은 못 봤음
+test('화면 맞춤 점검: 노트북이 다른 작은 탭에 있거나 말하는 자리를 지나쳐 내려가 있으면 잡음 (플랑크 회로 꾸미기)', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
+    const browser = await chromium.launch();
+    try {
+        const { page, errors } = await LM.open(browser, 'planck', { cap: 700 });
+        const idle = () => page.waitForFunction(() => !LessonFlow.state.busy, null, { timeout: 30000 });
+        const key = () => page.evaluate(() => (LessonFlow.state.slides[LessonFlow.state.cur] || { slide: {} }).slide.key);
+        for (let i = 0; i < 40 && await key() !== 'pk-circuit'; i++) { await page.evaluate(() => LessonFlow.stepOne(1)); await idle(); }
+        assert.equal(await key(), 'pk-circuit');
+        const place = () => page.evaluate(() => LessonFlow.checkNow().then(r => (r || []).filter(c => c.id === 'place')[0]));
+        const lap = src => page.evaluate(src => { const w = document.getElementById('lfLaptop').contentWindow; new Function('w', 'd', src)(w, w.document); }, src);
+        const tab = name => lap("Array.from(d.querySelectorAll('.step-panel[data-step=\"procedure\"] nav.subtabs button')).find(b => b.textContent.trim() === '" + name + "').click()");
+        assert.equal((await place()).ok, true, '저절로 회로 탭이 열려 보임');
+        await tab('준비');
+        assert.match((await place()).text, /노트북에서 안 보여요/);
+        await tab('회로');
+        await lap('w.scrollTo(0, d.documentElement.scrollHeight)');
+        assert.equal((await place()).ok, false, '지나쳐 내려가 있으면 안 보이는 것');
+        await lap("d.querySelector('[data-lesson-at~=\"pk-circuit\"]').scrollIntoView({ block: 'center' })");
+        assert.equal((await place()).ok, true);
+        assert.deepEqual(errors, [], '페이지 오류 없음');
+    } finally { await browser.close(); }
+});

@@ -89,6 +89,14 @@ html.cs-look { scroll-padding-top: calc(var(--cs-cover-h, 0px) + 12px); }
 /* 📱 선생님이 만든 응답 물음 (js/class-share.js respCard): 띠 바로 아래 답 칸 */
 .cs-resp { margin: 8px; padding: 12px 14px; border: 2px solid var(--c-primary); border-radius: 12px; background: var(--c-card); }
 .cs-resp[hidden] { display: none; }
+/* 설명 장이 말하는 자리를 함께 보는 물음: 답 칸을 띠 밑에 붙임 (js/class-share.js placeSet, 작은 화면은 예전처럼 흘러감) */
+html.cs-at .cs-resp { margin: 0; padding: 8px 14px; border-radius: 0 0 12px 12px; box-shadow: var(--shadow); }
+html.cs-at .cs-resp .cs-resp-q { margin-bottom: 4px; font-size: 1.05rem; }
+html.cs-at .cs-resp .cs-resp-choices button { min-height: 48px; }
+html.cs-at .cs-resp .cs-note { margin: 4px 0 0; }
+html.lab-present.cs-at .cs-resp { position: sticky; top: var(--cs-band-top, 0px); z-index: 20; }
+@media (min-width: 700px) and (min-height: 600px) { html.cs-at .cs-resp { position: sticky; top: var(--cs-band-top, 0px); z-index: 20; } }
+.cs-qr-show { color: var(--c-muted); border: 1px dashed var(--c-line); border-radius: 8px; }
 .cs-resp-q { margin: 0 0 8px; font-size: 1.15rem; line-height: 1.35; }
 .cs-resp-choices { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
 .cs-resp-choices button { min-height: 56px; padding: 6px 10px; border: 2px solid var(--c-line); border-radius: 10px; background: var(--c-card); font: inherit; font-size: 1.05rem; text-align: left; cursor: pointer; color: var(--c-text); }
