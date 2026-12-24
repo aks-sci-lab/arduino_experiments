@@ -57,10 +57,14 @@ test('참가자: 연수에 한 번 입장 → 체험 장에서 플랑크 · 로�
             await p.waitForSelector('#cs-cjoined:not([hidden])');
             return p;
         };
-        const slide = (stage, n, key) => app.post({ action: 'classStage', space: cls.space, stage: n }).then(() => app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage, i: 1, key, mode: 'phone' }, open: [] }));
+        const slide = (stage, n, key, reveal) => app.post({ action: 'classStage', space: cls.space, stage: n }).then(() => app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage, i: 1, key, mode: 'phone', reveal: !!reveal }, open: [] }));
         const L = await join({ width: 1366, height: 768 }, 1), P = await join({ width: 390, height: 844 }, 2, '&device=phone');
         // 1교시: 로켓은 폰에만 저절로, 팀 이름 칸에 '2조'
+        // 장에 도착하기만 했을 때는 그대로, 강사가 ▶ 로 전자칠판에 교사 화면을 열면(reveal) 함께 열림 (2026-12-24)
         await slide('rocket', 2, 'tr-go-rocket');
+        await P.waitForSelector('.tr-enter[data-exp="rocket"]:visible', { timeout: 40000 }); await P.waitForTimeout(1000);
+        assert.equal(await P.isVisible('#tr-go'), false, '전자칠판보다 먼저 열리지 않음');
+        await slide('rocket', 2, 'tr-go-rocket', true);
         await P.waitForSelector('#tr-go:not([hidden]) iframe', { timeout: 40000 });
         assert.equal(await P.frameLocator('#tr-go iframe').locator('#ev-name').inputValue({ timeout: 20000 }), '2조');
         assert.equal(await P.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
@@ -68,7 +72,7 @@ test('참가자: 연수에 한 번 입장 → 체험 장에서 플랑크 · 로�
         assert.equal(await L.isVisible('#tr-go'), false, '노트북은 저절로 열지 않음');
         assert.equal(await L.isVisible('#tr-join-rocket'), false, '수업 코드 칸 없음');
         // 2교시: 노트북에 플랑크가 조 · 번호 그대로 열림
-        await slide('p1', 3, 'tr-go-planck');
+        await slide('p1', 3, 'tr-go-planck', true);
         await L.waitForSelector('#tr-go:not([hidden]) iframe', { timeout: 40000 });
         const F = L.frameLocator('#tr-go iframe:not([hidden])');
         await F.locator('#cs-cjoined:not([hidden])').waitFor({ timeout: 20000 });
@@ -81,6 +85,11 @@ test('참가자: 연수에 한 번 입장 → 체험 장에서 플랑크 · 로�
         assert.equal(await L.isVisible('#tr-go'), false);
         assert.match(L.url(), /training\.html/);
         await L.click('.tr-enter[data-exp="planck"]');
+        // 강사가 교사 화면을 닫으면 함께 접히고, 할 일 단계가 적힌 장은 도착하면 바로 열림
+        await slide('p1', 3, 'tr-go-planck');
+        await L.waitForSelector('#tr-go', { state: 'hidden', timeout: 40000 });
+        await slide('p1', 3, 'tr-go-planck-purpose');
+        await L.waitForSelector('#tr-go:not([hidden])', { timeout: 40000 });
         // 다음 장(설명)으로 가면 접힘
         await slide('p1', 3, '');
         await L.waitForSelector('#tr-go', { state: 'hidden', timeout: 40000 });
@@ -98,12 +107,15 @@ test('🔍 수업 흐름 점검: 연수의 로켓 · 플랑크 장에서 학생 
         };
         const open = (id, fn, arg) => page.waitForFunction(([id, fn, arg]) => { const f = document.getElementById(id).contentDocument.querySelector('#tr-go:not([hidden]) iframe:not([hidden])'); return f && f.contentDocument && new Function('d', 'arg', 'return ' + fn)(f.contentDocument, arg); }, [id, fn, arg], { timeout: 30000 });
         const STEP = '((d.querySelector("nav.steps [aria-selected=true]") || {}).dataset || {}).step === arg';
-        await go('로켓 수업 체험');
-        await open('lfPhone', '/^think/.test((d.getElementById("ev-app") || { dataset: {} }).dataset.screen || "")');
+        const next = async () => { await page.evaluate(() => LessonFlow.stepOne(1)); await page.waitForFunction(() => !LessonFlow.state.busy, null, { timeout: 60000 }); };
+        await go('로켓 수업 체험'); await next();
+        await open('lfPhone', '(d.getElementById("ev-app") || { dataset: {} }).dataset.screen === "wait"');   // 전자칠판의 로켓 첫 장(앞 화면을 보는 장)을 따라감
         // 전자칠판 옆 학생 화면도 참가자 화면처럼 수업 코드 칸 없이 단추
         assert.deepEqual(await page.evaluate(() => { const d = document.getElementById('lfBoard').contentDocument.getElementById('presentFrame').contentDocument; return [d.getElementById('tr-join-rocket').hidden, d.querySelector('.tr-enter[data-exp="rocket"]').hidden]; }), [true, false]);
-        await go('플랑크 수업 체험');
+        await go('플랑크 수업 체험'); await next();
         for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'purpose');
+        await go('변인을 정해야');
+        for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'procedure');
         await go('보고서 AI 깨보기');
         for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'conclusion');
         await go('보고서 AI 는 어떻게');

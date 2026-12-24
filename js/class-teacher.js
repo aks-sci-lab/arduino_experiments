@@ -1236,7 +1236,7 @@
                 var list = LSx.slidesFor(def, L.stage, c.flow), at = -1;
                 if (L.key) list.forEach(function (sl, j) { if (at < 0 && sl.key === L.key) at = j; });
                 if (at < 0 && L.i < list.length) at = L.i;
-                if (at >= 0) { lsync.hold = true; if (lessonStart(L.stage, at, L.reveal)) return; lsync.hold = false; }
+                if (at >= 0) { lsync.hold = true; if (lessonStart(L.stage, at, L.reveal)) { var vr = L.reveal && visitNow(); if (vr) visitOpen(vr); return; } lsync.hold = false; }
             }
             // 발표 보기를 닫았던 수업(마지막 단계·장이 남아 있음): 다시 열면 그 장에서 이어서 (5b 하 5, 정리 첫 장으로 되돌아가지 않게)
             //  (그 뒤 단계를 새로 열었으면 새 단계 설명부터)
@@ -1278,7 +1278,7 @@
         // 'phone' 장은 풀이를 열기 전까지 학생 띠가 '✍️ 내 화면에서 해요' (풀이를 열면 '👀 앞 화면을 봐요')
         // 설명을 닫을 때도 마지막 단계·장 번호는 남김 → 발표 보기를 다시 열면 그 자리에서 (5b 하 5, 정리 첫 장으로 되돌아가지 않게)
         var last = lesson.list && lesson.list[lesson.i];
-        var L = { on: !!lesson.on, stage: lesson.gate || '', i: lesson.i || 0, key: s && s.key ? s.key : (!lesson.on && last && last.key ? last.key : ''), reveal: !!(lesson.on && lesson.rev),
+        var L = { on: !!lesson.on, stage: lesson.gate || '', i: lesson.i || 0, key: s && s.key ? s.key : (!lesson.on && last && last.key ? last.key : ''), reveal: !!(lesson.on && (lesson.rev || visit.box)),
             mode: s && s.mode === 'phone' && !(lesson.rev && s.reveal) ? 'phone' : 'look' };
         // 📱 선생님이 만든 응답 물음 (③): 물음 글·고를 답을 함께 (정답은 빼고) → 학생 화면(js/class-share.js)이 답 칸을 띄움
         var q = LSx.respQ ? LSx.respQ(s) : null; if (q) L.q = q;
@@ -1308,7 +1308,7 @@
         var s = lesson.on ? lesson.list[lesson.i] : null;
         // 설명을 닫을 때도 마지막 단계·장 번호는 남김 → 발표 보기를 다시 열면 그 자리에서 (5b 하 5, 정리 첫 장으로 되돌아가지 않게)
         var last = lesson.list && lesson.list[lesson.i];
-        var L = { on: !!lesson.on, stage: lesson.gate || '', i: lesson.i || 0, key: s && s.key ? s.key : (!lesson.on && last && last.key ? last.key : ''), reveal: !!(lesson.on && lesson.rev),
+        var L = { on: !!lesson.on, stage: lesson.gate || '', i: lesson.i || 0, key: s && s.key ? s.key : (!lesson.on && last && last.key ? last.key : ''), reveal: !!(lesson.on && (lesson.rev || visit.box)),
             mode: s && s.mode === 'phone' && !(lesson.rev && s.reveal) ? 'phone' : 'look' };
         // 📱 응답 물음도 함께 → 옆 학생 화면에 학생과 같은 답 칸 (2026-12-23 선생님 '여전히 안맞아')
         var q = LSx && LSx.respQ ? LSx.respQ(s) : null; if (q) L.q = q;
@@ -1343,7 +1343,7 @@
         // (2026-12-11 선생님 '이 qr 빼기': 첫 장 오른쪽 위 QR 이 그림을 가려서 뺌 — 학생 연결은 아래 막대 '📱 QR' 단추로)
         // 🎬 함께 만든 수업의 교사 화면 열기 (▶ 와 같음)
         var vn = visitNow(), vx = box.querySelector('.ls-text');
-        if (vn && vn.step && visit.opened !== vn.id) { visit.opened = vn.id; CC.classStage(vn.space, CC.STAGE_ALL).catch(function () { visit.opened = ''; }); }
+        if (vn && vn.step && visit.opened !== vn.id) { visit.opened = vn.id; CC.classStage(vn.space, visitStage(vn)).catch(function () { visit.opened = ''; }); }
         if (!vn) visit.seen = '';
         else if (vx) {
             var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'ct-visit-open'; vb.textContent = '🎬 ' + visitName(vn).replace(/ \(.*$/, '') + ' 교사 화면 열기';
@@ -1367,6 +1367,8 @@
         return v && v.s && !VISIT.exp ? { exp: m[1], step: m[2] || '', space: String(v.s), id: s.key, title: String(s.title || '').replace(/<[^>]*>/g, '') } : null;
     }
     function visitName(v) { var e = CC.expInfo(v.exp); return e ? e.icon + ' ' + e.name : v.exp; }
+    // 할 일 단계가 적힌 장에서 그 수업을 어디까지 열지: 그 단계 다음까지 — 결론까지 모두 열면 변인 카드의 '골라야 다음'이 풀림(js/report-ai.js '처음 쓰는 기기') → 결론을 쓰는 장에서만 모두
+    function visitStage(v) { var g = CC.gateSteps(v.exp) || [], i = g.indexOf(v.step); return i < 0 || i + 2 >= g.length ? CC.STAGE_ALL : i + 2; }
     function visitOpen(v) {
         if (visit.box) return;
         visit.seen = v.id;
@@ -1384,6 +1386,7 @@
         visit.frame = f;
         f.addEventListener('load', visitFocus);
         f.src = u.href;
+        lessonSync(true);   // 참가자 화면에도 알림(lesson.reveal) → 전자칠판과 같은 때에 그 수업이 열림 (js/training.js goSync)
     }
     function visitFocus() { try { visit.frame.contentWindow.focus(); } catch (e) { /* 닫힘 */ } }
     function visitClose() {
@@ -1396,6 +1399,7 @@
         setTimeout(function () { box.remove(); }, 2000);   // 안쪽 발표 보기가 '설명 닫음'을 알린 뒤에 치움
         window.focus();
         renderPresentBar();
+        if (lesson.on) lessonSync();   // 참가자 화면도 함께 연수 화면으로 (이어서 다음 장으로 가면 한 번에 묶어 보냄)
     }
     // (안쪽 화면) 단계가 적힌 장: 설명 장 없이 그 단계의 학생 화면만. 앞서 켜 둔 설명이 남아 있으면 끔
     function visitStep(c) {

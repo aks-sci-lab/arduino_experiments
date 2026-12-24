@@ -46,7 +46,7 @@ for (const board of [false, true]) test((board ? '로그인 없이 연결한 전
             assert.ok(r.ok, r.error);
         } else await p.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
         const title = async re => p.waitForFunction(s => new RegExp(s).test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), re, { timeout: 20000 });
-        const planck = () => app.get({ action: 'joinInfo', space: pk.space });
+        const planck = () => app.get({ action: 'joinInfo', space: pk.space }), train = () => app.get({ action: 'joinInfo', space: cls.space });
         const until = async (f, say) => { for (let i = 0; i < 80; i++) { if (await f()) return; await p.waitForTimeout(150); } assert.fail(say + ' ' + JSON.stringify(await planck()) + errors.join(';')); };
 
         await title('플랑크 수업 체험');
@@ -56,6 +56,7 @@ for (const board of [false, true]) test((board ? '로그인 없이 연결한 전
         const F = p.frameLocator('#ctVisit iframe');
         await F.locator('#pSlides .ls-title').first().waitFor({ timeout: 20000 });
         await until(async () => { const r = await planck(); return r.lesson && r.lesson.on; }, '플랑크 학생 화면이 따라옴');
+        await until(async () => (await train()).lesson.reveal === true, '참가자 화면에도 함께 열라고 알림');
         if (SHOTS) await p.screenshot({ path: SHOTS + '/' + (board ? '연결한-' : '') + '플랑크-교사-화면.png' });
         const i0 = (await planck()).lesson.i, t0 = await F.locator('#pSlides .ls-title').first().textContent();
         await p.evaluate(() => { document.activeElement.blur(); window.focus(); });   // 초점이 바깥에 남아 있어도 안쪽 장이 넘어감
@@ -64,9 +65,14 @@ for (const board of [false, true]) test((board ? '로그인 없이 연결한 전
         assert.ok(t0); await title('플랑크 수업 체험');
         await p.click('#btnVisitClose');
         await until(async () => !(await planck()).lesson.on, '닫으면 플랑크 설명도 꺼짐');
+        await until(async () => (await train()).lesson.reveal === false, '닫으면 참가자 화면도 연수 화면으로');
         await p.keyboard.press('ArrowRight'); await title('변인을 정해야');
-
-        for (let i = 0; i < 4 && !/보고서 AI 깨보기/.test(await p.textContent('#pSlides .ls-title')); i++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(500); }
+        // 변인 카드 장: 5. 데이터까지만 열림 (모두 열면 카드를 고르지 않아도 넘어감). 옆 학생 화면에도 그 단계가 보임
+        await until(async () => Number((await planck()).stage) === 5, '과정 다음 단계까지만 열림');
+        await p.frameLocator('#presentFrame').frameLocator('#tr-go iframe:not([hidden])').locator('nav.steps button[data-step="procedure"][aria-selected="true"]').waitFor({ timeout: 20000 });
+        await p.keyboard.press('ArrowRight');
+        await p.frameLocator('#ctVisit iframe').frameLocator('#presentFrame').locator('nav.steps button[data-step="procedure"][aria-selected="true"]').waitFor({ timeout: 20000 });
+        await p.click('#btnVisitClose'); await p.waitForTimeout(300); await p.keyboard.press('ArrowRight');
         await title('보고서 AI 깨보기');
         await until(async () => Number((await planck()).stage) >= 7, '미션 장에서 단계가 모두 열림');
         await p.keyboard.press('ArrowRight');
