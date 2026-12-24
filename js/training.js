@@ -83,7 +83,75 @@
         st.checks[k] = !st.checks[k]; save(); drawChecks(); progress();
     });
 
-    // ---------- 1·2교시: 수업 코드로 학생 화면 열기 (index.html 과 같은 길) ----------
+    // ---------- 1·2교시: 연수 코드 하나로 로켓 · 플랑크 수업까지 (2026-12-24 사용자 '그냥 하나로 하는게 좋지 않을까') ----------
+    // 연수 수업을 만들 때 두 수업도 함께 만들어지고(js/lab-store.js createClass) 그 코드가 수업 문서 setup.visits 에 있음.
+    // 강사가 체험 장(설명 장 key 'tr-go-<실험>' · 'tr-go-<실험>-<단계>')을 띄우면 그 수업이 이 화면 위에 저절로 열리고, 다음 장으로 가면 접힘.
+    // 측정값 · 응답은 그 수업에 따로 모임. 새 탭이 아니라 화면 안 틀이라 팝업 막힘이 없고 연수 자리도 그대로.
+    var go = { visits: null, me: null, seat: '', key: '', on: '', seen: false, timer: 0, frames: {} }, goBox = $('tr-go'), PRESENT = /[?&]present=1(?:&|$)/.test(location.search);
+    function goExp(key) { var m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec(key || ''); return m ? { exp: m[1], step: m[2] || '' } : null; }
+    // 자리를 고르지 않았거나, 로켓인데 폰이 아니면(조마다 폰 한 대) 저절로 열지 않음 — 단추로는 열 수 있음
+    function goAuto(exp) { return !!go.me && (!window.ClassCloud.EXPS[exp].team || (window.LabUI && LabUI.device().kind === 'phone')); }
+    function goOpen(exp, step) {
+        goMe();
+        var v = go.visits && go.visits[exp], e = v && window.ClassCloud.expInfo(exp); if (!e || !go.me) return;
+        var f = go.frames[exp];
+        if (!f) {
+            // 조 · 번호는 연수에서 고른 그대로 (다시 묻지 않음)
+            if (!e.team) try { localStorage.setItem('class-share:me:' + v.c, JSON.stringify({ c: v.c, jo: go.me.jo, num: go.me.num })); } catch (x) { /* 저장 못 하면 그 화면에서 고름 */ }
+            f = go.frames[exp] = document.createElement('iframe');
+            f.title = e.name; f.allow = 'camera; microphone; accelerometer; gyroscope; magnetometer; bluetooth; serial; fullscreen; screen-wake-lock';
+            f.addEventListener('load', function () {
+                // 그 화면의 '← 메인 페이지' 는 연수 화면으로 돌아오기
+                try { f.contentWindow.addEventListener('click', function (ev) {
+                    var a = ev.target && ev.target.closest && ev.target.closest('a[href]'); if (!a || a.target === '_blank') return;
+                    if (/\/(index\.html)?$/.test(new URL(a.href, f.contentWindow.location.href).pathname)) { ev.preventDefault(); ev.stopPropagation(); goClose(); }
+                }, true); } catch (x) { /* 무시 */ }
+            });
+            var dev = new URLSearchParams(location.search).get('device');
+            f.src = '../' + e.page + '?c=' + encodeURIComponent(v.c) + '&s=' + encodeURIComponent(v.s) + (e.team ? '&team=' + encodeURIComponent(go.me.jo + '조') : '') + (dev ? '&device=' + encodeURIComponent(dev) : '');
+            goBox.appendChild(f);
+        }
+        Object.keys(go.frames).forEach(function (k) { go.frames[k].hidden = k !== exp; });
+        $('tr-go-name').textContent = e.icon + ' ' + e.name;
+        go.on = exp; goBox.hidden = false; document.documentElement.classList.add('tr-go-on');
+        if (step) goStep(f, step);
+    }
+    // 그 수업의 단계로 옮김 (강사가 아직 열지 않은 단계면 열릴 때까지 1분 기다림)
+    function goStep(f, step) {
+        var t0 = Date.now();
+        clearInterval(go.timer);
+        go.timer = setInterval(function () {
+            var b = null; try { b = f.contentDocument.querySelector('nav.steps button[data-step="' + step + '"]'); } catch (e) { /* 여는 중 */ }
+            if (b && b.getAttribute('aria-selected') !== 'true' && !b.classList.contains('cs-locked')) b.click();
+            if ((b && b.getAttribute('aria-selected') === 'true') || Date.now() - t0 > 60000) clearInterval(go.timer);
+        }, 400);
+    }
+    // 지금 내 자리. 조 · 번호를 바꿨으면 옛 자리로 연 화면은 버리고 다음에 새로 엶
+    function goMe() {
+        var me = share ? share.me() : go.me, seat = me ? me.jo + '-' + me.num : '';
+        if (seat && go.seat && seat !== go.seat) { goClose(); Object.keys(go.frames).forEach(function (k) { go.frames[k].remove(); }); go.frames = {}; }
+        if (seat) go.seat = seat;
+        go.me = me || null;
+    }
+    function goClose() { clearInterval(go.timer); go.on = ''; goBox.hidden = true; document.documentElement.classList.remove('tr-go-on'); }
+    // 수업 정보(두 수업의 코드 · 내 자리)나 강사의 장이 바뀔 때
+    function goSync(lesson) {
+        goMe();
+        document.querySelectorAll('.tr-enter').forEach(function (b) { b.hidden = !(go.visits && go.visits[b.dataset.exp]); b.disabled = !go.me; });
+        document.querySelectorAll('form.tr-join').forEach(function (f) { f.hidden = !!(go.visits && go.visits[f.dataset.exp]); });
+        if (PRESENT) return;   // 전자칠판 옆 학생 화면은 단추만 같게, 수업은 열지 않음
+        // 강사가 설명 장을 닫은 동안(로켓 · 플랑크 수업의 발표 보기로 간 때)은 그대로 둠
+        if (lesson && lesson.on) {
+            var was = go.key; go.key = lesson.key || '';
+            if (was !== go.key) { go.seen = false; if (!goExp(go.key) && go.on) goClose(); }
+        }
+        var g = goExp(go.key);
+        if (g && !go.seen && go.visits && go.visits[g.exp] && goAuto(g.exp)) { go.seen = true; goOpen(g.exp, g.step); }
+    }
+    document.querySelectorAll('.tr-enter').forEach(function (b) { b.addEventListener('click', function () { goOpen(b.dataset.exp); }); });
+    $('tr-go-close').addEventListener('click', goClose);
+
+    // ---------- 1·2교시: 수업 코드로 학생 화면 열기 (두 수업이 함께 만들어지지 않은 예전 연수 수업 · 수업 없이 연 화면. index.html 과 같은 길) ----------
     document.querySelectorAll('form.tr-join').forEach(function (f) { f.addEventListener('submit', function (e) {
         e.preventDefault();
         var CC = window.ClassCloud, code = CC.normalizeClass(f.querySelector('.tr-code').value);
@@ -375,7 +443,9 @@
             getPoints: points,
             getSubmitted: function () { return !!st.done; },
             respOnly: true,   // 응답 물음이 뜬 동안은 답 칸만 (css/training.css html.cs-resp-only) — 전자칠판과 다른 본문이 함께 보이지 않게
-            onLesson: function (l) { if (l && l.on) followTab(l.key); },
+            onLesson: function (l) { if (l && l.on) followTab(l.key); goSync(l); },
+            onClass: function (info, me) { go.visits = (info && info.setup && info.setup.visits) || null; go.me = me || null; goSync(); },
+            onGroup: function () { goSync(); },   // 조 · 번호를 고른 바로 뒤
             // 참여자가 교사 → 공통 안내 띠 · 응답 칸 글을 연수 말투로 (기본 글은 학생용). '강사' = 연수를 진행하는 사람, 앞 화면 = 전자칠판
             words: {
                 barNote: '· 응답과 진행 상황만 강사 화면으로 전달됩니다',

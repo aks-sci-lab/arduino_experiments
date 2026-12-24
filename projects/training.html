@@ -61,12 +61,13 @@
         <div class="tr-split">
             <div class="card">
                 <h2>1교시: 가족 체험 팀이 되어 봅니다</h2>
-                <p>조마다 <b>폰 한 대</b>로 전자칠판의 QR 을 찍어 <b>필름통 로켓</b> 수업에 입장합니다. 팀 이름만 정하면 됩니다.</p>
-                <form id="tr-join-rocket" class="tr-join" autocomplete="off">
+                <p>조마다 <b>폰 한 대</b>로 <b>필름통 로켓</b> 수업에 참여합니다. 팀 이름만 정하면 됩니다.</p>
+                <button type="button" class="tr-btn tr-wide tr-enter" data-exp="rocket" hidden>🚀 로켓 수업 열기</button>
+                <form id="tr-join-rocket" data-exp="rocket" class="tr-join" autocomplete="off">
                     <label>수업 코드 <input class="tr-code" inputmode="numeric" placeholder="예: 1-4821" maxlength="7" aria-label="로켓 수업 코드"></label>
                     <button type="submit" class="tr-btn">🚀 팀으로 입장</button>
                 </form>
-                <p class="note">폰이 없으면 노트북에서도 열 수 있습니다(새 탭). 로그인이나 설치는 필요 없습니다. 체험이 끝나면 이 탭으로 돌아옵니다.</p>
+                <p class="note">폰이 없으면 노트북에서도 열 수 있습니다. 로그인이나 설치는 필요 없습니다. 체험이 끝나면 이 화면으로 돌아옵니다.</p>
             </div>
             <div class="card">
                 <h2>체험하면서 관찰할 것 <small class="note">확인한 항목을 누릅니다</small></h2>
@@ -80,12 +81,13 @@
         <div class="tr-split">
             <div class="card">
                 <h2>2교시: 고등학교 2학년 학생이 되어 봅니다</h2>
-                <p>전자칠판의 QR 을 찍거나 수업 코드를 입력해 <b>플랑크 상수 측정</b> 수업에 입장합니다.</p>
-                <form id="tr-join" class="tr-join" autocomplete="off">
+                <p><b>플랑크 상수 측정</b> 수업에 학생으로 참여합니다.</p>
+                <button type="button" class="tr-btn tr-wide tr-enter" data-exp="planck" hidden>🎓 플랑크 수업 열기</button>
+                <form id="tr-join" data-exp="planck" class="tr-join" autocomplete="off">
                     <label>수업 코드 <input id="tr-code" class="tr-code" inputmode="numeric" placeholder="예: 2-4821" maxlength="7" aria-label="플랑크 수업 코드"></label>
                     <button type="submit" class="tr-btn">🎓 학생으로 입장</button>
                 </form>
-                <p class="note">새 탭에서 열립니다. 조와 번호만 선택합니다. 4. 과정과 7. 결론이 🔒 상태이면 강사가 단계를 열 때까지 기다립니다. 체험이 끝나면 이 탭으로 돌아옵니다.</p>
+                <p class="note">조와 번호는 연수에서 고른 그대로입니다. 4. 과정과 7. 결론이 🔒 상태이면 강사가 단계를 열 때까지 기다립니다. 체험이 끝나면 이 화면으로 돌아옵니다.</p>
                 <div class="tr-manage" data-lesson-answer="tr-manage"><b>금지할까요, 관리할까요?</b> <b>관리</b>합니다. 학생이 AI 에게 무엇을 묻고 어떻게 검증했는지가 <b>과정 평가</b>의 근거입니다.</div>
             </div>
             <div class="card">
@@ -262,6 +264,11 @@
             </div>
         </div>
     </section>
+</div>
+
+<!-- 1 · 2교시: 로켓 · 플랑크 수업 학생 화면이 이 위에 열림 (js/training.js goOpen) -->
+<div id="tr-go" class="tr-go" hidden>
+    <div class="tr-go-bar"><b id="tr-go-name"></b><button type="button" class="tr-btn secondary" id="tr-go-close">✕ 연수 화면</button></div>
 </div>
 
 <!-- 팝업 하나 (부탁 글 · 새 안내문 · 카드 설명) -->

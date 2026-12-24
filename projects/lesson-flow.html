@@ -22,8 +22,6 @@
         <h1 class="lf-title">🔍 수업 흐름 점검 <small id="lfExp"></small></h1>
         <span class="lf-count" id="lfCount" role="status" aria-live="polite">준비하는 중…</span>
         <!-- 한 장씩: ◀ · 다음 장 ▶ (→ ← 키도), 끝까지 자동은 따로 (2026-12-22 선생님 '자동 점검이 아니라 화살표로 누르면서 진행') -->
-        <!-- 장에서 다른 수업에 입장하는 경우(교사 연수 1 · 2교시): 자동으로 입장한 화면 ↔ 그 아래 원래 화면 -->
-        <button type="button" class="kit-btn" id="lfVisit" hidden>↔ 원래 화면 보기</button>
         <button type="button" class="kit-btn" id="lfPrev" disabled aria-label="이전 장">◀</button>
         <button type="button" class="kit-btn primary" id="lfNext" disabled>다음 장 ▶</button>
         <button type="button" class="kit-btn" id="lfRun" disabled>⏩ 끝까지 자동</button>
@@ -33,8 +31,8 @@
     <nav class="lf-strip" id="lfStrip" aria-label="장 목록 — 누르면 그 장으로 가요"></nav>
     <section class="lf-screens" id="lfScreens">
         <figure class="lf-scr" data-dev="board"><figcaption>📺 전자칠판 <small id="lfBoardCap"></small></figcaption><div class="lf-box"><iframe id="lfBoard" title="전자칠판 발표 보기" tabindex="-1"></iframe></div></figure>
-        <figure class="lf-scr" data-dev="laptop"><figcaption>💻 학생 노트북 <small id="lfLaptopCap">1조 1번 · 1366×768</small></figcaption><div class="lf-box"><iframe id="lfLaptop" title="학생 노트북 화면" tabindex="-1"></iframe></div></figure>
-        <figure class="lf-scr" data-dev="phone"><figcaption>📱 학생 폰 <small id="lfPhoneCap">390×844</small></figcaption><div class="lf-box"><iframe id="lfPhone" title="학생 폰 화면" tabindex="-1"></iframe></div></figure>
+        <figure class="lf-scr" data-dev="laptop"><figcaption>💻 학생 노트북 <small>1조 1번 · 1366×768</small></figcaption><div class="lf-box"><iframe id="lfLaptop" title="학생 노트북 화면" tabindex="-1"></iframe></div></figure>
+        <figure class="lf-scr" data-dev="phone"><figcaption>📱 학생 폰 <small>390×844</small></figcaption><div class="lf-box"><iframe id="lfPhone" title="학생 폰 화면" tabindex="-1"></iframe></div></figure>
         <section class="lf-sum" id="lfSumBox" hidden aria-label="걸린 장 목록"></section>
     </section>
     <section class="lf-bottom" id="lfBottom" aria-live="polite"></section>

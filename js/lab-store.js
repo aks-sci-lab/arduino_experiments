@@ -859,11 +859,12 @@
     // ── 부분: 수업 만들기 · 입장 ──
     function partClassMake(K) {
         var db = K.db;
-        var expireAt = lend(K, 'expireAt'), findClass = lend(K, 'findClass'), ownedClass = lend(K, 'ownedClass'), publicClass = lend(K, 'publicClass');
+        var expireAt = lend(K, 'expireAt'), findClass = lend(K, 'findClass'), ownedClass = lend(K, 'ownedClass'), publicClass = lend(K, 'publicClass'), deleteClass = lend(K, 'deleteClass');
         // 교사: 행사 설정만 고치기 (예비 실험 값·목표)
         async function classSetup(b, auth) {
             var c = await ownedClass(b, auth);
             var setup = cleanSetup(b.setup) || {};
+            if (c.setup && c.setup.visits) setup.visits = c.setup.visits;   // 함께 만든 수업(아래 createClass)은 행사 설정을 고쳐도 그대로
             await db.update('labClasses/' + c.space, { setup: setup });
             return { ok: true, setup: setup };
         }
@@ -881,27 +882,45 @@
             if (aiLimit % 1) fail('AI 질문 한도는 정수로 넣어 주세요.');
             var aiSeat = b.aiSeat === '' || b.aiSeat == null ? 0 : numIn(b.aiSeat, 0, AI.LIMIT_MAX, '학생 한 명 AI 질문 한도');
             if (aiSeat % 1) fail('학생 한 명 AI 질문 한도는 정수로 넣어 주세요.');
-            // 아직 쓰이는(찾기 기간이 남은) 코드와 겹치지 않는 4자리
-            var code = '';
-            for (var t = 0; t < 30 && !code; t++) {
-                var c = ban + '-' + ('000' + Math.floor(Math.random() * 10000)).slice(-4);
-                // 찾기 기간이 지난 코드는 규칙이 읽기를 막음(permission-denied) → 비어 있는 것으로 보고 다시 씀(규칙이 덮어쓰기 허용)
-                var old = await getOrNull('labClassCodes/' + c);
-                if (!old || (old.joinUntil && new Date(old.joinUntil) < db.now())) code = c;
+            // 함께 만드는 수업 (실험 등록의 visits — 교사 연수: 로켓 · 플랑크): 먼저 만들고, 그 코드 · 공간을 이 수업 문서의 setup.visits 에 적어 둠
+            //  → 참가자는 이 수업 코드 하나로 그 수업까지 들어감. 인원 · 조는 같게(팀 이름 수업은 팀 수 = 조 수). 중간에 실패하면 만든 것을 지움
+            var made = [];
+            try {
+                for (var vexp of (expRow(exp) || {}).visits || []) {
+                    var v = await createClass(TEAM_EXPS[vexp] ? { exp: vexp, ban: ban, mode: 'team', nTeams: splitGroups(n, size).length } : { exp: vexp, ban: ban, nStudents: n, groupSize: size, aiLimit: aiLimit, aiSeat: aiSeat }, auth);
+                    made.push(v);
+                }
+                var main = await createOne();
+                if (made.length) main.also = made;
+                return main;
+            } catch (e) {
+                for (var m of made) { try { await deleteClass({ space: m.space }, auth); } catch (e2) { /* 못 지운 것은 수업 목록에서 지움 */ } }
+                throw e;
             }
-            if (!code) fail('수업 코드를 만들지 못했습니다. 다시 눌러 주세요.');
-            var four = code.split('-')[1], space = newSpace('c'), now = db.now(), exp2 = expireAt();
-            var groups = splitGroups(n, size).map(function (k, i) { return { jo: i + 1, code: ban + '-' + (i + 1) + '-' + four, size: k }; });
-            var rec = { owner: auth.uid, classCode: code, ban: ban, nStudents: n, groupSize: size, exp: exp, groups: groups, aiLimit: aiLimit, createdAt: now, expireAt: exp2 };
-            if (aiSeat > 0 && !team) rec.aiSeat = aiSeat;
-            if (team) rec.mode = 'team';
-            if (setup) rec.setup = setup;
-            if (b.flow != null && b.flow !== '' && b.flow !== 'report' && b.flow !== 'hd') fail('진행 방법은 7단계 또는 가설연역만 고를 수 있어요.');
-            if (b.flow === 'hd') { if (team) fail('팀 이름 수업은 가설연역으로 만들 수 없어요.'); rec.flow = 'hd'; }   // 만든 뒤에는 바꾸지 않음 (규칙)
-            rec.stage = b.stage == null || b.stage === '' ? 1 : numIn(b.stage, 1, STAGE_ALL, '열 단계');   // 학생이 볼 수 있는 단계 수 (교사 화면 '▶ 다음 단계 열기'). 예전 수업은 칸이 없음 = 모두 열림
-            await db.set('labClasses/' + space, rec);
-            await db.set('labClassCodes/' + code, { space: space, owner: auth.uid, joinUntil: new Date(now.getTime() + JOIN_DAYS * 86400000), expireAt: exp2 });
-            return publicClass(Object.assign({ space: space }, rec));
+            async function createOne() {
+                // 아직 쓰이는(찾기 기간이 남은) 코드와 겹치지 않는 4자리
+                var code = '';
+                for (var t = 0; t < 30 && !code; t++) {
+                    var c = ban + '-' + ('000' + Math.floor(Math.random() * 10000)).slice(-4);
+                    // 찾기 기간이 지난 코드는 규칙이 읽기를 막음(permission-denied) → 비어 있는 것으로 보고 다시 씀(규칙이 덮어쓰기 허용)
+                    var old = await getOrNull('labClassCodes/' + c);
+                    if (!old || (old.joinUntil && new Date(old.joinUntil) < db.now())) code = c;
+                }
+                if (!code) fail('수업 코드를 만들지 못했습니다. 다시 눌러 주세요.');
+                var four = code.split('-')[1], space = newSpace('c'), now = db.now(), exp2 = expireAt();
+                var groups = splitGroups(n, size).map(function (k, i) { return { jo: i + 1, code: ban + '-' + (i + 1) + '-' + four, size: k }; });
+                var rec = { owner: auth.uid, classCode: code, ban: ban, nStudents: n, groupSize: size, exp: exp, groups: groups, aiLimit: aiLimit, createdAt: now, expireAt: exp2 };
+                if (aiSeat > 0 && !team) rec.aiSeat = aiSeat;
+                if (team) rec.mode = 'team';
+                if (setup) rec.setup = setup;
+                if (made.length) { rec.setup = rec.setup || {}; rec.setup.visits = {}; made.forEach(function (x) { rec.setup.visits[x.exp] = { c: x.classCode, s: x.space }; }); }
+                if (b.flow != null && b.flow !== '' && b.flow !== 'report' && b.flow !== 'hd') fail('진행 방법은 7단계 또는 가설연역만 고를 수 있어요.');
+                if (b.flow === 'hd') { if (team) fail('팀 이름 수업은 가설연역으로 만들 수 없어요.'); rec.flow = 'hd'; }   // 만든 뒤에는 바꾸지 않음 (규칙)
+                rec.stage = b.stage == null || b.stage === '' ? 1 : numIn(b.stage, 1, STAGE_ALL, '열 단계');   // 학생이 볼 수 있는 단계 수 (교사 화면 '▶ 다음 단계 열기'). 예전 수업은 칸이 없음 = 모두 열림
+                await db.set('labClasses/' + space, rec);
+                await db.set('labClassCodes/' + code, { space: space, owner: auth.uid, joinUntil: new Date(now.getTime() + JOIN_DAYS * 86400000), expireAt: exp2 });
+                return publicClass(Object.assign({ space: space }, rec));
+            }
         }
         async function getOrNull(path, opt) {
             try { return await db.get(path, opt); }
@@ -1985,6 +2004,9 @@
             var rec = { owner: DEMO_TEACHER.uid, classCode: d.code, ban: d.ban, nStudents: d.n, groupSize: d.size, exp: d.exp, groups: groups, aiLimit: AI.LIMIT_DEFAULT,
                 createdAt: new Date(now.getTime() - (k + 1) * 60000), expireAt: until, stage: 1 };
             if (d.team) rec.mode = 'team';
+            // 함께 만드는 수업(교사 연수의 로켓 · 플랑크)은 그 실험의 예시 수업으로
+            var visits = ((CCl && CCl.EXPS[d.exp]) || {}).visits;
+            if (visits) { rec.setup = { visits: {} }; demoClasses(CCl).forEach(function (x) { if (visits.indexOf(x.exp) >= 0) rec.setup.visits[x.exp] = { c: x.code, s: demoPad(x.exp) }; }); }
             db.docs.set('labClasses/' + space, rec);
             db.docs.set('labClassCodes/' + d.code, { space: space, owner: DEMO_TEACHER.uid, joinUntil: until, expireAt: until });
             var gate = CCl && CCl.gateSteps ? CCl.gateSteps(d.exp) : null, first = gate && gate[0] ? gate[0] : '';
