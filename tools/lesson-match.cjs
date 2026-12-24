@@ -32,7 +32,7 @@ const KNOWN = path.join(REPO, 'tests/lesson-match.known.json');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.cjs': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 // 규칙 이름 (js/lesson-flow.js judge 의 id). '참고'(폰 스크롤)는 걸림이 아니라 여기 없음
 //  fresh 는 이 도구가 재는 것: 지금 새로 들어온(새로 고침한) 학생 화면이 계속 따라온 화면과 같은지
-const RULES = { same: '같은 단계', lock: '잠긴 단계', resp: '응답 칸', over: '글 넘침', link: '앞 장과 이어짐', look: '앞을 볼 때', side: '옆 학생 화면', fresh: '새로 들어온 화면' };
+const RULES = { same: '같은 단계', lock: '잠긴 단계', resp: '응답 칸', over: '글 넘침', link: '앞 장과 이어짐', look: '앞을 볼 때', side: '옆 학생 화면', place: '말하는 자리', fresh: '새로 들어온 화면' };
 const DEV = { laptop: '노트북', phone: '폰', side: '옆 학생 화면' };
 const VIEW = { width: 1920, height: 1080 };
 

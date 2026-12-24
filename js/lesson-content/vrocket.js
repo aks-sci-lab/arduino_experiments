@@ -135,14 +135,14 @@
                     resp: { type: 'pick', choices: ['0.01 s', '0.1~0.2 s', '1 s'], answer: 1 },
                     reveal: '<p>약 <b>0.1~0.2 s</b> — 뜬 시간(약 1.4 s)의 높이에 더 크게 남아요.</p>',
                     note: 't_발사(10~20 s)에서는 1 % 안팎이지만 h = g t²/8 에서는 t 오차의 두 배 비율이 된다. 한계·개선(느린 영상, 같은 사람이 누르기)으로 이어진다.' },
-                { kind: 'how', title: '✅ 재는 동안 점검', mode: 'phone', min: 2,
+                { kind: 'how', title: '✅ 재는 동안 점검', key: 'vr-runs', mode: 'phone', min: 2,
                     body: '<ul><li>⚠ 가 떴나?</li><li>같은 사람이 누르나?</li><li>💾 → ✅ 보냄</li></ul>',
                     note: '📋 진행 상황에서 "⚠ 두 가지가 함께 바뀐 회차", "↕ 반복 3번 안 됨" 조를 찾아 먼저 간다.' }
             ],
 
             /* ---------- 3차시 · 6. 결과 ---------- */
             result: [
-                { kind: 'ask', title: '📊 차이 vs 오차', mode: 'phone', min: 4,
+                { kind: 'ask', title: '📊 차이 vs 오차', key: 'vr-diff', mode: 'phone', min: 4,
                     body: '<p>6-2 표: ①·② 평균과 ↕ 범위</p>',
                     ask: '①·② 차이가 오차보다 큰가요?',
                     reveal: '<p>크면 <b>바꾼 것 때문</b>이라 말할 수 있어요. 아니면 더 재요.</p>',
@@ -161,7 +161,7 @@
 
             /* ---------- 4차시 · 7. 결론 ---------- */
             conclusion: [
-                { kind: 'how', title: '✍️ 주장 · 증거 · 추론', mode: 'phone', min: 3,
+                { kind: 'how', title: '✍️ 주장 · 증거 · 추론', key: 'vr-report', mode: 'phone', min: 3,
                     body: '<ul><li><b>주장</b> — 지지? 기각? 보류?</li><li><b>증거</b> — 차이 · 오차 숫자</li><li><b>추론</b> — 기체 · 압력 · 반응 빠르기</li></ul>' },
                 { kind: 'ask', title: '🛠 오차를 줄이려면?', key: 'my-vr-fix', mode: 'phone', min: 3,
                     ask: '우리 조 측정에서 오차를 줄일 방법 하나를 써요.',
@@ -170,7 +170,7 @@
                 { kind: 'how', title: '📋 평가 기준', min: 3,
                     body: '<ul><li>가설 · 변인 통제 · 반복</li><li><b>가설 판정</b> · 한계</li><li>7. 결론의 🤖 점검 보기</li></ul>',
                     note: '기준: 가설 설정 20 · 변인 통제 25 · 반복 측정 20 · 가설 검증 25 · 한계와 개선 10 (%). 🤖 는 자료로 미리 매긴 참고 수준이고 최종은 선생님이 보고서 글로 매긴다.' },
-                { kind: 'how', title: '📝 내는 곳은 하나', mode: 'phone', min: 2,
+                { kind: 'how', title: '📝 내는 곳은 하나', key: 'vr-submit', mode: 'phone', min: 2,
                     body: '<ul><li>측정값 — 저장하면 저절로 ✅</li><li>글 — 📝 <b>보고서</b> → <b>📤 최종 제출</b></li></ul>' }
             ]
         }

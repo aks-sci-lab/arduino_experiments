@@ -115,7 +115,7 @@
                         predict: '자석이 빠를수록 봉우리는?'
                     },
                     note: '학생 노트북 4. 과정 맨 위 변인 카드에서 바꿀 것과 예상 방향을 골라야 5. 데이터로 넘어갑니다. 감은 수를 바꾸는 조(코일 두 개)는 빠르기를 같게 둡니다.' },
-                { kind: 'how', min: 3, title: '🔌 회로 꾸미기', mode: 'phone',
+                { kind: 'how', min: 3, title: '🔌 회로 꾸미기', key: 'em-circuit', mode: 'phone',
                     img: SVG_CIRCUIT,
                     body: '<p>코일 → 10 Ω → 다시 코일. <b>A0·A1</b> 코일, <b>A2·A3</b> 저항.</p>',
                     note: '자세한 핀 표는 학생 화면 4. 과정 ① 회로. ADS1115 VDD→5V, GND→GND, SDA→A4, SCL→A5. 아두이노 스케치는 미리 올려 두면 시간이 줄어듭니다.' },
@@ -144,7 +144,7 @@
                     note: '높이를 30 cm 이상으로 하면 ±256 mV 를 넘는 일이 많습니다. 잘린 측정은 넓이가 작게 나와 지우고 다시 잽니다.' }
             ],
             result: [
-                { kind: 'how', min: 2, title: '👥 같은 조끼리 모으기', mode: 'phone',
+                { kind: 'how', min: 2, title: '👥 같은 조끼리 모으기', key: 'em-group', mode: 'phone',
                     body: '<p>6. 결과의 📤 선생님께 보내기 — 같은 조 태블릿에서 📥 불러와 볼 수 있어요.</p>',
                     note: '수업 QR 로 들어온 기기만 보낼 수 있습니다. 조별 결과는 진행 상황(📋)·🧩 모아 보기에서.' },
                 { kind: 'ask', min: 3, title: '📈 두 봉우리 견주기', key: 'my-em-peak2', mode: 'phone',
@@ -153,7 +153,7 @@
                     resp: { type: 'pick', choices: ['더 크고 좁다', '더 작고 넓다', '크기·폭이 같다'], answer: 0 },
                     reveal: '<p><b>더 크고 좁아요</b> — 떨어지며 빨라져 선속이 더 빨리 변해요.</p>',
                     note: '"같다" 조가 있으면 손으로 밀었는지, 측정 시간 안에 자석이 다 지나갔는지 함께 봅니다.' },
-                { kind: 'concept', min: 3, title: '📋 결과 표 읽기', mode: 'phone',
+                { kind: 'concept', min: 3, title: '📋 결과 표 읽기', key: 'em-table', mode: 'phone',
                     body: '<ul><li>최대 +V · 최대 −V → <b>봉우리</b></li><li>들어갈 때 · 나올 때 <b>|ΔΦ|</b> = 반파 넓이 ÷ N</li><li>순 ∫V dt → 0 에 가까워요</li></ul>',
                     note: '학생 화면 6. 결과 \'저장한 측정 비교\' 표. 📈 를 누르면 그 측정의 그래프와 반파 넓이(들어갈 때·나올 때)를 봅니다.' },
                 { kind: 'ask', min: 4, title: '🔢 조별 |ΔΦ| 모으기', key: 'my-em-flux', mode: 'phone',
@@ -178,7 +178,7 @@
                     resp: { type: 'pick', choices: ['영점 어긋남이 넓이에 쌓임', '자석이 가운데로 안 지나감', '빨라서 봉우리 꼭대기를 놓침', '코일 저항으로 전압이 작게 잼'], answer: -1 },
                     reveal: '<p>정답은 하나가 아니에요. <b>우리 데이터의 어느 측정</b>이 그 까닭을 보여 주나요?</p>',
                     note: '고른 까닭을 데이터로 뒷받침하게 하세요: 예) 30 cm 측정만 |ΔΦ| 가 작음 → 봉우리가 잘림(전압 이득).' },
-                { kind: 'how', min: 3, title: '✍️ 보고서 쓰기', mode: 'phone',
+                { kind: 'how', min: 3, title: '✍️ 보고서 쓰기', key: 'em-report', mode: 'phone',
                     body: '<ul><li><b>주장</b> — 빠를수록 봉우리 ↑, 넓이 그대로</li><li><b>증거</b> — 결과 표 · 그래프</li><li><b>추론</b> — 패러데이 · 렌츠</li></ul>',
                     note: '학생 노트북 7. 결론의 보고서 쓰기(🤖 AI 피드백은 교사 화면 ⚙ 설정 → 보고서 AI 를 켜 둔 동안). 남은 시간 약 30분.' }
             ]

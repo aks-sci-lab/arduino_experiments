@@ -8,6 +8,7 @@
     <script src="../js/lab-chart.js"></script>
     <script src="../js/ble-help.js"></script>
     <title>LED 로 플랑크 상수 측정</title>
+    <link rel="stylesheet" href="../css/kit.css">
     <link rel="stylesheet" href="../css/planck-led.css">
     <link rel="stylesheet" href="../css/class-share.css">
 </head>
@@ -208,7 +209,7 @@
         <h3>② 고정 저항의 실제 값 재기</h3>
         <p>브레드보드에 꽂기 <b>전에</b> 멀티미터 다이얼을 <b>저항(Ω)</b>에 놓고 고정 저항 양 끝을 잽니다 (예: 327 Ω). 이 값을 <b>5. 데이터 수집</b> 탭의 '고정 저항 실제 값'에 넣습니다. 저항은 표시값과 5 % 정도 다를 수 있습니다.</p>
 
-        <h3 data-subtab="회로">③ 회로 꾸미기</h3>
+        <h3 data-subtab="회로" data-lesson-at="pk-circuit">③ 회로 꾸미기</h3>
         <svg class="circuit" viewBox="0 0 380 230" role="img" aria-label="회로도: 건전지 양 끝에 가변저항의 양 끝 다리를 연결하고, 가운데 다리에서 고정 저항과 LED 를 거쳐 건전지 음극으로 연결. 멀티미터 1은 LED 양 끝, 멀티미터 2는 고정 저항 양 끝에 연결">
             <g fill="none" stroke="#333" stroke-width="2">
                 <path d="M30 30 V95 M30 107 V200"/>
@@ -499,7 +500,7 @@
             <p class="note">전류가 음수로 나오면 VIN+ 와 VIN− 를 바꿔 꽂습니다. INA219 의 전류 눈금은 약 0.1 mA, INA226 은 약 0.025 mA 라서 문턱 근처의 아주 작은 전류는 거칠게 보일 수 있습니다. 직선 연장(1 mA 이상인 점)에는 충분합니다.</p>
         </details>
 
-        <h3 data-subtab="측정·주의">⑤ 측정: 본 실험 (전류 기준)</h3>
+        <h3 data-subtab="측정·주의" data-lesson-at="my-pk-dense">⑤ 측정: 본 실험 (전류 기준)</h3>
         <ol>
             <li>5. 데이터 수집 탭에서 '⚡ 전류 기준'을 고르고, 측정할 LED 를 고릅니다.</li>
             <li>손잡이를 − 쪽 끝(0 V)에서 시작해 천천히 돌리면서, V<sub>LED</sub> 가 <b>약 0.1 V</b> 오를 때마다 V<sub>LED</sub> 와 V<sub>R</sub> 을 읽어 기록합니다.</li>
@@ -530,7 +531,7 @@
     <!-- 5. 데이터 수집 -->
     <section class="panel step-panel" data-step="data" hidden>
     <!-- 👥 조 공유: js/class-share.js 가 채움 -->
-    <div id="share-mount"></div>
+    <div id="share-mount" data-lesson-at="pk-group"></div>
     <div class="card">
         <h2>5. 데이터 수집</h2>
         <!-- 가로 넓은 화면: 입력·표 왼쪽 | I–V 그래프 오른쪽 (css/lab-base.css .lab-split) -->
@@ -650,11 +651,11 @@
         </table></div>
         <p class="note">hc/eλ: 참값 h 로 계산한 광자 에너지(전압 단위). '비교'는 다른 기준으로 구한 V₀ 입니다. '사용'을 끄면 그 LED 는 직선 계산에서 빠집니다.</p>
         </div><div class="lab-side">
-        <h3>그래프 1. 진동수에 따른 문턱 전압</h3>
+        <h3 data-lesson-at="my-pk-graph">그래프 1. 진동수에 따른 문턱 전압</h3>
         <canvas id="chart-planck" class="chart"></canvas>
         <p class="note">점: LED 별 문턱 전압, 파란 실선: 최소제곱 직선, 회색 점선: 참값 h 로 그린 V = hf/e.</p>
         </div></div>
-        <h3>플랑크 상수</h3>
+        <h3 data-lesson-at="my-pk-h">플랑크 상수</h3>
         <div id="verdict" hidden></div>
         <div class="results" id="results"></div>
         <details class="calc" id="calc-box" open>
@@ -717,7 +718,7 @@
         </ul>
     </div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
-        <div id="report-ai"></div>
+        <div id="report-ai" data-lesson-at="pk-report"></div>
     </section>
 </div>
 <script src="../js/planck-math.js"></script>
@@ -737,6 +738,7 @@
 <script src="../js/class-share.js"></script>
 <script src="../js/planck-led.js"></script>
 <link rel="stylesheet" href="../css/report-ai.css">
+<script src="../js/kit/popup.js"></script>
 <script src="../js/report-ai.js"></script>
 <script>document.addEventListener('DOMContentLoaded', function () { ReportAI.init({ exp: 'planck', mount: '#report-ai', vars: {vars:[{key:"led",name:"빛의 진동수 (LED 색)"},{key:"battery",name:"건전지 전압"},{key:"res",name:"고정 저항"},{key:"rule",name:"문턱 전압을 정하는 방법"},{key:"meter",name:"재는 도구·연결"}],choose:["led"],measure:"문턱 전압 V₀",predictQ:"— 진동수가 큰 LED(빨강 → 파랑 쪽)일수록 문턱 전압 V₀ 는?",predict:[{key:"up",label:"커진다"},{key:"down",label:"작아진다"},{key:"same",label:"거의 같다"},{key:"unknown",label:"잘 모르겠다"}]}, contextFrom: '#concl-sum, #results, #verdict' }); });</script>
 </body>

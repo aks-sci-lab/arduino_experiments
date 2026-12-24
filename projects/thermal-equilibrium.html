@@ -162,7 +162,7 @@
     <!-- ===================== 5. 데이터 ===================== -->
     <!-- 넓은 가로 화면: 왼쪽 조건 · 센서 연결, 오른쪽 실시간 측정(그래프). 아래에 저장한 회차 -->
     <section data-step="data" hidden>
-        <div class="card" data-block="tool" data-key="cond">
+        <div class="card" data-block="tool" data-key="cond" data-lesson-at="th-cond">
             <h2>5-1. 회차 조건 입력</h2>
             <div class="th-form-grid">
                 <label>회차 이름
@@ -268,7 +268,7 @@
         </div>
 
         <!-- 실시간 그래프는 공통 그래프(js/lab-chart.js)가 그래프 자리(data-graph-spot)에 그림 -->
-        <div class="card" data-block="graph" data-key="live" data-must>
+        <div class="card" data-block="graph" data-key="live" data-lesson-at="th-live my-th-fast th-check" data-must>
             <h2>5-3. 실시간 온도 변화 측정</h2>
             <div class="th-bar">
                 <label>기록 간격
@@ -320,7 +320,7 @@
     <!-- ===================== 6. 결과 ===================== -->
     <!-- 넓은 가로 화면: 위에 분석 표, 그 아래 왼쪽 곡선 비교(더 넓게) · 오른쪽 예상과 결과 견주기 -->
     <section data-step="result" data-split="main-wide" hidden>
-        <div class="card" data-block="tool" data-key="results" data-side="wide">
+        <div class="card" data-block="tool" data-key="results" data-lesson-at="th-table" data-side="wide">
             <h2>6-1. 회차별 열평형 분석 표 <span class="th-level mid">중3 기본</span></h2>
             <p class="note">열량 보존(Q = c·m·ΔT)으로 계산한 <b>이론 열평형 온도</b>와 실제 센서가 잰 <b>측정한 열평형 온도</b>, 그리고 <b>잃은 열량 vs 얻은 열량</b>을 비교합니다.</p>
             <div class="th-tbl-wrap">
@@ -365,7 +365,7 @@
 
         <div data-block="compare" data-key="compare" data-side="side"></div>
 
-        <details class="th-adv" id="advPanel" data-block="text" data-key="adv" data-side="wide">
+        <details class="th-adv" id="advPanel" data-lesson-at="th-tau" data-block="text" data-key="adv" data-side="wide">
             <summary>🔬 [고2 심화 분석] 열용량 보정 · 열전달 속도(ΔT/Δt) · 지수 감쇠(τ · 반감기) 펼치기</summary>
             <p class="note">고2 물리학·심화 탐구용 정량 분석입니다. 5-1에서 비커 재질과 빈 질량을 입력하면 비커 열용량 보정 이론 온도도 함께 계산됩니다.</p>
             <div class="th-tbl-wrap">
@@ -408,7 +408,7 @@
             </div>
         </div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js, 틀이 붙임) -->
-        <div data-block="report" data-key="report" id="report-ai"></div>
+        <div data-block="report" data-key="report" data-lesson-at="th-report th-submit" id="report-ai"></div>
     </section>
 </main>
 

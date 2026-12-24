@@ -524,7 +524,7 @@
             </div>
             <!-- 👥 조 공유 (구글 로그인 없이 조 코드로 사이트 저장소에 보내기 · 같은 조 노트북에서 불러오기): js/class-share.js 가 채움.
                  찍는 화면(① · ②)이 길어지지 않게 ③ 안에 둠 -->
-            <div id="share-mount"></div>
+            <div id="share-mount" data-lesson-at="ff-send"></div>
         </div>
         </div>
     </section>
@@ -533,7 +533,7 @@
     <section data-step="result" data-split="even" hidden>
         <div data-block="compare" data-key="compare" data-side="wide"></div>
         <!-- 그래프 · 맞춤 결과 -->
-        <div class="card ff-fit" data-block="tool" data-key="fit" data-must>
+        <div class="card ff-fit" data-block="tool" data-key="fit" data-lesson-at="my-ff-graph my-ff-g" data-must>
             <div class="ff-fit-head">
                 <h2>6. 결과</h2>
                 <!-- 📈 보기로 다른 회차(내 예전 회차·📥 받은 회차)를 띄웠을 때 -->
@@ -548,7 +548,7 @@
             <div id="fit-result" class="fit-result" hidden></div>
             <p class="note" id="fit-note" hidden></p>
             <!-- 자유낙하 그래프 -->
-            <div class="chart-container" id="chart-wrapper">
+            <div class="chart-container" id="chart-wrapper" data-lesson-at="my-ff-graph">
                 <h3 id="chart-title">자유낙하 t-y 그래프</h3>
                 <canvas id="chart"></canvas>
             </div>
@@ -625,7 +625,7 @@
         </div>
         <div data-block="ask" data-key="verdict" data-side="main"></div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
-        <div data-block="report" data-key="report" data-side="main" id="report-ai"></div>
+        <div data-block="report" data-key="report" data-lesson-at="ff-report" data-side="main" id="report-ai"></div>
     </section>
 </main>
 

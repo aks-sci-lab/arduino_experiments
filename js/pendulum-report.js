@@ -423,6 +423,13 @@
         $('btnTableCsv').addEventListener('click', tableCsv);
 
         if (SOLO) { soloPair(); return; }
+        // 발표용(교사 발표 보기의 옆 학생 화면): 수업의 학생은 조가 이미 정해져 QR 카드부터 보임 → 같은 모양으로 (QR 은 조마다 다르므로 그림만)
+        if (window.LabUI && LabUI.present) {
+            $('groupCard').hidden = true; $('qrCard').hidden = false;
+            $('qr').innerHTML = (window.ClassShare && ClassShare.QR_SHOW) || ''; $('codeShow').textContent = '조마다 달라요';
+            ['btnCopy', 'btnBigQr', 'btnLeave'].forEach(function (id) { $(id).disabled = true; });
+            render(); return;
+        }
         var m = /[?&]group=([^&#]*)/.exec(location.search);
         var code = m ? PC.normalizeGroup(decodeURIComponent(m[1])) : load(GROUP_KEY, null);
         if (code && PC.isGroupCode(code)) setGroup(code); else render();
