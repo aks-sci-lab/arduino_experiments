@@ -85,3 +85,53 @@ for (const board of [false, true]) test((board ? '로그인 없이 연결한 전
         assert.deepEqual(errors, []);
     } finally { await browser.close(); }
 });
+
+// 실험 등록의 visits 가 바뀌기 전에 만든 연수 수업(2026-12-24 전: 가족 필름통 로켓 + 플랑크)으로 진행하면
+//  '발포 비타민 로켓 수업 체험' 장이 여는 수업이 그 수업 문서에 없음 → 말없이 넘어가지 않고 그 장에 알림, ▶ 는 다음 장으로
+test('예전에 만든 연수 수업: 체험 장에 \'함께 만들어지지 않았어요\' 알림 (2026-12-24)', { skip: !chromium && 'playwright 없음', timeout: 90000 }, async () => {
+    const app = loadLabStore(), browser = await chromium.launch(), errors = [];
+    const teacher = { uid: 'teacher-1', google: true, teacher: true };
+    try {
+        const cls = await app.post({ action: 'createClass', ban: 1, nStudents: 4, groupSize: 2, exp: 'training', stage: 1 });
+        const doc = app.db.docs.get('labClasses/' + cls.space);
+        assert.ok(doc.setup.visits.vrocket && doc.setup.visits.planck, '새로 만든 수업에는 고등 로켓 · 플랑크가 함께');
+        doc.setup.visits = { rocket: doc.setup.visits.vrocket, planck: doc.setup.visits.planck };   // 예전 수업 모양
+        await app.post({ action: 'classStage', space: cls.space, stage: 99 });
+        await app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage: 'rocket', i: 2, key: 'tr-go-vrocket', mode: 'phone' }, open: [] });
+        const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+        await ctx.route('**/*', async route => {
+            const u = new URL(route.request().url());
+            if (u.hostname === 'script.google.com') {
+                const req = route.request(), auth = req.headers()['x-lab-auth'];
+                const body = req.method() === 'POST' ? await app.post(req.postData() || '{}', auth ? JSON.parse(auth) : undefined) : await app.get(Object.fromEntries(u.searchParams));
+                return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body), headers: { 'access-control-allow-origin': '*' } });
+            }
+            if (/cdn\.jsdelivr|cdnjs/.test(u.hostname)) return route.fulfill({ contentType: 'application/javascript', body: /qrcode/.test(u.pathname) ? QR : '' });
+            if (u.origin !== ORIGIN) return route.abort();
+            const file = path.join(ROOT, decodeURIComponent(u.pathname));
+            if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
+            return route.fulfill({ contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
+        });
+        await ctx.addInitScript(t => { window.LAB_STORE_FAKE_URL = 'https://script.google.com/macros/s/FAKE_LAB_STORE/exec'; localStorage.setItem('lab-store:fake-user', JSON.stringify(t)); }, teacher);
+        const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => d.accept());
+        await p.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
+        const title = async re => p.waitForFunction(s => new RegExp(s).test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), re, { timeout: 20000 });
+        await title('발포 비타민 로켓 수업 체험');
+        await p.waitForSelector('#pSlides .ct-visit-miss');
+        assert.match(await p.textContent('#pSlides .ct-visit-miss'), /발포 비타민 로켓.*함께 만들어지지 않았어요.*새로 만들면/);
+        assert.equal(await p.locator('.ct-visit-open').count(), 0, '여는 단추는 없음');
+        assert.doesNotMatch(await p.getAttribute('#btnPNext', 'title'), /교사 화면 열기/);
+        // 알림이 들어가도 장이 넘치지 않고 아래 줄과 겹치지 않음
+        const fit = await p.evaluate(() => { const m = document.querySelector('#pSlides .ls-main'), s = document.querySelector('#pSlides .ls-slide'), n = document.querySelector('#pSlides .ct-visit-miss').getBoundingClientRect(), f = document.querySelector('#pSlides .ls-foot').getBoundingClientRect(); return { over: m.scrollHeight > m.clientHeight + 1 || s.scrollHeight > s.clientHeight + 1, gap: Math.round(f.top - n.bottom), h: Math.round(n.height) }; });
+        assert.equal(fit.over, false, JSON.stringify(fit)); assert.ok(fit.h > 20 && fit.gap >= 0, JSON.stringify(fit));
+        if (SHOTS) await p.screenshot({ path: SHOTS + '/예전-연수-수업-알림.png' });
+        await p.keyboard.press('ArrowRight'); await title('가장 인상 깊었던 장치');
+        assert.equal(await p.locator('#ctVisit').count(), 0, '교사 화면은 열리지 않음');
+        // 플랑크는 예전 수업에도 함께 있음 → 그 장에는 알림이 없고 여는 단추가 있음
+        await app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage: 'p1', i: 0, key: 'tr-go-planck', mode: 'phone' }, open: [] });
+        await p.reload(); await title('플랑크 수업 체험');
+        await p.waitForSelector('.ct-visit-open');
+        assert.equal(await p.locator('#pSlides .ct-visit-miss').count(), 0);
+        assert.deepEqual(errors, []);
+    } finally { await browser.close(); }
+});

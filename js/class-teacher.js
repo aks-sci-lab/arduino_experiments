@@ -1350,6 +1350,10 @@
             vb.addEventListener('click', function () { visitOpen(vn); });
             vx.appendChild(vb);
         }
+        // 이 장이 여는 수업이 이 수업에 없음(실험 등록이 바뀌기 전에 만든 수업 — 2026-12-24 전의 교사 연수에는 가족 필름통 로켓이 묶여 있음)
+        //   → ▶ 가 아무 말 없이 다음 장으로 넘어가지 않게 그 자리에 알림
+        var vmiss = !vn && vx ? visitMissing() : '';
+        if (vmiss) vx.insertAdjacentHTML('beforeend', '<p class="ct-visit-miss" role="status">⚠ 이 수업을 만들 때는 ‘' + esc(vmiss) + '’ 수업이 함께 만들어지지 않았어요. <b>수업을 새로 만들면</b> 이 장에서 바로 열려요.</p>');
         LSx.fit(box);
         renderPresentBar();
         lessonSync();
@@ -1367,6 +1371,13 @@
         return v && v.s && !VISIT.exp ? { exp: m[1], step: m[2] || '', space: String(v.s), id: s.key, title: String(s.title || '').replace(/<[^>]*>/g, '') } : null;
     }
     function visitName(v) { var e = CC.expInfo(v.exp); return e ? e.icon + ' ' + e.name : v.exp; }
+    // 이 장(key 'tr-go-<실험>')이 여는 수업이 실험 등록(visits)에는 있는데 이 수업 문서에는 없으면 그 수업 이름, 아니면 ''
+    function visitMissing() {
+        var c = watched(), s = lesson.on && lesson.list[lesson.i], m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec((s && s.key) || '');
+        if (!m || !c || VISIT.exp || ((CC.EXPS[c.exp] || {}).visits || []).indexOf(m[1]) < 0) return '';
+        if (c.setup && c.setup.visits && c.setup.visits[m[1]]) return '';
+        return visitName({ exp: m[1] });
+    }
     // 할 일 단계가 적힌 장에서 그 수업을 어디까지 열지: 그 단계 다음까지 — 결론까지 모두 열면 변인 카드의 '골라야 다음'이 풀림(js/report-ai.js '처음 쓰는 기기') → 결론을 쓰는 장에서만 모두
     function visitStage(v) { var g = CC.gateSteps(v.exp) || [], i = g.indexOf(v.step); return i < 0 || i + 2 >= g.length ? CC.STAGE_ALL : i + 2; }
     function visitOpen(v) {
