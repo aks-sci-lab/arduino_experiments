@@ -146,8 +146,10 @@ test('진자 분석 ② 수업(노트북): 수업 띠는 머리 아래 · 조 �
         // 고르기 전에는 고르는 화면만(2026-12-24) → 고른 뒤 제자리
         await pg.selectOption('#cs-cjo', '1'); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
         await pg.waitForSelector('#cs-cjoined:not([hidden])');
+        // 띠가 제자리로 돌아온 뒤의 높이(--cs-band-h, 크기 지켜보기)는 다음 화면 그리기 때 맞춰짐 → 고르자마자 재면 가끔 실패(2026-12-24 PR 351 자동 시험에서 한 번)
+        await K.frames(pg);
         const head = await box(pg, '.kit-head'), bar = await box(pg, '.cs-bar'), nav = await box(pg, 'nav.steps');
-        assert.ok(head.h <= 64 && bar.y >= head.b - 1 && bar.b <= nav.y + 1, '머리 한 줄 → 수업 띠 → 단계 탭');
+        assert.ok(head.h <= 64 && bar.y >= head.b - 1 && bar.b <= nav.y + 1, '머리 한 줄 → 수업 띠 → 단계 탭 ' + JSON.stringify({ head, bar, nav }));
         await pg.evaluate(p => ReportAI.current.setSection('design', p), PLAN);
         await show(pg, 'data');
         await pg.waitForSelector('#qrCard:not([hidden])');
