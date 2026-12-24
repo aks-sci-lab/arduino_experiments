@@ -170,7 +170,13 @@ service cloud.firestore {
     // 📺 전자칠판 연결 (2026-12-11, js/lab-store.js boardLink): 선생님 폰이 승인한 칠판(익명 uid)은 그 수업 하나를 8시간까지 봄
     function myBoard() { return get(/databases/$(database)/documents/labBoards/$(request.auth.uid)).data; }
     function hasBoard() { return signedIn() && exists(/databases/$(database)/documents/labBoards/$(request.auth.uid)); }
-    function isBoard(space) { return hasBoard() && myBoard().space == space && myBoard().until > request.time; }
+    // 연결된 수업과 함께 만든 수업(교사 연수의 로켓 · 플랑크, setup.visits.{실험}.s)도 — 그 수업의 주인도 연결한 선생님일 때만 (2026-12-24)
+    function isBoardVisit(space, bd) {
+      let c = get(/databases/$(database)/documents/labClasses/$(space)).data;
+      return c.owner == bd.owner &&
+             get(/databases/$(database)/documents/labClasses/$(bd.space)).data.setup.visits.values().hasAny([{'c': c.classCode, 's': space}]);
+    }
+    function isBoard(space) { return hasBoard() && myBoard().until > request.time && (myBoard().space == space || isBoardVisit(space, myBoard())); }
     function isBoardOf(uid) { return hasBoard() && myBoard().owner == uid && myBoard().until > request.time; }
     // 팀 이름 수업(필름통 로켓, mode 'team'): 이 실험의 줄은 그 팀 자리(teams/{조 번호})를 잡은 폰(익명 uid)만 만들고 고친다
     function teamUid(space, group) { return get(/databases/$(database)/documents/labClasses/$(space)/teams/$(group.split('-')[1])).data.uid; }

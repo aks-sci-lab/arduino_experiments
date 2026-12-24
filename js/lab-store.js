@@ -1091,13 +1091,21 @@
             if (!d || !isSpace(d.space) || !(new Date(d.until) > db.now())) return null;
             return d;
         }
+        // 연결된 수업과 함께 만든 수업(교사 연수의 로켓 · 플랑크, setup.visits): 같은 선생님 것일 때만 그 전자칠판이 함께 봄 (규칙 isBoardVisit 과 같게)
+        async function boardVisit(bd, ok) {
+            var home = await findClass({ space: bd.space }, true), vs = (home && home.setup && home.setup.visits) || {};
+            var k = Object.keys(vs).filter(function (e) { return vs[e] && isSpace(vs[e].s) && ok(e, vs[e].s); })[0];
+            var c = k ? await findClass({ space: vs[k].s }, false) : null;
+            return c && c.owner === bd.owner ? c : null;
+        }
         // 주인 교사 또는 그 수업에 연결된 전자칠판 (발표 보기·진행 상황에 쓰는 요청만)
         async function teachClass(b, auth) {
             if (auth && auth.google) return ownedClass(b, auth);
             var bd = await boardOf(auth);
             if (!bd) fail('선생님 구글 로그인이 필요합니다.');
-            if (isSpace(b.space) && b.space !== bd.space) fail('이 전자칠판에 연결된 수업이 아닙니다.');
-            var c = await findClass({ space: bd.space }, true);
+            var other = isSpace(b.space) && b.space !== bd.space;
+            var c = other ? await boardVisit(bd, function (e, s) { return s === b.space; }) : await findClass({ space: bd.space }, true);
+            if (other && !c) fail('이 전자칠판에 연결된 수업이 아닙니다.');
             if (!c) fail('그 수업을 찾지 못했습니다.');
             c.viaBoard = true;
             return c;
@@ -1119,11 +1127,11 @@
             needUid(auth);
             var bd = await boardOf(auth);
             if (!bd) return { ok: true, board: null };
-            var c = await findClass({ space: bd.space }, false);
+            var c = b.visit ? await boardVisit(bd, function (e) { return e === String(b.visit); }) : await findClass({ space: bd.space }, false);
             if (!c) return { ok: true, board: null };
             if (/^[0-9]{6}$/.test(String(b.code || ''))) { try { await db.del(boardPairPath(String(b.code))); } catch (e) { /* 이미 지워짐 */ } }   // 연결됐으면 번호는 바로 지움
             var out = publicClass(c);
-            out.board = { space: bd.space, until: iso(bd.until) };
+            out.board = { space: c.space, until: iso(bd.until) };
             return out;
         }
         // 선생님: 전자칠판 번호 + 수업 → 그 전자칠판을 이 수업에 연결 (같은 선생님이 이미 연결한 전자칠판은 번호 없이 다른 수업으로 바꿈: b.board = 전자칠판 uid)

@@ -120,8 +120,6 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
 
         // ===== 중 2: 풀이 전 답 바꾸기 · 중 1: 끊긴 채 답하면 '연결되면 보낼게요' =====
         await lesson('t2', 1, 'action', []);
-        await B.waitForFunction(() => /^q-(gas|control|action)$/.test(document.getElementById('ev-app').dataset.screen));
-        if (await screen(B) !== 'q-action') { await B.click('.ev-choice[data-k="ok"]'); }   // 지나간 퀴즈 하나 먼저 (5b 중 1)
         await go(B, 'q-action');
         await B.click('.ev-choice[data-k="push"]').catch(async () => { await B.locator('.ev-choice').first().click(); });
         await B.waitForFunction(() => /^(q-mass|sent)$/.test(document.getElementById('ev-app').dataset.screen));
@@ -154,21 +152,10 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         // ===== 상 2: 만들기를 시작한 팀도 응답 장이 오면 답 칸 먼저 → 답하면 만들기 =====
         const C = await ctx(devices['iPhone 13'], 'C'); await enter(C, '할머니와나'); await joined(C);
         await lesson('t2', 0, 'build', []);
-        // 늦게 온 팀: 만들기 장에서는 지나간 퀴즈를 띄우지 않음 (2026-12-11), 응답 장에서 먼저
-        for (let k = 0; k < 4; k++) {
-            await C.waitForFunction(() => /^(q-|t2-build)/.test(document.getElementById('ev-app').dataset.screen));
-            if (!/^q-/.test(await screen(C))) break;
-            await C.click('.ev-choice[data-k="ok"]'); await C.waitForTimeout(600);
-        }
         await go(C, 't2-build');
         await C.click('[data-build="body"]');
         await lesson('t2', 2, 'plan-t2', []);
-        // 지나간 퀴즈는 만들기 장에서는 띄우지 않고 (2026-12-11 처음 하는 선생님 점검: 만들다 끊김) 다음 응답 장에서 먼저
-        for (let k = 0; k < 6; k++) {
-            await C.waitForFunction(() => /^(q-|t2-var)/.test(document.getElementById('ev-app').dataset.screen));
-            if (!/^q-/.test(await screen(C))) break;
-            await C.click('.ev-choice[data-k="ok"]'); await C.waitForTimeout(600);
-        }
+        // 늦게 온 팀도 지나간 퀴즈 없이 바로 그 장 (2026-12-24)
         await go(C, 't2-var');
         await shot(C, 'phone-build-answer-first.png');
         await C.waitForSelector('[data-plan-slot="1"]'); await C.waitForSelector('[data-guess]');

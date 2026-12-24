@@ -85,19 +85,21 @@
 
     // ---------- 1·2교시: 연수 코드 하나로 로켓 · 플랑크 수업까지 (2026-12-24 사용자 '그냥 하나로 하는게 좋지 않을까') ----------
     // 연수 수업을 만들 때 두 수업도 함께 만들어지고(js/lab-store.js createClass) 그 코드가 수업 문서 setup.visits 에 있음.
-    // 강사가 체험 장(설명 장 key 'tr-go-<실험>' · 'tr-go-<실험>-<단계>')을 띄우면 그 수업이 이 화면 위에 저절로 열리고, 다음 장으로 가면 접힘.
+    // 체험 장(key 'tr-go-<실험>'): 강사가 ▶ 를 한 번 더 눌러 전자칠판에 그 수업의 교사 화면을 열면(lesson.reveal) 이 화면에도 함께 열리고, 강사가 닫으면 함께 접힘
+    //  (2026-12-24 선생님 '계속 화면이 안맞는 오류가 발생해' — 예전에는 장에 도착하자마자 이 화면만 먼저 열렸음).
+    // 활동 장(key 'tr-go-<실험>-<단계>'): 전자칠판에는 할 일이 남아 있고 이 화면(전자칠판 옆 학생 화면도)은 그 단계로 바로 열림. 다음 장으로 가면 접힘.
     // 측정값 · 응답은 그 수업에 따로 모임. 새 탭이 아니라 화면 안 틀이라 팝업 막힘이 없고 연수 자리도 그대로.
-    var go = { visits: null, me: null, seat: '', key: '', on: '', seen: false, timer: 0, frames: {} }, goBox = $('tr-go'), PRESENT = /[?&]present=1(?:&|$)/.test(location.search);
+    var go = { visits: null, me: null, seat: '', key: '', on: '', seen: false, rev: false, timer: 0, frames: {} }, goBox = $('tr-go'), PRESENT = /[?&]present=1(?:&|$)/.test(location.search);
     function goExp(key) { var m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec(key || ''); return m ? { exp: m[1], step: m[2] || '' } : null; }
     // 자리를 고르지 않았거나, 로켓인데 폰이 아니면(조마다 폰 한 대) 저절로 열지 않음 — 단추로는 열 수 있음
-    function goAuto(exp) { return !!go.me && (!window.ClassCloud.EXPS[exp].team || (window.LabUI && LabUI.device().kind === 'phone')); }
+    function goAuto(exp) { return (!!go.me || PRESENT) && (!window.ClassCloud.EXPS[exp].team || (window.LabUI && LabUI.device().kind === 'phone')); }
     function goOpen(exp, step) {
         goMe();
-        var v = go.visits && go.visits[exp], e = v && window.ClassCloud.expInfo(exp); if (!e || !go.me) return;
+        var v = go.visits && go.visits[exp], e = v && window.ClassCloud.expInfo(exp); if (!e || (!go.me && !PRESENT)) return;
         var f = go.frames[exp];
         if (!f) {
             // 조 · 번호는 연수에서 고른 그대로 (다시 묻지 않음)
-            if (!e.team) try { localStorage.setItem('class-share:me:' + v.c, JSON.stringify({ c: v.c, jo: go.me.jo, num: go.me.num })); } catch (x) { /* 저장 못 하면 그 화면에서 고름 */ }
+            if (!e.team && !PRESENT) try { localStorage.setItem('class-share:me:' + v.c, JSON.stringify({ c: v.c, jo: go.me.jo, num: go.me.num })); } catch (x) { /* 저장 못 하면 그 화면에서 고름 */ }
             f = go.frames[exp] = document.createElement('iframe');
             f.title = e.name; f.allow = 'camera; microphone; accelerometer; gyroscope; magnetometer; bluetooth; serial; fullscreen; screen-wake-lock';
             f.addEventListener('load', function () {
@@ -108,23 +110,38 @@
                 }, true); } catch (x) { /* 무시 */ }
             });
             var dev = new URLSearchParams(location.search).get('device');
-            f.src = '../' + e.page + '?c=' + encodeURIComponent(v.c) + '&s=' + encodeURIComponent(v.s) + (e.team ? '&team=' + encodeURIComponent(go.me.jo + '조') : '') + (dev ? '&device=' + encodeURIComponent(dev) : '');
+            f.src = '../' + e.page + '?c=' + encodeURIComponent(v.c) + '&s=' + encodeURIComponent(v.s) + (e.team ? '&team=' + encodeURIComponent(go.me.jo + '조') : '') + (dev ? '&device=' + encodeURIComponent(dev) : '') + (PRESENT ? '&present=1' : '');
             goBox.appendChild(f);
         }
         Object.keys(go.frames).forEach(function (k) { go.frames[k].hidden = k !== exp; });
         $('tr-go-name').textContent = e.icon + ' ' + e.name;
         go.on = exp; goBox.hidden = false; document.documentElement.classList.add('tr-go-on');
+        goHold(f, step);
         if (step) goStep(f, step);
     }
+    // '변인을 정해야' 장(4. 과정으로 바로 여는 장)에서만 변인 카드를 골라야 다음 단계로 (js/report-ai.js holdVars)
+    function goHold(f, step) { try { f.contentDocument.documentElement.classList.toggle('rai-hold-vars', step === 'procedure'); } catch (e) { /* 여는 중 */ } }
     // 그 수업의 단계로 옮김 (강사가 아직 열지 않은 단계면 열릴 때까지 1분 기다림)
     function goStep(f, step) {
         var t0 = Date.now();
         clearInterval(go.timer);
         go.timer = setInterval(function () {
             var b = null; try { b = f.contentDocument.querySelector('nav.steps button[data-step="' + step + '"]'); } catch (e) { /* 여는 중 */ }
+            if (b) goHold(f, step);
             if (b && b.getAttribute('aria-selected') !== 'true' && !b.classList.contains('cs-locked')) b.click();
-            if ((b && b.getAttribute('aria-selected') === 'true') || Date.now() - t0 > 60000) clearInterval(go.timer);
+            var on = b && b.getAttribute('aria-selected') === 'true';
+            if (on) goScroll(f, step);
+            if (on || Date.now() - t0 > 60000) clearInterval(go.timer);
         }, 400);
+    }
+    // 할 일이 첫 화면에 보이게: 과정 = 변인 카드, 결론 = 보고서 AI (긴 단계의 아래쪽에 있음)
+    function goScroll(f, step) {
+        try {
+            var w = f.contentWindow, p = w.document.querySelector('.step-panel[data-step="' + step + '"]');
+            var el = p && p.querySelector(step === 'conclusion' ? '#rai-tabs' : '[data-rai-slot="design"]'); if (!el) return;
+            var nav = w.document.querySelector('nav.steps'), top = nav && w.getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0;
+            w.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + w.scrollY - top - 12));
+        } catch (e) { /* 무시 */ }
     }
     // 지금 내 자리. 조 · 번호를 바꿨으면 옛 자리로 연 화면은 버리고 다음에 새로 엶
     function goMe() {
@@ -139,14 +156,14 @@
         goMe();
         document.querySelectorAll('.tr-enter').forEach(function (b) { b.hidden = !(go.visits && go.visits[b.dataset.exp]); b.disabled = !go.me; });
         document.querySelectorAll('form.tr-join').forEach(function (f) { f.hidden = !!(go.visits && go.visits[f.dataset.exp]); });
-        if (PRESENT) return;   // 전자칠판 옆 학생 화면은 단추만 같게, 수업은 열지 않음
         // 강사가 설명 장을 닫은 동안(로켓 · 플랑크 수업의 발표 보기로 간 때)은 그대로 둠
         if (lesson && lesson.on) {
-            var was = go.key; go.key = lesson.key || '';
-            if (was !== go.key) { go.seen = false; if (!goExp(go.key) && go.on) goClose(); }
+            var was = go.key, rev = go.rev; go.key = lesson.key || ''; go.rev = !!lesson.reveal;
+            if (was !== go.key) { go.seen = false; if (go.on) goClose(); }
+            else if (rev !== go.rev && goExp(go.key) && !goExp(go.key).step) { go.seen = false; if (rev && go.on) goClose(); }   // 강사가 교사 화면을 열거나 닫음
         }
         var g = goExp(go.key);
-        if (g && !go.seen && go.visits && go.visits[g.exp] && goAuto(g.exp)) { go.seen = true; goOpen(g.exp, g.step); }
+        if (g && (g.step || go.rev) && !go.seen && go.visits && go.visits[g.exp] && goAuto(g.exp)) { go.seen = true; goOpen(g.exp, g.step); }
     }
     document.querySelectorAll('.tr-enter').forEach(function (b) { b.addEventListener('click', function () { goOpen(b.dataset.exp); }); });
     $('tr-go-close').addEventListener('click', goClose);

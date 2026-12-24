@@ -72,6 +72,16 @@ html.cs-blank { overflow: hidden; }
 html.cs-blank body > :not(.cs-look-band) { visibility: hidden !important; }
 html.cs-blank .cs-look-band { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; gap: .4em; padding: var(--sp-4);
     font-size: clamp(1.6rem, 6vw, 3rem); background: var(--c-bg); color: var(--c-text); border: 0; }
+/* 🪑 조·번호를 고르기 전: 고르는 화면만 (js/class-share.js chooseOnly, 2026-12-24) */
+.cs-ask { margin: 0; font-size: var(--fs-h2); font-weight: 700; }
+html.cs-choose { overflow: hidden; }
+html.cs-choose body > * { visibility: hidden !important; }
+html.cs-choose .cs-bar { visibility: visible !important; position: fixed; inset: 0; z-index: 10000; margin: 0; padding: var(--sp-4); border: 0; border-radius: 0; box-shadow: none; background: var(--c-bg); overflow: auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: var(--sp-4); text-align: center; }
+html.cs-choose .cs-bar .cs-row { justify-content: center; gap: var(--sp-3); margin: 0; }
+html.cs-choose .cs-bar .cs-row label { font-size: 1.15rem; font-weight: 700; }
+html.cs-choose .cs-bar .cs-in, html.cs-choose .cs-bar .cs-btn { min-height: 56px; font-size: 1.15rem; }
+html.cs-choose .cs-bar .cs-btn { flex: 1 1 100%; justify-content: center; }
 html.cs-look { scroll-padding-top: calc(var(--cs-cover-h, 0px) + 12px); }
 [data-lesson-answer].cs-ans-hide { visibility: hidden; position: relative; min-height: 3.2em; }
 [data-lesson-answer].cs-ans-hide::after { content: '🔒 선생님 설명 뒤에 열려요'; visibility: visible; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;

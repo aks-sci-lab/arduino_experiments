@@ -77,8 +77,7 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
 
         // ---- ② 1차시 '두 가지를 함께 바꾸면?' (2026-12-11 변인 통제 퀴즈는 계획 앞 따로 한 장) ----
         await toSlide(T, /두 가지를 함께 바꾸면/);
-        // (가상 수업 5차 중 3: 풀이가 열린 채 넘어간 gas 퀴즈를 먼저 한 번)
-        for (const P of [A, B]) { await go(P, 'q-gas'); await P.click('.ev-choice[data-k="ok"]'); }
+        // 앞의 gas 퀴즈에 답하지 않았어도 바로 이 물음 (2026-12-24)
         for (const P of [A, B]) await go(P, 'q-control');
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px');
         for (const P of [A, B]) { await P.click('.ev-choice[data-k="ok"]'); await go(P, 'sent'); }

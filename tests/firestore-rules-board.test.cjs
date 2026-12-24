@@ -107,6 +107,30 @@ test('규칙: 전자칠판 연결 — 번호 + 주인 승인, 그 수업 하나,
         assert.equal((await B1({ action: 'boardMine' })).board, null, '끊은 뒤 칠판은 빈 화면');
         assert.equal((await B1({ action: 'classStatus', space: c2.space })).ok, false);
 
+        // 연수 수업에 연결하면 함께 만든 로켓 · 플랑크 수업도 봄 (2026-12-24), 그 밖의 수업 · 남의 수업은 여전히 막힘
+        const tr = await T1({ action: 'createClass', ban: 1, nStudents: 4, groupSize: 2, exp: 'training' });
+        assert.equal(tr.ok, true, tr.error);
+        const sp = e => tr.also.filter(x => x.exp === e)[0].space, p4 = await B1({ action: 'boardStart' });
+        assert.equal((await T1({ action: 'boardLink', space: tr.space, code: p4.code })).ok, true);
+        assert.equal((await B1({ action: 'boardMine' })).space, tr.space);
+        for (const e of ['planck', 'rocket']) {
+            assert.equal((await B1({ action: 'boardMine', visit: e })).space, sp(e), e);
+            assert.equal((await B1({ action: 'classStatus', space: sp(e) })).ok, true, e + ' 진행 읽음');
+            assert.equal((await B1({ action: 'classStage', space: sp(e), stage: 2 })).ok, true, e + ' 단계 열기');
+        }
+        const lv = await B1({ action: 'classLesson', space: sp('planck'), lesson: { on: true, stage: 'purpose', i: 0, key: 'pk-look' } });
+        assert.equal(lv.ok, true, lv.error);
+        assert.equal((await B1({ action: 'boardMine', visit: 'malus' })).board, null, '함께 만들지 않은 실험');
+        assert.equal((await B1({ action: 'classStatus', space: c2.space })).ok, false);
+        await RUT.assertFails(F('b1').collection('labClasses/' + c2.space + '/progress').get(), '같은 선생님의 다른 수업');
+        await RUT.assertFails(F('b1').doc('labClasses/' + sp('planck')).update({ setup: { a: 1 } }), '설정은 주인만');
+        await RUT.assertFails(F('b1').doc('labClasses/' + sp('planck')).delete(), '지우기 불가');
+        // 다른 선생님의 수업을 '함께 만든 수업'으로 적어 넣어도 그 수업은 못 봄
+        await env.withSecurityRulesDisabled(async a => { await a.firestore().doc('labClasses/' + tr.space).update({ setup: { visits: { planck: { c: o.classCode, s: o.space } } } }); });
+        await RUT.assertFails(F('b1').collection('labClasses/' + o.space + '/progress').get(), '남의 수업 진행');
+        await RUT.assertFails(F('b1').doc('labClasses/' + o.space).update({ stage: 2 }), '남의 수업 단계');
+        assert.equal((await T1({ action: 'boardEnd', board: 'b1' })).ok, true);
+
         // 시간 지난 연결은 막힘 (규칙의 until)
         const p2 = await B2({ action: 'boardStart' });
         await env.withSecurityRulesDisabled(async a => { await a.firestore().doc('labBoards/b2').set({ owner: 't1', space: c.space, code: p2.code, until: new Date(Date.now() - 60000), createdAt: new Date(), expireAt: new Date(Date.now() + 86400000) }); });

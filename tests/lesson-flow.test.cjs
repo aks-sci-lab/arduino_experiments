@@ -203,3 +203,23 @@ test('② 잠긴 단계: 칸 번호(5-1)로 말해도 그 단계 · ⑧ 옆 학�
     assert.match(by(LF.judge(base({ students: [L(true)], side: S(false) })), 'side').text, /QR 이 있는데 옆 학생 화면에는 없어요/);
     assert.equal(by(LF.judge(base({ students: [L(true)], side: S(true) })), 'side').ok, true);
 });
+
+// ⑩ 체험 수업 (2026-12-24 선생님 '교사용 전자칠판 화면은 안가져온거같아'): 전자칠판과 학생 화면에 '눈에 보이는 수업'이 같은지
+test('체험 수업: 전자칠판에 교사 화면이 없거나 학생 화면만 먼저 열리면 걸림, 함께 열리면 통과', () => {
+    const LF = require('../js/lesson-flow.js');
+    const visits = { rocket: { name: '로켓', team: true }, planck: { name: '플랑크', team: false } };
+    const run = (key, board, lap, ph, side) => LF.judge({ slide: { title: '장', key }, stage: 'p1', open: ['p1'], steps: [], dup: -1, visits, board: Object.assign({ scale: 1, title: '장' }, board), side: side || null,
+        students: [{ dev: 'laptop', ready: true, step: 'p1', visit: lap }, { dev: 'phone', ready: true, step: 'p1', visit: ph }] }).find(r => r.id === 'visit');
+    const pk = { exp: 'planck', step: 'purpose', blank: false }, pc = { exp: 'planck', step: 'conclusion', blank: false };
+    assert.equal(run('tr-go-planck', { visitBtn: true }, null, null).ok, true, '열기 전: 모두 연수 화면');
+    assert.equal(run('tr-go-planck', { visitBtn: true }, pk, pk).ok, false, '학생 화면만 먼저 열림 (2026-12-24 의 문제)');
+    assert.match(run('tr-go-planck', {}, null, null).text, /여는 단추가 없어요/);
+    assert.equal(run('tr-go-planck', { visit: { exp: 'planck' } }, pk, pk).ok, true, '함께 열림');
+    assert.equal(run('tr-go-planck', { visit: { exp: 'planck' } }, null, pk).ok, false, '노트북이 안 따라옴');
+    assert.equal(run('tr-go-rocket', { visit: { exp: 'rocket' } }, null, { exp: 'rocket', step: '' }).ok, true, '팀 수업은 폰만');
+    assert.equal(run('tr-go-planck-conclusion', { visitBtn: true }, pc, pc, { dev: 'side', ready: true, visit: pc }).ok, true);
+    assert.equal(run('tr-go-planck-conclusion', { visitBtn: true }, pc, pc, { dev: 'side', ready: true, visit: null }).ok, false, '옆 학생 화면이 다름');
+    assert.equal(run('tr-go-planck-conclusion', { visitBtn: true }, pc, Object.assign({}, pc, { blank: true })).ok, false, '할 일이 있는데 비어 있음');
+    assert.equal(run('my-tr-ai', {}, pc, null).ok, false, '체험이 끝났는데 남아 있음');
+    assert.equal(LF.judge({ slide: { title: '장' }, stage: 'p1', open: ['p1'], steps: [], dup: -1, board: {}, students: [] }).some(r => r.id === 'visit'), false, '함께 만든 수업이 없는 실험은 이 규칙이 없음');
+});

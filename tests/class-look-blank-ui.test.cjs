@@ -1,5 +1,5 @@
 // 👀 앞 화면을 보는 장에서는 학생 화면을 비움 (2026-12-23 선생님 '앞을 보라고 할때는 화면에 아무것도 표시 안되게') — Playwright, 가짜 저장소
-//  조·번호를 고르기 전에는 고를 수 있게 띠만 → 고르면 비움 · 눌러도 뒤 화면에 닿지 않음 · ✍️ 내 화면 장이면 쓰던 글까지 그대로 돌아옴
+//  조·번호를 고르기 전에는 고르는 화면(class-choose-first-ui) → 고르면 비움 · 눌러도 뒤 화면에 닿지 않음 · ✍️ 내 화면 장이면 쓰던 글까지 그대로 돌아옴
 //  · 설명을 닫거나 수업을 마치면 돌아옴 · 발표 보기 옆 학생 화면도 같음
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -54,7 +54,7 @@ for (const [exp, page, say] of [['planck', 'planck-led', '앞 화면을 봐요']
                 const { page: p, errors } = await newPage(browser, app, opt);
                 await lesson('look');
                 await p.goto(ORIGIN + '/projects/' + page + '.html?c=' + cls.classCode + '&s=' + cls.space);
-                await p.waitForSelector('.cs-look-band:not([hidden])', { timeout: 15000 });
+                await p.waitForSelector('.cs-look-band:not([hidden])', { state: 'attached', timeout: 15000 });
                 assert.equal(await p.evaluate(() => document.documentElement.classList.contains('cs-blank')), false, dev + ': 조·번호를 고르기 전에는 비우지 않음');
                 await p.selectOption('#cs-cjo', '1'); await p.selectOption('#cs-cnum', '1'); await p.click('#cs-cjoin');
                 await blank(p, true);

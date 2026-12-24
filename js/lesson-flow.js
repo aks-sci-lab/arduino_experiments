@@ -1,7 +1,7 @@
 /* 🔍 수업 흐름 점검 (projects/lesson-flow.html, 2026-12-21 선생님 "웹페이지에 봇을 만들어서 확인하는 건 어때",
    "수업을 구성하면서 내가 예상하지 못한 진행상 오류(교사와 학생의 화면이 다르거나 학생이 보는 화면의 진행 순서가 매끄럽지 않거나)")
    - 📺 전자칠판(개발자 모드 발표 보기)에서 ▶ 를 하나씩 누르고, 누를 때마다 💻 학생 노트북 · 📱 학생 폰(진짜 학생 페이지)을 함께 읽어 규칙으로 점검
-   - 규칙 (AI 아님 · 돈 들지 않음): 같은 단계 · 잠긴 단계 · 응답 칸 · 글 넘침 · 앞 장과 이어짐 · 폰 스크롤 · 앞을 볼 때 · 옆 학생 화면 — 아래 judge()
+   - 규칙 (AI 아님 · 돈 들지 않음): 같은 단계 · 잠긴 단계 · 응답 칸 · 글 넘침 · 앞 장과 이어짐 · 폰 스크롤 · 앞을 볼 때 · 옆 학생 화면 · 체험 수업 — 아래 judge()
    - 화면 맞춤 (2026-12-23 선생님 '여전히 안맞아', '이런 문제가 발생하지 않게 원인을 찾고 검증 수단을 만들어'): 단계 이름이나 칸이 '있는지'가 아니라
      학생 화면에 '눈에 보이는 것'(facts)을 읽어 전자칠판 장과 견줌. 전자칠판 옆 학생 화면(발표 보기 ⇔ 나란히)도 진짜 학생 화면과 같은지 봄.
      모든 실험 · 모든 장을 PR 자동 시험이 같은 규칙으로 돌림 (tools/lesson-match.cjs, tests/lesson-match-*-ui.test.cjs, 약속은 docs/ui-rules.md '화면 맞춤')
@@ -178,7 +178,31 @@
         out.push(lost.length ? { id: 'place', name: '말하는 자리', ok: false, text: '이 장이 말하는 자리가 ' + devs(lost) + '에서 ' + (lost[0].at.shown ? '화면 아래에 있어 내려야 보여요.' : '안 보여요 (잠긴 단계이거나 다른 작은 탭).'),
             fix: '이 장을 그 자리가 있는 단계로 옮기세요. 단계가 맞다면 학생 페이지의 자리 표시(data-lesson-at)를 확인하세요.' }
             : { id: 'place', name: '말하는 자리', ok: true, text: pl.length && st.mode === 'phone' ? '이 장이 말하는 자리가 학생 노트북 첫 화면에 보여요' : '자리를 정해 둔 장이 아님' });
+        // ⑩ 체험 수업 (2026-12-24 선생님 '교사용 전자칠판 화면은 안가져온거같아' · '계속 화면이 안맞는 오류가 발생해'):
+        //    함께 만든 다른 수업(교사 연수의 로켓 · 플랑크)을 체험하는 장이면 전자칠판 · 학생 화면에 '눈에 보이는 수업'이 같아야 함. 그 수업이 없는 실험은 이 규칙이 없음
+        if (st.visits) out.push(judgeVisit(st, S));
         return out;
+    }
+    /* key 'tr-go-<실험>' = ▶ 를 한 번 더 누르면 전자칠판(교사 화면)과 학생 화면에 함께 열림, 'tr-go-<실험>-<단계>' = 학생 화면만 그 단계로 바로 열리고 전자칠판에는 할 일이 남음(▶ 로 크게 볼 수 있음).
+       st.visits = { 실험: { name, team(팀으로 들어가는 수업 = 폰만 열림) } }, board.visit = 전자칠판에 열린 수업 { exp } 또는 null, board.visitBtn = 여는 단추가 있는지,
+       학생 · 옆 학생 화면의 visit = 위에 열린 수업 { exp, step, blank } 또는 null */
+    function visitKey(key) { var m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec(key || ''); return m ? { exp: m[1], step: m[2] || '' } : null; }
+    function judgeVisit(st, S) {
+        var want = visitKey((st.slide || {}).key), b = st.board || {}, bv = b.visit || null, bad = [];
+        var nm = function (e) { return e ? '‘' + ((st.visits[e] || {}).name || e) + '’ 수업' : '원래 수업 화면'; };
+        if (want && !st.visits[want.exp]) bad.push('이 장이 여는 수업(' + want.exp + ')이 함께 만들어지지 않았어요');
+        if (want && !bv && !b.visitBtn) bad.push('전자칠판에 ' + nm(want.exp) + '의 교사 화면을 여는 단추가 없어요');
+        if (bv && (!want || bv.exp !== want.exp)) bad.push('전자칠판에는 ' + nm(bv.exp) + '의 교사 화면이 떠 있어요');
+        var open = want && (want.step || bv) ? want.exp : '';
+        S.concat(st.side && !bv ? [st.side] : []).forEach(function (s) {   // 교사 화면이 떠 있으면 옆 학생 화면은 그 뒤에 가려져 안 보임
+            if (!s || !s.ready) return;
+            var should = open && !((st.visits[open] || {}).team && s.dev !== 'phone') ? open : '', got = s.visit ? s.visit.exp : '';
+            if (got !== should) bad.push(devName(s.dev) + '에는 ' + nm(got) + '이 보여요 (전자칠판과 맞는 것은 ' + nm(should) + ')');
+            else if (should && want.step && s.visit.step !== want.step) bad.push(devName(s.dev) + '이 ' + nm(got) + '의 할 일 단계(' + want.step + ')에 있지 않아요');
+            else if (should && want.step && s.visit.blank) bad.push(devName(s.dev) + '에서 할 일이 있는 장인데 ' + nm(got) + '이 비어 있어요');
+        });
+        return bad.length ? { id: 'visit', name: '체험 수업', ok: false, text: bad.join(' · ') + '.', fix: SITE_FIX }
+            : { id: 'visit', name: '체험 수업', ok: true, text: want ? (bv ? '전자칠판과 학생 화면에 ' + nm(want.exp) + '이 함께 열려 있어요' : want.step ? '학생 화면이 ' + nm(want.exp) + '의 할 일 단계예요' : '▶ 를 한 번 더 누르면 ' + nm(want.exp) + '이 함께 열려요') : '체험 장 아님' };
     }
     // 같은 장을 여러 번 본 결과(물음 → 풀이)를 하나로: 같은 id 가 한 번이라도 걸리면 걸림
     function merge(a, b) {
@@ -189,7 +213,7 @@
     var LONG_PAGES = 1.5;   // 폰 화면 길이가 이 배수를 넘으면 '참고'
     // 수업 자료(장)를 고쳐서는 풀리지 않는 걸림 — 사이트 코드가 화면을 맞추지 못한 것
     var SITE_FIX = '수업 자료를 고쳐서 풀리는 문제가 아니에요. 사이트가 화면을 맞추지 못한 것이니 이 화면을 찍어 알려 주세요.';
-    var api = { judge: judge, onStep: onStep, merge: merge, stepMentions: stepMentions, dupAsks: dupAsks, textLen: textLen, plain: plain, sameText: sameText, sideDiff: sideDiff, MAX_TEXT: MAX_TEXT, MIN_SCALE: MIN_SCALE };
+    var api = { judge: judge, visitKey: visitKey, onStep: onStep, merge: merge, stepMentions: stepMentions, dupAsks: dupAsks, textLen: textLen, plain: plain, sameText: sameText, sideDiff: sideDiff, MAX_TEXT: MAX_TEXT, MIN_SCALE: MIN_SCALE };
     if (!root || !root.document || !root.document.getElementById('lfApp')) return api;
 
     // ================= 화면 (projects/lesson-flow.html) =================
@@ -316,7 +340,7 @@
         return Promise.all((Store.demo.classes(CC) || []).filter(function (d) { return (CC.EXPS[exp].visits || []).indexOf(d.exp) >= 0; }).map(function (d) {
             var key = 'class-share:me:' + d.code, space = ('cdemo' + d.exp + '000000000000000000000000').slice(0, 24);
             try { st.visitSeats.push([key, localStorage.getItem(key)]); localStorage.removeItem(key); } catch (e) { /* 무시 */ }
-            return CC.EXPS[d.exp].team ? CC.teamRelease(space, 1) : CC.classStage(space, CC.STAGE_ALL);
+            return CC.EXPS[d.exp].team ? CC.teamRelease(space, 1) : null;   // 단계는 전자칠판이 염 (js/class-teacher.js)
         })).then(null, function () { /* 못 열어도 점검은 그대로 */ });
     }
     // 학생 화면 위에 열린 다른 수업의 틀 (없으면 null)
@@ -404,7 +428,7 @@
         var F = dev === 'side' ? sideFrame() : frame(id);
         if (!F) return { dev: dev, ready: false };
         var d = F.d, w = F.w, L0 = cdoc && cdoc.lesson, app = d.getElementById('ev-app'), f = facts(w);
-        var more = function (o) { o.band = f.band; o.quiet = f.quiet; o.seen = f.seen; o.tabs = f.tabs; o.hid = f.hid; o.own = f.own; o.screen = f.screen; o.blanks = f.blanks; o.qr = f.own || d.documentElement.classList.contains('cs-blank') ? null : f.qr; return o; };
+        var more = function (o) { o.band = f.band; o.quiet = f.quiet; o.seen = f.seen; o.tabs = f.tabs; o.hid = f.hid; o.own = f.own; o.screen = f.screen; o.blanks = f.blanks; o.visit = visitIn(d, cdoc); o.qr = f.own || d.documentElement.classList.contains('cs-blank') ? null : f.qr; return o; };
         if (app) {   // 행사형(필름통 로켓): 단계 단추 대신 한 화면씩 — 🔒 기다리는 화면이면 이 단계가 아님
             var scr = app.getAttribute('data-screen') || '';
             return more({ dev: dev, ready: !!scr && scr !== 'enter', step: scr === 'locked' ? 'locked' : (L0 && L0.stage) || '', hscroll: Math.max(0, d.documentElement.scrollWidth - w.innerWidth), resp: null, respNA: true, answerHidden: [], hasKey: null });
@@ -438,25 +462,42 @@
             answerHidden: hidden, hasKey: sk ? !!d.querySelector('[data-lesson-answer="' + sk + '"]') : null
         });
     }
+    // 학생 화면 위에 열려 '눈에 보이는' 다른 수업 (js/training.js goOpen) → { exp, step, blank } 또는 null
+    function visitIn(d, cdoc) {
+        var f = d.querySelector('#tr-go:not([hidden]) iframe:not([hidden])'), vs = (cdoc && cdoc.setup && cdoc.setup.visits) || {}; if (!f) return null;
+        var c = ''; try { c = new URL(f.src).searchParams.get('c') || ''; } catch (e) { /* 무시 */ }
+        var o = { exp: Object.keys(vs).filter(function (k) { return String(vs[k].c) === c; })[0] || '?', step: '', blank: false };
+        try { var x = f.contentDocument, b = x.querySelector('nav.steps button[data-step][aria-selected="true"]'); o.step = b ? b.getAttribute('data-step') : ''; o.blank = x.documentElement.classList.contains('cs-blank'); } catch (e) { /* 여는 중 */ }
+        return o;
+    }
+    // 이 수업이 함께 만든 수업들 (없으면 null → 규칙 ⑩ 를 보지 않음)
+    function visitList() {
+        var l = CC.EXPS[exp].visits; if (!l) return null;
+        var o = {}; l.forEach(function (k) { var e = CC.expInfo(k); o[k] = { name: e ? e.name : k, team: !!CC.EXPS[k].team }; }); return o;
+    }
     // 전자칠판 옆 학생 화면: 발표 보기(⇔ 나란히) 안의 틀 — 설명만(⬜) 보기면 없음
     function sideFrame() {
         var B = frame('lfBoard'); if (!B) return null;
         try { var f = B.d.getElementById('presentFrame'), w = f && f.getClientRects().length ? f.contentWindow : null, d = w && w.document; return d && d.body && /present=1/.test(w.location.search) ? { w: w, d: d } : null; } catch (e) { return null; }
     }
     function sideState(cdoc) { return sideFrame() ? student('side', 'side', cdoc) : null; }
+    function boardVisit(B) {
+        var f = B.d.querySelector('#ctVisit:not([hidden]) iframe'); if (!f) return null;
+        try { return { exp: new URL(f.src).searchParams.get('visit') || '?' }; } catch (e) { return { exp: '?' }; }
+    }
     function boardState() {
         var B = frame('lfBoard'); if (!B) return {};
         var box = B.d.getElementById('pSlides'), v = box ? parseFloat(B.w.getComputedStyle(box).getPropertyValue('--ls-scale')) : NaN;
         var t = box && box.getClientRects().length ? box.querySelector('.ls-slide .ls-title') : null;
         // 응답 장에 모인 답 수: 답이 모이면 전자칠판이 그 목록까지 넣느라 글자를 더 줄임 — 그것은 장에 쓴 글의 길이가 아님
         var nb = box ? box.querySelector('.ls-resp .ls-rnote b') : null, got = nb ? parseInt(nb.textContent, 10) || 0 : 0;
-        return { scale: isFinite(v) ? v : 1, title: t ? plain(t.innerHTML) : '', answers: got };
+        return { scale: isFinite(v) ? v : 1, title: t ? plain(t.innerHTML) : '', answers: got, visit: boardVisit(B), visitBtn: !!B.d.querySelector('#pSlides .ct-visit-open') };
     }
     // 학생 화면 하나의 눈에 보이는 상태를 한 줄로 (수업에 들어왔는지 · 단계 · 맨 위 안내 · 비었는지 · 답 칸과 물음 · 작은 탭 · 가려진 답 · 행사형 화면 이름)
     //  '없음'은 모두 같은 값으로 적음: 답 칸을 한 번 띄웠던 화면(칸이 문서에 남아 있음)과 새로 연 화면(칸이 아예 없음)은 눈에는 같은 화면
     function sigKey(s) {
         var card = !!(s.resp && s.resp.shown);
-        return JSON.stringify([!!s.ready, s.step || '', s.band || '', !!s.quiet, card, (card && s.resp.q) || '', (s.tabs || []).join('|'), (s.hid || []).slice().sort().join('|'), s.screen || '']);
+        return JSON.stringify([!!s.ready, s.step || '', s.band || '', !!s.quiet, card, (card && s.resp.q) || '', (s.tabs || []).join('|'), (s.hid || []).slice().sort().join('|'), s.screen || '', s.visit ? s.visit.exp + '-' + s.visit.step + (s.visit.blank ? '-blank' : '') : '']);
     }
     /* 지금 새로 들어온(또는 새로 고침한) 학생 화면이, 계속 따라온 학생 화면과 같은 화면이 되는지 — 같은 주소를 화면 밖 틀에 새로 열어 읽음.
        점검 중인 학생 화면은 건드리지 않음 (그 화면을 새로 고쳐서 달라지면 그 뒤 장들이 줄줄이 걸려 보이기 때문).
@@ -489,7 +530,7 @@
        화면이 따라오는 데는 시간이 조금 걸림 → 때를 타는 규칙(SYNC)에 걸려 있으면 풀릴 때까지 다시 읽고, 끝까지(많아야 3초 · st.capMs) 걸려 있을 때만 걸림으로 봄.
        그래야 느린 기기 · 자동 시험에서 '아직 덜 따라온 화면'을 어긋남으로 잘못 잡지 않고, 걸림은 늘 '기다려도 안 맞는 화면'을 뜻함.
        st.known = { 장 번호(0부터): { 규칙 id: true } } (자동 시험이 넣어 줌 — 이미 기록해 둔 걸림)은 기다리지 않고 바로 읽음 */
-    var SYNC = { same: 1, resp: 1, link: 1, look: 1, side: 1, place: 1 };
+    var SYNC = { same: 1, resp: 1, link: 1, look: 1, side: 1, place: 1, visit: 1 };
     function snapshot(maxMs) {
         var cap = maxMs > 0 ? maxMs : (st.capMs > 0 ? st.capMs : 3000);
         return classDoc().then(function (c) {
@@ -521,13 +562,19 @@
         st.reveal = !!(sn.L && sn.L.reveal);   // 물음 장에서 ▶ 한 번 더 = 풀이 열기 (같은 장)
         // 앞 장으로 되돌아온 장은 판정하지 않음 (학생 화면은 수업에서도 뒤 단계에 남을 수 있음) — 앞으로 넘길 때 본 결과가 그 장의 결과
         if (sn.idx < st.far) return;
+        // 체험 장을 떠났는데 그동안 전자칠판에 교사 화면이 한 번도 안 열렸으면 그 장의 걸림 (▶ 를 눌러도 안 열린 것)
+        var pv = sn.idx > st.far && st.slides[st.far] && visitKey(st.slides[st.far].slide.key);
+        if (pv && st.res[st.far] && !st.log.some(function (g) { return g.k === st.far && g.visit; })) {
+            var miss = { id: 'visit', name: '체험 수업', ok: false, text: '▶ 를 눌러 넘기는 동안 전자칠판에 교사 화면이 열리지 않았어요.', fix: SITE_FIX };
+            st.res[st.far] = merge(st.res[st.far], [miss]);
+        }
         st.far = sn.idx;
         var ph = (sn.S || []).filter(function (x) { return x.dev === 'phone' && x.ready && x.pages > 0; })[0];
         if (ph) st.pages[sn.idx] = Math.max(st.pages[sn.idx] || 0, ph.pages);
         var r = judgeSnap(sn);
         st.res[sn.idx] = merge(st.res[sn.idx], r);
         // 걸음마다 읽은 것 (시험 · 도구 tools/lesson-match.cjs 가 봄): 장 · 풀이 · 전자칠판 종류 · 화면들 · 이 걸음에서 걸린 규칙 · 누른 뒤 화면이 맞춰지기까지 걸린 시간
-        st.log.push({ k: sn.idx, reveal: !!sn.L.reveal, mode: sn.L.mode === 'phone' ? 'phone' : 'look', resp: !!sn.L.q, lookBlank: lookBlank(sn), ms: st.pressAt ? Date.now() - st.pressAt : null, side: sn.side || null, students: sn.S, bad: r.filter(function (c) { return !c.ok; }).map(function (c) { return { id: c.id, text: c.text }; }) });
+        st.log.push({ k: sn.idx, visit: (sn.board && sn.board.visit) || null, reveal: !!sn.L.reveal, mode: sn.L.mode === 'phone' ? 'phone' : 'look', resp: !!sn.L.q, lookBlank: lookBlank(sn), ms: st.pressAt ? Date.now() - st.pressAt : null, side: sn.side || null, students: sn.S, bad: r.filter(function (c) { return !c.ok; }).map(function (c) { return { id: c.id, text: c.text }; }) });
         st.pressAt = 0;
     }
     // 앞을 볼 때 화면을 비우는 사이트인지 (학생 화면 · 옆 학생 화면 가운데 하나라도 그 스타일을 가졌으면)
@@ -537,7 +584,7 @@
         var x = st.slides[sn.idx];
         return judge({
             slide: x.slide, stage: x.gate, open: sn.open, steps: st.steps, resp: !!sn.L.q, reveal: !!sn.L.reveal, openKeys: sn.c.lessonOpen || [],
-            on: !!sn.L.on, mode: sn.L.mode === 'phone' ? 'phone' : 'look', q: sn.L.q || null, lookBlank: lookBlank(sn),
+            visits: visitList(), on: !!sn.L.on, mode: sn.L.mode === 'phone' ? 'phone' : 'look', q: sn.L.q || null, lookBlank: lookBlank(sn),
             board: sn.board || boardState(), dup: x.dup, dupTitle: x.dup >= 0 ? st.slides[x.dup].slide.title : '', students: sn.S, side: sn.side || null
         });
     }
@@ -568,24 +615,24 @@
         B.d.body.dispatchEvent(ev);
     }
     function sig(c) { var L = (c && c.lesson) || {}; return [c && c.stage, L.on, L.stage, L.i, L.reveal].join('|'); }
-    /* 학생처럼 하기. 변인 카드는 일부러 채우지 않음 (2026-12-24): 예전에는 점검 학생이 대신 채워서, 안 채운 조의 노트북만 4. 과정에 멈추는 것을 못 봤음.
-       안 채운 채로도 노트북은 전자칠판을 따라가고(js/report-ai.js classLed) 한 줄 알림만 떠야 함 → 멈추면 '같은 단계'에 걸림 */
-    function studentWork() {
-        // 행사형(필름통 로켓): 물음 화면(처음 생각 · 생각 퀴즈 · 다시 풀기)이면 첫 답을 고름. 답하지 않은 팀에게는 지나간 퀴즈가 다음 응답 장 앞에 끼어들어(js/film-rocket.js missedQuiz)
-        //  전자칠판 옆 학생 화면(답을 다 낸 팀이 보는 화면)과 달라지기 때문 — 장에 도착했을 때의 화면은 답하기 전에 이미 읽었음
-        var Ph = st.team ? frame('lfPhone') : null, app = Ph && Ph.d.getElementById('ev-app');
-        if (app && /^(q-|think-all$|end-(force|bubble|pressure)$)/.test(app.getAttribute('data-screen') || '')) {
-            var box = app.querySelector('.ev-choices');
-            var ch = box && !box.querySelector('.ev-choice.on, .ev-choice.ok, .ev-choice.no') ? box.querySelector('.ev-choice[data-k]:not([disabled])') : null;
-            if (ch && ch.getClientRects().length) ch.click();
-        }
-    }
+    /* 점검 학생은 일부러 아무것도 대신 하지 않음 (2026-12-24): 예전에는 변인 카드를 채우고 로켓 퀴즈에 답해서, 안 한 조의 화면만 앞 장에 멈추는 것을 못 봤음.
+       안 채우거나 답하지 않아도 전자칠판을 따라가야 함(js/report-ai.js classLed · js/film-rocket.js followTarget) → 멈추면 '같은 단계'에 걸림 */
     // 전자칠판에 지금 보이는 것(설명 장인지 · 장 · 풀이를 열었는지) — 누른 것이 먹었는지를 수업 문서보다 먼저 알 수 있음
     function boardSig() {
         var B = frame('lfBoard'); if (!B) return '';
         var pane = B.d.getElementById('presentPane'), sl = B.d.querySelector('#pSlides .ls-slide');
         var t = function (q) { var e = sl && sl.querySelector(q); return e ? plain(e.textContent) : ''; };
-        return [pane && pane.classList.contains('ls-on') ? 1 : 0, t('.ls-kicker'), t('.ls-title'), sl && sl.querySelector('.ls-reveal') ? 'r' : ''].join('|');
+        return [visitOn() ? 'v' : '', pane && pane.classList.contains('ls-on') ? 1 : 0, t('.ls-kicker'), t('.ls-title'), sl && sl.querySelector('.ls-reveal') ? 'r' : ''].join('|');
+    }
+    // 전자칠판 안에 함께 만든 수업의 교사 화면이 떠 있는지 (js/class-teacher.js visitOpen — 교사 연수의 로켓 · 플랑크)
+    function visitOn() { var B = frame('lfBoard'); return !!(B && B.d.querySelector('#ctVisit:not([hidden])')); }
+    // 그 화면이 다 열릴 때까지 (많아야 8초)
+    function visitReady() {
+        var t0 = Date.now();
+        return (function poll() {
+            var ok = false; try { var d = frame('lfBoard').d.querySelector('#ctVisit iframe').contentDocument; ok = !!d.querySelector('#presentPane:not([hidden])') && (!!d.querySelector('#pSlides .ls-slide') || !!d.querySelector('#presentFrame').contentDocument.querySelector('nav.steps')); } catch (e) { /* 여는 중 */ }
+            return ok || Date.now() - t0 > 8000 ? wait(300) : wait(100).then(poll);
+        })();
     }
     // 다음 단계 열기 확인: '열까요?' 팝업(#pOpenPop)이 떴거나 ▶ 가 초록 '열기'로 바뀜 — 뜬 지 0.7초가 지나야 눌림 (js/class-teacher.js ARM_MS)
     function askPop() { var B = frame('lfBoard'), p = B && B.d.getElementById('pOpenPop'); return !!(p && p.getClientRects().length); }
@@ -596,7 +643,6 @@
        지금은 전자칠판에 보이는 장이 바뀌었으면 다시 누르지 않고 수업 문서를 기다리고, 다시 누르는 것은 ① '열까요?' 확인이 떴을 때 ② 아무것도 안 바뀌었을 때뿐 */
     function step(dir) { return stepRaw(dir).then(function (moved) { unfocusBoard(); return moved; }); }
     function stepRaw(dir) {
-        if (dir > 0) studentWork();
         return classDoc().then(function (c0) {
             var s0 = sig(c0), b0 = boardSig(), tries = 0, pops = 0;
             // 수업 문서가 바뀔 때까지 (전자칠판은 0.15초 묶어서 보냄) → 바뀌면 학생 화면이 그 소식을 받을 때까지(개발자 모드 0.1초마다 확인) 조금 더
@@ -610,6 +656,7 @@
                     press(dir); tries++; st.pressAt = t0;
                     return (function poll() {
                         return wait(60).then(classDoc).then(function (c) {
+                            if (visitOn() && b0.charAt(0) !== 'v') return visitReady().then(function () { return true; });   // 함께 만든 수업의 교사 화면이 열림 → 다 열릴 때까지
                             if (sig(c) !== s0) return wait(180).then(function () { return true; });
                             // 전자칠판은 넘어감 → 수업 문서가 따라올 때까지 (끝내 안 오면 그대로 읽음 — ① 같은 단계가 '전자칠판에 보이는 장이 다름'으로 잡음)
                             if (boardSig() !== b0) return docMoved(3000).then(function () { return true; });

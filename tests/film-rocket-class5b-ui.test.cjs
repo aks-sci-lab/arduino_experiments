@@ -1,5 +1,5 @@
 // 필름통 로켓 5차 재확인 뒤 고침 (판정 docs/virtual-class/scenario/film-rocket5b-verdict.md, 선생님 '①③만 고치고 머지' + 하도 같은 PR)
-//  중 1 지나간 점수 퀴즈는 차시를 넘어도 다음 응답 장 앞에 하나씩 · 중 2 '풀이를 본 뒤 골라서 5점이에요' 가 답 칸 화면에서도 보임
+//  중 1 답하지 않은 퀴즈가 있어도 폰은 전자칠판을 바로 따라감 (2026-12-24 사용자 결정, 예전에는 지나간 퀴즈를 먼저 띄움) · 중 2 '풀이를 본 뒤 골라서 5점이에요' 가 답 칸 화면에서도 보임
 //  중 3 정리 문장 결과가 📏 우리 숫자와 반대면 '숫자를 다시 봐요'(막지 않음) · 프로젝터 정리 답 모음에 그 팀 숫자·⚠
 //  하 1 측정을 마치면 띄운 🎯 도전 장으로 · 하 2 폰 도전 실패 ❌ · 하 3 두 칸 답 모음 보기 글 넓게 · 하 4 만들기 '다 만들면 지금 문제로 가요'
 //  하 5 '값 안 바꿈' 은 측정 시간이 끝난 뒤에만 · 결과 카드 '알아낸 것' · 조사 · 발표 보기를 다시 열면 그 자리 · '다음 →' · 점토 0개 문구
@@ -58,18 +58,20 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         await lesson('t1', 0, 'gas', ['gas']);
         await lesson('t2', 1, 'action', []);   // gas 는 풀이 열림, action 은 아직
         const F = await join('늦은가족');
-        await go(F, 'q-gas');
-        assert.match(await F.textContent('.ev-late'), /⏪ 지나간 문제예요 · 풀이를 본 뒤 골라서 5점이에요/);
+        await go(F, 'q-action');   // 지나간 gas 퀴즈를 먼저 띄우지 않음
+        assert.equal(await F.locator('.ev-late').count(), 0);
+        // 답하지 않은 채 선생님이 다음 물음으로 넘기면 바로 따라감
+        await lesson('t2', 2, 'mass', []); await go(F, 'q-mass');
+        // 선생님이 풀이를 연 gas 장으로 돌아가면 그 물음 (늦게 골라 5점)
+        await lesson('t1', 0, 'gas', ['gas']); await go(F, 'q-gas');
+        assert.match(await F.textContent('.ev-late'), /^풀이를 본 뒤 골라서 5점이에요/);
         assert.equal(await F.isVisible('.ev-late'), true, '답 칸만 보이는 화면에서도 보임');
         await F.click('.ev-choice[data-k="ok"]');
-        await go(F, 'q-action');   // 한 장에 하나 — 다음은 지금 장의 퀴즈
+        await F.waitForFunction(() => window.__filmRocket.state().quiz.gas);
         assert.equal(await F.evaluate(() => window.__filmRocket.state().quiz.gas.late), true);
+        await lesson('t2', 1, 'action', []); await go(F, 'q-action');
         await F.click('.ev-choice[data-k="ok"]'); await go(F, 'sent');   // 질량은 다음 장(따로 한 장)
-        // 질량 장: 놓친 1차시 변인 통제 퀴즈(아직 풀이 안 열림 · 차시가 지남)를 먼저 하나 → 그 장의 질량 물음
         await lesson('t2', 2, 'mass', []);
-        await go(F, 'q-control');
-        assert.match(await F.textContent('.ev-late'), /⏪ 지나간 문제예요 · 지금 골라요/);
-        await F.click('.ev-choice[data-k="ok"]');
         await go(F, 'q-mass'); await F.click('.ev-choice[data-k="ok"]'); await go(F, 'sent');
         await lesson('t2', 3, 'plan-t2', []);
         await go(F, 't2-var');
@@ -104,7 +106,7 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         const E = await join('하늘가족');
         await E.evaluate(() => { const s = window.__filmRocket.state(); Object.assign(s.t1, { changed: 'temp', plan: [20, 10], value: 10, trials: [{ value: 20, y: 14.4 }, { value: 20, y: 14.4 }, { value: 10, y: 16.5 }, { value: 10, y: 16.7 }] }); });
         await lesson('end', 3, 'end-cause-t1', []);   // 2026-12-12: 정리 문장은 차시마다 한 장
-        // 정리(4분)에서는 늦게 들어온 팀도 지나간 퀴즈로 한 화면 더 돌지 않음 (2026-12-09 전체 기능 가상 수업, 그 앞 차시에서는 그대로 먼저 띄움)
+        // 정리(4분)에서는 늦게 들어온 팀도 지나간 퀴즈로 한 화면 더 돌지 않음 (2026-12-09 전체 기능 가상 수업)
         await go(E, 'end-sentence');
         const box = E.locator('[data-concl="t1"]');
         assert.match(await box.textContent(), /물의 온도를 20 °C → 10 °C 로 줄였더니/, '조사');

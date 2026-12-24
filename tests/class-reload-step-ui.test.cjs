@@ -36,7 +36,9 @@ test('새로 고침 · 늦게 들어옴: 학생 화면이 수업 단계에 섬',
         pg.on('pageerror', e => errors.push(e.message)); pg.on('dialog', d => d.accept());
         return pg;
     };
-    const ready = pg => pg.waitForSelector('#cs-cpick:not([hidden])');   // 수업 정보가 온 뒤
+    const ready = pg => pg.waitForSelector('#cs-cpick:not([hidden]), #cs-cjoined:not([hidden])');   // 수업 정보가 온 뒤 (자리를 고른 기기는 참여 줄)
+    // 조·번호를 고르기 전에는 고르는 화면만 보임(2026-12-24) → 단계 단추를 누르려면 먼저 자리를 고름
+    const join = async pg => { await pg.selectOption('#cs-cjo', '1'); await pg.click('#cs-cjoin'); await pg.waitForSelector('#cs-cjoined:not([hidden])'); };
     const at = pg => pg.evaluate(() => { const b = document.querySelector('nav.steps button[aria-selected="true"]'); return b ? b.dataset.step : ''; });
     const make = async (exp, flow, stage) => {
         const c = await app.post({ action: 'createClass', ban: 1, nStudents: 2, groupSize: 2, exp, flow, stage });
@@ -54,6 +56,7 @@ test('새로 고침 · 늦게 들어옴: 학생 화면이 수업 단계에 섬',
                 assert.equal(await at(pg), keys[n - 2], say + '늦게 들어온 새 기기 = 수업의 지금 단계');
                 await pg.reload(); await ready(pg);
                 assert.equal(await at(pg), keys[n - 2], say + '새로 고쳐도 하던 단계');
+                await join(pg);
                 await pg.click('nav.steps button[data-step="' + keys[0] + '"]');
                 await pg.reload(); await ready(pg);
                 assert.equal(await at(pg), keys[0], say + '앞 단계를 다시 보던 학생은 새로 고쳐도 그 자리');

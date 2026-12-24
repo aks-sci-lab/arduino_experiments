@@ -307,7 +307,7 @@ test('블록 실험 수업: 회차 저장 → 저절로 보냄 → 같은 조 �
             await rt.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(out) });
         });
         await pg.goto(url);
-        await pg.waitForSelector('nav.steps button[data-step]');
+        await pg.waitForSelector('nav.steps button[data-step]', { state: 'attached' });
         return pg;
     };
     const join = async (pg, num) => {

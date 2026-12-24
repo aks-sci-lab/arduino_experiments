@@ -958,12 +958,14 @@
         function gateNow() {
             if (!GATE || st.submitted || document.documentElement.classList.contains('device-phone')) return null;
             var box = gateBox(); if (!box || varsReady(vars())) return null;
-            if (lateFresh() || classLed()) return null;
+            if (!holdVars() && (lateFresh() || classLed())) return null;
             var sp = stepsApi(), panel = box.closest('.step-panel');
             if (!sp || !panel) return null;
             var cs = sp.stepOf ? sp.stepOf(panel.dataset.step) : panel.dataset.step, ord = stepOrder();
             return { box: box, cardStep: cs, idx: ord.indexOf(cs), ord: ord };
         }
+        // 교사 연수의 '변인을 정해야 다음 단계가 열립니다' 장에서 연 화면: 막는 것을 체험하는 장이라 풀지 않음 (js/training.js goStep 이 붙이고 뗌)
+        function holdVars() { return document.documentElement.classList.contains('rai-hold-vars'); }
         // 수업에서 결론 단계까지 열린 뒤 처음 쓰는 기기(선생님께 저장된 이 기기 보고서도 없음): 변인 카드로 막지 않고 카드 위에 안내만
         //     (측정은 이미 끝났고, 앞 기기의 카드는 선생님 표에 같은 번호로 묶여 있음)
         function lateFresh() {
