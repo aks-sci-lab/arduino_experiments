@@ -219,8 +219,8 @@ test('응답 물음: 칠판 · 옆 학생 화면 · 참가자 폰이 같은 물�
         assert.equal(await fr.locator('.cs-resp-choices button:disabled').count(), 4);
         assert.equal(await fr.locator('.wrap').isVisible(), false, '옆 화면 본문 숨김');
         // 물음이 뜬 뒤에 자리를 고른 폰: 다음 확인(20초)을 기다리지 않고 바로 답 칸
-        await L.page.waitForSelector('.cs-look-band.phone', { timeout: 15000 });
-        assert.equal(await L.page.isVisible('.wrap'), true, '자리를 고르기 전에는 고르는 칸이 보임');
+        await L.page.waitForSelector('.cs-look-band.phone', { state: 'attached', timeout: 15000 });
+        assert.equal(await L.page.isVisible('#cs-cpick'), true, '자리를 고르기 전에는 고르는 칸이 보임');
         await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '2'); await L.page.click('#cs-cjoin');
         await L.page.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 2500 });
         assert.equal(await L.page.isVisible('.wrap'), false, '폰 본문 숨김');

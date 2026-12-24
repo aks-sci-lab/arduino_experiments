@@ -102,6 +102,7 @@ test('그림 바꾸기 → 저장 → 내 수업 학생 화면에만', { skip: !
         const S = await ctx({ viewport: { width: 1280, height: 800 } }, null, 'S');
         await S.goto(ROOT + 'projects/quantum-dot.html?c=' + mine.classCode + '&s=' + mine.space);
         await S.waitForFunction(() => document.documentElement.classList.contains('pe-applied'));
+        await S.selectOption('#cs-cjo', '1'); await S.click('#cs-cjoin');   // 조·번호를 고른 뒤에 본문이 보임 (2026-12-24)
         await S.waitForSelector(FIG + ' img.pe-swap');
         assert.equal(await S.$eval(FIG + ' img.pe-swap', e => e.naturalWidth), 1280);
         assert.equal(await S.$eval(FIG + ' svg', e => getComputedStyle(e).display), 'none');
