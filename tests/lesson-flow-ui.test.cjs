@@ -67,6 +67,7 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         assert.match(await fl.evaluate(() => document.getElementById('lfBoard').src), /class-teacher\.html\?demo=1#class=cdemoplanck/);
         assert.match(await fl.evaluate(() => document.getElementById('lfLaptop').src), /planck-led\.html\?c=2-0001/);
         assert.match(await fl.evaluate(() => document.getElementById('lfPhone').src), /device=phone/);
+        assert.equal(await fl.locator('#lfStale').count(), 0, '고치고 있는 글이 있어도 기본 자료가 같으면 알림 없음');
         const small = await fl.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).map(b => b.textContent));
         assert.deepEqual(small, [], '단추 44px');
 
@@ -138,6 +139,12 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         assert.equal(JSON.stringify([...app.db.docs.keys()].filter(k => /^lessonEdits\//.test(k))), savedBefore);
         assert.equal([...app.db.docs.keys()].filter(k => /^labClasses\//.test(k)).length, 0, '진짜(가짜 서버) 수업은 만들지 않음');
         assert.equal(await T.evaluate(() => localStorage.getItem('class-share:me:2-0001')), null, '점검 학생 자리 기억은 지움');
+        // 편집 화면을 연 뒤에 사이트의 수업 자료가 바뀌었으면(배포) 새로 고침 알림 (2026-12-24 선생님 '변경내용이 반영 안되어있어')
+        await T.evaluate(() => { const d = LessonContent.get('planck'); d.stages[Object.keys(d.stages)[0]][0].title = '배포 전 옛 제목'; });
+        await T.click('#btnFlow');
+        await T.frameLocator('.le-flowframe').locator('#lfStale button').waitFor({ timeout: 20000 });
+        await shot(T, '5-예전-자료');
+        await T.evaluate(() => LessonFlowHost.close ? LessonFlowHost.close() : 0).catch(() => {});
         assert.deepEqual(errors, []);
 
         // 점검을 한 번 연 뒤에도 이 브라우저는 노트북 그대로 (폰 틀의 ?device=phone 을 기억하지 않음)

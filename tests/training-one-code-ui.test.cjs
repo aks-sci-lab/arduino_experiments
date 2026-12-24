@@ -114,7 +114,10 @@ test('🔍 수업 흐름 점검: 연수의 로켓 · 플랑크 장에서 학생 
         assert.deepEqual(await page.evaluate(() => { const d = document.getElementById('lfBoard').contentDocument.getElementById('presentFrame').contentDocument; return [d.getElementById('tr-join-rocket').hidden, d.querySelector('.tr-enter[data-exp="rocket"]').hidden]; }), [true, false]);
         await go('플랑크 수업 체험'); await next();
         for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'purpose');
-        await go('변인을 정해야');
+        // 체험 화면이 초점을 가져가도 → 키가 점검을 한 장씩 넘김 (2026-12-24: 여기서 키가 멈춰 있었음)
+        await page.waitForTimeout(700);
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(() => { const s = LessonFlow.state; return !s.busy && /변인을 정해야/.test(s.slides[s.cur].slide.title); }, null, { timeout: 20000 });
         for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'procedure');
         // 변인 카드를 고르지 않으면 5. 데이터로 못 감 (이 장은 막는 것을 체험하는 장 — 수업이 이끌면 풀리는 규칙보다 먼저, js/report-ai.js holdVars)
         const data = () => page.evaluate(() => { const d = document.getElementById('lfLaptop').contentDocument.querySelector('#tr-go iframe:not([hidden])').contentDocument, b = d.querySelector('nav.steps button[data-step="data"]'); b.click(); return [b.classList.contains('cs-locked'), d.querySelector('nav.steps [aria-selected=true]').dataset.step]; });

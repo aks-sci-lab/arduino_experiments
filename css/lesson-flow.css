@@ -9,6 +9,9 @@ body { background: var(--c-card); overflow: hidden; }
 .lf-count .w, .lf-sum h2 { color: var(--c-danger); }
 .lf-head .kit-btn { flex: 0 0 auto; min-height: 44px; }
 .lf-x, #lfPrev { min-width: 44px; }
+.lf-stale { flex: 0 0 auto; display: flex; align-items: center; gap: var(--sp-3, 12px); padding: var(--sp-2, 8px) var(--sp-3, 12px); border-radius: 10px; background: var(--c-warn-bg); color: var(--c-warn-text); font-weight: 700; }
+.lf-stale span { flex: 1; }
+.lf-stale .kit-btn { flex: 0 0 auto; width: auto; }
 .lf-strip { display: flex; gap: var(--sp-3, 12px); overflow-x: auto; padding-bottom: 2px; flex: 0 0 auto; }
 .lf-grp { display: flex; flex-direction: column; gap: 2px; }
 .lf-grp > span { font-size: .75rem; font-weight: 700; color: var(--c-muted); white-space: nowrap; }
