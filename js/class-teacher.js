@@ -403,7 +403,8 @@
             : e && !e.ready ? '⚠️ 이 실험 페이지는 아직 수업 참여 띠를 붙이는 중이에요. 수업은 만들 수 있지만, 학생 화면에 조·번호 고르기가 아직 안 나올 수 있어요.' : '';
         $('preview').innerHTML = ok
             ? '👥 ' + o.nStudents + '명 → <b>' + g.length + '개 조</b>: ' + g.map(function (k, i) { return (i + 1) + '조 ' + k + '명'; }).join(', ')
-            + ' · 🤖 AI 질문 조마다 ' + o.aiLimit + '번' + (o.aiSeat > 0 ? '·학생 한 명 ' + o.aiSeat + '번' : '') + (CC.canFlow(o.exp) ? ' · ' + CC.FLOW_NAMES[CC.flowOf(o.flow)] : '') : '반(1~99), 학생 수(1~60), 조별 인원(1~10), AI 질문 한도(0~200)를 정수로 넣어 주세요.';
+            + ' · 🤖 AI 질문 조마다 ' + o.aiLimit + '번' + (o.aiSeat > 0 ? '·학생 한 명 ' + o.aiSeat + '번' : '') + (CC.canFlow(o.exp) ? ' · ' + CC.FLOW_NAMES[CC.flowOf(o.flow)] : '')
+            + (e && e.visits ? '<br>➕ ' + e.visits.map(function (k) { return CC.EXPS[k].icon + ' ' + esc(CC.EXPS[k].name); }).join(' · ') + ' 수업도 함께 만들어요. 참가자는 이 수업 코드 하나로 모두 들어가요.' : '') : '반(1~99), 학생 수(1~60), 조별 인원(1~10), AI 질문 한도(0~200)를 정수로 넣어 주세요.';
     }
     ['inBan', 'inN', 'inSize', 'inExp', 'inCustom', 'inAiLimit', 'inAiSeat', 'inTeams'].forEach(function (id) { $(id).addEventListener('input', renderPreview); });
     $('teamSetup').addEventListener('input', renderPreview); $('teamSetup').addEventListener('change', renderPreview);
@@ -463,7 +464,8 @@
         if (!r.ok) { msg.className = 'note err'; msg.textContent = '⚠️ ' + r.error; return; }
         if (isBlk && state.newUrl) blockUrlSet(r.space, state.newUrl);
         msg.className = 'note'; msg.textContent = '✅ 수업 ' + r.classCode + ' 을 만들었어요.';
-        state.classes = [r].concat(state.classes.filter(function (c) { return c.space !== r.space; }));
+        var news = [r].concat(r.also || []);   // 교사 연수는 로켓 · 플랑크 수업도 함께 만들어짐
+        state.classes = news.concat(state.classes.filter(function (c) { return !news.some(function (x) { return x.space === c.space; }); }));
         state.watching = r.space; state.shown = null;
         renderList();
         makeSheet.close(true);

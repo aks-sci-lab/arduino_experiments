@@ -10,6 +10,8 @@
     var $ = function (s, el) { return (el || document).querySelector(s); };
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var CLASS = CC ? CC.readClassParam(location.search) : '';
+    // 주소의 &team= : 팀 이름 칸에 미리 넣어 둘 이름 (교사 연수가 '1조' 처럼 넣어 줌, js/training.js)
+    var TEAM_HINT = ''; try { TEAM_HINT = String(new URLSearchParams(location.search).get('team') || '').slice(0, 12); } catch (e) { /* 무시 */ }
     // 🎬 발표용 (교사 화면 '발표 보기', ?present=1): 팀으로 입장하지 않고 선생님이 연 단계의 첫 화면을 보여 줌. 이 브라우저에 저장 안 함
     var PRESENT = !!(window.LabUI && window.LabUI.present);
     // 📂 지난 기록 (?past=수업코드): 수업 주소 없이 열었을 때 이 폰에 남은 우리 팀 기록을 보기만 (선생님께 보내지 않음)
@@ -927,7 +929,7 @@
         }
         html += '<h2>팀 이름을 정해요</h2>' + '<p class="ev-kid">' + KID_TXT + '</p>' +
             '<p>가족이 함께 정한 <b>별명</b>이나 <b>가족 이름</b>으로 해요. <span class="ev-small">(실명·학번은 쓰지 않아요)</span></p>' +
-            '<label class="ev-field">팀 이름 (12글자까지)<input type="text" id="ev-name" maxlength="12" autocomplete="off" placeholder="예: 별빛 가족" value="' + esc(st.team ? st.team.name : '') + '"></label>' +
+            '<label class="ev-field">팀 이름 (12글자까지)<input type="text" id="ev-name" maxlength="12" autocomplete="off" placeholder="예: 별빛 가족" value="' + esc(st.team ? st.team.name : TEAM_HINT) + '"></label>' +
             (CLASS ? '<p class="ev-small ev-media-note">📷 도전 장면은 얼굴을 캐릭터로 가리고, 팀이 확인한 뒤에만 선생님께 보내요. 수업이 끝나면 지워져요.</p>' +
                 '<p class="ev-small">💡 크롬·사파리 <b>일반 탭</b>으로 열어야 팀 자리와 기록이 유지돼요 (카카오톡·QR 앱 안 창이나 사생활 보호 모드는 닫으면 기록이 지워질 수 있어요).</p>' : '') +
             '<div class="ev-chips">' + ['별빛 가족', '로켓 탐험대', '무지개 팀', '번개 가족'].map(function (n) { return '<button type="button" class="ev-chip" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +

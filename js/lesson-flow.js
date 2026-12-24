@@ -188,7 +188,7 @@
     var CC = root.ClassCloud, LS = root.LessonSlides, Store = root.LabStore, P = root.parent && root.parent !== root ? root.parent : null;
     var host = (function () { try { return P && P.LessonFlowHost ? P.LessonFlowHost : null; } catch (e) { return null; } })();
     var exp = (/[#&?]exp=([a-z0-9]+)/.exec(location.hash + location.search) || [])[1] || '';
-    var st = { exp: exp, ready: false, far: -1, filled: {}, pages: {}, flow: '', def: null, slides: [], gates: [], steps: [], res: [], log: [], cur: -1, running: false, busy: false, sum: false, view: -1, space: '', code: '', seatKey: '', seatOld: null, layOld: null, team: false, known: null, capMs: 0 };
+    var st = { exp: exp, ready: false, far: -1, filled: {}, pages: {}, flow: '', def: null, slides: [], gates: [], steps: [], res: [], log: [], cur: -1, running: false, busy: false, sum: false, view: -1, space: '', code: '', seatKey: '', seatOld: null, layOld: null, team: false, known: null, capMs: 0, visitSeats: [] };
     var LAY_KEY = 'ct-present-layout';   // js/class-teacher.js 가 기억하는 발표 보기 배치 ('deck' = ⬜ 설명만)
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -296,8 +296,38 @@
             if (!d) { count('⚠ 예시 수업이 없어요'); return; }
             st.code = d.code; st.teamName = '번개'; st.space = ('cdemo' + exp + '000000000000000000000000').slice(0, 24);
             drawStrip(); drawBottom();
-            openFrames();
+            openVisits().then(openFrames);
         });
+    }
+    /* 함께 만든 다른 수업(실험 등록의 visits — 교사 연수의 로켓 · 플랑크): 학생 화면이 체험 장에서 그 수업을 스스로 엶(js/training.js).
+       점검에서 그 화면에 멈춰 있지 않게 교사가 할 일을 미리 해 둠 — 보고서 실험은 단계를 모두 열고, 팀 이름 수업은 1팀 자리를 풂.
+       (2026-12-24 선생님 '처음에 입장을 안하면 계속 제자리에 있네, 검증단계에서는 그냥 넘어가도록') */
+    function openVisits() {
+        return Promise.all((Store.demo.classes(CC) || []).filter(function (d) { return (CC.EXPS[exp].visits || []).indexOf(d.exp) >= 0; }).map(function (d) {
+            var key = 'class-share:me:' + d.code, space = ('cdemo' + d.exp + '000000000000000000000000').slice(0, 24);
+            try { st.visitSeats.push([key, localStorage.getItem(key)]); localStorage.removeItem(key); } catch (e) { /* 무시 */ }
+            return CC.EXPS[d.exp].team ? CC.teamRelease(space, 1) : CC.classStage(space, CC.STAGE_ALL);
+        })).then(null, function () { /* 못 열어도 점검은 그대로 */ });
+    }
+    // 학생 화면 위에 열린 다른 수업의 틀 (없으면 null)
+    function visitFrame(id) {
+        var F = frame(id), f = F && F.d.querySelector('#tr-go:not([hidden]) iframe:not([hidden])');
+        try { return f && f.contentDocument && f.contentDocument.body && f.contentDocument.readyState === 'complete' ? { w: f.contentWindow, d: f.contentDocument } : null; } catch (e) { return null; }
+    }
+    // 그 틀에서도 → ← 키가 먹게 하고, 팀 이름을 물으면 점검 학생이 대신 들어감
+    setInterval(function () {
+        ['lfLaptop', 'lfPhone'].forEach(function (id) {
+            var V = visitFrame(id); if (!V) return;
+            if (!V.w.__lfKeys) { V.w.__lfKeys = true; V.w.addEventListener('keydown', onKey, true); }
+            if (!V.w.__lfTeam && enterTeam(V, '번개')) V.w.__lfTeam = true;
+        });
+    }, 300);
+    // 팀 이름 칸이 있으면 이름을 넣고 시작을 누름 → 눌렀으면 true
+    function enterTeam(F, name) {
+        var nm = F && F.d.getElementById('ev-name'), go = nm && F.d.getElementById('ev-start');
+        if (!go) return false;
+        nm.value = name; nm.dispatchEvent(new F.w.Event('input', { bubbles: true })); go.click();
+        return true;
     }
     function openFrames() {
         // 학생 자리(1조 1번)는 이 브라우저 저장소에 — 같은 반 코드로 참여했던 진짜 자리는 닫을 때 되돌림
@@ -343,10 +373,7 @@
     function ready() {
         var t0 = Date.now(), typed = false;
         return (function loop() {
-            var Ph = st.team && frame('lfPhone'), nm = Ph && Ph.d.getElementById('ev-name');
-            if (nm && !typed && Ph.d.getElementById('ev-start')) {   // 팀 이름으로 입장: 1팀 자리를 풀어 둔 것을 같은 이름으로 이어 받음
-                typed = true; nm.value = st.teamName; nm.dispatchEvent(new Ph.w.Event('input', { bubbles: true })); Ph.d.getElementById('ev-start').click();
-            }
+            if (st.team && !typed) typed = enterTeam(frame('lfPhone'), st.teamName);   // 1팀 자리를 풀어 둔 것을 같은 이름으로 이어 받음
             var B = frame('lfBoard'), ok = B && B.d.querySelector('#pSlides .ls-slide');
             var studs = (st.team ? ['lfPhone'] : ['lfLaptop', 'lfPhone']).every(function (id) { var F = frame(id), a = F && F.d.getElementById('ev-app'); return F && F.d.readyState === 'complete' && (!st.team || (a && a.getAttribute('data-screen') !== 'enter')); });
             if (ok && studs) return wait(400).then(function () { return true; });
@@ -752,6 +779,7 @@
     function cleanup() {
         st.running = false;
         try { if (st.seatKey) { if (st.seatOld == null) localStorage.removeItem(st.seatKey); else localStorage.setItem(st.seatKey, st.seatOld); } } catch (e) { /* 무시 */ }
+        st.visitSeats.forEach(function (x) { try { if (x[1] == null) localStorage.removeItem(x[0]); else localStorage.setItem(x[0], x[1]); } catch (e) { /* 무시 */ } });
         try { if (st.layOld != null) { localStorage.setItem(LAY_KEY, st.layOld); st.layOld = null; } } catch (e) { /* 무시 */ }
     }
     root.addEventListener('pagehide', cleanup);
