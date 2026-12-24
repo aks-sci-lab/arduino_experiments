@@ -6,6 +6,8 @@
      · kind 'vars' 는 vars: { change, keep: [], measure, predict } 를 표로
      · words(선택): 그 장의 머리말 · 안내 글을 바꿈 { kind: 머리말, wait: 풀이 전 안내, resp: 응답 안내, note: '🔧 선생님용' 자리 } — 교사 연수처럼 듣는 사람이 학생이 아닐 때. 없으면 아래 기본 글
      · flowArrow: false(선택): flow 칸 사이에 ➜ 를 넣지 않음 (순서가 아니라 나란한 묶음일 때)
+     · grow(선택, 1 보다 크고 2 까지인 수): 글 · 그림이 화면보다 작으면 넘치지 않는 데까지 이 배수 안에서 키워 화면을 채움 (fit).
+       없으면 예전처럼 넘칠 때 줄이기만 함. 수업 전체의 grow 는 선생님이 편집 화면에서 더한 새 장에도 같은 값을 줌 (2026-12-24 사용자 '화면에 정보가 최소 70퍼센트 있도록')
    - 수업 전체의 words(선택): { kinds: { why · concept · how · ask …: 머리말 }, kindResp: 응답 물음 장의 머리말, wait, resp, note } — 선생님이 편집 화면에서 더한 새 장도 같은 글을 쓰게(applyEdit). 기본 장은 내용 파일이 장마다 words 를 넣음
    - 화면에 붙이는 곳은 js/class-teacher.js 의 발표 보기. 학생 폰·노트북 화면에는 쓰지 않는다.
    - 브라우저·Node 공용 (Node 시험은 LessonSlides.check 로 내용 파일 모양을 검사) */
@@ -97,6 +99,8 @@
         if (Object.keys(o).length) e.words = o;
         return e;
     }
+    // 수업 전체의 grow → 새 장(항목) 하나의 grow. 저장된 자료의 값은 쓰지 않음
+    function lessonGrow(def, e) { if (e) { delete e.grow; if (def && growOk(def.grow)) e.grow = def.grow; } return e; }
     function respHtml(slide, answers, revealed) {
         var r = slide && slide.resp; if (!r) return '';
         var list = Array.isArray(answers) ? answers : [], n = list.length, h = '<div class="ls-resp" data-type="' + r.type + '">';
@@ -133,7 +137,7 @@
             (hasReveal ? (revealed ? '<div class="ls-reveal">' + slide.reveal + '</div>' : '<p class="ls-wait">' + wordOf(slide, 'wait', '→ 이야기를 나눈 뒤 넘기면 풀이가 나와요') + '</p>') : '');
         var dots = '';
         for (var i = 0; i < (pos.n || 0); i++) dots += '<i' + (i === pos.i ? ' class="on"' : '') + '></i>';
-        return '<article class="ls-slide ls-k-' + k + (slide.img || (revealed && slide.revealImg) ? ' has-img' : '') + '" data-kind="' + k + '"' + (hasReveal ? ' data-revealed="' + (revealed ? '1' : '0') + '"' : '') + '>' +
+        return '<article class="ls-slide ls-k-' + k + (slide.img || (revealed && slide.revealImg) ? ' has-img' : '') + '" data-kind="' + k + '"' + (hasReveal ? ' data-revealed="' + (revealed ? '1' : '0') + '"' : '') + (growOk(slide.grow) ? ' data-grow="' + Number(slide.grow) + '"' : '') + '>' +
             '<p class="ls-kicker">' + wordOf(slide, 'kind', KINDS[k]) + (pos.stageName ? ' <span>· ' + esc(pos.stageName) + '</span>' : '') + '</p>' +
             '<h2 class="ls-title">' + (slide.title || '') + '</h2>' +
             // revealImg: 답을 보여 주는 그림은 풀이를 연 뒤에만 (없으면 img)
@@ -142,14 +146,52 @@
             (slide.note ? '<details class="ct-teach ls-note"><summary>' + wordOf(slide, 'note', '🔧 선생님용') + '</summary><div>' + slide.note + '</div></details>' : '') + '</footer>' +
             '</article>';
     }
-    /* 넘치면 글자를 조금씩 줄여 한 화면에 (4K·작은 노트북 모두). box 의 --ls-scale 을 바꿈 */
+    /* 넘치면 글자를 조금씩 줄여 한 화면에 (4K·작은 노트북 모두). box 의 --ls-scale 을 바꿈.
+       장에 grow 가 있고 줄일 일이 없으면, 본문(글 · 그림)이 넘치지 않는 데까지 그 배수 안에서 키움 — 글 몇 줄만 있는 장이 전자칠판 한쪽에 몰려 있지 않게.
+       키울 때 지키는 것: ① 본문 칸 · 가로로 넘치지 않음 ② 그림 카드의 글이 처음보다 여러 줄로 끊기지 않음('프롬프트' → '프롬 / 프트')
+       ③ 제목도 처음 줄 수 그대로 — 제목이 먼저 차면 제목만 덜 키움(--ls-title-k, 처음 크기보다 작아지지는 않음) */
+    function growOk(v) { return typeof v === 'number' && v > 1 && v <= 2; }
+    function lineCount(n) {
+        var cs = (typeof getComputedStyle === 'function') ? getComputedStyle(n) : null;
+        var lh = cs ? (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2) : 0;
+        return lh > 0 ? Math.round(n.offsetHeight / lh) : 0;
+    }
     function fit(box) {
         if (!box || !box.style) return 1;
-        var s = 1, el = box.querySelector('.ls-slide');
-        box.style.setProperty('--ls-scale', '1');
-        for (var k = 0; k < 14 && el && el.scrollHeight > el.clientHeight + 1; k++) {
-            s = Math.round(s * 0.92 * 1000) / 1000;
-            box.style.setProperty('--ls-scale', String(s));
+        var s = 1, k, el = box.querySelector('.ls-slide');
+        var set = function (v) { box.style.setProperty('--ls-scale', String(v)); };
+        if (box.style.removeProperty) box.style.removeProperty('--ls-title-k');
+        set(1);
+        if (!el) return 1;
+        var cap = Number(el.getAttribute('data-grow')), grow = growOk(cap), main = grow ? el.querySelector('.ls-main') : null;
+        // 키우는 장은 본문 칸(.ls-main)과 가로까지 봄 — 장 전체로만 보면 본문이 아래 줄(점 · 선생님용)에 겹쳐도 모름. 그 밖의 장은 예전 그대로
+        var over = function () {
+            return el.scrollHeight > el.clientHeight + 1 || (grow && (el.scrollWidth > el.clientWidth + 1 ||
+                (!!main && (main.scrollHeight > main.clientHeight + 1 || main.scrollWidth > main.clientWidth + 1))));
+        };
+        for (k = 0; k < 14 && over(); k++) { s = Math.round(s * 0.92 * 1000) / 1000; set(s); }
+        if (grow && s === 1) {
+            var title = el.querySelector('.ls-title'), titleLines = title ? lineCount(title) : 0;
+            var labels = [].slice.call(el.querySelectorAll('.ls-step-t')).map(function (n) { return [n, lineCount(n)]; });
+            // 배수 v 로 그려 봄: 제목이 처음보다 여러 줄이 되면 제목만 처음 줄 수에 맞는 데까지 덜 키움
+            var draw = function (v) {
+                var a, b, m, i;
+                set(v); box.style.setProperty('--ls-title-k', '1');
+                if (!title || lineCount(title) <= titleLines) return;
+                for (a = 1 / v, b = 1, i = 0; i < 6; i++) { m = (a + b) / 2; box.style.setProperty('--ls-title-k', String(m)); if (lineCount(title) > titleLines) b = m; else a = m; }
+                box.style.setProperty('--ls-title-k', String(Math.floor(a * 1000) / 1000));
+            };
+            var bad = function () {
+                return over() || (!!title && lineCount(title) > titleLines) || labels.some(function (p) { return lineCount(p[0]) > p[1]; });
+            };
+            var lo = 1, hi = cap, mid;
+            draw(hi);
+            if (!bad()) lo = hi;
+            else for (k = 0; k < 7; k++) { mid = (lo + hi) / 2; draw(mid); if (bad()) hi = mid; else lo = mid; }
+            s = Math.floor(lo * 100) / 100;
+            draw(s);
+            for (k = 0; k < 5 && s > 1 && bad(); k++) { s = Math.round((s - 0.01) * 100) / 100; draw(s); }   // 내림한 값은 아직 재 보지 않은 값
+            if (s <= 1) { s = 1; set(1); box.style.removeProperty('--ls-title-k'); }
         }
         return s;
     }
@@ -167,6 +209,7 @@
             });
             if (!okW) bad.push(exp + ': words 는 { kinds: { 장 종류: 글 }, kindResp · wait · resp · note: 글(60자까지, 태그 없이) }');
         }
+        if (def.grow != null && !growOk(def.grow)) bad.push(exp + ': grow 는 1 보다 크고 2 까지인 수');
         var seenKey = {};
         Object.keys(def.stages).forEach(function (sk) {
             var list = def.stages[sk];
@@ -195,6 +238,7 @@
                 // words: 그 장만의 머리말 · 안내 글 (글만, 60자까지) · flowArrow: 참 · 거짓
                 if (s && s.words != null && !(typeof s.words === 'object' && !Array.isArray(s.words) && Object.keys(s.words).every(function (k) { return /^(kind|wait|resp|note)$/.test(k) && wordOk(s.words[k]); }))) bad.push(at + ': words 는 { kind · wait · resp · note: 글(60자까지, 태그 없이) }');
                 if (s && s.flowArrow != null && typeof s.flowArrow !== 'boolean') bad.push(at + ': flowArrow 는 true · false');
+                if (s && s.grow != null && !growOk(s.grow)) bad.push(at + ': grow 는 1 보다 크고 2 까지인 수');
                 ['title', 'body', 'ask', 'reveal', 'note', 'img', 'revealImg'].forEach(function (f) {
                     if (s && s[f] != null && typeof s[f] !== 'string') bad.push(at + ': ' + f + ' 는 글');
                     if (s && typeof s[f] === 'string' && /<script|\son\w+\s*=|javascript:/i.test(s[f])) bad.push(at + ': ' + f + ' 에 스크립트');
@@ -307,6 +351,7 @@
         if (e.kind === 'vars') { s.vars = cleanVars(e.vars); if (!s.vars || !s.vars.change) { s.kind = 'concept'; delete s.vars; } }
         if (!s.body && !s.ask && !s.vars) s.body = '';
         // 수업 전체의 머리말 · 안내 글 (resolveEdit 가 내용 파일의 words 로 넣어 둠)
+        if (growOk(e.grow)) s.grow = e.grow;
         if (e.words && typeof e.words === 'object') { var w = {}; ['kind', 'wait', 'resp', 'note'].forEach(function (f) { if (wordOk(e.words[f])) w[f] = e.words[f]; }); if (Object.keys(w).length) s.words = w; }
         return s;
     }
@@ -340,7 +385,7 @@
             var list = es[sk], res = [];
             if (Array.isArray(list)) list.forEach(function (e) {
                 if (!e || typeof e !== 'object') return;
-                if (e.add) { if (NEW_KEY_RE.test(String(e.add)) && KINDS[e.kind]) res.push(lessonWords(def, copy(e))); return; }
+                if (e.add) { if (NEW_KEY_RE.test(String(e.add)) && KINDS[e.kind]) res.push(lessonGrow(def, lessonWords(def, copy(e)))); return; }
                 var of = e.of == null ? null : plain(e.of), free = base.filter(function (b) { return !b.used; });
                 // 같은 자리 + 같은 제목 → 같은 제목 → (key 자리면) 같은 key — 내용 파일이 나중에 바뀌어도 되도록
                 var b = free.filter(function (x) { return x.ref === e.ref && (of == null || x.t === of); })[0] ||
@@ -363,6 +408,7 @@
         if (!edit || !edit.stages || typeof edit.stages !== 'object') return def;
         var R = resolveEdit(def, edit), out = { title: (def && def.title) || '', stages: {}, edited: true };
         if (def && def.words) out.words = def.words;
+        if (def && growOk(def.grow)) out.grow = def.grow;
         var hidden = [];
         R.stageKeys.forEach(function (sk) {
             var list = R.stages[sk].map(entrySlide).filter(Boolean);
