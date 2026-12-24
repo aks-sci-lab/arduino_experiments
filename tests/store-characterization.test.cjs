@@ -348,6 +348,26 @@ async function script(ask) {
     await ask('T2', { action: 'deleteClass', space: sp });
     await ask('T1', { action: 'deleteClass', space: rs });
     await ask('T1', { action: 'myClasses' });
+
+    // (11) 수업 흐름 점검 코멘트 · PC 연결
+    const note = { k: 3, gate: 'process', i: 0, title: '한 가지만 바꾸기', dev: 'phone', x: 500, y: 300, text: '글자를 크게' };
+    const fn = await ask('T1', { action: 'flowNoteSave', exp: 'malus', note });
+    await ask('T1', { action: 'flowNoteSave', exp: 'malus', id: fn.id, note: Object.assign({}, note, { text: '더 크게' }) });
+    const fn2 = await ask('T1', { action: 'flowNoteSave', exp: 'planck', note });
+    await ask('T1', { action: 'flowNoteSave', exp: 'malus', note: Object.assign({}, note, { text: ' ' }) });
+    await ask('S1', { action: 'flowNoteSave', exp: 'malus', note });
+    await ask('T1', { action: 'flowNoteList', exp: 'malus' });
+    await ask('T2', { action: 'flowNoteList' });
+    await ask('T1', { action: 'flowNoteDelete', id: fn2.id });
+    await ask('T1', { action: 'flowNoteList' });
+    const pc = await ask('S3', { action: 'boardStart' });
+    await ask('T1', { action: 'flowPcLink', code: '000000' });
+    await ask('S1', { action: 'flowPcLink', code: pc.code });
+    await ask('T1', { action: 'flowPcLink', code: pc.code });
+    await ask('T1', { action: 'flowPcList' });
+    await ask('T2', { action: 'flowPcEnd', pc: 'anon-3' });
+    await ask('T1', { action: 'flowPcEnd', pc: 'anon-3' });
+    await ask('T1', { action: 'flowPcList' });
 }
 
 test('저장소 지금 동작: 정해진 요청 줄의 답과 저장 내용이 기록과 같음', async () => {

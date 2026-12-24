@@ -26,6 +26,8 @@
         <button type="button" class="kit-btn primary" id="lfNext" disabled>다음 장 ▶</button>
         <button type="button" class="kit-btn" id="lfRun" disabled>⏩ 끝까지 자동</button>
         <button type="button" class="kit-btn" id="lfSum" hidden>📋 걸린 장 목록</button>
+        <button type="button" class="kit-btn" id="lfNote" aria-pressed="false" hidden>💬 코멘트 달기</button>
+        <button type="button" class="kit-btn" id="lfNotes" hidden>📋 코멘트</button>
         <button type="button" class="kit-btn lf-x" id="lfClose" aria-label="닫기">✕</button>
     </header>
     <nav class="lf-strip" id="lfStrip" aria-label="장 목록 — 누르면 그 장으로 가요"></nav>
@@ -34,6 +36,7 @@
         <figure class="lf-scr" data-dev="laptop"><figcaption>💻 학생 노트북 <small>1조 1번 · 1366×768</small></figcaption><div class="lf-box"><iframe id="lfLaptop" title="학생 노트북 화면" tabindex="-1"></iframe></div></figure>
         <figure class="lf-scr" data-dev="phone"><figcaption>📱 학생 폰 <small>390×844</small></figcaption><div class="lf-box"><iframe id="lfPhone" title="학생 폰 화면" tabindex="-1"></iframe></div></figure>
         <section class="lf-sum" id="lfSumBox" hidden aria-label="걸린 장 목록"></section>
+        <section class="lf-sum" id="lfNoteBox" hidden aria-label="코멘트 목록"></section>
     </section>
     <section class="lf-bottom" id="lfBottom" aria-live="polite"></section>
 </main>
@@ -44,6 +47,7 @@
 <script src="../js/class-cloud.js"></script>
 <script src="../js/lesson-slides.js"></script>
 <script src="../js/kit/popup.js"></script>
+<script src="../js/lesson-flow-notes.js"></script>
 <script src="../js/lesson-flow.js"></script>
 </body>
 </html>

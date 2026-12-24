@@ -70,6 +70,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `projects/pendulum-report.html` — 스마트폰 진자 2·3단계
 - `projects/lesson-editor.html` — 📖 수업 자료 편집
 - `projects/lesson-flow.html`, `js/lesson-flow.js` — 🔍 수업 흐름 점검(편집 화면 팝업, 전자칠판 · 학생 화면 나란히 규칙 점검)
+- `js/lesson-flow-notes.js`, `tools/flow-notes.cjs` — 💬 점검 화면 코멘트(자리를 눌러 달기)와 PC 의 Claude Code 연결(스킬 `fix-comments`)
 - `js/report-ai.js`, `css/report-ai.css`, `js/class-teacher-ai.js` — 보고서 쓰기 · AI 피드백
 - `js/assess-grade.js`, `js/class-teacher-grade.js` — 📝 보고서 채점(AI 초안 → 선생님 확정)
 - `js/assess-defense.js`, `js/report-defense.js` — 🎓 AI 디펜스(학생 한 명씩 AI 가 질문, 교사 화면 ③ 이 질문 만듦)
@@ -120,4 +121,4 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 | `docs/history/` | 진행 기록 — PR 마다 파일 하나(2026-12-10 부터) |
 | `docs/HISTORY.md` | 예전 진행 기록(2026-12-10 까지, 더 적지 않음) |
 | `docs/GLOSSARY.md` | 용어 사전 — 과학 용어·화면 이름 정의, 쓰지 않는 말 |
-| `.claude/skills/` | `new-experiment-page`·`pr-verify`·`merge-deploy-check`·`session-brief`·`phone-sensor-to-laptop` |
+| `.claude/skills/` | `new-experiment-page`·`pr-verify`·`merge-deploy-check`·`session-brief`·`phone-sensor-to-laptop`·`fix-comments` |

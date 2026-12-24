@@ -189,6 +189,7 @@
     var host = (function () { try { return P && P.LessonFlowHost ? P.LessonFlowHost : null; } catch (e) { return null; } })();
     var exp = (/[#&?]exp=([a-z0-9]+)/.exec(location.hash + location.search) || [])[1] || '';
     var st = { exp: exp, ready: false, far: -1, filled: {}, pages: {}, flow: '', def: null, slides: [], gates: [], steps: [], res: [], log: [], cur: -1, running: false, busy: false, sum: false, view: -1, space: '', code: '', seatKey: '', seatOld: null, layOld: null, team: false, known: null, capMs: 0, visitSeats: [] };
+    var notes = null;   // 💬 코멘트 부품 (없으면 null)
     var LAY_KEY = 'ct-present-layout';   // js/class-teacher.js 가 기억하는 발표 보기 배치 ('deck' = ⬜ 설명만)
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -622,6 +623,7 @@
     function stepOne(dir) {
         if (!st.ready || st.busy) return;
         if (st.running) { st.running = false; drawRunBtn(); return; }
+        if (notes) { if (notes.hold()) return; notes.leave(); }
         if (st.sum) showSum(false);
         // 마지막 장: 풀이가 있는 물음이면 한 번 더 눌러 풀이를 연 뒤에 목록
         var last = st.slides[st.cur];
@@ -646,6 +648,7 @@
     }
     function run() {
         if (st.busy) return;
+        if (notes) { if (notes.hold()) return; notes.leave(); }
         st.running = true; st.busy = true; st.sum = false; drawRunBtn(); showSum(false);
         (function loop() {
             if (!st.running) { st.busy = false; drawRunBtn(); return; }
@@ -666,10 +669,11 @@
     function goTo(k) {
         st.running = false;
         if (st.busy) { setTimeout(function () { goTo(k); }, 300); return; }
+        if (notes) { if (notes.hold()) return; notes.leave(); }
         st.busy = true; showSum(false); drawRunBtn();
         var n = 0;
         (function loop() {
-            if (st.cur === k || n++ > st.slides.length * 3) { st.busy = false; st.view = k; drawRunBtn(); drawStrip(); drawBottom(); return; }
+            if (st.cur === k || n++ > st.slides.length * 3) { st.busy = false; st.view = k; drawRunBtn(); drawStrip(); drawBottom(); if (notes) notes.arrived(st.cur); return; }
             step(st.cur < 0 || st.cur < k ? 1 : -1).then(function (moved) {
                 return snapshot().then(function (sn) { if (sn) { st.cur = sn.idx; record(sn); } drawStrip(); if (!moved) n = 1e9; loop(); });
             });
@@ -685,7 +689,7 @@
             st.slides.forEach(function (x, k) {
                 if (x.gate !== g) return;
                 var c = chipState(k);
-                chips += '<button type="button" class="lf-chip ' + c + (k === st.cur ? ' cur' : '') + '" data-k="' + k + '" title="' + (k + 1) + '장 · ' + esc(plain(x.slide.title)) + '" aria-label="' + (k + 1) + '장 ' + (c === 'warn' ? '걸림' : c === 'ok' ? '통과' : '아직') + '">' + (c === 'warn' ? '⚠' : c === 'ok' ? '✓' : (k + 1)) + '</button>';
+                chips += '<button type="button" class="lf-chip ' + c + (k === st.cur ? ' cur' : '') + (notes && notes.has(k) ? ' noted' : '') + '" data-k="' + k + '" title="' + (k + 1) + '장 · ' + esc(plain(x.slide.title)) + '" aria-label="' + (k + 1) + '장 ' + (c === 'warn' ? '걸림' : c === 'ok' ? '통과' : '아직') + (notes && notes.has(k) ? ' · 코멘트 있음' : '') + '">' + (c === 'warn' ? '⚠' : c === 'ok' ? '✓' : (k + 1)) + '</button>';
             });
             return chips ? '<div class="lf-grp"><span>' + esc(st.steps[gi].n + ' ' + st.steps[gi].name) + '</span><div>' + chips + '</div></div>' : '';
         }).join('');
@@ -726,6 +730,7 @@
             (fill.length ? '<p class="lf-soft">🖊 점검 학생이 변인 카드를 대신 고른 곳: ' + fill.join(', ') + ' — 진짜 학생은 스스로 골라야 넘어가요.</p>' : '');
     }
     function showSum(on) {
+        if (on && notes) { if (notes.hold()) return; notes.leave(); }
         st.sum = on;
         $('lfSumBox').hidden = !on;
         Array.prototype.forEach.call(doc.querySelectorAll('.lf-scr'), function (f) { f.classList.toggle('lf-dim', on); });
@@ -770,11 +775,12 @@
         }
         if (b.dataset.page != null) { root.open('../' + CC.EXPS[exp].page + '?pedit=1', '_blank', 'noopener'); return; }
         var x = st.slides[Number(b.dataset.edit)]; if (!x) return;
+        if (notes && notes.hold()) return;
         var at = x.slide.flowAt;
         if (host && host.edit) { cleanup(); host.edit({ stage: at ? at[0] : x.gate, index: at ? at[1] : x.i, title: plain(x.slide.title) }); }
         else root.open('lesson-editor.html#exp=' + exp, '_blank', 'noopener');
     });
-    $('lfClose').addEventListener('click', function () { cleanup(); if (host && host.close) host.close(); else history.back(); });
+    $('lfClose').addEventListener('click', function () { if (notes && notes.hold()) return; cleanup(); if (host && host.close) host.close(); else history.back(); });
     function restart() { cleanup(); location.reload(); }
     function cleanup() {
         st.running = false;
@@ -783,8 +789,10 @@
         try { if (st.layOld != null) { localStorage.setItem(LAY_KEY, st.layOld); st.layOld = null; } } catch (e) { /* 무시 */ }
     }
     root.addEventListener('pagehide', cleanup);
+    // 💬 코멘트 (js/lesson-flow-notes.js): 편집 화면 팝업 안에서만 — 저장은 부모가 함
+    if (root.LessonFlowNotes) notes = root.LessonFlowNotes.init({ st: st, frame: frame, sizes: SIZES, plain: plain, esc: esc, goTo: goTo, host: host, count: count, redraw: function () { if (st.slides.length) drawStrip(); } });
     start();
-    api.state = st; api.run = run; api.goTo = goTo; api.stepOne = stepOne; api.facts = facts; api.snapshot = snapshot; api.step = step; api.fresh = fresh;   // 시험 · 도구에서 봄
+    api.notes = notes; api.state = st; api.run = run; api.goTo = goTo; api.stepOne = stepOne; api.facts = facts; api.snapshot = snapshot; api.step = step; api.fresh = fresh;   // 시험 · 도구에서 봄
     // 지금 화면을 그대로 다시 읽어 규칙에 넣음 (기록은 하지 않음) — 시험이 화면을 일부러 어긋나게 한 뒤 점검이 잡아내는지 볼 때
     api.checkNow = function () { return snapshot().then(function (sn) { return sn && sn.idx >= 0 ? judgeSnap(sn) : null; }); };
     return api;

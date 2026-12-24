@@ -5295,6 +5295,281 @@
      }
     ]
    }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowNoteSave",
+    "exp": "malus",
+    "note": {
+     "k": 3,
+     "gate": "process",
+     "i": 0,
+     "title": "한 가지만 바꾸기",
+     "dev": "phone",
+     "x": 500,
+     "y": 300,
+     "text": "글자를 크게"
+    }
+   },
+   "result": {
+    "ok": true,
+    "id": "np4rgmqghqv5fi2u"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowNoteSave",
+    "exp": "malus",
+    "id": "np4rgmqghqv5fi2u",
+    "note": {
+     "k": 3,
+     "gate": "process",
+     "i": 0,
+     "title": "한 가지만 바꾸기",
+     "dev": "phone",
+     "x": 500,
+     "y": 300,
+     "text": "더 크게"
+    }
+   },
+   "result": {
+    "ok": true,
+    "id": "np4rgmqghqv5fi2u"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowNoteSave",
+    "exp": "planck",
+    "note": {
+     "k": 3,
+     "gate": "process",
+     "i": 0,
+     "title": "한 가지만 바꾸기",
+     "dev": "phone",
+     "x": 500,
+     "y": 300,
+     "text": "글자를 크게"
+    }
+   },
+   "result": {
+    "ok": true,
+    "id": "nqm888eiqsncnz6q"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowNoteSave",
+    "exp": "malus",
+    "note": {
+     "k": 3,
+     "gate": "process",
+     "i": 0,
+     "title": "한 가지만 바꾸기",
+     "dev": "phone",
+     "x": 500,
+     "y": 300,
+     "text": " "
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": "코멘트를 써 주세요."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "flowNoteSave",
+    "exp": "malus",
+    "note": {
+     "k": 3,
+     "gate": "process",
+     "i": 0,
+     "title": "한 가지만 바꾸기",
+     "dev": "phone",
+     "x": 500,
+     "y": 300,
+     "text": "글자를 크게"
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowNoteList",
+    "exp": "malus"
+   },
+   "result": {
+    "ok": true,
+    "notes": [
+     {
+      "id": "np4rgmqghqv5fi2u",
+      "exp": "malus",
+      "note": {
+       "k": 3,
+       "gate": "process",
+       "i": 0,
+       "title": "한 가지만 바꾸기",
+       "dev": "phone",
+       "x": 500,
+       "y": 300,
+       "text": "더 크게"
+      },
+      "state": "open",
+      "reply": "",
+      "createdAt": "2026-12-10T01:01:58.000Z",
+      "updatedAt": "2026-12-10T01:02:00.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "flowNoteList"
+   },
+   "result": {
+    "ok": true,
+    "notes": []
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowNoteDelete",
+    "id": "nqm888eiqsncnz6q"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowNoteList"
+   },
+   "result": {
+    "ok": true,
+    "notes": [
+     {
+      "id": "np4rgmqghqv5fi2u",
+      "exp": "malus",
+      "note": {
+       "k": 3,
+       "gate": "process",
+       "i": 0,
+       "title": "한 가지만 바꾸기",
+       "dev": "phone",
+       "x": 500,
+       "y": 300,
+       "text": "더 크게"
+      },
+      "state": "open",
+      "reply": "",
+      "createdAt": "2026-12-10T01:01:58.000Z",
+      "updatedAt": "2026-12-10T01:02:00.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "S3",
+   "body": {
+    "action": "boardStart"
+   },
+   "result": {
+    "ok": true,
+    "code": "847515",
+    "until": "2026-12-10T01:12:05.000Z"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowPcLink",
+    "code": "000000"
+   },
+   "result": {
+    "ok": false,
+    "error": "그 번호를 찾지 못했어요. 10분이 지났으면 PC 에서 번호를 다시 받아 주세요."
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "flowPcLink",
+    "code": "847515"
+   },
+   "result": {
+    "ok": false,
+    "error": "선생님 구글 로그인이 필요합니다."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowPcLink",
+    "code": "847515"
+   },
+   "result": {
+    "ok": true,
+    "pc": "anon-3"
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowPcList"
+   },
+   "result": {
+    "ok": true,
+    "pcs": [
+     {
+      "pc": "anon-3",
+      "at": "2026-12-10T01:02:07.000Z",
+      "until": "2027-06-08T01:02:08.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
+    "action": "flowPcEnd",
+    "pc": "anon-3"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowPcEnd",
+    "pc": "anon-3"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "flowPcList"
+   },
+   "result": {
+    "ok": true,
+    "pcs": []
+   }
   }
  ],
  "docs": {
@@ -5655,6 +5930,20 @@
    "owner": "teacher-1",
    "timestamp": "2026-12-10T01:01:55.000Z",
    "expireAt": "2027-06-11T01:01:56.000Z"
+  },
+  "flowNotes/teacher-1/notes/np4rgmqghqv5fi2u": {
+   "v": 1,
+   "exp": "malus",
+   "data": "{\"k\":3,\"gate\":\"process\",\"i\":0,\"title\":\"한 가지만 바꾸기\",\"dev\":\"phone\",\"x\":500,\"y\":300,\"text\":\"더 크게\"}",
+   "state": "open",
+   "reply": "",
+   "createdAt": "2026-12-10T01:01:58.000Z",
+   "updatedAt": "2026-12-10T01:02:00.000Z"
+  },
+  "labBoardPairs/847515": {
+   "uid": "anon-3",
+   "createdAt": "2026-12-10T01:02:03.000Z",
+   "expireAt": "2026-12-11T01:02:04.000Z"
   }
  }
 }

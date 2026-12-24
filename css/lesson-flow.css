@@ -57,3 +57,33 @@ body { background: var(--c-card); overflow: hidden; }
 .lf-rt span { overflow-wrap: anywhere; }
 /* 점검 화면은 편집 팝업 안 — 페이지 ✏️ 편집 단추(js/lab-ui.js)는 숨김 */
 .lab-edit-fab { display: none !important; }
+/* 💬 코멘트 (js/lesson-flow-notes.js): 화면 위 자리 표시 · 자리 옆 팝업 · 목록 */
+#lfNote[aria-pressed="true"] { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+.lf-pins { position: absolute; inset: 0; pointer-events: none; }
+.lf-pins[data-dev="board"], .lf-noting .lf-pins { pointer-events: auto; cursor: crosshair; }
+.lf-noting .lf-box { border-color: var(--c-primary); box-shadow: 0 0 0 2px var(--c-primary); }
+.lf-dim .lf-pins { pointer-events: none; }
+.lf-pin { position: absolute; width: 28px; height: 28px; min-width: 0; min-height: 0; margin: -14px 0 0 -14px; padding: 0; box-sizing: border-box; display: grid; place-items: center; border: 2px solid #fff; border-radius: 50% 50% 50% 4px; background: var(--c-primary); color: #fff; font: 700 .8125rem/1 inherit; font-family: inherit; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); pointer-events: auto; cursor: pointer; }
+.lf-pin::after { content: ''; position: absolute; inset: -10px; border-radius: 50%; }   /* 누르는 자리 44px */
+.lf-pin.fixed { background: var(--c-ok-text); }
+.lf-pin.cur, .lf-pin.new { outline: 3px solid var(--c-primary-dark); outline-offset: 2px; }
+.lf-pin.new { pointer-events: none; }
+.lf-note { position: fixed; z-index: 50; width: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; border: 1px solid var(--c-line); background: var(--c-card); box-shadow: 0 10px 32px rgba(0, 0, 0, .28); }
+.lf-note header { display: flex; align-items: center; gap: 6px; margin: -6px -6px 0 0; }
+.lf-note header small { flex: 1; color: var(--c-muted); }
+.lf-nx { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--c-muted); font-size: 1rem; cursor: pointer; }
+.lf-note p { margin: 0; font-size: .8125rem; line-height: 1.4; overflow-wrap: anywhere; }
+.lf-nat { color: var(--c-muted); }
+.lf-nfix { color: var(--c-ok-text); font-weight: 700; }
+.lf-note textarea { width: 100%; box-sizing: border-box; min-height: 84px; padding: 10px; border: 1px solid var(--c-line); border-radius: 10px; font: inherit; resize: vertical; }
+.lf-nacts { display: flex; justify-content: flex-end; gap: 8px; }
+.lf-nacts .kit-btn { flex: 0 0 auto; width: auto; min-height: 44px; padding: 0 18px; }
+.lf-nhead { display: flex; align-items: center; gap: 8px; }
+.lf-nhead h2 { flex: 1; color: var(--c-text); }
+.lf-nhead .kit-btn { flex: 0 0 auto; width: auto; min-height: 44px; padding: 0 16px; }
+.lf-nrow { background: var(--c-card); border-color: var(--c-line); }
+.lf-nrow .lf-n { color: var(--c-primary); }
+.lf-nrow.fixed { background: var(--c-ok-bg); border-color: var(--c-ok-bg); }
+.lf-note-help { margin: 4px 0; padding: 10px 12px; border-radius: 10px; background: var(--c-primary-soft); font-size: var(--fs-sm, .875rem); }
+.lf-chip { position: relative; }
+.lf-chip.noted::after { content: ''; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--c-primary); }
