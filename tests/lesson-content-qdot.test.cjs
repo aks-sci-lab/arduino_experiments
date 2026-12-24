@@ -51,7 +51,7 @@ test('양자점 설명 장: 4차시 분량(차시마다 8장 안팎·80자·시�
     // 개념 풀이: 2 이론과 같은 말
     const theory = lesson.stages.theory.map(c => plain(c.body + ' ' + (c.reveal || ''))).join(' ');
     ['양자', '띠 틈', '1240', '스토크스', '노출'].forEach(w => assert.match(theory, new RegExp(w)));
-    assert.match(lesson.stages.data.map(c => plain(c.body)).join(' '), /반치폭/);
+    assert.match(lesson.stages.procedure.map(c => plain(c.body)).join(' '), /반치폭/);   // 재기 전에 (2026-12-24 '시료 재기' 장이 5. 데이터로 오면서 3차시가 9장을 넘지 않게)
     assert.match(lesson.stages.result.map(c => plain(c.body + c.reveal)).join(' '), /보정 밝기/);
 });
 

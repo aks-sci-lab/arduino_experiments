@@ -713,7 +713,7 @@
            · 아직 잠긴 단계면 기다렸다가 단계가 열릴 때(applyGate) · 글을 쓰는 중이면 손을 멈춘 뒤에 · 📱 폰 측정 화면은 하지 않음 · 짝인 자리가 없는 장은 예전 그대로
            · 답 칸이 함께 뜨는 장이면 <html class="cs-at"> → 답 칸을 띠 밑에 붙여 그래프와 함께 보이게 (css) */
         var place = { key: '', done: true, typed: 0, timer: null };
-        document.addEventListener('input', function () { place.typed = Date.now(); }, true);
+        document.addEventListener('input', function (e) { if (e.isTrusted) place.typed = Date.now(); }, true);
         function placeEls(key) { return key && /^[a-z0-9-]+$/.test(key) ? Array.prototype.slice.call(document.querySelectorAll('[data-lesson-at~="' + key + '"]')) : []; }
         function placeStep(el) { var p = el.closest('.step-panel[data-step]'); return p ? stepKey(p) : ''; }
         function placeSet() {
@@ -727,6 +727,8 @@
         function placeLater(ms) { clearTimeout(place.timer); place.timer = setTimeout(placeGo, ms); }
         function placeGo() {
             if (place.done || !place.key) return;
+            // 새로 고친 화면: 작은 탭은 문서를 다 읽은 뒤에 만들어지므로(js/lab-ui.js autoSubtabs) 그때까지 기다림
+            if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { placeLater(0); }, { once: true }); return; }
             var els = placeEls(place.key), step = els.length ? placeStep(els[0]) : '';
             if (!els.length || (step && isLocked(step))) return;   // 단계가 열리면 applyGate 가 다시 부름
             var wait = PRESENT ? 0 : place.typed + 3000 - Date.now();
