@@ -36,16 +36,20 @@
         '<circle cx="174" cy="160" r="6" fill="#c62828"/>' +
         '<g font-size="15" font-family="sans-serif" fill="#37474f"><text x="290" y="182">V</text><text x="20" y="24">I</text>' +
         '<text x="182" y="184" fill="#c62828" font-weight="700">V₀ ?</text><text x="198" y="108" text-anchor="end" fill="#c62828">직선을 0 까지</text></g></svg>';
-    // 회로: 건전지 → 가변저항(0 V 부터) → 고정 저항 → LED, 멀티미터 ① LED · ② 저항
-    var SVG_CIRCUIT = '<svg viewBox="0 0 340 170" role="img" aria-label="건전지와 가변저항으로 전압을 0 V 부터 올리고, 고정 저항과 LED 를 직렬로 이은 회로. 멀티미터 1은 LED 전압, 2는 저항 전압을 잰다">' +
-        '<g stroke="#37474f" stroke-width="3" fill="none"><path d="M30 40 H310 V130 H30 Z"/></g>' +
-        '<rect x="14" y="62" width="32" height="46" rx="4" fill="#ffb74d" stroke="#37474f" stroke-width="2.5"/><text x="30" y="90" text-anchor="middle" font-size="13" font-weight="700">4.5V</text>' +
-        '<rect x="84" y="28" width="60" height="24" rx="4" fill="#fff" stroke="#37474f" stroke-width="2.5"/><path d="M114 14 L114 28 M106 20 L114 28 L122 20" stroke="#6a1b9a" stroke-width="3" fill="none"/>' +
-        '<text x="114" y="74" text-anchor="middle" font-size="13" fill="#6a1b9a">가변저항</text>' +
-        '<rect x="176" y="30" width="46" height="20" rx="3" fill="#fff" stroke="#37474f" stroke-width="2.5"/><text x="199" y="74" text-anchor="middle" font-size="13">고정 저항</text>' +
-        '<path d="M262 22 V58 a12 12 0 0 1 -24 0 V22 Z" transform="translate(0 0)" fill="#e53935" stroke="#37474f" stroke-width="2"/><text x="250" y="84" text-anchor="middle" font-size="13">LED</text>' +
-        '<g font-size="13" font-weight="700"><rect x="222" y="104" width="56" height="36" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/><text x="250" y="127" text-anchor="middle" fill="#1565c0">① V_LED</text>' +
-        '<rect x="160" y="104" width="56" height="36" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="2.5"/><text x="188" y="127" text-anchor="middle" fill="#ef6c00">② V_R</text></g></svg>';
+    // 회로 (학생 화면 4. 과정 회로도와 같은 연결): 건전지 양 끝에 가변저항의 바깥 다리 둘, 가운데 다리 → 고정 저항 → LED → 건전지 −.
+    //  멀티미터 ① 은 LED 에, ② 는 고정 저항에 나란히(병렬) — 한 줄로 이으면 전류가 거의 흐르지 않음 (2026-12-24 전수 조사 1)
+    var SVG_CIRCUIT = '<svg viewBox="0 0 400 250" role="img" aria-label="건전지 양 끝에 가변저항의 바깥 다리 둘을 잇고, 가운데 다리에서 고정 저항과 LED 를 직렬로 이은 회로. 멀티미터 1은 LED 에, 2는 고정 저항에 나란히 이어 전압을 잰다">' +
+        '<g stroke="#37474f" stroke-width="3" fill="none"><path d="M40 92 V56 H112 V84 M40 138 V214 H350 V166 M112 164 V214"/><path d="M128 124 H176 V56 H196 M258 56 H350 V118"/></g>' +
+        '<rect x="20" y="92" width="40" height="46" rx="4" fill="#ffb74d" stroke="#37474f" stroke-width="2.5"/><text x="40" y="120" text-anchor="middle" font-size="13" font-weight="700">4.5V</text>' +
+        '<text x="66" y="104" font-size="15" font-weight="700" fill="#c62828">+</text><text x="66" y="138" font-size="15" font-weight="700" fill="#1565c0">−</text>' +
+        '<rect x="101" y="84" width="22" height="80" rx="3" fill="#fff" stroke="#37474f" stroke-width="2.5"/><path d="M142 118 L126 124 L142 130 Z" fill="#6a1b9a"/>' +
+        '<text x="112" y="236" text-anchor="middle" font-size="13" fill="#6a1b9a">가변저항</text>' +
+        '<rect x="196" y="45" width="62" height="22" rx="3" fill="#fff" stroke="#37474f" stroke-width="2.5"/><text x="227" y="86" text-anchor="middle" font-size="13">고정 저항</text>' +
+        '<path d="M334 122 H366 L350 148 Z" fill="#e53935" stroke="#37474f" stroke-width="2"/><path d="M334 150 H366 M350 118 V122 M350 148 V166" stroke="#37474f" stroke-width="3"/><text x="372" y="142" font-size="13">LED</text>' +
+        '<g stroke-width="2.5" fill="none"><path d="M184 56 V18 H200 M254 18 H270 V56" stroke="#ef6c00"/><path d="M350 108 H276 V122 M276 158 V174 H350" stroke="#1565c0"/></g>' +
+        '<g fill="#37474f"><circle cx="184" cy="56" r="4"/><circle cx="270" cy="56" r="4"/><circle cx="350" cy="108" r="4"/><circle cx="350" cy="174" r="4"/><circle cx="112" cy="214" r="4"/></g>' +
+        '<g font-size="13" font-weight="700"><rect x="200" y="3" width="54" height="30" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="2.5"/><text x="227" y="22" text-anchor="middle" fill="#ef6c00">② V<tspan dy="4" font-size="10">R</tspan></text>' +
+        '<rect x="240" y="122" width="72" height="36" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/><text x="276" y="144" text-anchor="middle" fill="#1565c0">① V<tspan dy="4" font-size="10">LED</tspan></text></g></svg>';
 
     var lesson = {
         title: 'LED 로 플랑크 상수 측정',
@@ -113,7 +117,7 @@
                         measure: '문턱 전압 V₀',
                         predict: '진동수가 큰 LED 일수록 V₀ 는?'
                     },
-                    note: '학생 노트북 4. 과정 맨 위 변인 카드에서 바꿀 것과 예상 방향을 골라야 5. 데이터로 넘어갑니다.' },
+                    note: '학생 노트북 4. 과정 맨 위 변인 카드에서 바꿀 것과 예상 방향을 고르게 함. 비워 두고 다음 단계로 가면 화면에 \'🔮 변인 카드 [지금 채우기]\' 알림이 뜸(막지는 않음).' },
                 { kind: 'how', min: 3, title: '🔌 회로 꾸미기', key: 'pk-circuit', mode: 'phone',
                     img: SVG_CIRCUIT,
                     body: '<p>가변저항으로 <b>0 V 부터</b> 올려요. 멀티미터 ① LED 전압, ② 저항 전압.</p>',
@@ -122,7 +126,7 @@
                     body: '<ul><li><b>A</b> — 손잡이 돌리기 · 노트북에 값 넣기</li><li><b>B</b> — 탐침 대고 값 읽어 주기</li></ul><p>LED 를 바꿀 때 역할도 바꿔요.</p>' },
                 { kind: 'ask', min: 3, title: '🔍 어디를 촘촘히 잴까?', key: 'my-pk-dense', mode: 'phone',
                     body: '<p>V<sub>LED</sub> 가 0.1 V 오를 때마다 기록해요.</p>',
-                    ask: '② V_R 이 0 에서 늘기 시작하면?',
+                    ask: '② 저항 전압이 0 에서 커지기 시작하면?',
                     resp: { type: 'pick', choices: ['0.1 V 간격 그대로', '0.02~0.05 V 로 촘촘히', '바로 멈춘다'], answer: 1 },
                     reveal: '<p><b>촘촘히</b> — 직선을 잘 그으려면 1 mA 넘는 점이 <b>4개 이상</b> 필요해요.</p>',
                     note: '전류가 약 8 mA 가 되거나 손잡이 끝에 닿으면 멈춥니다. 남은 시간에 첫 LED(빨강)를 재게 하세요.' }
@@ -135,7 +139,7 @@
                     note: '2차시 끝: 이 장에서 5. 데이터를 열고 측정 시간(약 20분) — 3차시는 다음 장부터. 3차시로 넘어가기 전에 진행 상황(📋)에서 조별 점 수를 확인하세요.' },
                 { kind: 'how', min: 2, title: '🔁 LED 바꾸기', mode: 'phone',
                     body: '<p>손잡이를 <b>0 V 로</b> 되돌리고 → 바꿔 꽂고(긴 다리 +) → 다섯 색 모두 같은 방법으로.</p>',
-                    note: '빛 기준 비교 실험(선택)은 다섯 색이 끝난 조만: 검은 종이 통을 씌우고 처음 희미한 빛이 보일 때의 V_LED, 3번 이상.' },
+                    note: '빛 기준 비교 실험(선택)은 다섯 색이 끝난 조만: 검은 종이 통을 씌우고 처음 희미한 빛이 보일 때의 LED 전압, 3번 이상.' },
                 { kind: 'ask', min: 4, title: '📉 I–V 그래프 읽기', key: 'pk-line',
                     img: SVG_IV,
                     ask: '직선 부분을 전류 0 까지 연장하면, 그 전압은 무엇일까요?',
@@ -158,7 +162,7 @@
                 { kind: 'ask', min: 4, title: '🔢 조별 h 모으기', key: 'my-pk-h', mode: 'phone',
                     ask: '우리 조가 구한 h 는? (× 10⁻³⁴ J·s, 예: 5.9)',
                     resp: { type: 'text' },
-                    reveal: '<p>참값 <b>6.626 × 10⁻³⁴ J·s</b>. 조마다 왜 다를까요? 4차시에 까닭을 찾아요.</p>',
+                    reveal: '<p>기준값 <b>6.626 × 10⁻³⁴ J·s</b>. 조마다 왜 다를까요? 4차시에 까닭을 찾아요.</p>',
                     note: '숫자가 모이면 가장 큰 값·작은 값 조에 "어느 색이 직선에서 벗어났나?" 를 물어 보세요. 답은 4차시 오차 원인으로 이어집니다.' }
             ],
 
@@ -167,14 +171,14 @@
                 { kind: 'ask', min: 4, title: '🧭 절편은 0 이어야 할까?', key: 'pk-intercept',
                     ask: '이론(eV₀ = hf)대로라면 V₀–f 직선의 절편은 얼마여야 할까요?',
                     reveal: '<p><b>0</b> — 원점을 지나야 해요. 우리 절편이 0 이 아니라면 그 까닭은?</p>',
-                    note: '학생 화면 7. 결론 요약에 원점을 지나는 직선으로 구한 h 도 있습니다. 두 값 중 어느 쪽이 참값에 가까운지 견주게 하세요.' },
+                    note: '학생 화면 7. 결론 요약에 원점을 지나는 직선으로 구한 h 도 있습니다. 두 값 중 어느 쪽이 기준값에 가까운지 견주게 하세요.' },
                 { kind: 'ask', min: 4, title: '🔍 가장 큰 오차 원인은?', key: 'my-pk-cause', mode: 'phone',
                     ask: '우리 조 결과에 가장 크게 영향을 준 것은?',
                     resp: { type: 'pick', choices: ['LED 빛의 파장이 퍼져 있음', '색마다 반도체 재료가 다름', '멀티미터 자릿수·작은 전압 읽기', '두 값을 같은 순간에 못 읽음'], answer: -1 },
                     reveal: '<p>정답은 하나가 아니에요. <b>우리 데이터의 어느 점</b>이 그 까닭을 보여 주나요?</p>',
                     note: '고른 까닭을 데이터로 뒷받침하게 하세요: 예) 초록·파랑 점만 직선에서 벗어남 → 반도체 재료 차이.' },
                 { kind: 'ask', min: 3, title: '👁 두 기준 견주기', key: 'pk-compare',
-                    ask: '전류 기준과 빛 기준, 어느 쪽 h 가 참값에 더 가까울까요? 왜?',
+                    ask: '전류 기준과 빛 기준, 어느 쪽 h 가 기준값에 더 가까울까요? 왜?',
                     reveal: '<p>보통 <b>전류 기준</b>. 눈은 초록에 민감하고 빨강·파랑에 둔해 사람마다 달라요.</p>',
                     note: '빛 기준을 잰 조가 없으면 이 장은 넘어가도 됩니다.' },
                 { kind: 'how', min: 3, title: '✍️ 보고서 쓰기', key: 'pk-report', mode: 'phone',

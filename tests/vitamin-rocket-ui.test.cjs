@@ -14,7 +14,7 @@ const ORIGIN = 'https://lab.test';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){return "<svg viewBox=\\"0 0 10 10\\"></svg>"}}};';
 const CHART_STUB = 'window.Chart = class Chart { constructor(c, cfg) { this.data = (cfg && cfg.data) || { datasets: [] }; this.options = (cfg && cfg.options) || {}; } update() {} destroy() {} resize() {} };';
-const PLAN = '[바꿀 것] 물의 양\n[바꿀 값] 5 mL → 15 mL\n[예상] ② 에서 더 빨리 발사될 것이다 (t_발사 짧아짐)\n[까닭] 빈 공간이 줄어 압력이 빨리 커져서';
+const PLAN = '[바꿀 것] 물의 양\n[바꿀 값] 5 mL → 15 mL\n[예상] ② 에서 더 빨리 발사될 것이다 (걸린 시간이 짧아짐)\n[까닭] 빈 공간이 줄어 압력이 빨리 커져서';
 
 async function newPage(browser, app, opt, o) {
     o = o || {};

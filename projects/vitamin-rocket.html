@@ -53,8 +53,8 @@
                 <h2>1. 실험 목적</h2>
                 <ol class="text-list">
                     <li>발포 비타민 로켓의 <b>발사 시간</b>과 <b>높이</b>에 영향을 주는 요인에 대해 <b>검증할 수 있는 가설</b>을 세운다.</li>
-                    <li><b>바꿀 것(조작 변인) 하나</b>만 바꾸고 나머지(통제 변인)는 같게 두며, <b>조건마다 3번 넘게</b> 반복해 잰다.</li>
-                    <li>①·② 조건의 <b>차이</b>를 <b>오차(반복 범위)</b>와 견주어 가설을 <b>지지 · 기각 · 판단 보류</b>로 판정한다.</li>
+                    <li><b>바꿀 것(조작 변인) 하나</b>만 바꾸고 나머지(통제 변인)는 같게 두며, <b>조건마다 3번 이상</b> 반복해 잰다.</li>
+                    <li>①·② 조건의 <b>차이</b>를 <b>오차 범위</b>와 견주어 가설을 <b>지지 · 기각 · 판단 보류</b>로 판정한다.</li>
                     <li>결과를 기체 발생(반응 속도)·압력·운동 법칙으로 설명하고, 측정의 한계와 개선 방법을 찾는다.</li>
                 </ol>
             </div>
@@ -108,9 +108,9 @@
                 <li><b>가설</b>: "<i>물의 양을 5 mL → 15 mL 로 늘리면 발사까지 걸린 시간이 짧아질 것이다. 왜냐하면 빈 공간이 줄어 압력이 빨리 커지기 때문이다.</i>" — 무엇을 바꾸고 무엇을 잴지, 어느 방향인지 들어 있어요.</li>
                 <li><b>조작 변인</b>(바꿀 것) 하나 · <b>종속 변인</b>(재는 것) · <b>통제 변인</b>(같게 둘 것)</li>
             </ul>
-            <p class="vr-ask">🤔 <b>①·② 평균이 조금 달랐어요. 그것만으로 가설이 맞았다고 할 수 있을까요?</b></p>
+            <p class="vr-ask">🤔 <b>①·② 평균이 조금 달랐어요. 그것만으로 가설이 지지된다고 할 수 있을까요?</b></p>
             <div data-lesson-answer="vr-spread" data-lesson-stage="theory">
-                <p>같은 조건으로 재도 값에는 오차가 있어요. ①·② <b>차이가 오차(반복 범위)보다 클 때</b>만 "바꾼 것 때문"이라고 말할 수 있어요. 그렇지 않으면 <b>판단 보류</b> — 더 재거나 차이를 크게 해요.</p>
+                <p>같은 조건으로 재도 값에는 오차가 있어요. ①·② <b>차이가 오차 범위보다 클 때</b>만 "바꾼 것 때문"이라고 말할 수 있어요. 그렇지 않으면 <b>판단 보류</b> — 더 재거나 차이를 크게 해요.</p>
             </div>
         </div>
         <div data-block="ask" data-key="hypothesis"></div>
@@ -157,7 +157,7 @@
 
     <!-- ===================== 5. 데이터 ===================== -->
     <section data-step="data">
-        <div class="card" data-block="tool" data-key="cond">
+        <div class="card" data-block="tool" data-key="cond" data-lesson-at="vr-first">
             <h2>5-1. 이번 회차 조건</h2>
             <div id="planLine" class="vr-plan" role="status"></div>
             <p id="condWarn" class="vr-warn" role="alert" hidden></p>
@@ -192,7 +192,7 @@
             <h2>5-2. ⏱ 시간 재기</h2>
             <div class="vr-clock" id="clock" aria-live="off">0.00</div>
             <div class="vr-times">
-                <div><span>t_발사</span><b id="tWaitOut">–</b></div>
+                <div><span>t<sub>발사</sub></span><b id="tWaitOut">–</b></div>
                 <div><span>뜬 시간</span><b id="tFlightOut">–</b></div>
                 <div><span>높이 h</span><b id="hOut">–</b></div>
             </div>
@@ -201,11 +201,11 @@
                 <button type="button" class="primary" id="btnSave" disabled>💾 이 회차 저장</button>
                 <button type="button" class="secondary" id="btnReset">🔁 다시</button>
             </div>
-            <p class="note">스페이스바로도 눌러요. 착지를 못 봤으면 💥 뒤에 바로 💾 — 높이 없이 t_발사만 저장돼요.</p>
+            <p class="note">스페이스바로도 눌러요. 착지를 못 봤으면 💥 뒤에 바로 💾 — 높이 없이 발사까지 걸린 시간만 저장돼요.</p>
             <details>
                 <summary>✏️ 느린 영상으로 잰 값 직접 넣기</summary>
                 <div class="vr-bar">
-                    <label>t_발사 (s) <input type="number" id="inWait" min="0" max="300" step="0.01"></label>
+                    <label>발사까지 (s) <input type="number" id="inWait" min="0" max="300" step="0.01"></label>
                     <label>뜬 시간 (s) <input type="number" id="inFlight" min="0" max="10" step="0.01"></label>
                     <button type="button" class="secondary" id="btnManual">➕ 넣기</button>
                 </div>
@@ -226,7 +226,7 @@
             <h2>6-1. 🧪 변인 통제 점검</h2>
         </div>
         <div class="card" data-block="table" data-key="means" data-lesson-at="vr-diff" data-side="main">
-            <h2>6-2. 조건별 평균 · ↕ 오차</h2>
+            <h2>6-2. 조건별 평균 · 오차 범위</h2>
         </div>
         <!-- 볼 값 고르기 → 그래프 → 판정을 한 카드에 (그래프가 들어갈 자리는 data-graph-spot) -->
         <div class="card" data-block="graph" data-key="graph" data-lesson-at="my-vr-verdict" data-side="side">
@@ -235,7 +235,7 @@
                 <label>볼 값
                     <select id="selMetric">
                         <option value="">예상에 맞춰 (자동)</option>
-                        <option value="wait">발사까지 걸린 시간 t_발사</option>
+                        <option value="wait">발사까지 걸린 시간</option>
                         <option value="h">최고 높이 h</option>
                     </select>
                 </label>
@@ -258,7 +258,7 @@
             </table></div>
         </div>
         <div class="card" data-block="text" data-key="submit-note">
-            <h2>📮 내는 곳은 하나예요</h2>
+            <h2>📮 낼 것 두 가지</h2>
             <ul class="text-list cs-hide-solo">
                 <li>📊 <b>측정값</b> — 수업 중에는 5. 데이터에서 저장할 때 저절로 선생님께 가요 (✅ 보냄).</li>
                 <li>📝 <b>보고서</b> — 아래 칸에 쓰면 저절로 저장되고, <b>📤 최종 제출</b>로 마무리해요.</li>

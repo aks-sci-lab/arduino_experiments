@@ -125,6 +125,13 @@
         return (cfg.vars || []).filter(function (v) { return change && v.key !== change && (!Array.isArray(v.keepWhen) || v.keepWhen.indexOf(change) >= 0); })
             .map(function (v) { return v.keepName || v.name; });
     }
+    // 저장된 예상 글 → key. 괄호 안 설명이나 띄어쓰기만 바뀐 예전 글도 알아봄
+    function predictKey(cfg, label) {
+        var bare = function (s) { return String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ''); }, hit = '';
+        (cfg.predict || []).forEach(function (p) { if (p.label === label) hit = p.key; });
+        if (!hit && label) (cfg.predict || []).forEach(function (p) { if (!hit && bare(p.label) && bare(p.label) === bare(label)) hit = p.key; });
+        return hit;
+    }
     function parseVars(text, cfg) {
         cfg = cfg || {};
         var o = { change: '', changeName: '', val1: '', val2: '', predict: '', predictLabel: '', reason: '', extra: '', observed: '', observedLabel: '', rest: '' }, rest = [];
@@ -132,9 +139,9 @@
             var m = /^\[([^\]]+)\] ?(.*)$/.exec(line), tag = m && m[1].trim(), val = m ? m[2].trim() : '';
             if (tag === VAR_TAGS.change) { o.changeName = val; (cfg.vars || []).forEach(function (v) { if (v.name === val) o.change = v.key; }); }
             else if (tag === VAR_TAGS.plan) { var parts = val.split(/\s*(?:→|->)\s*/); o.val1 = (parts[0] || '').trim(); o.val2 = (parts[1] || '').trim(); }
-            else if (tag === VAR_TAGS.predict) { o.predictLabel = val; (cfg.predict || []).forEach(function (p) { if (p.label === val) o.predict = p.key; }); }
+            else if (tag === VAR_TAGS.predict) { o.predictLabel = val; var pk = predictKey(cfg, val); if (pk) o.predict = pk; }
             else if (tag === VAR_TAGS.reason) o.reason = val;
-            else if (tag === VAR_TAGS.observed) { o.observedLabel = val; (cfg.predict || []).forEach(function (p) { if (p.label === val) o.observed = p.key; }); }
+            else if (tag === VAR_TAGS.observed) { o.observedLabel = val; var ok = predictKey(cfg, val); if (ok) o.observed = ok; }
             else if (tag === VAR_TAGS.extra) o.extra = val;
             else if (tag === VAR_TAGS.measure || tag === VAR_TAGS.keep) { /* 화면이 다시 만듦 */ }
             else rest.push(line);

@@ -10,7 +10,7 @@
     const IN_CLASS = !!new URLSearchParams(location.search).get('c');
     const STEPS = { water: [5, 20, 5], temp: [5, 50, 5], mass: [0, 20, 2] };   // [최소, 최대, 한 번에]
 
-    const state = { cond: M.cleanCond({}), runs: [], ext: {}, share: null, sent: {}, nextNo: 1, metric: '' };
+    const state = { cond: M.cleanCond({}), runs: [], ext: {}, share: null, sent: {}, nextNo: 1, metric: '', touched: false };
     function loadState() {
         try {
             const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
@@ -21,11 +21,12 @@
             state.share = d.share || null;
             state.sent = d.sent && typeof d.sent === 'object' ? d.sent : {};
             state.metric = d.metric || '';
+            state.touched = !!d.touched;
             state.nextNo = Math.max(Number(d.nextNo) || 1, ...state.runs.map(r => (r.no || 0) + 1), 1);
         } catch (e) { /* 처음 */ }
     }
     function saveState() {
-        try { localStorage.setItem(STORE_KEY, JSON.stringify({ cond: state.cond, runs: state.runs, ext: state.ext, share: state.share, sent: state.sent, nextNo: state.nextNo, metric: state.metric })); } catch (e) { /* 사생활 보호 모드 */ }
+        try { localStorage.setItem(STORE_KEY, JSON.stringify({ cond: state.cond, runs: state.runs, ext: state.ext, share: state.share, sent: state.sent, nextNo: state.nextNo, metric: state.metric, touched: state.touched })); } catch (e) { /* 사생활 보호 모드 */ }
     }
     // 내 회차 + 같은 조 다른 기기에서 받은 회차 (먼저 잰 순서)
     function allRuns() {
@@ -69,8 +70,10 @@
             const which = v1 != null && M.sameVal(ch, cur, v1) ? '①' : v2 != null && M.sameVal(ch, cur, v2) ? '②' : '';
             const ctl = M.control(runs, ch);
             const lv = ctl.levels.find(l => M.sameVal(ch, l.value, cur));
+            const off = v1 != null && v2 != null && !which;
             $('planLine').innerHTML = '🔓 바꿀 것: <b>' + esc(V[ch].name) + '</b> ' + esc(p.val1 || '①') + ' → ' + esc(p.val2 || '②') +
-                ' · 나머지는 🔒 같게<br>지금 조건은 ' + (which ? '<b>' + which + '</b> ' : '') + '<b>' + esc(M.valLabel(ch, cur)) + '</b> — 이 조건으로 ' + (lv ? lv.runs.length : 0) + '번 쟀어요' + ((lv ? lv.runs.length : 0) < 3 ? ' (3번 권장)' : ' ✅');
+                ' · 나머지는 🔒 같게<br>지금 조건은 ' + (which ? '<b>' + which + '</b> ' : '') + '<b>' + esc(M.valLabel(ch, cur)) + '</b> — 이 조건으로 ' + (lv ? lv.runs.length : 0) + '번 쟀어요' + ((lv ? lv.runs.length : 0) < 3 ? ' (3번 권장)' : ' ✅') +
+                (off ? '<br><span class="vr-off">⚠ 변인 카드의 ① · ② 와 다른 값이에요 — ① ' + esc(M.valLabel(ch, v1)) + ' 또는 ② ' + esc(M.valLabel(ch, v2)) + ' 로 맞춰요</span>' : '');
         }
         // ⚠ 바꿀 것 말고 달라진 것 (기준 = 처음 잰 회차)
         const w = $('condWarn');
@@ -82,6 +85,13 @@
         w.innerHTML = '⚠ <b>' + bad.map(k => esc(V[k].name)).join(' · ') + '</b>' + '이(가)' +
             ' 기준 조건(' + bad.map(k => esc(M.valLabel(k, ref[k]))).join(', ') + ')와 달라요. ' + (ch ? '바꿀 것은 ' + esc(V[ch].name) + ' 하나만 — 이대로 저장하면 견주기에서 빠져요.' : '두 가지가 함께 바뀌면 원인을 가릴 수 없어요.');
     }
+    // 첫 회차를 재기 전이면 바꿀 것의 처음 값을 변인 카드의 ① 에 맞춤 (학생이 조건을 직접 만졌으면 그대로)
+    function startFromPlan() {
+        const p = plan(), v = p.change ? M.parsePlanVal(p.change, p.val1) : null;
+        if (v == null || allRuns().length || state.touched) return;
+        const lim = STEPS[p.change];
+        if (lim ? v >= lim[0] && v <= lim[1] : p.change !== 'tablet' || [0.25, 0.5, 0.75, 1].includes(v)) state.cond = Object.assign(M.cleanCond({}), { [p.change]: v });
+    }
     function bindCond() {
         document.querySelectorAll('.vr-cond').forEach(box => {
             const k = box.dataset.var;
@@ -92,6 +102,7 @@
                     const [lo, hi, st] = STEPS[k];
                     state.cond[k] = Math.max(lo, Math.min(hi, state.cond[k] + (b.hasAttribute('data-inc') ? st : -st)));
                 } else return;
+                state.touched = true;
                 saveState(); renderCond();
             });
         });
@@ -201,7 +212,7 @@
         detail: r => {
             const c = M.cleanCond(r.cond), ch = plan().change, mixed = mixedOf(), m = mixed.ctl.mixed.find(x => x.run === r);
             const rows = M.KEYS.map(k => [M.VARS[k].name + (k === ch ? ' (조작 변인)' : ''), M.valLabel(k, c[k])]);
-            rows.push(['발사까지 걸린 시간 t_발사', fmt(r.tWait) + ' s']);
+            rows.push(['발사까지 걸린 시간', fmt(r.tWait) + ' s']);
             rows.push(['뜬 시간', r.tFlight ? fmt(r.tFlight) + ' s' : '–']);
             rows.push(['최고 높이 h', r.tFlight ? fmt(M.height(r.tFlight)) + ' m' : '–']);
             if (m) rows.push(['⚠ 함께 바뀜', m.names.join(' · ') + '도 바뀜 — 견주기에서 뺌']);
@@ -238,6 +249,8 @@
         const p = plan(), pr = M.PREDICT[p.predict];
         return state.metric || (pr && pr.metric) || M.defaultMetric(p.change);
     }
+    // 조건 묶음을 바꿀 것의 작은 값부터 (같은 값끼리는 먼저 잰 순서)
+    const ordered = (gs, change) => change ? gs.slice().sort((a, b) => M.levelRank(change, a.cond[change]) - M.levelRank(change, b.cond[change]) || a.no - b.no) : gs;
     function renderResults() {
         const runs = allRuns(), p = plan(), V = M.VARS;
         const ctl = M.control(runs, p.change), gs = M.groups(runs), ns = ctl.levels.map(l => l.runs.length);
@@ -254,15 +267,15 @@
             else items.push({ state: Math.min(...ns) >= 3 ? 'ok' : 'warn', text: '↕ 조건마다 ' + ctl.levels.map(l => l.label + ' ' + l.runs.length + '번').join(', ') + (Math.min(...ns) >= 3 ? ' ✅' : ' — 3번씩 재면 오차를 알 수 있어요') });
         }
         if (part('control')) part('control').set(items);
-        const st = (x, unit) => x ? fmt(x.mean) + ' (↕ ' + fmt(x.range) + ')' + unit : '–';
+        const st = (x, unit) => x ? fmt(x.mean) + unit + (x.n < 2 ? ' (한 번만 잼)' : ' (' + fmt(x.range) + unit + ')') : '–';
         const isMixed = g => ctl.mixed.some(m => g.runs.includes(m.run));
         if (part('means')) part('means').set({
-            label: '조건별 평균과 오차', rows: gs, empty: '회차를 저장하면 같은 조건끼리 묶여요.',
+            label: '조건별 평균과 오차', rows: ordered(gs, p.change), empty: '회차를 저장하면 같은 조건끼리 묶여요.',
             columns: [
                 { label: '조건', get: g => g.label + (isMixed(g) ? ' ⚠' : ''), head: true },
                 { label: '횟수', get: g => g.runs.length, num: true },
-                { label: 't_발사 평균 (↕ 범위)', get: g => st(g.wait, ' s'), num: true },
-                { label: 'h 평균 (↕ 범위)', get: g => st(g.h, ' m'), num: true }
+                { label: '발사까지 평균 (오차 범위)', get: g => st(g.wait, ' s'), num: true },
+                { label: '높이 h 평균 (오차 범위)', get: g => st(g.h, ' m'), num: true }
             ],
             flag: g => isMixed(g) ? 'bad' : ''
         });
@@ -291,7 +304,7 @@
             x: { label: ctl.change ? M.VARS[ctl.change].name : '바꿀 것', min: -0.5, max: Math.max(1, lv.length) - 0.5, ticks: lv.map((l, i) => i), fmt: v => labels[v] || '' },
             y: { label: mt.name + ' (' + mt.unit + ')' },
             series: [
-                { label: '↕ 범위', pts: range, color: 'rgba(239,108,0,.45)', width: 8, tip: false },
+                { label: '오차 범위', pts: range, color: 'rgba(239,108,0,.45)', width: 8, tip: false },
                 { label: '회차', pts, line: false, dots: 5, color: '#1565c0' },
                 { label: '평균', pts: means, dots: 7, color: '#ef6c00' }
             ],
@@ -334,7 +347,7 @@
     const VARS = {
         vars: M.KEYS.map(k => ({ key: k, name: M.VARS[k].name })),
         choose: M.KEYS.slice(),
-        measure: { '': '발사까지 걸린 시간 t_발사 (s) · 최고 높이 h (m)', mass: '최고 높이 h (m) — 뜬 시간으로', water: '발사까지 걸린 시간 t_발사 (s) · 최고 높이 h (m)', tablet: '발사까지 걸린 시간 t_발사 (s)', temp: '발사까지 걸린 시간 t_발사 (s)', piece: '발사까지 걸린 시간 t_발사 (s)' },
+        measure: { '': '발사까지 걸린 시간 (s) · 최고 높이 h (m)', mass: '최고 높이 h (m) — 뜬 시간으로', water: '발사까지 걸린 시간 (s) · 최고 높이 h (m)', tablet: '발사까지 걸린 시간 (s)', temp: '발사까지 걸린 시간 (s)', piece: '발사까지 걸린 시간 (s)' },
         predictQ: '{var}을(를) ①에서 ②로 바꾸면 발사 시간이나 높이는 어떻게 될까요?',
         predict: Object.keys(M.PREDICT).map(k => ({ key: k, label: M.PREDICT[k].label })),
         planHint: { water: ['예: 5 mL', '예: 15 mL'], tablet: ['예: ¼ 알', '예: ½ 알'], temp: ['예: 20 °C', '예: 40 °C'], piece: ['예: 통째로', '예: 4조각'], mass: ['예: 0 g', '예: 6 g'] },
@@ -367,13 +380,13 @@
     $('btnSim').addEventListener('click', () => { const s = M.simulate(state.cond); addRun(s.tWait, s.tFlight, 'sim'); });
     document.addEventListener('click', e => { if (e.target && e.target.id === 'btnResend') sendToTeacher(true); });
     $('selMetric').addEventListener('change', e => { state.metric = e.target.value; saveState(); renderResults(); });
-    document.addEventListener('report-ai-vars', () => renderAll());
+    document.addEventListener('report-ai-vars', () => { startFromPlan(); renderAll(); });
     document.addEventListener('input', e => { if (e.target && e.target.closest && e.target.closest('#report-ai, [data-rai-slot]')) { clearTimeout(renderRubric._t); renderRubric._t = setTimeout(renderRubric, 400); } });
 
     // 틀이 수업 연결 → 단계 탭 → 보고서를 예전과 같은 순서로 붙임
     lab = LabKit.frame({
         exp: 'vrocket',
-        steps: { flows: true, defaultFlow: 'hd', onShow: s => { curStep = s; if (s === 'result' || s === 'conclusion') renderResults(); if (s === 'data') renderCond(); } },
+        steps: { flows: true, defaultFlow: 'hd', onShow: s => { curStep = s; if (share && share.stepChanged) share.stepChanged(); if (s === 'result' || s === 'conclusion') renderResults(); if (s === 'data') renderCond(); } },
         blocks: { runs: RUNS_BLOCK },
         share: {
             shareMount: '#share-mount',
@@ -399,14 +412,14 @@
                 { key: 'theory', hint: '기체 발생(반응 속도)·압력과 빈 공간·작용 반작용, h = g t²/8 을 내 말로 정리해요.' },
                 { key: 'design', name: '변인·예상', step: 'procedure', inline: true, vars: VARS, hint: '바꿀 것은 하나만, ① → ② 값과 예상을 먼저 정해요.' },
                 { key: 'method', hint: '같게 둔 조건, 반복 횟수, 시간 재는 방법(누가 언제 누르는지)을 적어요.' },
-                { key: 'analysis', asks: ['①·② 평균과 ↕ 오차(범위)는 각각 얼마인가요?', '차이가 오차보다 큰가요? 그래서 무엇을 말할 수 있나요?', '⚠ 함께 바뀐 회차가 있었다면 왜 뺐나요?'] },
+                { key: 'analysis', asks: ['①·② 평균과 오차 범위는 각각 얼마인가요?', '차이가 오차보다 큰가요? 그래서 무엇을 말할 수 있나요?', '⚠ 함께 바뀐 회차가 있었다면 왜 뺐나요?'] },
                 { key: 'conclusion', asks: ['가설은 지지·기각·판단 보류 중 무엇인가요? 숫자 근거는?', '그 결과를 기체·압력·반응 속도로 어떻게 설명하나요?', '시간 재기의 한계(반응 시간 등)와 개선 방법은?'] }
             ],
             hdSections: [
                 { key: 'problem', hint: '관찰에서 실험으로 답할 수 있는 탐구 문제 한 줄 — 예: "물의 양은 발사 시간에 영향을 줄까?"' },
                 { key: 'hypothesis', hint: '"(바꿀 것)을 ①→② 로 바꾸면 (잴 것)이 ~할 것이다. 왜냐하면 ~" — 재서 확인할 수 있게, 까닭은 기체·압력·반응 속도로.' },
                 { key: 'design', vars: VARS, hint: '조작(바꿀 것 하나)·종속(잴 것)·통제(같게 둘 것) 변인, ① → ② 값, 반복 횟수, 예상을 정해요.' },
-                { key: 'analysis', name: '자료 해석', hint: '①·② 평균, ↕ 오차, 차이를 숫자로. 차이가 오차보다 큰지 판단해요.', asks: ['①·② 평균과 ↕ 오차(범위)는 각각 얼마인가요?', '차이가 오차보다 큰가요?', '⚠ 함께 바뀐 회차를 어떻게 다뤘나요?'] },
+                { key: 'analysis', name: '자료 해석', hint: '①·② 평균, 오차 범위, 차이를 숫자로. 차이가 오차보다 큰지 판단해요.', asks: ['①·② 평균과 오차 범위는 각각 얼마인가요?', '차이가 오차보다 큰가요?', '⚠ 함께 바뀐 회차를 어떻게 다뤘나요?'] },
                 { key: 'verdict', asks: ['가설은 지지·기각·판단 보류 중 무엇인가요? 차이와 오차 두 숫자로 근거를 대요.', '시간 재기의 한계(반응 시간·뚜껑 상태·물 온도 변화)와 줄이는 방법은?'] }
             ]
         }
@@ -415,6 +428,7 @@
     // 보냄 표시는 머리 한 줄의 '보내기 상태' 자리에 (수업으로 들어온 화면에서만 글이 생김)
     { const sl = document.createElement('span'); sl.id = 'sentLine'; sl.setAttribute('role', 'status'); lab.slot('status').appendChild(sl); }
     renderTimer();
+    startFromPlan();
     renderAll();
     window.__vrocket = { state, allRuns, plan, renderAll, fromCsv, tap, saveTimer, addRun, lab };
 })();

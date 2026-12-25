@@ -21,7 +21,7 @@
         mass: { name: '로켓에 붙인 점토', unit: 'g', kind: 'num', tol: 0.5, base: 0 }
     };
     var KEYS = ['water', 'tablet', 'temp', 'piece', 'mass'];
-    var METRICS = { wait: { name: '발사까지 걸린 시간', short: 't_발사', unit: 's' }, h: { name: '최고 높이', short: 'h', unit: 'm' } };
+    var METRICS = { wait: { name: '발사까지 걸린 시간', short: '발사까지', unit: 's' }, h: { name: '최고 높이', short: 'h', unit: 'm' } };
 
     function num(v) { var n = Number(v); return isFinite(n) ? n : NaN; }
     function round(v, d) { if (!isFinite(v)) return NaN; var p = Math.pow(10, d == null ? 2 : d); return Math.round(v * p) / p; }
@@ -113,6 +113,8 @@
         });
         return best ? best.c : null;
     }
+    // 변인 값의 차례 (숫자는 그대로, 조각 크기는 통째로 → 반 → 4조각)
+    function levelRank(key, v) { return VARS[key].kind === 'cat' ? PIECE_ORDER.indexOf(v) : num(v); }
     // 변인 통제 점검: 바꿀 것(change) 말고 다른 것이 바뀐 회차를 찾는다. 기준 = refCond
     //  → { change, ref, mixed: [{ run, keys, names }], levels: [{ value, label, runs(통제된 것만) }], others }
     function control(runs, change) {
@@ -130,9 +132,11 @@
             if (!change) return;
             var v = c[change], lv = null;
             for (var i = 0; i < out.levels.length; i++) if (sameVal(change, out.levels[i].value, v)) { lv = out.levels[i]; break; }
-            if (!lv) { lv = { value: v, label: valLabel(change, v), runs: [] }; out.levels.push(lv); }
+            if (!lv) { lv = { value: v, label: valLabel(change, v), runs: [], first: out.levels.length }; out.levels.push(lv); }
             lv.runs.push(r);
         });
+        // 표 · 그래프는 작은 값부터 (먼저 잰 순서는 first 에 — 판정의 ① 고르기에 씀)
+        if (change) out.levels.sort(function (a, b) { return levelRank(change, a.value) - levelRank(change, b.value); });
         out.others = Object.keys(others).map(function (k) { return VARS[k].name; });
         // 변인 카드를 안 정했을 때 — 달라진 변인이 하나뿐이면 그것을 바꿀 것으로 본다(점검용)
         if (!change) {
@@ -145,8 +149,8 @@
 
     // 예상(변인 카드의 predict key) → 볼 값과 방향
     var PREDICT = {
-        faster: { metric: 'wait', dir: -1, label: '② 에서 더 빨리 발사될 것이다 (t_발사 짧아짐)' },
-        slower: { metric: 'wait', dir: 1, label: '② 에서 더 늦게 발사될 것이다 (t_발사 길어짐)' },
+        faster: { metric: 'wait', dir: -1, label: '② 에서 더 빨리 발사될 것이다 (걸린 시간이 짧아짐)' },
+        slower: { metric: 'wait', dir: 1, label: '② 에서 더 늦게 발사될 것이다 (걸린 시간이 길어짐)' },
         higher: { metric: 'h', dir: 1, label: '② 에서 더 높이 올라갈 것이다' },
         lower: { metric: 'h', dir: -1, label: '② 에서 덜 올라갈 것이다' },
         same: { metric: '', dir: 0, label: '① 과 ② 가 거의 같을 것이다' }
@@ -162,7 +166,7 @@
         var res = { metric: metric, verdict: 'hold', state: 'none' };
         if (!(runs || []).length) { res.why = '아직 잰 회차가 없어요.'; return res; }
         if (!change) { res.state = 'nochange'; res.why = '변인 카드에서 바꿀 것을 먼저 정해요.'; return res; }
-        var ctl = control(runs, change), lv = ctl.levels;
+        var ctl = control(runs, change), lv = ctl.levels.slice().sort(function (a, b) { return a.first - b.first; });   // 먼저 잰 순서
         res.mixed = ctl.mixed.length;
         if (lv.length < 2) { res.state = 'onelevel'; res.why = (ctl.mixed.length ? '⚠ 다른 조건도 함께 바뀐 회차는 견주기에서 뺐어요. ' : '') + '바꿀 것(' + VARS[change].name + ')을 두 가지 값으로 재야 견줄 수 있어요.'; return res; }
         // ① · ② 고르기: 계획 값과 맞는 묶음, 없으면 먼저 잰 두 값
@@ -182,7 +186,7 @@
         if (!p) { res.why = res.why || '변인 카드에서 예상을 고르면 판정해 줘요.'; return res; }
         if (p.dir === 0) {
             if (res.state === 'clear') { res.verdict = 'reject'; res.why = '차이가 오차보다 커서 "거의 같다"와 맞지 않아요.'; }
-            else if (res.state === 'unclear' && Math.min(sa.n, sb.n) >= 3) { res.verdict = 'support'; res.why = '3번 넘게 재도 차이가 오차 안이에요.'; }
+            else if (res.state === 'unclear' && Math.min(sa.n, sb.n) >= 3) { res.verdict = 'support'; res.why = '3번 이상 재도 차이가 오차 안이에요.'; }
         } else if (res.state === 'clear') {
             res.verdict = res.dir === p.dir ? 'support' : 'reject';
             res.why = res.verdict === 'support' ? '예상한 방향으로, 오차보다 크게 달라졌어요.' : '예상과 반대 방향으로 오차보다 크게 달라졌어요.';
@@ -200,7 +204,7 @@
     function verdictText(v) {
         if (!v || !v.a) return v && v.why ? v.why : '아직 결과가 없어요.';
         var u = METRICS[v.metric].unit, nm = METRICS[v.metric].name;
-        var s = '① ' + v.a.label + ' ' + nm + ' 평균 ' + fmt(v.a.stat.mean) + ' ' + u + ' (↕ ' + fmt(v.a.stat.range) + ', ' + v.a.stat.n + '번) → ② ' + v.b.label + ' ' + fmt(v.b.stat.mean) + ' ' + u + ' (↕ ' + fmt(v.b.stat.range) + ', ' + v.b.stat.n + '번). 차이 ' + fmt(v.diff) + ' ' + u + '.';
+        var s = '① ' + v.a.label + ' ' + nm + ' 평균 ' + fmt(v.a.stat.mean) + ' ' + u + ' (오차 범위 ' + fmt(v.a.stat.range) + ', ' + v.a.stat.n + '번) → ② ' + v.b.label + ' ' + fmt(v.b.stat.mean) + ' ' + u + ' (오차 범위 ' + fmt(v.b.stat.range) + ', ' + v.b.stat.n + '번). 차이 ' + fmt(v.diff) + ' ' + u + '.';
         return s + (v.why ? ' ' + v.why : '');
     }
 
@@ -323,7 +327,7 @@
     }
 
     return {
-        G: G, VARS: VARS, KEYS: KEYS, PIECES: PIECES, PIECE_ORDER: PIECE_ORDER, METRICS: METRICS, PREDICT: PREDICT, RUBRIC: RUBRIC, VERDICT_NAMES: VERDICT_NAMES,
+        levelRank: levelRank, G: G, VARS: VARS, KEYS: KEYS, PIECES: PIECES, PIECE_ORDER: PIECE_ORDER, METRICS: METRICS, PREDICT: PREDICT, RUBRIC: RUBRIC, VERDICT_NAMES: VERDICT_NAMES,
         round: round, fmt: fmt, tabletLabel: tabletLabel, valLabel: valLabel, condLabel: condLabel, cleanCond: cleanCond, condDiff: condDiff, sameVal: sameVal,
         height: height, metricOf: metricOf, stat: stat, groups: groups, parsePlanVal: parsePlanVal, control: control, refCond: refCond, defaultMetric: defaultMetric,
         verdict: verdict, resultDir: resultDir, verdictText: verdictText, studentVerdict: studentVerdict, autoCheck: autoCheck,
