@@ -21,10 +21,10 @@
     // 이 브라우저에서 센서를 연결할 수 있는지. 안 되면 까닭을 글로 돌려준다.
     function unsupportedReason() {
         if (!root.isSecureContext || !root.navigator || !root.navigator.bluetooth) {
-            return '이 브라우저에서는 센서를 연결할 수 없습니다. PC나 안드로이드의 크롬·엣지로 https 주소에서 여세요. (아이폰은 지원하지 않습니다)';
+            return '이 브라우저에서는 센서를 연결할 수 없음. PC나 안드로이드의 크롬·엣지로 https 주소에서 열기. (아이폰은 지원하지 않음)';
         }
         if (!root.PicoBLE || !root.EnvironmentProtocol || !root.SensorDefinitions || !root.AccelerometerProtocol) {
-            return '센서 연결 코드를 불러오지 못했습니다. 페이지를 새로고침하세요.';
+            return '센서 연결 코드를 불러오지 못함. 페이지를 새로고침하기.';
         }
         return '';
     }
@@ -96,7 +96,7 @@
         }
         function disconnected() {
             clean();
-            onStatus('연결 해제됨 — 기록한 값은 그대로 있습니다.');
+            onStatus('연결 해제됨 — 기록한 값은 그대로 있음.');
         }
         function fail(error) {
             if (connecting) setupFailure = error;
@@ -105,7 +105,7 @@
             onStatus('⚠ 센서 오류: ' + error.message);
         }
         async function send(command) {
-            if (!device || !device.gatt.connected || !cmd) throw new Error('센서 연결이 해제되었습니다.');
+            if (!device || !device.gatt.connected || !cmd) throw new Error('센서 연결이 해제됨.');
             await cmd.writeValueWithResponse(new TextEncoder().encode(command));
         }
         const rateCommand = () => (mode === 'imu' ? 'SET_IMU_RATE:' : 'SET_SENSOR_RATE:') + rate;
@@ -117,7 +117,7 @@
             connecting = true; setupFailure = null;
             clean();
             let stage = '장치 선택';
-            onStatus('장치 선택 — 목록에서 PicoEnv 로 시작하는 이름을 고르세요. (다른 실험 페이지의 연결은 먼저 끊으세요)');
+            onStatus('장치 선택 — 목록에서 PicoEnv 로 시작하는 이름을 고르기. (다른 실험 페이지의 연결은 먼저 끊기)');
             try {
                 const selected = await root.navigator.bluetooth.requestDevice({
                     filters: [{ namePrefix: 'PicoEnv-' }], optionalServices: [SERVICE]
@@ -125,7 +125,7 @@
                 device = selected;
                 if (mode === 'voc') {
                     stage = 'VOC 계산 준비';
-                    if (!root.VOCIndex) throw new Error('VOC 계산 코드를 불러오지 못했습니다. 페이지를 새로고침하세요.');
+                    if (!root.VOCIndex) throw new Error('VOC 계산 코드를 불러오지 못함. 페이지를 새로고침하기.');
                     if (!voc) voc = await root.VOCIndex.create();
                     voc.reset();
                 }
@@ -134,9 +134,9 @@
                 const ensure = () => {
                     if (setupFailure) throw setupFailure;
                     if (leaving || device !== selected) {
-                        const e = new Error('연결을 취소했습니다.'); e.name = 'AbortError'; throw e;
+                        const e = new Error('연결을 취소함.'); e.name = 'AbortError'; throw e;
                     }
-                    if (!selected.gatt.connected) throw new Error('준비 중에 연결이 끊어졌습니다.');
+                    if (!selected.gatt.connected) throw new Error('준비 중에 연결이 끊어짐.');
                 };
                 await root.PicoBLE.discover(
                     selected, SERVICE, mode === 'imu' ? [TX, CMD, ACCEL] : [TX, CMD],
@@ -177,14 +177,14 @@
                         }
                     }
                 );
-                if (leaving || device !== selected) { selected.gatt.disconnect(); throw new Error('연결을 취소했습니다.'); }
+                if (leaving || device !== selected) { selected.gatt.disconnect(); throw new Error('연결을 취소함.'); }
                 selected.addEventListener('gattserverdisconnected', disconnected);
                 if (!received) onStatus(selected.name + ' 연결됨 — 첫 값을 기다리는 중');
                 onState(true);
             } catch (error) {
                 if (error && error.name === 'NotFoundError') {     // 장치 선택 창을 그냥 닫은 경우
                     clean();
-                    onStatus('장치를 고르지 않았습니다. 다시 "센서 연결"을 누르세요.');
+                    onStatus('장치를 고르지 않음. 다시 "센서 연결"을 누르기.');
                 } else {
                     fail(setupFailure || new Error(stage + ': ' + error.message));
                 }
@@ -202,7 +202,7 @@
 
         const timer = setInterval(() => {
             if (device && device.gatt.connected && lastSampleAt !== null && performance.now() - lastSampleAt > SILENCE_MS) {
-                fail(new Error('15초 동안 센서 값이 오지 않았습니다. 센서 보드의 전원과 최신 펌웨어를 확인하세요.'));
+                fail(new Error('15초 동안 센서 값이 오지 않음. 센서 보드의 전원과 최신 펌웨어를 확인하기.'));
             }
         }, 1000);
         const onHide = () => { leaving = true; clean(); };

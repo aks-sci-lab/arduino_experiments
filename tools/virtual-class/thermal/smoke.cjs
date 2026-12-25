@@ -78,7 +78,7 @@ const VC = require('./lib.cjs');
         res.errors = S.log.filter(l => /pageerror/.test(l.kind));
         console.log(JSON.stringify(res, null, 1));
         assert.ok(res.code && res.space, '수업 만들기');
-        assert.match(res.imp2, /불러왔어요/);
+        assert.match(res.imp2, /불러옴/);
         assert.match(res.table, /29\.99/);
     } finally { await S.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

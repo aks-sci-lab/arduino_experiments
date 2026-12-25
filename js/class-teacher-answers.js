@@ -129,7 +129,7 @@
     function render(t, revealed) {
         if (!t) return '';
         if (t.kind === 'done') return '<p class="ls-ans-head ls-ans-done">🛠 다 만든 팀 <b>' + t.answered + '</b> / ' + t.total + (t.total > t.answered ? ' <span class="ls-ans-left">(아직 ' + (t.total - t.answered) + '팀)</span>' : t.total ? ' 🎉' : '') + '</p>';
-        var head = '<p class="ls-ans-head">📱 <b>지금 폰으로 답해요</b> · 답한 팀 <b>' + t.answered + '</b> / ' + t.total +
+        var head = '<p class="ls-ans-head">📱 <b>지금 폰으로 답하기</b> · 답한 팀 <b>' + t.answered + '</b> / ' + t.total +
             (t.total > t.answered ? ' <span class="ls-ans-left">(아직 ' + (t.total - t.answered) + '팀)</span>' : '') + '</p>';
         var body = '';
         if (t.kind === 'choice') {
@@ -145,7 +145,7 @@
             if (t.groups.length > 1) body = '<div class="ls-ans-cols n' + t.groups.length + '">' + body + '</div>';
             // 다시 풀기 풀이 뒤: 아직 헷갈리는 말과 팀 수 (팀 이름은 '🔧 선생님용' 접기)
             if (revealed && t.miss && t.miss.length) {
-                body += '<p class="ls-ans-miss">🤔 <b>아직 헷갈리는 말</b> · ' + t.miss.map(function (m) { return esc(m.word) + ' ' + m.n + '팀'; }).join(' · ') + ' — 한 번 더 볼까요?</p>' +
+                body += '<p class="ls-ans-miss">🤔 <b>아직 헷갈리는 말</b> · ' + t.miss.map(function (m) { return esc(m.word) + ' ' + m.n + '팀'; }).join(' · ') + ' — 한 번 더 볼까?</p>' +
                     '<details class="ct-teach ls-who"><summary>🔧 선생님용: 어느 팀?</summary><div>' + t.miss.map(function (m) { return '<p><b>' + esc(m.word) + '</b> ' + m.names.map(esc).join(', ') + '</p>'; }).join('') + '</div></details>';
             }
             // 계획 장: 막대 아래 팀마다 바꾼 것 · 예측 · 까닭

@@ -86,7 +86,7 @@ test('평가 계획서 만들기·저장·되돌리기', { skip: !chromium && 'p
         await layout(T, '편집 1280');
 
         await T.click('#btnSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('saveMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('saveMsg').textContent));
         assert.equal(await T.textContent('#dirtyMsg'), '');
 
         // 다른 교사는 못 읽음 (자기 계정만)
@@ -115,7 +115,7 @@ test('평가 계획서 만들기·저장·되돌리기', { skip: !chromium && 'p
         await T.click('.pick-card[data-exp="planck"]');
         await T.waitForFunction(() => document.getElementById('fGrade').value === '2학년');
         await T.click('#btnReset');
-        await T.waitForFunction(() => /기본 틀로 되돌렸어요/.test(document.getElementById('saveMsg').textContent));
+        await T.waitForFunction(() => /기본 틀로 되돌림/.test(document.getElementById('saveMsg').textContent));
         assert.equal(await T.inputValue('#fGrade'), '');
         assert.equal((await app.handle({ action: 'assessPlanGet', id: 'planck' }, { uid: 'teacher-1', google: true })).plan, null);
 

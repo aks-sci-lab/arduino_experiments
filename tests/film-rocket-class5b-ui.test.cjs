@@ -64,7 +64,7 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         await lesson('t2', 2, 'mass', []); await go(F, 'q-mass');
         // 선생님이 풀이를 연 gas 장으로 돌아가면 그 물음 (늦게 골라 5점)
         await lesson('t1', 0, 'gas', ['gas']); await go(F, 'q-gas');
-        assert.match(await F.textContent('.ev-late'), /^풀이를 본 뒤 골라서 5점이에요/);
+        assert.match(await F.textContent('.ev-late'), /^풀이를 본 뒤 골라서 5점임/);
         assert.equal(await F.isVisible('.ev-late'), true, '답 칸만 보이는 화면에서도 보임');
         await F.click('.ev-choice[data-k="ok"]');
         await F.waitForFunction(() => window.__filmRocket.state().quiz.gas);
@@ -76,12 +76,12 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         await lesson('t2', 3, 'plan-t2', []);
         await go(F, 't2-var');
         // 하 5: 계획 단추 '다음 →'
-        assert.match(await F.textContent('#ev-plan-send'), /다 정했어요 · 다음 →/);
+        assert.match(await F.textContent('#ev-plan-send'), /다 정함 · 다음 →/);
 
         // ===== 하 4: 만들기를 시작한 팀은 다음 장에서도 만들기 + 한 줄 =====
         await F.evaluate(() => { const s = window.__filmRocket.state(); s.build = { steps: { body: true }, done: false }; window.__filmRocket.show('t2-build'); });
         await go(F, 't2-build');
-        assert.match(await F.textContent('.ev-late'), /🛠 다 만들면 지금 문제로 가요/);
+        assert.match(await F.textContent('.ev-late'), /🛠 다 만들면 지금 문제로 가기/);
         await F.evaluate(() => { const s = window.__filmRocket.state(); s.build.done = true; });
 
         // ===== 하 1: 눈으로 고르기(측정 중)를 마치면 그동안 띄운 🎯 도전 장으로 =====
@@ -98,7 +98,7 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         // 하 2: 폰 도전 실패 ❌
         await F.evaluate(() => { const s = window.__filmRocket.state(); s.t2.ch = false; s.t2.challenge = [{ value: 2, pct: 60, diff: -40, ok: false, method: 'hand', hand: 'low' }]; window.__filmRocket.show('t2-ch-result'); });
         await F.waitForFunction(() => /^t2-ch-result$|^t2-challenge$/.test(document.getElementById('ev-app').dataset.screen));
-        if (await screen(F) === 't2-ch-result') assert.match(await F.textContent('.ev-screen h2'), /^❌ 목표보다 40% 낮게 올라갔어요/);   // 2026-12-12 점검: '목표와 40% 낮음' → 문장으로
+        if (await screen(F) === 't2-ch-result') assert.match(await F.textContent('.ev-screen h2'), /^❌ 목표보다 40% 낮게 올라감/);   // 2026-12-12 점검: '목표와 40% 낮음' → 문장으로
         // 점토 0개 문구 (하 5)
         assert.doesNotMatch(await F.content(), /몸체 무게는 이미 0개/);
 
@@ -112,7 +112,7 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         assert.match(await box.textContent(), /물의 온도를 20 °C → 10 °C 로 줄였더니/, '조사');
         await box.locator('[data-dir="down"]').click();
         assert.equal(await box.locator('.ev-numcheck').isVisible(), true);
-        assert.match(await box.locator('.ev-numcheck').textContent(), /숫자를 다시 봐요[\s\S]*길어짐/);
+        assert.match(await box.locator('.ev-numcheck').textContent(), /숫자를 다시 보기[\s\S]*길어짐/);
         await box.locator('[data-dir="up"]').click();
         assert.equal(await box.locator('.ev-numcheck').isVisible(), false);
         await box.locator('[data-dir="down"]').click();   // 그래도 고를 수 있음 (막지 않음)
@@ -164,7 +164,7 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         // 2026-12-12 점검 하 18: 마지막 장에서 ▶ → 수업을 마치는 곳을 알려 줌 (▶ 가 아무 일도 안 하는 것처럼 보였음)
         await T.click('#btnPNext');
         await T.waitForFunction(() => { const t = document.getElementById('pToast'); return t && !t.hidden && /수업을 마치려면/.test(t.textContent); }, null, { timeout: 5000 });
-        assert.match(await T.textContent('#pToast'), /마지막 장이에요 · 수업을 마치려면 📋 진행 상황 → ✅ 수업 마치기/);
+        assert.match(await T.textContent('#pToast'), /마지막 장임 · 수업을 마치려면 📋 진행 상황 → ✅ 수업 마치기/);
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'last-slide-toast.png') });
         await T.keyboard.press('Escape').catch(() => {});
 
@@ -175,7 +175,7 @@ test('5b 폰(iPhone 13) · 교사 화면', { skip: !chromium && 'playwright 없�
         // 새로고침 없이 — 수업 문서 done 을 듣고 띠를 그림 (로켓 최종 가상 수업 G5, 세 번 재현)
         await E.waitForSelector('.ev-done-band', { timeout: 10000 });
         assert.equal(await screen(E), 'end-card', '장을 띄운 채 마쳐도 결과 카드 그대로');
-        assert.match(await E.textContent('.ev-done-band'), /수업이 끝났어요 · 결과 카드/);
+        assert.match(await E.textContent('.ev-done-band'), /수업이 끝남 · 결과 카드/);
         // 교사가 마친 수업의 발표 보기를 다시 열어 넘겨도 수업 문서는 그대로
         const before = JSON.stringify((await app.post({ action: 'classInfo', space: c.space })).lesson);
         await T.reload(); await T.waitForSelector('#presentPane:not([hidden])'); await T.waitForTimeout(800);

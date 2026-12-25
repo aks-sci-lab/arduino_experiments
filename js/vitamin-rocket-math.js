@@ -164,11 +164,11 @@
         var change = plan.change || '', p = PREDICT[plan.predict] || null;
         metric = metric || (p && p.metric) || defaultMetric(change);
         var res = { metric: metric, verdict: 'hold', state: 'none' };
-        if (!(runs || []).length) { res.why = '아직 잰 회차가 없어요.'; return res; }
-        if (!change) { res.state = 'nochange'; res.why = '변인 카드에서 바꿀 것을 먼저 정해요.'; return res; }
+        if (!(runs || []).length) { res.why = '아직 잰 회차가 없음.'; return res; }
+        if (!change) { res.state = 'nochange'; res.why = '변인 카드에서 바꿀 것을 먼저 정하기.'; return res; }
         var ctl = control(runs, change), lv = ctl.levels.slice().sort(function (a, b) { return a.first - b.first; });   // 먼저 잰 순서
         res.mixed = ctl.mixed.length;
-        if (lv.length < 2) { res.state = 'onelevel'; res.why = (ctl.mixed.length ? '⚠ 다른 조건도 함께 바뀐 회차는 견주기에서 뺐어요. ' : '') + '바꿀 것(' + VARS[change].name + ')을 두 가지 값으로 재야 견줄 수 있어요.'; return res; }
+        if (lv.length < 2) { res.state = 'onelevel'; res.why = (ctl.mixed.length ? '⚠ 다른 조건도 함께 바뀐 회차는 견주기에서 뺌. ' : '') + '바꿀 것(' + VARS[change].name + ')을 두 가지 값으로 재야 견줄 수 있음.'; return res; }
         // ① · ② 고르기: 계획 값과 맞는 묶음, 없으면 먼저 잰 두 값
         var v1 = parsePlanVal(change, plan.val1), v2 = parsePlanVal(change, plan.val2);
         function find(v) { if (v == null) return null; for (var i = 0; i < lv.length; i++) if (sameVal(change, lv[i].value, v)) return lv[i]; return null; }
@@ -176,20 +176,20 @@
         if (!B || B === A) B = lv.filter(function (x) { return x !== A; })[0];
         var sa = stat(A.runs.map(function (r) { return metricOf(r, metric); })), sb = stat(B.runs.map(function (r) { return metricOf(r, metric); }));
         res.a = { label: A.label, stat: sa }; res.b = { label: B.label, stat: sb };
-        if (!sa || !sb) { res.state = 'onelevel'; res.why = METRICS[metric].name + ' 값이 없는 회차가 있어요.'; return res; }
+        if (!sa || !sb) { res.state = 'onelevel'; res.why = METRICS[metric].name + ' 값이 없는 회차가 있음.'; return res; }
         res.diff = round(sb.mean - sa.mean, 2);
         res.jitter = round(Math.max(sa.range, sb.range), 2);
         res.dir = res.diff > 0 ? 1 : res.diff < 0 ? -1 : 0;
-        if (sa.n < 2 || sb.n < 2) { res.state = 'norep'; res.why = '한 번만 잰 조건이 있어 오차를 몰라요 — 같은 조건으로 더 재요 (3번 권장).'; }
+        if (sa.n < 2 || sb.n < 2) { res.state = 'norep'; res.why = '한 번만 잰 조건이 있어 오차를 모름 — 같은 조건으로 더 재기 (3번 권장).'; }
         else if (Math.abs(res.diff) > res.jitter + 1e-9) res.state = 'clear';
-        else { res.state = 'unclear'; res.why = '①·② 차이(' + fmt(Math.abs(res.diff)) + ' ' + METRICS[metric].unit + ')가 오차(' + fmt(res.jitter) + ' ' + METRICS[metric].unit + ')보다 크지 않아요.'; }
-        if (!p) { res.why = res.why || '변인 카드에서 예상을 고르면 판정해 줘요.'; return res; }
+        else { res.state = 'unclear'; res.why = '①·② 차이(' + fmt(Math.abs(res.diff)) + ' ' + METRICS[metric].unit + ')가 오차(' + fmt(res.jitter) + ' ' + METRICS[metric].unit + ')보다 크지 않음.'; }
+        if (!p) { res.why = res.why || '변인 카드에서 예상을 고르면 판정해 줌.'; return res; }
         if (p.dir === 0) {
-            if (res.state === 'clear') { res.verdict = 'reject'; res.why = '차이가 오차보다 커서 "거의 같다"와 맞지 않아요.'; }
-            else if (res.state === 'unclear' && Math.min(sa.n, sb.n) >= 3) { res.verdict = 'support'; res.why = '3번 이상 재도 차이가 오차 안이에요.'; }
+            if (res.state === 'clear') { res.verdict = 'reject'; res.why = '차이가 오차보다 커서 "거의 같다"와 맞지 않음.'; }
+            else if (res.state === 'unclear' && Math.min(sa.n, sb.n) >= 3) { res.verdict = 'support'; res.why = '3번 이상 재도 차이가 오차 안임.'; }
         } else if (res.state === 'clear') {
             res.verdict = res.dir === p.dir ? 'support' : 'reject';
-            res.why = res.verdict === 'support' ? '예상한 방향으로, 오차보다 크게 달라졌어요.' : '예상과 반대 방향으로 오차보다 크게 달라졌어요.';
+            res.why = res.verdict === 'support' ? '예상한 방향으로, 오차보다 크게 달라짐.' : '예상과 반대 방향으로 오차보다 크게 달라짐.';
         }
         return res;
     }
@@ -202,7 +202,7 @@
         return v.dir < 0 ? 'faster' : 'slower';
     }
     function verdictText(v) {
-        if (!v || !v.a) return v && v.why ? v.why : '아직 결과가 없어요.';
+        if (!v || !v.a) return v && v.why ? v.why : '아직 결과가 없음.';
         var u = METRICS[v.metric].unit, nm = METRICS[v.metric].name;
         var s = '① ' + v.a.label + ' ' + nm + ' 평균 ' + fmt(v.a.stat.mean) + ' ' + u + ' (오차 범위 ' + fmt(v.a.stat.range) + ', ' + v.a.stat.n + '번) → ② ' + v.b.label + ' ' + fmt(v.b.stat.mean) + ' ' + u + ' (오차 범위 ' + fmt(v.b.stat.range) + ', ' + v.b.stat.n + '번). 차이 ' + fmt(v.diff) + ' ' + u + '.';
         return s + (v.why ? ' ' + v.why : '');
@@ -216,15 +216,15 @@
         levels: ['상', '중', '하'],
         criteria: [
             { key: 'hyp', name: '가설 설정', weight: 20, from: ['hypothesis', 'design'],
-                desc: { 상: '"(조작 변인)을 ①→② 로 바꾸면 (종속 변인)이 ~할 것이다" 처럼 재서 확인할 수 있게 쓰고, 기체 발생·압력·반응 속도로 까닭을 댄다.', 중: '방향은 있으나 까닭이 없거나 무엇을 잴지(종속 변인)가 흐리다.', 하: '확인할 수 없는 문장이거나 바꿀 것·잴 것이 없다.' } },
+                desc: { 상: '"(조작 변인)을 ①→② 로 바꾸면 (종속 변인)이 ~할 것이다" 처럼 재서 확인할 수 있게 쓰고, 기체 발생·압력·반응 속도로 까닭을 댐.', 중: '방향은 있으나 까닭이 없거나 무엇을 잴지(종속 변인)가 흐림.', 하: '확인할 수 없는 문장이거나 바꿀 것·잴 것이 없음.' } },
             { key: 'ctrl', name: '변인 통제', weight: 25, auto: true, from: ['design', 'data'],
-                desc: { 상: '바꿀 것은 하나, 같게 둘 것을 적고 실제 측정에서도 같게 지켰다 (⚠ 함께 바뀐 회차 없음).', 중: '바꿀 것은 하나지만 함께 바뀐 회차가 있다 (견주기에서 뺄 수 있음).', 하: '두 가지 이상이 함께 바뀌어 원인을 가릴 수 없거나 바꿀 것을 정하지 않았다.' } },
+                desc: { 상: '바꿀 것은 하나, 같게 둘 것을 적고 실제 측정에서도 같게 지킴 (⚠ 함께 바뀐 회차 없음).', 중: '바꿀 것은 하나지만 함께 바뀐 회차가 있음 (견주기에서 뺄 수 있음).', 하: '두 가지 이상이 함께 바뀌어 원인을 가릴 수 없거나 바꿀 것을 정하지 않음.' } },
             { key: 'data', name: '반복 측정', weight: 20, auto: true, from: ['data'],
-                desc: { 상: '두 조건 이상을 조건마다 3번 넘게 쟀다.', 중: '두 조건을 쟀으나 2번만 잰 조건이 있다.', 하: '한 조건만 쟀거나 한 번씩만 쟀다.' } },
+                desc: { 상: '두 조건 이상을 조건마다 3번 넘게 잼.', 중: '두 조건을 쟀으나 2번만 잰 조건이 있음.', 하: '한 조건만 쟀거나 한 번씩만 잼.' } },
             { key: 'verify', name: '가설 검증 (판정)', weight: 25, auto: true, from: ['analysis', 'verdict', 'conclusion'],
-                desc: { 상: '①·② 차이와 오차(범위)를 숫자로 견주어 지지·기각·판단 보류를 정했고, 자료와 맞는다.', 중: '판정은 자료와 맞지만 숫자 근거나 오차 비교가 빠졌다.', 하: '판정이 없거나 자료와 맞지 않는다 (오차 안의 차이로 "지지" 등).' } },
+                desc: { 상: '①·② 차이와 오차(범위)를 숫자로 견주어 지지·기각·판단 보류를 정했고, 자료와 맞음.', 중: '판정은 자료와 맞지만 숫자 근거나 오차 비교가 빠짐.', 하: '판정이 없거나 자료와 맞지 않음 (오차 안의 차이로 "지지" 등).' } },
             { key: 'limit', name: '한계와 개선', weight: 10, from: ['verdict', 'conclusion'],
-                desc: { 상: '반응 시간·뚜껑 상태·온도 변화 같은 오차 원인과 줄이는 구체적 방법을 쓴다.', 중: '오차 원인만 쓴다.', 하: '쓰지 않았다.' } }
+                desc: { 상: '반응 시간·뚜껑 상태·온도 변화 같은 오차 원인과 줄이는 구체적 방법을 씀.', 중: '오차 원인만 씀.', 하: '쓰지 않음.' } }
         ]
     };
 
@@ -245,25 +245,25 @@
         var out = {}, change = plan.change || '';
         var ctl = control(runs, change), lv = ctl.levels;
         // 변인 통제
-        if (!change) out.ctrl = { level: '하', why: '변인 카드에서 바꿀 것을 아직 정하지 않았어요.' };
-        else if (!(runs || []).length) out.ctrl = { level: '하', why: '아직 잰 회차가 없어요.' };
-        else if (!ctl.mixed.length) out.ctrl = { level: lv.length >= 2 ? '상' : '중', why: lv.length >= 2 ? '바꾼 것은 ' + VARS[change].name + ' 하나, 나머지는 모두 같았어요.' : '아직 한 조건만 쟀어요 (나머지는 같게 지킴).' };
-        else out.ctrl = { level: lv.length >= 2 ? '중' : '하', why: '⚠ ' + ctl.mixed.length + '회차에서 ' + ctl.others.join('·') + '도 함께 바뀌었어요' + (lv.length >= 2 ? ' (견주기에서 뺌).' : ' — 원인을 가릴 수 없어요.') };
+        if (!change) out.ctrl = { level: '하', why: '변인 카드에서 바꿀 것을 아직 정하지 않음.' };
+        else if (!(runs || []).length) out.ctrl = { level: '하', why: '아직 잰 회차가 없음.' };
+        else if (!ctl.mixed.length) out.ctrl = { level: lv.length >= 2 ? '상' : '중', why: lv.length >= 2 ? '바꾼 것은 ' + VARS[change].name + ' 하나, 나머지는 모두 같았음.' : '아직 한 조건만 잼 (나머지는 같게 지킴).' };
+        else out.ctrl = { level: lv.length >= 2 ? '중' : '하', why: '⚠ ' + ctl.mixed.length + '회차에서 ' + ctl.others.join('·') + '도 함께 바뀜' + (lv.length >= 2 ? ' (견주기에서 뺌).' : ' — 원인을 가릴 수 없음.') };
         // 반복
         var ns = lv.map(function (l) { return l.runs.length; }), minN = ns.length ? Math.min.apply(null, ns) : 0;
         if (lv.length >= 2 && minN >= 3) out.data = { level: '상', why: lv.length + '조건 × ' + ns.join('·') + '번' };
-        else if (lv.length >= 2 && minN >= 2) out.data = { level: '중', why: lv.length + '조건 × ' + ns.join('·') + '번 — 3번이면 더 믿을 수 있어요.' };
-        else out.data = { level: '하', why: lv.length < 2 ? '두 조건을 견줄 수 있게 재야 해요.' : '한 번만 잰 조건이 있어요 (' + ns.join('·') + '번).' };
+        else if (lv.length >= 2 && minN >= 2) out.data = { level: '중', why: lv.length + '조건 × ' + ns.join('·') + '번 — 3번이면 더 믿을 수 있음.' };
+        else out.data = { level: '하', why: lv.length < 2 ? '두 조건을 견줄 수 있게 재야 함.' : '한 번만 잰 조건이 있음 (' + ns.join('·') + '번).' };
         // 가설 판정
         var v = verdict(runs, plan), t = text || {}, all = [t.verdict, t.conclusion, t.analysis].join('\n');
         var mine = studentVerdict(t.verdict || t.conclusion || '');
         var hasNum = /\d/.test(String(t.verdict || '') + String(t.conclusion || '') + String(t.analysis || ''));
         var mentionsSpread = /오차|흔들|범위|↕|반복/.test(all);
         out.verify = { data: v.verdict, mine: mine };
-        if (!mine) { out.verify.level = '하'; out.verify.why = '보고서에 가설 판정(지지·기각·판단 보류)이 아직 없어요.'; }
-        else if (mine !== v.verdict) { out.verify.level = '하'; out.verify.why = '내 판정 "' + VERDICT_NAMES[mine] + '" ↔ 자료가 말하는 것 "' + VERDICT_NAMES[v.verdict] + '" — 차이와 오차를 다시 봐요.'; }
-        else if (hasNum && mentionsSpread) { out.verify.level = '상'; out.verify.why = '판정이 자료와 맞고, 숫자와 오차를 함께 들었어요.'; }
-        else { out.verify.level = '중'; out.verify.why = '판정은 자료와 맞아요 — ' + (hasNum ? '오차(범위)와 견준 말을 더해요.' : '근거 숫자를 더해요.'); }
+        if (!mine) { out.verify.level = '하'; out.verify.why = '보고서에 가설 판정(지지·기각·판단 보류)이 아직 없음.'; }
+        else if (mine !== v.verdict) { out.verify.level = '하'; out.verify.why = '내 판정 "' + VERDICT_NAMES[mine] + '" ↔ 자료가 말하는 것 "' + VERDICT_NAMES[v.verdict] + '" — 차이와 오차를 다시 보기.'; }
+        else if (hasNum && mentionsSpread) { out.verify.level = '상'; out.verify.why = '판정이 자료와 맞고, 숫자와 오차를 함께 들었음.'; }
+        else { out.verify.level = '중'; out.verify.why = '판정은 자료와 맞음 — ' + (hasNum ? '오차(범위)와 견준 말을 더하기.' : '근거 숫자를 더하기.'); }
         return out;
     }
 

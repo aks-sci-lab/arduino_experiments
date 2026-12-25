@@ -115,8 +115,8 @@
         state.sensorOptions = options;
         const decoderCount = options.filter(o => o.kind === 'decoder').length;
         $('sensorListNote').textContent = decoderCount > 0
-            ? '블루투스 센서 해석 도구에서 열평형 실험에 등록된 센서 ' + decoderCount + '종과 라즈베리파이 피코 환경 센서를 바로 연결할 수 있습니다.'
-            : '라즈베리파이 피코 환경 센서 및 표준 BLE 온도를 연결할 수 있습니다. 시판 무선 센서는 블루투스 센서 해석 도구에서 "열평형 실험"에 체크해 등록하면 여기에 자동 표시됩니다.';
+            ? '블루투스 센서 해석 도구에서 열평형 실험에 등록된 센서 ' + decoderCount + '종과 라즈베리파이 피코 환경 센서를 바로 연결할 수 있음.'
+            : '라즈베리파이 피코 환경 센서 및 표준 BLE 온도를 연결할 수 있음. 시판 무선 센서는 블루투스 센서 해석 도구에서 "열평형 실험"에 체크해 등록하면 여기에 자동 표시됨.';
 
         const optsHtml = options.map(o =>
             '<option value="' + esc(o.id) + '">' + esc(o.name) + (o.badge ? ' [' + esc(o.badge) + ']' : '') + '</option>'
@@ -159,7 +159,7 @@
         if (state.sim.active) return;
         if (window.BleHelp && !window.BleHelp.guard()) return;
         const opt = optionById($('selSensor' + slot).value);
-        if (!opt) { $('status' + slot).textContent = '⚠️ 연결할 센서를 먼저 선택하세요.'; return; }
+        if (!opt) { $('status' + slot).textContent = '⚠️ 연결할 센서를 먼저 선택하기.'; return; }
         disconnectSlot(slot, true);
         $('status' + slot).textContent = '⏳ 연결 준비 중…';
         try {
@@ -172,7 +172,7 @@
                 },
                 onDisconnect: reason => {
                     state.slots[slot].handle = null;
-                    $('status' + slot).textContent = '⚠️ ' + (reason || '연결이 끊겼습니다.');
+                    $('status' + slot).textContent = '⚠️ ' + (reason || '연결이 끊김.');
                     updateSlotUi(slot);
                 }
             });
@@ -182,7 +182,7 @@
             updateSlotUi(slot);
         } catch (err) {
             const cancel = err && (err.name === 'NotFoundError' || /cancel|선택하지/i.test(err.message || ''));
-            $('status' + slot).textContent = cancel ? '기기를 고르지 않았어요.' : '⚠️ 연결 실패: ' + (err && err.message || err);
+            $('status' + slot).textContent = cancel ? '기기를 고르지 않음.' : '⚠️ 연결 실패: ' + (err && err.message || err);
             updateSlotUi(slot);
         }
     }
@@ -253,7 +253,7 @@
         }
         g.draw({
             x: { label: '시간 (s)', zero: true }, y: { label: '온도 (°C)' }, series, legend: true,
-            empty: '▶ 측정 시작을 누르면 두 온도 곡선이 여기에 그려져요.', title: '실시간 온도 변화', file: '열평형-실시간',
+            empty: '▶ 측정 시작을 누르면 두 온도 곡선이 여기에 그려짐.', title: '실시간 온도 변화', file: '열평형-실시간',
             tip: (p, sr) => sr.label + ' · ' + fmt(p.x, 1) + ' s, ' + fmt(p.y, 2) + ' °C'
         });
     }
@@ -298,7 +298,7 @@
         $('btnRec').textContent = '⏸ 일시 정지';
         $('btnRec').className = 'danger';
         $('btnAddMarker').disabled = false;
-        $('liveMsg').textContent = '🔴 실시간 기록 중… 두 온도 곡선이 만나 열평형에 도달할 때까지 지켜보세요.';
+        $('liveMsg').textContent = '🔴 실시간 기록 중… 두 온도 곡선이 만나 열평형에 도달할 때까지 지켜보기.';
 
         if (state.sim.active && state.sim.engine) {
             if (!state.live.samples.length) {
@@ -325,7 +325,7 @@
                 if (Number.isFinite(t1) && Number.isFinite(t2)) {
                     pushLivePoint(t, t1, t2);
                 } else {
-                    $('liveMsg').textContent = '⏳ 센서 A·B 둘 다 온도가 들어와야 기록됩니다. 두 센서 연결 상태를 확인하세요.';
+                    $('liveMsg').textContent = '⏳ 센서 A·B 둘 다 온도가 들어와야 기록됨. 두 센서 연결 상태를 확인하기.';
                 }
             };
             take();
@@ -370,7 +370,7 @@
 
     function saveCurrentRun() {
         if (state.live.samples.length < 2) {
-            $('liveMsg').textContent = '⚠️ 2개 이상의 점이 기록되어야 회차를 저장할 수 있어요.';
+            $('liveMsg').textContent = '⚠️ 2개 이상의 점이 기록되어야 회차를 저장할 수 있음.';
             return;
         }
         stopRecording();
@@ -389,7 +389,7 @@
         state.comparePicked['m:' + no] = true;
         saveState();
         $('inRunTitle').value = '';
-        $('liveMsg').textContent = '✅ "' + title + '" 회차를 저장했어요! ①·② 조건 모두 같은 조건으로 두 번씩 재요. 다 쟀으면 6. 결과로 가요.';
+        $('liveMsg').textContent = '✅ "' + title + '" 회차를 저장함! ①·② 조건 모두 같은 조건으로 두 번씩 재기. 다 쟀으면 6. 결과로 가기.';
         renderRuns();
         renderResults();
         sendToTeacher();
@@ -426,11 +426,11 @@
                 (r.cleared || []).map(itemId).forEach(id => { delete state.sent[id]; });
                 saveState();
             } else if (r && !r.ok) {
-                sendRun.err = r.error ? String(r.error) : '수업 참여(조·번호)를 먼저 고르세요.';
+                sendRun.err = r.error ? String(r.error) : '수업 참여(조·번호)를 먼저 고르기.';
             }
             renderRuns();
             return r;
-        }, () => { sendRun.busy = false; sendRun.err = '인터넷 연결을 확인하세요.'; renderRuns(); });
+        }, () => { sendRun.busy = false; sendRun.err = '인터넷 연결을 확인하기.'; renderRuns(); });
     }
     function isSent(r) { const x = state.sent && state.sent['r' + r.no]; return !!(x && x.sig === runSig(r)); }
     // 보냄 표시는 머리 한 줄의 '보내기 상태' 자리에 (수업으로 들어온 화면에서만 글이 생김)
@@ -443,7 +443,7 @@
         if (sendRun.busy) say('', 'busy', '📤 선생님께 보내는 중…');
         else if (!unsent) say('ok', 'ok', '✅ 선생님께 보냄 · 내 회차 ' + state.runs.length + '개');
         else {
-            say('err', 'no', '⚠ 회차 ' + unsent + '개를 아직 못 보냈어요' + (sendRun.err ? ' — ' + sendRun.err : ''));
+            say('err', 'no', '⚠ 회차 ' + unsent + '개를 아직 못 보냄' + (sendRun.err ? ' — ' + sendRun.err : ''));
             const b = document.createElement('button'); b.type = 'button'; b.id = 'btnResend'; b.className = 'secondary'; b.textContent = '📤 다시 보내기'; el.appendChild(b);
         }
     }
@@ -465,7 +465,7 @@
     function condText(m) { return M.liquidOf(m.liquid1).name + ' ' + m.m1 + 'g : ' + M.liquidOf(m.liquid2).name + ' ' + m.m2 + 'g'; }
     const RUNS_BLOCK = {
         title: '5-4. 저장한 회차',
-        empty: '아직 저장한 회차가 없습니다. 위에서 측정한 뒤 💾 이 회차 저장을 누르세요.',
+        empty: '아직 저장한 회차가 없음. 위에서 측정한 뒤 💾 이 회차 저장을 누르기.',
         name: r => r.title || ('회차 ' + r.no),
         card: r => {
             const a = M.analyzeRun(r.samples, r.meta), flags = [];
@@ -490,7 +490,7 @@
             return rows;
         },
         // 회차 하나의 시간 – 온도 기록을 CSV 로 (다른 기기에서 '📂 CSV 회차 불러오기'로 다시 읽는 모양)
-        actions: [{ label: '⬇ CSV 저장', run: r => { window.LabKit.csv.save('thermal-' + r.no, M.runToCsv(r)); window.LabKit.notice('CSV 파일로 내려받았어요'); } }],
+        actions: [{ label: '⬇ CSV 저장', run: r => { window.LabKit.csv.save('thermal-' + r.no, M.runToCsv(r)); window.LabKit.notice('CSV 파일로 내려받음'); } }],
         onDelete: r => removeRuns([r]),
         onClear: () => removeRuns(state.runs.slice()),
         more: [{ label: '📂 CSV 회차 불러오기', detail: '다른 기기에서 ⬇ CSV 저장으로 내려받은 파일', run: () => $('inCsvFile').click() }]
@@ -515,7 +515,7 @@
     const euro = no => [3, 6, 10].includes(no) ? '으로' : '로';
     function repHtml(rep, field, unit, d) {
         const groups = rep.groups.filter(g => g[field]);
-        if (!groups.length) return '<p class="note">' + (field === 'tau' ? 'τ 를 구한 회차가 아직 없어요.' : '') + '</p>';
+        if (!groups.length) return '<p class="note">' + (field === 'tau' ? 'τ 를 구한 회차가 아직 없음.' : '') + '</p>';
         const rows = groups.map(g => {
             const st = g[field];
             const L1 = g.parts.liquid.split(':'), m = g.parts.mass.split(':');
@@ -530,22 +530,22 @@
             const j = p[field];
             const head = gName(p.a) + ' ↔ ' + gName(p.b) + (p.changed.length ? ' (바뀐 것: ' + p.changed.join(', ') + ')' : '') + ': ';
             let out = '';
-            if (j.verdict === 'clear') out = '<div class="th-rep-line clear" data-verdict="clear">' + esc(head) + '<b>✅ 차이가 오차보다 커요</b> — 평균 차이 ' + fmt(j.diff, d) + ' ' + unit + ' &gt; 반복 측정 오차 범위 ' + fmt(j.jitter, d) + ' ' + unit + '</div>';
-            else if (j.verdict === 'unclear') out = '<div class="th-rep-line unclear" data-verdict="unclear">' + esc(head) + '<b>🤔 아직 말하기 어려워요</b> — 평균 차이 ' + fmt(j.diff, d) + ' ' + unit + ' ≤ 반복 측정 오차 범위 ' + fmt(j.jitter, d) + ' ' + unit + '</div>';
+            if (j.verdict === 'clear') out = '<div class="th-rep-line clear" data-verdict="clear">' + esc(head) + '<b>✅ 차이가 오차보다 큼</b> — 평균 차이 ' + fmt(j.diff, d) + ' ' + unit + ' &gt; 반복 측정 오차 범위 ' + fmt(j.jitter, d) + ' ' + unit + '</div>';
+            else if (j.verdict === 'unclear') out = '<div class="th-rep-line unclear" data-verdict="unclear">' + esc(head) + '<b>🤔 아직 말하기 어려움</b> — 평균 차이 ' + fmt(j.diff, d) + ' ' + unit + ' ≤ 반복 측정 오차 범위 ' + fmt(j.jitter, d) + ' ' + unit + '</div>';
             else {
                 // 어느 쪽이 한 번만인지 말함 (2026-12-09 가상 수업: ① 은 2번 쟀는데 '반복이 없어요' 로 보임)
                 const k = j.once === 'a' ? p.a : j.once === 'b' ? p.b : 0;
                 const who = k ? gName(k) + eunNeun(k) + ' 한 번만 재서' : '두 조건 모두 한 번만 재서';
                 const again = k ? gName(k) + euro(k) : '같은 조건으로';
-                out = '<div class="th-rep-line norep" data-verdict="norep" data-once="' + esc(j.once || '') + '">' + esc(head) + '<b>🤔 아직 말하기 어려워요</b> — ' + esc(who) + ' 오차를 몰라요. <span class="th-rep-hint">' + esc(again) + ' 한 번 더 재 보세요.</span></div>';
+                out = '<div class="th-rep-line norep" data-verdict="norep" data-once="' + esc(j.once || '') + '">' + esc(head) + '<b>🤔 아직 말하기 어려움</b> — ' + esc(who) + ' 오차를 모름. <span class="th-rep-hint">' + esc(again) + ' 한 번 더 재 보기.</span></div>';
             }
-            if (p.mix) out += '<div class="th-rep-line mix" data-mix="1">⚠ ' + esc(gName(p.a) + ' ↔ ' + gName(p.b)) + ': 두 가지 조건이 함께 바뀌었어요 (' + esc(p.changed.join(', ')) + '). 어느 것 때문인지 가르기 어려워요.</div>';
-            else if (p.memoAlso) out += '<div class="th-rep-line memo" data-memo="1">📝 비커·단열 메모도 달라요 — 메모에 적은 것이 바꾼 것(' + esc(p.changed.join(', ')) + ') 말고 다른 것이면 두 가지가 바뀐 거예요.</div>';
+            if (p.mix) out += '<div class="th-rep-line mix" data-mix="1">⚠ ' + esc(gName(p.a) + ' ↔ ' + gName(p.b)) + ': 두 가지 조건이 함께 바뀜 (' + esc(p.changed.join(', ')) + '). 어느 것 때문인지 가르기 어려움.</div>';
+            else if (p.memoAlso) out += '<div class="th-rep-line memo" data-memo="1">📝 비커·단열 메모도 다름 — 메모에 적은 것이 바꾼 것(' + esc(p.changed.join(', ')) + ') 말고 다른 것이면 두 가지가 바뀐 것임.</div>';
             return out;
         }).join('');
         // 조건이 하나뿐: 견줄 ② 가 없음 (2026-12-09 가상 수업: ① 만 2번 잰 조가 '뭘 비교하지?')
-        const one = groups.length === 1 ? '<p class="th-rep-hint th-rep-one" data-rep-one="1">🔎 아직 조건 한 가지만 쟀어요. 4. 과정 변인 카드의 <b>② 조건</b>으로도 재야 견줄 수 있어요.' + (groups[0][field].n < 2 ? ' 같은 조건으로 한 번 더 재면 오차도 볼 수 있어요.' : '') + '</p>' : '';
-        const hint = !rep.rep && !lines && !one ? '<p class="th-rep-hint" data-rep-hint="1">🔁 아직 같은 조건 반복이 없어요. 같은 조건으로 한 번 더 재 보세요.</p>' : '';
+        const one = groups.length === 1 ? '<p class="th-rep-hint th-rep-one" data-rep-one="1">🔎 아직 조건 한 가지만 잼. 4. 과정 변인 카드의 <b>② 조건</b>으로도 재야 견줄 수 있음.' + (groups[0][field].n < 2 ? ' 같은 조건으로 한 번 더 재면 오차도 볼 수 있음.' : '') + '</p>' : '';
+        const hint = !rep.rep && !lines && !one ? '<p class="th-rep-hint" data-rep-hint="1">🔁 아직 같은 조건 반복이 없음. 같은 조건으로 한 번 더 재 보기.</p>' : '';
         return table + lines + one + hint;
     }
     function renderRepeats(list) {
@@ -557,8 +557,8 @@
     function renderResults() {
         const list = allRuns();
         if (!list.length) {
-            $('resTbody').innerHTML = '<tr><td colspan="10">저장된 회차가 없습니다. 5. 데이터에서 측정하거나 시뮬레이션 회차를 저장해 주세요.</td></tr>';
-            $('advTbody').innerHTML = '<tr><td colspan="9">저장된 회차가 없습니다.</td></tr>';
+            $('resTbody').innerHTML = '<tr><td colspan="10">저장된 회차가 없음. 5. 데이터에서 측정하거나 시뮬레이션 회차를 저장하기.</td></tr>';
+            $('advTbody').innerHTML = '<tr><td colspan="9">저장된 회차가 없음.</td></tr>';
             $('resSummary').textContent = '';
             $('repBox').innerHTML = '';
             $('repTauBox').innerHTML = '';
@@ -587,7 +587,7 @@
                 '</tr>';
         }).join('');
         const neg = list.some(r => { const a = M.analyzeRun(r.samples, r.meta); return a.lossPct != null && a.lossPct < 0; });
-        $('resSummary').textContent = '요약: ' + summaries.join(' | ') + (neg ? ' · ⚠ 열손실률이 음수(−)인 회차는 얻은 열이 잃은 열보다 크게 잰 것이에요. 실제로는 생길 수 없으니 측정 오차(온도 읽기·질량·센서 위치)를 찾아봐요.' : '');
+        $('resSummary').textContent = '요약: ' + summaries.join(' | ') + (neg ? ' · ⚠ 열손실률이 음수(−)인 회차는 얻은 열이 잃은 열보다 크게 잰 것임. 실제로는 생길 수 없으니 측정 오차(온도 읽기·질량·센서 위치)를 찾아보기.' : '');
         renderRepeats(list);
 
         // 고2 심화 표
@@ -634,7 +634,7 @@
         });
         g.draw({
             x: { label: '시간 (s)', zero: true }, y: { label: mode === 'diff' ? '온도 차 |T₁ − T₂| (°C)' : '온도 (°C)', zero: mode === 'diff' },
-            series, legend: true, empty: '회차를 저장하고 위에서 고르면 온도 곡선을 견줘 볼 수 있어요.',
+            series, legend: true, empty: '회차를 저장하고 위에서 고르면 온도 곡선을 견줘 볼 수 있음.',
             title: '회차별 온도 변화 곡선', file: '열평형-곡선-비교',
             tip: (p, sr) => sr.label + ' · ' + fmt(p.x, 1) + ' s, ' + fmt(p.y, 2) + ' °C'
         });
@@ -651,7 +651,7 @@
         ],
         choose: ['mass', 'tempDiff', 'pos', 'vessel', 'liquid'],
         measure: '작은 비커·큰 비커의 온도 변화, 열평형 온도 및 도달 시간',
-        predictQ: '{var}을(를) ①에서 ②로 바꾸면 열평형 온도나 도달 시간은 어떻게 달라질까요?',
+        predictQ: '{var}을(를) ①에서 ②로 바꾸면 열평형 온도나 도달 시간은 어떻게 달라질까?',
         predict: [
             { key: 'up', label: '열평형 온도가 더 높아질 것이다' },
             { key: 'down', label: '열평형 온도가 더 낮아질 것이다' },
@@ -679,9 +679,9 @@
                     state.importedProfiles = state.importedProfiles.filter(d => d.name !== check.decoder.name);
                     state.importedProfiles.unshift(check.decoder);
                     refreshSensorOptions(check.decoder.name);
-                    $('liveMsg').textContent = '✅ "' + check.decoder.name + '" 센서 규칙을 목록에 추가했어요.';
+                    $('liveMsg').textContent = '✅ "' + check.decoder.name + '" 센서 규칙을 목록에 추가함.';
                 } catch (err) {
-                    $('liveMsg').textContent = '⚠️ JSON 파일을 읽지 못했어요.';
+                    $('liveMsg').textContent = '⚠️ JSON 파일을 읽지 못함.';
                 } finally { e.target.value = ''; }
             };
             r.readAsText(f);
@@ -702,7 +702,7 @@
         $('btnSaveRun').addEventListener('click', saveCurrentRun);
         $('btnClearLive').addEventListener('click', async () => {
             const n = state.live.samples.length;
-            if (n && !(await window.LabKit.confirm('지금 측정 기록을 지울까요?', { text: '저장하지 않은 기록 점 ' + n + '개가 사라져요.', ok: '기록 지우기', danger: true }))) return;
+            if (n && !(await window.LabKit.confirm('지금 측정 기록을 지울까?', { text: '저장하지 않은 기록 점 ' + n + '개가 사라짐.', ok: '기록 지우기', danger: true }))) return;
             clearLive();
         });
         $('btnAddMarker').addEventListener('click', () => {
@@ -711,11 +711,11 @@
             const last = state.live.samples[state.live.samples.length - 1];
             state.live.markers.push({ t: last.t, text: txt });
             $('inMarker').value = '';
-            $('liveMsg').textContent = '🏷️ ' + last.t.toFixed(1) + 's 지점에 "' + txt + '" 표시를 남겼어요.';
+            $('liveMsg').textContent = '🏷️ ' + last.t.toFixed(1) + 's 지점에 "' + txt + '" 표시를 남김.';
         });
         $('btnManAdd').addEventListener('click', () => {
             const t = Number($('inManT').value), t1 = Number($('inManT1').value), t2 = Number($('inManT2').value);
-            if (![t, t1, t2].every(Number.isFinite)) { $('liveMsg').textContent = '⚠️ 시간, T₁, T₂ 를 숫자로 넣으세요.'; return; }
+            if (![t, t1, t2].every(Number.isFinite)) { $('liveMsg').textContent = '⚠️ 시간, T₁, T₂ 를 숫자로 넣기.'; return; }
             pushLivePoint(t, t1, t2);
             $('inManT').value = String(t + 10);
         });
@@ -729,12 +729,12 @@
             const r = new FileReader();
             r.onload = () => {
                 const parsed = M.parseRunCsv(String(r.result), f.name);
-                if (parsed.samples.length < 2) { $('liveMsg').textContent = '⚠️ CSV 에서 (시간, T₁, T₂) 행을 2개 이상 찾지 못했어요.'; return; }
+                if (parsed.samples.length < 2) { $('liveMsg').textContent = '⚠️ CSV 에서 (시간, T₁, T₂) 행을 2개 이상 찾지 못함.'; return; }
                 const no = nextRunNo();
                 state.runs.push({ no, title: parsed.title, meta: readMeta(), samples: parsed.samples, markers: [], at: new Date().toISOString() });
                 state.comparePicked['m:' + no] = true;
                 saveState(); renderRuns(); renderResults();
-                $('liveMsg').textContent = '✅ CSV "' + parsed.title + '" (' + parsed.samples.length + '점)을 회차로 불러왔어요.' + (IN_CLASS ? ' 선생님께도 보내요.' : '');
+                $('liveMsg').textContent = '✅ CSV "' + parsed.title + '" (' + parsed.samples.length + '점)을 회차로 불러옴.' + (IN_CLASS ? ' 선생님께도 보내기.' : '');
                 sendToTeacher();
                 e.target.value = '';
             };
@@ -791,32 +791,32 @@
             contextFrom: '#resTable, #resSummary, #advTable',
             sections: [
                 { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '두 물의 온도는 어떻게 변하고, 만나는 온도는 무엇에 따라 달라질까? 예: "○○이 많으면(높으면) 만나는 온도는 …" 처럼 한두 줄로.' },
-                { key: 'theory', hint: '열의 이동 방향, 열평형 온도, Q = c·m·ΔT (심화: 열용량·열전달 속도)를 내 말로 정리하세요.' },
-                { key: 'design', name: '변인·예상', step: 'procedure', inline: true, vars: VARS, hint: '바꿀 것은 하나만, ① → ② 값과 예상을 먼저 정해요.' },
-                { key: 'method', hint: '큰 비커·작은 비커 배치, 무선 센서 2대 측정 순서와 통제 변인을 적으세요.' },
+                { key: 'theory', hint: '열의 이동 방향, 열평형 온도, Q = c·m·ΔT (심화: 열용량·열전달 속도)를 내 말로 정리하기.' },
+                { key: 'design', name: '변인·예상', step: 'procedure', inline: true, vars: VARS, hint: '바꿀 것은 하나만, ① → ② 값과 예상을 먼저 정하기.' },
+                { key: 'method', hint: '큰 비커·작은 비커 배치, 무선 센서 2대 측정 순서와 통제 변인을 적기.' },
                 { key: 'analysis', asks: [
-                    '[중3 기본] 두 온도 곡선은 어떻게 변했고, 몇 °C에서 열평형에 도달했나요? (① vs ② 비교)',
-                    '[중3 기본] 측정한 열평형 온도와 이론 열평형 온도는 얼마나 차이 났나요? 잃은 열량과 얻은 열량을 숫자로 비교해 보세요.',
-                    '[고2 심화·선택] 초기 온도 변화율(dT/dt)이나 시상수 τ·반감기는 조건에 따라 어떻게 달라졌나요?'
+                    '[중3 기본] 두 온도 곡선은 어떻게 변했고, 몇 °C에서 열평형에 도달했나? (① vs ② 비교)',
+                    '[중3 기본] 측정한 열평형 온도와 이론 열평형 온도는 얼마나 차이 났나? 잃은 열량과 얻은 열량을 숫자로 비교해 보기.',
+                    '[고2 심화·선택] 초기 온도 변화율(dT/dt)이나 시상수 τ·반감기는 조건에 따라 어떻게 달라졌나?'
                 ] },
                 { key: 'conclusion', asks: [
-                    '내 예상(변인 카드)과 실제 결과가 같았나요? 달랐다면 데이터 근거는 무엇인가요?',
-                    '잃은 열량과 얻은 열량의 차이(열손실률 %)는 왜 생겼으며, 실험을 어떻게 개선하면 줄일 수 있을까요?',
-                    '[고2 심화·선택] 비커 열용량 보정이나 뉴턴의 냉각 법칙(R²)이 우리 결과를 얼마나 잘 설명하나요?'
+                    '내 예상(변인 카드)과 실제 결과가 같았나? 달랐다면 데이터 근거는 무엇인가?',
+                    '잃은 열량과 얻은 열량의 차이(열손실률 %)는 왜 생겼으며, 실험을 어떻게 개선하면 줄일 수 있을까?',
+                    '[고2 심화·선택] 비커 열용량 보정이나 뉴턴의 냉각 법칙(R²)이 우리 결과를 얼마나 잘 설명하나?'
                 ] }
             ],
             hdSections: [
-                { key: 'problem', hint: '관찰·궁금증에서 실험으로 답할 수 있는 탐구 문제 한 줄을 쓰세요.' },
+                { key: 'problem', hint: '관찰·궁금증에서 실험으로 답할 수 있는 탐구 문제 한 줄을 쓰기.' },
                 'hypothesis',
-                { key: 'design', vars: VARS, hint: '조작·종속·통제 변인과 ① → ② 조건, 예상을 정하세요.' },
-                { key: 'analysis', name: '자료 해석', hint: '회차별 열평형 온도, 잃은 열량과 얻은 열량, 곡선 모양(심화: τ·dT/dt)을 숫자로 해석하세요.', asks: [
-                    '[중3 기본] 조건 ①과 ②의 열평형 온도·도달 시간·열손실률 차이를 표에서 읽어 쓰세요.',
-                    '[중3 기본] 측정값과 이론 열평형 온도 차이는 어떤 경향을 보였나요?',
-                    '[고2 심화·선택] 시상수 τ와 초기 기울기 dT/dt가 가설과 어떻게 연결되나요?'
+                { key: 'design', vars: VARS, hint: '조작·종속·통제 변인과 ① → ② 조건, 예상을 정하기.' },
+                { key: 'analysis', name: '자료 해석', hint: '회차별 열평형 온도, 잃은 열량과 얻은 열량, 곡선 모양(심화: τ·dT/dt)을 숫자로 해석하기.', asks: [
+                    '[중3 기본] 조건 ①과 ②의 열평형 온도·도달 시간·열손실률 차이를 표에서 읽어 쓰기.',
+                    '[중3 기본] 측정값과 이론 열평형 온도 차이는 어떤 경향을 보였나?',
+                    '[고2 심화·선택] 시상수 τ와 초기 기울기 dT/dt가 가설과 어떻게 연결되나?'
                 ] },
                 { key: 'verdict', asks: [
-                    '우리 조의 가설은 지지되었나요, 기각되었나요? 표·그래프의 숫자를 들어 판정하세요.',
-                    '열손실(주변 공기·비커 열용량·증발)이 결과에 미친 영향과 개선 방법을 제안하세요.'
+                    '우리 조의 가설은 지지되었나, 기각되었나? 표·그래프의 숫자를 들어 판정하기.',
+                    '열손실(주변 공기·비커 열용량·증발)이 결과에 미친 영향과 개선 방법을 제안하기.'
                 ] }
             ]
         }

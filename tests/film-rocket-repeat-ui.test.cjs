@@ -100,7 +100,7 @@ test('로켓: 다시 재기 바로 가기·반복 측정·끊긴 채 새로고�
         await A.evaluate(() => window.__filmRocket.show('think-all')); await go('think-all');
         const b0 = (await trail()).length;
         await A.click('.ev-stage[data-stage="t1"]'); await go('t1-again');
-        assert.match(await A.textContent('.ev-screen'), /이어서 해요[\s\S]*2번[\s\S]*안전 다시 확인[\s\S]*보안경/);
+        assert.match(await A.textContent('.ev-screen'), /이어서 하기[\s\S]*2번[\s\S]*안전 다시 확인[\s\S]*보안경/);
         await layout('이어서 하기');
         await A.click('.ev-screen [data-go="t1-cond"]'); await go('t1-cond');
         await next(); await go('t1-measure');
@@ -122,7 +122,7 @@ test('로켓: 다시 재기 바로 가기·반복 측정·끊긴 채 새로고�
         await layout('지난 기록 목록');
         await Promise.all([A.waitForURL(/past=2-\d{4}/), A.click('[data-past]')]);
         await go('enter');
-        assert.match(await A.textContent('#ev-app'), /무지개 팀[\s\S]*선생님께는 보내지 않아요/);
+        assert.match(await A.textContent('#ev-app'), /무지개 팀[\s\S]*선생님께는 보내지 않음/);
         await A.click('#ev-continue');
         await A.waitForFunction(() => document.getElementById('ev-app').getAttribute('data-screen') !== 'enter');
         assert.match(await A.textContent('#ev-sync'), /지난 기록/);

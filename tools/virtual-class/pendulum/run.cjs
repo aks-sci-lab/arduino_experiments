@@ -146,7 +146,7 @@ const VC_CHANGE = { 7: 'amp' };   // 변인 카드 바꿀 것 (나머지 len)
                         else {
                             const fit = G[jo].fit || '';
                             const gv = (fit.match(/g\s*=\s*([\d.]+)/) || [])[1];
-                            await pg.fill('.cs-resp textarea', jo === 3 ? '모르겠어요 (계산 안 됨)' : gv || '9.8'); await pg.click('.cs-resp [data-send]');
+                            await pg.fill('.cs-resp textarea', jo === 3 ? '모르겠음 (계산 안 됨)' : gv || '9.8'); await pg.click('.cs-resp [data-send]');
                         }
                         qs.push({ jo, card: true });
                     }

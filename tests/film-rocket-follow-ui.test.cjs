@@ -52,15 +52,14 @@ test('로켓 폰은 응답만: 대기 → 응답 장 → 보냄 → 대기, 새�
         await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present');
         await T.waitForSelector('#pSlides .ls-slide');
         for (const P of [A, B]) { await go(P, 'wait'); }
-        assert.match(await A.textContent('.ev-screen'), /앞 화면을 봐요[\s\S]*별빛가족/);
+        assert.match(await A.textContent('.ev-screen'), /앞 화면 보기[\s\S]*별빛가족/);
         assert.match(await B.textContent('.ev-screen'), /달님가족/);
         assert.equal(await A.isVisible('#ev-stages'), false, '단계 탭 숨김');
         assert.equal(await A.locator('.ev-screen [data-lesson-answer], .ev-screen .ev-def').count(), 0, '설명·정의 없음');
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px');
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-1-wait.png') });
         // 안내 장 → 응답 장 '힘' → 답 칸만 (다음 단추 없음)
-        await T.keyboard.press('ArrowRight');
-        await T.keyboard.press('ArrowRight');
+        await T.keyboard.press('ArrowRight');   // 한 번만 (한 번 더 누르면 풀이가 열려 '처음 생각'을 고를 수 없음)
         for (const P of [A, B]) await go(P, 'think-all');   // 2026-12-11 그 장의 물음(힘) 하나만
         assert.equal(await navShown(A), 0, '응답 장에서는 다음 단추 흐름 없음');
         assert.equal(await A.locator('.ev-screen .ev-def').count(), 0, '답하기 전 정의 없음');
@@ -70,7 +69,7 @@ test('로켓 폰은 응답만: 대기 → 응답 장 → 보냄 → 대기, 새�
         assert.equal(await A.locator('.ev-think1 .ev-choices').count(), 1, '물음 하나');
         await A.click('.ev-think1[data-c="force"] .ev-choice[data-k="alive"]');
         await go(A, 'sent');
-        assert.match(await A.textContent('.ev-screen'), /보냈어요[\s\S]*앞 화면을 봐요/);
+        assert.match(await A.textContent('.ev-screen'), /보냄[\s\S]*앞 화면 보기/);
         await B.click('.ev-think1[data-c="force"] .ev-choice[data-k="ok"]');
         await go(B, 'sent');
         assert.deepEqual([(await A.evaluate(() => window.__filmRocket.state().think.first.force)), (await B.evaluate(() => window.__filmRocket.state().think.first.force))], ['alive', 'ok'], '처음 생각은 그대로 저장');
@@ -95,14 +94,14 @@ test('로켓 폰은 응답만: 대기 → 응답 장 → 보냄 → 대기, 새�
         await go(A, 'q-gas'); await go(B, 'q-gas');
         // 2026-11-23 선생님 결정: 수업 중 폰은 고르면 바로 '✅ 보냈어요'(⭕·점수는 폰에 안 보임, 계산·저장은 그대로)
         await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');
-        assert.match(await A.textContent('.ev-sentlist'), /✅ 보냈어요: 기체 발생과 압력/);
+        assert.match(await A.textContent('.ev-sentlist'), /✅ 보냄: 기체 발생과 압력/);
         await T.keyboard.press('ArrowRight');   // 풀이
-        await A.waitForTimeout(1000); assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 'sent', '풀이를 열어도 보냈어요 그대로');
+        await A.waitForTimeout(1000); assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 'sent', '풀이를 열어도 보냄 그대로');
         const gq = await A.evaluate(() => window.__filmRocket.state().quiz.gas);
         assert.equal(gq.correct, true); assert.ok(!gq.late, '풀이 전에 골라 10점');
         // 측정 장(do-t1)까지 넘기기 → 폰은 측정 화면(안전 확인부터)
-        for (let k = 0; k < 12 && !/이제 폰으로 재요/.test(await T.textContent('#pSlides .ls-title')); k++) await T.keyboard.press('ArrowRight');
-        assert.match(await T.textContent('#pSlides .ls-title'), /이제 폰으로 재요/);
+        for (let k = 0; k < 12 && !/이제 폰으로 재기/.test(await T.textContent('#pSlides .ls-title')); k++) await T.keyboard.press('ArrowRight');
+        assert.match(await T.textContent('#pSlides .ls-title'), /이제 폰으로 재기/);
         await go(A, 't1-safe');
         await go(B, 't1-safe');
         assert.ok(await navShown(A) > 0, '측정 장에서는 측정 흐름 단추가 보임');
@@ -122,7 +121,7 @@ test('로켓 폰은 응답만: 대기 → 응답 장 → 보냄 → 대기, 새�
         // 측정을 마치면 → 대기 (기록은 저장)
         await A.waitForTimeout(300); await A.click('#ev-sw2'); await A.click('#ev-sw3');
         await go(A, 'wait');
-        for (let k = 0; k < 10 && !/폰으로 재요/.test(await T.textContent('#pSlides .ls-title')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(300); }
+        for (let k = 0; k < 10 && !/폰으로 재기/.test(await T.textContent('#pSlides .ls-title')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(300); }
         assert.equal(await A.evaluate(() => window.__filmRocket.state().t1.trials.length), 1, '잰 값은 저장');
 
         // 1차시 마지막 장(🎯 도전)까지 → 다음은 '2차시를 열까요?' (학생 화면 단독 없음, 2026-11-27) — 폰은 도전 화면에서 멈추지 않음
@@ -145,7 +144,7 @@ test('로켓 폰은 응답만: 대기 → 응답 장 → 보냄 → 대기, 새�
         await C.locator('.ev-screen .ev-next:not([disabled])[data-go]').last().click(); await go(C, 'think-all');
         for (const c of ['force', 'bubble', 'pressure']) await C.click('.ev-think1[data-c="' + c + '"] .ev-choice[data-k="ok"]');
         await C.waitForTimeout(500);
-        assert.equal(await scr(C), 'think-all', '보냈어요 화면 없음');
+        assert.equal(await scr(C), 'think-all', '보냄 화면 없음');
         assert.ok(await navShown(C) > 0, '다음 단추 그대로');
         assert.deepEqual(errors, []);
     } finally { await browser.close(); api.close(); stat.close(); }

@@ -146,7 +146,7 @@ test('노트북 두 대 같은 조: 보내기 → 다른 노트북 자동 불러
         // A: 📤 보내기 → 서버에 회차 2줄 (참여하면 먼저 한 번 불러오므로 끝난 뒤에)
         await A.page.waitForFunction(() => /연결됨/.test(document.getElementById('cs-status').textContent));
         await A.page.click('#cs-send');
-        await A.page.waitForFunction(() => /보냈|✅/.test(document.getElementById('cs-status').textContent));
+        await A.page.waitForFunction(() => /보냄|✅/.test(document.getElementById('cs-status').textContent));
         const listed = (await app.get({ action: 'list', exp: 'malus', group: g1 }));
         assert.equal(listed.ok, true, listed.error);
         assert.deepEqual(listed.items.map(x => x.title).sort(), ['1회차', '2회차']);
@@ -166,7 +166,7 @@ test('노트북 두 대 같은 조: 보내기 → 다른 노트북 자동 불러
         await openTabOf(A.page, '#btn-send2');   // '📤 내기' 탭
         assert.equal(await A.page.isVisible('#btn-gs-oauth'), false, '구글 로그인 내보내기는 접기 안');
         await A.page.click('#btn-send2');
-        await A.page.waitForFunction(() => /보냈|✅/.test(document.getElementById('send2-status').textContent));
+        await A.page.waitForFunction(() => /보냄|✅/.test(document.getElementById('send2-status').textContent));
         assert.ok(await noSideScroll(A.page), '결론 단계 375px 가로 스크롤');
 
         // 교사 진행 보기: 두 학생의 단계·점 수, 조 1 제출 요약
@@ -284,7 +284,7 @@ test('📱 폰 측정 · 노트북 분석: 노트북(1280) 폰 카드 QR → 폰
         await P.locator('.cs-run input[type=checkbox][data-id=run1]').uncheck();
         assert.match(await P.textContent('#cs-rsend'), /1개/);
         await P.click('#cs-rsend');
-        await P.waitForFunction(() => /보냈/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
         assert.deepEqual(await P.locator('.cs-rst').allTextContents(), ['보내기 전', '✅ 보냄']);
         const rows = (await app.get({ action: 'list', exp: 'malus', group: G })).items;
         assert.deepEqual(rows.map(r => r.title), ['2회차']);

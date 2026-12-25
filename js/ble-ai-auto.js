@@ -27,7 +27,7 @@
         opts = opts || {};
         const rawList = (rawPackets || []).map(B.toBytes).filter(b => b.length > 0);
         if (!rawList.length) {
-            return { ok: false, error: '분석할 패킷이 아직 없어요. 먼저 센서를 연결해 데이터를 몇 개 받아 주세요.' };
+            return { ok: false, error: '분석할 패킷이 아직 없음. 먼저 센서를 연결해 데이터를 몇 개 받기.' };
         }
 
         const det = B.detectFraming(rawList);
@@ -37,7 +37,7 @@
 
         const unpacked = rawList.map(p => B.preprocessPacket(p, preprocess)).filter(b => b && b.length > 0);
         if (!unpacked.length) {
-            return { ok: false, error: '감지된 포장 풀기로 패킷을 풀지 못했어요.' };
+            return { ok: false, error: '감지된 포장 풀기로 패킷을 풀지 못함.' };
         }
 
         const fieldName = String(opts.name || '측정값').slice(0, 40);
@@ -57,13 +57,13 @@
             return {
                 ok: true,
                 proposal: {
-                    summary: '텍스트·CSV 숫자를 자동으로 뽑아 ' + cols + '개 채널(float32 LE)로 해석했어요.',
+                    summary: '텍스트·CSV 숫자를 자동으로 뽑아 ' + cols + '개 채널(float32 LE)로 해석함.',
                     confidence: 'high',
                     sensorName,
                     preprocess,
                     fields,
                     initCommands: [],
-                    nextStep: '센서 값을 실제로 바꿔 보며 숫자가 따라 변하는지 확인하세요.'
+                    nextStep: '센서 값을 실제로 바꿔 보며 숫자가 따라 변하는지 확인하기.'
                 }
             };
         }
@@ -85,13 +85,13 @@
                     ok: true,
                     proposal: {
                         summary: (det ? det.reason + '를 풀고, ' : '') + '참값 ' + truths.length + '개로 맞춘 결과 ' +
-                            field.offset + '번 자리 ' + field.format + ' (배율 ' + field.scale + ', r²=' + top.r2.toFixed(5) + ')가 1위예요.',
+                            field.offset + '번 자리 ' + field.format + ' (배율 ' + field.scale + ', r²=' + top.r2.toFixed(5) + ')가 1위임.',
                         confidence: conf,
                         sensorName,
                         preprocess,
                         fields: [field],
                         initCommands: [],
-                        nextStep: '다른 구간 값으로도 검증한 뒤 규칙을 저장하세요.'
+                        nextStep: '다른 구간 값으로도 검증한 뒤 규칙을 저장하기.'
                     }
                 };
             }
@@ -162,13 +162,13 @@
                     ok: true,
                     proposal: {
                         summary: (det ? det.reason + '를 풀고, ' : '') + '입력한 근사값(' + approx + (fieldUnit ? ' ' + fieldUnit : '') + ')과 가장 가까운 ' +
-                            top.offset + '번 자리 ' + top.format + (top.scale !== 1 ? ' × ' + top.scale : '') + ' 을 찾았어요 (최근값 ' + Number(top.last.toPrecision(5)) + ').',
+                            top.offset + '번 자리 ' + top.format + (top.scale !== 1 ? ' × ' + top.scale : '') + ' 을 찾음 (최근값 ' + Number(top.last.toPrecision(5)) + ').',
                         confidence: conf,
                         sensorName,
                         preprocess,
                         fields: [field],
                         initCommands: [],
-                        nextStep: '센서 값을 실제로 올리거나 내려 보며(예: 손으로 쥐기) 값이 예상대로 변하는지 확인하세요.'
+                        nextStep: '센서 값을 실제로 올리거나 내려 보며(예: 손으로 쥐기) 값이 예상대로 변하는지 확인하기.'
                     },
                     alternatives: hits.slice(1, 5)
                 };
@@ -180,21 +180,21 @@
             return {
                 ok: true,
                 proposal: {
-                    summary: '포장 형식(' + det.reason + ')을 자동 감지했어요. 풀린 ' + dom.length + '바이트 중 바뀌는 자리는 [' +
-                        (changingIdx.join(', ') || '없음') + ']입니다. 대략적인 현재 값(예: 25)을 넣거나 🤖 AI 자동 분석을 누르면 필드까지 바로 찾아 줍니다.',
+                    summary: '포장 형식(' + det.reason + ')을 자동 감지함. 풀린 ' + dom.length + '바이트 중 바뀌는 자리는 [' +
+                        (changingIdx.join(', ') || '없음') + ']임. 대략적인 현재 값(예: 25)을 넣거나 🤖 AI 자동 분석을 누르면 필드까지 바로 찾아 줌.',
                     confidence: 'low',
                     sensorName,
                     preprocess,
                     fields: [],
                     initCommands: [],
-                    nextStep: '현재 대략 값(예: 방 온도 25)을 입력하고 다시 누르거나, AI 자동 분석을 실행해 보세요.'
+                    nextStep: '현재 대략 값(예: 방 온도 25)을 입력하고 다시 누르거나, AI 자동 분석을 실행해 보기.'
                 }
             };
         }
 
         return {
             ok: false,
-            error: '참값 3개나 대략적인 현재 값(예: 25)을 넣거나, 🤖 AI 자동 분석을 사용해 주세요. (바뀌는 자리: ' + (changingIdx.join(', ') || '없음') + ')'
+            error: '참값 3개나 대략적인 현재 값(예: 25)을 넣거나, 🤖 AI 자동 분석을 사용하기. (바뀌는 자리: ' + (changingIdx.join(', ') || '없음') + ')'
         };
     }
 
@@ -213,7 +213,7 @@
             '5. fields[].format 은 반드시 다음 중 하나만 쓴다: ' + formatIds,
             '6. offset 은 preprocess 를 적용한 뒤 풀린 바이트의 0부터 시작하는 인덱스다.',
             '7. 패킷이 아예 없다면 initCommands 에 시도해 볼 만한 안전한 조회/시작 명령을 제안하되, 확신이 없으면 confidence 를 "low" 로 두고 nextStep 에 필요한 확인을 적는다.',
-            '8. summary 와 nextStep 은 코딩 초보 교사도 이해할 수 있는 쉬운 한국어로 짧게 쓴다.',
+            '8. summary 와 nextStep 은 코딩 초보 교사도 이해할 수 있는 쉬운 한국어로 짧게 쓴다. 말투는 개조식: 문장을 "~함, ~음, ~기" 나 명사로 끝낸다("~해요, ~합니다, ~하세요" 를 쓰지 않음). 물음은 "~일까?, ~는?" 으로.',
             '',
             '출력 JSON 스키마:',
             '```json',
@@ -298,7 +298,7 @@
         }
 
         if (ctx.previousFeedback) {
-            lines.push('\n[이전 제안을 로컬 코드로 검증한 피드백 — 이 문제를 고쳐서 다시 제안해 주세요]');
+            lines.push('\n[이전 제안을 로컬 코드로 검증한 피드백 — 이 문제를 고쳐서 다시 제안하기]');
             lines.push(String(ctx.previousFeedback).slice(0, 1000));
         }
 
@@ -323,7 +323,7 @@
     function parseAiProposal(text) {
         const obj = extractJsonBlock(text);
         if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-            return { ok: false, error: 'AI 답에서 해석 규칙 JSON 을 읽지 못했어요. 다시 시도해 보세요.', rawText: String(text || '') };
+            return { ok: false, error: 'AI 답에서 해석 규칙 JSON 을 읽지 못함. 다시 시도해 보기.', rawText: String(text || '') };
         }
         const pre = B.normalizePreprocess(obj.preprocess);
         const fields = Array.isArray(obj.fields) ? obj.fields.map((f, i) => {
@@ -430,9 +430,9 @@
             if (u && u.length) unpacked.push(u);
         }
         if (rawList.length > 0 && unpacked.length === 0) {
-            warnings.push('포장 풀기 설정이 캡처된 패킷과 맞지 않아 0개만 통과했어요.');
+            warnings.push('포장 풀기 설정이 캡처된 패킷과 맞지 않아 0개만 통과함.');
         } else if (rawList.length > 0 && unpacked.length < rawList.length) {
-            warnings.push('패킷 ' + rawList.length + '개 중 ' + unpacked.length + '개만 통과했어요 (나머지 ' + (rawList.length - unpacked.length) + '개는 형식·체크섬 불일치).');
+            warnings.push('패킷 ' + rawList.length + '개 중 ' + unpacked.length + '개만 통과함 (나머지 ' + (rawList.length - unpacked.length) + '개는 형식·체크섬 불일치).');
         }
 
         const fieldStats = chRule.fields.map(f => {
@@ -447,7 +447,7 @@
             const last = vals.length ? vals[vals.length - 1] : null;
             const changing = vals.length >= 2 && max !== min;
             if (unpacked.length > 0 && vals.length === 0) {
-                warnings.push('"' + f.name + '" 필드(offset ' + f.offset + ', ' + f.format + ')가 패킷 길이를 벗어나거나 유효한 숫자를 읽지 못했어요.');
+                warnings.push('"' + f.name + '" 필드(offset ' + f.offset + ', ' + f.format + ')가 패킷 길이를 벗어나거나 유효한 숫자를 읽지 못함.');
             }
             return { name: f.name, unit: f.unit, offset: f.offset, format: f.format, count: vals.length, min, max, first, last, changing };
         });
@@ -468,7 +468,7 @@
             });
             if (cnt > 0) {
                 truthRmse = Math.sqrt(sq / cnt);
-                if (truthRmse > 2) warnings.push('참값과 평균 오차(RMSE)가 ' + truthRmse.toFixed(3) + ' 로 다소 큽니다.');
+                if (truthRmse > 2) warnings.push('참값과 평균 오차(RMSE)가 ' + truthRmse.toFixed(3) + ' 로 다소 큼.');
             }
         }
 

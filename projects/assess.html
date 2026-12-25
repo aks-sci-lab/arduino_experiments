@@ -21,14 +21,14 @@
 
     <section class="as-card" id="loginCard">
         <p id="loginNow" class="as-status">⏳ 로그인 상태를 확인하는 중…</p>
-        <p class="note">계획서는 <b>선생님 구글 계정</b>에 실험마다 저장돼요. 학생은 읽지 않아요.</p>
+        <p class="note">계획서는 <b>선생님 구글 계정</b>에 실험마다 저장됨. 학생은 읽지 않음.</p>
         <div class="as-row"><button id="btnLogin" class="as-btn good" hidden>🔐 구글 계정으로 로그인</button></div>
         <p id="loginMsg" class="note" role="status" aria-live="polite"></p>
     </section>
 
     <!-- 1) 실험 고르기 -->
     <section class="as-card" id="viewPick" hidden>
-        <h2>어느 실험의 평가 계획서를 쓸까요?</h2>
+        <h2>어느 실험의 평가 계획서를 쓸까?</h2>
         <div class="seg pick" id="flowSeg" role="group" aria-label="진행 방법">
             <button type="button" data-flow="report" class="on">📋 7단계 (보고서 순서)</button>
             <button type="button" data-flow="hd">🔍 가설연역 (6단계)</button>
@@ -75,14 +75,14 @@
         </section>
 
         <section class="as-card tab-panel" data-tab="rubric">
-            <p class="note">카드를 <b>끌어서</b> 순서를 바꾸고(또는 ↑ ↓), <b>누르면</b> 고치는 창이 떠요. 학생 보고서 칸과 이어 둔 요소는 다음에 AI 채점이 그 칸 글을 읽어요.</p>
+            <p class="note">카드를 <b>끌어서</b> 순서를 바꾸고(또는 ↑ ↓), <b>누르면</b> 고치는 창이 뜸. 학생 보고서 칸과 이어 둔 요소는 다음에 AI 채점이 그 칸 글을 읽음.</p>
             <ol id="itemList" class="as-items"></ol>
             <div class="as-row"><button id="btnAdd" class="as-btn good">➕ 평가 요소 더하기</button><button id="btnAddDef" class="as-btn secondary">🎓 AI 디펜스 요소 더하기</button></div>
         </section>
 
         <section class="as-card tab-panel" data-tab="rule">
             <h3>📋 붙여넣기 감점</h3>
-            <p class="note">수업 중 보고서 칸의 붙여넣기는 막히고, 시도는 기록돼요. 감점은 채점할 때 선생님이 확인한 뒤 확정해요(빼 줄 수 있어요).</p>
+            <p class="note">수업 중 보고서 칸의 붙여넣기는 막히고, 시도는 기록됨. 감점은 채점할 때 선생님이 확인한 뒤 확정함(빼 줄 수 있음).</p>
             <div class="as-form">
                 <label>1회마다 감점<input id="fPer" type="number" min="0" max="10" inputmode="numeric"></label>
                 <label>최대 감점<input id="fMax" type="number" min="0" max="20" inputmode="numeric"></label>
@@ -90,10 +90,10 @@
             </div>
             <h3>🤖 학생 AI 사용 규칙 (모두 같음)</h3>
             <ul class="as-rules">
-                <li>모든 학생이 선생님이 정한 같은 AI 를 웹앱 안에서만 써요 (교사 화면 ③ 🤖 보고서 AI).</li>
-                <li>질문 횟수: 수업을 만들 때 조 한도·학생 한 명 한도를 정해요.</li>
-                <li>AI 는 대신 써 주지 않고 피드백·질문만 줘요. 프롬프트도 채점 기준표의 'AI 활용' 요소로 평가해요.</li>
-                <li>붙여넣기는 막히고 시도는 위 기준으로 감점해요.</li>
+                <li>모든 학생이 선생님이 정한 같은 AI 를 웹앱 안에서만 씀 (교사 화면 ③ 🤖 보고서 AI).</li>
+                <li>질문 횟수: 수업을 만들 때 조 한도·학생 한 명 한도를 정하기.</li>
+                <li>AI 는 대신 써 주지 않고 피드백·질문만 줌. 프롬프트도 채점 기준표의 'AI 활용' 요소로 평가함.</li>
+                <li>붙여넣기는 막히고 시도는 위 기준으로 감점함.</li>
             </ul>
         </section>
 

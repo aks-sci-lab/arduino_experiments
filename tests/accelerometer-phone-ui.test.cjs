@@ -39,7 +39,7 @@ test('📱 스마트폰 가속도: 폰에서 3회 → 1·3회만 보내기 → �
         assert.equal(await overflow(P), 0, '폰 가로 스크롤');
         assert.deepEqual(await smallButtons(P), [], '폰 44px');
         await P.click('#cs-rsend');
-        await P.waitForFunction(() => /보냈/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
 
         // 노트북: 📱 폰 기록 2개가 저절로 (🆕, 그래프에 겹쳐 보임)
         await L.waitForFunction(() => document.querySelectorAll('#in-list li').length === 2, null, { timeout: 15000 });
@@ -115,7 +115,7 @@ test('📱 자유낙하: 폰에서 프레임에 손가락으로 점 찍기 → �
         await P.locator('.cs-run input[type=checkbox]').first().uncheck();
         assert.equal(await overflow(P), 0, '폰 가로 스크롤 (회차 목록)');
         await P.click('#cs-rsend');
-        await P.waitForFunction(() => /보냈/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
         const rows = (await app.get({ action: 'list', exp: 'freefall', group: GROUP2 })).items;
         assert.equal(rows.length, 1);
         const data = JSON.parse(rows[0].data);

@@ -173,7 +173,7 @@ const ANS = { 'my-em-look': [1, 1, 2, 1, 1, 0, 1, 2], 'my-em-speed': [1, 1, 0, 1
                             const col = await pg.$$eval('#trials', ts => { const th = [...ts[0].closest('table').querySelectorAll('thead th')]; return th.findIndex(h => /ΔΦ/.test(h.textContent)); });
                             const vals = await pg.$$eval('#trials tr', (rs, c) => rs.map(r => (r.children[c] || {}).textContent), col);
                             rep.flux[jo] = vals;
-                            const txt = jo === 3 ? '모르겠어요' : vals.filter(Boolean).slice(0, 3).join(', ') + ' µWb';
+                            const txt = jo === 3 ? '모르겠음' : vals.filter(Boolean).slice(0, 3).join(', ') + ' µWb';
                             await pg.fill('.cs-resp textarea', txt); await pg.click('.cs-resp [data-send]');
                         }
                         qs.push({ jo, card: true });
@@ -185,7 +185,7 @@ const ANS = { 'my-em-look': [1, 1, 2, 1, 1, 0, 1, 2], 'my-em-speed': [1, 1, 0, 1
                     await S.shot(TP, 'resp-' + key + '-모음');
                 }
                 const sk = L.stage || '';
-                if (sk && !seen.has('stage:' + sk)) {
+                if (sk && !seen.has('stage:' + sk) && (L.mode !== 'look' || /purpose|theory|materials/.test(sk))) {
                     seen.add('stage:' + sk);
                     if (sk === 'procedure') {
                         for (let jo = 1; jo <= NG; jo++) {

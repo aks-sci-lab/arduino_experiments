@@ -48,9 +48,9 @@ function renderSummary() {
 // ---------- 학습 ----------
 async function train() {
   const recs = trainingRecordings();
-  if (!recs.length) return setStatus('학습할 기록이 없습니다. 🧪 데이터 탭에서 먼저 기록하세요.');
+  if (!recs.length) return setStatus('학습할 기록이 없음. 🧪 데이터 탭에서 먼저 기록하기.');
   const featureIdx = selectedFeatures();
-  if (!featureIdx.length) return setStatus('특징을 1개 이상 고르세요.');
+  if (!featureIdx.length) return setStatus('특징을 1개 이상 고르기.');
   $('btn-train').disabled = true;
   setStatus('학습 중…');
   await new Promise(r => setTimeout(r, 30)); // 안내 문구가 먼저 그려지게 한다
@@ -66,8 +66,8 @@ async function train() {
     if (res.error) return setStatus(res.error);
     state.lastTraining = { rows, res, featureIdx };
     curve = null;
-    if (!setActiveModel(res.model)) setStatus('⚠ 모델을 이 기기에 저장하지 못했습니다. 새로고침하면 사라집니다.');
-    else setStatus(`학습 완료 — ${MODEL_TYPES[res.model.type]}, 특징 ${featureIdx.length}개. 📱 판정 탭에서 이 모델로 판정합니다.`);
+    if (!setActiveModel(res.model)) setStatus('⚠ 모델을 이 기기에 저장하지 못함. 새로고침하면 사라짐.');
+    else setStatus(`학습 완료 — ${MODEL_TYPES[res.model.type]}, 특징 ${featureIdx.length}개. 📱 판정 탭에서 이 모델로 판정함.`);
     renderResult();
     showSub('train', 'result');
   } finally {
@@ -162,15 +162,15 @@ function renderResult() {
 async function drawCurveNow() {
   const t = state.lastTraining;
   const rows = t?.rows ?? toRows(trainingRecordings());
-  if (!rows.length) return ($('curve-status').textContent = '학습할 기록이 없습니다.');
+  if (!rows.length) return ($('curve-status').textContent = '학습할 기록이 없음.');
   const featureIdx = selectedFeatures();
-  if (!featureIdx.length) return ($('curve-status').textContent = '특징을 1개 이상 고르세요.');
+  if (!featureIdx.length) return ($('curve-status').textContent = '특징을 1개 이상 고르기.');
   $('btn-curve').disabled = true;
-  $('curve-status').textContent = '계산 중… (모델을 여러 번 학습합니다)';
+  $('curve-status').textContent = '계산 중… (모델을 여러 번 학습함)';
   await new Promise(r => setTimeout(r, 30));
   try {
     curve = learningCurve({ type: $('train-type').value, rows, featureIdx, testFrac: Number($('train-test').value) });
-    if (!curve) return ($('curve-status').textContent = '라벨마다 기록이 2개 이상 필요합니다.');
+    if (!curve) return ($('curve-status').textContent = '라벨마다 기록이 2개 이상 필요함.');
     const last = curve[curve.length - 1];
     $('curve-status').textContent = `기록 ${curve[0].n}개 → ${last.n}개: 테스트 정확도 ${pct(curve[0].mean)} → ${pct(last.mean)}`;
     drawCurveIfVisible();
@@ -185,25 +185,25 @@ function drawCurveIfVisible() {
 
 // ---------- 반 모델 ----------
 async function publish() {
-  if (!state.model) return setStatus('먼저 모델을 학습하세요.');
-  if (!confirm('이 모델을 학급 전체의 공용 모델로 게시할까요? 기존 공용 모델은 대체됩니다.')) return;
+  if (!state.model) return setStatus('먼저 모델을 학습하기.');
+  if (!confirm('이 모델을 학급 전체의 공용 모델로 게시할까? 기존 공용 모델은 대체됨.')) return;
   try {
     await publishModel(state.model, state.account.user.email);
-    setStatus('✔ 반 모델로 게시했습니다. 학생들은 "반 모델 불러오기"로 사용할 수 있습니다.');
+    setStatus('✔ 반 모델로 게시함. 학생들은 "반 모델 불러오기"로 사용할 수 있음.');
   } catch (e) {
-    setStatus('게시 실패: ' + (e.code === 'permission-denied' ? '권한이 없습니다. Firestore 규칙을 배포했는지 확인하세요.' : e.message));
+    setStatus('게시 실패: ' + (e.code === 'permission-denied' ? '권한이 없음. Firestore 규칙을 배포했는지 확인하기.' : e.message));
   }
 }
 
 export async function loadClass(silent = false) {
-  if (!state.account.user) return setStatus('반 모델은 로그인한 뒤에 불러올 수 있습니다.');
+  if (!state.account.user) return setStatus('반 모델은 로그인한 뒤에 불러올 수 있음.');
   try {
     const m = await loadClassModel();
-    if (!m || m.v === undefined) return silent || setStatus('게시된 반 모델이 아직 없습니다.');
+    if (!m || m.v === undefined) return silent || setStatus('게시된 반 모델이 아직 없음.');
     setActiveModel(m);
-    if (!silent) setStatus('✔ 반 모델을 불러와 사용합니다.');
+    if (!silent) setStatus('✔ 반 모델을 불러와 사용함.');
   } catch (e) {
-    if (!silent) setStatus('불러오기 실패: ' + (e.code === 'permission-denied' ? '권한이 없습니다.' : e.message));
+    if (!silent) setStatus('불러오기 실패: ' + (e.code === 'permission-denied' ? '권한이 없음.' : e.message));
   }
 }
 
@@ -212,9 +212,9 @@ export function initTrain() {
   $('btn-feat-all').addEventListener('click', () => setFeatures(null));
   $('btn-feat-top').addEventListener('click', () => {
     const top = topFeatures(3);
-    if (!top.length) return setStatus('먼저 🔍 탐색 탭에서 두 라벨을 비교해 특징 순위를 확인하세요.');
+    if (!top.length) return setStatus('먼저 🔍 탐색 탭에서 두 라벨을 비교해 특징 순위를 확인하기.');
     setFeatures(top);
-    setStatus('탐색 탭 순위 상위 3개 특징을 선택했습니다.');
+    setStatus('탐색 탭 순위 상위 3개 특징을 선택함.');
   });
   $('btn-train').addEventListener('click', train);
   $('btn-curve').addEventListener('click', drawCurveNow);

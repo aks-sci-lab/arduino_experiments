@@ -117,7 +117,7 @@ test('데이터 가공 실험실 화면', { skip: !chromium && 'playwright 없�
         fs.writeFileSync(file, 'a,b\n1,2\n');
         await page.setInputFiles('#file', file);
         await page.waitForFunction(() => !document.getElementById('msg').hidden);
-        assert.match(await page.textContent('#msg'), /CSV 를 읽지 못했어요/);
+        assert.match(await page.textContent('#msg'), /CSV 를 읽지 못함/);
         fs.unlinkSync(file);
 
         assert.deepEqual(errs, []);

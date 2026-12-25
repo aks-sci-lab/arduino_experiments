@@ -152,7 +152,8 @@ test('이상기체·전자기 유도·진자 분석·열평형: 노트북 가로
             assert.ok(r, url + ' 에 .lab-split');
             assert.equal(r.cols, 'grid', url);
             assert.ok(r.top < 2, url + ' 두 칸이 같은 높이에서 시작');
-            assert.ok(r.b.x > r.a.x + r.a.w - 1, url + ' 오른쪽 칸');
+            if (/pendulum-report/.test(url) && /step-5/.test(url)) assert.ok(r.a.x > r.b.x + r.b.w - 1, url + ' QR 이 왼쪽 칸(먼저 할 일)');
+            else assert.ok(r.b.x > r.a.x + r.a.w - 1, url + ' 오른쪽 칸');
             assert.ok(await page.$('.lab-head > h1'), url + ' 머리 묶음');
             assert.deepEqual(errors, [], url);
             await ctx.close();

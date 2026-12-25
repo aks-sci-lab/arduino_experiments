@@ -70,14 +70,14 @@
     // ---------- 화면 켜짐 유지 ----------
     async function requestWakeLock() {
         if (!('wakeLock' in navigator)) {
-            warn('이 브라우저는 "화면 켜짐 유지"를 지원하지 않아요. 측정 중 화면이 꺼지면 기록이 멈출 수 있으니, 폰 설정에서 화면 자동 꺼짐 시간을 길게 해 두세요.');
+            warn('이 브라우저는 "화면 켜짐 유지"를 지원하지 않음. 측정 중 화면이 꺼지면 기록이 멈출 수 있으니, 폰 설정에서 화면 자동 꺼짐 시간을 길게 해 두기.');
             return;
         }
         try {
             state.wakeLock = await navigator.wakeLock.request('screen');
             state.wakeLock.addEventListener('release', function () { state.wakeLock = null; });
         } catch (e) {
-            warn('화면 켜짐 유지를 켜지 못했어요(' + (e && e.name || '오류') + '). 측정 중에는 화면을 가끔 건드려 주세요.');
+            warn('화면 켜짐 유지를 켜지 못함(' + (e && e.name || '오류') + '). 측정 중에는 화면을 가끔 건드리기.');
         }
     }
     function releaseWakeLock() {
@@ -86,7 +86,7 @@
     document.addEventListener('visibilitychange', function () {
         // 다른 앱에 갔다 오면 화면 켜짐 유지가 풀리므로 다시 켬
         if (document.visibilityState === 'visible' && state.phase !== 'idle' && !state.wakeLock) requestWakeLock();
-        if (document.visibilityState === 'hidden' && state.phase === 'record') warn('측정 중에 화면을 벗어났어요. 그 사이 기록이 빠졌을 수 있어요.');
+        if (document.visibilityState === 'hidden' && state.phase === 'record') warn('측정 중에 화면을 벗어남. 그 사이 기록이 빠졌을 수 있음.');
     });
 
     // ---------- 센서 ----------
@@ -106,22 +106,22 @@
     async function start() {
         // 아이폰: 사용자가 단추를 누른 바로 그 순간에 권한을 물어야 한다 (다른 await 보다 먼저)
         if (typeof DeviceMotionEvent === 'undefined') {
-            warn('이 기기·브라우저에는 동작 센서가 없어요. 아래 "시뮬레이션"으로 연습할 수 있어요.');
+            warn('이 기기·브라우저에는 동작 센서가 없음. 아래 "시뮬레이션"으로 연습할 수 있음.');
             return;
         }
         if (typeof DeviceMotionEvent.requestPermission === 'function') {
             try {
                 var p = await DeviceMotionEvent.requestPermission();
                 if (p !== 'granted') {
-                    warn('동작 센서 사용이 허용되지 않았어요. 아이폰: 사파리를 완전히 닫았다가 다시 열고 "허용"을 눌러요. 안드로이드: 크롬 설정 → 사이트 설정 → 동작 센서를 허용해요. PC 처럼 센서가 없는 기기는 아래 "🧪 시뮬레이션"을 써요.');
+                    warn('동작 센서 사용이 허용되지 않음. 아이폰: 사파리를 완전히 닫았다가 다시 열고 "허용"을 누르기. 안드로이드: 크롬 설정 → 사이트 설정 → 동작 센서를 허용함. PC 처럼 센서가 없는 기기는 아래 "🧪 시뮬레이션"을 씀.');
                     return;
                 }
             } catch (e) {
-                warn('동작 센서 권한을 묻지 못했어요: ' + (e && e.message || e) + ' (https 주소인지 확인하세요)');
+                warn('동작 센서 권한을 묻지 못함: ' + (e && e.message || e) + ' (https 주소인지 확인하기)');
                 return;
             }
         }
-        if (!window.isSecureContext) warn('센서는 https 주소에서만 동작해요.');
+        if (!window.isSecureContext) warn('센서는 https 주소에서만 동작함.');
         await requestWakeLock();
 
         state.samples = []; state.calibBuf = []; state.calib = null; state.result = null; state.noGyro = false;
@@ -133,7 +133,7 @@
         // 1.5초가 지나도 값이 없으면 센서가 없는 기기 (PC 등)
         state.firstSampleTimer = setTimeout(function () {
             if (state.phase !== 'idle' && !state.calibBuf.length && !state.samples.length) {
-                warn('센서 값이 들어오지 않아요. 이 기기에는 동작 센서가 없거나 막혀 있어요 (PC 라면 시뮬레이션을 써 보세요).');
+                warn('센서 값이 들어오지 않음. 이 기기에는 동작 센서가 없거나 막혀 있음 (PC 라면 시뮬레이션을 써 보기).');
                 stop(true);
             }
         }, 1500);
@@ -144,7 +144,7 @@
         var box = $('calibBox'), left = CALIB_SECONDS;
         box.hidden = false; box.classList.remove('go');
         $('calibCount').textContent = left;
-        $('calibText').textContent = '폰을 매단 채 가만히 두세요… (센서 방향 확인 중)';
+        $('calibText').textContent = '폰을 매단 채 가만히 두기… (센서 방향 확인 중)';
         $('calibResult').hidden = true;
         setStatus('⏳ 3초 보정 중');
         state.calibTimer = setInterval(function () {
@@ -162,10 +162,10 @@
         var box = $('calibBox');
         box.classList.add('go');
         $('calibCount').textContent = '▶';
-        $('calibText').textContent = '이제 작은 각도로 당겼다가 살짝 놓으세요. 다 흔들리면 ■ 중지!';
+        $('calibText').textContent = '이제 작은 각도로 당겼다가 살짝 놓기. 다 흔들리면 ■ 중지!';
         setStatus('🔴 기록 중');
         if (state.noGyro) {
-            warn('이 기기는 회전 속도(자이로) 값을 주지 않아요. 계산 신호를 "가속도"로 바꿨어요.');
+            warn('이 기기는 회전 속도(자이로) 값을 주지 않음. 계산 신호를 "가속도"로 바꿈.');
             $('oKind').value = 'acc'; fillAxisOptions();
         }
         startLive();
@@ -176,8 +176,8 @@
         if (!c || !c.ok) { el.textContent = '보정: ' + (c && c.error || '실패'); el.hidden = false; return; }
         var axisName = { ax: 'x', ay: 'y', az: 'z' }[c.axis];
         el.innerHTML = '보정 결과: 중력 방향 = 가속도 <b>' + axisName + '</b>축 (' + (c.sign > 0 ? '+' : '−') + fmt(Math.abs(c.gravity[c.axis]), 2) +
-            ' m/s², 크기 ' + fmt(c.magnitude, 2) + ' m/s²) · ' + (c.still ? '잘 멈춰 있었어요 ✓' : '조금 흔들렸어요') +
-            (c.sign < 0 ? ' · 부호가 반대(아이폰 등)여도 주기 계산에는 영향이 없어요.' : '');
+            ' m/s², 크기 ' + fmt(c.magnitude, 2) + ' m/s²) · ' + (c.still ? '잘 멈춰 있었음 ✓' : '조금 움직임') +
+            (c.sign < 0 ? ' · 부호가 반대(아이폰 등)여도 주기 계산에는 영향이 없음.' : '');
         el.hidden = false;
         c.warnings.forEach(warn);
     }
@@ -193,7 +193,7 @@
         $('calibBox').hidden = true;
         $('btnStart').disabled = false; $('btnStop').disabled = true; $('btnSim').disabled = false;
         if (silent) { setStatus('⏸ 대기 중'); updateSendState(); return; }
-        if (wasCalib) { setStatus('⏸ 보정 중에 멈췄어요. 다시 시작하세요.'); return; }
+        if (wasCalib) { setStatus('⏸ 보정 중에 멈춤. 다시 시작하기.'); return; }
         setStatus('✅ 측정 끝 (' + state.samples.length + '개)');
         recompute();
     }
@@ -248,9 +248,9 @@
     // ---------- 계산·결과 ----------
     function clearResult() {
         $('rT').textContent = '--'; $('rStd').textContent = '--';
-        $('resultBox').textContent = '측정하거나 시뮬레이션을 만들면 여기에 결과가 나와요.';
+        $('resultBox').textContent = '측정하거나 시뮬레이션을 만들면 여기에 결과가 나옴.';
         $('periodTable').tBodies[0].innerHTML = '';
-        $('dataTable').tBodies[0].innerHTML = ''; $('dataNote').textContent = '아직 데이터가 없어요.';
+        $('dataTable').tBodies[0].innerHTML = ''; $('dataNote').textContent = '아직 데이터가 없음.';
     }
 
     function recompute() {
@@ -295,13 +295,13 @@
         if (!ready || state.sending) return;
         if (!SERVER.url) {
             btn.disabled = true;
-            linkMsg('선생님 설정이 아직 안 되어 있어 바로 보낼 수 없어요. <b>CSV 저장</b>을 눌러 파일을 노트북으로 옮긴 뒤, 노트북 화면에서 불러오세요.', 'warn');
+            linkMsg('선생님 설정이 아직 안 되어 있어 바로 보낼 수 없음. <b>CSV 저장</b>을 눌러 파일을 노트북으로 옮긴 뒤, 노트북 화면에서 불러오기.', 'warn');
             return;
         }
         if (state.sentKey === sendKey()) return;
         btn.textContent = state.sentKey ? '💻 바뀐 값 다시 보내기' : '💻 노트북으로 보내기';
-        linkMsg(state.sentKey ? '보낸 뒤에 값을 바꿨어요. 다시 보내면 노트북 표의 같은 줄이 바뀌어요.'
-            : '계산이 끝났어요. 결과가 괜찮으면 <b>💻 노트북으로 보내기</b>를 누르세요.');
+        linkMsg(state.sentKey ? '보낸 뒤에 값을 바꿈. 다시 보내면 노트북 표의 같은 줄이 바뀜.'
+            : '계산이 끝남. 결과가 괜찮으면 <b>💻 노트북으로 보내기</b>를 누르기.');
     }
     async function sendToLaptop() {
         if (!PC || state.sending) return;
@@ -314,12 +314,12 @@
         // L 과 T 가 서로 맞는지: 크게 어긋나면 L 을 잘못 적었을 수 있으니 한 번 확인
         var chk = PM.lengthCheck(Number(conditions().L), state.result.T);
         if (!chk.ok && !confirm('줄 길이 L = ' + conditions().L + ' m 인데, 잰 주기 T = ' + fmt(state.result.T, 3) + ' s 는 길이 약 ' +
-            fmt(chk.impliedL, 2) + ' m 진자의 주기예요.\nL 을 잘못 적지 않았는지 확인하세요.\n\n그래도 이대로 보낼까요?')) {
-            linkMsg('보내지 않았어요. 실험 조건의 줄 길이 L 을 확인하고 다시 누르세요.', 'warn'); $('cL').focus(); return;
+            fmt(chk.impliedL, 2) + ' m 진자의 주기임.\nL 을 잘못 적지 않았는지 확인하기.\n\n그래도 이대로 보낼까?')) {
+            linkMsg('보내지 않음. 실험 조건의 줄 길이 L 을 확인하고 다시 누르기.', 'warn'); $('cL').focus(); return;
         }
         state.sending = true; updateSendState();
         $('btnSend').textContent = '⏳ 보내는 중…';
-        linkMsg('보내는 중이에요… (몇 초 걸려요)');
+        linkMsg('보내는 중임… (몇 초 걸림)');
         var key = sendKey();
         var res = await PC.save(SERVER.url, built.payload);
         state.sending = false;
@@ -329,11 +329,11 @@
             if (classShare) classShare.beat(true);
             $('btnSend').textContent = '✅ 보냄';
             $('btnSend').disabled = true;
-            linkMsg('✅ 노트북으로 보냈어요: L = ' + esc(conditions().L) + ' m, T = ' + fmt(state.result.T, 3) + ' s. 노트북 표에 곧 나타나요. 다른 길이로 또 재려면 L 을 바꾸고 ▶ 측정 시작!');
+            linkMsg('✅ 노트북으로 보냄: L = ' + esc(conditions().L) + ' m, T = ' + fmt(state.result.T, 3) + ' s. 노트북 표에 곧 나타남. 다른 길이로 또 재려면 L 을 바꾸고 ▶ 측정 시작!');
         } else {
             $('btnSend').textContent = '💻 다시 보내기';
             $('btnSend').disabled = false;
-            linkMsg('❌ 보내지 못했어요: ' + esc(res.error) + '<br>인터넷 연결을 확인하고 다시 눌러 보세요. 계속 안 되면 <b>CSV 저장</b>으로 파일을 옮겨 노트북에서 불러오세요.', 'err');
+            linkMsg('❌ 보내지 못함: ' + esc(res.error) + '<br>인터넷 연결을 확인하고 다시 눌러 보기. 계속 안 되면 <b>CSV 저장</b>으로 파일을 옮겨 노트북에서 불러오기.', 'err');
         }
     }
     // given: 수업 참여(?c=)로 정해진 조 코드. 없으면 주소의 ?group= (노트북 화면 QR)
@@ -341,7 +341,7 @@
         var m = /[?&]group=([^&#]*)/.exec(location.search);
         if ((!m && !given) || !PC) return;
         var code = given || PC.normalizeGroup(decodeURIComponent(m[1]));
-        if (!PC.isGroupCode(code)) { warn('주소의 조 코드(' + code + ')가 올바르지 않아요. 노트북 화면의 QR 을 다시 찍어 주세요.'); return; }
+        if (!PC.isGroupCode(code)) { warn('주소의 조 코드(' + code + ')가 올바르지 않음. 노트북 화면의 QR 을 다시 찍기.'); return; }
         state.group = code;
         $('linkGroup').textContent = code;
         $('linkBox').hidden = false;
@@ -350,7 +350,7 @@
         $('cGroup').value = String(PC.groupParts(code).jo);
         $('cGroup').readOnly = true;
         saveCond();
-        if (!SERVER.url) linkMsg('선생님 설정이 아직 안 되어 있어요. 측정한 뒤 <b>CSV 저장</b>으로 파일을 노트북에 옮겨 불러오세요.', 'warn');
+        if (!SERVER.url) linkMsg('선생님 설정이 아직 안 되어 있음. 측정한 뒤 <b>CSV 저장</b>으로 파일을 노트북에 옮겨 불러오기.', 'warn');
     }
 
     function renderResult(r) {
@@ -372,7 +372,7 @@
         if (Number.isFinite(r.fftT)) html.push('<li>FFT 로 구한 주기: ' + fmt(r.fftT, 3) + ' s (0 통과 방법과 ' + fmt((r.fftT - r.T) / r.T * 100, 2) + '% 차이)</li>');
         if (L > 0) {
             var th = PM.theoryPeriod(L, PM.G_REF);
-            html.push('<li>참고: 줄 길이 ' + fmt(L, 2) + ' m 로 계산한 이론값 2π√(L/g) = ' + fmt(th, 3) + ' s (g = 9.80). 실제 길이는 폰의 무게중심까지라서 측정값이 조금 더 길게 나오는 게 보통이에요.</li>');
+            html.push('<li>참고: 줄 길이 ' + fmt(L, 2) + ' m 로 계산한 이론값 2π√(L/g) = ' + fmt(th, 3) + ' s (g = 9.80). 실제 길이는 폰의 무게중심까지라서 측정값이 조금 더 길게 나오는 게 보통임.</li>');
         }
         html.push('<li>자료: ' + (state.source === 'simulation' ? '🧪 시뮬레이션' : '📱 폰 센서') + '</li>');
         html.push('</ul>');
@@ -385,7 +385,7 @@
 
     function renderDataTable() {
         var s = state.samples, tb = $('dataTable').tBodies[0];
-        if (!$('dataDetails').open) { tb.innerHTML = ''; $('dataNote').textContent = s.length + '개 기록이 있어요. 펼치면 표가 보여요.'; return; }
+        if (!$('dataDetails').open) { tb.innerHTML = ''; $('dataNote').textContent = s.length + '개 기록이 있음. 펼치면 표가 보임.'; return; }
         var t0 = s.length ? s[0].t : 0, n = Math.min(s.length, MAX_TABLE_ROWS), rows = [];
         for (var i = 0; i < n; i++) {
             var p = s[i];
@@ -393,7 +393,7 @@
                 '</td><td>' + fmt(p.alpha, 2) + '</td><td>' + fmt(p.beta, 2) + '</td><td>' + fmt(p.gamma, 2) + '</td></tr>');
         }
         tb.innerHTML = rows.join('');
-        $('dataNote').textContent = s.length > n ? '전체 ' + s.length + '개 중 처음 ' + n + '개만 보여요. 전체는 CSV 로 저장하세요.' : '전체 ' + s.length + '개';
+        $('dataNote').textContent = s.length > n ? '전체 ' + s.length + '개 중 처음 ' + n + '개만 보임. 전체는 CSV 로 저장하기.' : '전체 ' + s.length + '개';
     }
 
     // ---------- 시뮬레이션 ----------
@@ -412,7 +412,7 @@
         var changed = $('cL').value && Math.abs(Number($('cL').value) - L) > 1e-9;
         $('cL').value = L.toFixed(2);
         $('cAmp').value = amp;
-        if (changed) warn('실험 조건의 줄 길이 L 을 시뮬레이션 값(' + L.toFixed(2) + ' m)으로 바꿨어요.');
+        if (changed) warn('실험 조건의 줄 길이 L 을 시뮬레이션 값(' + L.toFixed(2) + ' m)으로 바꿈.');
         saveCond();
         setStatus('🧪 시뮬레이션 데이터 (' + state.samples.length + '개)');
         recompute();
@@ -495,7 +495,7 @@
             if (tabsNav) tabsNav.addEventListener('click', function () { classShare.stepChanged(); });
         }
         $('dataDetails').addEventListener('toggle', renderDataTable);
-        if (typeof DeviceMotionEvent === 'undefined') warn('이 기기·브라우저에는 동작 센서가 없어요. 폰으로 열거나, 아래 "🧪 시뮬레이션"으로 연습하세요.');
+        if (typeof DeviceMotionEvent === 'undefined') warn('이 기기·브라우저에는 동작 센서가 없음. 폰으로 열거나, 아래 "🧪 시뮬레이션"으로 연습하기.');
         // ?sim=1 이면 시뮬레이션 칸을 펼쳐 둠 (수업 시연용)
         if (/[?&]sim=1/.test(location.search)) $('simDetails').open = true;
     }

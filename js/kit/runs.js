@@ -107,7 +107,7 @@
     }
 
     // ---- 화면: 파일 ----
-    function needDoc() { if (!doc || !doc.body) throw new Error('LabKit: 화면이 준비된 뒤에 불러 주세요'); }
+    function needDoc() { if (!doc || !doc.body) throw new Error('LabKit: 화면이 준비된 뒤에 부르기'); }
     // 글을 파일로 내려받음 (엑셀이 한글을 바로 읽게 맨 앞에 BOM)
     function save(name, text) {
         needDoc();
@@ -145,15 +145,15 @@
     function runs(root, o) {
         needDoc();
         o = o || {};
-        if (!root) throw new Error('LabKit.runs: 목록을 넣을 곳(root)을 주세요');
+        if (!root) throw new Error('LabKit.runs: 목록을 넣을 곳(root)이 필요함');
         var K = win.LabKit || {};
-        if (typeof K.popup !== 'function' || typeof K.notice !== 'function') throw new Error('LabKit.runs: js/kit/popup.js 를 먼저 불러 주세요');
+        if (typeof K.popup !== 'function' || typeof K.notice !== 'function') throw new Error('LabKit.runs: js/kit/popup.js 를 먼저 부르기');
         var noun = String(o.noun || '회차');   // 한 줄을 부르는 말: 회차(기본) · 시료 …
         var title = o.title || '저장한 ' + noun, items = [], alive = true, filled = false;
         var api = { set: set, open: open, more: more, destroy: destroy, items: function () { return items.slice(); } };
 
         var head = el('div', 'kit-runs-head'), h = el('div', 'kit-runs-title'), count = el('span', 'kit-runs-count');
-        var moreBtn = el('button', 'kit-runs-more'), strip = el('ul', 'kit-runs-strip'), empty = el('p', 'kit-runs-empty', o.empty || '아직 저장한 ' + noun + josa(noun, '이', '가') + ' 없어요.');
+        var moreBtn = el('button', 'kit-runs-more'), strip = el('ul', 'kit-runs-strip'), empty = el('p', 'kit-runs-empty', o.empty || '아직 저장한 ' + noun + josa(noun, '이', '가') + ' 없음.');
         h.setAttribute('role', 'heading'); h.setAttribute('aria-level', String(o.level || 3));
         h.appendChild(doc.createTextNode(title)); h.appendChild(count);
         moreBtn.type = 'button'; moreBtn.setAttribute('aria-label', title + ' 더 보기'); moreBtn.setAttribute('aria-haspopup', 'dialog');
@@ -230,7 +230,7 @@
                 if (v !== 'del') { var x = extra[Number(String(v).slice(1))]; if (x) x.run(r, at); return; }
                 var undo = o.onDelete(r, at);
                 if (undo === false) return;
-                K.notice(name + josa(name, '을', '를') + ' 지웠어요', typeof undo === 'function' ? { undo: undo } : {});
+                K.notice(name + josa(name, '을', '를') + ' 지움', typeof undo === 'function' ? { undo: undo } : {});
                 // 누른 카드가 사라졌으니 초점은 그 자리의 카드(없으면 더 보기)로
                 var next = strip.querySelectorAll('.kit-run')[Math.min(at, items.length - 1)] || (moreBtn.hidden ? null : moreBtn);
                 if (next) { try { next.focus({ preventScroll: true }); } catch (e) { /* 없음 */ } }
@@ -243,8 +243,8 @@
                 var res = o.csv.onImport(parse(f.text), f.name), undo = null;
                 if (res && typeof res === 'object') { undo = res.undo; res = res.count; }
                 if (typeof res === 'string' && res) K.notice(res, { kind: 'warn' });
-                else if (res > 0) K.notice('CSV 파일에서 ' + noun + ' ' + res + '개를 넣었어요', typeof undo === 'function' ? { undo: undo } : {});
-                else K.notice('넣을 ' + noun + josa(noun, '이', '가') + ' 없어요. 이 실험에서 내려받은 CSV 파일인지 봐 주세요', { kind: 'warn' });
+                else if (res > 0) K.notice('CSV 파일에서 ' + noun + ' ' + res + '개를 넣음', typeof undo === 'function' ? { undo: undo } : {});
+                else K.notice('넣을 ' + noun + josa(noun, '이', '가') + ' 없음. 이 실험에서 내려받은 CSV 파일인지 보기', { kind: 'warn' });
             });
         }
         // ⋯ 더 보기: 화면이 더한 줄 · CSV · 모두 지우기
@@ -256,15 +256,15 @@
             p.then(function (v) {
                 if (v == null || !alive) return;
                 if (v === 'in') importCsv();
-                else if (v === 'out') { save(o.csv.file || title, table(o.csv.columns, csvItems())); K.notice('CSV 파일로 내려받았어요'); }
+                else if (v === 'out') { save(o.csv.file || title, table(o.csv.columns, csvItems())); K.notice('CSV 파일로 내려받음'); }
                 else if (v === 'clear') {
                     // 모두 지우기는 한 번 묻는다 — 하나 지우기와 달리 잘못 누르면 잃는 것이 많고, 되돌리기 알림은 몇 초 뒤 사라짐
                     var can = items.filter(canDelete).length;
-                    K.confirm(noun + ' ' + can + '개를 모두 지울까요?', { text: '지운 뒤에는 되돌리기 단추가 잠깐만 보여요.', ok: '모두 지우기', danger: true }).then(function (yes) {
+                    K.confirm(noun + ' ' + can + '개를 모두 지울까?', { text: '지운 뒤에는 되돌리기 단추가 잠깐만 보임.', ok: '모두 지우기', danger: true }).then(function (yes) {
                         if (!yes || !alive) return;
                         var n = items.length, undo = o.onClear();
                         if (undo === false) return;
-                        K.notice(noun + ' ' + (n - items.length || n) + '개를 모두 지웠어요', typeof undo === 'function' ? { undo: undo } : {});
+                        K.notice(noun + ' ' + (n - items.length || n) + '개를 모두 지움', typeof undo === 'function' ? { undo: undo } : {});
                     });
                 } else { var m = (o.more || [])[Number(String(v).slice(1))]; if (m && typeof m.run === 'function') m.run(); }
             });

@@ -50,10 +50,10 @@
 
     async function open() {
         var c = viewClass();
-        if (!c) { alert('위 "조별 보고서 · AI 기록"에서 수업을 먼저 고르세요.'); return; }
+        if (!c) { alert('위 "조별 보고서 · AI 기록"에서 수업을 먼저 고르기.'); return; }
         st.cls = c; st.sel = ''; st.stop = false;
         $('grTitle').textContent = '📝 보고서 채점 — ' + c.classCode + ' · ' + expName(c);
-        $('grRows').innerHTML = ''; $('grDetail').innerHTML = '<p class="note">왼쪽에서 학생을 고르세요.</p>';
+        $('grRows').innerHTML = ''; $('grDetail').innerHTML = '<p class="note">왼쪽에서 학생을 고르기.</p>';
         if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
         await load();
     }
@@ -65,14 +65,14 @@
             if (pr && pr.ok && pr.plan) { plan = pr.plan; st.planMine = true; }
         }
         st.plan = AP.normalize(plan || AP.defaultPlan(c.exp, { flow: c.flow === 'hd' ? 'hd' : 'steps', expName: expName(c) }));
-        $('grPlan').innerHTML = (st.planMine ? '📝 내 평가 계획서' : '📝 기본 채점 기준표 (평가 계획서를 저장하지 않았어요 — ⚙ 설정 → 📝 평가 계획서)') +
+        $('grPlan').innerHTML = (st.planMine ? '📝 내 평가 계획서' : '📝 기본 채점 기준표 (평가 계획서를 저장하지 않음 — ⚙ 설정 → 📝 평가 계획서)') +
             ' · 요소 ' + st.plan.items.length + '개 · 만점 ' + AP.total(st.plan) + '점 · 붙여넣기 1회 −' + esc(st.plan.deduct.per) + '점 (최대 −' + esc(st.plan.deduct.max) + ')';
         var a = await call(c.space, { action: 'aiList' }), r = await call(c.space, { action: 'reportList' }), g = await call(c.space, { action: 'gradeList' });
         var df = await call(c.space, { action: 'defenseList' });
         if (!a.ok || !r.ok || !g.ok) { msg('⚠️ ' + (a.error || r.error || g.error), true); return; }
         st.asks = a.asks; st.seats = seatsOf(r.reports, a.asks, df.ok ? df.defenses : []); st.grades = {};
         g.grades.forEach(function (x) { var d = AG.unpack(x.data); if (d && d.grade) st.grades[x.id] = { status: x.status, grade: d.grade, cancel: Number(d.cancel) || 0, rep: d.rep || '', at: x.updatedAt }; });
-        msg(st.seats.length ? '학생 ' + st.seats.length + '명 · 제출 ' + st.seats.filter(function (s) { return s.submitted; }).length + '명' : '아직 보고서가 없어요.');
+        msg(st.seats.length ? '학생 ' + st.seats.length + '명 · 제출 ' + st.seats.filter(function (s) { return s.submitted; }).length + '명' : '아직 보고서가 없음.');
         renderRows();
         if (st.sel) renderDetail();
     }
@@ -91,7 +91,7 @@
 
     // ---------- AI 채점 ----------
     async function gradeOne(s) {
-        if (!keyNow() || !modelNow()) return { ok: false, error: '위 🔑 API 키·모델을 먼저 넣어 주세요.' };
+        if (!keyNow() || !modelNow()) return { ok: false, error: '위 🔑 API 키·모델을 먼저 넣기.' };
         var pr = AG.buildPrompt(st.plan, s.rep, s.asks, expName(st.cls), s.def);
         var res = await RA.callAI({ provider: provNow(), model: modelNow(), key: keyNow(), system: pr.system, user: pr.user, maxTokens: pr.maxTokens, timeoutMs: 120000 });
         if (!res.ok) return { ok: false, error: res.error };
@@ -105,17 +105,17 @@
     async function save(s, grade, cancel, status) {
         var t = AG.totals(st.plan, grade, s.paste, cancel);
         var data = AG.pack({ v: 1, rep: s.rep.id, grade: grade, cancel: cancel, plan: st.plan.title || '' });
-        if (!data) return { ok: false, error: '채점 내용이 너무 길어요.' };
+        if (!data) return { ok: false, error: '채점 내용이 너무 긺.' };
         var r = await call(st.cls.space, { action: 'gradeSave', id: s.id, jo: s.jo, num: s.num, status: status, total: t.total, max: t.max, data: data });
         if (r.ok) st.grades[s.id] = { status: status, grade: grade, cancel: cancel, rep: s.rep.id, at: new Date().toISOString() };
         return r;
     }
     async function gradeAll() {
         var list = st.seats.filter(function (s) { return s.submitted && !(gOf(s) && gOf(s).status === 'done'); });
-        if (!list.length) { msg('AI 채점할 보고서가 없어요 (제출한 보고서만, 확정한 학생은 빼요).'); return; }
-        if (!keyNow() || !modelNow()) { msg('⚠️ 위 🔑 API 키·모델을 먼저 넣어 주세요.', true); return; }
+        if (!list.length) { msg('AI 채점할 보고서가 없음 (제출한 보고서만, 확정한 학생은 뺌).'); return; }
+        if (!keyNow() || !modelNow()) { msg('⚠️ 위 🔑 API 키·모델을 먼저 넣기.', true); return; }
         var redo = list.filter(function (s) { return gOf(s); }).length;
-        if (redo && !confirm('AI 초안이 이미 있는 학생 ' + redo + '명도 다시 채점해요. 선생님이 고친 초안도 바뀌어요. 계속할까요?')) return;
+        if (redo && !confirm('AI 초안이 이미 있는 학생 ' + redo + '명도 다시 채점함. 선생님이 고친 초안도 바뀜. 계속할까?')) return;
         st.running = true; st.stop = false; $('grStop').hidden = false; $('grAll').disabled = true;
         var ok = 0, bad = [];
         for (var i = 0; i < list.length && !st.stop; i++) {
@@ -125,7 +125,7 @@
             renderRows();
         }
         st.running = false; $('grStop').hidden = true; $('grAll').disabled = false;
-        msg((st.stop ? '■ 멈췄어요. ' : '') + '✅ ' + ok + '명 AI 초안' + (bad.length ? ' · ⚠️ ' + bad.length + '명 못 함 — ' + bad[0] : '') + '. 학생을 눌러 확인하고 ✅ 확정해 주세요.', !!bad.length);
+        msg((st.stop ? '■ 멈춤. ' : '') + '✅ ' + ok + '명 AI 초안' + (bad.length ? ' · ⚠️ ' + bad.length + '명 못 함 — ' + bad[0] : '') + '. 학생을 눌러 확인하고 ✅ 확정하기.', !!bad.length);
         renderRows(); if (st.sel) renderDetail();
     }
 
@@ -134,7 +134,7 @@
     // keep = 선생님이 고치는 중인 것(st.draft)을 그대로 두고 다시 그림
     function renderDetail(keep) {
         var s = seatById(st.sel), el = $('grDetail');
-        if (!s) { el.innerHTML = '<p class="note">왼쪽에서 학생을 고르세요.</p>'; return; }
+        if (!s) { el.innerHTML = '<p class="note">왼쪽에서 학생을 고르기.</p>'; return; }
         var g = gOf(s);
         if (!keep || !st.draft || st.draft.id !== s.id) st.draft = { id: s.id, grade: g ? JSON.parse(JSON.stringify(g.grade)) : { items: {}, marks: [] }, cancel: g ? g.cancel : 0, dirty: false };
         var grade = st.draft.grade, cancel = st.draft.cancel;
@@ -142,7 +142,7 @@
             (s.reports.length > 1 ? ' <small>(기기 ' + s.reports.length + '대 — ' + (s.rep.submitted ? '제출한' : '최근') + ' 보고서를 채점)</small>' : '') + '</h3>';
         var items = st.plan.items.map(function (it) {
             var x = grade.items[it.key] || { li: -1, score: null, why: '', quote: '', qok: false, by: '' };
-            var opts = '<option value="-1">— 고르세요</option>' + it.levels.map(function (l, i) { return '<option value="' + i + '"' + (i === x.li ? ' selected' : '') + '>' + esc(l.label) + ' (' + esc(l.score) + '점)</option>'; }).join('');
+            var opts = '<option value="-1">— 고르기</option>' + it.levels.map(function (l, i) { return '<option value="' + i + '"' + (i === x.li ? ' selected' : '') + '>' + esc(l.label) + ' (' + esc(l.score) + '점)</option>'; }).join('');
             return '<div class="ct-gr-item" data-key="' + esc(it.key) + '"><div class="ct-gr-ihead"><b>' + esc(it.name) + '</b> <small>배점 ' + esc(it.max) + '</small>' +
                 '<select data-lv="' + esc(it.key) + '" aria-label="' + esc(it.name) + ' 수준">' + opts + '</select>' +
                 (x.by === 'teacher' ? ' <small>✏️ 선생님</small>' : x.by === 'ai' ? ' <small>🤖 AI</small>' : '') + '</div>' +
@@ -162,7 +162,7 @@
         var def = s.def && AD ? '<details class="ct-gr-text ct-gr-def"' + (hasDefItem ? ' open' : '') + '><summary>🎓 AI 디펜스 — ' + (s.def.status === 'done' ? '✅ 마침' : '진행 중') + ' · 답 ' + AD.answered(s.def) + '개' +
             (s.def.paste ? ' · 📋 막은 붙여넣기 ' + esc(s.def.paste) + '번' : '') + '</summary><ol>' + AD.turns(s.def).map(function (x) {
                 return '<li><b>🤖 ' + esc(x.q) + '</b><br>' + (x.a ? (x.how === 'say' ? '🎤 ' : '⌨️ ') + esc(x.a).replace(/\n/g, '<br>') : '<span class="note">(답 없음)</span>') + '</li>'; }).join('') + '</ol></details>' :
-            hasDefItem ? '<p class="note">🎓 이 학생은 아직 AI 디펜스를 하지 않았어요.</p>' : '';
+            hasDefItem ? '<p class="note">🎓 이 학생은 아직 AI 디펜스를 하지 않음.</p>' : '';
         el.innerHTML = head + '<div id="grTot" class="ct-gr-total"></div>' + items + marks + paste + def + text +
             '<div class="ct-row ct-gr-btns"><button type="button" id="grSave" class="secondary">💾 초안으로 저장</button><button type="button" id="grDone" class="good">✅ 확정</button>' +
             '<button type="button" id="grRedo" class="secondary">🤖 이 학생 다시 AI 채점</button></div><p id="grDMsg" class="note" role="status" aria-live="polite"></p>';
@@ -178,7 +178,7 @@
     $('grClose').addEventListener('click', function () { st.stop = true; dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
     dlg.addEventListener('cancel', function () { st.stop = true; });
     $('grAll').addEventListener('click', gradeAll);
-    $('grStop').addEventListener('click', function () { st.stop = true; msg('■ 지금 학생을 마치고 멈춰요…'); });
+    $('grStop').addEventListener('click', function () { st.stop = true; msg('■ 지금 학생을 마치고 멈추기…'); });
     $('grCsv').addEventListener('click', function () {
         if (!st.plan) return;
         var rows = st.seats.map(function (s) { var g = gOf(s); return { jo: s.jo, num: s.num, group: s.group, submitted: s.submitted, status: g ? g.status : '', grade: g ? g.grade : null, paste: s.paste, cancel: g ? g.cancel : 0 }; });
@@ -187,7 +187,7 @@
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     });
     $('grRows').addEventListener('click', function (e) { var b = e.target.closest('[data-gr]'); if (!b) return;
-        if (st.draft && st.draft.dirty && st.draft.id !== b.getAttribute('data-gr') && !confirm('고친 점수를 아직 저장하지 않았어요. 저장하지 않고 다른 학생으로 갈까요?')) return;
+        if (st.draft && st.draft.dirty && st.draft.id !== b.getAttribute('data-gr') && !confirm('고친 점수를 아직 저장하지 않음. 저장하지 않고 다른 학생으로 갈까?')) return;
         st.sel = b.getAttribute('data-gr'); renderRows(); renderDetail();
         if (getComputedStyle($('grRows').parentNode.parentNode).gridTemplateColumns.split(' ').length < 2 && $('grDetail').scrollIntoView) $('grDetail').scrollIntoView({ block: 'start' });   // 한 칸(세로)일 때 아래 학생 보기로
     });
@@ -200,19 +200,19 @@
         var id = e.target.id, s = seatById(st.sel); if (!s || !/^gr(Save|Done|Redo)$/.test(id)) return;
         var m = $('grDMsg'); m.className = 'note';
         if (id === 'grRedo') {
-            if (gOf(s) && !confirm('이 학생을 AI 로 다시 채점할까요? 고친 내용이 바뀌어요.')) return;
+            if (gOf(s) && !confirm('이 학생을 AI 로 다시 채점할까? 고친 내용이 바뀜.')) return;
             m.textContent = '🤖 채점하는 중…'; e.target.disabled = true;
             var r = await gradeOne(s); e.target.disabled = false;
             if (!r.ok) { m.className = 'note err'; m.textContent = '⚠️ ' + r.error; return; }
-            renderRows(); renderDetail(); $('grDMsg').textContent = '✅ AI 초안을 새로 만들었어요' + (r.missing.length ? ' — ' + r.missing.join('·') + ' 은 선생님이 골라 주세요.' : '.');
+            renderRows(); renderDetail(); $('grDMsg').textContent = '✅ AI 초안을 새로 만듦' + (r.missing.length ? ' — ' + r.missing.join('·') + ' 은 선생님이 고르기.' : '.');
             return;
         }
         var done = id === 'grDone', t = AG.totals(st.plan, st.draft.grade, s.paste, st.draft.cancel);
-        if (done && t.open) { m.className = 'note err'; m.textContent = '⚠️ 아직 안 정한 요소가 ' + t.open + '개 있어요. 수준을 골라 주세요.'; return; }
+        if (done && t.open) { m.className = 'note err'; m.textContent = '⚠️ 아직 안 정한 요소가 ' + t.open + '개 있음. 수준을 고르기.'; return; }
         m.textContent = '⏳ 저장하는 중…';
         var sv = await save(s, st.draft.grade, st.draft.cancel, done ? 'done' : 'ai');
         if (!sv.ok) { m.className = 'note err'; m.textContent = '⚠️ ' + sv.error; return; }
-        renderRows(); renderDetail(); $('grDMsg').textContent = done ? '✅ 확정했어요 (' + t.total + ' / ' + t.max + '점).' : '💾 초안으로 저장했어요.';
+        renderRows(); renderDetail(); $('grDMsg').textContent = done ? '✅ 확정함 (' + t.total + ' / ' + t.max + '점).' : '💾 초안으로 저장함.';
     });
     window.__teacherGrade = { state: st, open: open, load: load };
 })();

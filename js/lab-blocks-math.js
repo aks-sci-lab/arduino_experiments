@@ -242,7 +242,7 @@
             });
         }
         // 전체 판정: 2개 이상 조건이 있고 각 조건 2회 이상일 때, 최대·최소 평균 차이가 두 조건 오차 범위 합보다 큰지
-        var verdict = { status: 'need-more', text: '같은 조건을 2번 이상 반복하고, 조건을 바꿔 한 번 더 재 보세요.' };
+        var verdict = { status: 'need-more', text: '같은 조건을 2번 이상 반복하고, 조건을 바꿔 한 번 더 재 보기.' };
         if (groups.length >= 2) {
             var repAll = groups.every(function (g) { return g.n >= 2; });
             var sortedByMean = groups.slice().sort(function (a, b) { return a.mean - b.mean; });
@@ -250,11 +250,11 @@
             var diff = hi.mean - lo.mean;
             var errSum = lo.halfRange + hi.halfRange;
             if (!repAll) {
-                verdict = { status: 'need-repeat', diff: diff, errSum: errSum, text: '조건마다 2번 이상 반복해야 오차 범위와 견줄 수 있어요.' };
+                verdict = { status: 'need-repeat', diff: diff, errSum: errSum, text: '조건마다 2번 이상 반복해야 오차 범위와 견줄 수 있음.' };
             } else if (diff > errSum && diff > 1e-9) {
-                verdict = { status: 'clear', diff: diff, errSum: errSum, text: '조건 사이 차이가 반복 오차 범위보다 커요 (뚜렷한 차이).' };
+                verdict = { status: 'clear', diff: diff, errSum: errSum, text: '조건 사이 차이가 반복 오차 범위보다 큼 (뚜렷한 차이).' };
             } else {
-                verdict = { status: 'overlap', diff: diff, errSum: errSum, text: '조건 사이 차이가 반복 오차 범위와 겹쳐 판단하기 어려워요.' };
+                verdict = { status: 'overlap', diff: diff, errSum: errSum, text: '조건 사이 차이가 반복 오차 범위와 겹쳐 아직 판단할 수 없음.' };
             }
         }
         return { groups: groups, verdict: verdict };
@@ -289,30 +289,30 @@
 
     function validateSpec(spec) {
         var errors = [], warnings = [];
-        if (!spec || typeof spec !== 'object') return { ok: false, errors: ['설계도가 비어 있어요.'], warnings: [] };
-        if (!spec.title || !String(spec.title).trim()) errors.push('실험 제목이 필요해요.');
-        if (!LAYOUTS[spec.layout || 'steps']) errors.push('알 수 없는 수업 틀이에요: ' + spec.layout);
-        if (!Array.isArray(spec.menus) || !spec.menus.length) errors.push('메뉴(단계)가 하나 이상 있어야 해요.');
+        if (!spec || typeof spec !== 'object') return { ok: false, errors: ['설계도가 비어 있음.'], warnings: [] };
+        if (!spec.title || !String(spec.title).trim()) errors.push('실험 제목이 필요함.');
+        if (!LAYOUTS[spec.layout || 'steps']) errors.push('알 수 없는 수업 틀임: ' + spec.layout);
+        if (!Array.isArray(spec.menus) || !spec.menus.length) errors.push('메뉴(단계)가 하나 이상 있어야 함.');
         var enabledMenus = (spec.menus || []).filter(function (m) { return m && m.enabled !== false; });
-        if (!enabledMenus.length) errors.push('켜 둔 메뉴(단계)가 하나도 없어요.');
+        if (!enabledMenus.length) errors.push('켜 둔 메뉴(단계)가 하나도 없음.');
         var seenKeys = {}, seenBlocks = {};
         (spec.menus || []).forEach(function (m, mi) {
-            if (!m || !m.key) { errors.push((mi + 1) + '번째 메뉴에 키가 없어요.'); return; }
-            if (seenKeys[m.key]) errors.push('같은 메뉴 키가 두 번 있어요: ' + m.key);
+            if (!m || !m.key) { errors.push((mi + 1) + '번째 메뉴에 키가 없음.'); return; }
+            if (seenKeys[m.key]) errors.push('같은 메뉴 키가 두 번 있음: ' + m.key);
             seenKeys[m.key] = true;
             (m.blocks || []).forEach(function (b, bi) {
-                if (!b || !BLOCK_KINDS[b.type]) { errors.push(m.key + ' 메뉴의 ' + (bi + 1) + '번째 블록 종류를 알 수 없어요.'); return; }
+                if (!b || !BLOCK_KINDS[b.type]) { errors.push(m.key + ' 메뉴의 ' + (bi + 1) + '번째 블록 종류를 알 수 없음.'); return; }
                 var bk = b.k || (m.key + '-' + bi);
-                if (seenBlocks[bk]) warnings.push('블록 번호가 겹쳐요: ' + bk);
+                if (seenBlocks[bk]) warnings.push('블록 번호가 겹침: ' + bk);
                 seenBlocks[bk] = true;
                 if (b.type === 'custom' && b.code && /(?:localStorage|sessionStorage|document\.cookie|firebase|eval\s*\(|new\s+Function)/i.test(String(b.code))) {
-                    errors.push('자유 칸(' + bk + ') 코드에 허용되지 않는 저장소·인증·eval 접근이 있어요.');
+                    errors.push('자유 칸(' + bk + ') 코드에 허용되지 않는 저장소·인증·eval 접근이 있음.');
                 }
             });
         });
         (spec.formulas || []).forEach(function (f) {
-            if (!f || !f.key || !f.expr) { errors.push('수식 칸에 이름 또는 식이 비어 있어요.'); return; }
-            if (!tokenize(f.expr)) errors.push('수식 "' + f.expr + '" 에 허용되지 않는 기호가 있어요.');
+            if (!f || !f.key || !f.expr) { errors.push('수식 칸에 이름 또는 식이 비어 있음.'); return; }
+            if (!tokenize(f.expr)) errors.push('수식 "' + f.expr + '" 에 허용되지 않는 기호가 있음.');
         });
         return { ok: errors.length === 0, errors: errors, warnings: warnings };
     }
@@ -428,8 +428,8 @@
     }
 
     function applyPatchOps(spec, ops) {
-        if (!spec || typeof spec !== 'object') return { ok: false, spec: null, applied: [], errors: ['현재 설계도가 비어 있어요.'] };
-        if (!Array.isArray(ops) || !ops.length) return { ok: false, spec: null, applied: [], errors: ['적용할 패치(ops) 목록이 비어 있어요.'] };
+        if (!spec || typeof spec !== 'object') return { ok: false, spec: null, applied: [], errors: ['현재 설계도가 비어 있음.'] };
+        if (!Array.isArray(ops) || !ops.length) return { ok: false, spec: null, applied: [], errors: ['적용할 패치(ops) 목록이 비어 있음.'] };
         var next = clone(spec);
         next.menus = Array.isArray(next.menus) ? next.menus : [];
         next.conditions = Array.isArray(next.conditions) ? next.conditions : [];
@@ -449,7 +449,7 @@
         }
 
         ops.forEach(function (it, idx) {
-            if (!it || typeof it !== 'object' || !it.op) { errors.push('ops[' + idx + ']: op 이름이 없어요.'); return; }
+            if (!it || typeof it !== 'object' || !it.op) { errors.push('ops[' + idx + ']: op 이름이 없음.'); return; }
             var op = String(it.op);
             if (op === 'setMeta') {
                 ['title', 'subtitle', 'summary', 'icon', 'layout', 'defaultFlow'].forEach(function (f) {
@@ -460,7 +460,7 @@
             }
             if (op === 'toggleMenu') {
                 var tm = findMenu(it.menuKey);
-                if (!tm) { errors.push('ops[' + idx + ']: 메뉴(' + it.menuKey + ')를 찾지 못했어요.'); return; }
+                if (!tm) { errors.push('ops[' + idx + ']: 메뉴(' + it.menuKey + ')를 찾지 못함.'); return; }
                 if (typeof it.enabled === 'boolean') tm.enabled = it.enabled;
                 if (it.label) tm.label = String(it.label);
                 applied.push({ op: op, label: '🗂 메뉴 조정 (' + tm.label + ')' });
@@ -468,8 +468,8 @@
             }
             if (op === 'updateBlock') {
                 var hit = findBlock(it.k);
-                if (!hit) { errors.push('ops[' + idx + ']: 블록(' + it.k + ')을 찾지 못했어요.'); return; }
-                if (!it.patch || typeof it.patch !== 'object') { errors.push('ops[' + idx + ']: patch 객체가 없어요.'); return; }
+                if (!hit) { errors.push('ops[' + idx + ']: 블록(' + it.k + ')을 찾지 못함.'); return; }
+                if (!it.patch || typeof it.patch !== 'object') { errors.push('ops[' + idx + ']: patch 객체가 없음.'); return; }
                 var keepK = hit.block.k, keepType = hit.block.type;
                 Object.keys(it.patch).forEach(function (pk) {
                     if (pk === 'k' || pk === 'type') return;
@@ -481,9 +481,9 @@
             }
             if (op === 'addBlock') {
                 var am = findMenu(it.menuKey);
-                if (!am) { errors.push('ops[' + idx + ']: 메뉴(' + it.menuKey + ')를 찾지 못했어요.'); return; }
+                if (!am) { errors.push('ops[' + idx + ']: 메뉴(' + it.menuKey + ')를 찾지 못함.'); return; }
                 var nb = it.block && typeof it.block === 'object' ? clone(it.block) : null;
-                if (!nb || !BLOCK_KINDS[nb.type]) { errors.push('ops[' + idx + ']: 알 수 없는 블록 종류예요.'); return; }
+                if (!nb || !BLOCK_KINDS[nb.type]) { errors.push('ops[' + idx + ']: 알 수 없는 블록 종류임.'); return; }
                 if (!nb.k) nb.k = 'b-' + nb.type + '-' + (idx + 1);
                 am.blocks = am.blocks || [];
                 var pos = it.index != null && isFinite(Number(it.index)) ? Math.max(0, Math.min(am.blocks.length, Math.round(Number(it.index)))) : am.blocks.length;
@@ -493,14 +493,14 @@
             }
             if (op === 'removeBlock') {
                 var rh = findBlock(it.k);
-                if (!rh) { errors.push('ops[' + idx + ']: 지울 블록(' + it.k + ')을 찾지 못했어요.'); return; }
+                if (!rh) { errors.push('ops[' + idx + ']: 지울 블록(' + it.k + ')을 찾지 못함.'); return; }
                 rh.menu.blocks.splice(rh.idx, 1);
                 applied.push({ op: op, label: '🗑 블록 제거 (' + it.k + ')' });
                 return;
             }
             if (op === 'moveBlock') {
                 var mh = findBlock(it.k), dm = findMenu(it.menuKey);
-                if (!mh || !dm) { errors.push('ops[' + idx + ']: 옮길 블록이나 메뉴를 찾지 못했어요.'); return; }
+                if (!mh || !dm) { errors.push('ops[' + idx + ']: 옮길 블록이나 메뉴를 찾지 못함.'); return; }
                 var moved = mh.menu.blocks.splice(mh.idx, 1)[0];
                 dm.blocks = dm.blocks || [];
                 var mpos = it.index != null && isFinite(Number(it.index)) ? Math.max(0, Math.min(dm.blocks.length, Math.round(Number(it.index)))) : dm.blocks.length;
@@ -510,7 +510,7 @@
             }
             if (op === 'setCondition') {
                 var c = it.condition;
-                if (!c || !c.key || !c.label) { errors.push('ops[' + idx + ']: 조건에 key 와 label 이 필요해요.'); return; }
+                if (!c || !c.key || !c.label) { errors.push('ops[' + idx + ']: 조건에 key 와 label 이 필요함.'); return; }
                 var ci = next.conditions.findIndex(function (x) { return x.key === c.key; });
                 if (ci >= 0) next.conditions[ci] = clone(c);
                 else next.conditions.push(clone(c));
@@ -519,15 +519,15 @@
             }
             if (op === 'setFormula') {
                 var f = it.formula;
-                if (!f || !f.key || !f.expr) { errors.push('ops[' + idx + ']: 수식에 key 와 expr 이 필요해요.'); return; }
-                if (!tokenize(f.expr)) { errors.push('ops[' + idx + ']: 허용하지 않는 수식(' + f.expr + ')이에요.'); return; }
+                if (!f || !f.key || !f.expr) { errors.push('ops[' + idx + ']: 수식에 key 와 expr 이 필요함.'); return; }
+                if (!tokenize(f.expr)) { errors.push('ops[' + idx + ']: 허용하지 않는 수식(' + f.expr + ')임.'); return; }
                 var fi = next.formulas.findIndex(function (x) { return x.key === f.key; });
                 if (fi >= 0) next.formulas[fi] = clone(f);
                 else next.formulas.push(clone(f));
                 applied.push({ op: op, label: '🧮 수식 설정 (' + f.key + ')' });
                 return;
             }
-            errors.push('ops[' + idx + ']: 지원하지 않는 op(' + op + ')예요.');
+            errors.push('ops[' + idx + ']: 지원하지 않는 op(' + op + ')임.');
         });
         return { ok: errors.length === 0, spec: next, applied: applied, errors: errors };
     }

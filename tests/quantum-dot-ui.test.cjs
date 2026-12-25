@@ -138,8 +138,8 @@ test('📱 폰 측정 · 노트북 분석: 노트북 QR → 폰(iPhone 13)에서
         await P.click('#btn-cam');
         await P.waitForFunction(() => !document.getElementById('btn-lock').disabled, null, { timeout: 15000 });
         await P.click('#btn-lock');
-        await P.waitForFunction(() => /노출은 고정|고정했어요/.test(document.getElementById('cam-msg').textContent));
-        assert.match(await P.textContent('#cam-msg'), /고정했어요 \(노출·화이트밸런스\)/, '색온도 값이 범위 밖이어도 모드만 걸어 고정');
+        await P.waitForFunction(() => /노출은 고정|고정함/.test(document.getElementById('cam-msg').textContent));
+        assert.match(await P.textContent('#cam-msg'), /고정함 \(노출·화이트밸런스\)/, '색온도 값이 범위 밖이어도 모드만 걸어 고정');
         await P.waitForFunction(() => /10\.00 ms[\s\S]*🔒 고정됨/.test(document.getElementById('cam-live').textContent), null, { timeout: 10000 });
         assert.match(await P.textContent('#cam-live'), /ISO\s*200[\s\S]*5000 K[\s\S]*lux[\s\S]*🔒 고정됨/);
         await P.click('#btn-color');
@@ -152,7 +152,7 @@ test('📱 폰 측정 · 노트북 분석: 노트북 QR → 폰(iPhone 13)에서
         await P.waitForFunction(() => !document.getElementById('btn-cal-shot').disabled);
         await P.evaluate(() => { document.getElementById('cal-box').open = true; });
         await P.click('#btn-cal-shot');
-        await P.waitForFunction(() => /봉우리 \d+개를 찾았어요/.test(document.getElementById('cal-msg').textContent));
+        await P.waitForFunction(() => /봉우리 \d+개를 찾음/.test(document.getElementById('cal-msg').textContent));
         await P.click('#btn-cal-auto');
         await P.click('#btn-cal-save');
         assert.match(await P.textContent('#cal-msg'), /✅ λ = 3\d\d\.\d \+ 0\.6\d*/);
@@ -184,7 +184,7 @@ test('📱 폰 측정 · 노트북 분석: 노트북 QR → 폰(iPhone 13)에서
         await P.waitForFunction(() => document.querySelectorAll('.cs-run').length === 2);
         assert.match(await P.textContent('#cs-runs'), /시료 1 · 60초 · 1:1[\s\S]*시료 2 · 180초 · 1:2/);
         // 가열 시간·비율을 함께 바꿈(바꿀 것을 안 고름) → 두 가지가 바뀐 시료, 기본은 맞춤에서 뺌
-        assert.match(await P.textContent('#mine-mix'), /두 가지가 바뀌었어요[\s\S]*넣을까요, 뺄까요/);
+        assert.match(await P.textContent('#mine-mix'), /두 가지가 바뀜[\s\S]*넣을까, 뺄까/);
         assert.equal(await P.isChecked('#mine-mix [data-mix-no="2"] input[value="out"]'), true);
         assert.equal(await P.locator('#mine-list .kit-run').count(), 2, '잰 시료는 카드 줄로');
         assert.match(await P.textContent('#mine-list .kit-run >> nth=1'), /시료 2 · 180초 · 1:2[\s\S]*⚠ 두 가지가 바뀜/);
@@ -194,7 +194,7 @@ test('📱 폰 측정 · 노트북 분석: 노트북 QR → 폰(iPhone 13)에서
         // 시료 2 만 보내기
         await P.locator('.cs-run input[type=checkbox][data-id=s1]').uncheck();
         await P.click('#cs-rsend');
-        await P.waitForFunction(() => /보냈/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
         const rows = (await app.get({ action: 'list', exp: 'qdot', group: G })).items;
         assert.deepEqual(rows.map(r => r.title), ['시료 2 · 180초 · 1:2']);
         assert.ok(Math.abs(rows[0].summary['봉우리(nm)'] - 520) <= 5);
@@ -219,7 +219,7 @@ test('📱 폰 측정 · 노트북 분석: 노트북 QR → 폰(iPhone 13)에서
         assert.match(await L.textContent('#tbody'), /⚠ 두 가지가 바뀜 \(가열 시간, 재료 비율.*\) · 맞춤에서 뺌/);
         assert.match(await L.textContent('#mix-box'), /고르기는 잰 기기에서/);
         assert.equal(await L.locator('#mix-box input').count(), 0, '받은 시료는 보기만');
-        assert.match(await L.textContent('#xy-fit'), /가로값이 다른 시료가 2개 이상[\s\S]*시료 1개는 두 가지가 바뀌어 직선에서 뺐어요/);
+        assert.match(await L.textContent('#xy-fit'), /가로값이 다른 시료가 2개 이상[\s\S]*시료 1개는 두 가지가 바뀌어 직선에서 뺌/);
         // 폰에서 '넣기' + 까닭 → 다시 보내면 노트북 직선이 2점으로
         await P.check('#mine-mix [data-mix-no="2"] input[value="in"]');
         await P.fill('#mine-mix [data-mix-no="2"] [data-mix-why]', '비율 차이는 작아서');
@@ -229,7 +229,7 @@ test('📱 폰 측정 · 노트북 분석: 노트북 QR → 폰(iPhone 13)에서
         await P.locator('.cs-run input[type=checkbox][data-id=s2]').check();
         await P.click('#cs-rsend');
         await L.waitForFunction(() => /최소제곱 직선[\s\S]*점 2개/.test(document.getElementById('xy-fit').textContent), null, { timeout: 20000 });
-        assert.match(await L.textContent('#xy-fit'), /두 가지가 바뀌었지만 직선에 넣었어요/);
+        assert.match(await L.textContent('#xy-fit'), /두 가지가 바뀌었지만 직선에 넣음/);
         assert.match(await L.textContent('#mix-box'), /맞춤에 넣음 · 까닭: 비율 차이는 작아서/);
         await L.selectOption('#sel-y', 'corr');
         assert.match(await L.textContent('#xy-fit'), /가로값이 다른 시료가 2개 이상/, '보정 밝기는 시료 1(카메라)만 있음');

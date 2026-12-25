@@ -52,7 +52,7 @@ test('지어낸 인용은 qok=false', () => {
 });
 
 test('JSON 이 없으면 실패', () => {
-    assert.equal(AG.parseAnswer('잘 모르겠어요', plan(), report, asks).ok, false);
+    assert.equal(AG.parseAnswer('잘 모르겠음', plan(), report, asks).ok, false);
 });
 
 test('합계: 요소 합 − 붙여넣기 감점(최대·취소), 선생님 수준 고르기', () => {

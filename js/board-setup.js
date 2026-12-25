@@ -29,7 +29,7 @@
             || typeof data.id !== 'string' || !/^[0-9A-F]+$/.test(data.id)
             || !(data.board === null || (Number.isInteger(data.board) && data.board >= 1 && data.board <= MAX_BOARD))
             || !Number.isSafeInteger(packet.ts) || !Number.isSafeInteger(packet.seq)) {
-            throw new Error('보드 정보 형식이 올바르지 않습니다. 최신 main.py 를 올렸는지 확인하세요.');
+            throw new Error('보드 정보 형식이 올바르지 않음. 최신 main.py 를 올렸는지 확인하기.');
         }
         return packet;
     }
@@ -70,7 +70,7 @@
     function friendlyError(error) {
         const message = String(error && error.message || error).replace(/^Pico: /, '');
         if (message === 'Unknown command') {
-            return '이 보드에는 예전 펌웨어가 들어 있어 번호를 정할 수 없습니다. 새 main.py 를 보드에 올린 뒤 다시 연결하세요.';
+            return '이 보드에는 예전 펌웨어가 들어 있어 번호를 정할 수 없음. 새 main.py 를 보드에 올린 뒤 다시 연결하기.';
         }
         return message;
     }
@@ -141,7 +141,7 @@
                 const state = env.PicoFirmware ? env.PicoFirmware.compare(fw) : 'unknown';
                 fwBox.textContent = (fw || '판 정보 없음')
                     + (state === 'latest' ? ' (최신)' : state === 'old' || state === 'none'
-                        ? ` — 예전 판이에요. 아래 🔌 USB 로 ${env.PicoFirmware.LATEST} 을(를) 올리세요.` : '');
+                        ? ` — 예전 판임. 아래 🔌 USB 로 ${env.PicoFirmware.LATEST} 을(를) 올리기.` : '');
             }
             if (suggest) {
                 const known = registry.find(entry => entry.id === board.id);
@@ -171,24 +171,24 @@
         const notification = event => receiver.push(event.target.value);
 
         async function send(command) {
-            if (!device || !device.gatt.connected || !cmd) throw new Error('보드와 연결이 끊겼습니다. 다시 연결하세요.');
+            if (!device || !device.gatt.connected || !cmd) throw new Error('보드와 연결이 끊김. 다시 연결하기.');
             await cmd.writeValueWithResponse(new TextEncoder().encode(command));
         }
 
         // 명령을 보내고 보드의 답(보드 정보 또는 오류)을 기다린다.
         function request(command) {
-            if (pending) return Promise.reject(new Error('앞의 요청이 아직 끝나지 않았습니다.'));
+            if (pending) return Promise.reject(new Error('앞의 요청이 아직 끝나지 않음.'));
             const answer = new Promise((resolve, reject) => {
                 pending = {
                     resolve, reject,
-                    timer: env.setTimeout(() => settle(new Error('보드가 답하지 않습니다. 다시 연결해 보세요.')), 5000)
+                    timer: env.setTimeout(() => settle(new Error('보드가 답하지 않음. 다시 연결해 보기.')), 5000)
                 };
             });
             return send(command).then(() => answer, error => { settle(error); return answer; });
         }
 
         function cleanConnection() {
-            settle(new Error('보드와 연결이 끊겼습니다.'));
+            settle(new Error('보드와 연결이 끊김.'));
             if (tx) tx.removeEventListener('characteristicvaluechanged', notification);
             if (device) {
                 device.removeEventListener('gattserverdisconnected', disconnected);
@@ -204,26 +204,26 @@
 
         function disconnected() {
             cleanConnection();
-            status.textContent = '연결이 끊겼습니다. 다음 보드를 연결할 수 있습니다.';
+            status.textContent = '연결이 끊김. 다음 보드를 연결할 수 있음.';
         }
 
         connectButton.addEventListener('click', async () => {
             if (connecting) return;
             if (!env.navigator.bluetooth) {
-                status.textContent = '이 브라우저는 블루투스 연결을 지원하지 않습니다. PC 나 안드로이드의 크롬·엣지를 쓰세요.';
+                status.textContent = '이 브라우저는 블루투스 연결을 지원하지 않음. PC 나 안드로이드의 크롬·엣지를 쓰기.';
                 return;
             }
             connecting = true;
             connectButton.disabled = true;
             cleanConnection();
             result.hidden = true;
-            status.textContent = '목록에서 PicoEnv 로 시작하는 이름을 고르세요. 보드는 한 번에 하나만 켜 두면 헷갈리지 않습니다.';
+            status.textContent = '목록에서 PicoEnv 로 시작하는 이름을 고르기. 보드는 한 번에 하나만 켜 두면 헷갈리지 않음.';
             let stage = '장치 선택';
             try {
                 const selected = await env.navigator.bluetooth.requestDevice({
                     filters: [{ namePrefix: 'PicoEnv-' }], optionalServices: [SERVICE]
                 });
-                if (pageLeaving) throw new Error('페이지를 떠나 연결을 취소했습니다.');
+                if (pageLeaving) throw new Error('페이지를 떠나 연결을 취소함.');
                 device = selected;
                 stage = '연결';
                 status.textContent = '연결 중: ' + selected.name;
@@ -233,7 +233,7 @@
                     {
                         isCancelled: () => pageLeaving || device !== selected,
                         cleanup: () => {
-                            settle(new Error('연결을 다시 시도합니다.'));
+                            settle(new Error('연결을 다시 시도함.'));
                             if (tx) tx.removeEventListener('characteristicvaluechanged', notification);
                             tx = null; cmd = null;
                             receiver.reset();
@@ -258,15 +258,15 @@
                     registry = upsert(registry, board.id, board.board, new Date().toISOString());
                     saveRegistry();
                     renderRegistry();
-                    status.textContent = `연결됨: ${board.name} — 이미 ${pad(board.board)}번으로 정해진 보드입니다. LED 가 깜빡인 보드가 맞는지 확인하세요.`;
+                    status.textContent = `연결됨: ${board.name} — 이미 ${pad(board.board)}번으로 정해진 보드임. LED 가 깜빡인 보드가 맞는지 확인하기.`;
                 } else {
-                    status.textContent = `연결됨: ${board.name} — 아직 번호가 없는 보드입니다. LED 가 깜빡인 보드가 맞는지 확인하세요.`;
+                    status.textContent = `연결됨: ${board.name} — 아직 번호가 없는 보드임. LED 가 깜빡인 보드가 맞는지 확인하기.`;
                 }
                 showBoard(true);
             } catch (error) {
                 cleanConnection();
                 status.textContent = error.name === 'NotFoundError'
-                    ? '장치를 고르지 않았습니다.'
+                    ? '장치를 고르지 않음.'
                     : `${stage} 실패: ${friendlyError(error)}`;
             } finally {
                 connecting = false;
@@ -283,19 +283,19 @@
             try {
                 const packet = await request(command);
                 board = packet.data;
-                if (board.board !== number) throw new Error('보드가 다른 번호를 돌려주었습니다. 다시 시도하세요.');
+                if (board.board !== number) throw new Error('보드가 다른 번호를 돌려줌. 다시 시도하기.');
                 registry = upsert(registry, board.id, board.board, new Date().toISOString());
                 const remembered = saveRegistry();
                 renderRegistry();
                 result.hidden = false;
                 result.textContent = number === null
-                    ? `번호를 지웠습니다. 이 보드는 다시 ${board.name} 로 보입니다. 스티커를 떼세요.`
-                    : `저장했습니다. 이 보드의 이름은 이제 ${board.name} 입니다. 보드에 "${pad(number)}" 스티커를 붙이세요.`;
-                status.textContent = '새 이름은 연결을 끊은 뒤부터 목록에 보입니다. [연결 끊기]를 누르고 다음 보드를 연결하세요.'
-                    + (remembered ? '' : ' (이 브라우저에 번호 목록을 저장하지 못했습니다.)');
+                    ? `번호를 지움. 이 보드는 다시 ${board.name} 로 보임. 스티커를 떼기.`
+                    : `저장함. 이 보드의 이름은 이제 ${board.name} 임. 보드에 "${pad(number)}" 스티커를 붙이기.`;
+                status.textContent = '새 이름은 연결을 끊은 뒤부터 목록에 보임. [연결 끊기]를 누르고 다음 보드를 연결하기.'
+                    + (remembered ? '' : ' (이 브라우저에 번호 목록을 저장하지 못함.)');
                 showBoard(false);
             } catch (error) {
-                status.textContent = '저장하지 못했습니다: ' + friendlyError(error);
+                status.textContent = '저장하지 못함: ' + friendlyError(error);
                 if (device && device.gatt.connected && board) setBusy(false);
             }
         }
@@ -303,25 +303,25 @@
         saveButton.addEventListener('click', () => {
             const number = parseNumber(numberInput.value);
             if (number === null) {
-                status.textContent = '번호는 1부터 99까지의 숫자로 적으세요.';
+                status.textContent = '번호는 1부터 99까지의 숫자로 적기.';
                 return;
             }
             const other = conflict(registry, board.id, number);
-            if (other && !env.confirm(`${pad(number)}번은 이미 다른 보드(${other.id})에 정해 두었습니다. 같은 번호가 두 개 생기면 학생이 헷갈립니다. 그래도 저장할까요?`)) {
+            if (other && !env.confirm(`${pad(number)}번은 이미 다른 보드(${other.id})에 정해 둠. 같은 번호가 두 개 생기면 학생이 헷갈림. 그래도 저장할까?`)) {
                 return;
             }
             return change('SET_BOARD:' + pad(number), number);
         });
 
         clearButton.addEventListener('click', () => {
-            if (!env.confirm('이 보드의 번호를 지우고 자동 이름(PicoEnv-XXXX)으로 되돌릴까요?')) return;
+            if (!env.confirm('이 보드의 번호를 지우고 자동 이름(PicoEnv-XXXX)으로 되돌릴까?')) return;
             return change('CLEAR_BOARD', null);
         });
 
         identifyButton.addEventListener('click', async () => {
             try {
                 await send('IDENTIFY');
-                status.textContent = '보드의 LED 가 몇 초 동안 깜빡입니다.';
+                status.textContent = '보드의 LED 가 몇 초 동안 깜빡임.';
             } catch (error) {
                 status.textContent = friendlyError(error);
             }
@@ -338,7 +338,7 @@
         });
 
         forgetButton.addEventListener('click', () => {
-            if (!env.confirm('이 브라우저에 기억해 둔 번호 목록을 지울까요? 보드에 저장된 번호는 그대로 남습니다.')) return;
+            if (!env.confirm('이 브라우저에 기억해 둔 번호 목록을 지울까? 보드에 저장된 번호는 그대로 남음.')) return;
             registry = [];
             saveRegistry();
             renderRegistry();
@@ -347,7 +347,7 @@
         env.addEventListener('pagehide', () => { pageLeaving = true; cleanConnection(); });
 
         if (!env.navigator.bluetooth) {
-            status.textContent = '이 브라우저는 블루투스 연결을 지원하지 않습니다. PC 나 안드로이드의 크롬·엣지를 쓰세요.';
+            status.textContent = '이 브라우저는 블루투스 연결을 지원하지 않음. PC 나 안드로이드의 크롬·엣지를 쓰기.';
         }
         renderRegistry();
         setBusy(false);

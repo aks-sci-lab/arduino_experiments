@@ -52,7 +52,7 @@ test('블록 실험 제작기: 공식 가져오기 → 블록 조립 → AI 마�
             let ans;
             if (/충돌 블록 번호/.test(userText)) {
                 ans = JSON.stringify({
-                    summary: '새 판 제목과 우리 반 안내를 함께 살렸어요',
+                    summary: '새 판 제목과 우리 반 안내를 함께 살림',
                     menuKey: 'purpose',
                     block: Object.assign({}, origSpec.menus[0].blocks[0], { heading: '👀 먼저 보기 (v1.1 개선)', body: '우리 반 맞춤 설명' })
                 });
@@ -60,7 +60,7 @@ test('블록 실험 제작기: 공식 가져오기 → 블록 조립 → AI 마�
                 const cur = JSON.parse(JSON.stringify(origSpec));
                 cur.upstream = { expId: 'vrocket-blocks', baseVersion: '1.0.0', file: 'data/experiments/vrocket-blocks.json' };
                 cur.menus[0].blocks[0].body = '우리 반 맞춤 설명';
-                ans = JSON.stringify({ summary: '우리 반 설명으로 마감했어요', spec: cur });
+                ans = JSON.stringify({ summary: '우리 반 설명으로 마감함', spec: cur });
             }
             return route.fulfill({
                 status: 200,
@@ -94,7 +94,7 @@ test('블록 실험 제작기: 공식 가져오기 → 블록 조립 → AI 마�
         await pg.click('[data-mact="ai"][data-ck="vr-intro"]');
         await pg.waitForFunction(() => /AI 병합 완료/.test(document.getElementById('lmConflictList').textContent));
         await pg.click('#lmApplyMerge');
-        await pg.waitForFunction(() => /병합을 마쳤어요/.test(document.getElementById('lmMergeStatus').textContent));
+        await pg.waitForFunction(() => /병합을 마침/.test(document.getElementById('lmMergeStatus').textContent));
         assert.match(await pg.textContent('#lmCurName'), /v1\.1\.0/);
 
         // 4) 👁 미리보기 · 5중 점검 통과 · 📦 단일 HTML 내보내기

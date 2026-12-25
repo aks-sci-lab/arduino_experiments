@@ -73,8 +73,8 @@ test('교사 수업 → 학생 2명 같은 조 → 보내기·자동 불러오�
         await tp.selectOption('#inExp', 'idealgas');
         assert.equal(await tp.textContent('#expNote'), '');
         await tp.click('#btnCreate');
-        await tp.waitForFunction(() => /만들었어요/.test(document.getElementById('createMsg').textContent));
-        await tp.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); const r = document.getElementById('btnToRun'); if (r && r.offsetParent) { const m = /class=([a-z0-9]{24})/.exec(location.hash); location.hash = '#class=' + m[1] + '&view=run'; } }); await tp.click('#btnStageAll'); await tp.waitForFunction(() => /모든 단계를 열었어요/.test(document.getElementById('stageMsg').textContent));
+        await tp.waitForFunction(() => /만듦/.test(document.getElementById('createMsg').textContent));
+        await tp.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); const r = document.getElementById('btnToRun'); if (r && r.offsetParent) { const m = /class=([a-z0-9]{24})/.exec(location.hash); location.hash = '#class=' + m[1] + '&view=run'; } }); await tp.click('#btnStageAll'); await tp.waitForFunction(() => /모든 단계를 엶/.test(document.getElementById('stageMsg').textContent));
         const link = await tp.getAttribute('#outLink', 'href');
         assert.match(link, /projects\/ideal-gas\.html\?c=2-\d{4}/);
         const studentUrl = link.replace(/^https?:\/\/[^/]+/, base);
@@ -100,7 +100,7 @@ test('교사 수업 → 학생 2명 같은 조 → 보내기·자동 불러오�
         await ap.click('#cs-share > summary').catch(() => {});
         if (!(await ap.$eval('#cs-share', d => d.open))) await ap.click('#cs-share > summary');
         await ap.click('#cs-send');
-        await ap.waitForFunction(() => /보냈습니다/.test(document.getElementById('cs-status').textContent));
+        await ap.waitForFunction(() => /보냄/.test(document.getElementById('cs-status').textContent));
         await shot(ap, 'student-a-375.png');
 
         /* ---------- 학생 B (375px): 1조 2번 → 아무것도 안 재도 A 의 값이 저절로 들어옴 ---------- */
@@ -131,7 +131,7 @@ test('교사 수업 → 학생 2명 같은 조 → 보내기·자동 불러오�
         assert.equal(await bp.evaluate(() => typeof window.firebase), 'undefined', '학생 화면에서는 로그인 도구를 불러오지 않음');
         // B 는 직접 잰 값이 없으므로 보낼 것이 없다는 안내
         await bp.click('#btn-send2');
-        await bp.waitForFunction(() => /보낼 측정값이 없습니다/.test(document.getElementById('send2-status').textContent));
+        await bp.waitForFunction(() => /보낼 측정값이 없음/.test(document.getElementById('send2-status').textContent));
 
         /* ---------- 서버: A 의 실험 1 한 줄, 조 코드는 글자 그대로 ---------- */
         const rows = app.items();
@@ -179,7 +179,7 @@ test('수업 링크 없이 열면 띠·조 공유 칸·선생님께 보내기 �
         await r.page.goto(base + '/projects/ideal-gas.html?report=abc123');
         assert.ok(await r.page.evaluate(() => document.body.classList.contains('report-mode')));
         // 시험에서는 로그인 도구(gstatic)를 막았으므로 안내가 나온다
-        await r.page.waitForFunction(() => /로그인 도구를 불러오지 못했습니다/.test(document.getElementById('rv-body').textContent));
+        await r.page.waitForFunction(() => /로그인 도구를 불러오지 못함/.test(document.getElementById('rv-body').textContent));
         assert.equal(await r.page.$('#cs-share'), null, '보고서 보기에서는 조 공유를 붙이지 않음');
     } finally {
         await browser.close();

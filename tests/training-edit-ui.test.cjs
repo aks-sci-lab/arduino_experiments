@@ -57,7 +57,7 @@ test('연수 페이지: ✏️ 편집 단추 → 글 고치기 · AI 채팅 → 
         await T.click('#labEditFab');
         await T.waitForSelector('.pe-bar');
         assert.match(T.url(), /training\.html\?pedit=1/);
-        await T.waitForFunction(() => /고친 것이 없어요/.test(document.getElementById('peMsg').textContent));
+        await T.waitForFunction(() => /고친 것이 없음/.test(document.getElementById('peMsg').textContent));
         // 글 고치기
         const h2 = 'section[data-step="intro"] .tr-child h2';
         await T.click(h2);
@@ -74,7 +74,7 @@ test('연수 페이지: ✏️ 편집 단추 → 글 고치기 · AI 채팅 → 
         await shot(T, '4-연수-AI채팅.png');
         await T.click('#peChatX');
         await T.click('#peSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('peMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('peMsg').textContent));
         assert.equal(app.db.docs.get('pageEdits/teacher-1/pages/training').ops.length, 1);
 
         // 내 연수 수업으로 연 참여 교사 화면에만 고친 글

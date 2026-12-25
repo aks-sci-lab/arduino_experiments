@@ -68,7 +68,7 @@ test('발표 보기가 수업 첫 화면: QR → 다음 = 설명 첫 장, 단계
         await T.waitForSelector('#presentPane:not([hidden])');
         assert.match(T.url(), new RegExp('#class=' + rocket.space + '&view=present$'));
         await T.waitForSelector('#pSlides .ls-slide');
-        assert.match(await slideTitle(T), /오늘은 필름통 로켓을 쏘아 올려요/, '가장 뒤에 연 단계(생각 열기) 설명 첫 장');
+        assert.match(await slideTitle(T), /오늘은 필름통 로켓을 쏘아 올리기/, '가장 뒤에 연 단계(생각 열기) 설명 첫 장');
         assert.equal(await T.isVisible('#runPane'), false, '진행 화면은 뒤에');
         assert.match(await T.textContent('#btnPExit'), /📋 진행 상황/);
         assert.deepEqual((await barOneLine(T)).one, true, '1280×720 띠 단추 한 줄');
@@ -84,9 +84,9 @@ test('발표 보기가 수업 첫 화면: QR → 다음 = 설명 첫 장, 단계
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'rocket-4-open-t1.png') });
         // '◀ 하나 되돌리기'·'모두 열기' 도 팝업 안에서 바로
         await T.click('#btnStagePrev');
-        await T.waitForFunction(() => /까지 열었어요/.test(document.getElementById('stageMsg').textContent));
+        await T.waitForFunction(() => /까지 엶/.test(document.getElementById('stageMsg').textContent));
         await T.click('#btnStageAll');
-        await T.waitForFunction(() => /모든 단계를 열었어요/.test(document.getElementById('stageMsg').textContent));
+        await T.waitForFunction(() => /모든 단계를 엶/.test(document.getElementById('stageMsg').textContent));
         await T.click('#btnRunPopClose');
         // 브라우저 뒤로 가기: 발표 보기 → 큰 QR → 목록 (발표 틀 주소는 기록에 쌓이지 않음)
         await T.goBack(); await T.waitForSelector('#classOut:not([hidden])');
@@ -121,7 +121,7 @@ test('발표 보기가 수업 첫 화면: QR → 다음 = 설명 첫 장, 단계
         // 팝업에서 단계 열기
         await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #stageCard:not([hidden])');
         await T.click('#btnStageNext');
-        await T.waitForFunction(() => /까지 열었어요/.test(document.getElementById('stageMsg').textContent));
+        await T.waitForFunction(() => /까지 엶/.test(document.getElementById('stageMsg').textContent));
         await T.click('#btnRunPopList'); await T.waitForSelector('#viewList:not([hidden])');
         // 단계 열기가 없는 실험(가속도계): 예전처럼 진행 화면, 발표 보기 단추 없음
         await openCard(T, accel.space);

@@ -57,7 +57,7 @@ test('교사 화면 4K: 발표 글자·먼저 내리기·큰 QR 한 화면·결�
             const vis = el => el.checkVisibility ? el.checkVisibility() : !!el.offsetParent;
             const bad = [];
             document.querySelectorAll('#outLink, #outExpire, #btnCopy, #ctpCsv, #teamSetupEdit, #pHint').forEach(el => { if (vis(el)) bad.push(el.id); });
-            [...document.querySelectorAll('#viewClass p, #viewClass li, #viewClass span')].forEach(el => { if (vis(el) && /지워져요|2일까지|https?:\/\//.test(el.textContent) && !el.querySelector('p, li')) bad.push(el.textContent.trim().slice(0, 30)); });
+            [...document.querySelectorAll('#viewClass p, #viewClass li, #viewClass span')].forEach(el => { if (vis(el) && /지워짐|2일까지|https?:\/\//.test(el.textContent) && !el.querySelector('p, li')) bad.push(el.textContent.trim().slice(0, 30)); });
             return bad;
         });
         const table = [];

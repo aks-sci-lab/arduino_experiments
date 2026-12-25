@@ -102,9 +102,9 @@
     }
 
     function drag(root, o) {
-        if (!doc || !doc.body) throw new Error('LabKit: 화면이 준비된 뒤에 불러 주세요');
+        if (!doc || !doc.body) throw new Error('LabKit: 화면이 준비된 뒤에 부르기');
         o = o || {};
-        if (!root || !o.item) throw new Error('LabKit.drag: 끌 곳(root)과 끌 수 있는 것(item)을 주세요');
+        if (!root || !o.item) throw new Error('LabKit.drag: 끌 곳(root)과 끌 수 있는 것(item)이 필요함');
         var alive = true, press = null, cur = null, clickLock = 0, watch = null, tidy = 0;
         var api = { move: move, refresh: refresh, destroy: destroy };
 
@@ -139,7 +139,7 @@
             if (typeof r === 'string' && r.trim()) return r.trim();
             if (r !== false) return '';
             var zn = here ? '' : zoneNameOf(zone);
-            return zn ? "'" + zn + "' 칸에는 놓을 수 없어요" : '여기에는 놓을 수 없어요';
+            return zn ? "'" + zn + "' 칸에는 놓을 수 없음" : '여기에는 놓을 수 없음';
         }
         function allowed(item, zone) { return !whyNot(item, zone); }
         // 카드 안의 단추·입력칸은 끌기·팝업을 시작하지 않고 그대로 쓰게 둠
@@ -351,7 +351,7 @@
                 return false;
             }
             var zn = o.zone ? zoneNameOf(to) : '';
-            say(nameOf(item) + ': ' + (zn ? zn + ' ' : '') + (index + 1) + '번째로 옮겼어요');
+            say(nameOf(item) + ': ' + (zn ? zn + ' ' : '') + (index + 1) + '번째로 옮김');
             return true;
         }
         // 코드 · 팝업 · 키보드로 옮기기. zone 을 안 주면 지금 칸, index 를 안 주면 맨 뒤
@@ -382,7 +382,7 @@
                 if (zs.length <= 1) list.push({ label: y ? '맨 위로' : '맨 앞으로', value: 'top', disabled: i <= 0 }, { label: y ? '맨 아래로' : '맨 뒤로', value: 'bottom', disabled: i >= n - 1 });
             }
             if (!list.length) return;
-            K.pick(nameOf(item) || '옮기기', list, { text: '어디로 옮길까요?', value: zs.length > 1 ? 'z' + zs.indexOf(zone) : undefined }).then(function (v) {
+            K.pick(nameOf(item) || '옮기기', list, { text: '어디로 옮길까?', value: zs.length > 1 ? 'z' + zs.indexOf(zone) : undefined }).then(function (v) {
                 if (v == null || !item.isConnected) return;
                 if (v === 'up') move(item, zone, i - 1); else if (v === 'down') move(item, zone, i + 1);
                 else if (v === 'top') move(item, zone, 0); else if (v === 'bottom') move(item, zone, n - 1);

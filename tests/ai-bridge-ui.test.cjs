@@ -109,8 +109,8 @@ test('내 컴퓨터 구독 AI: 짝 맺기 → CLI 선택 → 시험 답 → 켜�
         // 1) 내 컴퓨터 구독 AI 선택 → API 키 칸 숨김, AI 연결 켜져 있음 확인
         await pg.selectOption('#aiProvider', 'bridge');
         await pg.waitForFunction(() => document.getElementById('aiKeyWrap').hidden === true && !document.getElementById('aiBridgeBox').hidden);
-        await pg.waitForFunction(() => /AI 연결이 켜져 있어요/.test(document.getElementById('aiBridgeBox').textContent));
-        assert.match(await pg.textContent('#aiDeskNow'), /내 컴퓨터 AI 와 연결하면 켜져요/);
+        await pg.waitForFunction(() => /AI 연결이 켜져 있음/.test(document.getElementById('aiBridgeBox').textContent));
+        assert.match(await pg.textContent('#aiDeskNow'), /내 컴퓨터 AI 와 연결하면 켜짐/);
 
         // 2) [🔗 연결하기] → 허락 창 팝업 → 허락 클릭 → 연결 완료 & CLI 목록 표시
         const [popup] = await Promise.all([
@@ -119,13 +119,13 @@ test('내 컴퓨터 구독 AI: 짝 맺기 → CLI 선택 → 시험 답 → 켜�
         ]);
         await popup.waitForSelector('#allow');
         await popup.click('#allow');
-        await pg.waitForFunction(() => /이 사이트와 연결했어요/.test(document.getElementById('aiBridgeBox').textContent));
+        await pg.waitForFunction(() => /이 사이트와 연결함/.test(document.getElementById('aiBridgeBox').textContent));
         assert.match(await pg.textContent('#aiBridgeBox'), /Claude Code/);
         assert.match(await pg.textContent('#aiBridgeBox'), /Codex \(ChatGPT\)/);
 
         // 3) codex 고르고 [시험] 클릭 → 실제 /v1/build 호출 및 답 표시
         await pg.click('#aiBridgeBox [data-ab="test"][data-cli="codex"]');
-        await pg.waitForFunction(() => /답했어요/.test(document.getElementById('aiBridgeBox').textContent));
+        await pg.waitForFunction(() => /답함/.test(document.getElementById('aiBridgeBox').textContent));
         assert.equal(buildCalls.length, 1);
         assert.equal(buildCalls[0].cli, 'codex');
         assert.equal(await pg.inputValue('#aiModel'), 'codex');
@@ -138,7 +138,7 @@ test('내 컴퓨터 구독 AI: 짝 맺기 → CLI 선택 → 시험 답 → 켜�
 
         // 5) 연결 끊기 → /v1/unpair 호출 및 열쇠 삭제
         await pg.click('#aiBridgeBox [data-ab="unpair"]');
-        await pg.waitForFunction(() => /연결을 끊었어요/.test(document.getElementById('aiBridgeBox').textContent));
+        await pg.waitForFunction(() => /연결을 끊음/.test(document.getElementById('aiBridgeBox').textContent));
         assert.equal(unpairCalls, 1);
         assert.equal(await pg.inputValue('#aiKey'), '');
         assert.match(await pg.textContent('#aiDeskNow'), /AI 답하기 멈춤/);

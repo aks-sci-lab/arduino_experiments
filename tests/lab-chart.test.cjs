@@ -79,8 +79,8 @@ test('숨은 캔버스는 그리지 않고, 점이 없으면 안내 글', () => 
     const hid = fakeCanvas(0, 0);
     assert.equal(L.draw(hid, { series: [{ pts: [{ x: 1, y: 1 }] }] }), null);
     const cv = fakeCanvas(400, 200);
-    L.draw(cv, { series: [], empty: '측정이 없어요' });
-    assert.ok(texts(cv).includes('측정이 없어요'));
+    L.draw(cv, { series: [], empty: '측정이 없음' });
+    assert.ok(texts(cv).includes('측정이 없음'));
 });
 
 test('실시간 그래프(tools: false)에는 그래프 펼치기 단추가 없음', () => {

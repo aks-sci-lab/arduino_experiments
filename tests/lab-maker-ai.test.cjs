@@ -8,7 +8,7 @@ const AI = require('../js/lab-maker-ai.js');
 
 test('5중 자동 검사: 교과서 용어 경고 · API 키 차단 · 자유 칸 위험 API 차단', () => {
     const spec = M.defaultSpec({ id: 't1', title: '열평형' });
-    spec.menus[0].blocks.push({ k: 'b1', type: 'intro', heading: '실험', body: '값이 흔들림 없이 나오는지 봐요' });
+    spec.menus[0].blocks.push({ k: 'b1', type: 'intro', heading: '실험', body: '값이 흔들림 없이 나오는지 보기' });
     const chk1 = AI.checkSpec(spec);
     assert.equal(chk1.ok, true);
     assert.ok(chk1.warnings.some(w => /교과서 용어/.test(w)));
@@ -39,13 +39,13 @@ test('AI 마감 하네스: 코드 펜스 JSON 파싱 · 검사 실패 시 자동
             assert.match(user, /이전 답에서 고쳐야 할 문제/);
             const good = JSON.parse(JSON.stringify(base));
             good.title = '중3 열평형 실험';
-            return { ok: true, text: '설명입니다.\n' + JSON.stringify({ summary: '제목을 고쳤어요', spec: good }) };
+            return { ok: true, text: '설명임.\n' + JSON.stringify({ summary: '제목을 고침', spec: good }) };
         }
     });
     assert.equal(calls, 2);
     assert.equal(res.ok, true);
     assert.equal(res.spec.title, '중3 열평형 실험');
-    assert.equal(res.summary, '제목을 고쳤어요');
+    assert.equal(res.summary, '제목을 고침');
 });
 
 test('블록 단위 AI 3방향 병합: 충돌 블록 1개만 AI 로 합치기 + 로컬 스냅샷/백업', async () => {
@@ -70,7 +70,7 @@ test('블록 단위 AI 3방향 병합: 충돌 블록 1개만 AI 로 합치기 + 
             return {
                 ok: true,
                 text: JSON.stringify({
-                    summary: '새 제목과 우리 반 글을 함께 살렸어요',
+                    summary: '새 제목과 우리 반 글을 함께 살림',
                     menuKey: 'purpose',
                     block: { k: 'b1', type: 'intro', heading: '개선된 제목', body: '우리 반 글' }
                 })
@@ -117,9 +117,9 @@ test('finishWithAI: OpenUI 증분 패치(ops) 모드 적용 및 오류 시 1회 
             return {
                 ok: true,
                 text: JSON.stringify({
-                    summary: '도입 설명을 쉽게 바꾸고 안전 확인 블록을 추가했어요',
+                    summary: '도입 설명을 쉽게 바꾸고 안전 확인 블록을 추가함',
                     ops: [
-                        { op: 'updateBlock', k: 'th-intro', patch: { body: '뜨거운 물과 찬물이 만나면 온도가 같아져요.' } },
+                        { op: 'updateBlock', k: 'th-intro', patch: { body: '뜨거운 물과 찬물이 만나면 온도가 같아짐.' } },
                         { op: 'addBlock', menuKey: 'materials', block: { k: 'th-safe2', type: 'list', heading: '안전 확인', checkable: true, items: ['내열 장갑 착용'] } }
                     ]
                 })
@@ -130,7 +130,7 @@ test('finishWithAI: OpenUI 증분 패치(ops) 모드 적용 및 오류 시 1회 
     assert.equal(res.mode, 'patch');
     assert.equal(calls, 2);
     assert.equal(res.applied.length, 2);
-    assert.equal(res.spec.menus[0].blocks[0].body, '뜨거운 물과 찬물이 만나면 온도가 같아져요.');
+    assert.equal(res.spec.menus[0].blocks[0].body, '뜨거운 물과 찬물이 만나면 온도가 같아짐.');
     assert.equal(res.spec.menus[2].blocks[0].k, 'th-safe2');
 });
 

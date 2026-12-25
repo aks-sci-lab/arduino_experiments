@@ -55,7 +55,7 @@ const VC = require('./lib.cjs'), R = require('./team.cjs');
         await S.sendNow(A); await T.waitForTimeout(5000);
         res.ans_plan = (await S.answers(T)).slice(0, 400);
         // do-t1 → 안전 → 조건 → ⏱ 3초 한 번 (스모크라 짧게)
-        res.do = await S.toSlide(T, /이제 폰으로 재요/);
+        res.do = await S.toSlide(T, /이제 폰으로 재기/);
         await A.waitForTimeout(4000);
         const SHORT = !!process.env.VC_SHORT;   // 새 흐름(#225): ① 한 번 → ② 한 번 → 도전 (맞출 때까지)
         res.run1 = await R.run1(S, A, SHORT ? [{ v: 0, s: 1.5 }, { v: 1, s: 2.2 }] : [{ v: 0, s: 1.5 }, { v: 'same', s: 1.8 }, { v: 1, s: 2.2 }]);
@@ -65,7 +65,7 @@ const VC = require('./lib.cjs'), R = require('./team.cjs');
         res.ch1val = await A.evaluate(() => window.__filmRocket.state().t1.challenge.map(c => c.value + ':' + c.y));
         res.trials = await A.evaluate(() => window.__filmRocket.state().t1.trials.map(t => [t.value, t.y, t.method]));
         // 2차시 열기 (#209: 마지막 장 다음 = 열까요?)
-        res.askT2 = await S.toSlide(T, /로켓을 만들어요/);
+        res.askT2 = await S.toSlide(T, /로켓을 만들기/);
         if (await T.isVisible('#pOpenPop')) { await T.waitForTimeout(750); await T.click('#pOpenPop .kit-btn.primary'); await T.waitForTimeout(2500); }
         res.t2first = await S.title(T);
         await S.waitScreen(A, 't2-build', 20000);
@@ -78,7 +78,7 @@ const VC = require('./lib.cjs'), R = require('./team.cjs');
         await S.toSlide(T, /우리 팀 실험 계획/); await A.waitForTimeout(4000);
         await S.waitScreen(A, 't2-var'); await S.pick(A, '몸체 무게'); await S.planStep(A, 1, 1); await S.pick(A, '낮아질');
         await A.click('#ev-plan-send'); await S.waitScreen(A, 'sent');
-        await S.toSlide(T, /이제 폰으로 쏘아요/); await A.waitForTimeout(4000);
+        await S.toSlide(T, /이제 폰으로 쏘기/); await A.waitForTimeout(4000);
         res.A_do2 = await S.scr(A, 300);
         res.run2 = await R.run2(S, A, SHORT ? [{ v: 0, pct: 80 }, { v: 1, hand: 'low' }] : [{ v: 0, pct: 80 }, { v: 'same', pct: 84 }, { v: 1, hand: 'low' }]);
         res.trials2 = await A.evaluate(() => window.__filmRocket.state().t2.trials.map(t => [t.value, t.pct, t.method]));

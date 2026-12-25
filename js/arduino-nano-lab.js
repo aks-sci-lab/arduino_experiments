@@ -23,8 +23,8 @@
     const STORE_KEY = 'nano-lab:runs:v1';
 
     const MODE_NOTES = {
-        imu: '가속도 센서(BMI270): x·y·z 세 방향과 크기 |a| 를 g 단위로 보여 줍니다 (1 g ≈ 9.8 m/s²). 범위 ±16 g, 최대 100 Hz.',
-        env: '환경 센서: 온도·습도(HS3003), 기압(LPS22HB, kPa). 온도는 보드 열 때문에 실제보다 조금 높게 나올 수 있습니다.'
+        imu: '가속도 센서(BMI270): x·y·z 세 방향과 크기 |a| 를 g 단위로 보여 줌 (1 g ≈ 9.8 m/s²). 범위 ±16 g, 최대 100 Hz.',
+        env: '환경 센서: 온도·습도(HS3003), 기압(LPS22HB, kPa). 온도는 보드 열 때문에 실제보다 조금 높게 나올 수 있음.'
     };
 
     let mode = 'imu';
@@ -101,7 +101,7 @@
         const shown = viewed();
         runList.innerHTML = '';
         if (!list.length) {
-            runList.innerHTML = '<p class="note">아직 회차가 없습니다. ▶ 측정 시작 → ■ 측정 중지 하면 한 회차가 됩니다.</p>';
+            runList.innerHTML = '<p class="note">아직 회차가 없음. ▶ 측정 시작 → ■ 측정 중지 하면 한 회차가 됨.</p>';
         }
         for (const run of list) {
             const card = document.createElement('div');
@@ -152,7 +152,7 @@
 
     function deleteRun(run) {
         if (recording) return;
-        if (!window.confirm(N.runTitle(run.mode, run.no) + ' (' + run.samples.length.toLocaleString('ko-KR') + '점) 을 지울까요? 조 공유로 이미 보냈다면 다음에 보낼 때 사이트 저장소에서도 지워집니다.')) return;
+        if (!window.confirm(N.runTitle(run.mode, run.no) + ' (' + run.samples.length.toLocaleString('ko-KR') + '점) 을 지울까? 조 공유로 이미 보냈다면 다음에 보낼 때 사이트 저장소에서도 지워짐.')) return;
         myRuns = myRuns.filter(r => r !== run);
         viewKey[mode] = null;
         saveRuns();
@@ -176,7 +176,7 @@
         const count = viewedSamples().length;
         csvButton.disabled = recording || count === 0;
         if (clearButton) clearButton.style.display = 'none';   // 지우기는 회차 목록의 '이 회차 지우기'로
-        countText.textContent = count ? `그래프의 점: ${count.toLocaleString('ko-KR')}개` + (count >= N.MAX_SAMPLES ? ' (최대 개수에 도달해 기록을 멈췄습니다)' : '') : '';
+        countText.textContent = count ? `그래프의 점: ${count.toLocaleString('ko-KR')}개` + (count >= N.MAX_SAMPLES ? ' (최대 개수에 도달해 기록을 멈춤)' : '') : '';
     }
 
     function buildReadouts() {
@@ -233,7 +233,7 @@
         // 환경은 그래프가 셋이라 오른쪽 칸에 작게 쌓는다
         chartsBox.classList.toggle('multi', chartGroups().length > 1);
         if (typeof Chart === 'undefined') {
-            chartsBox.textContent = '그래프 프로그램(Chart.js)을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요. 값과 CSV 저장은 그대로 됩니다.';
+            chartsBox.textContent = '그래프 프로그램(Chart.js)을 불러오지 못함. 인터넷 연결을 확인하고 새로고침하기. 값과 CSV 저장은 그대로 됨.';
             return;
         }
         chartGroups().forEach((fields, index) => {
@@ -297,13 +297,13 @@
         lastSampleAt = Date.now();
         if (staleShown) {
             staleShown = false;
-            setStatus(`측정 중: ${device ? device.name : ''} — 값이 다시 들어옵니다.`);
+            setStatus(`측정 중: ${device ? device.name : ''} — 값이 다시 들어옴.`);
         }
         const list = current.samples;
         if (list.length >= N.MAX_SAMPLES) {
             if (!fullNotified) {
                 fullNotified = true;
-                stopRecording('기록할 수 있는 최대 개수(' + N.MAX_SAMPLES.toLocaleString('ko-KR') + '개)에 도달해 측정을 멈췄습니다. CSV 로 저장한 뒤 지우고 다시 시작하세요.', 'warn');
+                stopRecording('기록할 수 있는 최대 개수(' + N.MAX_SAMPLES.toLocaleString('ko-KR') + '개)에 도달해 측정을 멈춤. CSV 로 저장한 뒤 지우고 다시 시작하기.', 'warn');
             }
             return;
         }
@@ -340,23 +340,23 @@
 
     function reportBoardError(error) {
         console.error('Nano BLE error:', error);
-        if (recording) stopRecording('센서 오류로 측정을 멈췄습니다: ' + N.friendlyError(error), 'error');
+        if (recording) stopRecording('센서 오류로 측정을 멈춤: ' + N.friendlyError(error), 'error');
         else setStatus('보드 알림: ' + N.friendlyError(error), 'warn');
     }
 
     async function sendCommand(command) {
-        if (!cmdCharacteristic) throw new Error('보드가 연결되어 있지 않습니다.');
+        if (!cmdCharacteristic) throw new Error('보드가 연결되어 있지 않음.');
         await cmdCharacteristic.writeValueWithResponse(new TextEncoder().encode(command));
     }
 
     async function connect() {
         if (connecting) return;
         if (!window.isSecureContext) {
-            setStatus('블루투스는 https 주소에서만 됩니다. https://aks-sci-lab.web.app 으로 열어 주세요.', 'error');
+            setStatus('블루투스는 https 주소에서만 됨. https://aks-sci-lab.web.app 으로 열기.', 'error');
             return;
         }
         if (!navigator.bluetooth) {
-            setStatus('이 브라우저는 웹 블루투스를 지원하지 않습니다. PC·안드로이드의 크롬이나 엣지로 열어 주세요. (아이폰·아이패드·파이어폭스는 안 됩니다)', 'error');
+            setStatus('이 브라우저는 웹 블루투스를 지원하지 않음. PC·안드로이드의 크롬이나 엣지로 열기. (아이폰·아이패드·파이어폭스는 안 됨)', 'error');
             return;
         }
         connecting = true;
@@ -387,14 +387,14 @@
                     }
                 });
             chosen.addEventListener('gattserverdisconnected', onDisconnected);
-            setStatus(`연결됨: ${chosen.name || '보드'} — 센서를 고르고 ▶ 측정 시작을 누르세요.`);
+            setStatus(`연결됨: ${chosen.name || '보드'} — 센서를 고르고 ▶ 측정 시작을 누르기.`);
         } catch (error) {
             const cancelled = error && error.name === 'NotFoundError';
             if (device && device.gatt.connected) device.gatt.disconnect();
             detachCharacteristics();
             device = null;
-            setStatus(cancelled ? '보드를 고르지 않았습니다. 다시 블루투스 연결을 누르세요. 목록에 없으면 보드 전원과 펌웨어를 확인하세요.'
-                : '연결 실패: ' + N.friendlyError(error) + ' — 보드 전원을 껐다 켠 뒤 다시 시도하세요.', cancelled ? 'warn' : 'error');
+            setStatus(cancelled ? '보드를 고르지 않음. 다시 블루투스 연결을 누르기. 목록에 없으면 보드 전원과 펌웨어를 확인하기.'
+                : '연결 실패: ' + N.friendlyError(error) + ' — 보드 전원을 껐다 켠 뒤 다시 시도하기.', cancelled ? 'warn' : 'error');
         } finally {
             connecting = false;
             updateButtons();
@@ -416,7 +416,7 @@
         detachCharacteristics();
         device = null;
         boardInfo.textContent = '';
-        setStatus((wasRecording ? '측정 중에 ' : '') + '블루투스 연결이 끊어졌습니다. 기록은 남아 있습니다. 보드 전원과 거리를 확인하고 다시 연결하세요.', 'warn');
+        setStatus((wasRecording ? '측정 중에 ' : '') + '블루투스 연결이 끊어짐. 기록은 남아 있음. 보드 전원과 거리를 확인하고 다시 연결하기.', 'warn');
         refreshView();
     }
 
@@ -452,7 +452,7 @@
             recording = false;
             if (current && !current.samples.length) myRuns = myRuns.filter(r => r !== current);
             current = null;
-            setStatus('측정을 시작하지 못했습니다: ' + N.friendlyError(error), 'error');
+            setStatus('측정을 시작하지 못함: ' + N.friendlyError(error), 'error');
         }
         refreshView();
     }
@@ -485,7 +485,7 @@
         } catch (error) {
             console.warn('STOP failed', error);
         }
-        setStatus(message || (run ? `${N.runTitle(run.mode, run.no)}: ${run.samples.length.toLocaleString('ko-KR')}개를 기록했습니다. CSV 저장, 또는 👥 조 공유로 선생님께 보낼 수 있습니다.` : '측정을 멈췄습니다. 받은 값이 없어 회차를 만들지 않았습니다.'), kind || '');
+        setStatus(message || (run ? `${N.runTitle(run.mode, run.no)}: ${run.samples.length.toLocaleString('ko-KR')}개를 기록함. CSV 저장, 또는 👥 조 공유로 선생님께 보낼 수 있음.` : '측정을 멈춤. 받은 값이 없어 회차를 만들지 않음.'), kind || '');
     }
 
     function downloadCsv() {
@@ -508,7 +508,7 @@
     setInterval(() => {
         if (recording && !staleShown && N.isStale(lastSampleAt, Date.now())) {
             staleShown = true;
-            setStatus('15초 동안 센서 값이 오지 않습니다. 보드 전원·거리(5 m 안)를 확인하세요. 계속 안 되면 ■ 측정 중지 → 연결 끊기 → 다시 연결하세요.', 'warn');
+            setStatus('15초 동안 센서 값이 오지 않음. 보드 전원·거리(5 m 안)를 확인하기. 계속 안 되면 ■ 측정 중지 → 연결 끊기 → 다시 연결하기.', 'warn');
         }
     }, 1000);
 
@@ -550,6 +550,6 @@
     refreshView();
     share = initShare();
     if (!navigator.bluetooth) {
-        setStatus('이 브라우저는 웹 블루투스를 지원하지 않습니다. PC·안드로이드의 크롬이나 엣지로 열어 주세요. (아이폰·아이패드·파이어폭스는 안 됩니다)', 'warn');
+        setStatus('이 브라우저는 웹 블루투스를 지원하지 않음. PC·안드로이드의 크롬이나 엣지로 열기. (아이폰·아이패드·파이어폭스는 안 됨)', 'warn');
     }
 })();

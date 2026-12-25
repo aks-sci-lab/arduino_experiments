@@ -29,11 +29,11 @@ export function createSampler({ onSample, onError }) {
 
   async function startSensor() {
     if (typeof DeviceMotionEvent === 'undefined') {
-      onError('이 브라우저에서는 가속도 센서(DeviceMotionEvent)를 사용할 수 없습니다. 시뮬레이션을 사용해 보세요.');
+      onError('이 브라우저에서는 가속도 센서(DeviceMotionEvent)를 사용할 수 없음. 시뮬레이션을 사용해 보기.');
       return false;
     }
     if (!window.isSecureContext) {
-      onError('센서는 HTTPS 주소에서만 동작합니다. https:// 로 시작하는 주소로 접속하세요.');
+      onError('센서는 HTTPS 주소에서만 동작함. https:// 로 시작하는 주소로 접속하기.');
       return false;
     }
     // iOS 13+ 는 사용자 동작(클릭) 안에서 권한 요청이 필요하다.
@@ -41,11 +41,11 @@ export function createSampler({ onSample, onError }) {
       try {
         const perm = await DeviceMotionEvent.requestPermission();
         if (perm !== 'granted') {
-          onError('센서 권한이 거부되었습니다. Safari 설정에서 "동작 및 방향" 접근을 허용한 뒤 다시 시도하세요.');
+          onError('센서 권한이 거부됨. Safari 설정에서 "동작 및 방향" 접근을 허용한 뒤 다시 시도하기.');
           return false;
         }
       } catch (e) {
-        onError('센서 권한 요청에 실패했습니다: ' + e.message);
+        onError('센서 권한 요청에 실패함: ' + e.message);
         return false;
       }
     }
@@ -53,7 +53,7 @@ export function createSampler({ onSample, onError }) {
     gotEvent = false;
     window.addEventListener('devicemotion', handleMotion);
     watchdog = setTimeout(() => {
-      if (!gotEvent) onError('센서 데이터가 들어오지 않습니다. 스마트폰에서 접속했는지, 브라우저가 센서를 지원하는지 확인하세요. PC라면 시뮬레이션을 사용하세요.');
+      if (!gotEvent) onError('센서 데이터가 들어오지 않음. 스마트폰에서 접속했는지, 브라우저가 센서를 지원하는지 확인하기. PC라면 시뮬레이션을 사용하기.');
     }, WATCHDOG_MS);
     requestWakeLock();
     return true;

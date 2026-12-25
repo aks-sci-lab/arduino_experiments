@@ -44,7 +44,7 @@ test('짧은 노출: 1/250초보다 길면 줄이고 ISO 를 그만큼 올림, �
 
 test('카메라를 못 켤 때 쉬운 말', () => {
     assert.match(C.errorText({ name: 'NotAllowedError' }), /허용/);
-    assert.match(C.errorText({ name: 'NotFoundError' }), /카메라를 찾지 못했어요/);
+    assert.match(C.errorText({ name: 'NotFoundError' }), /카메라를 찾지 못함/);
     assert.match(C.errorText({ name: 'NotReadableError' }), /다른 앱/);
     assert.match(C.errorText(null, { insecure: true }), /https/);
     assert.match(C.errorText(null, { noApi: true }), /브라우저/);

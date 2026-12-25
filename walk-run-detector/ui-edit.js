@@ -194,7 +194,7 @@ function select(el) {
 
 function renderToolbar() {
   const rec = selected && info.get(selected);
-  $('eb-selected').textContent = rec ? `선택: ${labelOf(selected)}` : '바꿀 문구나 블록을 누르세요';
+  $('eb-selected').textContent = rec ? `선택: ${labelOf(selected)}` : '바꿀 문구나 블록을 누르기';
   $('eb-text').disabled = !rec?.text;
   $('eb-parent').disabled = !(selected && editableOf(selected.parentElement));
   const hidden = rec && draft.hidden.includes(rec.eid);
@@ -289,14 +289,14 @@ function undoOne() {
 }
 
 function resetAll() {
-  if (!confirm('모든 화면 편집(문구·숨김·순서)을 지우고 원래 화면으로 되돌릴까요? "저장"을 눌러야 학생 화면에 반영됩니다.')) return;
+  if (!confirm('모든 화면 편집(문구·숨김·순서)을 지우고 원래 화면으로 되돌릴까? "저장"을 눌러야 학생 화면에 반영됨.')) return;
   draft = emptyLayout();
   refresh();
 }
 
 async function saveAndExit() {
   const json = JSON.stringify(draft);
-  if (json.length > MAX_JSON) return setHint('편집 내용이 너무 큽니다. 일부를 되돌려 주세요.');
+  if (json.length > MAX_JSON) return setHint('편집 내용이 너무 큼. 일부를 되돌리기.');
   $('eb-save').disabled = true;
   setHint('저장 중…');
   try {
@@ -305,7 +305,7 @@ async function saveAndExit() {
     writeLocal(CACHE_KEY, json);
     exitEdit(false);
   } catch (e) {
-    setHint('저장 실패: ' + (e.code === 'permission-denied' ? '권한이 없습니다. Firestore 규칙을 배포했는지 확인하세요.' : e.message));
+    setHint('저장 실패: ' + (e.code === 'permission-denied' ? '권한이 없음. Firestore 규칙을 배포했는지 확인하기.' : e.message));
   } finally {
     $('eb-save').disabled = false;
   }
@@ -315,12 +315,12 @@ const setHint = msg => { $('eb-hint').textContent = msg; };
 
 export function enterEdit() {
   if (editing || !state.account.isAdmin) return;
-  if (state.mode) { alert('측정이나 기록 중에는 편집할 수 없습니다. 먼저 정지하세요.'); return; }
+  if (state.mode) { alert('측정이나 기록 중에는 편집할 수 없음. 먼저 정지하기.'); return; }
   editing = true;
   draft = normalize(JSON.parse(JSON.stringify(saved)));
   document.body.classList.add('wr-editing');
   $('edit-bar').hidden = false;
-  setHint('문구·블록을 눌러 선택하세요. 탭은 눌러서 이동할 수 있습니다.');
+  setHint('문구·블록을 눌러 선택하기. 탭은 눌러서 이동할 수 있음.');
   $('btn-edit-mode').textContent = '✏ 편집 중';
   select(null);
 }

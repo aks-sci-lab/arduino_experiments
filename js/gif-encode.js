@@ -74,7 +74,7 @@
 
     function encode(frames, w, h, opt) {
         opt = opt || {};
-        if (!frames || !frames.length || !(w > 0) || !(h > 0)) throw new Error('장면이 없어요');
+        if (!frames || !frames.length || !(w > 0) || !(h > 0)) throw new Error('장면이 없음');
         var o = new Bytes(), n = w * h, prev = null;
         o.str('GIF89a'); o.word(w); o.word(h);
         o.byte(0xF7); o.byte(0); o.byte(0);   // 256색 표, 바탕색 0

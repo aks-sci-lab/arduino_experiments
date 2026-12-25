@@ -13,8 +13,8 @@ test('고르기 항목: 글만 줘도, 자세히 줘도 같은 모양으로', ()
     assert.deepEqual(normItems(['가', 2]), [
         { label: '가', detail: '', value: '가', danger: false, disabled: false },
         { label: '2', detail: '', value: 2, danger: false, disabled: false }]);
-    assert.deepEqual(normItems([{ label: '지우기', value: 'del', danger: true, detail: '되돌릴 수 있어요' }, null, '', { label: '안 됨', disabled: true }]), [
-        { label: '지우기', detail: '되돌릴 수 있어요', value: 'del', danger: true, disabled: false },
+    assert.deepEqual(normItems([{ label: '지우기', value: 'del', danger: true, detail: '되돌릴 수 있음' }, null, '', { label: '안 됨', disabled: true }]), [
+        { label: '지우기', detail: '되돌릴 수 있음', value: 'del', danger: true, disabled: false },
         { label: '안 됨', detail: '', value: '안 됨', danger: false, disabled: true }]);
     assert.deepEqual(normItems([{ label: '영', value: 0 }, { label: '거짓', value: false }]).map(x => x.value), [0, false], '0·false 도 값');
     assert.deepEqual(normItems(null), []);

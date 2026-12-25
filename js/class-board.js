@@ -39,7 +39,7 @@
         $('bpCode').textContent = '······'; $('bpMsg').className = 'note'; $('bpMsg').textContent = '⏳ 연결 번호를 받는 중…'; $('bpLeft').textContent = '';
         $('bpQr').textContent = '';
         var r = await CC.boardStart();
-        if (!r || !r.ok) { $('bpMsg').className = 'note err'; $('bpMsg').textContent = '⚠️ ' + ((r && r.error) || '연결 번호를 받지 못했어요.') + ' 아래 ‘새 번호’를 눌러 주세요.'; return; }
+        if (!r || !r.ok) { $('bpMsg').className = 'note err'; $('bpMsg').textContent = '⚠️ ' + ((r && r.error) || '연결 번호를 받지 못함.') + ' 아래 ‘새 번호’를 누르기.'; return; }
         st.code = r.code; st.until = new Date(r.until).getTime();
         $('bpCode').textContent = r.code.slice(0, 3) + ' ' + r.code.slice(3);
         $('bpCode').setAttribute('aria-label', '연결 번호 ' + r.code.split('').join(' '));
@@ -50,7 +50,7 @@
     }
     function tick() {
         var left = Math.max(0, Math.round((st.until - Date.now()) / 1000));
-        $('bpLeft').textContent = '⏱ ' + Math.floor(left / 60) + '분 ' + ('0' + left % 60).slice(-2) + '초 동안 쓸 수 있어요';
+        $('bpLeft').textContent = '⏱ ' + Math.floor(left / 60) + '분 ' + ('0' + left % 60).slice(-2) + '초 동안 쓸 수 있음';
         if (!left) startPair();   // 10분이 지나면 새 번호
     }
     async function poll() {
@@ -73,7 +73,7 @@
     async function check() {
         var r = null; try { r = await CC.boardMine('', null, VISIT); } catch (e) { return; }
         if (!r || !r.ok || r.network) return;
-        if (!r.board) return off('🔌 전자칠판 연결이 끝났어요. 다시 열려면 ‘📺 전자칠판 — 로그인 없이 열기’를 누르세요.');
+        if (!r.board) return off('🔌 전자칠판 연결이 끝남. 다시 열려면 ‘📺 전자칠판 — 로그인 없이 열기’를 누르기.');
         if (r.space !== (host().current() || {}).space) { host().boardOff(); open(r); }   // 폰에서 다른 수업으로 바꿈
     }
     function off(msg) {
@@ -83,11 +83,11 @@
         $('loginCard').hidden = false;
     }
     async function endHere() {
-        var ok = await sheetConfirm('🔌 이 전자칠판 연결을 끊을까요?', '끊으면 처음 화면으로 돌아가요. 수업과 학생 자료는 그대로예요.', '🔌 끊기');
+        var ok = await sheetConfirm('🔌 이 전자칠판 연결을 끊을까?', '끊으면 처음 화면으로 돌아가기. 수업과 학생 자료는 그대로임.', '🔌 끊기');
         if (!ok) return;
         var r = await CC.boardEnd({});
         if (r && r.ok === false && !r.network) { toast('⚠️ ' + r.error); return; }
-        off('🔌 연결을 끊었어요.');
+        off('🔌 연결을 끊음.');
     }
     // 페이지를 다시 열었을 때: 익명 로그인이 남아 있으면 연결된 수업이 있는지 봄
     async function resume(u) {
@@ -172,7 +172,7 @@
         if (!H) return;
         sheet('📺 전자칠판에 수업 열기', function (body) {
             if (!H.signedIn()) {
-                body.appendChild(el('p', '', '전자칠판 연결 번호 ' + (code || '') + ' 을(를) 받았어요. 먼저 이 폰에서 구글 로그인하면 수업을 골라 전자칠판에 열 수 있어요.'));
+                body.appendChild(el('p', '', '전자칠판 연결 번호 ' + (code || '') + ' 을(를) 받음. 먼저 이 폰에서 구글 로그인하면 수업을 골라 전자칠판에 열 수 있음.'));
                 var lg = el('button', 'good cb-wide', '🔐 구글 계정으로 로그인'); lg.type = 'button'; lg.setAttribute('data-focus', '');
                 lg.addEventListener('click', function () { closeSheet(null); H.login(); });
                 body.appendChild(lg);
@@ -183,10 +183,10 @@
             inp.setAttribute('aria-label', '연결 번호 6자리'); inp.value = code ? code.slice(0, 3) + ' ' + code.slice(3) : '';
             if (!code) inp.setAttribute('data-focus', '');
             lab.appendChild(inp); body.appendChild(lab);
-            body.appendChild(el('p', 'cb-step', '② 전자칠판에 열 수업을 누르세요'));
+            body.appendChild(el('p', 'cb-step', '② 전자칠판에 열 수업을 누르기'));
             var list = el('div', 'cb-list'), msg = el('p', 'note'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
             var classes = liveClasses();
-            if (!classes.length) list.appendChild(el('p', 'note', '진행 중인 수업이 없어요. 먼저 수업을 만들어 주세요.'));
+            if (!classes.length) list.appendChild(el('p', 'note', '진행 중인 수업이 없음. 먼저 수업을 만들기.'));
             classes.forEach(function (c, i) {
                 var b = el('button', 'cb-cls'); b.type = 'button'; b.dataset.space = c.space;
                 b.appendChild(el('b', '', expName(c)));
@@ -194,14 +194,14 @@
                 if (code && i === 0) b.setAttribute('data-focus', '');
                 b.addEventListener('click', async function () {
                     var n = inp.value.replace(/\D/g, '');
-                    if (n.length !== 6) { msg.className = 'note err'; msg.textContent = '⚠️ 전자칠판에 보이는 6자리 번호를 넣어 주세요.'; inp.focus(); return; }
+                    if (n.length !== 6) { msg.className = 'note err'; msg.textContent = '⚠️ 전자칠판에 보이는 6자리 번호를 넣기.'; inp.focus(); return; }
                     list.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
                     msg.className = 'note'; msg.textContent = '⏳ 전자칠판에 여는 중…';
                     var r = await CC.boardLink(c.space, { code: n });
                     list.querySelectorAll('button').forEach(function (x) { x.disabled = false; });
-                    if (!r || !r.ok) { msg.className = 'note err'; msg.textContent = '⚠️ ' + ((r && r.error) || '연결하지 못했어요.'); return; }
+                    if (!r || !r.ok) { msg.className = 'note err'; msg.textContent = '⚠️ ' + ((r && r.error) || '연결하지 못함.'); return; }
                     closeSheet(true);
-                    toast('✅ 전자칠판에 ' + c.ban + '반 수업을 열었어요. 몇 초 안에 전자칠판 화면이 바뀌어요 (' + timeText(r.until) + '까지).');
+                    toast('✅ 전자칠판에 ' + c.ban + '반 수업을 엶. 몇 초 안에 전자칠판 화면이 바뀜 (' + timeText(r.until) + '까지).');
                 });
                 list.appendChild(b);
             });
@@ -219,11 +219,11 @@
                     var acts = el('span', 'cb-board-act');
                     if (cur && cur.space !== bd.space) {
                         var mv = el('button', 'secondary', '↪ 지금 수업으로'); mv.type = 'button';
-                        mv.addEventListener('click', async function () { var x = await CC.boardLink(cur.space, { board: bd.board }); if (x && x.ok) { closeSheet(true); toast('✅ 그 전자칠판을 지금 수업으로 바꿨어요. 1분 안에 바뀌어요.'); } else { msg.className = 'note err'; msg.textContent = '⚠️ ' + ((x && x.error) || '바꾸지 못했어요.'); } });
+                        mv.addEventListener('click', async function () { var x = await CC.boardLink(cur.space, { board: bd.board }); if (x && x.ok) { closeSheet(true); toast('✅ 그 전자칠판을 지금 수업으로 바꿈. 1분 안에 바뀜.'); } else { msg.className = 'note err'; msg.textContent = '⚠️ ' + ((x && x.error) || '바꾸지 못함.'); } });
                         acts.appendChild(mv);
                     }
                     var end = el('button', 'danger', '🔌 끊기'); end.type = 'button';
-                    end.addEventListener('click', async function () { var x = await CC.boardEnd({ board: bd.board }); if (x && x.ok) { row.remove(); toast('🔌 전자칠판 연결을 끊었어요. 1분 안에 전자칠판이 처음 화면으로 돌아가요.'); } else { msg.className = 'note err'; msg.textContent = '⚠️ ' + ((x && x.error) || '끊지 못했어요.'); } });
+                    end.addEventListener('click', async function () { var x = await CC.boardEnd({ board: bd.board }); if (x && x.ok) { row.remove(); toast('🔌 전자칠판 연결을 끊음. 1분 안에 전자칠판이 처음 화면으로 돌아감.'); } else { msg.className = 'note err'; msg.textContent = '⚠️ ' + ((x && x.error) || '끊지 못함.'); } });
                     acts.appendChild(end); row.appendChild(acts); mine.appendChild(row);
                 });
             });

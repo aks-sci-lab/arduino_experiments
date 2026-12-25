@@ -699,7 +699,7 @@
               </tr>
             </thead>
             <tbody id="markerTableBody">
-              <tr><td colspan="3" class="empty-row">기록된 마커가 없습니다.</td></tr>
+              <tr><td colspan="3" class="empty-row">기록된 마커가 없음.</td></tr>
             </tbody>
           </table>
         </div>
@@ -720,7 +720,7 @@
               </tr>
             </thead>
             <tbody id="dataTableBody">
-              <tr><td colspan="4" class="empty-row">측정 데이터가 없습니다.</td></tr>
+              <tr><td colspan="4" class="empty-row">측정 데이터가 없음.</td></tr>
             </tbody>
           </table>
         </div>
@@ -728,8 +728,8 @@
     </section>
 
     <footer class="license-footer">
-      버니어가 공개한 연결 도구 godirect-js (BSD 3-Clause, © Vernier Software &amp; Technology)로 연결합니다.
-      Vernier·Go Direct 는 버니어의 상표이며, 이 도구는 교육용으로 의료·산업 측정용이 아닙니다.
+      버니어가 공개한 연결 도구 godirect-js (BSD 3-Clause, © Vernier Software &amp; Technology)로 연결함.
+      Vernier·Go Direct 는 버니어의 상표이며, 이 도구는 교육용으로 의료·산업 측정용이 아님.
     </footer>
   </main>
 
@@ -1193,7 +1193,7 @@
 
     function updateRecentTable() {
       if (state.records.length === 0) {
-        els.dataTableBody.innerHTML = '<tr><td colspan="4" class="empty-row">측정 데이터가 없습니다.</td></tr>';
+        els.dataTableBody.innerHTML = '<tr><td colspan="4" class="empty-row">측정 데이터가 없음.</td></tr>';
         return;
       }
       const recent = state.records.slice(-50).reverse();
@@ -1210,7 +1210,7 @@
 
     function updateMarkerTable() {
       if (state.markers.length === 0) {
-        els.markerTableBody.innerHTML = '<tr><td colspan="3" class="empty-row">기록된 마커가 없습니다.</td></tr>';
+        els.markerTableBody.innerHTML = '<tr><td colspan="3" class="empty-row">기록된 마커가 없음.</td></tr>';
         return;
       }
       const s = unitSuffix();
@@ -1257,12 +1257,12 @@
             resolve(window.godirect);
           } else {
             state.godirectPromise = null;
-            reject(new Error('버니어 연결 도구(godirect)를 초기화하지 못했습니다.'));
+            reject(new Error('버니어 연결 도구(godirect)를 초기화하지 못함.'));
           }
         };
         script.onerror = () => {
           state.godirectPromise = null;
-          reject(new Error('버니어 연결 도구를 불러올 수 없습니다. 페이지를 새로고침하세요.'));
+          reject(new Error('버니어 연결 도구를 불러올 수 없음. 페이지를 새로고침하기.'));
         };
         document.head.appendChild(script);
       });
@@ -1322,7 +1322,7 @@
       const onDisconnected = () => {
         if (state.mode !== 'device') return;
         disconnectAll();
-        showToast('센서 연결이 종료되었습니다.');
+        showToast('센서 연결이 종료됨.');
       };
       bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
 
@@ -1478,16 +1478,16 @@
 
     async function attachProfileToServer(profile, bleDevice, server) {
       const B = window.BleDecode;
-      if (!B) throw new Error('해석 도구(ble-decode.js)를 불러오지 못했습니다.');
+      if (!B) throw new Error('해석 도구(ble-decode.js)를 불러오지 못함.');
 
       const chRule = profile.characteristics[0];
       const fields = chRule && Array.isArray(chRule.fields) ? chRule.fields : [];
       const primaryField = fields[0];
-      if (!chRule || !primaryField) throw new Error('이 프로필에 읽을 필드가 없습니다.');
+      if (!chRule || !primaryField) throw new Error('이 프로필에 읽을 필드가 없음.');
 
       const dataChar = await findCharacteristic(server, chRule.service, chRule.characteristic);
       if (!dataChar) {
-        throw new Error(`"${bleDevice.name || '선택한 기기'}"에서 규칙 특성(${B.shortUuid(chRule.characteristic)})을 찾지 못했습니다.`);
+        throw new Error(`"${bleDevice.name || '선택한 기기'}"에서 규칙 특성(${B.shortUuid(chRule.characteristic)})을 찾지 못함.`);
       }
 
       let batteryText = '-';
@@ -1506,7 +1506,7 @@
       const onDisconnected = () => {
         if (state.mode !== 'device') return;
         disconnectAll();
-        showToast('센서 연결이 종료되었습니다.');
+        showToast('센서 연결이 종료됨.');
       };
       bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
 
@@ -1566,7 +1566,7 @@
         if (!pollCharCache) {
           pollCharCache = await findCharacteristic(server, pc.service, pc.characteristic);
         }
-        if (!pollCharCache) throw new Error(`폴링 쓰기 특성(${B.shortUuid(pc.characteristic)})을 찾지 못했습니다.`);
+        if (!pollCharCache) throw new Error(`폴링 쓰기 특성(${B.shortUuid(pc.characteristic)})을 찾지 못함.`);
         const myToken = ++cmdPollToken;
         cmdPollActive = true;
         state.genericPollActive = true;
@@ -1613,7 +1613,7 @@
       if (Array.isArray(profile.initCommands) && profile.initCommands.length) {
         for (const cmd of profile.initCommands) {
           const wChar = await findCharacteristic(server, cmd.service, cmd.characteristic);
-          if (!wChar) throw new Error(`시작 명령 특성(${B.shortUuid(cmd.characteristic)})을 찾지 못했습니다.`);
+          if (!wChar) throw new Error(`시작 명령 특성(${B.shortUuid(cmd.characteristic)})을 찾지 못함.`);
           const bytes = B.encodeCommand(cmd.payload, cmd.mode);
           await writeProfileBytes(wChar, bytes);
           if (cmd.delayMs > 0) await new Promise((r) => setTimeout(r, cmd.delayMs));
@@ -1628,7 +1628,7 @@
             const built = B.buildRateCommand(profile.rateCommand, ms);
             if (built) {
               const wChar = await findCharacteristic(server, built.service, built.characteristic);
-              if (!wChar) throw new Error(`주기 변경 특성(${B.shortUuid(built.characteristic)})을 찾지 못했습니다.`);
+              if (!wChar) throw new Error(`주기 변경 특성(${B.shortUuid(built.characteristic)})을 찾지 못함.`);
               await writeProfileBytes(wChar, built.bytes);
               sent = true;
             }
@@ -1704,11 +1704,11 @@
       if (useBluetooth) {
         if (window.BleHelp && !window.BleHelp.guard()) return;
         if (!navigator.bluetooth) {
-          showToast('이 브라우저는 Web Bluetooth를 지원하지 않습니다. Chrome 또는 Edge를 사용하세요.');
+          showToast('이 브라우저는 Web Bluetooth를 지원하지 않음. Chrome 또는 Edge를 사용하기.');
           return;
         }
       } else if (!navigator.hid) {
-        showToast('이 브라우저는 WebHID(USB)를 지원하지 않습니다. Chrome 또는 Edge를 사용하세요.');
+        showToast('이 브라우저는 WebHID(USB)를 지원하지 않음. Chrome 또는 Edge를 사용하기.');
         return;
       }
 
@@ -1720,12 +1720,12 @@
       try {
         const selectedProfile = useBluetooth ? getSelectedProfile() : null;
         if (selectedProfile) {
-          showToast(`"${selectedProfile.name}" 규칙으로 블루투스 센서를 검색합니다...`);
+          showToast(`"${selectedProfile.name}" 규칙으로 블루투스 센서를 검색함...`);
           await connectWithProfile(selectedProfile);
           return;
         }
 
-        showToast(useBluetooth ? '블루투스 센서를 검색합니다... (모든 기기 표시)' : 'USB 센서를 검색합니다...');
+        showToast(useBluetooth ? '블루투스 센서를 검색함... (모든 기기 표시)' : 'USB 센서를 검색함...');
         const godirect = await loadGoDirect();
         let device = null;
 
@@ -1772,7 +1772,7 @@
             }
             const label = bleDevice.name || '선택한 기기';
             throw new Error(
-              `"${label}"에서 Vernier Go Direct·저장된 규칙·표준 온도 서비스를 찾지 못했습니다. 상단 '🔍 센서 역추적'에서 규칙을 만든 뒤 연결해 보세요.`
+              `"${label}"에서 Vernier Go Direct·저장된 규칙·표준 온도 서비스를 찾지 못함. 상단 '🔍 센서 역추적'에서 규칙을 만든 뒤 연결해 보기.`
             );
           }
         } else {
@@ -1791,7 +1791,7 @@
           if (state.device !== device) return;
           state.device = null;
           disconnectAll();
-          showToast('센서 연결이 종료되었습니다.');
+          showToast('센서 연결이 종료됨.');
         });
 
         device.enableDefaultSensors();
@@ -1803,7 +1803,7 @@
           device.sensors[0];
 
         if (!tempSensor) {
-          throw new Error('활성화할 수 있는 센서 채널을 찾을 수 없습니다.');
+          throw new Error('활성화할 수 있는 센서 채널을 찾을 수 없음.');
         }
 
         device.sensors.forEach((s) => s.setEnabled(s === tempSensor));
@@ -1844,7 +1844,7 @@
         }
         const isCancel = err && (err.name === 'NotFoundError' || /No device selected/i.test(err.message || ''));
         if (isCancel) {
-          showToast('장치를 선택하지 않았습니다.');
+          showToast('장치를 선택하지 않음.');
         } else {
           console.error(err);
           showToast(`연결 오류: ${err && err.message ? err.message : err}`);
@@ -1903,7 +1903,7 @@
       state.simTimer = setInterval(runSimTick, state.intervalMs);
 
       updateConnectionUI();
-      showToast('시뮬레이션 측정을 시작했습니다.');
+      showToast('시뮬레이션 측정을 시작함.');
     }
 
     function stopSimulation() {
@@ -1967,7 +1967,7 @@
     els.btnToggleSim.addEventListener('click', () => {
       if (state.mode === 'sim') {
         disconnectAll();
-        showToast('시뮬레이션을 종료했습니다.');
+        showToast('시뮬레이션을 종료함.');
       } else {
         startSimulation();
       }
@@ -1976,13 +1976,13 @@
     els.simPreset.addEventListener('change', () => {
       if (state.mode === 'sim') {
         state.simElapsed = 0;
-        showToast('시뮬레이션 프리셋을 변경했습니다.');
+        showToast('시뮬레이션 프리셋을 변경함.');
       }
     });
 
     els.btnDisconnect.addEventListener('click', () => {
       disconnectAll();
-      showToast('연결을 해제했습니다.');
+      showToast('연결을 해제함.');
     });
 
     els.sampleInterval.addEventListener('change', async () => {
@@ -1996,27 +1996,27 @@
       if (state.mode === 'device' && state.device) {
         state.device.stop();
         state.device.start(state.intervalMs);
-        showToast(`측정 간격을 ${secText}로 변경했습니다.`);
+        showToast(`측정 간격을 ${secText}로 변경함.`);
       } else if (state.mode === 'device' && state.genericRateApply) {
         try {
           const active = await state.genericRateApply(state.intervalMs);
           showToast(active
-            ? `고속 수집 ${secText} 모드로 전환했습니다. (상단 ‘수신 주기’에서 실제 달성 Hz 확인)`
-            : `기록 간격을 ${secText}로 변경했습니다.`);
+            ? `고속 수집 ${secText} 모드로 전환함. (상단 ‘수신 주기’에서 실제 달성 Hz 확인)`
+            : `기록 간격을 ${secText}로 변경함.`);
         } catch (err) {
           showToast(`주기 변경 실패: ${err && err.message ? err.message : err}`);
         }
       } else if (state.mode === 'device' && state.genericRestart) {
         state.genericRestart();
-        showToast(`읽기 간격을 ${secText}로 변경했습니다.`);
+        showToast(`읽기 간격을 ${secText}로 변경함.`);
       } else if (state.mode === 'device') {
-        showToast(`기록 간격을 ${secText}로 변경했습니다. (센서 전송보다 느리게 기록 가능)`);
+        showToast(`기록 간격을 ${secText}로 변경함. (센서 전송보다 느리게 기록 가능)`);
       } else if (state.mode === 'sim') {
         clearInterval(state.simTimer);
         state.simTimer = setInterval(runSimTick, state.intervalMs);
-        showToast(`측정 간격을 ${secText}로 변경했습니다.`);
+        showToast(`측정 간격을 ${secText}로 변경함.`);
       } else {
-        showToast(`측정 간격을 ${secText}로 설정했습니다.`);
+        showToast(`측정 간격을 ${secText}로 설정함.`);
       }
     });
 
@@ -2035,7 +2035,7 @@
         state.isRecording = true;
       }
       updateConnectionUI();
-      showToast(state.isRecording ? '데이터 기록을 시작합니다.' : '데이터 기록을 일시 중지했습니다.');
+      showToast(state.isRecording ? '데이터 기록을 시작함.' : '데이터 기록을 일시 중지함.');
     });
 
     els.btnClear.addEventListener('click', () => {
@@ -2052,7 +2052,7 @@
       updateStats();
       updateRecentTable();
       updateMarkerTable();
-      showToast('측정 데이터를 초기화했습니다.');
+      showToast('측정 데이터를 초기화함.');
     });
 
     // Unit Switcher
@@ -2117,7 +2117,7 @@
     // Add Marker
     els.btnAddMarker.addEventListener('click', () => {
       if (state.records.length === 0) {
-        showToast('측정 데이터가 있을 때 마커를 추가할 수 있습니다.');
+        showToast('측정 데이터가 있을 때 마커를 추가할 수 있음.');
         return;
       }
       const memo = els.markerNote.value.trim() || `마커 #${state.markers.length + 1}`;
@@ -2137,7 +2137,7 @@
     // Export CSV (UTF-8 BOM for Excel Korean compatibility)
     els.btnExportCsv.addEventListener('click', () => {
       if (state.records.length === 0) {
-        showToast('내보낼 측정 데이터가 없습니다.');
+        showToast('내보낼 측정 데이터가 없음.');
         return;
       }
       const unit = state.unit;
@@ -2160,7 +2160,7 @@
       a.download = `vernier-temp-data-${stamp}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('CSV 파일을 다운로드했습니다.');
+      showToast('CSV 파일을 다운로드함.');
     });
 
     els.profileFileIn.addEventListener('change', (e) => {
@@ -2173,11 +2173,11 @@
           const B = window.BleDecode;
           const check = B && B.validateDecoder(obj);
           if (!check || !check.ok) {
-            showToast(`규칙 파일 오류: ${check ? check.errors.join(' ') : '해석 도구가 없습니다.'}`);
+            showToast(`규칙 파일 오류: ${check ? check.errors.join(' ') : '해석 도구가 없음.'}`);
             return;
           }
           if (!check.decoder.characteristics.length || !check.decoder.characteristics[0].fields.length) {
-            showToast('필드가 있는 특성이 없는 규칙 파일입니다.');
+            showToast('필드가 있는 특성이 없는 규칙 파일임.');
             return;
           }
           let saved = [];
@@ -2187,9 +2187,9 @@
           saved.unshift(check.decoder);
           try { localStorage.setItem(SAVED_PROFILES_KEY, JSON.stringify(saved.slice(0, 30))); } catch (err) {}
           loadSavedProfiles(check.decoder.name);
-          showToast(`"${check.decoder.name}" 규칙을 불러왔습니다. '블루투스 연결'을 눌러 사용하세요.`);
+          showToast(`"${check.decoder.name}" 규칙을 불러옴. '블루투스 연결'을 눌러 사용하기.`);
         } catch (err) {
-          showToast('올바른 JSON 파일이 아닙니다.');
+          showToast('올바른 JSON 파일이 아님.');
         } finally {
           e.target.value = '';
         }
@@ -2207,7 +2207,7 @@
     const urlProfile = new URLSearchParams(location.search).get('profile') || undefined;
     loadSavedProfiles(urlProfile);
     if (urlProfile && getSelectedProfile()) {
-      showToast(`"${urlProfile}" 규칙을 선택했습니다. '블루투스 연결'을 누르세요.`);
+      showToast(`"${urlProfile}" 규칙을 선택함. '블루투스 연결'을 누르기.`);
     }
     updateConnectionUI();
   </script>

@@ -40,7 +40,7 @@ test('그림 바꾸기 → 줄여 저장 → 발표 보기 → 되돌리기', { 
         assert.ok(buf.length > 1000000, '원본은 1MB 넘음: ' + buf.length);
         assert.equal(await T.frameLocator('#prevFrame').locator('.ls-fig svg').count(), 1, '첫 장 기본 그림(SVG)');
         await T.setInputFiles('#slideForm input[data-img="img"]', { name: 'photo.png', mimeType: 'image/png', buffer: buf });
-        await T.waitForFunction(() => /그림을 바꿨어요/.test(document.querySelector('[data-imgmsg="img"]').textContent), null, { timeout: 20000 });
+        await T.waitForFunction(() => /그림을 바꿈/.test(document.querySelector('[data-imgmsg="img"]').textContent), null, { timeout: 20000 });
         const msg = await T.textContent('[data-imgmsg="img"]');
         assert.match(msg, /1280×853/, '긴 변 1280: ' + msg);
         assert.ok(Number(/(\d+)KB/.exec(msg)[1]) <= 300, '300KB 아래: ' + msg);
@@ -54,11 +54,11 @@ test('그림 바꾸기 → 줄여 저장 → 발표 보기 → 되돌리기', { 
         // 다음 장(힘, 그림 없음)에 그림 더하고 빼기 → 저장하면 안 쓰는 그림은 지움
         await T.click('#slideList .le-pickslide[data-i="1"]');
         await T.setInputFiles('#slideForm input[data-img="img"]', { name: 'p.png', mimeType: 'image/png', buffer: buf });
-        await T.waitForFunction(() => /그림을 바꿨어요/.test(document.querySelector('[data-imgmsg="img"]').textContent), null, { timeout: 20000 });
+        await T.waitForFunction(() => /그림을 바꿈/.test(document.querySelector('[data-imgmsg="img"]').textContent), null, { timeout: 20000 });
         assert.equal(imgsOf().length, 2);
         await T.click('#slideForm button[data-imgop="none"][data-for="img"]');
         await T.click('#btnSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('saveMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('saveMsg').textContent));
         assert.equal(imgsOf().length, 1, '빼 버린 그림은 저장 때 지움');
         const doc = app.db.docs.get('lessonEdits/teacher-1/exps/rocket');
         const ref = doc.stages.think[0].set.img;
@@ -78,7 +78,7 @@ test('그림 바꾸기 → 줄여 저장 → 발표 보기 → 되돌리기', { 
         await T.waitForFunction(() => document.querySelector('#slideForm .le-thumb img'), null, { timeout: 15000 });
         assert.equal(await T.isVisible('#slideForm button[data-imgop="undo"]'), true);
         await T.click('#btnReset');
-        await T.waitForFunction(() => /기본 자료로 되돌렸어요/.test(document.getElementById('saveMsg').textContent));
+        await T.waitForFunction(() => /기본 자료로 되돌림/.test(document.getElementById('saveMsg').textContent));
         assert.equal(imgsOf().length, 0, '되돌리면 그림 문서도 지움');
         await P.reload();
         await P.waitForFunction(() => document.querySelector('#presentPane.ls-on #pSlides .ls-fig'), null, { timeout: 15000 });

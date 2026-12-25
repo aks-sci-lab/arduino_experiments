@@ -85,10 +85,10 @@
     // points: [{ v (V), i (mA) }]  반환: { v0, slope, intercept, used, r2 } 또는 { error }
     function thresholdByExtrapolation(points, iMin) {
         const used = cleanIV(points).filter(p => p.i >= iMin);
-        if (used.length < 2) return { error: '직선 구간(' + iMin + ' mA 이상) 점이 2개 이상 필요합니다.' };
+        if (used.length < 2) return { error: '직선 구간(' + iMin + ' mA 이상) 점이 2개 이상 필요함.' };
         const fit = leastSquares(used.map(p => p.v), used.map(p => p.i));
-        if (!fit) return { error: '직선 구간 점들의 전압이 모두 같습니다.' };
-        if (!(fit.slope > 0)) return { error: '직선 구간에서 전압이 커질수록 전류도 커져야 합니다. 값을 확인하세요.' };
+        if (!fit) return { error: '직선 구간 점들의 전압이 모두 같음.' };
+        if (!(fit.slope > 0)) return { error: '직선 구간에서 전압이 커질수록 전류도 커져야 함. 값을 확인하기.' };
         return { v0: -fit.intercept / fit.slope, slope: fit.slope, intercept: fit.intercept, used: used.length, r2: fit.r2 };
     }
 
@@ -96,11 +96,11 @@
     // 두 측정점 사이는 LED 전류가 지수적으로 늘어나는 것을 고려해 ln I 로 보간한다 (0 mA 가 끼면 직선 보간).
     function thresholdAtCurrent(points, iRef) {
         const pts = cleanIV(points);
-        if (!(iRef > 0)) return { error: '기준 전류는 0보다 커야 합니다.' };
-        if (!pts.length) return { error: '측정값이 없습니다.' };
+        if (!(iRef > 0)) return { error: '기준 전류는 0보다 커야 함.' };
+        if (!pts.length) return { error: '측정값이 없음.' };
         const k = pts.findIndex(p => p.i >= iRef);
-        if (k < 0) return { error: '아직 전류가 기준 전류(' + iRef + ' mA)에 이르지 않았습니다. 전압을 더 올려 측정하세요.' };
-        if (k === 0) return { error: '첫 측정점부터 기준 전류보다 큽니다. 더 낮은 전압부터 측정하세요.' };
+        if (k < 0) return { error: '아직 전류가 기준 전류(' + iRef + ' mA)에 이르지 않음. 전압을 더 올려 측정하기.' };
+        if (k === 0) return { error: '첫 측정점부터 기준 전류보다 큼. 더 낮은 전압부터 측정하기.' };
         const a = pts[k - 1], b = pts[k];
         let t;
         if (a.i > 0 && b.i > a.i) t = (Math.log(iRef) - Math.log(a.i)) / (Math.log(b.i) - Math.log(a.i));
@@ -111,7 +111,7 @@
     // [빛 기준] 빛이 보이기 시작한 전압 여러 번 측정 → 평균과 표준편차
     function thresholdByGlow(trials) {
         const v = (trials || []).filter(finite);
-        if (!v.length) return { error: '빛이 나기 시작한 전압을 기록하세요.' };
+        if (!v.length) return { error: '빛이 나기 시작한 전압을 기록하기.' };
         return { v0: mean(v), sd: std(v), n: v.length };
     }
 
@@ -203,10 +203,10 @@
     // 숫자가 아닌 값은 뺀다. 전류 평균이 -0.05 mA 보다 작으면 모듈을 거꾸로 꽂은 것으로 본다.
     function averageSensor(samples) {
         const ok = (samples || []).filter(s => s && Number.isFinite(s.voltage) && Number.isFinite(s.current));
-        if (ok.length < 2) return { error: '센서 값이 충분히 오지 않았습니다. 연결 상태를 확인하고 다시 누르세요.' };
+        if (ok.length < 2) return { error: '센서 값이 충분히 오지 않음. 연결 상태를 확인하고 다시 누르기.' };
         const vs = ok.map(s => s.voltage), is = ok.map(s => s.current);
         const i = mean(is);
-        if (i < -0.05) return { error: '전류가 음수입니다. 모듈의 VIN+ 와 VIN− 를 바꿔 꽂으세요.' };
+        if (i < -0.05) return { error: '전류가 음수임. 모듈의 VIN+ 와 VIN− 를 바꿔 꽂기.' };
         return { v: mean(vs), i: Math.max(0, i), n: ok.length, sdV: std(vs), sdI: std(is) };
     }
 

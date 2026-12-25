@@ -55,10 +55,10 @@
 
     function rateCommands(mode, rate) {
         const config = MODES[mode];
-        if (!config) throw new Error('알 수 없는 측정 종류입니다: ' + mode);
+        if (!config) throw new Error('알 수 없는 측정 종류임: ' + mode);
         const value = Number(rate);
         if (!config.rates.some(item => item.value === value)) {
-            throw new Error('고를 수 없는 측정 간격입니다: ' + rate);
+            throw new Error('고를 수 없는 측정 간격임: ' + rate);
         }
         return [config.rateCommand + value, config.start];
     }
@@ -69,7 +69,7 @@
         if (!data || typeof data.name !== 'string' || typeof data.fw !== 'string'
             || !Number.isSafeInteger(packet.ts) || packet.ts < 0
             || !Number.isSafeInteger(packet.seq) || packet.seq < 0) {
-            throw new Error('보드 정보 형식이 올바르지 않습니다.');
+            throw new Error('보드 정보 형식이 올바르지 않음.');
         }
         return packet;
     }
@@ -79,7 +79,7 @@
         return packet => {
             if (packet && packet.type === 'board') return validateBoard(packet);
             if (packet && packet.type === 'env') return validateEnvironment(packet);
-            throw new Error('이 페이지에서 쓰지 않는 메시지입니다. 아두이노 펌웨어(NanoSenseLab.ino)를 올렸는지 확인하세요.');
+            throw new Error('이 페이지에서 쓰지 않는 메시지임. 아두이노 펌웨어(NanoSenseLab.ino)를 올렸는지 확인하기.');
         };
     }
 
@@ -100,7 +100,7 @@
 
     function toCsv(mode, samples) {
         const config = MODES[mode];
-        if (!config) throw new Error('알 수 없는 측정 종류입니다: ' + mode);
+        if (!config) throw new Error('알 수 없는 측정 종류임: ' + mode);
         const header = ['시간 (s)', ...config.fields.map(field => `${field.label} (${field.unit})`)];
         const lines = [header.join(',')];
         for (const sample of samples) {
@@ -158,7 +158,7 @@
     // 회차 → 보낼·저장할 자료 (짧게: 숫자 배열, 점은 고르게 줄임)
     function packRun(mode, samples) {
         const config = MODES[mode];
-        if (!config) throw new Error('알 수 없는 측정 종류입니다: ' + mode);
+        if (!config) throw new Error('알 수 없는 측정 종류임: ' + mode);
         const keys = config.fields.map(f => f.key).filter(k => k !== 'total');
         const digits = config.fields.filter(f => f.key !== 'total').map(f => f.digits + 1);
         const rows = thin(samples || [], SHARE_POINTS).map(s => [fixed(s.time, 3), ...keys.map((k, i) => fixed(s[k], digits[i]))]);

@@ -87,7 +87,7 @@ test('선생님이 여는 단계: 교사 진행 화면 → 학생 폰 둘 저절
         await layout(S1, '학생 폰 375');
         // 교사: ▶ 다음 단계 열기 (팝업에서 바로) → 두 폰이 저절로 2단계로
         await T.click('#btnStageNext');
-        await T.waitForFunction(() => /2 이론.*까지 열었어요/.test(document.getElementById('stageMsg').textContent));
+        await T.waitForFunction(() => /2 이론.*까지 엶/.test(document.getElementById('stageMsg').textContent));
         await T.waitForSelector('#pSlides .ls-slide');
         for (const S of P) await S.waitForFunction(() => { const b = document.querySelector('nav.steps button[aria-selected="true"]'); return b && b.dataset.step === 'theory'; }, null, { timeout: 15000 });
         // 새 단계는 앞을 보는 설명 장부터라 학생 화면이 비어 있음(2026-12-23) → 비우기만 풀어 그 뒤의 단계 탭을 봄
@@ -147,7 +147,7 @@ test('선생님이 여는 단계: 교사 진행 화면 → 학생 폰 둘 저절
         assert.equal(await F.isVisible('.ev-stage.locked[data-stage="t2"]'), true, '2차시는 아직 잠김');
         await F.click('.ev-stage[data-stage="t2"]', { force: true });
         await F.waitForSelector('[data-screen="locked"]');
-        assert.match(await F.textContent('.ev-screen'), /아직 잠겨 있어요/);
+        assert.match(await F.textContent('.ev-screen'), /아직 잠겨 있음/);
         await layout(F, '로켓 잠금 화면', 56);
 
         // ---- 다른 선생님(일반 구글 계정): 개발 메뉴 없음 ----

@@ -18,7 +18,7 @@ const PEOPLE = [
     { n: 7, who: '중급 · 규칙을 다 넣고 싶어 함', jo: 5, num: 1 }, { n: 8, who: '중급 · 빨리 끝내고 기다림', jo: 6, num: 1 }];
 const ANS = { 'my-tr-start': [0, 1, 1, 0, 2, 3, 2, 3], 'my-tr-saw': [0, 1, 0, 2, 3, 0, 1, 2], 'my-tr-rule': [0, 1, 0, 3, 0, 0, 2, 0] };
 const TXT = { 'my-tr-goal': ['학생 8조 모두 측정값을 선생님 화면에 보낸다', '모든 학생이 답을 낸다', '재미있게', '45분 안에 끝난다', '조마다 반복 3번 이상, 오차 범위를 숫자로 말한다', '가설 판정 근거에 차이와 오차 두 숫자가 있다', '전 조가 그래프 기울기를 구하고 오차 10 % 안', '375px 에서 가로 스크롤 없음'],
-    'my-tr-next': ['다음 주 과학 수업에 설명 장 한 장 만들어 보기', '동아리에서 부탁 글 세 칸 써 보기', '잘 모르겠어요', '학생 응답 장 하나 써 보기', '우리 학교 AGENTS.md 10줄 만들기', '가상 수업으로 내 수업 한 번 돌려 보기', '규칙 카드 동료와 함께 나누기', '평가 기준표를 웹앱에 붙이기'] };
+    'my-tr-next': ['다음 주 과학 수업에 설명 장 한 장 만들어 보기', '동아리에서 부탁 글 세 칸 써 보기', '잘 모르겠음', '학생 응답 장 하나 써 보기', '우리 학교 AGENTS.md 10줄 만들기', '가상 수업으로 내 수업 한 번 돌려 보기', '규칙 카드 동료와 함께 나누기', '평가 기준표를 웹앱에 붙이기'] };
 
 (async () => {
     const S = await VC.start({ dir: DIR, role: 'teacher' });
@@ -28,7 +28,7 @@ const TXT = { 'my-tr-goal': ['학생 8조 모두 측정값을 선생님 화면�
         // ── 연수 전: 강사 노트북 ──
         const TL = await S.teacher({ width: 1366, height: 900 }, 1, 'TL'); await P.route(TL.context());
         rep.prep = await P.prep(S, TL, { exp: 'training', page: 'training.html', slide: 1, req: '이 장을 처음 온 선생님도 알아듣게 더 쉬운 말로',
-            lesson: t => ({ summary: '첫 장을 쉬운 말로 고쳤어요.', slides: [{ from: 1, title: t[0], body: '<p>오늘은 <b>웹앱 하나</b>로 실험 수업을 설계하고 평가하는 법을 직접 해 봐요.</p>' }] }),
+            lesson: t => ({ summary: '첫 장을 쉬운 말로 고침.', slides: [{ from: 1, title: t[0], body: '<p>오늘은 <b>웹앱 하나</b>로 실험 수업을 설계하고 평가하는 법을 직접 해 보기.</p>' }] }),
             peClick: 'section[data-step="intro"] h2', peText: '👋 반가워요! 오늘 할 일' }, (pg, l) => S.shot(pg, l));
         rep.mk = await P.makeClass(S, TL, { exp: 'training', ban: 1, n: 24, size: 4 });
         await S.shot(TL, '연수-수업-만듦');
@@ -174,7 +174,7 @@ const TXT = { 'my-tr-goal': ['학생 8조 모두 측정값을 선생님 화면�
         if (await tapT('#btnPExit')) { await TP.waitForTimeout(2000); await S.shot(TP, '끝-진행상황'); if (await tapT('#btnRunPopDone')) { await TP.waitForTimeout(3000); rep.done = true; } }
         await TP.waitForTimeout(5000);
         rep.doneDoc = (S.app.db.docs.get('labClasses/' + rep.mk.space) || {}).done;
-        rep.doneSeen = await L[1].evaluate(() => (document.body.innerText.match(/.{0,30}(끝났|마쳤).{0,40}/) || [''])[0]);
+        rep.doneSeen = await L[1].evaluate(() => (document.body.innerText.match(/.{0,30}(끝남|마침).{0,40}/) || [''])[0]);
         await S.shot(L[1], '수업끝-노트북');
         for (const p of PEOPLE) rep.act['교사' + p.n] = Object.assign(rep.act['교사' + p.n] || {}, { hscrollEnd: await S.hscroll(L[p.n]) });
         rep.errors = S.log.filter(l => /pageerror/.test(l.kind)); rep.log = S.log.slice(0, 40);

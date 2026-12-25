@@ -109,7 +109,7 @@
                     <button id="resetZoomButton">확대 되돌리기</button>
                 </div>
                 <div class="graph-controls fit-controls">
-                    <span><b>👆 그래프를 손가락(마우스)으로 끌어 볼 구간을 골라요.</b></span>
+                    <span><b>👆 그래프를 손가락(마우스)으로 끌어 볼 구간을 고르기.</b></span>
                     <button id="cropButton" class="btn-action-primary" disabled>선택 영역만 남기기</button>
                     <select id="fitTargetSelect" aria-label="추세선을 그릴 축">
                         <option value="X">X 기준</option> <option value="Y">Y 기준</option> <option value="Z">Z 기준</option> <option value="Total">합성 기준</option>
@@ -132,7 +132,7 @@
             <div id="share-mount"></div>
             <details>
                 <summary>📋 측정 기록 (표)</summary>
-                <p class="quality">최근 500줄만 보입니다. 전체 값은 엑셀(CSV) 저장으로 받으세요.</p>
+                <p class="quality">최근 500줄만 보임. 전체 값은 엑셀(CSV) 저장으로 받기.</p>
                 <div class="table-container">
                     <table id="historyTable">
                         <thead><tr><th>시간 (s)</th><th>X (g)</th><th>Y (g)</th><th>Z (g)</th><th>합성 (g)</th></tr></thead>
@@ -142,7 +142,7 @@
             </details>
             <details>
                 <summary>🗂 회차 관리 <span class="quality" id="trial-sum"></span></summary>
-                <p class="quality cs-hide-solo">저장한 회차와 현재 측정은 👥 조 공유의 📤 보내기로 사이트 저장소에 갑니다. 📥 표시는 같은 조 다른 노트북에서 불러온 회차입니다(그래프에 겹쳐 볼 수 있고, 지우려면 조 공유의 '불러온 값 지우기').</p>
+                <p class="quality cs-hide-solo">저장한 회차와 현재 측정은 👥 조 공유의 📤 보내기로 사이트 저장소에 감. 📥 표시는 같은 조 다른 노트북에서 불러온 회차임(그래프에 겹쳐 볼 수 있고, 지우려면 조 공유의 '불러온 값 지우기').</p>
                 <ul id="trial-list" class="trial-list"></ul>
                 <div class="trial-controls">
                     <button id="saveTrialButton" class="btn-action-primary" disabled>현재 측정 저장</button>
@@ -154,38 +154,38 @@
         <!-- 펌웨어·센서 준비 안내 (접기) -->
         <details>
             <summary>센서 준비 안내 (Thonny · BLE 검색 v2)</summary>
-            <p>Pico-Environment-Sensor의 IMU를 사용합니다. I2C0: SDA GP20, SCL GP21, 주소 0x68.
-                ICM-20948 또는 MPU-9250/9255를 칩 ID로 확인합니다. 측정값은 중력을 포함한 가속도(g), 최대 범위는 축별 ±16g입니다.
-                정지 상태에서 Total은 약 1g이며 축 방향은 보드에 따라 다릅니다.</p>
+            <p>Pico-Environment-Sensor의 IMU를 사용함. I2C0: SDA GP20, SCL GP21, 주소 0x68.
+                ICM-20948 또는 MPU-9250/9255를 칩 ID로 확인함. 측정값은 중력을 포함한 가속도(g), 최대 범위는 축별 ±16g임.
+                정지 상태에서 Total은 약 1g이며 축 방향은 보드에 따라 다름.</p>
             <p><a href="https://micropython.org/download/RPI_PICO2_W/" target="_blank" rel="noopener">이 장치용 MicroPython</a>을 설치하고
-                Thonny에서 다음 네 파일을 Pico 루트에 저장한 뒤 main.py를 실행하세요.
-                기존 main.py와 imu.py도 새 버전으로 교체해야 합니다. ±16g 설정은 최신 imu.py에 적용됩니다.</p>
+                Thonny에서 다음 네 파일을 Pico 루트에 저장한 뒤 main.py를 실행하기.
+                기존 main.py와 imu.py도 새 버전으로 교체해야 함. ±16g 설정은 최신 imu.py에 적용됨.</p>
             <p><a href="../firmware/pico2w-environment/main.py?v=batch-200-v4" download="main.py">main.py</a> ·
                 <a href="../firmware/pico2w-environment/bme280.py" download>bme280.py</a> ·
                 <a href="../firmware/pico2w-environment/imu.py?firmware=impact-200-v3" download="imu.py">imu.py</a> ·
                 <a href="../firmware/pico2w-environment/extra_sensors.py" download>extra_sensors.py</a> ·
                 <a href="../firmware/pico2w-environment/README.md">상세 안내</a></p>
-            <p>PC/Android Chrome·Edge에서 PicoEnv-XXXX를 선택합니다. 환경 실험 연결을 먼저 해제하세요.
-                Wi-Fi 설정은 필요 없습니다. 선택 속도는 목표 전송 속도이며 실제 간격은 BLE 환경에 따라 달라집니다.
-                시간축은 Pico 측정 시각을 사용합니다. 조 공유로 보낼 때 회차가 아주 길면 고르게 솎아 보내므로, 원래 값은 CSV로 보관하세요.</p>
-            <p>검색이 안 되면 최신 main.py를 다시 저장하고 <strong>Thonny → 보기 → 셸</strong>에서 F5로 실행하세요.
-                5초마다 <code>[STATUS] ... BLE=ADVERTISING</code>이 나오면 검색 대기 상태입니다.
-                <code>[FATAL]</code>은 실행 오류, <code>[STOP]</code>은 정지 상태입니다.
-                검색 중에는 Thonny의 중지 버튼을 누르지 마세요.
+            <p>PC/Android Chrome·Edge에서 PicoEnv-XXXX를 선택함. 환경 실험 연결을 먼저 해제하기.
+                Wi-Fi 설정은 필요 없음. 선택 속도는 목표 전송 속도이며 실제 간격은 BLE 환경에 따라 달라짐.
+                시간축은 Pico 측정 시각을 사용함. 조 공유로 보낼 때 회차가 아주 길면 고르게 솎아 보내므로, 원래 값은 CSV로 보관하기.</p>
+            <p>검색이 안 되면 최신 main.py를 다시 저장하고 <strong>Thonny → 보기 → 셸</strong>에서 F5로 실행하기.
+                5초마다 <code>[STATUS] ... BLE=ADVERTISING</code>이 나오면 검색 대기 상태임.
+                <code>[FATAL]</code>은 실행 오류, <code>[STOP]</code>은 정지 상태임.
+                검색 중에는 Thonny의 중지 버튼을 누르지 않기.
                 <a href="../firmware/pico2w-environment/README.md">USB 시리얼 모니터 안내</a></p>
-            <p>2g 부근에서 측정이 제한되면 최신 imu.py와 main.py를 <strong>Pico 내부에 덮어쓰고 재시작</strong>하세요.
-                셸에 <code>driver=impact-200-v3</code>와 <code>+/-16g VERIFIED</code>가 표시되어야 합니다.
-                범위·필터 검증 실패 시 측정을 중단합니다.</p>
-            <p>200Hz는 목표 5ms 간격입니다. 최신 main.py와 imu.py를 장치에 저장하고 재시작하세요.
-                200Hz에서는 필터 대역폭을 ICM-20948 약 111Hz, MPU-9250/9255 약 99Hz로 높입니다.
-                다른 속도에서는 기존 약 45~50Hz 필터를 유지합니다. 넓어진 대역폭은 잡음과 앨리어싱 위험도 높입니다.
-                수 ms 충격의 최대값·축별 ±16g 초과는 정확히 복원할 수 없습니다.
-                200Hz에서는 장치 RAM에 10개(약 50ms)를 모아 전송하며 BLE MTU가 작으면 분할 후 웹에서 재조립합니다.
-                중지 시 남은 샘플도 전송합니다. 센서 하드웨어 FIFO 방식은 아니므로 전송 중 지연은 여전히 발생할 수 있습니다.
-                아래 간격 경고와 CSV 측정 시각을 확인하세요.</p>
-            <p>환경 페이지에서 보이던 장치가 여기서 보이지 않으면 환경 페이지의 <strong>연결 해제</strong>를 먼저 누르세요.
-                Thonny에 <code>BLE=ADVERTISING</code>이 표시된 뒤 검색합니다.
-                이전 페이지가 남아 있으면 Ctrl+Shift+R로 강력 새로고침하세요.</p>
+            <p>2g 부근에서 측정이 제한되면 최신 imu.py와 main.py를 <strong>Pico 내부에 덮어쓰고 재시작</strong>하기.
+                셸에 <code>driver=impact-200-v3</code>와 <code>+/-16g VERIFIED</code>가 표시되어야 함.
+                범위·필터 검증 실패 시 측정을 중단함.</p>
+            <p>200Hz는 목표 5ms 간격임. 최신 main.py와 imu.py를 장치에 저장하고 재시작하기.
+                200Hz에서는 필터 대역폭을 ICM-20948 약 111Hz, MPU-9250/9255 약 99Hz로 높임.
+                다른 속도에서는 기존 약 45~50Hz 필터를 유지함. 넓어진 대역폭은 잡음과 앨리어싱 위험도 높임.
+                수 ms 충격의 최대값·축별 ±16g 초과는 정확히 복원할 수 없음.
+                200Hz에서는 장치 RAM에 10개(약 50ms)를 모아 전송하며 BLE MTU가 작으면 분할 후 웹에서 재조립함.
+                중지 시 남은 샘플도 전송함. 센서 하드웨어 FIFO 방식은 아니므로 전송 중 지연은 여전히 발생할 수 있음.
+                아래 간격 경고와 CSV 측정 시각을 확인하기.</p>
+            <p>환경 페이지에서 보이던 장치가 여기서 보이지 않으면 환경 페이지의 <strong>연결 해제</strong>를 먼저 누르기.
+                Thonny에 <code>BLE=ADVERTISING</code>이 표시된 뒤 검색함.
+                이전 페이지가 남아 있으면 Ctrl+Shift+R로 강력 새로고침하기.</p>
         </details>
     </main>
 
@@ -255,7 +255,7 @@
             reportSensorError,
             packet => {
                 if (packet?.type !== 'imu_stopped' || packet.ts !== 0 || packet.seq !== 0 || !finishBufferedStop) {
-                    throw new Error('예상하지 않은 센서 상태 메시지입니다. 다른 실험 연결을 해제하세요.');
+                    throw new Error('예상하지 않은 센서 상태 메시지임. 다른 실험 연결을 해제하기.');
                 }
                 return packet;
             }
@@ -307,11 +307,11 @@
         window.addEventListener('pageshow', () => { pageLeaving = false; });
         if (!window.isSecureContext || !navigator.bluetooth) {
             connectBleButton.disabled = true;
-            statusSpan.textContent = 'HTTPS에서 PC/Android Chrome 또는 Edge를 사용하세요. Web Bluetooth가 필요합니다.';
+            statusSpan.textContent = 'HTTPS에서 PC/Android Chrome 또는 Edge를 사용하기. Web Bluetooth가 필요함.';
         }
         setInterval(() => {
             if (isRecording && lastSampleAt !== null && performance.now() - lastSampleAt > 15000) {
-                reportSensorError(new Error('15초 동안 가속도 데이터가 없습니다. Pico 상태를 확인하고 다시 연결하세요.'));
+                reportSensorError(new Error('15초 동안 가속도 데이터가 없음. Pico 상태를 확인하고 다시 연결하기.'));
             }
         }, 1000);
         connectBleButton.addEventListener('click', connectBLE);
@@ -343,10 +343,10 @@
                 onDisconnected();
                 if (previousDevice.gatt.connected) previousDevice.gatt.disconnect();
             }
-            statusSpan.textContent = 'PicoEnv 장치 선택 — 환경 페이지 연결을 먼저 해제하세요 (BLE 검색 v2)';
+            statusSpan.textContent = 'PicoEnv 장치 선택 — 환경 페이지 연결을 먼저 해제하기 (BLE 검색 v2)';
             try {
                 const device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'PicoEnv-' }], optionalServices: [UART_SERVICE_UUID] });
-                if (pageLeaving) throw new Error('페이지 이동으로 연결을 취소했습니다.');
+                if (pageLeaving) throw new Error('페이지 이동으로 연결을 취소함.');
                 bleDevice = device;
                 statusSpan.textContent = `연결 중: ${device.name}`;
                 [dataCharacteristic, statusCharacteristic, commandCharacteristic] = await PicoBLE.discover(
@@ -355,7 +355,7 @@
                 );
                 if (pageLeaving) {
                     device.gatt.disconnect();
-                    throw new Error('페이지 이동으로 연결을 취소했습니다.');
+                    throw new Error('페이지 이동으로 연결을 취소함.');
                 }
                 // 펌웨어 판 확인 (예전 판이면 한 줄 안내, 측정은 막지 않음). 페이지 알림을 붙이기 전에 한 번.
                 if (typeof PicoFirmware !== 'undefined') {
@@ -409,7 +409,7 @@
         }
 
         async function sendCommand(command) {
-            if (!bleDevice?.gatt.connected || !commandCharacteristic) throw new Error('Pico 연결이 해제되었습니다.');
+            if (!bleDevice?.gatt.connected || !commandCharacteristic) throw new Error('Pico 연결이 해제됨.');
             await commandCharacteristic.writeValueWithResponse(new TextEncoder().encode(command));
         }
 
@@ -451,7 +451,7 @@
                         let timer;
                         const completed = new Promise((resolve, reject) => {
                             finishBufferedStop = resolve;
-                            timer = setTimeout(() => reject(new Error('버퍼 전송 완료 확인 시간이 초과되었습니다. 마지막 데이터가 불완전할 수 있습니다.')), 5000);
+                            timer = setTimeout(() => reject(new Error('버퍼 전송 완료 확인 시간이 초과됨. 마지막 데이터가 불완전할 수 있음.')), 5000);
                         });
                         try {
                             await Promise.all([sendCommand('STOP:IMU_BATCH'), completed]);
@@ -462,7 +462,7 @@
                     } else {
                         await sendCommand(isRecording ? 'STOP' : buffered ? 'START:IMU_BATCH' : 'START:IMU');
                     }
-                    if (!bleDevice?.gatt.connected) throw new Error('측정 명령 중 연결이 해제되었습니다.');
+                    if (!bleDevice?.gatt.connected) throw new Error('측정 명령 중 연결이 해제됨.');
                     if (sensorErrorVersion !== errorVersion) return;
                 } catch (error) {
                     reportSensorError(error);
@@ -640,8 +640,8 @@
         }
 
         function saveCurrentTrial() {
-            if (recordedData.length === 0) return alert("저장할 데이터가 없습니다.");
-            const trialName = prompt("저장할 실험 회차의 이름을 입력하세요:", `실험 ${new Date().toLocaleString()}`);
+            if (recordedData.length === 0) return alert("저장할 데이터가 없음.");
+            const trialName = prompt("저장할 실험 회차의 이름을 입력하기:", `실험 ${new Date().toLocaleString()}`);
             if (trialName) {
                 const trialId = `trial_${Date.now()}`;
                 const trialData = { name: trialName, id: trialId, data: JSON.parse(JSON.stringify(recordedData)), timeOffset: 0 };
@@ -757,7 +757,7 @@
             if (target.classList.contains('reset-offset-btn')) {
                 savedTrials[trialId].timeOffset = 0;
             } else if (target.classList.contains('delete-trial-btn')) {
-                if (confirm(`'${savedTrials[trialId].name}' 회차를 삭제하시겠습니까?`)) {
+                if (confirm(`'${savedTrials[trialId].name}' 회차를 삭제하시겠나?`)) {
                     delete savedTrials[trialId];
                 } else {
                     return;
@@ -772,7 +772,7 @@
         }
 
         function clearAllTrials() {
-            if (confirm("저장된 모든 회차를 삭제하시겠습니까?")) {
+            if (confirm("저장된 모든 회차를 삭제하시겠나?")) {
                 savedTrials = {};
                 localStorage.removeItem('accelerometer_trials');
                 renderTrialList();
@@ -781,13 +781,13 @@
         }
 
         function cropDataToRange() {
-            if (recordedData.length === 0) return alert("편집할 데이터가 없습니다.");
+            if (recordedData.length === 0) return alert("편집할 데이터가 없음.");
             const startTimeVal = myChart.scales.x.min;
             const endTimeVal = myChart.scales.x.max;
-            if (startTimeVal === undefined || endTimeVal === undefined) return alert("먼저 그래프에서 피팅할 영역을 드래그하여 선택해주세요.");
+            if (startTimeVal === undefined || endTimeVal === undefined) return alert("먼저 그래프에서 피팅할 영역을 드래그하여 선택하기.");
             
             const cropped = recordedData.filter(row => row[COL_MAP.Time] >= startTimeVal && row[COL_MAP.Time] <= endTimeVal);
-            if (cropped.length === 0) return alert("선택된 범위에 데이터가 없습니다.");
+            if (cropped.length === 0) return alert("선택된 범위에 데이터가 없음.");
             
             const firstTime = cropped[0][COL_MAP.Time];
             recordedData = cropped.map(row => {
@@ -796,7 +796,7 @@
                 return newRow;
             });
             
-            alert(`데이터를 편집했습니다. (총 ${recordedData.length}개)`);
+            alert(`데이터를 편집함. (총 ${recordedData.length}개)`);
             updateTable();
             renderTrialList();
             myChart.resetZoom(); 
@@ -865,7 +865,7 @@
         }
         
         function downloadData() {
-            if (recordedData.length === 0) return alert("저장할 데이터가 없습니다.");
+            if (recordedData.length === 0) return alert("저장할 데이터가 없음.");
             let csvContent = "data:text/csv;charset=utf-8,Time (s),X,Y,Z,Total,Timestamp (ms)\n";
             recordedData.forEach(row => {
                  // CSV 저장 시에는 원본 데이터를 그대로 사용 (소수점 자릿수 제한 없이)
@@ -883,7 +883,7 @@
             if (recordedData.length === 0) return;
             const startTimeVal = myChart.scales.x.min;
             const endTimeVal = myChart.scales.x.max;
-            if (startTimeVal === undefined || endTimeVal === undefined) return alert("먼저 그래프에서 피팅할 영역을 드래그하여 선택해주세요.");
+            if (startTimeVal === undefined || endTimeVal === undefined) return alert("먼저 그래프에서 피팅할 영역을 드래그하여 선택하기.");
             
             const targetAxis = fitTargetSelect.value;
             const order = parseInt(polynomialOrderSelect.value);
@@ -891,7 +891,7 @@
             const dataToFit = recordedData
                 .filter(row => row[COL_MAP.Time] >= startTimeVal && row[COL_MAP.Time] <= endTimeVal)
                 .map(row => [row[COL_MAP.Time], row[COL_MAP[targetAxis]]]);
-            if (dataToFit.length < order + 1) return alert("피팅에 필요한 데이터 포인트가 부족합니다.");
+            if (dataToFit.length < order + 1) return alert("피팅에 필요한 데이터 포인트가 부족함.");
 
             const result = regression.polynomial(dataToFit, { order: order, precision: 5 });
             equationSpan.innerHTML = result.string.replace(/\s\*\sx\^/g, "x<sup>").replace(/\s\*\sx/g, "x");

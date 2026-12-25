@@ -186,8 +186,8 @@ export function trainAndEvaluate({ type, rows, featureIdx, testFrac = 0.25, refi
   if (!split.train) {
     return {
       error: split.labels.length < 2
-        ? '서로 다른 라벨이 2개 이상 필요합니다.'
-        : `라벨마다 기록이 2개 이상 필요합니다. 부족한 라벨: ${split.short.join(', ')} (같은 기록의 구간끼리 학습·테스트에 섞이지 않게 기록 단위로 나눕니다)`,
+        ? '서로 다른 라벨이 2개 이상 필요함.'
+        : `라벨마다 기록이 2개 이상 필요함. 부족한 라벨: ${split.short.join(', ')} (같은 기록의 구간끼리 학습·테스트에 섞이지 않게 기록 단위로 나눔)`,
     };
   }
   const evalModel = fitOn(type, split.train, featureIdx);

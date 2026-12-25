@@ -54,7 +54,7 @@ test('💬 AI 채팅: 세 범위 · 다른 곳에도 · 사진 · 학생 화면 
                 const other = section(user, '다른 페이지 pendulum-measure 글') || [], slides = section(user, '설명 장') || [];
                 const h = page.find(x => x.tag === 'h1'), oh = other.find(x => x.tag === 'h1');
                 pick.page = h.text; pick.other = oh.text; pick.slide = slides[0].title;
-                j = { reply: '제목을 맞췄어요. 다른 페이지와 설명 장에도 같게 할까요?', changes: [{ id: h.id, text: '진자로 g 구하기' }],
+                j = { reply: '제목을 맞춤. 다른 페이지와 설명 장에도 같게 할까?', changes: [{ id: h.id, text: '진자로 g 구하기' }],
                     also: [{ id: oh.id, text: '진자로 g 구하기 (폰)', why: '같은 실험 제목을 맞춤' }, { id: slides[0].id, field: 'title', text: '진자로 g 구하기', why: '설명 장 첫 장' }] };
             } else if (/^\[범위\] 🌐/.test(user)) {
                 j = { reply: '모든 페이지에서 바꿀게요.', changes: [], words: [{ from: '측정값', to: '잰 값' }, { from: '흔', to: '짧음' }] };
@@ -62,7 +62,7 @@ test('💬 AI 채팅: 세 범위 · 다른 곳에도 · 사진 · 학생 화면 
                 const img = Array.isArray(content) && content.find(x => x.type === 'image');
                 pick.img = img ? img.source.media_type : '';
                 const p = page.find(x => x.tag === 'h2');
-                j = { reply: '사진 속 제목을 바꿨어요.', changes: [{ id: p.id, text: '흔들림 없는 제목' }] };
+                j = { reply: '사진 속 제목을 바꿈.', changes: [{ id: p.id, text: '흔들림 없는 제목' }] };
             }
             r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(j) }] }) });
         });
@@ -77,7 +77,7 @@ test('💬 AI 채팅: 세 범위 · 다른 곳에도 · 사진 · 학생 화면 
     try {
         const T = await ctx({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 }, T1, 'T');
         await T.goto(ROOT + 'projects/pendulum-report.html?pedit=1');
-        await T.waitForFunction(() => /고친 것이 없어요/.test((document.getElementById('peMsg') || {}).textContent || ''));
+        await T.waitForFunction(() => /고친 것이 없음/.test((document.getElementById('peMsg') || {}).textContent || ''));
         await T.waitForFunction(() => !!window.EditChat);
         await T.click('#peAI');
         await T.waitForSelector('.pe-chat:not([hidden])');
@@ -92,7 +92,7 @@ test('💬 AI 채팅: 세 범위 · 다른 곳에도 · 사진 · 학생 화면 
         assert.equal(pick.img, 'image/jpeg', '사진은 JPEG 로 줄여 AI 에게');
         assert.match(await T.textContent('.pe-card'), /‘흔들림’ 대신 ‘오차/, '용어 사전 점검');
         await T.click('.pe-card [data-go="skip"]');
-        assert.equal(await T.$$eval('[data-pe-text]', l => l.length), 0, '안 해요 = 그대로');
+        assert.equal(await T.$$eval('[data-pe-text]', l => l.length), 0, '안 함 = 그대로');
 
         // ---- 🧪 이 실험 전체: 다른 페이지·설명 장은 💡 (골라 두지 않음) ----
         await T.click('[data-scope="exp"]');
@@ -133,7 +133,7 @@ test('💬 AI 채팅: 세 범위 · 다른 곳에도 · 사진 · 학생 화면 
 
         // ---- 💾 저장: 이 페이지 · 다른 페이지 · 설명 장 · 사이트 전체 ----
         await T.click('#peSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('peMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('peMsg').textContent));
         const me = app.db.docs.get('pageEdits/teacher-1/pages/pendulum-report'), other = app.db.docs.get('pageEdits/teacher-1/pages/pendulum-measure');
         assert.equal(me.ops[0].text, '진자로 g 구하기');
         assert.equal(other.ops[0].text, '진자로 g 구하기 (폰)');

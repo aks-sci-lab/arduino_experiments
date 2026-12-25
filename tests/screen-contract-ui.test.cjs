@@ -74,6 +74,6 @@ test('화면 사진 견주기: 두 번 찍으면 같고(다름 0장), 점을 바
         assert.ok(tint && tint.max === 1 && tint.n === 6, '색을 1 만큼 여섯 점만 바꾼 사진은 그리기 잡음: ' + JSON.stringify(tint));
         assert.deepEqual(c.onlyA, ['tablet/vrocket/6-result.png']); assert.deepEqual(c.onlyB, []);
         assert.ok(fs.existsSync(path.join(OUT, 'index.html')) && fs.existsSync(path.join(OUT, 'diff/phone/vrocket/1-purpose.png')), '나란히 보는 페이지와 다른 곳 그림');
-        assert.match(fs.readFileSync(path.join(OUT, 'index.html'), 'utf8'), /달라진 화면이 있어요/);
+        assert.match(fs.readFileSync(path.join(OUT, 'index.html'), 'utf8'), /달라진 화면이 있음/);
     } finally { await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
 });

@@ -45,7 +45,7 @@
         startPolling();
     }
     async function leaveGroup() {
-        var yes = await LabKit.confirm('조 코드를 바꿀까요?', { text: '지금 표는 이 노트북에 남아 있어서, 같은 조 코드로 다시 연결하면 돌아와요.', ok: '바꾸기' });
+        var yes = await LabKit.confirm('조 코드를 바꿀까?', { text: '지금 표는 이 노트북에 남아 있어서, 같은 조 코드로 다시 연결하면 돌아옴.', ok: '바꾸기' });
         if (!yes) return;
         stopPolling();
         state.group = null; state.items = []; state.excluded = [];
@@ -62,8 +62,8 @@
         var el = $('serverInfo');
         if (!el) return;
         el.hidden = false;
-        el.innerHTML = '📒 저장할 곳: ' + (SERVER.from === 'link' ? '이 수업 공간' : SERVER.from === 'pair' ? '이 노트북·폰 짝 공간 (QR 을 찍은 폰만)' : '조 코드 공간 (같은 조 코드를 넣은 노트북·폰끼리)') + ' · 학기 끝(6개월 뒤)에 저절로 지워져요' +
-            (SERVER.from === 'legacy' ? '<br>⚠ 예전 선생님 시트(Apps Script) 링크예요. 이제 사이트 저장소를 써요. 선생님께 새 링크를 받으세요.' : '');
+        el.innerHTML = '📒 저장할 곳: ' + (SERVER.from === 'link' ? '이 수업 공간' : SERVER.from === 'pair' ? '이 노트북·폰 짝 공간 (QR 을 찍은 폰만)' : '조 코드 공간 (같은 조 코드를 넣은 노트북·폰끼리)') + ' · 학기 끝(6개월 뒤)에 저절로 지워짐' +
+            (SERVER.from === 'legacy' ? '<br>⚠ 예전 선생님 시트(Apps Script) 링크임. 이제 사이트 저장소를 쓰기. 선생님께 새 링크를 받기.' : '');
     }
     function qrSvg(text) {
         if (typeof window.qrcode !== 'function') return null;
@@ -75,7 +75,7 @@
         var url = measureUrl(), svg = qrSvg(url);
         $('codeShow').textContent = state.group;
         $('qrUrl').href = url; $('qrUrl').textContent = url;
-        $('qr').innerHTML = svg || '<p class="note">QR 을 만드는 도구를 불러오지 못했어요(인터넷 확인). 아래 주소를 폰에 직접 입력해도 돼요.</p>';
+        $('qr').innerHTML = svg || '<p class="note">QR 을 만드는 도구를 불러오지 못함(인터넷 확인). 아래 주소를 폰에 직접 입력해도 됨.</p>';
     }
 
     // ---------- 서버에서 가져오기 ----------
@@ -115,10 +115,10 @@
                 persist(); render();
             }
             if (state.lastNew && Date.now() - state.lastNew.at < 15000) setConn(state.lastNew.text + ' <span class="note">(' + timeText() + ')</span>', 'new');
-            else setConn('🟢 연결됨 · 폰에서 보낸 측정을 기다리는 중 <span class="note">(마지막 확인 ' + timeText(state.lastOk) + ', 새 측정은 바로 들어와요)</span>', 'ok');
+            else setConn('🟢 연결됨 · 폰에서 보낸 측정을 기다리는 중 <span class="note">(마지막 확인 ' + timeText(state.lastOk) + ', 새 측정은 바로 들어옴)</span>', 'ok');
         } else {
             state.fails++;
-            setConn('🔴 저장소에 연결 안 됨 (' + state.fails + '번째): ' + esc(res.error) + '<br><span class="note">저절로 다시 시도해요. 급하면 폰에서 CSV 저장 → 아래에서 불러오기.</span>', 'err');
+            setConn('🔴 저장소에 연결 안 됨 (' + state.fails + '번째): ' + esc(res.error) + '<br><span class="note">저절로 다시 시도함. 급하면 폰에서 CSV 저장 → 아래에서 불러오기.</span>', 'err');
         }
         schedule();
     }
@@ -145,7 +145,7 @@
     function render() {
         var tb = $('mTable').tBodies[0], now = Date.now();
         if (!state.items.length) {
-            tb.innerHTML = '<tr><td colspan="10" class="note" style="text-align:center">아직 측정이 없어요. 폰에서 보내거나 CSV 를 불러오세요.</td></tr>';
+            tb.innerHTML = '<tr><td colspan="10" class="note" style="text-align:center">아직 측정이 없음. 폰에서 보내거나 CSV 를 불러오기.</td></tr>';
         } else {
             var shaky = PM.shakyRows(included());
             tb.innerHTML = state.items.map(function (it, i) {
@@ -153,7 +153,7 @@
                 return '<tr class="' + (off ? 'off' : '') + (fresh ? ' fresh' : '') + (shk ? ' warn' : '') + '" data-id="' + esc(it.id) + '">' +
                     '<td><input type="checkbox" data-act="use" aria-label="' + (i + 1) + '번 계산에 쓰기"' + (off ? '' : ' checked') + '></td>' +
                     '<td>' + (i + 1) + '</td><td>' + fmt(it.L, 3) + '</td><td>' + (it.amplitude == null || it.amplitude === '' ? '-' : esc(it.amplitude)) + '</td><td>' + fmt(it.T, 4) + '</td>' +
-                    '<td>' + (it.Tstd == null ? '-' : (shk ? '<span class="pd-warn" title="다른 측정보다 오차(표준편차)가 커요">⚠ ' + fmt(it.Tstd, 4) + '</span>' : fmt(it.Tstd, 4))) + '</td><td>' + fmt(it.T * it.T, 4) + '</td>' +
+                    '<td>' + (it.Tstd == null ? '-' : (shk ? '<span class="pd-warn" title="다른 측정보다 오차(표준편차)가 큼">⚠ ' + fmt(it.Tstd, 4) + '</span>' : fmt(it.Tstd, 4))) + '</td><td>' + fmt(it.T * it.T, 4) + '</td>' +
                     '<td>' + (it.n == null ? '-' : it.n) + '</td><td title="' + esc(it.note || '') + '">' + sourceLabel(it) + '</td>' +
                     '<td>' + (it.from === 'server' ? (it.hasRaw ? '<button type="button" class="secondary" data-act="raw" title="원본 데이터를 CSV 로 저장">원본</button>' : '') : '<button type="button" class="secondary" data-act="del" title="이 줄 지우기">지우기</button>') + '</td></tr>';
             }).join('');
@@ -183,7 +183,7 @@
         btn.disabled = true; btn.textContent = '…';
         var res = await PC.raw(SERVER.url, state.group, id);
         btn.disabled = false; btn.textContent = '원본';
-        if (!res.ok) { $('importMsg').textContent = '원본을 가져오지 못했어요: ' + res.error; return; }
+        if (!res.ok) { $('importMsg').textContent = '원본을 가져오지 못함: ' + res.error; return; }
         var samples = PC.unpackSamples(res.raw);
         var meta = { group: state.group, L: it.L, amplitude: it.amplitude, note: it.note, source: it.source, measuredAt: it.at,
             sensorAxis: it.axis, kind: it.kind, nPeriods: it.n, T_mean: it.T, T_std: it.Tstd };
@@ -201,7 +201,7 @@
     function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
     function ensureGroupForLocal() {
         if (state.group) return true;
-        $('importMsg').textContent = '먼저 ① 조 코드를 만들거나 연결해 주세요 (표가 조별로 저장돼요).';
+        $('importMsg').textContent = '먼저 ① 조 코드를 만들거나 연결하기 (표가 조별로 저장됨).';
         return false;
     }
     async function importFiles(files) {
@@ -219,18 +219,18 @@
                 }
                 var L = Number(m.L);
                 if (!(L > 0)) {
-                    var ask = await LabKit.ask('줄 길이 L (m)', { text: f.name + ' 에 줄 길이 L 이 없어요. 잴 때의 줄 길이를 m 로 적어 주세요.', placeholder: '예: 0.7', inputMode: 'decimal',
-                        check: function (v) { return Number(v) > 0 ? '' : '0 보다 큰 수로 적어 주세요 (예: 0.7)'; } });
+                    var ask = await LabKit.ask('줄 길이 L (m)', { text: f.name + ' 에 줄 길이 L 이 없음. 잴 때의 줄 길이를 m 로 적기.', placeholder: '예: 0.7', inputMode: 'decimal',
+                        check: function (v) { return Number(v) > 0 ? '' : '0 보다 큰 수로 적기 (예: 0.7)'; } });
                     L = Number(ask);
                 }
-                if (!(T > 0) || !(L > 0)) { msgs.push('❌ ' + f.name + ': 진자 측정 CSV 가 아니거나 L·T 가 없어요.'); continue; }
+                if (!(T > 0) || !(L > 0)) { msgs.push('❌ ' + f.name + ': 진자 측정 CSV 가 아니거나 L·T 가 없음.'); continue; }
                 var id = 'csv-' + hash(f.name + '|' + T + '|' + L);
                 var merged = PC.mergeItems(state.items, [{ id: id, from: 'csv', L: L, T: T, Tstd: Number.isFinite(Tstd) ? Tstd : null, n: n,
                     amplitude: Number(m.amplitude) || null, note: m.note || f.name, kind: m.kind, source: m.source }]);
                 state.items = merged.items;
                 msgs.push('✅ ' + f.name + ': L = ' + fmt(L, 2) + ' m, T = ' + fmt(T, 3) + ' s');
             } catch (e) {
-                msgs.push('❌ ' + f.name + ': 읽지 못했어요 (' + (e && e.message || e) + ')');
+                msgs.push('❌ ' + f.name + ': 읽지 못함 (' + (e && e.message || e) + ')');
             }
         }
         $('importMsg').innerHTML = msgs.map(esc).join('<br>');
@@ -239,10 +239,10 @@
     function addManual() {
         if (!ensureGroupForLocal()) return;
         var L = Number($('mL').value), T = Number($('mT').value), s = $('mS').value === '' ? null : Number($('mS').value);
-        if (!(L > 0) || !(T > 0)) { $('importMsg').textContent = 'L 과 T 를 0 보다 큰 수로 넣어 주세요.'; return; }
+        if (!(L > 0) || !(T > 0)) { $('importMsg').textContent = 'L 과 T 를 0 보다 큰 수로 넣기.'; return; }
         state.items.push({ id: 'man-' + Date.now().toString(36), from: 'manual', L: L, T: T, Tstd: s, n: null });
         $('mL').value = ''; $('mT').value = ''; $('mS').value = '';
-        $('importMsg').textContent = '✅ 넣었어요: L = ' + fmt(L, 2) + ' m, T = ' + fmt(T, 3) + ' s';
+        $('importMsg').textContent = '✅ 넣음: L = ' + fmt(L, 2) + ' m, T = ' + fmt(T, 3) + ' s';
         persist(); render();
     }
     function tableCsv() {
@@ -265,23 +265,23 @@
         var shaky = PM.shakyRows(pts), far = PM.farPoint(pts.filter(function (p) { return shaky.indexOf(p.id) < 0; }), fit);   // 흔들린 줄은 따로 ⚠ — 가장 먼 점 찾기에서 뺌
         drawChart(pts, fit, far);
         var cnt = '측정 ' + pts.length + '개 (서로 다른 길이 ' + kinds + '가지)';
-        var warnShaky = shaky.length ? '<p class="pd-warn">⚠ T 표준편차가 유난히 큰 측정이 있어요(표의 ⚠). 폰이 돌았거나 손이 닿았나요? \'쓰기\' 체크를 끄고 같은 길이로 다시 재 봐요.</p>' : '';
+        var warnShaky = shaky.length ? '<p class="pd-warn">⚠ T 표준편차가 유난히 큰 측정이 있음(표의 ⚠). 폰이 돌았거나 손이 닿았나? \'쓰기\' 체크를 끄고 같은 길이로 다시 재 보기.</p>' : '';
         if (!fit) {
             var cmp = PM.compareSameL(pts);
             $('fitSteps').innerHTML = '';
             if (cmp && cmp.rows.length >= 2) {
                 var nm = cmp.by === 'amp' ? '진폭 (°)' : '메모';
-                box.innerHTML = '<p><b>줄 길이가 ' + fmt(cmp.L, 2) + ' m 하나뿐이라 T²–L 직선은 그리지 않아요.</b> 대신 바꾼 값마다 주기를 견줘요.</p>' +
+                box.innerHTML = '<p><b>줄 길이가 ' + fmt(cmp.L, 2) + ' m 하나뿐이라 T²–L 직선은 그리지 않음.</b> 대신 바꾼 값마다 주기를 견주기.</p>' +
                     '<table class="pd-table pd-cmp"><thead><tr><th>' + nm + '</th><th>측정 수</th><th>T 평균 (s)</th><th>오차 범위 (s)</th></tr></thead><tbody>' +
                     cmp.rows.map(function (r) { return '<tr><td>' + esc(r.value) + '</td><td>' + r.n + '</td><td>' + fmt(r.T, 4) + '</td><td>' + fmt(Math.max(r.range, r.sd || 0), 4) + '</td></tr>'; }).join('') + '</tbody></table>' +
                     '<p>가장 큰 T 차이 <b>' + fmt(cmp.diff, 4) + ' s</b> · 오차 범위 ' + fmt(cmp.shake, 4) + ' s → ' +
-                    (cmp.differ ? '<b>✅ 차이가 오차보다 커요</b> — ' + esc(cmp.first.value) + ' → ' + esc(cmp.last.value) + ' 에서 주기가 ' + (cmp.last.T > cmp.first.T ? '길어졌어요' : '짧아졌어요') + '.' : '<b>🤔 차이가 오차 범위 안이에요</b> — 주기가 거의 같다고 볼 수 있어요.') + '</p>' + warnShaky +
-                    '<p class="note">g 를 구하려면 같은 진폭으로 줄 길이를 바꿔 재요.</p>';
-                $('fitBrief').textContent = cnt + ' — 길이 하나로 ' + (cmp.by === 'amp' ? '진폭' : '조건') + '만 바꿨어요. 6. 결과에서 주기를 견줘요.';
+                    (cmp.differ ? '<b>✅ 차이가 오차보다 큼</b> — ' + esc(cmp.first.value) + ' → ' + esc(cmp.last.value) + ' 에서 주기가 ' + (cmp.last.T > cmp.first.T ? '길어짐' : '짧아짐') + '.' : '<b>🤔 차이가 오차 범위 안임</b> — 주기가 거의 같다고 볼 수 있음.') + '</p>' + warnShaky +
+                    '<p class="note">g 를 구하려면 같은 진폭으로 줄 길이를 바꿔 재기.</p>';
+                $('fitBrief').textContent = cnt + ' — 길이 하나로 ' + (cmp.by === 'amp' ? '진폭' : '조건') + '만 바꿈. 6. 결과에서 주기를 견주기.';
                 return;
             }
-            box.innerHTML = '서로 다른 길이 L 이 2가지 이상 모이면 계산해요 (지금 ' + esc(cnt) + '). 4가지 이상이면 더 믿을 만해요.' + warnShaky;
-            $('fitBrief').textContent = pts.length ? cnt + '. 길이를 바꿔 더 재 보세요.' : '';
+            box.innerHTML = '서로 다른 길이 L 이 2가지 이상 모이면 계산함 (지금 ' + esc(cnt) + '). 4가지 이상이면 더 믿을 만함.' + warnShaky;
+            $('fitBrief').textContent = pts.length ? cnt + '. 길이를 바꿔 더 재 보기.' : '';
             return;
         }
         var k = 4 * Math.PI * Math.PI;
@@ -289,13 +289,13 @@
             '<ul><li>기준값 ' + fmt(gRef(), 3) + ' m/s² 와의 차이(오차율): <b>' + (fit.gError >= 0 ? '+' : '') + fmt(fit.gError, 2) + ' %</b></li>' +
             '<li>기울기 = ' + fmt(fit.slope, 4) + ' s²/m, 절편 = ' + fmt(fit.intercept, 4) + ' s², 결정계수 R² = ' + fmt(fit.r2, 4) + '</li>' +
             '<li>절편으로 구한 d = ' + fmt(fit.d * 100, 1) + ' cm (줄 끝에서 폰 무게중심까지 더해진 길이)' +
-            (fit.d < 0 ? ' — 음수예요. L 을 무게중심보다 길게 쟀거나, 측정값이 흩어졌을 수 있어요.' : '') + '</li>' +
-            '<li>사용한 측정: ' + cnt + (kinds < 4 ? ' — 서로 다른 길이 4가지 이상이면 더 믿을 만해요' : '') + '</li></ul>' +
-            (far ? '<p class="pd-warn">⚠ L = ' + fmt(far.L, 3) + ' m 점이 직선에서 가장 멀어요(빨간 점, 직선보다 ' + (far.above ? '위' : '아래') + '). 이 길이에서 L 을 같은 곳부터 쟀나요? 진폭은 작았나요?</p>' : '') + warnShaky;
-        $('fitBrief').textContent = cnt + ' → g ≈ ' + fmt(fit.g, 2) + ' m/s²' + (far || shaky.length ? ' · ⚠ 튀는 측정이 있어요' : '') + ' (자세히: 6. 결과)';
+            (fit.d < 0 ? ' — 음수임. L 을 무게중심보다 길게 쟀거나, 측정값이 흩어졌을 수 있음.' : '') + '</li>' +
+            '<li>사용한 측정: ' + cnt + (kinds < 4 ? ' — 서로 다른 길이 4가지 이상이면 더 믿을 만함' : '') + '</li></ul>' +
+            (far ? '<p class="pd-warn">⚠ L = ' + fmt(far.L, 3) + ' m 점이 직선에서 가장 멀리 있음(빨간 점, 직선보다 ' + (far.above ? '위' : '아래') + '). 이 길이에서 L 을 같은 곳부터 쟀나? 진폭은 작았나?</p>' : '') + warnShaky;
+        $('fitBrief').textContent = cnt + ' → g ≈ ' + fmt(fit.g, 2) + ' m/s²' + (far || shaky.length ? ' · ⚠ 튀는 측정이 있음' : '') + ' (자세히: 6. 결과)';
         $('fitSteps').innerHTML = '<ol>' +
-            '<li>각 측정의 T 를 제곱해 T² 을 구해요 (표의 T² 칸).</li>' +
-            '<li>점 (L, T²) ' + pts.length + '개에 최소제곱법으로 직선 T² = a·L + b 를 맞춰요: a = ' + fmt(fit.slope, 5) + ', b = ' + fmt(fit.intercept, 5) + '</li>' +
+            '<li>각 측정의 T 를 제곱해 T² 을 구하기 (표의 T² 칸).</li>' +
+            '<li>점 (L, T²) ' + pts.length + '개에 최소제곱법으로 직선 T² = a·L + b 를 맞추기: a = ' + fmt(fit.slope, 5) + ', b = ' + fmt(fit.intercept, 5) + '</li>' +
             '<li>g = 4π² ÷ a = ' + fmt(k, 4) + ' ÷ ' + fmt(fit.slope, 5) + ' = <b>' + fmt(fit.g, 3) + ' m/s²</b>' + (pts.length > 2 ? ' (기울기의 표준오차 ' + fmt(fit.sSlope, 5) + ' → g 의 불확도 ± ' + fmt(fit.sg, 3) + ')' : '') + '</li>' +
             '<li>d = b ÷ a = ' + fmt(fit.intercept, 5) + ' ÷ ' + fmt(fit.slope, 5) + ' = ' + fmt(fit.d, 4) + ' m</li>' +
             '<li>오차율 = (g − 기준값) ÷ 기준값 × 100 = (' + fmt(fit.g, 3) + ' − ' + fmt(gRef(), 3) + ') ÷ ' + fmt(gRef(), 3) + ' × 100 = ' + fmt(fit.gError, 2) + ' %</li></ol>';
@@ -391,18 +391,18 @@
         $('gRef').addEventListener('input', function () { save(GREF_KEY, $('gRef').value); renderFit(); });
         $('btnMake').addEventListener('click', function () {
             var code = PC.makeGroupCode($('gBan').value, $('gJo').value);
-            if (!code) { $('groupMsg').textContent = '반과 조를 1~99 사이 숫자로 넣어 주세요.'; return; }
+            if (!code) { $('groupMsg').textContent = '반과 조를 1~99 사이 숫자로 넣기.'; return; }
             setGroup(code);
         });
         $('btnJoin').addEventListener('click', function () {
             var code = PC.normalizeGroup($('gCode').value);
-            if (!PC.isGroupCode(code)) { $('groupMsg').textContent = '조 코드는 "반-조-숫자4개" 모양이에요 (예: 2-3-4821).'; return; }
+            if (!PC.isGroupCode(code)) { $('groupMsg').textContent = '조 코드는 "반-조-숫자4개" 모양임 (예: 2-3-4821).'; return; }
             setGroup(code);
         });
         $('btnLeave').addEventListener('click', leaveGroup);
         $('btnCopy').addEventListener('click', async function () {
             try { await navigator.clipboard.writeText(measureUrl()); $('btnCopy').textContent = '✅ 복사함'; }
-            catch (e) { LabKit.ask('아래 주소를 복사하세요', { value: measureUrl(), select: true, ok: '닫기' }); }
+            catch (e) { LabKit.ask('아래 주소를 복사하기', { value: measureUrl(), select: true, ok: '닫기' }); }
             setTimeout(function () { $('btnCopy').textContent = '🔗 주소 복사'; }, 1500);
         });
         $('btnBigQr').addEventListener('click', function () {
@@ -426,7 +426,7 @@
         // 발표용(교사 발표 보기의 옆 학생 화면): 수업의 학생은 조가 이미 정해져 QR 카드부터 보임 → 같은 모양으로 (QR 은 조마다 다르므로 그림만)
         if (window.LabUI && LabUI.present) {
             $('groupCard').hidden = true; $('qrCard').hidden = false;
-            $('qr').innerHTML = (window.ClassShare && ClassShare.QR_SHOW) || ''; $('codeShow').textContent = '조마다 달라요';
+            $('qr').innerHTML = (window.ClassShare && ClassShare.QR_SHOW) || ''; $('codeShow').textContent = '조마다 다름';
             ['btnCopy', 'btnBigQr', 'btnLeave'].forEach(function (id) { $(id).disabled = true; });
             render(); return;
         }

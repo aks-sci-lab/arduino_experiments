@@ -48,31 +48,31 @@ test('설명 화면 ↔ 학생 폰: 👀 띠·답 가리기·풀이 열기, 설�
         await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present');
         await T.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 15000 });
         await A.waitForFunction(() => { const b = document.querySelector('.cs-look-band'); return b && !b.hidden; }, null, { timeout: 15000 });
-        assert.match(await A.textContent('.cs-look-band'), /앞 화면을 봐요/);
+        assert.match(await A.textContent('.cs-look-band'), /앞 화면 보기/);
         assert.equal(await A.evaluate(() => document.documentElement.classList.contains('cs-look')), true);
         assert.equal(app.db.docs.get('labClasses/' + c.space).lesson.on, true);
         // 발표 띠에 팀 상태 (들어온 팀)
         await T.waitForFunction(() => /👨‍👩‍👧 1팀/.test(document.getElementById('pJoined').textContent), null, { timeout: 15000 });
         // 📱 폰은 응답만 (2026-11-23): 설명 장('왜')을 띄우면 폰은 👀 대기 + 팀 이름
         await go(A, 'wait');
-        assert.match(await A.textContent('.ev-screen'), /앞 화면을 봐요[\s\S]*별빛가족/);
+        assert.match(await A.textContent('.ev-screen'), /앞 화면 보기[\s\S]*별빛가족/);
         assert.equal(await A.isVisible('#ev-stages'), false, '단계 탭도 숨김');
         // 교사: 안내 장 → 힘 장(응답 장, mode 'phone') → 폰은 저절로 그 답 칸, 띠 '✍️ 내 화면에서 해요', 다음 단추 흐름 없음
         await T.keyboard.press('ArrowRight');   // 2026-11-27: 첫 장 다음이 바로 '힘'
         assert.match((await slide(T)).title, /축구공/);
         await go(A, 'think-all');   // 2026-12-11 그 장의 물음(힘) 하나만
         assert.equal(await A.locator('.ev-think1 .ev-choices').count(), 1);
-        await A.waitForFunction(() => /내 화면에서 해요 — 다 하면 앞 화면을 봐요/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
+        await A.waitForFunction(() => /내 화면에서 하기 — 다 하면 앞 화면 보기/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
         assert.equal(app.db.docs.get('labClasses/' + c.space).lesson.mode, 'phone');
         assert.equal(await A.locator('.ev-screen .ev-nav').evaluateAll(els => els.filter(e => e.offsetParent).length), 0, '응답 장에서는 다음 단추 없음');
         // 답하면 '✅ 보냈어요 · 앞 화면을 봐요'
         await A.click('.ev-think1[data-c="force"] .ev-choice[data-k="alive"]');
         await go(A, 'sent');
-        assert.match(await A.textContent('.ev-screen'), /보냈어요[\s\S]*앞 화면을 봐요/);
+        assert.match(await A.textContent('.ev-screen'), /보냄[\s\S]*앞 화면 보기/);
         // 풀이 → 띠 '👀', 폰은 그대로 ✅
         await T.keyboard.press('ArrowRight');
         assert.equal((await slide(T)).rev, '1');
-        await A.waitForFunction(() => /앞 화면을 봐요/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
+        await A.waitForFunction(() => /앞 화면 보기/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
         assert.deepEqual(app.db.docs.get('labClasses/' + c.space).lessonOpen, ['force'], '그 장의 정의만');
         assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 'sent');
         // 발표 보기를 떠나 수업 목록으로 가면(설명을 닫음) 폰의 띠가 내려가고 하던 곳으로 → 혼자 흐름에서는 연 풀이만 보임
@@ -97,7 +97,7 @@ test('설명 화면 ↔ 학생 폰: 👀 띠·답 가리기·풀이 열기, 설�
         await T.waitForSelector('#lessonTeach:not([hidden])');
         await T.evaluate(() => { document.getElementById('lessonTeach').open = true; });
         await T.click('#btnLessonOpenAll');
-        await T.waitForFunction(() => /풀이 \d+개를 열었어요/.test(document.getElementById('lessonMsg').textContent));
+        await T.waitForFunction(() => /풀이 \d+개를 엶/.test(document.getElementById('lessonMsg').textContent));
         await A.waitForFunction(() => !document.querySelector('[data-lesson-answer="bubble"]').classList.contains('cs-ans-hide'), null, { timeout: 15000 });
         assert.equal(await band(A), false, '발표 보기를 닫으면 띠 없음');
 
@@ -114,7 +114,7 @@ test('설명 화면 ↔ 학생 폰: 👀 띠·답 가리기·풀이 열기, 설�
         // ---------- 한 가지 바꿔 한 번 더: 한 값으로만 재면 그래프·도전 대신 안내 ----------
         await B.evaluate(() => { const s = window.__filmRocket.state(); s.t1.changed = 'water'; s.t1.trials = [{ value: 10, y: 9 }, { value: 10, y: 10 }]; window.__filmRocket.show('t1-graph'); });
         await go(B, 't1-more');
-        assert.match(await B.textContent('.ev-screen'), /정해 둔 ② 15 mL 로 재요[\s\S]*물의 양[\s\S]*10 mL[\s\S]*2번/);
+        assert.match(await B.textContent('.ev-screen'), /정해 둔 ② 15 mL 로 재기[\s\S]*물의 양[\s\S]*10 mL[\s\S]*2번/);
         assert.match(await B.textContent('.ev-screen'), /무엇 때문에 열리는 시간이 달라지는지/, '막힌 까닭 한 줄');
         await B.evaluate(() => window.__filmRocket.show('t1-challenge')); await go(B, 't1-more');
         const small = await B.evaluate(() => [...document.querySelectorAll('.ev-screen button')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 55.5).map(e => e.textContent.trim()));

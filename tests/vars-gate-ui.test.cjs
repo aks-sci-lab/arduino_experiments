@@ -110,7 +110,7 @@ test('변인 카드 골라야 다음: 보고서 실험 5개 (수업 없이, 노�
             assert.equal(await P.isVisible(cmp), true, name + ' 예상 ↔ 결과가 보임');
             assert.match(await P.textContent(cmp), /내 예상[\s\S]*조건 A → 조건 B[\s\S]*커진다[\s\S]*결과/, name + ' 예상이 결과 옆에');
             await P.check(cmp + ' input[data-obs][value="same"]');
-            await P.waitForFunction(s => /예상과 달라요/.test(document.querySelector(s).textContent), cmp);
+            await P.waitForFunction(s => /예상과 다름/.test(document.querySelector(s).textContent), cmp);
             await P.check(cmp + ' input[data-obs][value="up"]');
             await P.waitForFunction(s => /예상과 같은 방향/.test(document.querySelector(s).textContent), cmp);
             // 7 결론에도 같은 것, 보고서 항목에 저장

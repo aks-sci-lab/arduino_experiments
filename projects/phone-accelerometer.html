@@ -67,21 +67,21 @@
         <div id="device-switch"></div>
         <!-- 수업 참여 띠 (?c=수업코드 일 때만): js/class-share.js 가 채움 -->
         <div id="class-bar-mount"></div>
-        <p class="lead">스마트폰 안의 가속도 센서 값을 기록해 그래프로 보고, 필요한 구간만 골라 같은 조·선생님과 나눕니다.</p>
+        <p class="lead">스마트폰 안의 가속도 센서 값을 기록해 그래프로 보고, 필요한 구간만 골라 같은 조·선생님과 나눔.</p>
 
         <!-- 상태 + 주요 단추 (위에 붙어 있음) -->
         <div class="dash-bar">
             <span id="record-status" class="dash-status" role="status" aria-live="polite">⏸ 대기 중</span>
-            <button id="btn-start" class="btn-primary hide-on-laptop" title="아이폰은 처음에 동작 센서 허용 창이 뜹니다">▶ 시작 (센서 허용)</button>
+            <button id="btn-start" class="btn-primary hide-on-laptop" title="아이폰은 처음에 동작 센서 허용 창이 뜸">▶ 시작 (센서 허용)</button>
             <button id="btn-stop" class="btn-danger hide-on-laptop" disabled>■ 중지</button>
             <button id="btn-download" class="btn-info" disabled>CSV 다운로드</button>
         </div>
 
         <!-- 💻 노트북·PC: 측정은 폰에서 — 폰 측정 · 노트북 분석 이원화 (AGENTS.md UI 규칙). QR 카드는 js/class-share.js 가 채움 -->
         <div id="phone-card" class="show-on-laptop"></div>
-        <p class="note show-on-laptop" id="laptop-note">💻 이 노트북에서는 <b>분석만</b> 합니다. 위 QR 을 폰으로 찍어 폰에서 '▶ 시작 → ■ 중지'로 여러 번 재고, 보낼 회차를 골라 📤 보내면 아래 그래프와 '📥 같은 조에서 불러온 기록'에 들어옵니다. 이 기기로 직접 재려면 맨 위 '이 기기'를 바꾸세요.</p>
+        <p class="note show-on-laptop" id="laptop-note">💻 이 노트북에서는 <b>분석만</b> 함. 위 QR 을 폰으로 찍어 폰에서 '▶ 시작 → ■ 중지'로 여러 번 재고, 보낼 회차를 골라 📤 보내면 아래 그래프와 '📥 같은 조에서 불러온 기록'에 들어옴. 이 기기로 직접 재려면 맨 위 '이 기기'를 바꾸기.</p>
 
-        <div id="sensor-warning" role="alert">⚠️ 센서 데이터가 수신되지 않고 있습니다. https 주소로 접속했는지, 브라우저의 동작 센서 권한이 허용되어 있는지 확인하고 기기를 움직여보세요.</div>
+        <div id="sensor-warning" role="alert">⚠️ 센서 데이터가 수신되지 않고 있음. https 주소로 접속했는지, 브라우저의 동작 센서 권한이 허용되어 있는지 확인하고 기기를 움직여보기.</div>
 
         <!-- 큰 숫자(왼쪽) + 그래프·구간 선택(오른쪽), 휴대폰에서는 위아래 -->
         <div class="dash-grid">
@@ -98,7 +98,7 @@
                 </div>
                 <div class="panel">
                     <h2>구간 선택</h2>
-                    <p class="note">그래프를 직접 클릭하세요: 첫 클릭은 시작 지점(빨강), 두 번째 클릭은 종료 지점(초록)입니다. 세 번째 클릭 시 선택이 초기화됩니다. 선택한 구간만 남기려면 '선택 구간 크롭'을 누르세요.</p>
+                    <p class="note">그래프를 직접 클릭하기: 첫 클릭은 시작 지점(빨강), 두 번째 클릭은 종료 지점(초록)임. 세 번째 클릭 시 선택이 초기화됨. 선택한 구간만 남기려면 '선택 구간 크롭'을 누르기.</p>
                     <div class="row">
                         <span id="selection-status">준비됨</span>
                         <span id="time-range">전체: 0 ms</span>
@@ -113,7 +113,7 @@
             <!-- 🗂 내 회차: 시작 → 중지 한 번이 회차 하나 (js/phone-accel.js) -->
             <details id="runs-box" class="panel" open hidden>
                 <summary>🗂 내 회차 <span id="runs-sum" class="note"></span></summary>
-                <p class="note">'▶ 시작 → ■ 중지' 한 번이 회차 하나로 이 기기에 남습니다. 구간을 자르면 그 회차가 고쳐집니다. <span class="cs-hide-solo">👥 조 공유의 📤 보내기로 보냅니다(폰으로 연결했으면 위 📱 띠에서 보낼 회차를 고릅니다).</span></p>
+                <p class="note">'▶ 시작 → ■ 중지' 한 번이 회차 하나로 이 기기에 남음. 구간을 자르면 그 회차가 고쳐짐. <span class="cs-hide-solo">👥 조 공유의 📤 보내기로 보냄(폰으로 연결했으면 위 📱 띠에서 보낼 회차를 고름).</span></p>
                 <ul id="run-list" class="in-list"></ul>
             </details>
 
@@ -121,17 +121,17 @@
             <div id="share-mount"></div>
             <details id="in-box" class="panel" hidden>
                 <summary>📥 같은 조에서 불러온 기록 <span id="in-sum" class="note"></span></summary>
-                <p class="note">같은 조의 다른 기기(📱 폰으로 연결한 폰 포함)가 📤 보낸 기록입니다. 체크하면 그래프에 크기 |a| 를 점선으로 겹쳐 보고, 📈 보기를 누르면 그 기록을 그래프에 크게 띄워 구간을 골라 볼 수 있습니다. 내 회차와는 따로 두므로 내 보내기에는 들어가지 않습니다.</p>
+                <p class="note">같은 조의 다른 기기(📱 폰으로 연결한 폰 포함)가 📤 보낸 기록임. 체크하면 그래프에 크기 |a| 를 점선으로 겹쳐 보고, 📈 보기를 누르면 그 기록을 그래프에 크게 띄워 구간을 골라 볼 수 있음. 내 회차와는 따로 두므로 내 보내기에는 들어가지 않음.</p>
                 <ul id="in-list" class="in-list"></ul>
             </details>
 
             <details>
                 <summary>알아 두기</summary>
                 <ul class="note">
-                    <li>스마트폰에서 '시작'을 눌러 데이터를 기록하세요. 아이폰(iOS)에서는 처음에 동작 센서 권한을 허용해야 합니다.</li>
-                    <li>반드시 https 주소로 접속해야 센서가 동작합니다.</li>
-                    <li>최근 샘플 <span id="buffer-size">100</span>개까지 기록합니다. 마지막 기록은 이 기기에 남아 새로고침해도 다시 보입니다.</li>
-                    <li>예전에 구글 로그인으로 'Cloud DB'에 제출한 기록은 지우지 않았습니다. 선생님은 메인 페이지의 사이트 관리 쪽에서 봅니다.</li>
+                    <li>스마트폰에서 '시작'을 눌러 데이터를 기록하기. 아이폰(iOS)에서는 처음에 동작 센서 권한을 허용해야 함.</li>
+                    <li>반드시 https 주소로 접속해야 센서가 동작함.</li>
+                    <li>최근 샘플 <span id="buffer-size">100</span>개까지 기록함. 마지막 기록은 이 기기에 남아 새로고침해도 다시 보임.</li>
+                    <li>예전에 구글 로그인으로 'Cloud DB'에 제출한 기록은 지우지 않음. 선생님은 메인 페이지의 사이트 관리 쪽에서 봄.</li>
                 </ul>
             </details>
         </div>

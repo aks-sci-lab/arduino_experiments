@@ -20,11 +20,11 @@ function rocketDef() {
     return LessonContent.get('rocket');
 }
 
-test('설명 장: ① 한 번 → ② 한 번 → 견줘요 (2026-12-06 평균 뺌), 계획 장 보기에서 물의 온도 빠짐', () => {
+test('설명 장: ① 한 번 → ② 한 번 → 견주기 (2026-12-06 평균 뺌), 계획 장 보기에서 물의 온도 빠짐', () => {
     const all = Object.values(rocketDef().stages).flat();
     const d1 = all.find(s => s.key === 'do-t1'), d2 = all.find(s => s.key === 'do-t2');
-    assert.match(d1.flow[0].t, /넣고 닫자마자[\s\S]*‘펑’까지 재요/);
-    assert.match(d1.flow[1].t, /발포비타민 양만[\s\S]*다시 재요/);
+    assert.match(d1.flow[0].t, /넣고 닫자마자[\s\S]*‘펑’까지 재기/);
+    assert.match(d1.flow[1].t, /발포비타민 양만[\s\S]*다시 재기/);
     assert.match(d1.flow[2].t, /어느 쪽이[\s\S]*먼저 ‘펑’/);
     assert.match(d1.flow[0].img, /½ 알/); assert.match(d1.flow[1].img, /1 알/);   // 2026-12-11 ① ② 번호는 흐름 칸 머리에
     assert.match(d1.flow[2].img, /①[\s\S]*②/, '막대 그림 위에도');
@@ -114,7 +114,7 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         // ① 을 한 번 재면 ② 가 골라져 있음 (2026-12-06 한 번씩)
         await P.evaluate(pl => { const s = window.__filmRocket.state(); s.t1.value = pl[0]; s.t1.trials = [{ value: pl[0], y: 11 }]; window.__filmRocket.show('t1-cond'); }, plan);
         await P.waitForSelector('[data-pick-plan="1"][aria-pressed="true"]');
-        assert.match(await P.textContent('[data-pick-plan="0"]'), /✅ 쟀어요/);
+        assert.match(await P.textContent('[data-pick-plan="0"]'), /✅ 잼/);
         assert.match(await P.textContent('[data-pick-plan="1"]'), /아직/);
         await shot(P, 'phone-cond-water-2.png');
         // ✏️ 계획 바꾸기 → ① → ② 정하는 화면, 예측은 다시
@@ -146,12 +146,12 @@ test('폰 값 그림 (iPhone 13) · 설명 장 (교사 4K 150 %)', { skip: !chro
         await go(P, 't1-cond');
         assert.equal(await P.locator('.ev-pick2-card').count(), 2);
         assert.equal(await P.locator('.ev-pick2-card .ev-pic svg').count(), 2, '온도 그림(온도계)');
-        assert.match(await P.textContent('[data-pick-plan="0"]'), /40 °C[\s\S]*✅ 쟀어요/); assert.match(await P.textContent('[data-pick-plan="1"]'), /10 °C[\s\S]*✅ 쟀어요/);   // (예전 자료: 여러 번 잰 값도 '쟀어요')
+        assert.match(await P.textContent('[data-pick-plan="0"]'), /40 °C[\s\S]*✅ 잼/); assert.match(await P.textContent('[data-pick-plan="1"]'), /10 °C[\s\S]*✅ 잼/);   // (예전 자료: 여러 번 잰 값도 '쟀어요')
 
         // ===== 교사 4K 150 %: 설명 장 '이제 폰으로 재요' · '쏘아요' =====
         const c = await app.post({ action: 'createClass', ban: 6, mode: 'team', nTeams: 3, exp: 'rocket', stage: 4 });
         const T = await ctx({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1.5 }, 'T', true);
-        for (const [stage, key, file, re] of [['t1', 'do-t1', 'slide-do-t1-4k150.png', /①[\s\S]*‘펑’까지 재요[\s\S]*②[\s\S]*다시 재요/], ['t2', 'do-t2', 'slide-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발/]]) {
+        for (const [stage, key, file, re] of [['t1', 'do-t1', 'slide-do-t1-4k150.png', /①[\s\S]*‘펑’까지 재기[\s\S]*②[\s\S]*다시 재기/], ['t2', 'do-t2', 'slide-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발/]]) {
             await app.post({ action: 'classLesson', space: c.space, lesson: { on: true, stage, i: stage === 't1' ? 3 : 5, key, reveal: false, mode: 'phone' }, open: [] });
             await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present'); await T.reload();
             await T.waitForSelector('#pSlides .ls-title');

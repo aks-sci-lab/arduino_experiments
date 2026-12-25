@@ -41,7 +41,7 @@ test('양자점 설명 장: 4차시 분량(차시마다 8장 안팎·80자·시�
     // 1 목적 첫 장 = 물음(답보다 먼저)
     const first = lesson.stages.purpose[0];
     assert.equal(first.kind, 'ask');
-    assert.match(first.ask, /무엇이 다른가요\? 왜/);
+    assert.match(first.ask, /무엇이 다른가\? 왜/);
     // 변인 통제: 가열 시간·재료 비율 실험 각각, '두 가지가 함께 바뀌면?' 물음 → 풀이
     const vars = lesson.stages.procedure.filter(c => c.kind === 'vars');
     assert.equal(vars.length, 2);
@@ -50,23 +50,23 @@ test('양자점 설명 장: 4차시 분량(차시마다 8장 안팎·80자·시�
     assert.ok(lesson.stages.procedure.some(c => /두 가지가 함께/.test(c.title) && c.ask && c.reveal));
     // 개념 풀이: 2 이론과 같은 말
     const theory = lesson.stages.theory.map(c => plain(c.body + ' ' + (c.reveal || ''))).join(' ');
-    ['양자', '띠 틈', '1240', '스토크스', '노출'].forEach(w => assert.match(theory, new RegExp(w)));
+    ['양자', '띠 간격', '1240', '스토크스', '노출'].forEach(w => assert.match(theory, new RegExp(w)));
     assert.match(lesson.stages.procedure.map(c => plain(c.body)).join(' '), /반치폭/);   // 재기 전에 (2026-12-24 '시료 재기' 장이 5. 데이터로 오면서 3차시가 9장을 넘지 않게)
     assert.match(lesson.stages.result.map(c => plain(c.body + c.reveal)).join(' '), /보정 밝기/);
 });
 
 // 답 가리기 약속: 장의 key = 학생 화면 data-lesson-answer (설명 화면을 쓴 수업은 교사가 그 장 풀이를 열 때까지 js/class-share.js 가 가림)
-// 2026-11-21 합동 가상 수업 2차 뒤: 띠 틈 장 나누기 · 식마다 '말로 한 줄' · 답이 보이는 물음 바꾸기
-test('양자점 설명 장: 띠 틈 두 장(낱말 둘씩·계단 물음 먼저) · 이론 식마다 말로 한 줄 · 화면에 답이 있는 물음 바꿈', () => {
+// 2026-11-21 합동 가상 수업 2차 뒤: 띠 간격 장 나누기 · 식마다 '말로 한 줄' · 답이 보이는 물음 바꾸기
+test('양자점 설명 장: 띠 간격 두 장(낱말 둘씩·계단 물음 먼저) · 이론 식마다 말로 한 줄 · 화면에 답이 있는 물음 바꿈', () => {
     const { lesson } = require('../js/lesson-content/qdot.js');
     const th = lesson.stages.theory;
-    const a = th.findIndex(c => /원자가띠/.test(c.title)), b = th.findIndex(c => /띠 틈/.test(c.title) && /광자/.test(c.title));
-    assert.ok(a >= 0 && b === a + 1, '원자가띠·전도띠 장 다음에 띠 틈·광자 장');
+    const a = th.findIndex(c => /원자가띠/.test(c.title)), b = th.findIndex(c => /띠 간격/.test(c.title) && /광자/.test(c.title));
+    assert.ok(a >= 0 && b === a + 1, '원자가띠·전도띠 장 다음에 띠 간격·광자 장');
     assert.equal(th[a].kind, 'ask'); assert.match(th[a].body + th[a].ask, /계단|층/, '아는 장면으로 먼저 묻기');
-    const words = ['원자가띠', '전도띠', '띠 틈', '광자'];
+    const words = ['원자가띠', '전도띠', '띠 간격', '광자'];
     [th[a], th[b]].forEach(c => assert.ok(words.filter(w => new RegExp('<b>' + w).test(c.body)).length <= 2, c.title + ': 새 낱말 둘까지'));
     assert.match(th[a].body, /<b>원자가띠<\/b>/); assert.match(th[a].body, /<b>전도띠<\/b>/);
-    assert.match(th[b].body, /<b>띠 틈<\/b>/); assert.match(th[b].body, /<b>광자<\/b>/);
+    assert.match(th[b].body, /<b>띠 간격<\/b>/); assert.match(th[b].body, /<b>광자<\/b>/);
     // 식(<p class="formula">)마다 바로 뒤에 '💬 말로' 한 줄
     let n = 0;
     for (const st of Object.keys(lesson.stages)) lesson.stages[st].forEach(c => [c.body, c.reveal].forEach(h => {
@@ -75,9 +75,9 @@ test('양자점 설명 장: 띠 틈 두 장(낱말 둘씩·계단 물음 먼저)
     }));
     assert.ok(n >= 5, '식 ' + n + '개');
     th.forEach(c => assert.doesNotMatch([c.body, c.reveal].join(' '), /<b>E\s*[=∝≈]/, c.title + ': 이론 식은 formula 모양으로'));
-    // '띠 틈이 클수록 → 파장이 짧다' 는 qd-energy 풀이에서 (앞 장이 답을 미리 주지 않음)
-    assert.match(th.find(c => c.key === 'qd-energy').reveal, /에너지 틈이 클수록 → 나오는 빛의 파장이 짧아요/);
-    assert.doesNotMatch(th[b].body, /짧|길/, '띠 틈 장은 방향을 말하지 않음');
+    // '띠 간격이 클수록 → 파장이 짧다' 는 qd-energy 풀이에서 (앞 장이 답을 미리 주지 않음)
+    assert.match(th.find(c => c.key === 'qd-energy').reveal, /띠 간격이 클수록 → 나오는 빛의 파장이 짧음/);
+    assert.doesNotMatch(th[b].body, /짧|길/, '띠 간격 장은 방향을 말하지 않음');
     // 학생 화면에 답이 보이는 물음은 바꿈: 준비물 목록의 '간이 분광기', 변인 카드 제목 '바꿀 것은 하나만'
     const m2 = lesson.stages.materials.find(c => /사진만으로는/.test(c.title));
     assert.doesNotMatch(m2.ask, /무엇이 필요할까/); assert.match(m2.ask, /왜/);
@@ -87,7 +87,7 @@ test('양자점 설명 장: 띠 틈 두 장(낱말 둘씩·계단 물음 먼저)
     assert.ok(th.length <= 8);
     // 학생이 자기 화면에서 고르거나 쓰는 장 = mode 'phone' (우리 생각 · 변인 카드 ①② · 측정 · 조별 결과 · 뺀 점 · 크기 설명)
     const phone = []; for (const st of Object.keys(lesson.stages)) lesson.stages[st].forEach(c => { if (c.mode === 'phone') phone.push(c.title); });
-    assert.deepEqual(phone, ['👀 먼저 보기', '🧪 실험 ① 가열 시간', '🧪 실험 ② 재료 비율', '② 분광기 · 보정', '③ 시료 재기 (폰)', '✅ 재는 동안 점검', '📈 그래프 기울기', '🔢 조별 봉우리 변화 모으기', '📚 문헌에서는 · 우리 결과는?', '⚠ 뺀 점은 왜 뺐나', '✍️ 주장 · 증거 · 추론', '⚖️ "알갱이가 커져서"는 어디까지?', '📝 내는 곳은 하나']);   // 학생이 제 기기에서 하는 장은 ✍️ (2026-12-09 전체 기능 가상 수업, 2026-12-23 앞을 보는 장은 화면을 비우므로 셋 더)
+    assert.deepEqual(phone, ['👀 먼저 보기', '🧪 실험 ① 가열 시간', '🧪 실험 ② 재료 비율', '② 분광기 · 보정', '③ 시료 재기 (폰)', '✅ 재는 동안 점검', '📈 그래프 기울기', '🔢 조별 봉우리 변화 모으기', '📚 문헌에서는 · 우리 결과는?', '⚠ 뺀 점은 왜 뺐나', '✍️ 주장 · 증거 · 추론', '⚖️ "알갱이가 커져서"는 어디까지?', '📝 낼 것 두 가지']);   // 학생이 제 기기에서 하는 장은 ✍️ (2026-12-09 전체 기능 가상 수업, 2026-12-23 앞을 보는 장은 화면을 비우므로 셋 더)
     // 📱 응답 물음(2026-12-09 가상 수업 뒤): 전자칠판에 조 생각을 모으는 장 4개 — key 'my-qd-…' + resp, 모두 mode 'phone'
     const resp = []; for (const st of Object.keys(lesson.stages)) lesson.stages[st].forEach(c => { if (c.resp) { resp.push(c.key); assert.match(c.key, /^my-qd-/); assert.equal(c.mode, 'phone'); assert.ok(c.ask && c.reveal); } });
     assert.deepEqual(resp, ['my-qd-look', 'my-qd-shift', 'my-qd-mix', 'my-qd-size']);
@@ -101,8 +101,9 @@ test('양자점 설명 장: 답 가리기 key ↔ 학생 화면 data-lesson-answ
     const pageKeys = new Set([...html.matchAll(/data-lesson-answer="([a-z0-9-]+)"/g)].map(m => m[1]));
     // 자리만 가리키는 key(data-lesson-at, 2026-12-24)는 가림 짝에서 뺌 — 자리 짝은 tests/lesson-place.test.cjs
     const atKeys = new Set([...html.matchAll(/data-lesson-at="([a-z0-9 -]+)"/g)].flatMap(m => m[1].split(' ')));
+    const CARD_KEYS = ['vars-card', 'qd-make1', 'qd-make2'];   // 변인 카드 상자가 스스로 붙이는 자리 이름 (js/report-ai.js)
     const slideKeys = new Map();
-    for (const st of STEPS) lesson.stages[st].forEach(c => { if (c.key && !/^my-/.test(c.key) && !(atKeys.has(c.key) && !pageKeys.has(c.key))) { assert.match(c.key, /^[a-z0-9-]+$/); assert.ok(c.ask && c.reveal, c.key + ' 은 물음 → 풀이 장'); slideKeys.set(c.key, st); } });
+    for (const st of STEPS) lesson.stages[st].forEach(c => { if (c.key && !/^my-/.test(c.key) && !((atKeys.has(c.key) || CARD_KEYS.includes(c.key)) && !pageKeys.has(c.key))) { assert.match(c.key, /^[a-z0-9-]+$/); assert.ok(c.ask && c.reveal, c.key + ' 은 물음 → 풀이 장'); slideKeys.set(c.key, st); } });
     assert.deepEqual([...pageKeys].sort(), [...slideKeys.keys()].sort(), '학생 화면 가림 표시와 장의 key 가 짝');
     // 가열 시간에 따른 색의 방향은 예상(4 과정) 뒤, 결과(6)에서
     assert.equal(slideKeys.get('qd-heat-dir'), 'result');

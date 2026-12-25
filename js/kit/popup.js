@@ -91,7 +91,7 @@
 
     // 팝업 하나를 띄움. build(api, box) 가 안을 채우고, 처음 초점을 줄 요소를 돌려줄 수 있음
     function open(o, build) {
-        if (!doc || !doc.body) throw new Error('LabKit: 화면이 준비된 뒤에 불러 주세요');
+        if (!doc || !doc.body) throw new Error('LabKit: 화면이 준비된 뒤에 부르기');
         o = o || {};
         var canDismiss = o.dismiss !== false, opener = doc.activeElement, done = false, resolve;
         var result = new Promise(function (r) { resolve = r; });
@@ -222,7 +222,7 @@
     // 알려 주기: 꼭 읽어야 하는 것만. 잠깐 보여도 되는 결과는 notice
     function infoBox(title, o) {
         o = o || {};
-        return derive(popup({ title: title, text: o.text, body: o.body, actions: [{ label: o.ok || '알겠어요', value: true, kind: 'primary' }], dismiss: o.dismiss }), function () { });
+        return derive(popup({ title: title, text: o.text, body: o.body, actions: [{ label: o.ok || '알겠음', value: true, kind: 'primary' }], dismiss: o.dismiss }), function () { });
     }
     // 고르기: 고른 것의 value, 닫으면 null
     function pickBox(title, items, o) {
@@ -244,7 +244,7 @@
             err.id = 'kit-err-' + (++seq); err.setAttribute('role', 'alert'); input.setAttribute('aria-describedby', err.id);
             var submit = function () {
                 var v = o.trim === false ? input.value : input.value.trim(), why = '';
-                if (o.required && !v) why = '빈칸이에요. 써 주세요';
+                if (o.required && !v) why = '빈칸임. 쓰기';
                 else if (typeof o.check === 'function') why = o.check(v) || '';
                 if (why) { err.textContent = String(why); input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
                 api.close(v);
@@ -259,7 +259,7 @@
 
     // 알림: 아래에 잠깐 보이는 한 줄. undo 를 주면 '되돌리기' 단추가 붙음 (지우기는 묻지 말고 지운 뒤 되돌리기)
     function noticeBar(text, o) {
-        if (!doc || !doc.body) throw new Error('LabKit: 화면이 준비된 뒤에 불러 주세요');
+        if (!doc || !doc.body) throw new Error('LabKit: 화면이 준비된 뒤에 부르기');
         o = o || {};
         if (!noticeBox || !noticeBox.parentNode) {
             noticeBox = el('div', 'kit-notices'); noticeBox.setAttribute('role', 'status'); noticeBox.setAttribute('aria-live', 'polite');

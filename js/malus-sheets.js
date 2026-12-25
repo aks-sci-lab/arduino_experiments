@@ -51,8 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', async () => {
         const m = window.__malus;
         const rows = m ? m.rows() : [];
-        if (!rows.length) { status.textContent = '내보낼 측정 데이터가 없습니다.'; return; }
-        if (!auth) { status.textContent = '구글 로그인을 불러오지 못했습니다. 네트워크를 확인하세요.'; return; }
+        if (!rows.length) { status.textContent = '내보낼 측정 데이터가 없음.'; return; }
+        if (!auth) { status.textContent = '구글 로그인을 불러오지 못함. 네트워크를 확인하기.'; return; }
         btn.disabled = true;
         link.hidden = true;
         try {
@@ -68,18 +68,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 '/values/A1?valueInputOption=USER_ENTERED', {
                 method: 'PUT', body: JSON.stringify({ values: [m.header].concat(rows) })
             });
-            status.textContent = rows.length + '행을 내 구글 드라이브에 저장했습니다.';
+            status.textContent = rows.length + '행을 내 구글 드라이브에 저장함.';
             link.href = sheet.spreadsheetUrl;
             link.hidden = false;
         } catch (e) {
             if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') {
-                status.textContent = '로그인이 취소되었습니다.';
+                status.textContent = '로그인이 취소됨.';
             } else if (e.code === 'auth/popup-blocked') {
-                status.textContent = '팝업이 차단되었습니다. 팝업을 허용하고 다시 눌러 주세요.';
+                status.textContent = '팝업이 차단됨. 팝업을 허용하고 다시 누르기.';
             } else if (e.code === 'auth/user-mismatch') {
-                status.textContent = '메인 페이지에 로그인한 계정과 같은 계정을 선택하세요.';
+                status.textContent = '메인 페이지에 로그인한 계정과 같은 계정을 선택하기.';
             } else if (e.status === 403) {
-                status.textContent = '권한 오류: ' + e.message + ' (관리자가 Google Sheets API를 활성화해야 할 수 있습니다. 아래 "표 복사"를 이용하세요.)';
+                status.textContent = '권한 오류: ' + e.message + ' (관리자가 Google Sheets API를 활성화해야 할 수 있음. 아래 "표 복사"를 이용하기.)';
             } else {
                 status.textContent = '내보내기 실패: ' + (e.message || e);
             }

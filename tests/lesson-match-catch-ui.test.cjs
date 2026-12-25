@@ -48,7 +48,7 @@ test('화면 맞춤 점검: 일부러 어긋나게 만든 화면(안 보이는 �
             for (const dev of ['phone', 'side']) {
                 await caught(dev + ' 화면을 비우지 않음', base1,
                     () => inFrame(dev, (w, d) => d.documentElement.classList.remove('cs-blank')),
-                    'look', dev === 'phone' ? /폰 화면에 다른 글이 보여요/ : /옆 학생 화면에 다른 글이 보여요/,
+                    'look', dev === 'phone' ? /폰 화면에 다른 글이 보임/ : /옆 학생 화면에 다른 글이 보임/,
                     () => inFrame(dev, (w, d) => d.documentElement.classList.add('cs-blank')));
             }
         }
@@ -59,31 +59,31 @@ test('화면 맞춤 점검: 일부러 어긋나게 만든 화면(안 보이는 �
         const base2 = await bad();
         if (at.sideCard) assert.deepEqual(base2, [], '옆 학생 화면에도 답 칸이 있는 사이트: 걸린 것 없음');
         // 옆 학생 화면에 답 칸이 없는 사이트(고치기 전)는 그것 하나가 걸려 있어야 함 — 올려 주신 사진 그대로
-        else assert.ok(base2.length === 1 && /^side: .*학생 노트북에는 답 칸이 있는데 옆 학생 화면에는 없어요/.test(base2[0]), '옆 학생 화면에 답 칸이 없으면 걸려야 함: ' + base2.join(' / '));
+        else assert.ok(base2.length === 1 && /^side: .*학생 노트북에는 답 칸이 있는데 옆 학생 화면에는 없음/.test(base2[0]), '옆 학생 화면에 답 칸이 없으면 걸려야 함: ' + base2.join(' / '));
         // 답 칸이 문서에는 있지만 눈에 안 보임 (예전 점검은 '있다'고 했음)
         await caught('노트북 답 칸이 가려져 안 보임', base2,
             () => inFrame('laptop', (w, d) => { d.querySelector('.cs-resp').style.visibility = 'hidden'; }),
-            'resp', /노트북 화면에 답 칸이 안 보여요/,
+            'resp', /노트북 화면에 답 칸이 안 보임/,
             () => inFrame('laptop', (w, d) => { d.querySelector('.cs-resp').style.visibility = ''; }));
         // 앞 물음이 남은 답 칸 (물음 글이 전자칠판과 다름)
         await caught('폰 답 칸의 물음이 다름', base2,
-            () => inFrame('phone', (w, d) => { const q = d.querySelector('.cs-resp-q'); q.dataset.was = q.textContent; q.textContent = '📱 지난 시간에 무엇을 했습니까?'; }),
-            'resp', /폰 답 칸의 물음\(‘지난 시간에 무엇을 했습니까\?’\)이 전자칠판 물음과 달라요/,
+            () => inFrame('phone', (w, d) => { const q = d.querySelector('.cs-resp-q'); q.dataset.was = q.textContent; q.textContent = '📱 지난 시간에 무엇을 했나?'; }),
+            'resp', /폰 답 칸의 물음\(‘지난 시간에 무엇을 했나\?’\)이 전자칠판 물음과 다름/,
             () => inFrame('phone', (w, d) => { const q = d.querySelector('.cs-resp-q'); q.textContent = q.dataset.was; }));
         // 고를 답이 전자칠판과 다름
         await caught('폰 답 칸의 고를 답이 다름', base2,
             () => inFrame('phone', (w, d) => { const b = d.querySelector('.cs-resp-choices button'); b.dataset.was = b.innerHTML; b.textContent = 'A 다른 답'; }),
-            'resp', /폰 답 칸의 고를 답이 전자칠판과 달라요/,
+            'resp', /폰 답 칸의 고를 답이 전자칠판과 다름/,
             () => inFrame('phone', (w, d) => { const b = d.querySelector('.cs-resp-choices button'); b.innerHTML = b.dataset.was; }));
         // 옆 학생 화면의 맨 위 안내가 진짜 학생 화면과 다름
         await caught('옆 학생 화면의 안내가 다름', base2,
             () => inFrame('side', (w, d) => d.querySelector('.cs-look-band').classList.remove('phone')),
-            'side', /맨 위 안내가 달라요 \(옆 학생 화면 👀 앞 화면 · 노트북 ✍️ 내 화면\)/,
+            'side', /맨 위 안내가 다름 \(옆 학생 화면 👀 앞 화면 · 노트북 ✍️ 내 화면\)/,
             () => inFrame('side', (w, d) => d.querySelector('.cs-look-band').classList.add('phone')));
         // 옆 학생 화면에서만 답 칸이 사라짐 (답 칸이 있는 사이트에서)
         if (at.sideCard) await caught('옆 학생 화면의 답 칸이 사라짐', base2,
             () => inFrame('side', (w, d) => { d.querySelector('.cs-resp').style.display = 'none'; }),
-            'side', /학생 노트북에는 답 칸이 있는데 옆 학생 화면에는 없어요/,
+            'side', /학생 노트북에는 답 칸이 있는데 옆 학생 화면에는 없음/,
             () => inFrame('side', (w, d) => { d.querySelector('.cs-resp').style.display = ''; }));
 
         // ---- ✍️ 내 화면에서 하는 장 (응답 물음이 아닌 첫 장) ----
@@ -100,12 +100,12 @@ test('화면 맞춤 점검: 일부러 어긋나게 만든 화면(안 보이는 �
         // 옆 학생 화면만 다른 단계
         await caught('옆 학생 화면만 다른 단계', base3,
             async () => { was = await inFrame('side', tabs, ''); },
-            'side', /단계가 달라요/,
+            'side', /단계가 다름/,
             () => inFrame('side', tabs, was));
         // 응답 장이 아닌데 앞 물음의 답 칸이 남아 있음
         await caught('앞 물음의 답 칸이 남음', base3,
             () => inFrame('phone', (w, d) => { d.querySelector('.cs-resp').hidden = false; }),
-            'resp', /응답 장이 아닌데 폰 화면에 앞 물음의 답 칸이 남아 있어요/,
+            'resp', /응답 장이 아닌데 폰 화면에 앞 물음의 답 칸이 남아 있음/,
             () => inFrame('phone', (w, d) => { d.querySelector('.cs-resp').hidden = true; }));
         assert.deepEqual(errors, [], '페이지 오류 없음');
     } finally { await browser.close(); }
@@ -166,7 +166,7 @@ test('화면 맞춤 점검: 노트북이 다른 작은 탭에 있거나 말하�
         const tab = name => lap("Array.from(d.querySelectorAll('.step-panel[data-step=\"procedure\"] nav.subtabs button')).find(b => b.textContent.trim() === '" + name + "').click()");
         assert.equal((await place()).ok, true, '저절로 회로 탭이 열려 보임');
         await tab('준비');
-        assert.match((await place()).text, /노트북에서 안 보여요/);
+        assert.match((await place()).text, /노트북에서 안 보임/);
         await tab('회로');
         await lap('w.scrollTo(0, d.documentElement.scrollHeight)');
         assert.equal((await place()).ok, false, '지나쳐 내려가 있으면 안 보이는 것');

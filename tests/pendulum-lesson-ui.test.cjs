@@ -103,7 +103,7 @@ test('진자 수업: 발표 보기 설명 장 → 응답 모음 → 풀이를 �
             await P.page.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 15000 });
             assert.match(await P.page.textContent('.cs-resp-q'), /주기/);
             await P.page.click('.cs-resp-choices button[data-ch="' + ch + '"]');
-            await P.page.waitForFunction(() => /보냈어요/.test(document.querySelector('.cs-resp').textContent));
+            await P.page.waitForFunction(() => /보냄/.test(document.querySelector('.cs-resp').textContent));
         }
         await T.page.waitForFunction(() => [...document.querySelectorAll('#pSlides .ls-choices .ls-cnt')].map(e => e.textContent).join() === '1,0,1', null, { timeout: 15000 });
         assert.equal(await T.page.locator('#pSlides .ls-choices li.ok').count(), 0, '풀이 전 정답 없음');
@@ -173,7 +173,7 @@ test('진자 분석 화면: 튀는 측정 ⚠ · 직선에서 가장 먼 점 · 
         assert.equal(await p.locator('#mTable tr.warn').count(), 1, '표준편차 큰 줄');
         assert.match(await p.textContent('#fitBrief'), /서로 다른 길이 5가지.*튀는 측정/);
         await p.click('nav.steps button[data-step="result"]');
-        assert.match(await p.textContent('#fitBox'), /L = 1\.150 m 점이 직선에서 가장 멀어요/);
+        assert.match(await p.textContent('#fitBox'), /L = 1\.150 m 점이 직선에서 가장 멀리 있음/);
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
         assert.deepEqual(P.errors, []);
     } finally {

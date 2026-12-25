@@ -41,9 +41,9 @@ test('bridge chatRequest · callAI: /v1/build, 공백 패딩 응답, 200 오류,
     // 스트림 유지용 공백이 앞에 붙은 정상 응답
     const ok = await RA.callAI({
         provider: 'bridge', model: 'claude', key: GOOD_TOK, system: 's', user: 'u',
-        fetch: async () => ({ ok: true, status: 200, text: async () => '   {"text":"준비됐어요","cli":"claude"}' })
+        fetch: async () => ({ ok: true, status: 200, text: async () => '   {"text":"준비됨","cli":"claude"}' })
     });
-    assert.deepEqual(ok, { ok: true, text: '준비됐어요' });
+    assert.deepEqual(ok, { ok: true, text: '준비됨' });
 
     // HTTP 200 이지만 본문에 { error, code } 가 온 경우
     const err200 = await RA.callAI({
@@ -61,7 +61,7 @@ test('bridge chatRequest · callAI: /v1/build, 공백 패딩 응답, 200 오류,
     });
     assert.equal(unp.ok, false);
     assert.equal(unp.status, 401);
-    assert.match(unp.error, /연결이 끊겼/);
+    assert.match(unp.error, /연결이 끊김/);
 
     // 열쇠가 없으면 요청을 보내지 않고 바로 안내
     let called = false;

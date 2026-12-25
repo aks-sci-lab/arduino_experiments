@@ -41,8 +41,8 @@ function matchTest(test, i) {
             assert.ok(r.freshN > 0, r.exp + ': 새로 들어온 화면도 견줌');
         });
         const d = LM.diffKnown(res, known);
-        assert.deepEqual(d.added.map(LM.flagLine), [], '새로 걸린 장 (기록에 없음) — 화면을 고쳐야 해요. 사용자가 그대로 두기로 한 것이면 node tools/lesson-match.cjs --write --accept \'까닭\'');
-        assert.deepEqual(d.gone.map(LM.flagLine), [], '기록에는 있는데 이제 안 걸리는 장 — node tools/lesson-match.cjs --write 로 기록에서 지우세요');
+        assert.deepEqual(d.added.map(LM.flagLine), [], '새로 걸린 장 (기록에 없음) — 화면을 고쳐야 함. 사용자가 그대로 두기로 한 것이면 node tools/lesson-match.cjs --write --accept \'까닭\'');
+        assert.deepEqual(d.gone.map(LM.flagLine), [], '기록에는 있는데 이제 안 걸리는 장 — node tools/lesson-match.cjs --write 로 기록에서 지우기');
         assert.deepEqual(d.site.map(LM.siteLine), [], '사이트가 기록과 달라짐 — 일부러 바꾼 것이면 node tools/lesson-match.cjs --write');
     });
 }

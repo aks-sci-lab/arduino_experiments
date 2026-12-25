@@ -92,13 +92,13 @@
     // 카메라를 못 켤 때 쉬운 말
     function errorText(err, ctx) {
         ctx = ctx || {};
-        if (ctx.insecure) return '🔒 카메라는 https 주소에서만 켜져요. 주소가 https:// 로 시작하는지 확인하세요 (수업 QR·aks-sci-lab.web.app).';
-        if (ctx.noApi) return '이 브라우저에서는 카메라를 쓸 수 없어요. 크롬(안드로이드)·사파리(아이폰) 최신판으로 열어 주세요.';
+        if (ctx.insecure) return '🔒 카메라는 https 주소에서만 켜짐. 주소가 https:// 로 시작하는지 확인하기 (수업 QR·aks-sci-lab.web.app).';
+        if (ctx.noApi) return '이 브라우저에서는 카메라를 쓸 수 없음. 크롬(안드로이드)·사파리(아이폰) 최신판으로 열기.';
         const n = err && err.name;
-        if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') return '카메라 사용을 막아 두었어요. 주소창 옆 🔒(또는 aA) → 카메라 → 허용으로 바꾼 뒤 다시 눌러 주세요.';
-        if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') return '이 기기에서 카메라를 찾지 못했어요. 카메라가 있는 폰·태블릿으로 열어 주세요.';
-        if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') return '다른 앱이 카메라를 쓰고 있어요. 카메라 앱·영상 통화를 닫고 다시 눌러 주세요.';
-        return '카메라를 켜지 못했어요' + (err && err.message ? ' (' + err.message + ')' : '') + '. 페이지를 새로 고친 뒤 다시 해 보세요.';
+        if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') return '카메라 사용을 막아 둠. 주소창 옆 🔒(또는 aA) → 카메라 → 허용으로 바꾼 뒤 다시 누르기.';
+        if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') return '이 기기에서 카메라를 찾지 못함. 카메라가 있는 폰·태블릿으로 열기.';
+        if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') return '다른 앱이 카메라를 쓰고 있음. 카메라 앱·영상 통화를 닫고 다시 누르기.';
+        return '카메라를 켜지 못함' + (err && err.message ? ' (' + err.message + ')' : '') + '. 페이지를 새로 고친 뒤 다시 해 보기.';
     }
 
     /* 화면 부품. opts:
@@ -178,7 +178,7 @@
             $('cam-rec').disabled = false;
             $('cam-lock').disabled = false;
             $('cam-lock').textContent = '🔒 노출 고정';
-            msg('🔒 노출 고정 → ● 녹화를 누르세요.');   // 맞출 것(폰 고정 · 자 · 길 전체 · 밝은 곳)은 카메라 화면 위 안내 띠에
+            msg('🔒 노출 고정 → ● 녹화를 누르기.');   // 맞출 것(폰 고정 · 자 · 길 전체 · 밝은 곳)은 카메라 화면 위 안내 띠에
             info();
             return true;
         }
@@ -221,7 +221,7 @@
             }
             if (!parts.length) {
                 st.lockNote = '노출 고정 안 됨(기기 지원 없음)';
-                msg('이 폰·브라우저는 웹에서 노출 고정을 못 해요. 밝은 곳이면 그대로 찍어도 돼요 → ● 녹화', true);
+                msg('이 폰·브라우저는 웹에서 노출 고정을 못 함. 밝은 곳이면 그대로 찍어도 됨 → ● 녹화', true);
                 info(); return;
             }
             const done = [], failed = [];
@@ -230,8 +230,8 @@
             st.locked = done.includes('노출');
             st.lockNote = st.locked ? '🔒 노출 고정' + (n.exposureTime ? ' ' + (n.exposureTime / 10).toFixed(1) + ' ms' : '') + (n.iso ? ' · ISO ' + Math.round(n.iso) : '') : '노출 고정 안 됨';
             $('cam-lock').textContent = st.locked ? '🔒 고정됨' : '🔒 노출 고정';
-            if (st.locked) msg('노출을 고정했어요' + (failed.length ? ' (안 된 것: ' + failed.join(', ') + ')' : '') + '. 이제 ● 녹화를 누르고 공을 떨어뜨리세요.', true);
-            else msg('노출 고정이 안 됐어요 (' + failed.join(', ') + '). 밝은 곳이면 그대로 찍어도 돼요 → ● 녹화');
+            if (st.locked) msg('노출을 고정함' + (failed.length ? ' (안 된 것: ' + failed.join(', ') + ')' : '') + '. 이제 ● 녹화를 누르고 공을 떨어뜨리기.', true);
+            else msg('노출 고정이 안 됨 (' + failed.join(', ') + '). 밝은 곳이면 그대로 찍어도 됨 → ● 녹화');
             info();
         }
 
@@ -257,7 +257,7 @@
         }
         async function rec() {
             if (st.recording) { finishRec(); return; }
-            if (!st.track || !video.videoWidth) { msg('카메라 화면이 아직 준비되지 않았어요. 잠깐 뒤 다시 눌러 주세요.'); try { await video.play(); } catch (e) { /* 무시 */ } return; }
+            if (!st.track || !video.videoWidth) { msg('카메라 화면이 아직 준비되지 않음. 잠깐 뒤 다시 누르기.'); try { await video.play(); } catch (e) { /* 무시 */ } return; }
             const b = frameBudget(navigator.deviceMemory);
             const sz = scaledSize(video.videoWidth, video.videoHeight, b.side);
             st.work = st.work || doc.createElement('canvas');
@@ -272,7 +272,7 @@
             $('cam-rec').classList.add('on');
             $('cam-lock').disabled = true;
             doc.documentElement.classList.add('ff-recording');
-            msg('공을 놓으세요! 공이 바닥에 닿으면 바로 ■ 멈춤 (최대 ' + MAX_SECONDS + '초).', true);
+            msg('공을 놓기! 공이 바닥에 닿으면 바로 ■ 멈춤 (최대 ' + MAX_SECONDS + '초).', true);
             next();
         }
         function finishRec(silent) {
@@ -288,7 +288,7 @@
             doc.documentElement.classList.remove('ff-recording');
             if (silent) return;
             const fr = st.frames; st.frames = [];
-            if (fr.length < 3) { msg('찍힌 장면이 너무 적어요. ● 녹화를 다시 눌러 주세요.'); $('cam-lock').disabled = false; return; }
+            if (fr.length < 3) { msg('찍힌 장면이 너무 적음. ● 녹화를 다시 누르기.'); $('cam-lock').disabled = false; return; }
             const ms0 = fr[0].ms;
             const frames = fr.map(f => ({ img: f.img, time: (f.ms - ms0) / 1000 }));
             const times = frames.map(f => f.time);
@@ -298,7 +298,7 @@
                 w: st.work.width, h: st.work.height, camFps: s.frameRate || null, exposureTime: s.exposureTime || null, iso: s.iso || null };
             stop();          // 카메라를 꺼 배터리·메모리를 아낌 (🔁 다시 찍기로 다시 켬)
             show('done');
-            msg('찍었어요: ' + frames.length + '장, 실제 ' + (fps ? fps.toFixed(1) : '?') + ' fps' + (st.dropped ? ' (앞부분 ' + st.dropped + '장은 메모리 때문에 지움)' : '') + '. 이제 ② 점 찍기에서 기준 길이를 재고 점을 찍으세요.', true);
+            msg('찍음: ' + frames.length + '장, 실제 ' + (fps ? fps.toFixed(1) : '?') + ' fps' + (st.dropped ? ' (앞부분 ' + st.dropped + '장은 메모리 때문에 지움)' : '') + '. 이제 ② 점 찍기에서 기준 길이를 재고 점을 찍기.', true);
             if (opts.onFrames) opts.onFrames(frames, out);
         }
 

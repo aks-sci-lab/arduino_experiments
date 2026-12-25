@@ -105,21 +105,21 @@
         <div class="card" data-block="text" data-key="goal" data-must>
             <h2>1. 실험 목적</h2>
             <ol class="big-list" data-lesson-answer="em-purpose">
-                <li>자석이 코일을 지나갈 때 코일에 생기는 <b>유도 기전력</b>과 <b>유도 전류</b>를 시간에 따라 측정한다.</li>
-                <li>자석을 빠르게·느리게 움직이거나 코일 감은 수를 바꾸어 보며 <b>패러데이 법칙</b>(ε = −N·dΦ/dt)을 확인한다.</li>
-                <li data-lesson-answer="em-lenz">자석이 들어갈 때와 나올 때 전압의 부호가 반대인 것으로 <b>렌츠 법칙</b>을 확인한다.</li>
-                <li data-lesson-answer="em-area">전압 그래프의 넓이 <b>∫ε dt = −N·ΔΦ</b> 로 코일을 지나는 자기 선속의 변화량을 구하고, 속도와 상관없이 일정한지 알아본다.</li>
+                <li>자석이 코일을 지나갈 때 코일에 생기는 <b>유도 기전력</b>과 <b>유도 전류</b>를 시간에 따라 측정함.</li>
+                <li>자석을 빠르게·느리게 움직이거나 코일 감은 수를 바꾸어 보며 <b>패러데이 법칙</b>(ε = −N·dΦ/dt)을 확인함.</li>
+                <li data-lesson-answer="em-lenz">자석이 들어갈 때와 나올 때 전압의 부호가 반대인 것으로 <b>렌츠 법칙</b>을 확인함.</li>
+                <li data-lesson-answer="em-area">전압 그래프의 넓이 <b>∫ε dt = −N·ΔΦ</b> 로 코일을 지나는 자기 선속의 변화량을 구하고, 속도와 상관없이 일정한지 알아봄.</li>
             </ol>
         </div>
         <div class="card" data-block="text" data-key="todo">
             <div class="setbox" data-lesson-answer="em-purpose">
                 <b>이 실험에서 하는 일</b><br>
-                코일과 10 Ω 저항을 이어 닫힌 회로를 만들고, 아두이노 + ADS1115 로 <b>코일 양 끝 전압</b>과 <b>저항 양 끝 전압</b>(→ 전류)을 1초에 수백 번 잽니다.
-                자석을 코일에 떨어뜨리거나 밀어 넣으며 그래프를 기록하고, 봉우리 크기·순서와 그래프 넓이를 비교합니다.
-                센서가 없으면 <b>시뮬레이션</b>으로 체험할 수 있습니다.
+                코일과 10 Ω 저항을 이어 닫힌 회로를 만들고, 아두이노 + ADS1115 로 <b>코일 양 끝 전압</b>과 <b>저항 양 끝 전압</b>(→ 전류)을 1초에 수백 번 잼.
+                자석을 코일에 떨어뜨리거나 밀어 넣으며 그래프를 기록하고, 봉우리 크기·순서와 그래프 넓이를 비교함.
+                센서가 없으면 <b>시뮬레이션</b>으로 체험할 수 있음.
             </div>
             <p class="muted">관련 개념: 자기 선속, 패러데이 전자기 유도 법칙, 렌츠 법칙, 옴의 법칙, 그래프 넓이(적분)</p>
-            <p class="muted">이 페이지의 단계 순서는 실험 보고서 순서와 같습니다.</p>
+            <p class="muted">이 페이지의 단계 순서는 실험 보고서 순서와 같음.</p>
         </div>
         <div data-block="ask" data-key="problem" data-side="side"></div>
     </section>
@@ -131,32 +131,32 @@
             <div class="em-cols">
             <div class="em-topic">
             <h3>자기 선속 Φ</h3>
-            <p>면을 뚫고 지나가는 자기장의 양입니다. 자기장 B 가 넓이 A 인 면을 수직으로 지나면 Φ = B·A 이고, 단위는 Wb(웨버)입니다.
-                자석이 코일에 가까워질수록 코일을 지나는 선속이 커지고, 멀어지면 다시 작아집니다.</p>
+            <p>면을 뚫고 지나가는 자기장의 양임. 자기장 B 가 넓이 A 인 면을 수직으로 지나면 Φ = B·A 이고, 단위는 Wb(웨버)임.
+                자석이 코일에 가까워질수록 코일을 지나는 선속이 커지고, 멀어지면 다시 작아짐.</p>
             </div>
             <div class="em-topic">
             <h3>패러데이 법칙</h3>
-            <p>코일을 통과하는 자기 선속 Φ 가 변하면 코일에 유도 기전력이 생깁니다. 감은 수가 N 이면</p>
+            <p>코일을 통과하는 자기 선속 Φ 가 변하면 코일에 유도 기전력이 생김. 감은 수가 N 이면</p>
             <p class="formula">ε = −N · dΦ/dt</p>
-            <p data-lesson-answer="em-faraday">선속이 <b>빨리</b> 변할수록(자석이 빠를수록) 기전력이 큽니다.</p>
+            <p data-lesson-answer="em-faraday">선속이 <b>빨리</b> 변할수록(자석이 빠를수록) 기전력이 큼.</p>
             </div>
             <div class="em-topic">
             <h3>그래프 넓이와 선속 변화</h3>
             <p>양변을 시간에 대해 적분하면</p>
             <p class="formula">∫ε dt = −N · ΔΦ</p>
-            <p data-lesson-answer="em-area">이므로, 측정한 전압 그래프의 넓이(적분)로 코일을 통과한 선속의 변화량을 구할 수 있습니다.
-                화면의 ΔΦ = −∫ε dt ÷ N 이 이 값입니다. 자석이 빨리 지나가면 봉우리는 높지만 폭이 좁아져, 넓이는 거의 같습니다.</p>
+            <p data-lesson-answer="em-area">이므로, 측정한 전압 그래프의 넓이(적분)로 코일을 통과한 선속의 변화량을 구할 수 있음.
+                화면의 ΔΦ = −∫ε dt ÷ N 이 이 값임. 자석이 빨리 지나가면 봉우리는 높지만 폭이 좁아져, 넓이는 거의 같음.</p>
             </div>
             <div class="em-topic">
             <h3>렌츠 법칙</h3>
-            <p data-lesson-answer="em-lenz">유도 전류는 선속의 변화를 <b>방해하는 방향</b>으로 흐릅니다. 자석이 들어갈 때(선속 증가)와 나올 때(선속 감소) 전압의 부호가 반대인 것을 그래프에서 확인할 수 있습니다.</p>
+            <p data-lesson-answer="em-lenz">유도 전류는 선속의 변화를 <b>방해하는 방향</b>으로 흐름. 자석이 들어갈 때(선속 증가)와 나올 때(선속 감소) 전압의 부호가 반대인 것을 그래프에서 확인할 수 있음.</p>
             </div>
             <div class="em-topic">
             <h3>전류 측정과 단자 전압</h3>
-            <p data-lesson-answer="em-shunt">코일과 저항 R(션트)을 직렬로 이은 닫힌 회로에서 전류는 I = V<sub>션트</sub> ÷ R 로 구합니다.</p>
-            <p>회로가 닫혀 있으면 코일 양 끝에서 재는 전압은 기전력 그대로가 아니라 <b>단자 전압</b>입니다.
-                코일 자체의 저항을 r 라 하면 V<sub>코일</sub> = ε − r·I 이고, 이 값은 션트 양 끝 전압(= R·I)과 같습니다.
-                따라서 진짜 기전력은 ε = (R + r)·I 입니다. 화면의 '코일 단자 전압 V' 는 코일 저항이 R 보다 충분히 작을 때 기전력에 가깝습니다.</p>
+            <p data-lesson-answer="em-shunt">코일과 저항 R(션트)을 직렬로 이은 닫힌 회로에서 전류는 I = V<sub>션트</sub> ÷ R 로 구함.</p>
+            <p>회로가 닫혀 있으면 코일 양 끝에서 재는 전압은 기전력 그대로가 아니라 <b>단자 전압</b>임.
+                코일 자체의 저항을 r 라 하면 V<sub>코일</sub> = ε − r·I 이고, 이 값은 션트 양 끝 전압(= R·I)과 같음.
+                따라서 진짜 기전력은 ε = (R + r)·I 임. 화면의 '코일 단자 전압 V' 는 코일 저항이 R 보다 충분히 작을 때 기전력에 가까움.</p>
             </div>
             </div>
         </div>
@@ -196,22 +196,22 @@
                 <tr><td>션트 다른 쪽 c</td><td>A3(−), 코일 끝 a로 되돌림</td><td>직렬 회로 닫기</td></tr>
                 </tbody></table>
             </div>
-            <p class="muted">회로: 코일 a → 코일 b → 션트(10 Ω) → c → 다시 a. 코일 → 션트 → 코일의 하나의 고리입니다.</p>
+            <p class="muted">회로: 코일 a → 코일 b → 션트(10 Ω) → c → 다시 a. 코일 → 션트 → 코일의 하나의 고리임.</p>
             <h3 data-subtab="연결 순서">① 회로 연결 — 순서</h3>
             <ol>
-                <li><b>직렬 회로</b>: 코일 → 션트 저항(10 Ω) → 다시 코일로 이어 닫힌 회로를 만듭니다. 한쪽 연결점(a)은 아두이노 <b>GND</b>에 연결해 기준 전위를 잡아 줍니다.</li>
-                <li><b>전압 센서</b>: 코일 양 끝(a, b)을 ADS1115 <b>A0(+), A1(−)</b>에 연결합니다. 차동 측정이라 코일 극성을 바꾸면 그래프 부호가 뒤집힙니다.</li>
-                <li data-lesson-answer="em-shunt"><b>전류 센서</b>: 션트 저항 양 끝(b, c)을 <b>A2(+), A3(−)</b>에 연결합니다. 직렬 회로의 전류가 곧 션트를 흐르는 전류이므로 I = V<sub>션트</sub> ÷ R.</li>
+                <li><b>직렬 회로</b>: 코일 → 션트 저항(10 Ω) → 다시 코일로 이어 닫힌 회로를 만듦. 한쪽 연결점(a)은 아두이노 <b>GND</b>에 연결해 기준 전위를 잡아 줌.</li>
+                <li><b>전압 센서</b>: 코일 양 끝(a, b)을 ADS1115 <b>A0(+), A1(−)</b>에 연결함. 차동 측정이라 코일 극성을 바꾸면 그래프 부호가 뒤집힘.</li>
+                <li data-lesson-answer="em-shunt"><b>전류 센서</b>: 션트 저항 양 끝(b, c)을 <b>A2(+), A3(−)</b>에 연결함. 직렬 회로의 전류가 곧 션트를 흐르는 전류이므로 I = V<sub>션트</sub> ÷ R.</li>
                 <li>ADS1115 <b>VDD→5V, GND→GND, SDA→A4, SCL→A5, ADDR→GND</b>.</li>
             </ol>
             <div class="warn">
-                ⚠ 션트 저항은 클수록 전류 해상도가 좋아지지만 회로 저항이 커져 전류가 작아집니다. 코일 기전력이 수 mV~수십 mV이면 10 Ω, 전류가 너무 작게 보이면 1 Ω으로 바꾸고 5. 데이터 단계의 R 값도 같이 바꾸세요.
-                입력 전압은 ADS1115 전원 전압(5 V)을 넘지 않게 하세요.
+                ⚠ 션트 저항은 클수록 전류 해상도가 좋아지지만 회로 저항이 커져 전류가 작아짐. 코일 기전력이 수 mV~수십 mV이면 10 Ω, 전류가 너무 작게 보이면 1 Ω으로 바꾸고 5. 데이터 단계의 R 값도 같이 바꾸기.
+                입력 전압은 ADS1115 전원 전압(5 V)을 넘지 않게 하기.
             </div>
 
             <h3 data-subtab="스케치">② 아두이노 스케치 올리기</h3>
-            <p class="muted">저장소의 <code>firmware/em-induction/em-induction.ino</code> 파일을 아두이노 IDE 로 열어 업로드합니다. 시리얼 속도는 <b>115200</b>이고, 한 줄에 <code>t_ms,vcoil_uV,vshunt_uV</code> 형식으로 보냅니다.</p>
-            <pre id="sketchSample">// 전체 스케치는 firmware/em-induction/em-induction.ino 를 아두이노 IDE로 여세요.
+            <p class="muted">저장소의 <code>firmware/em-induction/em-induction.ino</code> 파일을 아두이노 IDE 로 열어 업로드함. 시리얼 속도는 <b>115200</b>이고, 한 줄에 <code>t_ms,vcoil_uV,vshunt_uV</code> 형식으로 보냄.</p>
+            <pre id="sketchSample">// 전체 스케치는 firmware/em-induction/em-induction.ino 를 아두이노 IDE로 열기.
 // 출력 예) 한 줄에 한 샘플:
 1520,-1250,-12480
 1522,-1180,-11800
@@ -219,20 +219,20 @@
 
             <h3 data-subtab="검증">③ 센서 검증하기 (처음 한 번)</h3>
             <ol>
-                <li>자석을 코일에서 멀리 둔 상태에서 <b>영점 보정</b>을 누릅니다. 값이 0 근처에서 조금씩 변하면(잡음) 정상입니다.</li>
-                <li>전압 센서 검증: 1.5 V 건전지의 <b>−극을 A0</b>, <b>+극을 A1</b>에 대고 재는 범위를 ±2.048 V로 하면 약 <b>−1500 mV</b>가 표시되어야 합니다 (멀티미터와 비교). A0 는 GND 에 이어져 있어, 거꾸로 대면 A1 이 GND 보다 낮아져 센서가 상할 수 있어요.</li>
-                <li>전류 센서 검증: 코일 대신 100 Ω 저항을 션트(10 Ω)와 직렬로 건전지(1.5 V)에 연결하면 1.5 ÷ 110 ≈ 13.6 mA가 표시되어야 합니다.</li>
-                <li>자석을 코일에 넣었다 빼 보며 부호가 반대로 나오는지(렌츠 법칙) 확인합니다.</li>
+                <li>자석을 코일에서 멀리 둔 상태에서 <b>영점 보정</b>을 누름. 값이 0 근처에서 조금씩 변하면(잡음) 정상임.</li>
+                <li>전압 센서 검증: 1.5 V 건전지의 <b>−극을 A0</b>, <b>+극을 A1</b>에 대고 재는 범위를 ±2.048 V로 하면 약 <b>−1500 mV</b>가 표시되어야 함 (멀티미터와 비교). A0 는 GND 에 이어져 있어, 거꾸로 대면 A1 이 GND 보다 낮아져 센서가 상할 수 있음.</li>
+                <li>전류 센서 검증: 코일 대신 100 Ω 저항을 션트(10 Ω)와 직렬로 건전지(1.5 V)에 연결하면 1.5 ÷ 110 ≈ 13.6 mA가 표시되어야 함.</li>
+                <li>자석을 코일에 넣었다 빼 보며 부호가 반대로 나오는지(렌츠 법칙) 확인함.</li>
             </ol>
 
             <h3 data-subtab="측정" data-lesson-at="my-em-speed">④ 측정하기 (5. 데이터 단계에서)</h3>
             <ol>
-                <li>PC 크롬·엣지에서 <b>아두이노 연결 (USB)</b> 을 누르고 포트를 고릅니다. 센서가 없으면 <b>시뮬레이션</b>을 누릅니다.</li>
-                <li>코일 감은 수 N, 션트 저항 R, 재는 범위, 측정 시간을 실제 값에 맞게 넣습니다.</li>
-                <li>자석을 코일에서 멀리 두고 <b>영점 보정</b>을 먼저 누릅니다.</li>
-                <li><b>측정 시작</b>을 누른 뒤, 자석을 코일 속으로 떨어뜨리거나 밀어 넣었다 뺍니다. 측정 시간이 지나면 자동으로 멈춥니다.</li>
-                <li>그래프를 확인하고 <b>이 측정 저장</b>으로 이름을 붙여 저장합니다. 필요하면 CSV 로 내려받습니다.</li>
-                <li>자석 속도(느리게·빠르게), 떨어뜨리는 높이, 자석 방향(N극·S극), 코일 감은 수를 바꾸어 반복합니다.</li>
+                <li>PC 크롬·엣지에서 <b>아두이노 연결 (USB)</b> 을 누르고 포트를 고름. 센서가 없으면 <b>시뮬레이션</b>을 누름.</li>
+                <li>코일 감은 수 N, 션트 저항 R, 재는 범위, 측정 시간을 실제 값에 맞게 넣음.</li>
+                <li>자석을 코일에서 멀리 두고 <b>영점 보정</b>을 먼저 누름.</li>
+                <li><b>측정 시작</b>을 누른 뒤, 자석을 코일 속으로 떨어뜨리거나 밀어 넣었다 뺌. 측정 시간이 지나면 자동으로 멈춤.</li>
+                <li>그래프를 확인하고 <b>이 측정 저장</b>으로 이름을 붙여 저장함. 필요하면 CSV 로 내려받음.</li>
+                <li>자석 속도(느리게·빠르게), 떨어뜨리는 높이, 자석 방향(N극·S극), 코일 감은 수를 바꾸어 반복함.</li>
             </ol>
         </div>
     </section>
@@ -253,10 +253,10 @@
                 </label>
             </div>
             <div id="tabletWarn" class="warn" hidden>
-                📟 태블릿·폰은 아두이노와 USB 로 이을 수 없어요(웹 시리얼은 PC 크롬·엣지만). 같은 조 노트북이 잰 측정을 6. 결과에서 📥 불러와 보거나, 🧪 시뮬레이션에서 높이를 바꿔 재요.
+                📟 태블릿·폰은 아두이노와 USB 로 이을 수 없음(웹 시리얼은 PC 크롬·엣지만). 같은 조 노트북이 잰 측정을 6. 결과에서 📥 불러와 보거나, 🧪 시뮬레이션에서 높이를 바꿔 재기.
             </div>
             <div id="serialWarn" class="warn" hidden>
-                이 브라우저는 Web Serial을 지원하지 않습니다. 데스크톱 Chrome 또는 Edge를 사용하거나, 시뮬레이션 모드를 이용하세요.
+                이 브라우저는 Web Serial을 지원하지 않음. 데스크톱 Chrome 또는 Edge를 사용하거나, 시뮬레이션 모드를 이용하기.
             </div>
             <!-- 설정: 연결 단추 바로 아래 같은 카드에 (칸 이름이 있어 제목은 뺌) -->
             <div class="row em-set">
@@ -271,10 +271,10 @@
                     </select>
                 </label>
                 <label class="f">측정 시간 (s)<input type="number" id="duration" value="5" min="1" max="60"></label>
-                <button id="btnZero" class="secondary" disabled title="코일이 정지한 상태에서 눌러 영점을 맞춥니다">⚖ 영점 보정</button>
+                <button id="btnZero" class="secondary" disabled title="코일이 정지한 상태에서 눌러 영점을 맞춤">⚖ 영점 보정</button>
             </div>
             <p class="muted" style="margin-bottom:0">
-                전류 I = (션트 양단 전압) ÷ R. 영점 보정은 자석을 코일에서 멀리 둔 채 1초간 평균값을 0으로 맞춥니다.
+                전류 I = (션트 양단 전압) ÷ R. 영점 보정은 자석을 코일에서 멀리 둔 채 1초간 평균값을 0으로 맞춤.
             </p>
             <!-- 지금 값: 같은 카드 아래 한 줄 띠 -->
             <div class="em-now">
@@ -302,9 +302,9 @@
             <div class="muted legend">
                 <span style="color:#d63384">━ 전압(mV, 왼쪽 축)</span> &nbsp;
                 <span style="color:var(--c-primary)">━ 전류(mA, 오른쪽 축)</span> &nbsp;
-                측정 중에는 최근 구간이, 측정 후에는 전체가 표시됩니다.
+                측정 중에는 최근 구간이, 측정 후에는 전체가 표시됨.
             </div>
-            <p class="muted">측정이 끝나면 봉우리·넓이 계산과 저장한 측정 비교를 <b>6. 결과</b>에서 볼 수 있습니다.</p>
+            <p class="muted">측정이 끝나면 봉우리·넓이 계산과 저장한 측정 비교를 <b>6. 결과</b>에서 볼 수 있음.</p>
         </div>
     </section>
 
@@ -328,7 +328,7 @@
             </div>
             <div>
             <h3 data-lesson-at="em-table my-em-flux">분석 결과</h3>
-            <div class="result-grid" id="results"><div>측정을 완료하면 결과가 표시됩니다.</div></div>
+            <div class="result-grid" id="results"><div>측정을 완료하면 결과가 표시됨.</div></div>
             </div>
             </div>
         </div>
@@ -344,12 +344,12 @@
                 <tbody id="trials"></tbody>
             </table>
             </div>
-            <p class="muted" id="trialsEmpty">저장한 측정이 없습니다. 자석 속도, 코일 감은 수 등을 바꿔가며 저장하고 비교해 보세요.</p>
-            <p class="muted">📈 를 누르면 그 측정의 그래프를 '① 그래프 · 분석' 탭에서 봅니다.<span class="cs-hide-solo"> 파란 줄(📥)은 같은 조 다른 노트북에서 불러온 측정입니다.</span></p>
-            <p class="note cs-show-solo">수업 QR 로 들어오지 않아 선생님께 보내기는 없어요. CSV 로 저장하거나 인쇄(PDF)해서 선생님이 정한 방법으로 내세요.</p>
+            <p class="muted" id="trialsEmpty">저장한 측정이 없음. 자석 속도, 코일 감은 수 등을 바꿔가며 저장하고 비교해 보기.</p>
+            <p class="muted">📈 를 누르면 그 측정의 그래프를 '① 그래프 · 분석' 탭에서 봄.<span class="cs-hide-solo"> 파란 줄(📥)은 같은 조 다른 노트북에서 불러온 측정임.</span></p>
+            <p class="note cs-show-solo">수업 QR 로 들어오지 않아 선생님께 보내기는 없음. CSV 로 저장하거나 인쇄(PDF)해서 선생님이 정한 방법으로 내기.</p>
             <div class="row cs-hide-solo" style="margin-top:8px">
                 <button id="btnSend2" data-lesson-at="em-group" class="ok">📤 선생님께 보내기</button>
-                <span id="send2Status" class="muted">저장한 측정(요약·그래프)을 조 코드로 보냅니다. 조 코드는 5. 데이터의 '👥 조 공유'에서 정합니다.</span>
+                <span id="send2Status" class="muted">저장한 측정(요약·그래프)을 조 코드로 보냄. 조 코드는 5. 데이터의 '👥 조 공유'에서 정함.</span>
             </div>
         </div>
         </div>
@@ -368,16 +368,16 @@
                 <li>떨어뜨린 자석이 코일을 통과할 때 <b>두 번째 봉우리가 첫 번째보다 크고 좁은</b> 이유는?</li>
                 <li>코일 감은 수 N 을 두 배로 하면 최대 전압과 ΔΦ(= −∫ε dt ÷ N) 중 무엇이 두 배가 될까?</li>
                 <li>측정한 코일 단자 전압과 전류의 비 V/I 는 무엇과 같았는가? (션트 저항 R 과 코일 저항 r 중 어느 쪽인지 회로와 연결해 설명해 보자)</li>
-                <li>이 회로에서 '코일 단자 전압'은 기전력이 아니라 <b>단자 전압</b>(= 기전력 − 코일 저항 × I)이다. 진짜 기전력을 구하려면 무엇을 더 재야 할까? 코일 저항이 클 때 결과는 어떻게 달라지나?</li>
+                <li>이 회로에서 '코일 단자 전압'은 기전력이 아니라 <b>단자 전압</b>(= 기전력 − 코일 저항 × I)임. 진짜 기전력을 구하려면 무엇을 더 재야 할까? 코일 저항이 클 때 결과는 어떻게 달라지나?</li>
             </ol>
             <h3 data-subtab="점검 · 오차">점검 목록</h3>
             <ul class="check-list">
-                <li>측정 전에 자석을 멀리 두고 영점 보정을 했다.</li>
-                <li>N, R, 재는 범위가 실제 회로와 같게 입력되었다.</li>
-                <li>봉우리가 그래프 위·아래 끝에서 잘리지 않았다 (잘리면 재는 범위를 넓힌다).</li>
-                <li>들어갈 때와 나올 때 봉우리 부호가 반대로 나왔다.</li>
-                <li>속도·높이·N 을 바꾼 측정을 각각 저장해 6. 결과 표에서 비교했다.</li>
-                <li>∫ε dt 와 ΔΦ 의 단위(mV·s, µWb)를 확인했다.</li>
+                <li>측정 전에 자석을 멀리 두고 영점 보정을 함.</li>
+                <li>N, R, 재는 범위가 실제 회로와 같게 입력됨.</li>
+                <li>봉우리가 그래프 위·아래 끝에서 잘리지 않음 (잘리면 재는 범위를 넓힌다).</li>
+                <li>들어갈 때와 나올 때 봉우리 부호가 반대로 나옴.</li>
+                <li>속도·높이·N 을 바꾼 측정을 각각 저장해 6. 결과 표에서 비교함.</li>
+                <li>∫ε dt 와 ΔΦ 의 단위(mV·s, µWb)를 확인함.</li>
             </ul>
             <h3>오차의 원인 생각해 보기</h3>
             <ul>
@@ -478,7 +478,7 @@
     }
 
     async function connectSerial() {
-        if (!('serial' in navigator)) { window.LabKit.notice('이 브라우저는 USB 연결(웹 시리얼)을 할 수 없어요. PC 크롬 · 엣지를 쓰거나 시뮬레이션으로 해 보세요.', { kind: 'warn' }); return; }
+        if (!('serial' in navigator)) { window.LabKit.notice('이 브라우저는 USB 연결(웹 시리얼)을 할 수 없음. PC 크롬 · 엣지를 쓰거나 시뮬레이션으로 해 보기.', { kind: 'warn' }); return; }
         try {
             port = await navigator.serial.requestPort();
             await port.open({ baudRate: 115200 });
@@ -532,7 +532,7 @@
         demoDrops.push({ t1: now + 0.3, t2: now + 0.3 + 0.04 / ((v1 + v2) / 2), v1, v2 });
     }
     function startDemo() {
-        startSession('demo', '시뮬레이션 모드 — 높이를 고르고 ● 측정 시작을 누르면 1초 뒤 자석이 떨어져요');
+        startSession('demo', '시뮬레이션 모드 — 높이를 고르고 ● 측정 시작을 누르면 1초 뒤 자석이 떨어짐');
         $('demoHBox').hidden = false;
         demoDrops = [];
         const start = performance.now();
@@ -579,7 +579,7 @@
 
     // ---------- 영점 / 기록 ----------
     function zeroCalibrate() {
-        if (live.length < 5) { window.LabKit.notice('아직 들어온 값이 적어요. 1초쯤 뒤에 다시 눌러 주세요.', { kind: 'warn' }); return; }
+        if (live.length < 5) { window.LabKit.notice('아직 들어온 값이 적음. 1초쯤 뒤에 다시 누르기.', { kind: 'warn' }); return; }
         const tEnd = live[live.length - 1].t;
         const seg = live.filter(s => tEnd - s.t <= 1);
         offV = seg.reduce((a, s) => a + s.rawV, 0) / seg.length;
@@ -609,7 +609,7 @@
             showResults(lastResult);
             $('recWarn').innerHTML = checkHtml(lastResult).replace(' id="emCheck"', '');
         } else {
-            $('results').innerHTML = '<div>기록된 데이터가 없습니다.</div>';
+            $('results').innerHTML = '<div>기록된 데이터가 없음.</div>';
         }
     }
 
@@ -661,8 +661,8 @@
     }
     function checkHtml(r) {
         const w = [];
-        if (r.clip) w.push('⚠ 봉우리 꼭대기가 잘렸어요 — 5. 데이터의 <b>재는 범위(PGA)</b>를 넓혀(예: ±256 mV → ±512 mV) 다시 재요. 잘린 측정은 넓이가 작게 나와요.');
-        if (r.offset != null) w.push('⚖ 자석이 없을 때도 전압이 ' + (+r.offset).toFixed(2) + ' mV 예요 — 자석을 멀리 두고 <b>영점 보정</b>을 먼저 누른 뒤 다시 재요. 이 어긋남이 넓이에 계속 쌓여요.');
+        if (r.clip) w.push('⚠ 봉우리 꼭대기가 잘림 — 5. 데이터의 <b>재는 범위(PGA)</b>를 넓혀(예: ±256 mV → ±512 mV) 다시 재기. 잘린 측정은 넓이가 작게 나옴.');
+        if (r.offset != null) w.push('⚖ 자석이 없을 때도 전압이 ' + (+r.offset).toFixed(2) + ' mV 임 — 자석을 멀리 두고 <b>영점 보정</b>을 먼저 누른 뒤 다시 재기. 이 어긋남이 넓이에 계속 쌓임.');
         return w.length ? '<div class="warn" style="grid-column:1/-1" id="emCheck">' + w.join('<br>') + '</div>' : '';
     }
     function showResults(r) {
@@ -704,7 +704,7 @@
             pts = view.pts; tLo = pts[0].t; tHi = pts[pts.length - 1].t; marks = view.trial;
         } else if (mode === 'result') {
             if (!showRec) {
-                LabChart.draw(cv, { series: [], tools: false, empty: recording ? '측정 중…' : '5. 데이터에서 측정을 마치면 그래프가 나타납니다' });
+                LabChart.draw(cv, { series: [], tools: false, empty: recording ? '측정 중…' : '5. 데이터에서 측정을 마치면 그래프가 나타남' });
                 return;
             }
             pts = rec; tLo = rec[0].t; tHi = rec[rec.length - 1].t;
@@ -770,7 +770,7 @@
         const t = findTrial(key);
         $('viewTitle').textContent = t ? `측정 그래프: ${t.from ? '📥 ' + t.from + ' · ' : ''}${t.name}` : '마지막 측정 그래프';
         $('viewNote').hidden = !t;
-        $('viewNote').textContent = t ? '저장한 측정은 그래프를 600점 안으로 줄여 보관합니다(봉우리는 그대로). 아래 분석 결과는 그 측정의 값입니다.' : '';
+        $('viewNote').textContent = t ? '저장한 측정은 그래프를 600점 안으로 줄여 보관함(봉우리는 그대로). 아래 분석 결과는 그 측정의 값임.' : '';
         if (t) {
             const pts = ES.wavePoints(t.wave);
             const total = pts.length > 1 ? pts[pts.length - 1].t - pts[0].t : null;
@@ -829,7 +829,7 @@
                     const gone = trials.splice(idx, 1)[0]; persistTrials();
                     if (viewKey === key) showView(null); else renderTrials();
                     if (share) share.stepChanged();
-                    window.LabKit.notice("'" + gone.name + "' 측정을 지웠어요", { undo: () => {
+                    window.LabKit.notice("'" + gone.name + "' 측정을 지움", { undo: () => {
                         trials.splice(Math.min(idx, trials.length), 0, gone); persistTrials(); renderTrials();
                         if (share) share.stepChanged();
                     } });
@@ -855,8 +855,8 @@
         persistTrials(); renderTrials();
         if (share) share.stepChanged();
         $('recInfo').textContent = `'${name || `측정 ${trials.length}`}' 저장함 · 6. 결과의 비교 표에 추가됨` +
-            (share && share.group() ? ' · 📤 선생님께 보내기를 누르면 조원과 나눕니다' : '') +
-            (/^측정 \d+$/.test(String(name || '').trim()) || !name ? ' · 💡 이름에 바꾼 값(예: 15cm-1)을 적으면 결과 표에서 견주기 쉬워요' : '');
+            (share && share.group() ? ' · 📤 선생님께 보내기를 누르면 조원과 나눔' : '') +
+            (/^측정 \d+$/.test(String(name || '').trim()) || !name ? ' · 💡 이름에 바꾼 값(예: 15cm-1)을 적으면 결과 표에서 견주기 쉬움' : '');
     }
 
     function downloadCsv() {
@@ -913,7 +913,7 @@
                     const key = 'f:' + f.name;
                     ext[key] = { name: f.name.replace(/\.csv$/i, ''), from: '파일 ' + f.name, N: a.N, maxV: a.maxV, minV: a.minV, tMax: a.tMax, tMin: a.tMin,
                                  order: a.order, maxAbsI: a.maxAbsI, integral: a.integral, dPhi: a.dPhi, samples: r.rec.length, wave: ES.downsample(r.rec) };
-                    msgs.push('✅ ' + esc(f.name) + ': 샘플 ' + r.rec.length + '개를 6. 결과 비교 표에 넣었습니다 (지금 입력한 N = ' + a.N + ' 으로 ΔΦ 계산).');
+                    msgs.push('✅ ' + esc(f.name) + ': 샘플 ' + r.rec.length + '개를 6. 결과 비교 표에 넣음 (지금 입력한 N = ' + a.N + ' 으로 ΔΦ 계산).');
                 }
                 persistExt(); renderTrials();
                 return { html: msgs.join('<br>'), error: msgs.some(m => m.startsWith('⚠')) };
@@ -929,7 +929,7 @@
         // 📝 보고서 쓰기 · AI 피드백 + 4. 과정의 변인 카드
         report: {
             vars: { vars: [{ key: 'speed', name: '자석을 움직이는 빠르기' }, { key: 'turns', name: '코일 감은 수' }, { key: 'magnet', name: '자석 (같은 자석·같은 극)' }, { key: 'path', name: '자석이 지나는 길 (코일 가운데)' }],
-                choose: ['speed', 'turns'], chooseNote: '코일 감은 수는 감은 수가 다른 코일이 두 개 있는 조만', measure: '코일 전압 봉우리 크기', predictQ: '— {var}을(를) 늘리면 코일 전압 봉우리는?',
+                choose: ['speed', 'turns'], chooseNote: '코일 감은 수는 코일이 두 개일 때만', measure: '코일 전압 봉우리 크기', predictQ: '— {var}을(를) 늘리면 코일 전압 봉우리는?',
                 predict: [{ key: 'up', label: '커진다' }, { key: 'down', label: '작아진다' }, { key: 'same', label: '거의 같다' }, { key: 'unknown', label: '잘 모르겠다' }] },
             contextFrom: '#results, #trials'
         }
@@ -937,9 +937,9 @@
     share = lab.share || null;
     if (share) share.stepChanged();
     $('btnSend2').addEventListener('click', () => {
-        if (!share) { $('send2Status').textContent = '조 공유를 불러오지 못했습니다. ⬇ CSV 저장 파일로 내세요.'; return; }
-        if (!share.group()) { $('send2Status').textContent = "먼저 5. 데이터의 '👥 조 공유'에서 조 코드를 정하세요."; return; }
-        if (!trials.length) { $('send2Status').textContent = '저장한 측정이 없습니다. 5. 데이터에서 측정한 뒤 💾 이 측정 저장을 누르세요.'; return; }
+        if (!share) { $('send2Status').textContent = '조 공유를 불러오지 못함. ⬇ CSV 저장 파일로 내기.'; return; }
+        if (!share.group()) { $('send2Status').textContent = "먼저 5. 데이터의 '👥 조 공유'에서 조 코드를 정하기."; return; }
+        if (!trials.length) { $('send2Status').textContent = '저장한 측정이 없음. 5. 데이터에서 측정한 뒤 💾 이 측정 저장을 누르기.'; return; }
         share.send('#send2Status');
     });
     // 같은 브라우저의 다른 창에서 받은 값이 바뀌면 따라간다

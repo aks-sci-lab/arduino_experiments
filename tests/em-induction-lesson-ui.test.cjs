@@ -108,7 +108,7 @@ test('전자기 유도 수업: 발표 보기 설명 장 → 응답 모음 → �
             await P.page.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 15000 });
             assert.match(await P.page.textContent('.cs-resp-q'), /바늘/);
             await P.page.click('.cs-resp-choices button[data-ch="' + ch + '"]');
-            await P.page.waitForFunction(() => /보냈어요/.test(document.querySelector('.cs-resp').textContent));
+            await P.page.waitForFunction(() => /보냄/.test(document.querySelector('.cs-resp').textContent));
         }
         await T.page.waitForFunction(() => [...document.querySelectorAll('#pSlides .ls-choices .ls-cnt')].map(e => e.textContent).join() === '1,1,0', null, { timeout: 15000 });
         assert.equal(await T.page.locator('#pSlides .ls-choices li.ok').count(), 0, '풀이 전 정답 없음');
@@ -177,7 +177,7 @@ test('전자기 유도 가상 수업 뒤: |ΔΦ₊|·|ΔΦ₋| 칸 · 잘림·�
         await run(5);
         assert.equal(await p.$('#emCheck'), null, '깨끗한 측정은 안내 없음');
         await run(45);                         // 기본 ±256 mV → 잘림
-        assert.match(await p.textContent('#emCheck'), /잘렸어요/);
+        assert.match(await p.textContent('#emCheck'), /잘림/);
         await run(45, { pga: '3' });           // ±1.024 V
         assert.equal(await p.$('#emCheck'), null);
         await p.click('#btnDisconnect'); await p.click('#btnDemo'); await p.waitForTimeout(300);

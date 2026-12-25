@@ -211,8 +211,8 @@ async function main() {
     const a = process.argv.slice(2), val = (k, d) => (a.includes(k) ? a[a.indexOf(k) + 1] : d);
     const flags = new Set(['--lay', '--size', '--shots', '--min', '--json', '--scale', '--repo']), exps = a.filter((x, i) => !x.startsWith('--') && !flags.has(a[i - 1]));
     const lay = val('--lay', 'side'), lays = lay === 'both' ? ['side', 'solo'] : [lay], size = val('--size', '1920x1080').split('x').map(Number), min = a.includes('--min') ? Number(val('--min')) : null;
-    if (lays.some(l => !LAYS[l]) || size.length !== 2 || size.some(n => !(n > 0))) { console.error('쓰는 법은 파일 맨 위 설명을 보세요.'); process.exit(2); }
-    if (a.includes('--repo')) { REPO = path.resolve(val('--repo')); if (!fs.existsSync(path.join(REPO, 'js/lesson-slides.js'))) { console.error('저장소 폴더가 아니에요: ' + REPO); process.exit(2); } }
+    if (lays.some(l => !LAYS[l]) || size.length !== 2 || size.some(n => !(n > 0))) { console.error('쓰는 법은 파일 맨 위 설명을 보기.'); process.exit(2); }
+    if (a.includes('--repo')) { REPO = path.resolve(val('--repo')); if (!fs.existsSync(path.join(REPO, 'js/lesson-slides.js'))) { console.error('저장소 폴더가 아님: ' + REPO); process.exit(2); } }
     const { chromium } = require('playwright'), browser = await chromium.launch(), all = [];
     let bad = 0;
     try {

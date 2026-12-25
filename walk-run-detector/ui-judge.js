@@ -20,7 +20,7 @@ function warn(msg) {
 const setStatus = msg => { $('status').textContent = msg; };
 
 async function startJudge(source) {
-  if (state.mode === 'record') return warn('데이터 기록 중에는 판정을 시작할 수 없습니다.');
+  if (state.mode === 'record') return warn('데이터 기록 중에는 판정을 시작할 수 없음.');
   $('sensor-warning').hidden = true;
   live.buf = [];
   live.windows = [];
@@ -93,7 +93,7 @@ function renderVerdict(r) {
   if (!r) {
     v.dataset.state = 'idle';
     $('verdict-label').textContent = '—';
-    $('verdict-reason').textContent = '측정을 시작하면 최근 4초 데이터를 학습된 모델로 판정합니다.';
+    $('verdict-reason').textContent = '측정을 시작하면 최근 4초 데이터를 학습된 모델로 판정함.';
     for (const id of ids) $(id).textContent = '—';
     return;
   }
@@ -102,11 +102,11 @@ function renderVerdict(r) {
   if (r.label === 'idle') {
     v.dataset.state = 'still';
     $('verdict-label').textContent = '움직임 없음';
-    $('verdict-reason').textContent = `움직임(표준편차)이 거의 없어 분류하지 않았습니다 (σ ${f.std.toFixed(2)} < 0.5)`;
+    $('verdict-reason').textContent = `움직임(표준편차)이 거의 없어 분류하지 않음 (σ ${f.std.toFixed(2)} < 0.5)`;
   } else if (r.label === 'none') {
     v.dataset.state = 'idle';
     $('verdict-label').textContent = '모델 없음';
-    $('verdict-reason').textContent = `🧪 데이터 탭에서 기록을 모으고 🧠 학습 탭에서 모델을 학습하세요 · ${detail}`;
+    $('verdict-reason').textContent = `🧪 데이터 탭에서 기록을 모으고 🧠 학습 탭에서 모델을 학습하기 · ${detail}`;
   } else {
     v.dataset.state = 'label';
     setCustomColor(v, r.label);
@@ -157,7 +157,7 @@ function renderModelLine() {
   const m = state.model;
   if (!m) {
     box.className = 'model-line empty';
-    box.textContent = '⚠ 학습된 모델이 없습니다. 🧪 데이터 탭에서 기록을 모으고 🧠 학습 탭에서 학습하세요.';
+    box.textContent = '⚠ 학습된 모델이 없음. 🧪 데이터 탭에서 기록을 모으고 🧠 학습 탭에서 학습하기.';
   } else {
     const t = m.metrics?.test;
     box.className = 'model-line';

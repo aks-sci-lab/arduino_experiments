@@ -700,7 +700,7 @@
         a.id = 'labEditFab'; a.className = 'lab-edit-fab';
         a.href = location.pathname + (q ? q + '&' : '?') + 'pedit=1' + location.hash;
         a.setAttribute('aria-label', '이 페이지 글 고치기 (선생님만)');
-        a.title = '이 페이지 글 고치기 (로그인한 선생님만 보여요)';
+        a.title = '이 페이지 글 고치기 (로그인한 선생님만 보임)';
         a.textContent = '✏️ 편집';
         document.body.appendChild(a);
     }

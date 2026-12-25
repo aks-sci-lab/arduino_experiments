@@ -49,12 +49,12 @@ export function observe(ids) {
 // 반환: 오류 메시지 또는 null
 export function validateNewLabel(raw) {
   const name = raw.trim();
-  if (!name) return '라벨 이름을 입력하세요.';
-  if (name.length > MAX_NAME_LEN) return `라벨 이름은 ${MAX_NAME_LEN}자 이하로 쓰세요.`;
-  if (/[,/\\"<>]/.test(name)) return '라벨 이름에 , / \\ " < > 는 쓸 수 없습니다.';
-  if (labelIds().length >= MAX_LABELS) return `라벨은 최대 ${MAX_LABELS}개까지 만들 수 있습니다.`;
+  if (!name) return '라벨 이름을 입력하기.';
+  if (name.length > MAX_NAME_LEN) return `라벨 이름은 ${MAX_NAME_LEN}자 이하로 쓰기.`;
+  if (/[,/\\"<>]/.test(name)) return '라벨 이름에 , / \\ " < > 는 쓸 수 없음.';
+  if (labelIds().length >= MAX_LABELS) return `라벨은 최대 ${MAX_LABELS}개까지 만들 수 있음.`;
   const taken = labelIds().some(id => id === name || labelName(id) === name);
-  if (taken) return '이미 있는 라벨입니다.';
+  if (taken) return '이미 있는 라벨임.';
   return null;
 }
 

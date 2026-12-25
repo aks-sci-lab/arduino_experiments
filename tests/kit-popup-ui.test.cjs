@@ -48,7 +48,7 @@ for (const dev of Object.keys(K.DEVICES)) {
         try {
             // ① 고르기
             await page.evaluate(() => { window.__r = LabKit.pick('저장한 회차 더 보기', [
-                { label: '연습 회차 하나 넣기', value: 'practice' }, { label: 'CSV 파일 불러오기', detail: '전에 내려받은 파일을 다시 열어요', value: 'in' },
+                { label: '연습 회차 하나 넣기', value: 'practice' }, { label: 'CSV 파일 불러오기', detail: '전에 내려받은 파일을 다시 열기', value: 'in' },
                 { label: 'CSV 파일로 내려받기', value: 'out' }, { label: '회차 모두 지우기', value: 'clear', danger: true }], { value: 'in' }); });
             await K.shown(page); await K.frames(page);
             let m = await measure(page);
@@ -67,7 +67,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             assert.equal(await page.evaluate(() => document.documentElement.classList.contains('kit-open')), false, '닫으면 뒤 화면이 다시 움직임');
 
             // ② 확인 (지우기)
-            await page.evaluate(() => { window.__r = LabKit.confirm('3회차를 지울까요?', { text: '지운 회차는 선생님 화면에서도 사라져요.', ok: '지우기', danger: true }); });
+            await page.evaluate(() => { window.__r = LabKit.confirm('3회차를 지울까요?', { text: '지운 회차는 선생님 화면에서도 사라짐.', ok: '지우기', danger: true }); });
             await K.shown(page); await K.frames(page);
             m = await measure(page);
             assert.ok(m.minBtn >= 48 && m.inside && placed(m, dev) && m.hOver === 0, JSON.stringify(m));
@@ -77,7 +77,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             await K.gone(page);
 
             // ③ 입력
-            await page.evaluate(() => { window.__r = LabKit.ask('팀 이름을 정해요', { text: '여섯 글자 안으로 써요.', value: '번개', maxLength: 6, placeholder: '예: 별똥별' }); });
+            await page.evaluate(() => { window.__r = LabKit.ask('팀 이름을 정하기', { text: '여섯 글자 안으로 쓰기.', value: '번개', maxLength: 6, placeholder: '예: 별똥별' }); });
             await K.shown(page); await K.frames(page);
             m = await measure(page);
             assert.ok(m.minBtn >= 48 && m.inside && m.hOver === 0, JSON.stringify(m));
@@ -88,7 +88,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             await K.gone(page);
 
             // ④ 긴 목록: 화면의 86 % 까지만 커지고 안에서 스크롤
-            await page.evaluate(() => { window.__r = LabKit.pick('조를 골라요', Array.from({ length: 40 }, (x, i) => ({ label: (i + 1) + '조', value: i + 1 }))); });
+            await page.evaluate(() => { window.__r = LabKit.pick('조를 고르기', Array.from({ length: 40 }, (x, i) => ({ label: (i + 1) + '조', value: i + 1 }))); });
             await K.shown(page); await K.frames(page);
             m = await measure(page);
             assert.ok(m.h <= m.vh * 0.86 + 1 && m.top >= 0 && m.bottom <= m.vh + 1, '화면의 86 % 안: ' + m.h + ' / ' + m.vh);
@@ -99,7 +99,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             await K.gone(page);
 
             // ⑤ 알림 (되돌리기)
-            await page.evaluate(() => { window.__u = 0; window.__n = LabKit.notice('3회차를 지웠어요', { undo: () => { window.__u++; }, ms: 0 }); });
+            await page.evaluate(() => { window.__u = 0; window.__n = LabKit.notice('3회차를 지움', { undo: () => { window.__u++; }, ms: 0 }); });
             await page.waitForSelector('.kit-notice'); await K.still(page);
             const n = await page.evaluate(() => {
                 const d = document.documentElement, e = document.querySelector('.kit-notice'), r = e.getBoundingClientRect(), b = e.querySelector('button').getBoundingClientRect();
@@ -123,7 +123,7 @@ for (const dev of Object.keys(K.DEVICES)) {
 test('확인: 예 · 아니오 · Esc · 바깥 누르기, 초점이 돌아옴, dismiss: false 는 단추로만', { skip: SKIP, timeout: 120000 }, async () => {
     const { ctx, page, errors } = await K.openKit(browser, 'laptop');
     try {
-        const open = (o) => page.evaluate(opt => { document.getElementById('opener').focus(); window.__r = LabKit.confirm('보낼까요?', opt); }, o || {});
+        const open = (o) => page.evaluate(opt => { document.getElementById('opener').focus(); window.__r = LabKit.confirm('보낼까?', opt); }, o || {});
         const result = () => page.evaluate(() => window.__r);
         await open(); await K.shown(page);
         assert.equal(await active(page), '확인', '처음 초점은 하는 단추');
@@ -165,10 +165,10 @@ test('확인: 예 · 아니오 · Esc · 바깥 누르기, 초점이 돌아옴, 
         await K.gone(page);
 
         // 알려 주기
-        await page.evaluate(() => { window.__r = LabKit.info('센서를 찾지 못했어요', { text: '전원을 켜고 다시 눌러 주세요.' }).then(() => 'read'); });
+        await page.evaluate(() => { window.__r = LabKit.info('센서를 찾지 못함', { text: '전원을 켜고 다시 누르기.' }).then(() => 'read'); });
         await K.shown(page);
-        assert.deepEqual(await page.$$eval('.kit-btn', bs => bs.map(b => b.textContent)), ['알겠어요']);
-        assert.equal(await page.textContent('.kit-text'), '전원을 켜고 다시 눌러 주세요.');
+        assert.deepEqual(await page.$$eval('.kit-btn', bs => bs.map(b => b.textContent)), ['알겠음']);
+        assert.equal(await page.textContent('.kit-text'), '전원을 켜고 다시 누르기.');
         await page.click('.kit-btn');
         assert.equal(await result(), 'read');
         await K.gone(page);
@@ -180,7 +180,7 @@ test('고르기: 지금 값 표시 · 못 고르는 줄 · Tab 이 팝업 안에
     const { ctx, page, errors } = await K.openKit(browser, 'laptop');
     try {
         await page.evaluate(() => { document.getElementById('opener').focus(); window.__r = LabKit.pick('물의 양', [
-            { label: '없음', value: 0 }, { label: '10 mL', value: 10 }, { label: '20 mL', value: 20, detail: '예비 실험 값' }, { label: '30 mL', value: 30, disabled: true }], { value: 20, text: '하나만 바꿔요.' }); });
+            { label: '없음', value: 0 }, { label: '10 mL', value: 10 }, { label: '20 mL', value: 20, detail: '예비 실험 값' }, { label: '30 mL', value: 30, disabled: true }], { value: 20, text: '하나만 바꿈.' }); });
         await K.shown(page);
         assert.equal(await page.getAttribute('.kit-item.is-on', 'aria-current'), 'true');
         assert.match(await active(page), /^20 mL/, '지금 값에 초점');
@@ -210,13 +210,13 @@ test('고르기: 지금 값 표시 · 못 고르는 줄 · Tab 이 팝업 안에
 test('입력: 처음 글 · Enter · 고칠 점 보이기 · 빈칸 · 그만두기', { skip: SKIP, timeout: 120000 }, async () => {
     const { ctx, page, errors } = await K.openKit(browser, 'laptop');
     try {
-        await page.evaluate(() => { window.__r = LabKit.ask('팀 이름', { value: '번개', maxLength: 6, check: v => (v === '번개' ? '이미 있는 이름이에요' : '') }); });
+        await page.evaluate(() => { window.__r = LabKit.ask('팀 이름', { value: '번개', maxLength: 6, check: v => (v === '번개' ? '이미 있는 이름임' : '') }); });
         await K.shown(page);
         assert.equal(await page.evaluate(() => document.activeElement.className), 'kit-input', '입력칸에 초점');
         assert.equal(await page.inputValue('.kit-input'), '번개');
         assert.equal(await page.evaluate(() => { const i = document.querySelector('.kit-input'); return i.selectionEnd - i.selectionStart; }), 2, '처음 글이 골라져 있어 바로 덮어씀');
         await page.keyboard.press('Enter');
-        assert.equal(await page.textContent('.kit-error'), '이미 있는 이름이에요');
+        assert.equal(await page.textContent('.kit-error'), '이미 있는 이름임');
         assert.deepEqual(await page.evaluate(() => [document.querySelector('.kit-input').getAttribute('aria-invalid'), document.querySelector('.kit-error').getAttribute('role'), LabKit.isOpen()]), ['true', 'alert', true]);
         await page.fill('.kit-input', '  별똥별123456  ');
         assert.equal(await page.textContent('.kit-error'), '', '고치기 시작하면 고칠 점이 사라짐');
@@ -246,14 +246,14 @@ test('입력: 처음 글 · Enter · 고칠 점 보이기 · 빈칸 · 그만두
 test('알림: 잠깐 보였다 사라짐 · 되돌리기 한 번만 · 되돌리기 알림은 하나만 · 누르면 닫힘 · 셋까지 · 코드에서 닫기', { skip: SKIP, timeout: 120000 }, async () => {
     const { ctx, page, errors } = await K.openKit(browser, 'laptop');
     try {
-        await page.evaluate(() => { LabKit.notice('보냈어요', { ms: 250 }); });
+        await page.evaluate(() => { LabKit.notice('보냄', { ms: 250 }); });
         await page.waitForSelector('.kit-notice');
-        assert.equal(await page.textContent('.kit-notice'), '보냈어요');
+        assert.equal(await page.textContent('.kit-notice'), '보냄');
         assert.equal(await page.$('.kit-notice button'), null, '되돌릴 것이 없으면 단추 없음');
         await page.waitForFunction(() => !document.querySelector('.kit-notice'));
 
         // 되돌리기: 두 번 눌러도 한 번만
-        await page.evaluate(() => { window.__u = 0; LabKit.notice('2회차를 지웠어요', { undo: () => { window.__u++; }, undoLabel: '되살리기', ms: 0 }); });
+        await page.evaluate(() => { window.__u = 0; LabKit.notice('2회차를 지움', { undo: () => { window.__u++; }, undoLabel: '되살리기', ms: 0 }); });
         await page.waitForSelector('.kit-notice button');
         assert.equal(await page.textContent('.kit-notice button'), '되살리기');
         await page.evaluate(() => { const b = document.querySelector('.kit-notice button'); b.click(); b.click(); });
@@ -261,17 +261,17 @@ test('알림: 잠깐 보였다 사라짐 · 되돌리기 한 번만 · 되돌리
         await page.waitForFunction(() => !document.querySelector('.kit-notice'));
 
         // 되돌리기가 있는 알림은 가장 새 것 하나만 (앞의 것은 닫힘 — 옛 되돌리기를 누르면 그 뒤에 한 일을 무시하고 옛 모습이 됨). 다른 알림은 그대로
-        await page.evaluate(() => { window.__u = []; LabKit.notice('보냈어요', { ms: 0 }); ['하나', '둘', '셋'].forEach(t => LabKit.notice(t + '를 옮겼어요', { undo: () => { window.__u.push(t); }, ms: 0 })); });
+        await page.evaluate(() => { window.__u = []; LabKit.notice('보냄', { ms: 0 }); ['하나', '둘', '셋'].forEach(t => LabKit.notice(t + '를 옮김', { undo: () => { window.__u.push(t); }, ms: 0 })); });
         await page.waitForFunction(() => document.querySelectorAll('.kit-notice:not(.closing)').length === 2);
-        assert.deepEqual(await page.$$eval('.kit-notice:not(.closing)', es => es.map(e => e.querySelector('span').textContent)), ['보냈어요', '셋를 옮겼어요']);
+        assert.deepEqual(await page.$$eval('.kit-notice:not(.closing)', es => es.map(e => e.querySelector('span').textContent)), ['보냄', '셋를 옮김']);
         await page.click('.kit-notice:not(.closing) button');
         assert.deepEqual(await page.evaluate(() => window.__u), ['셋']);
         // 알림(단추 밖)을 누르면 바로 닫힘 — 밑에 가려진 단추를 누르려고 기다리지 않게. 되돌리기는 불리지 않음
-        await page.evaluate(() => { LabKit.notice('넷을 옮겼어요', { undo: () => { window.__u.push('넷'); }, ms: 0 }); });
+        await page.evaluate(() => { LabKit.notice('넷을 옮김', { undo: () => { window.__u.push('넷'); }, ms: 0 }); });
         await page.waitForFunction(() => document.querySelectorAll('.kit-notice:not(.closing)').length === 2);
-        await page.click('.kit-notice:not(.closing) >> text=넷을 옮겼어요');
+        await page.click('.kit-notice:not(.closing) >> text=넷을 옮김');
         await page.waitForFunction(() => document.querySelectorAll('.kit-notice:not(.closing)').length === 1);
-        await page.click('.kit-notice:not(.closing) >> text=보냈어요');
+        await page.click('.kit-notice:not(.closing) >> text=보냄');
         await page.waitForFunction(() => !document.querySelector('.kit-notice'));
         assert.deepEqual(await page.evaluate(() => window.__u), ['셋'], '알림을 눌러 닫을 때 되돌리기는 불리지 않음');
 
@@ -284,7 +284,7 @@ test('알림: 잠깐 보였다 사라짐 · 되돌리기 한 번만 · 되돌리
         await page.waitForFunction(() => !document.querySelector('.kit-notice'));
 
         // 팝업이 떠 있어도 알림은 그 위에 보임
-        await page.evaluate(() => { window.__r = LabKit.confirm('보낼까요?'); LabKit.notice('저장했어요', { ms: 0 }); });
+        await page.evaluate(() => { window.__r = LabKit.confirm('보낼까?'); LabKit.notice('저장함', { ms: 0 }); });
         await K.shown(page);
         assert.ok(await page.evaluate(() => Number(getComputedStyle(document.querySelector('.kit-notices')).zIndex) > Number(getComputedStyle(document.querySelector('.kit-layer')).zIndex)));
         await page.evaluate(() => LabKit.closeAll());
@@ -355,7 +355,7 @@ test('글은 글 그대로 보임 (HTML 로 읽지 않음) · 팝업이 겹치�
 test('움직임 줄이기 설정이면 닫자마자 사라짐', { skip: SKIP, timeout: 60000 }, async () => {
     const { ctx, page, errors } = await K.openKit(browser, 'laptop', { reducedMotion: true });
     try {
-        const left = await page.evaluate(() => { LabKit.confirm('보낼까요?').close(true); const n = LabKit.notice('저장했어요'); n.close(); return document.querySelectorAll('.kit-layer, .kit-notice').length; });
+        const left = await page.evaluate(() => { LabKit.confirm('보낼까?').close(true); const n = LabKit.notice('저장함'); n.close(); return document.querySelectorAll('.kit-layer, .kit-notice').length; });
         assert.equal(left, 0);
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
@@ -435,7 +435,7 @@ test('팝업이 떠 있는 동안 알림은 화면 위쪽: 팝업의 줄 · 단�
             // 되돌리기 알림이 떠 있는 채로 고르기 팝업을 엶 (카드를 옮기고 곧바로 다음 카드를 누른 때)
             await page.evaluate(() => {
                 window.__undone = 0;
-                LabKit.notice('물의 온도 카드를 옮겼어요', { undo: () => { window.__undone++; } }); LabKit.notice('보냈어요', { ms: 0 }); LabKit.notice('인터넷이 끊겼어요', { kind: 'warn', ms: 0 });
+                LabKit.notice('물의 온도 카드를 옮김', { undo: () => { window.__undone++; } }); LabKit.notice('보냄', { ms: 0 }); LabKit.notice('인터넷이 끊김', { kind: 'warn', ms: 0 });
             });
             await page.waitForFunction(() => document.querySelectorAll('.kit-notice').length === 3);
             const where = () => page.evaluate(() => {
@@ -444,7 +444,7 @@ test('팝업이 떠 있는 동안 알림은 화면 위쪽: 팝업의 줄 · 단�
             });
             const n0 = await where();
             assert.ok(n0.bottom > n0.vh - 40 && n0.bottom <= n0.vh, dev + ' 팝업이 없으면 아래: ' + JSON.stringify(n0));
-            page.evaluate(() => LabKit.pick('어디로 옮길까요?', ['변인 카드 모음', '바꿀 것', '같게 둘 것', '위로 한 칸', '아래로 한 칸'])).catch(() => { });
+            page.evaluate(() => LabKit.pick('어디로 옮길까?', ['변인 카드 모음', '바꿀 것', '같게 둘 것', '위로 한 칸', '아래로 한 칸'])).catch(() => { });
             await K.shown(page);
             const n1 = await where();
             assert.ok(n1.top >= 8 && n1.top < 40, dev + ' 팝업이 뜨면 위쪽: ' + JSON.stringify(n1));
@@ -470,7 +470,7 @@ test('크게 보기(Alt+B, 화면 1.35배)에서도 화면을 덮고 제자리�
     for (const dev of ['board', 'tablet']) {
         const { ctx, page, errors } = await K.openKit(browser, dev);
         try {
-            await page.evaluate(() => { document.documentElement.classList.add('big-view'); window.__r = LabKit.confirm('3회차를 지울까요?', { ok: '지우기', danger: true }); LabKit.notice('저장했어요', { ms: 0 }); });
+            await page.evaluate(() => { document.documentElement.classList.add('big-view'); window.__r = LabKit.confirm('3회차를 지울까요?', { ok: '지우기', danger: true }); LabKit.notice('저장함', { ms: 0 }); });
             await K.shown(page);
             const m = await measure(page);
             assert.ok(Math.abs(m.layer[2] - m.vw) <= 2 && Math.abs(m.layer[3] - m.vh) <= 2 && m.layer[0] === 0 && m.layer[1] === 0, dev + ' 바탕이 화면 전체: ' + m.layer + ' / ' + m.vw + '×' + m.vh);
@@ -508,12 +508,12 @@ test('뒤로 가기: 팝업만 닫히고 페이지는 그대로 · 겹친 팝업
 
         // ② 단추 · Esc 로 닫으면 막이 칸을 되물림 (뒤로 가기를 한 번 더 눌러야 하는 일이 없게)
         const len = await page.evaluate(() => history.length);
-        await page.evaluate(() => { window.__r = LabKit.confirm('보낼까요?'); });
+        await page.evaluate(() => { window.__r = LabKit.confirm('보낼까?'); });
         await K.shown(page);
         await page.click('.kit-btn.primary'); await K.gone(page);
         await settled(false);
         assert.equal(await page.evaluate(() => window.__r), true);
-        await page.evaluate(() => { window.__r = LabKit.info('알려 드려요'); });
+        await page.evaluate(() => { window.__r = LabKit.info('알려 드림'); });
         await K.shown(page);
         await page.keyboard.press('Escape'); await K.gone(page);
         await settled(false);
@@ -531,17 +531,17 @@ test('뒤로 가기: 팝업만 닫히고 페이지는 그대로 · 겹친 팝업
         assert.deepEqual([await page.evaluate(() => window.__a), page.url(), await page.evaluate(() => window.__mark)], [null, url, '그대로']);
 
         // ④ 닫자마자 다른 팝업을 띄워도(더 보기 → 확인) 뒤로 가기가 새 팝업을 닫음
-        await page.evaluate(() => { window.__r = 'x'; LabKit.pick('더 보기', ['모두 지우기']).then(() => { window.__r = LabKit.confirm('모두 지울까요?', { danger: true }); }); });
+        await page.evaluate(() => { window.__r = 'x'; LabKit.pick('더 보기', ['모두 지우기']).then(() => { window.__r = LabKit.confirm('모두 지울까?', { danger: true }); }); });
         await K.shown(page);
         await page.click('.kit-item');
-        await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return t && t.textContent === '모두 지울까요?'; });
+        await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return t && t.textContent === '모두 지울까?'; });
         await settled(true);
         await back(); await K.gone(page);
         assert.deepEqual([await page.evaluate(() => window.__r), page.url(), await page.evaluate(() => window.__mark)], [false, url, '그대로']);
         await settled(false);
 
         // ⑤ 단추로만 닫는 팝업(dismiss: false)은 뒤로 가기로 닫히지 않음
-        await page.evaluate(() => { window.__r = LabKit.confirm('꼭 골라요', { dismiss: false }); });
+        await page.evaluate(() => { window.__r = LabKit.confirm('꼭 고르기', { dismiss: false }); });
         await K.shown(page);
         await back();
         await settled(false);

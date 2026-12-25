@@ -9,7 +9,7 @@ description: 선생님이 🔍 수업 흐름 점검 화면에서 전자칠판·�
 
 ## 1. 연결 (처음 한 번, 180일마다)
 
-`node tools/flow-notes.cjs list` 가 '연결되지 않았어요'라고 하면:
+`node tools/flow-notes.cjs list` 가 '연결되지 않음'라고 하면:
 
 1. `node tools/flow-notes.cjs connect` → 6자리 번호가 나온다.
 2. 번호를 선생님께 알린다: "사이트의 🔍 수업 흐름 점검 → 📋 코멘트 → 💻 PC 연결에 ○○○○○○ 를 넣어 주세요 (10분 안)". 여기서 멈추고 답을 기다린다.

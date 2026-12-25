@@ -50,7 +50,7 @@ test('교사: 실험 카드 팝업 → 새 수업 만들기(입력 팝업 → QR
         // ---- 노트북(1366×768): 메인 실험 카드 → 팝업 ----
         const L = await ctx({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: SHOTS ? 2 : 1 }, 'L', teacher);
         await L.goto(ROOT + 'index.html');
-        assert.match(await L.textContent('#labsLead'), /실험을 누르면 새 수업을 만들거나 바로 들어가요/);
+        assert.match(await L.textContent('#labsLead'), /실험을 누르면 새 수업을 만들거나 바로 들어감/);
         await L.click('a.pick-card[href="projects/planck-led.html"]');
         await L.waitForSelector('#expSheet:not([hidden])'); await settled(L);
         assert.match(L.url(), /index\.html$/, '바로 넘어가지 않음');
@@ -132,7 +132,7 @@ test('교사: 실험 카드 팝업 → 새 수업 만들기(입력 팝업 → QR
         await shot(P, '6-폰-실험카드-팝업');
         await Promise.all([P.waitForURL(/new=idealgas/), P.click('#expNew')]);
         await P.waitForSelector('#loginNew:not([hidden])');
-        assert.match(await P.textContent('#loginNew'), /로그인하면 ‘이상기체 상태 방정식 검증’ 새 수업 만들기 팝업이 열려요/);
+        assert.match(await P.textContent('#loginNew'), /로그인하면 ‘이상기체 상태 방정식 검증’ 새 수업 만들기 팝업이 열림/);
         await P.evaluate(() => localStorage.setItem('lab-store:fake-user', JSON.stringify({ uid: 'teacher-2', google: true })));
         await P.click('#btnLogin');
         await P.waitForSelector('#makeSheet:not([hidden])'); await settled(P);

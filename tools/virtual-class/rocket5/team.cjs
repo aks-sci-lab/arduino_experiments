@@ -48,7 +48,7 @@ async function goMeasure(S, pg, part, want, log, opt) {
         if (/^t[12]-more$/.test(id) || /^t[12]-(graph|why)$/.test(id)) { await S.forward(pg); continue; }
         if (/^t[12]-challenge$/.test(id)) { await S.forward(pg); continue; }   // '도전하기 →'
         if (/^t[12]-ch-result$/.test(id)) { const b = pg.locator('[data-go="' + part + '-ch-cond"]'); if (await b.count()) { await b.click(); await pg.waitForTimeout(600); continue; } }
-        if (id === 'wait' || id === 'sent') return { stuck: await S.scr(pg, 400), seen, note: '👀 대기 — 선생님이 측정 장을 띄워야 해요' };
+        if (id === 'wait' || id === 'sent') return { stuck: await S.scr(pg, 400), seen, note: '👀 대기 — 선생님이 측정 장을 띄워야 함' };
         return { stuck: await S.scr(pg, 600), seen };
     }
     return { stuck: await S.scr(pg, 600), seen };

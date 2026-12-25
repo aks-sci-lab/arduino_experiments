@@ -17,7 +17,7 @@ const FAKE_CHART = 'window.Chart=class{constructor(c,o){this.data=(o&&o.data)||{
 const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){return "<svg viewBox=\\"0 0 10 10\\"></svg>"}}};';
 const def = layout => M.normalizeDefinition({
     title: '옴의 법칙 확인', description: '[목표] 전압과 전류의 관계', published: true, layout,
-    columns: [{ name: '전압', unit: 'V' }, { name: '전류', unit: 'mA' }], xCol: 0, yCol: 1, fit: 'proportional', questions: ['기울기는 무엇을 뜻하나요?'],
+    columns: [{ name: '전압', unit: 'V' }, { name: '전류', unit: 'mA' }], xCol: 0, yCol: 1, fit: 'proportional', questions: ['기울기는 무엇을 뜻하나?'],
     stepTexts: { theory: 'V = IR', materials: '건전지', procedure: '전압을 바꾸며 전류를 잰다' }, sensor: { mode: 'none' }
 });
 
@@ -90,7 +90,7 @@ test('선생님이 만든 실험 보고서 AI: 가설연역 수업 글·질문·
         assert.equal(L.ok, true, L.error);
         const q = L.asks[0];
         assert.equal((await app.post({ action: 'aiClaim', space: cls.space, id: q.id })).ok, true);
-        assert.equal((await app.post({ action: 'aiAnswer', space: cls.space, id: q.id, status: 'done', answer: '무엇을 바꾸고 무엇을 재는지 분명해요. 통제 변인은?', used: 1, limit: 5, provider: 'claude', model: 'm' })).ok, true);
+        assert.equal((await app.post({ action: 'aiAnswer', space: cls.space, id: q.id, status: 'done', answer: '무엇을 바꾸고 무엇을 재는지 분명함. 통제 변인은?', used: 1, limit: 5, provider: 'claude', model: 'm' })).ok, true);
         await S.page.waitForSelector('#rai-l-hypothesis .rai-a', { timeout: 15000 });
         assert.match(await S.page.textContent('#rai-l-hypothesis .rai-a'), /통제 변인은/);
         // 가설 판정 → 최종 제출
@@ -98,7 +98,7 @@ test('선생님이 만든 실험 보고서 AI: 가설연역 수업 글·질문·
         await S.page.click('#rai-tabs button[data-tab="submit"]');
         await S.page.waitForFunction(() => /선생님께 저장됨/.test(document.getElementById('rai-save').textContent), null, { timeout: 15000 });
         await S.page.click('#rai-submit');
-        await S.page.waitForFunction(() => /최종 제출했어요/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
+        await S.page.waitForFunction(() => /최종 제출함/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
         const RL = await app.post({ action: 'reportList', space: cls.space });
         assert.equal(RL.reports.length, 1);
         assert.equal(RL.reports[0].submitted, true);

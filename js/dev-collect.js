@@ -121,7 +121,7 @@
         document.body.insertBefore(bar, document.body.firstChild);
         bar.addEventListener('click', function (e) {
             var b = e.target.closest('button'); if (!b) return;
-            if (b.dataset.act === 'off') { if (window.confirm('이 기기에서 개발 데이터 자동 수집을 끌까요? (다시 켜려면 주소 끝에 ?devcollect=on)')) inst.setOff(true); }
+            if (b.dataset.act === 'off') { if (window.confirm('이 기기에서 개발 데이터 자동 수집을 끌까? (다시 켜려면 주소 끝에 ?devcollect=on)')) inst.setOff(true); }
             if (b.dataset.act === 'on') inst.setOff(false);
             if (b.dataset.act === 'retry') inst.flush().then(renderBar);
             renderBar();

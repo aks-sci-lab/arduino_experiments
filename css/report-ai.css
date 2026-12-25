@@ -44,7 +44,7 @@
 .rai-vc .rai-vc-f { border: 0; margin: var(--sp-2) 0; padding: 0; min-width: 0; }
 .rai-vc legend { font-weight: 700; padding: 0; margin-bottom: var(--sp-1); }
 .rai-vc .rai-pill, .rai-cmp .rai-pill { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-card); cursor: pointer; font-size: var(--fs-sm); }
-.rai-cmp .rai-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0; }
+.rai-cmp .rai-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-1) 0 0; }
 .rai-cmp .rai-pill { font-size: 1rem; }
 .rai-vc .rai-pill:has(input:checked), .rai-cmp .rai-pill:has(input:checked) { border-color: var(--c-primary); background: var(--c-primary-soft); font-weight: 700; }
 .rai-vc .rai-pill input, .rai-cmp .rai-pill input { flex: none; margin: 0; width: 20px; height: 20px; }

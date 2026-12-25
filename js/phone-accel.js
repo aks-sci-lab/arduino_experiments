@@ -164,18 +164,18 @@ function handleMotion(event) {
 
 async function startRecording() {
     if (!window.isSecureContext) {
-        alert('가속도 센서는 보안 연결(https://)에서만 동작합니다. 주소창이 https로 시작하는지 확인하세요.');
+        alert('가속도 센서는 보안 연결(https://)에서만 동작함. 주소창이 https로 시작하는지 확인하기.');
         return;
     }
     if (typeof DeviceMotionEvent === 'undefined') {
-        alert('이 브라우저/기기에서는 가속도 센서(DeviceMotionEvent)를 지원하지 않습니다.');
+        alert('이 브라우저/기기에서는 가속도 센서(DeviceMotionEvent)를 지원하지 않음.');
         return;
     }
     if (typeof DeviceMotionEvent.requestPermission === 'function') {
         try {
             const perm = await DeviceMotionEvent.requestPermission();
             if (perm !== 'granted') {
-                alert('가속도 권한이 필요합니다. 설정에서 동작 및 방향 접근 권한을 허용해주세요.');
+                alert('가속도 권한이 필요함. 설정에서 동작 및 방향 접근 권한을 허용하기.');
                 return;
             }
         } catch (e) {
@@ -230,7 +230,7 @@ function stopRecording() {
 }
 
 function downloadCSV() {
-    if (samples.length === 0) return alert('저장할 데이터가 없습니다');
+    if (samples.length === 0) return alert('저장할 데이터가 없음');
     let csv = 'time(ms),ax(g),ay(g),az(g)\n';
     const start = samples[0].rel;
     samples.forEach(s => {
@@ -245,8 +245,8 @@ function downloadCSV() {
 }
 
 function cropToSelection() {
-    if (cropStartMs === null || cropEndMs === null) return alert('시작 지점과 종료 지점을 모두 선택하세요.');
-    if (cropStartMs >= cropEndMs) return alert('유효한 시간 범위를 선택하세요. (시작 < 종료)');
+    if (cropStartMs === null || cropEndMs === null) return alert('시작 지점과 종료 지점을 모두 선택하기.');
+    if (cropStartMs >= cropEndMs) return alert('유효한 시간 범위를 선택하기. (시작 < 종료)');
     if (!originalSamples) originalSamples = samples.slice();
     const source = originalSamples;
     let filtered = source.filter(s => s.rel >= cropStartMs && s.rel <= cropEndMs);
@@ -261,7 +261,7 @@ function cropToSelection() {
             filtered = source.slice(from, to + 1);
         }
     }
-    if (filtered.length === 0) return alert('선택된 구간에 데이터가 없습니다.');
+    if (filtered.length === 0) return alert('선택된 구간에 데이터가 없음.');
     samples = filtered;
     rebuildChartDataFromSamples();
     storeRun();
@@ -272,7 +272,7 @@ function cropToSelection() {
 }
 
 function resetDataToOriginal() {
-    if (!originalSamples) return alert('복원할 원본 데이터가 없습니다.');
+    if (!originalSamples) return alert('복원할 원본 데이터가 없음.');
     samples = originalSamples.slice();
     rebuildChartDataFromSamples();
     storeRun();
@@ -328,7 +328,7 @@ function onChartClick(event) {
         selectionMode = 1;
     } else if (selectionMode === 1) {
         if (timeMs <= cropStartMs) {
-            alert('종료 지점이 시작 지점보다 뒤에 와야 합니다.');
+            alert('종료 지점이 시작 지점보다 뒤에 와야 함.');
             return;
         }
         cropEndMs = timeMs;
@@ -419,7 +419,7 @@ function renderRunList() {
 document.getElementById('run-list')?.addEventListener('click', e => {
     const v = e.target.closest('[data-view]'), d = e.target.closest('[data-del]');
     if (v) { const r = runs.find(x => x.id === v.dataset.view); if (r) showSamples(r.samples, r.id); }
-    if (d) { const r = runs.find(x => x.id === d.dataset.del); if (r && confirm(`'${r.title}' 회차를 지울까요?`)) deleteRun(r.id); }
+    if (d) { const r = runs.find(x => x.id === d.dataset.del); if (r && confirm(`'${r.title}' 회차를 지울까?`)) deleteRun(r.id); }
 });
 function loadLast() {
     try {

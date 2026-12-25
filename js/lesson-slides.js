@@ -19,11 +19,11 @@
 })(typeof self !== 'undefined' ? self : this, function (root) {
     'use strict';
     var KINDS = {
-        why: '🤔 왜 할까요?',
+        why: '🤔 왜 할까?',
         concept: '💡 개념 풀이',
         vars: '⚖️ 한 가지만 바꾸기 (변인 통제)',
-        how: '🛠 이렇게 해요',
-        ask: '❓ 생각해 봐요',
+        how: '🛠 이렇게 하기',
+        ask: '❓ 생각해 보기',
         safety: '🦺 안전 약속'
     };
     var prev = root && root.LessonContent, DB = (prev && prev._db) || {};
@@ -127,7 +127,7 @@
         } else if (answers) {
             h += n ? '<ul class="ls-texts">' + list.slice(-30).map(function (a) { return '<li>' + esc(a.text) + '</li>'; }).join('') + '</ul>' : '';
         }
-        h += '<p class="ls-rnote">' + wordOf(slide, 'resp', '📱 노트북·태블릿·폰에서 답해요') + (answers ? ' · 답한 기기 <b>' + n + '</b>' : '') + '</p>';
+        h += '<p class="ls-rnote">' + wordOf(slide, 'resp', '📱 노트북·태블릿·폰에서 답하기') + (answers ? ' · 답한 기기 <b>' + n + '</b>' : '') + '</p>';
         if (answers && n) {
             h += '<details class="ct-teach ls-who"><summary>' + wordOf(slide, 'note', '🔧 선생님용') + ': 조별 답</summary><div>' + list.map(function (a) {
                 return '<span>' + a.jo + '조 ' + a.num + '번' + (/-p$/.test(a.seat || '') ? '📱' : '') + ': ' + (r.type === 'pick' ? (ABC[a.choice] || '?') : esc(a.text)) + '</span>';
@@ -145,7 +145,7 @@
             (slide.ask ? '<p class="ls-ask">❓ ' + slide.ask + '</p>' : '') +
             (slide.resp ? respHtml(slide, pos.answers || null, revealed) : '') +
             // 풀이는 열기 전에는 화면(문서)에 넣지 않음 — 답이 먼저 보이지 않게
-            (hasReveal ? (revealed ? '<div class="ls-reveal">' + slide.reveal + '</div>' : '<p class="ls-wait">' + wordOf(slide, 'wait', '→ 이야기를 나눈 뒤 넘기면 풀이가 나와요') + '</p>') : '');
+            (hasReveal ? (revealed ? '<div class="ls-reveal">' + slide.reveal + '</div>' : '<p class="ls-wait">' + wordOf(slide, 'wait', '→ 이야기를 나눈 뒤 넘기면 풀이가 나옴') + '</p>') : '');
         var dots = '';
         for (var i = 0; i < (pos.n || 0); i++) dots += '<i' + (i === pos.i ? ' class="on"' : '') + '></i>';
         return '<article class="ls-slide ls-k-' + k + (slide.img || (revealed && slide.revealImg) ? ' has-img' : '') + '" data-kind="' + k + '"' + (hasReveal ? ' data-revealed="' + (revealed ? '1' : '0') + '"' : '') + (growOk(slide.grow) ? ' data-grow="' + Number(slide.grow) + '"' : '') + '>' +
@@ -174,12 +174,14 @@
         if (box.style.removeProperty) box.style.removeProperty('--ls-title-k');
         set(1);
         if (!el) return 1;
+        if (el.classList) el.classList.remove('ls-tight');
         var cap = Number(el.getAttribute('data-grow')), grow = growOk(cap), main = el.querySelector('.ls-main');
         // 모든 장: 본문 칸(.ls-main)이 넘치는지 봄 — 장 전체로만 보면 풀이가 아래 줄(점 · 선생님용)에 겹쳐도 모름 (2026-12-25). 키우는 장은 가로까지
         var over = function () {
             return el.scrollHeight > el.clientHeight + 1 || (!!main && main.scrollHeight > main.clientHeight + 1) ||
                 (grow && (el.scrollWidth > el.clientWidth + 1 || (!!main && main.scrollWidth > main.clientWidth + 1)));
         };
+        if (over() && el.classList) el.classList.add('ls-tight');   // 넘치면 글자보다 먼저 줄 사이 · 여백을 줄임
         for (k = 0; k < 14 && over(); k++) { s = Math.round(s * 0.92 * 1000) / 1000; set(s); }
         if (grow && s === 1) {
             var title = el.querySelector('.ls-title'), titleLines = title ? lineCount(title) : 0;
@@ -224,24 +226,24 @@
         var seenKey = {};
         Object.keys(def.stages).forEach(function (sk) {
             var list = def.stages[sk];
-            if (!Array.isArray(list) || !list.length) { bad.push(exp + '.' + sk + ': 장 목록이 비었어요'); return; }
+            if (!Array.isArray(list) || !list.length) { bad.push(exp + '.' + sk + ': 장 목록이 비었음'); return; }
             list.forEach(function (s, i) {
                 var at = exp + '.' + sk + '[' + i + ']';
                 if (!s || !KINDS[s.kind]) bad.push(at + ': kind 는 ' + Object.keys(KINDS).join('·'));
                 if (!s || typeof s.title !== 'string' || !s.title.trim()) bad.push(at + ': title 없음');
                 if (s && s.flow != null && !(Array.isArray(s.flow) && s.flow.length && s.flow.length <= 6 && s.flow.every(function (x) { return x && /^<svg[\s>]/i.test(String(x.img || '')) && !/<script|\son\w+\s*=|javascript:/i.test(String(x.img) + String(x.t || '')); }))) bad.push(at + ': flow 는 [{ n, img(svg), t }] 1~6칸');
-                if (s && !s.body && !s.ask && !s.vars && !s.flow) bad.push(at + ': body·ask·vars 중 하나는 있어야 해요');
+                if (s && !s.body && !s.ask && !s.vars && !s.flow) bad.push(at + ': body·ask·vars 중 하나는 있어야 함');
                 if (s && s.reveal && !s.ask) bad.push(at + ': reveal 은 ask 와 함께');
                 // key: (✍️ 장이면) 학생 화면에서 이 장이 말하는 자리([data-lesson-at~="key"], js/class-share.js placeGo)와도 짝.
                 // key: 그 장의 풀이가 학생 화면 어느 답([data-lesson-answer])과 짝인지 (영어 소문자·숫자·-, 한 실험 안에서 하나씩)
                 if (s && s.key != null) {
                     if (typeof s.key !== 'string' || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(s.key)) bad.push(at + ': key 는 영어 소문자·숫자·- (40자까지)');
-                    else if (seenKey[s.key]) bad.push(at + ': key ' + s.key + ' 가 ' + seenKey[s.key] + ' 와 겹쳐요');
+                    else if (seenKey[s.key]) bad.push(at + ': key ' + s.key + ' 가 ' + seenKey[s.key] + ' 와 겹침');
                     else seenKey[s.key] = at;
                 }
                 // opens: 풀이를 열 때 함께 여는 다른 key (두 장을 합친 장 — 폰의 그 퀴즈 ⭕·점수도 같이 열림)
-                if (s && s.opens != null && !(Array.isArray(s.opens) && s.opens.every(function (k) { return typeof k === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(k); }) && s.key)) bad.push(at + ': opens 는 key 목록 (그 장에 key 가 있어야 해요)');
-                if (s && s.opens && s.opens.indexOf && s.opens.forEach) s.opens.forEach(function (k) { if (seenKey[k]) bad.push(at + ': opens ' + k + ' 가 다른 장 key 와 겹쳐요'); else seenKey[k] = at; });
+                if (s && s.opens != null && !(Array.isArray(s.opens) && s.opens.every(function (k) { return typeof k === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(k); }) && s.key)) bad.push(at + ': opens 는 key 목록 (그 장에 key 가 있어야 함)');
+                if (s && s.opens && s.opens.indexOf && s.opens.forEach) s.opens.forEach(function (k) { if (seenKey[k]) bad.push(at + ': opens ' + k + ' 가 다른 장 key 와 겹침'); else seenKey[k] = at; });
                 if (s && s.kind === 'vars' && !(s.vars && s.vars.change && s.vars.measure && Array.isArray(s.vars.keep) && s.vars.keep.length)) bad.push(at + ': vars 는 change·keep[]·measure');
                                 if (s && s.revealImg && !s.reveal) bad.push(at + ': revealImg 는 reveal 과 함께');
                 // mode: 이 장을 띄울 때 학생 화면 ('look' 👀 앞 화면을 봐요 — 화면을 비움 · 'phone' ✍️ 내 화면에서 해요 — 자기 화면을 써야 하는 장은 꼭 이것)

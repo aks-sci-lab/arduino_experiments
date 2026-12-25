@@ -87,7 +87,7 @@ test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 �
             assert.equal(await A.locator('.ev-choices').count(), 1, key + ' 물음 하나');
             await A.click('.ev-choice[data-k="' + endPick[key] + '"]');
             await go(A, 'sent');
-            assert.match(await A.textContent('.ev-screen'), /처음 생각 → 지금 생각 비교가 나와요/);
+            assert.match(await A.textContent('.ev-screen'), /처음 생각 → 지금 생각 비교가 나옴/);
             doc().lessonOpen.push('end-' + key);
             Object.assign(doc(), { lesson: { on: true, stage: 'end', i, key: 'end-' + key, reveal: true, mode: 'look' } });
             await go(A, 'end-cmp-' + key);
@@ -107,7 +107,7 @@ test('가족 체험형 로켓: 풀이 시 폰에 힘·가속도·압력 정의 �
         assert.match(cmpTxt, /압력[\s\S]*일정한 넓이에 작용하는 힘/);
         assert.equal(await A.locator('.ev-cmp.spark').count(), 2, '힘·압력 ✨ 바뀐 생각');
         assert.equal(await A.locator('.ev-cmp.again').count(), 1, '또 틀린 말 하나');
-        assert.match(await A.textContent('.ev-cmp.again'), /기체 발생[\s\S]*🔁 한 번 더 봐요[\s\S]*새로운 기체/);
+        assert.match(await A.textContent('.ev-cmp.again'), /기체 발생[\s\S]*🔁 한 번 더 보기[\s\S]*새로운 기체/);
         assert.equal(await A.isVisible('.ev-cmp.again .ev-again'), true);
         const defsVisible = await A.evaluate(() => [...document.querySelectorAll('.ev-cmp [data-lesson-answer]')].every(e => e.offsetParent && getComputedStyle(e).visibility === 'visible'));
         assert.equal(defsVisible, true, '정리 비교 화면에서 3개 정의 모두 실제로 보임');

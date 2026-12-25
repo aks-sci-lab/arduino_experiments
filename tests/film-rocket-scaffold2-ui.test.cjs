@@ -11,7 +11,7 @@ const REPO = path.join(__dirname, '..');
 const CHART_STUB = 'window.Chart = class Chart { constructor(c, cfg) { this.data = (cfg && cfg.data) || { datasets: [] }; this.options = {}; } update() {} destroy() {} resize() {} };';
 const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){return "<svg data-fake=1 viewBox=\\"0 0 10 10\\"><rect width=10 height=10 /></svg>"}}};';
 
-test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 화면에서 해요 띠·예측 → 결과판', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
+test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 화면에서 하기 띠·예측 → 결과판', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
     const app = loadLabStore(), api = labServer(app);
     const stat = http.createServer((req, res) => {
         const p = path.join(REPO, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -50,7 +50,7 @@ test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 �
         assert.equal(await A.isVisible('#ev-score'), false, '점수 없음');
         // ② 1차시 첫 퀴즈: 고르면 바로 '✅ 보냈어요' + 낸 답 (⭕·정답 색·점수는 폰에 안 보임)
         await A.click('.ev-choice[data-k="ok"]'); await go(A, 'sent');
-        assert.match(await A.textContent('.ev-screen'), /보냈어요[\s\S]*기체 발생과 압력/);
+        assert.match(await A.textContent('.ev-screen'), /보냄[\s\S]*기체 발생과 압력/);
         assert.equal((await A.evaluate(() => window.__filmRocket.state().quiz.gas)).correct, true, '고른 답·점수는 바로 저장');
         // 교사가 풀이를 엶 → 폰은 그대로 (점수는 계산돼 결과판으로)
         Object.assign(doc(), { lesson: { on: true, stage: 't1', i: 0, key: 'gas', reveal: true, mode: 'look' }, lessonOpen: ['gas'] });
@@ -88,7 +88,7 @@ test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 �
         await A.click('[data-pick-plan="0"]');   // 일부러 지난번 ① 로 되돌림
         await next(A); await A.waitForTimeout(300);
         assert.equal(await A.getAttribute('#ev-app', 'data-screen'), 't1-cond', '같은 값이면 넘어가지 않음');
-        assert.match(await A.textContent('#ev-must'), /값을 하나 바꿔요/);
+        assert.match(await A.textContent('#ev-must'), /값을 하나 바꾸기/);
         await A.click('[data-pick-plan="1"]');
         await next(A); await go(A, 't1-measure');
         assert.equal(await A.evaluate(() => window.__filmRocket.state().t1.mustChange), null);
@@ -107,7 +107,7 @@ test('로켓: 하나만 바꿔 구멍·퀴즈 정답 표시 풀이 뒤로·내 �
         // ⑤ 몸체 질량 0개: '무게를 줄이거나' 없음
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t2.changed = 'water'; s.t2.base = Object.assign({}, s.t2.base, { mass: 0 }); s.t2.value = 10; s.t2.trials = [{ value: 10, pct: 60, method: 'hand', hand: 'low' }]; s.last2 = s.t2.trials[0]; window.__filmRocket.show('t2-result'); });
         await go(A, 't2-result');
-        assert.match(await A.textContent('.ev-screen'), /아이 키보다 낮아요/);
+        assert.match(await A.textContent('.ev-screen'), /아이 키보다 낮음/);
         assert.doesNotMatch(await A.textContent('.ev-screen'), /무게를 줄이거나/);
         // 2026-12-06: 같은 조건 반복 없이 첫 발 뒤 바로 '다음은 ②'
         assert.equal(await A.locator('#ev-again2').count(), 0, '같은 조건 반복 없음');

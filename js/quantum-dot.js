@@ -91,7 +91,7 @@
 
     function saveSample() {
         const d = state.draft;
-        if (!(d.photo || d.spec)) { $('save-msg').textContent = '② 형광 색이나 ③ 분광기를 먼저 기록하세요.'; return; }
+        if (!(d.photo || d.spec)) { $('save-msg').textContent = '② 형광 색이나 ③ 분광기를 먼저 기록하기.'; return; }
         const mixWith = mixNow();
         const s = Q.cleanSample(Object.assign({}, d, { no: nextNo(), at: new Date().toISOString(), cam: d.cam || d.specCam || {}, mix: mixWith.length ? { with: mixWith, use: 'out' } : null }));
         if (d.spec && d.spec.grid) s.spec.grid = d.spec.grid;
@@ -99,7 +99,7 @@
         state.draft = emptyDraft(d);
         save();
         fillForm(); renderMine(); render();
-        $('save-msg').textContent = '✅ 시료 ' + s.no + ' 저장했어요. ' + (s.mix ? '⚠ 두 가지가 바뀐 시료라 아래 목록에서 맞춤에 넣을지 골라요.' : '다음 시료는 ① 시료에서 가열 시간·비율을 바꾸세요.');
+        $('save-msg').textContent = '✅ 시료 ' + s.no + ' 저장함. ' + (s.mix ? '⚠ 두 가지가 바뀐 시료라 아래 목록에서 맞춤에 넣을지 고르기.' : '다음 시료는 ① 시료에서 가열 시간·비율을 바꾸기.');
         notifySaved();
     }
     $('btn-save').onclick = saveSample;
@@ -108,7 +108,7 @@
     let mineList = null;
     const MINE = {
         title: '이 기기에서 잰 시료', noun: '시료',
-        empty: '아직 없어요. ② 형광 색이나 ③ 분광기를 기록하고 위의 💾 시료 저장을 누르면 여기에 쌓여요.',
+        empty: '아직 없음. ② 형광 색이나 ③ 분광기를 기록하고 위의 💾 시료 저장을 누르면 여기에 쌓임.',
         name: s => '시료 ' + s.no,
         card: s => {
             const m = Q.metrics(s), p = s.photo, clip = clipOf(s);
@@ -175,7 +175,7 @@
         return { w: 0, h: 0 };
     }
     async function startCamera() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showMsg('이 브라우저/주소에서는 카메라를 쓸 수 없습니다. https 주소인지 확인하세요. (🖼️ 사진 불러오기는 됩니다)'); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showMsg('이 브라우저/주소에서는 카메라를 쓸 수 없음. https 주소인지 확인하기. (🖼️ 사진 불러오기는 됨)'); return; }
         try {
             if (state.stream) state.stream.getTracks().forEach(t => t.stop());
             state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
@@ -187,11 +187,11 @@
             const c = state.caps;
             const canLock = !!((c.exposureMode && c.exposureMode.includes('manual')) || c.exposureTime || c.iso);
             $('btn-lock').disabled = !canLock;
-            showMsg(canLock ? '' : '이 기기/브라우저는 웹에서 노출 고정을 지원하지 않아요. 그대로 재도 되고(노출 값이 있으면 보정 밝기로 비교), 기본 카메라 앱에서 노출을 고정해 찍은 사진을 🖼️ 불러와도 돼요.');
+            showMsg(canLock ? '' : '이 기기/브라우저는 웹에서 노출 고정을 지원하지 않음. 그대로 재도 되고(노출 값이 있으면 보정 밝기로 비교), 기본 카메라 앱에서 노출을 고정해 찍은 사진을 🖼️ 불러와도 됨.');
             $('btn-cam').textContent = '📷 카메라 다시 켜기';
             refreshButtons();
         } catch (e) {
-            showMsg('카메라를 켤 수 없습니다: ' + (e && e.message ? e.message : e) + ' — 권한을 허용했는지, https 주소인지 확인하세요.');
+            showMsg('카메라를 켤 수 없음: ' + (e && e.message ? e.message : e) + ' — 권한을 허용했는지, https 주소인지 확인하기.');
         }
     }
     // 🔒 노출 고정 — 말루스(js/malus-law.js)와 같은 방식: 노출·화이트밸런스·초점을 따로따로, 값은 기기 범위·단계에 맞춤
@@ -238,7 +238,7 @@
             if (c.focusDistance && fd !== undefined) full.focusDistance = fd;
             parts.push({ name: '초점', full, mode: { focusMode: 'manual' } });
         }
-        if (!parts.length) { showMsg('이 기기/브라우저는 웹에서 노출 고정을 지원하지 않습니다.'); return; }
+        if (!parts.length) { showMsg('이 기기/브라우저는 웹에서 노출 고정을 지원하지 않음.'); return; }
         const done = [], failed = [];
         for (const p of parts) {
             const r = await tryLock(p.full, p.mode);
@@ -246,15 +246,15 @@
         }
         state.locked = done.includes('노출');
         $('btn-lock').textContent = state.locked ? '🔒 노출 고정됨' : '🔒 노출 고정';
-        if (!failed.length) showMsg('🔒 고정했어요 (' + done.join('·') + '). 시료를 바꿔도 노출·ISO 가 그대로라 밝기를 바로 비교할 수 있어요.', true);
-        else if (state.locked) showMsg('🔒 노출은 고정했어요. 이 기기에서 안 된 것: ' + failed.join(', ') + ' — 측정해도 돼요(색온도가 바뀌면 색 추정이 조금 달라질 수 있음).', true);
-        else showMsg('노출 고정 실패: ' + failed.join(', ') + ' — 그대로 재면 노출 시간·ISO 로 나눈 보정 밝기로 비교해요.');
+        if (!failed.length) showMsg('🔒 고정함 (' + done.join('·') + '). 시료를 바꿔도 노출·ISO 가 그대로라 밝기를 바로 비교할 수 있음.', true);
+        else if (state.locked) showMsg('🔒 노출은 고정함. 이 기기에서 안 된 것: ' + failed.join(', ') + ' — 측정해도 됨(색온도가 바뀌면 색 추정이 조금 달라질 수 있음).', true);
+        else showMsg('노출 고정 실패: ' + failed.join(', ') + ' — 그대로 재면 노출 시간·ISO 로 나눈 보정 밝기로 비교하기.');
     }
     function loadPhoto(file) {
         if (!file) return;
         const img = new Image();
         img.onload = () => { state.photo = img; state.kind = 'photo'; state.locked = false; showMsg(''); refreshButtons(); };
-        img.onerror = () => showMsg('사진을 열 수 없습니다.');
+        img.onerror = () => showMsg('사진을 열 수 없음.');
         img.src = URL.createObjectURL(file);
     }
     $('btn-cam').onclick = startCamera;
@@ -327,13 +327,13 @@
         if (!outs.length) return;
         const prof = avgProfile(outs);
         const sp = Q.analyzeSpectrum(prof, cal);
-        if (!sp) { $('spec-msg').textContent = '⚠️ 띠가 보이지 않아요. 선이 스펙트럼 띠 위에 있는지 보세요.'; return; }
+        if (!sp) { $('spec-msg').textContent = '⚠️ 띠가 보이지 않음. 선이 스펙트럼 띠 위에 있는지 보기.'; return; }
         if (cal) sp.cal = { a: cal.a, b: cal.b, n: cal.n, r2: cal.r2 };
         state.draft.spec = sp;
         state.draft.specCam = camNow();
         save(); renderDraft();
-        $('spec-msg').textContent = sp.peakNm != null ? '✅ 봉우리 ' + fmt(sp.peakNm, 1) + ' nm · 반치폭 ' + fmt(sp.fwhmNm, 0) + ' nm' + (sp.edge ? ' ⚠️ 띠가 선 끝에서 잘렸어요(선을 길게)' : '')
-            : '✅ 봉우리 화소 ' + fmt(sp.peakPx, 0) + ' — 보정이 없어 파장으로 못 바꿔요. 🎯 보정을 먼저 하면 좋아요.';
+        $('spec-msg').textContent = sp.peakNm != null ? '✅ 봉우리 ' + fmt(sp.peakNm, 1) + ' nm · 반치폭 ' + fmt(sp.fwhmNm, 0) + ' nm' + (sp.edge ? ' ⚠️ 띠가 선 끝에서 잘림(선을 길게)' : '')
+            : '✅ 봉우리 화소 ' + fmt(sp.peakPx, 0) + ' — 보정이 없어 파장으로 못 바꿈. 🎯 보정을 먼저 하면 좋음.';
         if (sp.clip > 0.05) $('spec-msg').textContent += ' ⚠️ 포화 화소 ' + Math.round(sp.clip * 100) + '%';
     }
     $('btn-spec').onclick = recordSpectrum;
@@ -346,7 +346,7 @@
         state.calPeaks = Q.findPeaks(state.calProfile.y, { max: 8 }).sort((a, b) => a.px - b.px);
         state.calPairs = {};
         renderCal();
-        $('cal-msg').textContent = state.calPeaks.length >= 2 ? '봉우리 ' + state.calPeaks.length + '개를 찾았어요. 알려진 파장을 2개 이상 고르세요.' : '⚠️ 봉우리가 2개 미만이에요. 형광등·레이저를 슬릿에 비추고 선을 띠 위에 맞추세요.';
+        $('cal-msg').textContent = state.calPeaks.length >= 2 ? '봉우리 ' + state.calPeaks.length + '개를 찾음. 알려진 파장을 2개 이상 고르기.' : '⚠️ 봉우리가 2개 미만임. 형광등·레이저를 슬릿에 비추고 선을 띠 위에 맞추기.';
     }
     function lineOptions(sel) {
         return '<option value="">고르지 않음</option>' + Q.KNOWN_LINES.map(l => '<option value="' + l.nm + '"' + (Number(sel) === l.nm ? ' selected' : '') + '>' + l.label + ' nm</option>').join('') +
@@ -389,20 +389,20 @@
         state.calPairs = {};
         sug.forEach(s => { const i = state.calPeaks.findIndex(p => p.px === s.px); if (i >= 0) state.calPairs[i] = s.nm; });
         renderCal();
-        $('cal-msg').textContent = '가장 밝은 봉우리 ' + sug.length + '개를 형광등 ' + sug.map(s => Math.round(s.nm)).join('·') + ' nm 로 짝지었어요. 맞는지 색을 보고 확인한 뒤 ✅ 보정 저장.';
+        $('cal-msg').textContent = '가장 밝은 봉우리 ' + sug.length + '개를 형광등 ' + sug.map(s => Math.round(s.nm)).join('·') + ' nm 로 짝지음. 맞는지 색을 보고 확인한 뒤 ✅ 보정 저장.';
     };
     $('btn-cal-save').onclick = () => {
         const pairs = calPairList(), f = Q.fitCalibration(pairs);
-        if (!f) { $('cal-msg').textContent = '⚠️ 서로 다른 봉우리 2개 이상이 필요해요.'; return; }
+        if (!f) { $('cal-msg').textContent = '⚠️ 서로 다른 봉우리 2개 이상이 필요함.'; return; }
         cal = Object.assign(f, { line: state.line || defaultLine(), thick: state.thick, at: new Date().toISOString(), pairs });
         try { localStorage.setItem(CAL_KEY, JSON.stringify(cal)); } catch (e) { /* 저장 불가 */ }
         renderCal();
-        $('cal-msg').textContent = '✅ λ = ' + fmt(cal.a, 1) + ' + ' + fmt(cal.b, 4) + ' × 화소 (선 ' + cal.n + '개' + (cal.n > 2 ? ', R² ' + fmt(cal.r2, 5) + ', 어긋남 ' + fmt(cal.rmse, 1) + ' nm' : '') + '). 이 폰이 기억해요. 폰·분광기를 움직이면 다시 보정하세요.';
+        $('cal-msg').textContent = '✅ λ = ' + fmt(cal.a, 1) + ' + ' + fmt(cal.b, 4) + ' × 화소 (선 ' + cal.n + '개' + (cal.n > 2 ? ', R² ' + fmt(cal.r2, 5) + ', 어긋남 ' + fmt(cal.rmse, 1) + ' nm' : '') + '). 이 폰이 기억함. 폰·분광기를 움직이면 다시 보정하기.';
     };
     $('btn-cal-clear').onclick = async () => {
-        if (cal && !(await LabKit.confirm('저장한 보정을 지울까요?', { text: '지우면 형광등이나 레이저로 다시 보정해야 파장(nm)으로 볼 수 있어요.', ok: '지우기', danger: true }))) return;
+        if (cal && !(await LabKit.confirm('저장한 보정을 지울까?', { text: '지우면 형광등이나 레이저로 다시 보정해야 파장(nm)으로 볼 수 있음.', ok: '지우기', danger: true }))) return;
         cal = null; try { localStorage.removeItem(CAL_KEY); } catch (e) { /* 무시 */ }
-        renderCal(); $('cal-msg').textContent = '보정을 지웠어요.';
+        renderCal(); $('cal-msg').textContent = '보정을 지움.';
     };
     $('btn-line-reset').onclick = () => { state.line = defaultLine(); state.linePick = 0; save(); };
     $('line-thick').oninput = () => { state.thick = Number($('line-thick').value); $('line-thick-txt').textContent = state.thick + ' 화소'; save(); };
@@ -512,7 +512,7 @@
             x: { label: xLabel, pad: 0.08 }, y: { label: yLabel, pad: 0.12 },
             series: series.map(s => ({ label: s.label, color: s.color, line: false, dots: 6, outline: 2, pts: s.points.map(p => ({ x: p.x, y: p.y, fill: p.fill || undefined })) }))
                 .concat(fitLine && pts.length ? [{ label: '최소제곱 직선', color: '#888', dash: [5, 4], width: 1.5, tip: false, legend: false, pts: [{ x: x0 - px, y: fitLine.a + fitLine.b * (x0 - px) }, { x: x1 + px, y: fitLine.a + fitLine.b * (x1 + px) }] }] : []),
-            empty: '그릴 값이 없어요 (가로·세로 값이 모두 있는 시료가 필요)', title: '시료 비교 그래프', file: '양자점-시료비교'
+            empty: '그릴 값이 없음 (가로·세로 값이 모두 있는 시료가 필요)', title: '시료 비교 그래프', file: '양자점-시료비교'
         });
     }
     function drawSpectra(list) {
@@ -525,7 +525,7 @@
                 s.spec.grid.forEach((v, i) => { if (v == null) { gap = true; return; } pts.push(gap && pts.length ? { x: Q.gridNm(i), y: v, gap: true } : { x: Q.gridNm(i), y: v }); gap = false; });
                 return { label: (s.ext ? s.source + ' · ' : '') + Q.sampleTitle(s), color: COLORS[k % COLORS.length], width: 2, legend: false, pts };
             }),
-            empty: '분광기로 잰 시료가 없어요', title: '시료별 분광 곡선', file: '양자점-분광'
+            empty: '분광기로 잰 시료가 없음', title: '시료별 분광 곡선', file: '양자점-분광'
         });
     }
 
@@ -550,15 +550,15 @@
         $('btn-file-clear').hidden = !Object.keys(state.extFile).length;
         $('tbody').innerHTML = all.length ? all.map(s => {
             const m = Q.metrics(s), p = s.photo, c = s.cam || {};
-            return '<tr class="' + (s.ext ? 'ext' : '') + '"><td>' + esc(s.ext ? s.source : '이 기기') + '</td><td>시료 ' + s.no + (s.memo ? ' · ' + esc(s.memo) : '') + (clipOf(s) ? '<br><span class="qd-flag">⚠ 포화 ' + Math.round(clipOf(s) * 100) + '% — 밝기·색이 잘렸을 수 있어요</span>' : '') + (s.mix ? '<br><span class="qd-mix-tag">⚠ 두 가지가 바뀜 (' + esc(s.mix.with.join(', ')) + ') · ' + (s.mix.use === 'in' ? '맞춤에 넣음' : '맞춤에서 뺌') + '</span>' : '') + '</td><td>' + fmt(s.heatS, 0) + '</td><td>' + esc(Q.ratioLabel(s) || '–') + '</td><td>' + esc(s.light || '') + '</td>' +
+            return '<tr class="' + (s.ext ? 'ext' : '') + '"><td>' + esc(s.ext ? s.source : '이 기기') + '</td><td>시료 ' + s.no + (s.memo ? ' · ' + esc(s.memo) : '') + (clipOf(s) ? '<br><span class="qd-flag">⚠ 포화 ' + Math.round(clipOf(s) * 100) + '% — 밝기·색이 잘렸을 수 있음</span>' : '') + (s.mix ? '<br><span class="qd-mix-tag">⚠ 두 가지가 바뀜 (' + esc(s.mix.with.join(', ')) + ') · ' + (s.mix.use === 'in' ? '맞춤에 넣음' : '맞춤에서 뺌') + '</span>' : '') + '</td><td>' + fmt(s.heatS, 0) + '</td><td>' + esc(Q.ratioLabel(s) || '–') + '</td><td>' + esc(s.light || '') + '</td>' +
                 '<td>' + (p ? '<span class="dot" style="background:rgb(' + p.r + ',' + p.g + ',' + p.b + ')"></span>' : '') + '</td>' +
                 '<td>' + (m.lambda != null ? (m.lambdaFrom === 'hue' ? '≈' : '') + fmt(m.lambda, 1) : '–') + '</td><td>' + fmt(m.fwhm, 0) + '</td><td>' + fmt(m.energy, 2) + '</td><td>' + fmt(m.corr, 3) + '</td>' +
                 '<td>' + (c.exposureMs != null ? fmt(c.exposureMs, 1) + 'ms·' + fmt(c.iso, 0) : '없음') + (c.locked ? ' 🔒' : c.locked === false ? ' <span class="qd-flag">🔓 고정 안 됨</span>' : '') + '</td></tr>';
-        }).join('') : '<tr><td colspan="11" class="note">아직 시료가 없어요. ' + (deviceKind() === 'laptop' ? '5. 데이터의 QR 로 폰에서 재서 보내세요.' : '5. 데이터에서 재세요.') + '</td></tr>';
+        }).join('') : '<tr><td colspan="11" class="note">아직 시료가 없음. ' + (deviceKind() === 'laptop' ? '5. 데이터의 QR 로 폰에서 재서 보내기.' : '5. 데이터에서 재기.') + '</td></tr>';
         // 노출을 고정하지 않은 시료가 있고 노출 값이 서로 다르면 한 줄 (사진 밝기는 그대로 견줄 수 없음 → 보정 밝기)
         const unl = all.filter(x => x.cam && x.cam.locked === false && x.cam.exposureMs != null), exps = new Set(unl.map(x => x.cam.exposureMs));
         $('lock-note').hidden = !(exps.size > 1);
-        $('lock-note').innerHTML = exps.size > 1 ? '🔓 노출을 고정하지 않은 시료 ' + unl.length + '개는 노출이 시료마다 달라요(' + [...exps].map(v => fmt(v, 1)).join(' · ') + ' ms). 밝기는 <b>보정 밝기</b>로만 견주고, 보고서에 "노출 고정 안 함"을 적어요.' : '';
+        $('lock-note').innerHTML = exps.size > 1 ? '🔓 노출을 고정하지 않은 시료 ' + unl.length + '개는 노출이 시료마다 다름(' + [...exps].map(v => fmt(v, 1)).join(' · ') + ' ms). 밝기는 <b>보정 밝기</b>로만 견주고, 보고서에 "노출 고정 안 함"을 적기.' : '';
         const mixed = all.filter(x => x.mix);
         $('mix-box').hidden = !mixed.length;
         $('mix-box').innerHTML = mixed.length ? '<h3>⚠ 두 가지가 바뀐 시료 ' + mixed.length + '개</h3>' + mixed.map(x => '<div class="qd-mix-item"><b>' + esc((x.ext ? x.source + ' · ' : '') + Q.sampleTitle(x)) + '</b>' + mixHtml(x, 'r') + '</div>').join('') : '';
@@ -603,16 +603,16 @@
         const xl = xk === 'heat' ? '가열 시간 (초)' : '요소/구연산 (질량비)';
         drawXY(series, xl, Y_INFO[yk][0], f);
         $('xy-fit').innerHTML = (series.length ? '점 색 = 그 시료의 형광 색, 테두리 색: ' + series.map(s => '<span style="color:' + s.color + '">●</span> ' + esc(s.label)).join(' · ') + '<br>' : '') +
-            (gc && gc.key !== xk ? '<span class="qd-xhint">ⓘ 우리 조가 바꾼 것은 <b>' + esc(VARS.vars.find(x => x.key === gc.key).name) + '</b>' + (gc.from === 'data' ? '(시료 값으로 짐작)' : '') + '이에요. 지금 가로축은 바꾸지 않은 것이라 직선이 뜻을 잃을 수 있어요. <button type="button" class="secondary" data-xfix="' + gc.key + '">가로축 되돌리기</button></span><br>' : '') +
+            (gc && gc.key !== xk ? '<span class="qd-xhint">ⓘ 우리 조가 바꾼 것은 <b>' + esc(VARS.vars.find(x => x.key === gc.key).name) + '</b>' + (gc.from === 'data' ? '(시료 값으로 짐작)' : '') + '임. 지금 가로축은 바꾸지 않은 것이라 직선이 뜻을 잃을 수 있음. <button type="button" class="secondary" data-xfix="' + gc.key + '">가로축 되돌리기</button></span><br>' : '') +
             (f ? '최소제곱 직선: ' + Y_INFO[yk][0] + ' = ' + fmt(f.a, Y_INFO[yk][1]) + ' + (' + f.b.toPrecision(3) + ') × ' + xl.replace(/ \(.*\)/, '') + ' · 점 ' + f.n + '개, ' +
-                (f.n === 2 ? '<b>점이 2개라 직선이 늘 꼭 맞아요</b>(R² 는 뜻이 없어요) — 더 재요' : 'R² = ' + fmt(f.r2, 3))
-                : '직선을 그리려면 가로값이 다른 시료가 2개 이상 필요해요.') +
+                (f.n === 2 ? '<b>점이 2개라 직선이 늘 꼭 맞음</b>(R² 는 뜻이 없음) — 더 재기' : 'R² = ' + fmt(f.r2, 3))
+                : '직선을 그리려면 가로값이 다른 시료가 2개 이상 필요함.') +
             (f && yk === 'lambda' ? '<br>' + spreadLine(Q.spreadCheck(all.filter(Q.inFit).map(s => { const m = Q.metrics(s); return { x: xk === 'heat' ? m.heat : m.ratio, y: m.lambda, from: m.lambdaFrom }; }))) : '') +
-            (mixOut ? '<br>⚠ 시료 ' + mixOut + '개는 두 가지가 바뀌어 직선에서 뺐어요 (속 빈 점).' : '') + (mixIn ? '<br>⚠ 시료 ' + mixIn + '개는 두 가지가 바뀌었지만 직선에 넣었어요.' : '') +
-            (yk === 'lambda' && all.some(s => Q.metrics(s).lambdaFrom === 'hue') ? '<br>≈ 표시 시료는 색상으로 구한 추정 파장이 섞여 있어요(분광기 값이 더 정확).' : '');
+            (mixOut ? '<br>⚠ 시료 ' + mixOut + '개는 두 가지가 바뀌어 직선에서 뺌 (속 빈 점).' : '') + (mixIn ? '<br>⚠ 시료 ' + mixIn + '개는 두 가지가 바뀌었지만 직선에 넣음.' : '') +
+            (yk === 'lambda' && all.some(s => Q.metrics(s).lambdaFrom === 'hue') ? '<br>≈ 표시 시료는 색상으로 구한 추정 파장이 섞여 있음(분광기 값이 더 정확).' : '');
         const specs = all.filter(s => s.spec && Array.isArray(s.spec.grid) && s.spec.grid.some(v => v != null));
         drawSpectra(specs);
-        $('spec-legend').innerHTML = specs.length ? specs.map((s, k) => '<span style="color:' + COLORS[k % COLORS.length] + '">━</span> ' + esc((s.ext ? s.source + ' · ' : '') + Q.sampleTitle(s)) + ' (' + fmt(s.spec.peakNm, 0) + ' nm)').join('<br>') + '<br>곡선은 각 시료의 최대를 1 로 맞춘 모양입니다(밝기 비교는 6-2 의 보정 밝기로).' : '';
+        $('spec-legend').innerHTML = specs.length ? specs.map((s, k) => '<span style="color:' + COLORS[k % COLORS.length] + '">━</span> ' + esc((s.ext ? s.source + ' · ' : '') + Q.sampleTitle(s)) + ' (' + fmt(s.spec.peakNm, 0) + ' nm)').join('<br>') + '<br>곡선은 각 시료의 최대를 1 로 맞춘 모양임(밝기 비교는 6-2 의 보정 밝기로).' : '';
     }
     $('sel-x').onchange = () => { xManual = true; renderCharts(); }; $('sel-y').onchange = renderCharts;
     $('xy-fit').addEventListener('click', e => { const b = e.target.closest('[data-xfix]'); if (b) { $('sel-x').value = b.dataset.xfix; xManual = false; renderCharts(); } });
@@ -634,7 +634,7 @@
             const samples = {};
             r.samples.forEach((s, i) => { samples['c' + (i + 1)] = s; });
             state.extFile['f:' + f.name] = { from: '📂 ' + f.name, samples };
-            msgs.push('✅ ' + esc(f.name) + ': 시료 ' + r.samples.length + '개를 6. 결과에 합쳤습니다.');
+            msgs.push('✅ ' + esc(f.name) + ': 시료 ' + r.samples.length + '개를 6. 결과에 합침.');
         }
         save(); render();
         return { html: msgs.join('<br>'), error: msgs.some(m => m.startsWith('⚠')) };
@@ -683,25 +683,25 @@
     function spreadLine(sc) {
         if (!sc) return '';
         const why = sc.rep ? (sc.spread < sc.base ? '반복 측정 오차 범위 ↕ ' + fmt(sc.spread, 1) + ' nm 보다 측정 오차 ±' + sc.base + ' nm 가 커서 그것으로 견줌' : '같은 조건 반복의 오차 범위 ↕ ' + fmt(sc.spread, 1) + ' nm') : '반복이 없어 측정 오차 ±' + sc.base + ' nm 로 견줌';
-        return sc.big ? '<span class="qd-spread ok">✅ 차이 ' + fmt(Math.abs(sc.diff), 1) + ' nm 가 오차보다 커요 (' + why + ').</span>'
-            : '<span class="qd-spread no">🤔 차이 ' + fmt(Math.abs(sc.diff), 1) + ' nm 가 오차보다 작아 <b>"달라졌다"고 말하기 어려워요</b> (' + why + '). ' + (sc.rep ? '값 차이를 더 크게 해서' : '같은 조건으로 한 번 더') + ' 재 봐요.</span>';
+        return sc.big ? '<span class="qd-spread ok">✅ 차이 ' + fmt(Math.abs(sc.diff), 1) + ' nm 가 오차보다 큼 (' + why + ').</span>'
+            : '<span class="qd-spread no">🤔 차이 ' + fmt(Math.abs(sc.diff), 1) + ' nm 가 오차보다 작아 <b>"달라졌다"고 말하기 어려움</b> (' + why + '). ' + (sc.rep ? '값 차이를 더 크게 해서' : '같은 조건으로 한 번 더') + ' 재 보기.</span>';
     }
     // 바꿀 것에 따라 봉우리 파장이 어느 쪽으로 움직였나 (이 기기 + 같은 조에서 받은 시료 모두, 최소제곱 직선)
     function resultFor(v) {
-        if (!v || !v.change) return { text: '4. 과정의 변인 카드에서 바꿀 것을 고르면 여기서 견줘 봐요.' };
+        if (!v || !v.change) return { text: '4. 과정의 변인 카드에서 바꿀 것을 고르면 여기서 견줘 보기.' };
         const name = VARS.vars.find(x => x.key === v.change).name;
         const all = everything(), mixed = all.filter(s => s.mix), mixOut = mixed.filter(s => !Q.inFit(s)).length, mixIn = mixed.length - mixOut;
-        const mixTxt = (mixOut ? ' ⚠ 시료 ' + mixOut + '개는 두 가지가 바뀌어 뺐어요.' : '') + (mixIn ? ' ⚠ 시료 ' + mixIn + '개는 두 가지가 바뀌었지만 넣었어요.' : '');
+        const mixTxt = (mixOut ? ' ⚠ 시료 ' + mixOut + '개는 두 가지가 바뀌어 뺌.' : '') + (mixIn ? ' ⚠ 시료 ' + mixIn + '개는 두 가지가 바뀌었지만 넣음.' : '');
         const pts = all.filter(Q.inFit).map(s => { const m = Q.metrics(s); return { x: v.change === 'heat' ? m.heat : m.ratio, y: m.lambda, from: m.lambdaFrom }; }).filter(p => p.x != null && p.y != null);
         const xs = [...new Set(pts.map(p => p.x))];
-        if (xs.length < 2) return { text: ReportAI.josa(name, '이', '가') + ' 다른 시료가 2개 이상 있어야 방향을 알 수 있어요 (지금 ' + pts.length + '개). 시료를 더 재거나 같은 조 기기의 시료를 불러와요.' + mixTxt };
+        if (xs.length < 2) return { text: ReportAI.josa(name, '이', '가') + ' 다른 시료가 2개 이상 있어야 방향을 알 수 있음 (지금 ' + pts.length + '개). 시료를 더 재거나 같은 조 기기의 시료를 불러옴.' + mixTxt };
         const f = Q.linFit(pts.map(p => p.x), pts.map(p => p.y));
-        if (!f) return { text: '직선을 맞추지 못했어요.' };
+        if (!f) return { text: '직선을 맞추지 못함.' };
         const lo = Math.min(...xs), hi = Math.max(...xs), d = f.b * (hi - lo), sc = Q.spreadCheck(pts);
         // 차이가 오차(반복 범위, 없으면 측정 오차)보다 작으면 방향을 말하지 않음 → '거의 그대로'
         const dir = !sc.big ? 'same' : d > 0 ? 'up' : 'down';
         const xTxt = x => v.change === 'heat' ? fmt(x, 0) + '초' : Q.ratioLabel({ citric: 1, urea: x });
-        return { dir, text: ReportAI.josa(name, '을', '를') + ' ' + xTxt(lo) + ' → ' + xTxt(hi) + '로 늘렸을 때 봉우리 파장이 <b>' + (dir === 'same' ? '거의 그대로' : dir === 'up' ? '길어졌어요' : '짧아졌어요') + '</b> (약 ' + (Math.round(d) > 0 ? '+' : '') + Math.round(d) + ' nm, 점 ' + f.n + '개). ' + spreadLine(sc) + ' 6-2 그래프로 확인해요.' + mixTxt };
+        return { dir, text: ReportAI.josa(name, '을', '를') + ' ' + xTxt(lo) + ' → ' + xTxt(hi) + '로 늘렸을 때 봉우리 파장이 <b>' + (dir === 'same' ? '거의 그대로' : dir === 'up' ? '길어짐' : '짧아짐') + '</b> (약 ' + (Math.round(d) > 0 ? '+' : '') + Math.round(d) + ' nm, 점 ' + f.n + '개). ' + spreadLine(sc) + ' 6-2 그래프로 확인하기.' + mixTxt };
     }
     // 견줄 기준 시료 = 두 가지가 바뀌지 않은 마지막 시료 (2026-12-09 가상 수업: 395 nm 로 바꾼 뒤 둘째 시료부터는 바로 앞과만 견줘 ⚠ 없이 직선에 섞임)
     function refSample() {
@@ -716,7 +716,7 @@
     // 넣을지 뺄지는 잰 기기(그 시료의 주인)에서 고름 → 시료 자료에 담겨 조원·선생님께 같이 감. 받은 시료는 보기만
     function mixHtml(s, at) {
         const m = s.mix, own = !s.ext, k = 'qd-mix-' + (at || 'a') + '-' + (s.ext ? 'x' : s.no);
-        const head = '<p class="qd-mix-q">⚠ <b>두 가지가 바뀌었어요</b> · ' + esc(m.with.join(', ')) + '도 기준 시료와 달라요. 무엇 때문에 달라졌는지 알 수 없어요. <b>직선 맞춤에 넣을까요, 뺄까요? 까닭은?</b></p>';
+        const head = '<p class="qd-mix-q">⚠ <b>두 가지가 바뀜</b> · ' + esc(m.with.join(', ')) + '도 기준 시료와 다름. 무엇 때문에 달라졌는지 알 수 없음. <b>직선 맞춤에 넣을까, 뺄까? 까닭은?</b></p>';
         if (!own) return '<div class="qd-mix">' + head + '<p class="note">고른 것: <b>' + (m.use === 'in' ? '맞춤에 넣음' : '맞춤에서 뺌') + '</b>' + (m.why ? ' · 까닭: ' + esc(m.why) : '') + ' <span class="note">(고르기는 잰 기기에서)</span></p></div>';
         return '<div class="qd-mix" data-mix-no="' + s.no + '">' + head + '<div class="qd-var-pick">' +
             [['out', '맞춤에서 빼기'], ['in', '맞춤에 넣기']].map(([v, t]) => '<label class="rai-pill' + (m.use === v ? ' on' : '') + '"><input type="radio" name="' + k + '" value="' + v + '" data-mix-use' + (m.use === v ? ' checked' : '') + '> ' + t + '</label>').join('') +
@@ -743,14 +743,14 @@
         const name = v && v.change ? VARS.vars.find(x => x.key === v.change).name : '';
         $('var-now').innerHTML = PHONE
             ? '🔀 우리 조가 바꿀 것 <span class="note">(노트북 변인 카드와 같게)</span><span class="qd-var-pick">' + VARS.choose.map(k => '<label class="rai-pill' + (state.phoneChange === k ? ' on' : '') + '"><input type="radio" name="qd-phone-change" value="' + k + '"' + (state.phoneChange === k ? ' checked' : '') + '> ' + esc(VARS.vars.find(x => x.key === k).name) + '</label>').join('') + '</span>'
-            : name ? '🔀 우리 조가 바꿀 것: <b>' + esc(name) + '</b> · 나머지는 🔒 같게' : '🔀 바꿀 것을 아직 안 골랐어요 — 4. 과정의 변인 카드에서 골라요';
+            : name ? '🔀 우리 조가 바꿀 것: <b>' + esc(name) + '</b> · 나머지는 🔒 같게' : '🔀 바꿀 것을 아직 안 고름 — 4. 과정의 변인 카드에서 고르기';
         const diff = window.ReportAI && ReportAI.changedVars ? ReportAI.changedVars(VARS, varVals(prev), varVals(d), v && v.change) : [];
         const sig = diff.join('|') + '#' + JSON.stringify(varVals(d));
         const show = diff.length && d.varOk !== sig;
         document.querySelectorAll('[data-var-warn]').forEach(el => {
             el.hidden = !show;
-            el.innerHTML = show ? '⚠️ <b>두 가지가 함께 바뀌었어요</b> · ' + (name ? '바꿀 것은 <b>' + esc(name) + '</b>인데 ' : '') + '<b>' + diff.map(esc).join(', ') + '</b>도 ' + (prev === state.samples[state.samples.length - 1] ? '앞 시료' : '기준 시료') + '(시료 ' + prev.no + ')와 달라요. 그대로 둘까요?' +
-                '<div class="row"><button type="button" class="secondary" data-var-fix>↩ 시료 ' + prev.no + '와 같게</button><button type="button" class="secondary" data-var-ok>그대로 둘게요</button></div>' : '';
+            el.innerHTML = show ? '⚠️ <b>두 가지가 함께 바뀜</b> · ' + (name ? '바꿀 것은 <b>' + esc(name) + '</b>인데 ' : '') + '<b>' + diff.map(esc).join(', ') + '</b>도 ' + (prev === state.samples[state.samples.length - 1] ? '앞 시료' : '기준 시료') + '(시료 ' + prev.no + ')와 다름. 그대로 둘까?' +
+                '<div class="row"><button type="button" class="secondary" data-var-fix>↩ 시료 ' + prev.no + '와 같게</button><button type="button" class="secondary" data-var-ok>그대로 둠</button></div>' : '';
         });
         el_sig = sig;
     }
@@ -778,7 +778,7 @@
         $('cam-card').hidden = !(tab === 'color' || tab === 'spec');
         $('color-box').hidden = tab !== 'color';
         $('spec-box').hidden = tab !== 'spec';
-        $('stage-hint').textContent = tab === 'color' ? '빛나는 시료 부분을 눌러 초록 네모를 옮기세요.' : tab === 'spec' ? '무지개 띠의 시작(파랑 쪽)과 끝(빨강 쪽)을 차례로 누르세요.' : '';
+        $('stage-hint').textContent = tab === 'color' ? '빛나는 시료 부분을 눌러 초록 네모를 옮기기.' : tab === 'spec' ? '무지개 띠의 시작(파랑 쪽)과 끝(빨강 쪽)을 차례로 누르기.' : '';
         // 카메라와 기록 칸은 탭 아래 두 칸 자리(.lab-split)에 그대로 둔다 — 넓은 가로 화면(태블릿 가로)에서 카메라 왼쪽 · 기록 오른쪽.
         // (전에는 탭 칸 안으로 옮겨서 두 칸이 풀렸고, 태블릿에서 카메라가 화면을 다 차지해 '📸 기록' 단추가 아래로 밀렸음)
         const cams = document.querySelector('.qd-measure .qd-cams');
@@ -816,10 +816,10 @@
             if (sendSt.at && sendSt.sig === dataSig()) {
                 const d = new Date(sendSt.at);
                 k = 'ok'; html = '✅ 선생님께 보냄 (' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ') · 이 기기 시료 ' + state.samples.length + '개';
-            } else { k = 'no'; html = '⚠ 아직 선생님께 못 보냈어요' + (sendSt.err ? ' — ' + esc(sendSt.err) : '') + ' <button type="button" data-qd-resend>📤 다시 보내기</button>'; }
+            } else { k = 'no'; html = '⚠ 아직 선생님께 못 보냄' + (sendSt.err ? ' — ' + esc(sendSt.err) : '') + ' <button type="button" data-qd-resend>📤 다시 보내기</button>'; }
         }
         // 머리 한 줄의 보내기 상태는 짧게(시각 없이), ④ 저장 칸에는 그대로
-        const short = k === 'ok' ? '✅ 선생님께 보냄 · 시료 ' + state.samples.length + '개' : k === 'no' ? '⚠ 아직 못 보냈어요 <button type="button" data-qd-resend>📤 다시 보내기</button>' : html;
+        const short = k === 'ok' ? '✅ 선생님께 보냄 · 시료 ' + state.samples.length + '개' : k === 'no' ? '⚠ 아직 못 보냄 <button type="button" data-qd-resend>📤 다시 보내기</button>' : html;
         document.querySelectorAll('.qd-sent').forEach(e => { e.hidden = !on; e.dataset.sent = k; e.innerHTML = on ? (e.id === 'sentLine' ? short : html) : ''; });
     }
     function sendToTeacher(delay) {
@@ -837,10 +837,10 @@
             sendSt.busy = false;
             if (r && r.busy) { sendToTeacher(1500); return; }
             if (r && r.ok && !r.skipped) { sendSt.at = Date.now(); sendSt.sig = sig; try { localStorage.setItem(SENT_KEY, JSON.stringify({ at: sendSt.at, sig })); } catch (e) { /* 무시 */ } }
-            else if (r && r.skipped) sendSt.err = '위 수업 참여 띠에서 조·번호를 먼저 고르세요.';
-            else sendSt.err = r && r.error ? String(r.error) : '인터넷 연결을 확인하세요.';
+            else if (r && r.skipped) sendSt.err = '위 수업 참여 띠에서 조·번호를 먼저 고르기.';
+            else sendSt.err = r && r.error ? String(r.error) : '인터넷 연결을 확인하기.';
             renderSent();
-        }, () => { sendSt.busy = false; sendSt.err = '인터넷 연결을 확인하세요.'; renderSent(); });
+        }, () => { sendSt.busy = false; sendSt.err = '인터넷 연결을 확인하기.'; renderSent(); });
     }
     document.addEventListener('click', e => { if (e.target.closest('[data-qd-resend]')) sendToTeacher(0); });
 
@@ -871,7 +871,7 @@
             onPhoneData: n => {
                 const el = $('phone-note');
                 el.hidden = false;
-                el.innerHTML = '🆕 <b>폰에서 새 시료 ' + n + '개</b>가 들어왔어요. <button type="button" class="secondary" data-go="result">6. 결과에서 보기 →</button>';
+                el.innerHTML = '🆕 <b>폰에서 새 시료 ' + n + '개</b>가 들어옴. <button type="button" class="secondary" data-go="result">6. 결과에서 보기 →</button>';
             },
             deleteItem: id => deleteSample(Number(String(id).replace(/^s/, '')))
         } : null,
@@ -881,17 +881,17 @@
             sections: [
                 { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '시료마다 형광 색이 왜 다를까? 실험 전에 떠오른 생각을 한두 줄로.', placeholder: '예: 우리 생각이 실험으로 확인할 수 있는 모양인지 봐 줘.' },
                 { key: 'theory', hint: '양자점 크기 ↔ 띠 간격 ↔ 빛의 색, E = hc/λ 를 내 말로.' },
-                { key: 'design', name: '변인·예상', step: 'procedure', inline: true, vars: VARS, hint: '바꿀 것은 하나만, 나머지는 같게. 재기 전에 결과를 예상해요.' },
+                { key: 'design', name: '변인·예상', step: 'procedure', inline: true, vars: VARS, hint: '바꿀 것은 하나만, 나머지는 같게. 재기 전에 결과를 예상하기.' },
                 { key: 'method', hint: '시료 만들기·측정 순서(변인은 4. 과정의 변인 카드에).' },
-                { key: 'analysis', asks: ['가열 시간이 길어질수록 봉우리 파장(또는 E)은 어떻게 변했나요? 6-2 그래프의 기울기로 답해요.', '재료 비율(요소의 양)에 따라 파장·보정 밝기는 어떻게 달라졌나요?', '색상으로 구한 파장(≈)과 분광기 봉우리 파장은 얼마나 달랐나요? 차이는 왜 생겼을까요?', () => hasMix() ? '두 가지가 바뀐 시료(⚠)를 어떻게 다뤘나요? 넣거나 뺀 까닭은?' : ''] },
-                { key: 'conclusion', asks: ['내 예상과 결과가 같았나요? 달랐다면 무엇 때문일까요? (위 🔮 ↔ 📊)', '비춘 자외선(365 nm, 3.40 eV)과 형광의 에너지 차이(스토크스 이동)는 얼마이고, 왜 생길까요?', '"가열이 길수록 양자점이 커져서 띠 간격이 작아졌다"는 설명은 우리 결과로 어디까지 뒷받침되나요? 2-5 한계를 보고 다른 설명도 들어 봐요.', '노출이 고정되지 않았을 때 사진 밝기를 그대로 견주면 어떤 문제가 생기나요? 보정 밝기로 풀리나요?'] }
+                { key: 'analysis', asks: ['가열 시간이 길어질수록 봉우리 파장(또는 E)은 어떻게 변했나? 6-2 그래프의 기울기로 답하기.', '재료 비율(요소의 양)에 따라 파장·보정 밝기는 어떻게 달라졌나?', '색상으로 구한 파장(≈)과 분광기 봉우리 파장은 얼마나 달랐나? 차이는 왜 생겼을까?', () => hasMix() ? '두 가지가 바뀐 시료(⚠)를 어떻게 다뤘나? 넣거나 뺀 까닭은?' : ''] },
+                { key: 'conclusion', asks: ['내 예상과 결과가 같았나? 달랐다면 무엇 때문일까? (위 🔮 ↔ 📊)', '비춘 자외선(365 nm, 3.40 eV)과 형광의 에너지 차이(스토크스 이동)는 얼마이고, 왜 생길까?', '"가열이 길수록 양자점이 커져서 띠 간격이 작아졌다"는 설명은 우리 결과로 어디까지 뒷받침되나? 2-5 한계를 보고 다른 설명도 들어 보기.', '노출이 고정되지 않았을 때 사진 밝기를 그대로 견주면 어떤 문제가 생기나? 보정 밝기로 풀리나?'] }
             ],
             hdSections: [
                 { key: 'problem', hint: '그림에서 본 것·우리 생각에서, 실험으로 답할 수 있는 질문 한 줄.' },
                 'hypothesis',
-                { key: 'design', vars: VARS, hint: '바꿀 것은 하나만, 나머지는 같게. 재기 전에 결과를 예상해요.' },
-                { key: 'analysis', name: '자료 해석', hint: '그래프·맞춤 결과에서 무엇을 읽었는지, 숫자를 들어 쓰세요. 가설과 맞는지 함께.', asks: ['가열 시간이 길어질수록 봉우리 파장(또는 E)은 어떻게 변했나요? 6-2 그래프의 기울기로 답해요.', '재료 비율(요소의 양)에 따라 파장·보정 밝기는 어떻게 달라졌나요?', '색상으로 구한 파장(≈)과 분광기 봉우리 파장은 얼마나 달랐나요?', () => hasMix() ? '두 가지가 바뀐 시료(⚠)를 어떻게 다뤘나요? 넣거나 뺀 까닭은?' : ''] },
-                { key: 'verdict', asks: ['내 예상(변인 카드)과 결과가 같았나요? 가설은 지지되나요?', '스토크스 이동(365 nm 와 형광의 에너지 차이)은 얼마이고, 왜 생길까요?', '"가열이 길수록 양자점이 커진다"는 설명은 우리 결과로 어디까지 뒷받침되나요?', '노출이 고정되지 않았을 때 사진 밝기를 그대로 견주면 어떤 문제가 생기나요?'] }
+                { key: 'design', vars: VARS, hint: '바꿀 것은 하나만, 나머지는 같게. 재기 전에 결과를 예상하기.' },
+                { key: 'analysis', name: '자료 해석', hint: '그래프·맞춤 결과에서 무엇을 읽었는지, 숫자를 들어 쓰기. 가설과 맞는지 함께.', asks: ['가열 시간이 길어질수록 봉우리 파장(또는 E)은 어떻게 변했나? 6-2 그래프의 기울기로 답하기.', '재료 비율(요소의 양)에 따라 파장·보정 밝기는 어떻게 달라졌나?', '색상으로 구한 파장(≈)과 분광기 봉우리 파장은 얼마나 달랐나?', () => hasMix() ? '두 가지가 바뀐 시료(⚠)를 어떻게 다뤘나? 넣거나 뺀 까닭은?' : ''] },
+                { key: 'verdict', asks: ['내 예상(변인 카드)과 결과가 같았나? 가설은 지지되나?', '스토크스 이동(365 nm 와 형광의 에너지 차이)은 얼마이고, 왜 생길까?', '"가열이 길수록 양자점이 커진다"는 설명은 우리 결과로 어디까지 뒷받침되나?', '노출이 고정되지 않았을 때 사진 밝기를 그대로 견주면 어떤 문제가 생기나?'] }
             ]
         }
     });

@@ -58,7 +58,7 @@ test('CSV: 이 페이지 CSV 를 읽고, 그 노트북도 불러온 값(from:)�
     const r = S.parseCsv(csv);
     assert.deepEqual(r.boyle, [{ v: 20, p: 101.3, t: 20.1, dir: 'down' }, { v: 30, p: 67, t: 20.2, dir: 'up' }]);
     assert.deepEqual(r.gay, [{ s: 0, t: 20, p: 70 }, { s: 5, t: 25, p: 71.2 }]);
-    assert.match(S.parseCsv('a,b\n1,2').error, /CSV 가 아닙니다/);
+    assert.match(S.parseCsv('a,b\n1,2').error, /CSV 가 아님/);
     assert.match(S.parseCsv('').error, /빈 파일/);
 });
 

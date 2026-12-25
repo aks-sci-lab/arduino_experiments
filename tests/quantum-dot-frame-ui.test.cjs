@@ -171,7 +171,7 @@ test('양자점 틀: 잰 시료 카드 줄 — 자세히 · 지우기 · 되돌�
         assert.match(await page.textContent('.kit-popup'), /180 초[\s\S]*487\.0 nm · 반치폭 60 nm[\s\S]*2\.55 eV[\s\S]*🔒 고정/);
         // 이 시료 지우기 → 묻지 않고 지움 + ↶ 되돌리기
         await page.click('.kit-popup button:has-text("이 시료 지우기")');
-        await page.waitForSelector('.kit-notice:has-text("시료 2를 지웠어요")');
+        await page.waitForSelector('.kit-notice:has-text("시료 2를 지움")');
         assert.deepEqual(await samplesNow(page), [1, 3]);
         assert.equal(await page.locator('#mine-list .kit-run').count(), 2);
         await page.click('.kit-notice button:has-text("되돌리기")');
@@ -182,7 +182,7 @@ test('양자점 틀: 잰 시료 카드 줄 — 자세히 · 지우기 · 되돌�
         await page.click('#cal-sum');
         assert.match(await page.textContent('#cal-sum'), /✅ 보정됨/);
         await page.click('#btn-cal-clear');
-        await page.waitForSelector('.kit-popup:has-text("저장한 보정을 지울까요?")');
+        await page.waitForSelector('.kit-popup:has-text("저장한 보정을 지울까?")');
         await page.click('.kit-popup button:has-text("그만두기")');
         await page.waitForSelector('.kit-popup', { state: 'detached' });
         assert.notEqual(await page.evaluate(() => localStorage.getItem('quantum-dot-cal-v1')), null, '그만두면 그대로');

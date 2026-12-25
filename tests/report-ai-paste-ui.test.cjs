@@ -60,7 +60,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         assert.match(await T.textContent('#preview'), /조마다 10번·학생 한 명 1번/);
         await T.click('#btnCreate');
         await T.waitForSelector('#classOut:not([hidden])');
-        await T.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); const r = document.getElementById('btnToRun'); if (r && r.offsetParent) { const m = /class=([a-z0-9]{24})/.exec(location.hash); location.hash = '#class=' + m[1] + '&view=run'; } }); await T.click('#btnStageAll'); await T.waitForFunction(() => /모든 단계를 열었어요/.test(document.getElementById('stageMsg').textContent));
+        await T.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); const r = document.getElementById('btnToRun'); if (r && r.offsetParent) { const m = /class=([a-z0-9]{24})/.exec(location.hash); location.hash = '#class=' + m[1] + '&view=run'; } }); await T.click('#btnStageAll'); await T.waitForFunction(() => /모든 단계를 엶/.test(document.getElementById('stageMsg').textContent));
         const link = await T.getAttribute('#outLink', 'href');
         const space = /[?&]s=(c[a-z0-9]{23})/.exec(link)[1];
         assert.equal(app.db.docs.get('labClasses/' + space).aiSeat, 1);
@@ -76,7 +76,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         await S.click('nav.steps button[data-step="conclusion"]');
         await S.waitForSelector('#report-ai .rai-card');
         const rules = await S.textContent('#report-ai .rai-rules');
-        assert.match(rules, /붙여넣기가 막혀 있어요/); assert.match(rules, /프롬프트\(AI 에게 쓴 질문\)도 평가돼요/);
+        assert.match(rules, /붙여넣기가 막혀 있음/); assert.match(rules, /프롬프트\(AI 에게 쓴 질문\)도 평가됨/);
         assert.equal(await S.isVisible('#report-ai .rai-class-only'), true);
 
         // 붙여넣기: 보고서 칸·프롬프트 칸 모두 막히고 셈, 글은 안 들어감
@@ -86,7 +86,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         assert.equal(await S.inputValue('#rai-t-theory'), '내가 쓴 이론');
         assert.equal(await paste(S, '#rai-p-theory', '복사한 질문'), true);
         await S.waitForSelector('.rai-toast:not([hidden])');
-        assert.match(await S.textContent('.rai-toast'), /붙여넣기는 막혀 있어요/);
+        assert.match(await S.textContent('.rai-toast'), /붙여넣기는 막혀 있음/);
         // 손으로 조금씩 치는 것은 괜찮고, 한꺼번에 30자 넘게 들어오면 '많이 입력'
         await bigType(S, '#rai-t-theory', ' 추가');
         await bigType(S, '#rai-t-theory', ' 가나다라마바사아자차카타파하 가나다라마바사아자차카타파하 가나다');
@@ -101,7 +101,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         assert.match(await S.textContent('#rai-status'), /나는 1 \/ 1번/);
         // 한도를 다 쓰면 단추가 꺼지고 띠에 알림 (2026-12-09 전체 기능 가상 수업)
         await S.fill('#rai-p-theory', '한 번 더');
-        await S.waitForFunction(() => document.querySelector('[data-askbtn="theory"]').disabled && /학생 한 명 AI 질문 1번을 다 썼어요/.test(document.getElementById('rai-status').textContent), null, { timeout: 20000 });
+        await S.waitForFunction(() => document.querySelector('[data-askbtn="theory"]').disabled && /학생 한 명 AI 질문 1번을 다 씀/.test(document.getElementById('rai-status').textContent), null, { timeout: 20000 });
         assert.equal(aiN, 1);
 
         // 저장소에 붙여넣기 기록이 감 (보고서 문서 paste)
@@ -111,7 +111,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         assert.equal(rep.paste.n, 2); assert.equal(rep.paste.big, 1); assert.equal(rep.paste.log.length, 3);
         // 제출한 뒤에는 칸이 읽기 전용이라 더 세지 않음
         await S.click('#rai-submit');
-        await S.waitForFunction(() => /최종 제출했어요/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
+        await S.waitForFunction(() => /최종 제출함/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
 
         // 교사: 조 표에 ⚠️📋, 자세히 보기에 붙여넣기 줄, CSV 열
         await T.click('#aiViewRefresh');

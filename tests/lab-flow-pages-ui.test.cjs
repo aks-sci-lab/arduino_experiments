@@ -22,7 +22,7 @@ const HD = ['problem', 'hypothesis', 'design', 'perform', 'interpret', 'conclude
 const PAGES = ['planck-led', 'ideal-gas', 'malus-law', 'em-induction', 'free-fall', 'pendulum-report', 'quantum-dot'];
 const DEF = M.normalizeDefinition({
     title: '옴의 법칙 확인', description: '[목표] 전압과 전류의 관계', published: true, layout: 'hd',
-    columns: [{ name: '전압', unit: 'V' }, { name: '전류', unit: 'mA' }], xCol: 0, yCol: 1, fit: 'proportional', questions: ['기울기는 무엇을 뜻하나요?'],
+    columns: [{ name: '전압', unit: 'V' }, { name: '전류', unit: 'mA' }], xCol: 0, yCol: 1, fit: 'proportional', questions: ['기울기는 무엇을 뜻하나?'],
     stepTexts: { theory: 'V = IR', materials: '건전지', procedure: '전압을 바꾸며 전류를 잰다' }, sensor: { mode: 'none' }
 });
 

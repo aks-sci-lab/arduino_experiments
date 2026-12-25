@@ -106,12 +106,12 @@
         var T = typeTable || types, out = [], seen = {};
         var steps = (found && found.steps) || [], blocks = (found && found.blocks) || [];
         var want = stepsWanted ? stepsWanted.map(function (s) { return s.key; }) : STEP_KEYS;
-        if (steps.join() !== want.join()) out.push('단계는 ' + want.join(' · ') + (stepsWanted ? ' ' + want.length + '개가' : ' 일곱 개가') + ' 이 순서로 있어야 해요 (지금: ' + (steps.join(' · ') || '없음') + ')');
+        if (steps.join() !== want.join()) out.push('단계는 ' + want.join(' · ') + (stepsWanted ? ' ' + want.length + '개가' : ' 일곱 개가') + ' 이 순서로 있어야 함 (지금: ' + (steps.join(' · ') || '없음') + ')');
         blocks.forEach(function (b) {
-            if (!KEY_RE.test(String(b.key || ''))) out.push('[' + b.step + '] 블록 이름표(data-key)가 없거나 모양이 달라요: "' + (b.key || '') + '" (영문 소문자 · 숫자 · 붙임표)');
-            else if (seen[b.key]) out.push('블록 이름표가 겹쳐요: "' + b.key + '" (' + seen[b.key] + ' · ' + b.step + ')');
+            if (!KEY_RE.test(String(b.key || ''))) out.push('[' + b.step + '] 블록 이름표(data-key)가 없거나 모양이 다름: "' + (b.key || '') + '" (영문 소문자 · 숫자 · 붙임표)');
+            else if (seen[b.key]) out.push('블록 이름표가 겹침: "' + b.key + '" (' + seen[b.key] + ' · ' + b.step + ')');
             else seen[b.key] = b.step;
-            if (!T[b.type]) out.push('[' + b.step + '] 모르는 블록 종류예요: "' + b.type + '" (이름표 ' + b.key + ')');
+            if (!T[b.type]) out.push('[' + b.step + '] 모르는 블록 종류임: "' + b.type + '" (이름표 ' + b.key + ')');
         });
         ((found && found.stray) || []).forEach(function (s) { out.push(s); });
         return out;
@@ -129,8 +129,8 @@
         var hide = {};
         (Array.isArray(L.hide) ? L.hide : []).forEach(function (k) {
             var b = byKey[k];
-            if (!b) { problems.push('숨길 블록이 없어요: "' + k + '"'); return; }
-            if (kindOf(b, T) === 'must') { problems.push('꼭 있는 블록은 숨길 수 없어요: "' + k + '"'); return; }
+            if (!b) { problems.push('숨길 블록이 없음: "' + k + '"'); return; }
+            if (kindOf(b, T) === 'must') { problems.push('꼭 있는 블록은 숨길 수 없음: "' + k + '"'); return; }
             if (!hide[k]) { hide[k] = true; hidden.push(k); }
         });
         stepKeys.forEach(function (st) {
@@ -138,8 +138,8 @@
             var want = L.order && Array.isArray(L.order[st]) ? L.order[st] : [], list = [], used = {};
             want.forEach(function (k) {
                 var b = byKey[k];
-                if (!b) { problems.push('[' + st + '] 순서에 적힌 블록이 없어요: "' + k + '"'); return; }
-                if (b.step !== st) { problems.push('[' + st + '] 다른 단계(' + b.step + ')의 블록은 옮길 수 없어요: "' + k + '"'); return; }
+                if (!b) { problems.push('[' + st + '] 순서에 적힌 블록이 없음: "' + k + '"'); return; }
+                if (b.step !== st) { problems.push('[' + st + '] 다른 단계(' + b.step + ')의 블록은 옮길 수 없음: "' + k + '"'); return; }
                 if (!used[k]) { used[k] = true; list.push(b); }
             });
             mine.forEach(function (b) { if (!used[b.key]) { used[b.key] = true; list.push(b); } });
@@ -171,8 +171,8 @@
         S.forEach(function (s, i) {
             if (J.indexOf(s.key) < 0) return;
             var p = S[i - 1];
-            if (!p) { out.problems.push('[' + s.key + '] 첫 단계는 합칠 앞 단계가 없어요 (data-join)'); return; }
-            if (used[p.key]) { out.problems.push('[' + s.key + '] 앞 단계(' + p.key + ')가 이미 다른 단계와 합쳐져 있어요 — 한 화면에는 두 단계까지'); return; }
+            if (!p) { out.problems.push('[' + s.key + '] 첫 단계는 합칠 앞 단계가 없음 (data-join)'); return; }
+            if (used[p.key]) { out.problems.push('[' + s.key + '] 앞 단계(' + p.key + ')가 이미 다른 단계와 합쳐져 있음 — 한 화면에는 두 단계까지'); return; }
             used[p.key] = used[s.key] = true;
             out.pairs.push({ a: p.key, b: s.key });
         });
@@ -193,8 +193,8 @@
         });
         B.forEach(function (b) {
             if (!b.joinSide) return;
-            if (b.joinSide !== 'left' && b.joinSide !== 'right') out.problems.push('[' + b.step + '] data-join-side 는 left 나 right 예요: "' + b.key + '" (지금: ' + b.joinSide + ')');
-            else if (!used[b.step]) out.problems.push('[' + b.step + '] 합치지 않는 단계의 블록에 data-join-side 가 있어요: "' + b.key + '"');
+            if (b.joinSide !== 'left' && b.joinSide !== 'right') out.problems.push('[' + b.step + '] data-join-side 는 left 나 right 임: "' + b.key + '" (지금: ' + b.joinSide + ')');
+            else if (!used[b.step]) out.problems.push('[' + b.step + '] 합치지 않는 단계의 블록에 data-join-side 가 있음: "' + b.key + '"');
         });
         return out;
     }
@@ -212,10 +212,10 @@
     function brief(el) { return '<' + el.tagName.toLowerCase() + (el.id ? ' id="' + el.id + '"' : '') + (el.className ? ' class="' + el.className + '"' : '') + '>'; }
 
     function frame(def) {
-        if (!doc) throw new Error('LabKit.frame 은 브라우저에서만 써요');
+        if (!doc) throw new Error('LabKit.frame 은 브라우저에서만 씀');
         def = def || {};
         var root = typeof def.root === 'string' ? doc.querySelector(def.root) : def.root || doc.querySelector('[data-lab]');
-        if (!root) throw new Error('LabKit.frame: 실험 틀을 놓을 곳(data-lab)을 찾지 못했어요');
+        if (!root) throw new Error('LabKit.frame: 실험 틀을 놓을 곳(data-lab)을 찾지 못함');
         if (root._kitFrame) return root._kitFrame;
         var exp = String(def.exp || root.getAttribute('data-lab') || '');
         var problems = [], found = { steps: [], blocks: [], stray: [] }, sections = {}, list = [], byKey = {}, joins = [];
@@ -233,7 +233,7 @@
             if (c.tagName === 'H1' && !h1) { h1 = c; return; }
             if (c.tagName === 'SCRIPT' || c.tagName === 'TEMPLATE' || c.tagName === 'STYLE') return;
             if (c.hasAttribute('data-slot')) { held.push(c); return; }   // 머리 · 띠 자리에 둘 것 (아래 3 에서 옮김)
-            found.stray.push('단계 밖에 있는 것은 틀이 놓을 자리를 몰라요: ' + brief(c));
+            found.stray.push('단계 밖에 있는 것은 틀이 놓을 자리를 모름: ' + brief(c));
         });
         Object.keys(sections).forEach(function (st) {
             var auto = 0;
@@ -241,7 +241,7 @@
                 if (c.classList.contains('step-next')) { c.remove(); return; }   // 이전 · 다음 단추는 틀이 그림
                 var b = { key: c.getAttribute('data-key') || '', type: c.getAttribute('data-block') || '', step: st, side: c.getAttribute('data-side') || '', must: c.hasAttribute('data-must'), joinSide: c.getAttribute('data-join-side') || '', el: c };
                 if (!c.hasAttribute('data-block')) {
-                    found.stray.push('[' + st + '] 블록 표시(data-block)가 없어요: ' + brief(c));
+                    found.stray.push('[' + st + '] 블록 표시(data-block)가 없음: ' + brief(c));
                     b.type = 'text'; b.key = b.key || st + '-x' + (++auto);
                 }
                 found.blocks.push(b);
@@ -287,7 +287,7 @@
         held.forEach(function (c) {
             var name = c.getAttribute('data-slot');
             if (slots[name]) slots[name].appendChild(c);
-            else problems.push('모르는 자리예요: data-slot="' + name + '" (status · seat · bar 가운데 하나) ' + brief(c));
+            else problems.push('모르는 자리임: data-slot="' + name + '" (status · seat · bar 가운데 하나) ' + brief(c));
         });
         var nav = null;
         if (!one) {
@@ -323,7 +323,7 @@
                 });
                 // 작은 탭(data-subtabs)은 블록을 바로 품은 곳에 적혀 있어야 함(js/lab-ui.js 의 autoSubtabs) → 그 블록들이 든 묶음으로 옮김
                 if (sec.hasAttribute('data-subtabs') && tabbed.length) {
-                    if (tabbed.length > 1) problems.push('[' + key + '] 작은 탭으로 나눈 블록은 합친 화면에서 한 칸에 모여 있어야 해요 (data-join-side 를 같게)');
+                    if (tabbed.length > 1) problems.push('[' + key + '] 작은 탭으로 나눈 블록은 합친 화면에서 한 칸에 모여 있어야 함 (data-join-side 를 같게)');
                     else { tabbed[0].setAttribute('data-subtabs', sec.getAttribute('data-subtabs')); sec.removeAttribute('data-subtabs'); }
                 }
             }
@@ -452,7 +452,7 @@
             if (api.stepper && api.stepper.mark) Object.keys(also).forEach(function (k) { api.stepper.mark(also[k]); });
             if (wait) {
                 if (!waitEl) { waitEl = make('p', 'kit-join-wait'); waitEl.setAttribute('role', 'status'); root.appendChild(waitEl); }
-                var text = '🔒 다음 단계(' + wait.step.label + ')는 선생님이 열면 여기에 보여요';
+                var text = '🔒 다음 단계(' + wait.step.label + ')는 선생님이 열면 여기에 보임';
                 if (waitEl.textContent !== text) waitEl.textContent = text;
                 // 앞 단계가 오른쪽 칸에도 블록을 뒀으면 그 아래에
                 setClass(waitEl, 'kit-join-wait-low', jp.parts[wait.pair.a].some(function (pt) { return pt.col === 2; }));
@@ -472,7 +472,7 @@
                     finally { win.Promise.resolve().then(function () { if (!joinState.gone) joinSync(); }); }
                 };
                 api.share = win.ClassShare.init(shareOpt);
-            } else problems.push('수업 연결(js/class-share.js)을 불러오지 않았어요');
+            } else problems.push('수업 연결(js/class-share.js)을 불러오지 않음');
         }
         var so = Object.assign({ key: exp }, def.steps || {}), userShow = so.onShow;
         delete so.list;
@@ -484,7 +484,7 @@
         if (jp.pairs.length && win.matchMedia) joinState.mq = win.matchMedia(JOIN_WIDE);
         if (!one) {   // 한 화면이면 단계 부품을 쓰지 않음
             if (win.LabUI && win.LabUI.initSteps) api.stepper = win.LabUI.initSteps(so);
-            else problems.push('단계 부품(js/lab-ui.js)을 불러오지 않았어요');
+            else problems.push('단계 부품(js/lab-ui.js)을 불러오지 않음');
         }
         if (jp.pairs.length) {
             joinSync();   // 단계 부품이 생긴 뒤 한 번 더: 함께 보인 단계의 ✓ 표시
@@ -499,9 +499,9 @@
         if (def.report) {
             var ro = Object.assign({ exp: exp }, def.report);
             if (!ro.mount) { var rb = list.filter(function (b) { return b.type === 'report' && !b.hidden; })[0]; if (rb) ro.mount = rb.el; }
-            if (!ro.mount) problems.push('보고서를 놓을 곳이 없어요 — 7. 결론에 data-block="report" 블록을 두거나 report.mount 를 줘요');
+            if (!ro.mount) problems.push('보고서를 놓을 곳이 없음 — 7. 결론에 data-block="report" 블록을 두거나 report.mount 를 줌');
             else if (win.ReportAI && win.ReportAI.init) api.report = win.ReportAI.init(ro);
-            else problems.push('보고서 부품(js/report-ai.js)을 불러오지 않았어요');
+            else problems.push('보고서 부품(js/report-ai.js)을 불러오지 않음');
         }
         // 고른 단계 탭이 옆으로 넘기는 줄 밖에 있으면 보이는 곳으로
         function tabIntoView() {

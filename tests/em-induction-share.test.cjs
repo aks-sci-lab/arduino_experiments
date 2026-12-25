@@ -78,7 +78,7 @@ test('CSV 읽기: 이 페이지가 내려받은 모양만', async () => {
     const csv = '﻿time_s,voltage_mV,current_mA\n0.0000,0.1,0.01\n0.0100,0.2,0.02\n0.0200,0.3,0.03\n0.0300,0.4,0.04\n';
     assert.equal(ES.parseCsv(csv).rec.length, 4);
     assert.match(ES.parseCsv('a,b\n1,2').error, /CSV/);
-    assert.match(ES.parseCsv('time_s,voltage_mV,current_mA\n1,2,3').error, /적습니다/);
+    assert.match(ES.parseCsv('time_s,voltage_mV,current_mA\n1,2,3').error, /적음/);
 });
 
 test('가짜 Apps Script: 노트북 A 가 보내면 같은 조 노트북 B 가 받는다 (조 코드가 날짜로 바뀌지 않음)', async () => {

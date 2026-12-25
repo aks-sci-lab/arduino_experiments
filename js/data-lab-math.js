@@ -173,7 +173,7 @@
     }
     function transform(kept, settings, lock) {
         const out = { ok: false };
-        if (kept.length < 20) { out.error = '남은 자료가 너무 적어요 (2단계에서 남길 구간을 넓혀 보세요)'; return out; }
+        if (kept.length < 20) { out.error = '남은 자료가 너무 적음 (2단계에서 남길 구간을 넓혀 보기)'; return out; }
         const t = kept.map(f => f.t);
         const mode = H.exposureMode(lock === 'locked' || lock === 'csv-locked' ? 'locked' : 'unlocked', kept);
         const share = H.exposureShare(kept);
@@ -301,7 +301,7 @@
         { id: 'r6', file: 'zflip6-2026-11-17-r6.csv', title: '선생님 측정 3 (10초)', note: '아주 어두움 · 빨강 평균 2~10', src: '측정' },
         { id: 'r7', file: 'zflip6-2026-11-17-r7.csv', title: '선생님 측정 4 (13초)', note: '아주 어두움 · 앱이 한때 절반(37회)으로 잘못 계산', src: '측정' },
         { id: 'dark', sim: { bpm: 68, dur: 30, amp: 0.004, noise: 0.012, lfNoise: 0.02, seed: 11, dim: 0.06 }, title: '가짜 자료 — 아주 어두움', note: '맥파가 잡음에 묻힘 (분당 68회로 만듦)', src: '시뮬레이션', truth: 68,
-          garbage: '어떤 설정으로도 맞지 않는 자료예요. 맥파가 잡음에 묻혀 가공으로는 고칠 수 없으니 다시 재야 해요 (수집 단계가 중요: 밝은 곳·플래시·손가락 꼭 덮기).' },
+          garbage: '어떤 설정으로도 맞지 않는 자료임. 맥파가 잡음에 묻혀 가공으로는 고칠 수 없으니 다시 재야 함 (수집 단계가 중요: 밝은 곳·플래시·손가락 꼭 덮기).' },
         { id: 'lift', sim: { bpm: 84, dur: 30, seed: 5, lift: 19, holes: true }, title: '가짜 자료 — 손가락 떨어짐·빈칸', note: '19초에 손가락을 뗌 + 빠진 값·끊긴 곳 (분당 84회로 만듦)', src: '시뮬레이션', truth: 84 },
         { id: 'expo', sim: { bpm: 72, dur: 30, seed: 3, physical: true, expBpm: 42, expAmp: 0.3, expFollow: 1 }, title: '가짜 자료 — 노출 출렁임', note: '자동 노출이 분당 42회로 출렁임 (진짜는 72회로 만듦)', src: '시뮬레이션', truth: 72 }
     ];

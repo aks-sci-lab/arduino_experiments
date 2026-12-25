@@ -114,9 +114,9 @@ for (const dev of Object.keys(K.DEVICES)) {
             await K.gone(page);
             assert.equal(await say(page), '고른 값: 150 mL');
             await page.click('#kdUndo');
-            await notice(page, '3회차를 지웠어요');
-            await undo(page, '3회차를 지웠어요');
-            await notice(page, '3회차를 되살렸어요');
+            await notice(page, '3회차를 지움');
+            await undo(page, '3회차를 지움');
+            await notice(page, '3회차를 되살림');
 
             // ② 끌어 놓기: 손잡이로 순서 바꾸기 → 되돌리기
             await tab(page, '끌어 놓기');
@@ -127,20 +127,20 @@ for (const dev of Object.keys(K.DEVICES)) {
             assert.equal(await page.getAttribute('#kdList .kit-grip', 'aria-label'), '준비물 확인하기 옮기기');
             await dragRow(r, 1, 3, () => shot(page, dev, '3-순서-바꾸는-중'));
             assert.deepEqual(await order(page), ['가설 세우기', '측정하기', '준비물 확인하기', '그래프 그리기', '결론 쓰기']);
-            await notice(page, '준비물 확인하기: 3번째로 옮겼어요');
-            await undo(page, '준비물 확인하기: 3번째로 옮겼어요');
+            await notice(page, '준비물 확인하기: 3번째로 옮김');
+            await undo(page, '준비물 확인하기: 3번째로 옮김');
             await page.waitForFunction(first => document.querySelector('#kdList .kd-item').dataset.name === first, ITEMS[0]);
             assert.deepEqual(await order(page), ITEMS);
 
             // 카드를 '바꿀 것' 칸으로 끌어 놓고, 다른 카드는 눌러서 팝업으로 '같게 둘 것' 칸에
             await dragChip(r, '물의 온도', 'main');
             assert.deepEqual((await where(page)).main, ['물의 온도']);
-            await notice(page, "'물의 온도' 카드를 '바꿀 것' 칸에 놓았어요");
+            await notice(page, "'물의 온도' 카드를 '바꿀 것' 칸에 놓음");
             await centre(page, '#kdBoard');
             await tap(r, CHIP('물의 양'));
             await K.shown(page);
             assert.equal(await page.isDisabled('.kit-item >> text=바꿀 것'), true, "한 장이 놓인 '바꿀 것' 칸은 고를 수 없음");
-            assert.match(await page.textContent('.kit-popup'), /'바꿀 것' 칸에는 한 장만 놓을 수 있어요/);
+            assert.match(await page.textContent('.kit-popup'), /'바꿀 것' 칸에는 한 장만 놓을 수 있음/);
             await page.click('.kit-item >> text=같게 둘 것');
             await K.gone(page);
             await idle(page);
@@ -168,8 +168,8 @@ for (const dev of Object.keys(K.DEVICES)) {
             await page.click('.kit-btn >> text=이 회차 지우기');
             await K.gone(page);
             await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 3);
-            await notice(page, '1회차를 지웠어요');
-            await undo(page, '1회차를 지웠어요');
+            await notice(page, '1회차를 지움');
+            await undo(page, '1회차를 지움');
             await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 4);
             assert.equal((await cards(page))[0], '1회차 · 20 °C 31.20 s');
             // 자세히 팝업에 더한 단추(actions): 그 회차의 조건으로 하나 더
@@ -181,7 +181,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             await K.gone(page);
             await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 5);
             assert.match((await cards(page))[4], /^5회차 · 40 °C \d+\.\d\d s$/);
-            await notice(page, '40 °C 연습 회차를 하나 더 넣었어요');
+            await notice(page, '40 °C 연습 회차를 하나 더 넣음');
             assert.deepEqual(errors, []);
         } finally { await ctx.close(); }
     });
@@ -190,49 +190,49 @@ for (const dev of Object.keys(K.DEVICES)) {
 test('팝업 다섯 가지와 알림 세 가지: 누른 대로 결과 줄이 바뀜', { skip: SKIP, timeout: 60000 }, async () => {
     const { ctx, page, errors } = await open('laptop');
     try {
-        assert.equal(await say(page), '단추를 눌러 보세요.');
+        assert.equal(await say(page), '단추를 눌러 보기.');
         // 고르기: 바깥을 눌러 닫으면 고르지 않은 것
         await page.click('#kdPick'); await K.shown(page);
         await page.mouse.click(20, 20); await K.gone(page);
-        assert.equal(await say(page), '고르지 않고 닫았어요.');
+        assert.equal(await say(page), '고르지 않고 닫음.');
         // 고르기: 뒤로 가기를 하면 페이지를 떠나지 않고 팝업만 닫힘
         const url = page.url();
         await page.click('#kdPick'); await K.shown(page);
         await page.evaluate(() => { history.back(); }); await K.gone(page);
-        assert.deepEqual([page.url(), await say(page)], [url, '고르지 않고 닫았어요.']);
+        assert.deepEqual([page.url(), await say(page)], [url, '고르지 않고 닫음.']);
         // 확인: 시작하기 / 그만두기
         await page.click('#kdConfirm'); await K.shown(page);
         assert.equal(await page.locator('.kit-btn.danger').count(), 0, '되돌릴 수 있는 일은 빨간 단추가 아님');
         await page.click('.kit-btn.primary'); await K.gone(page);
-        assert.equal(await say(page), '시작하기를 눌렀어요.');
+        assert.equal(await say(page), '시작하기를 누름.');
         await page.click('#kdConfirm'); await K.shown(page);
         await page.keyboard.press('Escape'); await K.gone(page);
-        assert.equal(await say(page), '그만두었어요.');
+        assert.equal(await say(page), '그만둠.');
         // 되돌릴 수 없는 일: 빨간 단추
         await page.click('#kdDanger'); await K.shown(page);
         assert.equal(await page.textContent('.kit-btn.danger'), '지우기');
         await page.click('.kit-btn.danger'); await K.gone(page);
-        assert.match(await say(page), /^지우기를 눌렀어요/);
+        assert.match(await say(page), /^지우기를 누름/);
         // 입력: 한 글자는 받지 않고 까닭을 보임 → 고쳐 쓰면 받음
         await page.click('#kdAsk'); await K.shown(page);
         await page.keyboard.type('번');
         await page.keyboard.press('Enter');
-        await page.waitForFunction(() => /두 글자 이상 써 주세요/.test(document.querySelector('.kit-popup').textContent));
+        await page.waitForFunction(() => /두 글자 이상 쓰기/.test(document.querySelector('.kit-popup').textContent));
         await page.keyboard.type('개 로켓');
         await page.keyboard.press('Enter'); await K.gone(page);
         assert.equal(await say(page), '쓴 이름: 번개 로켓');
         // 알려 주기
         await page.click('#kdInfo'); await K.shown(page);
-        assert.match(await page.textContent('.kit-popup'), /센서 전원을 켜고 다시 눌러 주세요/);
+        assert.match(await page.textContent('.kit-popup'), /센서 전원을 켜고 다시 누르기/);
         await page.click('.kit-btn'); await K.gone(page);
-        assert.equal(await say(page), '알려 주기를 닫았어요.');
+        assert.equal(await say(page), '알려 주기를 닫음.');
         // 알림 세 가지가 차례로 쌓임 (경고는 모양이 다름)
         await page.click('#kdNote'); await page.click('#kdUndo'); await page.click('#kdWarn');
         await page.waitForFunction(() => document.querySelectorAll('.kit-notice').length === 3);
         const ns = await page.evaluate(() => Array.from(document.querySelectorAll('.kit-notice')).map(n => ({ text: n.textContent, warn: n.classList.contains('warn'), btn: !!n.querySelector('button') })));
-        assert.ok(ns.some(n => /선생님께 보냈어요/.test(n.text) && !n.btn && !n.warn), JSON.stringify(ns));
-        assert.ok(ns.some(n => /3회차를 지웠어요/.test(n.text) && n.btn), JSON.stringify(ns));
-        assert.ok(ns.some(n => /인터넷이 끊겼어요/.test(n.text) && n.warn), JSON.stringify(ns));
+        assert.ok(ns.some(n => /선생님께 보냄/.test(n.text) && !n.btn && !n.warn), JSON.stringify(ns));
+        assert.ok(ns.some(n => /3회차를 지움/.test(n.text) && n.btn), JSON.stringify(ns));
+        assert.ok(ns.some(n => /인터넷이 끊김/.test(n.text) && n.warn), JSON.stringify(ns));
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
 });
@@ -249,22 +249,22 @@ test("'바꿀 것' 칸은 한 장만: 둘째 카드는 제자리로 돌아가고
             assert.equal(await page.locator(ZONE('main') + ' .kit-drag-space').count(), 0, '빈자리 표시는 그 칸에 생기지 않음');
         });
         assert.deepEqual(await where(page), { tray: ['물의 양', '발포 비타민 양', '통의 크기'], main: ['물의 온도'], ctl: [] });
-        await notice(page, "'바꿀 것' 칸에는 한 장만 놓을 수 있어요");   // 말없이 돌아가지 않고 까닭을 알림
+        await notice(page, "'바꿀 것' 칸에는 한 장만 놓을 수 있음");   // 말없이 돌아가지 않고 까닭을 알림
         assert.equal(await page.locator('.kit-notice.warn', { hasText: '한 장만' }).count(), 1, '경고 알림');
         // 같게 둘 것 칸은 여러 장 · 놓은 순서대로 (sort: false)
         await dragChip(r, '통의 크기', 'ctl');
         await dragChip(r, '물의 양', 'ctl');
         assert.deepEqual((await where(page)).ctl, ['통의 크기', '물의 양']);
         // 마지막 알림의 되돌리기 → 그 카드만 모음으로
-        await notice(page, "'물의 양' 카드를 '같게 둘 것' 칸에 놓았어요");
-        await undo(page, "'물의 양' 카드를 '같게 둘 것' 칸에 놓았어요");
+        await notice(page, "'물의 양' 카드를 '같게 둘 것' 칸에 놓음");
+        await undo(page, "'물의 양' 카드를 '같게 둘 것' 칸에 놓음");
         await page.waitForFunction(() => document.querySelectorAll('.kd-zone[data-zone=ctl] .kd-chip').length === 1);
         assert.deepEqual((await where(page)).tray.slice().sort(), ['물의 양', '발포 비타민 양'].sort());
         // 키보드: 카드에 초점을 두고 Enter → 옮길 칸 팝업
         await page.focus(CHIP('발포 비타민 양'));
         await page.keyboard.press('Enter');
         await K.shown(page);
-        assert.match(await page.textContent('.kit-popup'), /어디로 옮길까요\?/);
+        assert.match(await page.textContent('.kit-popup'), /어디로 옮길까\?/);
         await page.keyboard.press('Escape'); await K.gone(page);
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
@@ -291,7 +291,7 @@ test('회차 목록: CSV 로 내려받아 다시 불러오면 회차가 늘고 �
         const f = await page.evaluate(() => window.__files[0]);
         assert.equal(f.name, '부품 모아 보기 연습.csv');
         assert.equal(f.text, '\uFEFFno,temp_C,t_s\r\n1,20,31.2\r\n2,20,29.8\r\n3,40,17.9\r\n');
-        await notice(page, 'CSV 파일로 내려받았어요');
+        await notice(page, 'CSV 파일로 내려받음');
 
         const pick = async (name, text) => {
             await more();
@@ -302,23 +302,23 @@ test('회차 목록: CSV 로 내려받아 다시 불러오면 회차가 늘고 �
         // 방금 내려받은 파일을 그대로 다시 불러옴 → 3개가 늘어 6개
         await pick(f.name, f.text);
         await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 6);
-        await notice(page, 'CSV 파일에서 회차 3개를 넣었어요');
+        await notice(page, 'CSV 파일에서 회차 3개를 넣음');
         assert.deepEqual((await cards(page)).slice(3), ['4회차 · 20 °C 31.20 s', '5회차 · 20 °C 29.80 s', '6회차 · 40 °C 17.90 s']);
         // 다른 곳의 CSV → 까닭을 경고 알림으로, 회차는 그대로
         await pick('다른 표.csv', 'time,value\r\n1,2\r\n');
-        await notice(page, '여기서 내려받은 CSV 파일만 불러올 수 있어요');
+        await notice(page, '여기서 내려받은 CSV 파일만 불러올 수 있음');
         assert.equal((await cards(page)).length, 6);
         // 모두 지우기 → 빈 목록 안내 → 되돌리기
         await more();
         await page.click('.kit-item >> text=회차 모두 지우기');
-        await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return !!t && t.textContent === '회차 6개를 모두 지울까요?'; });   // 한 번 물음
+        await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return !!t && t.textContent === '회차 6개를 모두 지울까?'; });   // 한 번 물음
         await K.still(page);
         await page.click('.kit-layer:not(.closing) .kit-btn.danger');
         await K.gone(page);
         await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 0);
-        assert.match(await page.locator('.kit-runs-empty').innerText(), /아직 저장한 회차가 없어요/);
-        await notice(page, '회차 6개를 모두 지웠어요');
-        await undo(page, '회차 6개를 모두 지웠어요');
+        assert.match(await page.locator('.kit-runs-empty').innerText(), /아직 저장한 회차가 없음/);
+        await notice(page, '회차 6개를 모두 지움');
+        await undo(page, '회차 6개를 모두 지움');
         await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 6);
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }

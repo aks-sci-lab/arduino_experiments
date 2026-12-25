@@ -68,7 +68,7 @@
             <a href="environment-lab.html?sensor=light" data-mode="light"><span class="ic" aria-hidden="true">💡</span>조도<small>TSL2591</small></a>
             <a href="environment-lab.html?sensor=uv" data-mode="uv"><span class="ic" aria-hidden="true">☀️</span>자외선<small>LTR390</small></a>
         </nav>
-        <p class="note">센서 보드는 한 번에 한 가지만 측정합니다. 센서를 바꾸면 연결이 끊기니 다시 연결하세요.</p>
+        <p class="note">센서 보드는 한 번에 한 가지만 측정함. 센서를 바꾸면 연결이 끊기니 다시 연결하기.</p>
         <div id="class-bar-mount"></div>
         <div id="envView">
         <h1>환경 센서 실시간 모니터</h1>
@@ -79,7 +79,7 @@
             <button id="connectBleButton" class="ble-button" data-ble-connect>Bluetooth 연결</button>
             <button id="disconnectBleButton" class="ble-button btn-secondary" style="display:none;">연결 해제</button>
             <button id="recordButton" disabled>측정 시작</button>
-            <label title="센서 값은 1초마다 받고, 표·그래프에는 고른 간격으로 기록합니다">기록 간격
+            <label title="센서 값은 1초마다 받고, 표·그래프에는 고른 간격으로 기록함">기록 간격
                 <select id="samplingRateSelect">
                     <option value="1000" selected>1초</option>
                     <option value="2000">2초</option>
@@ -145,7 +145,7 @@
                     <button id="saveTrialButton" class="btn-primary" disabled>현재 측정 저장</button>
                     <button id="clearTrialsButton" class="btn-danger">모든 회차 삭제</button>
                 </div>
-                <p class="note">저장한 회차와 현재 측정을 같은 조 노트북·선생님께 보낼 수 있습니다. 다른 노트북에서 받은 회차는 📥 로 표시되고 그래프에 함께 그려집니다.</p>
+                <p class="note">저장한 회차와 현재 측정을 같은 조 노트북·선생님께 보낼 수 있음. 다른 노트북에서 받은 회차는 📥 로 표시되고 그래프에 함께 그려짐.</p>
                 <div id="share-mount"></div>
             </details>
         </div>
@@ -153,39 +153,39 @@
         <!-- 4. 안내 (접기) -->
         <details>
             <summary>센서 준비 및 연결 안내 (Thonny)</summary>
-            <p>Waveshare Pico-Environment-Sensor의 BME280과 SGP40을 사용합니다. 전원을 끈 뒤 보드 방향을 맞춰 결합하세요.
-                I2C0: SDA GP20, SCL GP21, 주소 0x76입니다.</p>
+            <p>Waveshare Pico-Environment-Sensor의 BME280과 SGP40을 사용함. 전원을 끈 뒤 보드 방향을 맞춰 결합하기.
+                I2C0: SDA GP20, SCL GP21, 주소 0x76임.</p>
             <p><a href="https://micropython.org/download/RPI_PICO2_W/" target="_blank" rel="noopener">이 장치용 MicroPython UF2</a>를 설치하고,
-                Thonny에서 아래 네 파일을 Pico 루트에 같은 이름으로 저장하세요. <code>main.py</code> 실행 후
-                <strong>Bluetooth 연결</strong>을 눌러 <code>PicoEnv-XXXX</code> 장치를 선택합니다.</p>
+                Thonny에서 아래 네 파일을 Pico 루트에 같은 이름으로 저장하기. <code>main.py</code> 실행 후
+                <strong>Bluetooth 연결</strong>을 눌러 <code>PicoEnv-XXXX</code> 장치를 선택함.</p>
             <p><a href="../firmware/pico2w-environment/bme280.py" download>bme280.py 다운로드</a> ·
                 <a href="../firmware/pico2w-environment/main.py?v=env-voc-v2" download="main.py">main.py 다운로드</a> ·
                 <a href="../firmware/pico2w-environment/imu.py" download>imu.py 다운로드</a> ·
                 <a href="../firmware/pico2w-environment/extra_sensors.py?v=env-voc-v2" download="extra_sensors.py">extra_sensors.py 다운로드</a> ·
                 <a href="../firmware/pico2w-environment/README.md">상세 설치 안내</a></p>
-            <p>PC/Android Chrome·Edge와 Bluetooth가 필요합니다. iPhone/iPad Safari·Firefox는 지원하지 않습니다.
-                Pico의 Wi-Fi 설정은 필요 없습니다. 연결 중 실시간 값이 표시되며, 측정 시작부터 로그를 기록합니다.
-                통합 측정에는 최신 main.py와 extra_sensors.py로 교체 후 재시작이 필요합니다.
-                센서는 1초마다 읽고 선택한 간격으로 기록합니다. 조 공유로 보내면 회차의 측정값(점이 많으면 고르게 2000개까지)과 요약이 사이트 저장소에 저장됩니다.</p>
-            <p>검색이 안 되면 최신 main.py를 다시 저장하고 <strong>Thonny → 보기 → 셸</strong>에서 F5로 실행하세요.
-                5초마다 <code>[STATUS] ... BLE=ADVERTISING</code>이 나오면 검색 대기 상태입니다.
-                <code>[FATAL]</code>은 실행 오류, <code>[STOP]</code>은 정지 상태입니다.
-                검색 중에는 Thonny의 중지 버튼을 누르지 마세요.</p>
+            <p>PC/Android Chrome·Edge와 Bluetooth가 필요함. iPhone/iPad Safari·Firefox는 지원하지 않음.
+                Pico의 Wi-Fi 설정은 필요 없음. 연결 중 실시간 값이 표시되며, 측정 시작부터 로그를 기록함.
+                통합 측정에는 최신 main.py와 extra_sensors.py로 교체 후 재시작이 필요함.
+                센서는 1초마다 읽고 선택한 간격으로 기록함. 조 공유로 보내면 회차의 측정값(점이 많으면 고르게 2000개까지)과 요약이 사이트 저장소에 저장됨.</p>
+            <p>검색이 안 되면 최신 main.py를 다시 저장하고 <strong>Thonny → 보기 → 셸</strong>에서 F5로 실행하기.
+                5초마다 <code>[STATUS] ... BLE=ADVERTISING</code>이 나오면 검색 대기 상태임.
+                <code>[FATAL]</code>은 실행 오류, <code>[STOP]</code>은 정지 상태임.
+                검색 중에는 Thonny의 중지 버튼을 누르지 않기.</p>
         </details>
         <details>
             <summary>수증기 분압과 VOC Index 해석</summary>
-            <p>수증기 분압은 온도에서의 포화수증기압에 상대습도/100을 곱한 계산값(kPa)입니다.
-                포화수증기압 자체가 아니며 기압과도 다릅니다. Magnus 근사식(상수 0.61094, 17.625, 243.04)을 사용합니다.
-                예: 25°C·50%RH에서 약 1.581kPa입니다. 액체 물 기준으로 영하에서도 같은 기준을 사용하며,
-                얼음 기준 포화압은 아닙니다. 권장 근사 범위는 -40~50°C이고 그 이상에서는 외삽임을 표시합니다.
-                실제 오차에는 온습도 센서의 정확도·설치 위치 영향도 포함됩니다.</p>
+            <p>수증기 분압은 온도에서의 포화수증기압에 상대습도/100을 곱한 계산값(kPa)임.
+                포화수증기압 자체가 아니며 기압과도 다름. Magnus 근사식(상수 0.61094, 17.625, 243.04)을 사용함.
+                예: 25°C·50%RH에서 약 1.581kPa임. 액체 물 기준으로 영하에서도 같은 기준을 사용하며,
+                얼음 기준 포화압은 아님. 권장 근사 범위는 -40~50°C이고 그 이상에서는 외삽임을 표시함.
+                실제 오차에는 온습도 센서의 정확도·설치 위치 영향도 포함됨.</p>
             <p>계산식 참고:
                 <a href="https://doi.org/10.1175/1520-0450(1996)035%3C0601:IMFAOS%3E2.0.CO;2" target="_blank" rel="noopener">Alduchov·Eskridge의 Magnus 근사식</a>.</p>
-            <p>VOC Index는 Sensirion 공식 알고리즘으로 계산한 상대 지표(1~500)입니다.
-                100은 학습한 평소 수준이며, 더 높으면 상대적으로 VOC가 많은 방향입니다.
-                농도(ppm)나 건강·안전 기준이 아닙니다. 첫 60초와 알고리즘 초기화 중에는 값을 비웁니다.
-                기록을 멈춰도 연결 중에는 1초마다 학습하며, 재연결·데이터 누락 시 초기화합니다.
-                기본 학습 시정수는 12시간입니다.
+            <p>VOC Index는 Sensirion 공식 알고리즘으로 계산한 상대 지표(1~500)임.
+                100은 학습한 평소 수준이며, 더 높으면 상대적으로 VOC가 많은 방향임.
+                농도(ppm)나 건강·안전 기준이 아님. 첫 60초와 알고리즘 초기화 중에는 값을 비움.
+                기록을 멈춰도 연결 중에는 1초마다 학습하며, 재연결·데이터 누락 시 초기화함.
+                기본 학습 시정수는 12시간임.
                 <a href="../vendor/sensirion/NOTICE">저작권 고지</a> · <a href="../vendor/sensirion/LICENSE">라이선스</a></p>
             <p><a href="voc-lab.html?legacy=1">이전 VOC 전용 회차 확인·CSV 내보내기</a></p>
         </details>
@@ -215,23 +215,23 @@
                 <summary>🗂 회차 저장<span class="cs-hide-solo">·👥 조 공유</span></summary>
                 <div class="row"><button id="saveTrialButton" disabled>현재 회차 저장</button><button id="clearTrialsButton">모든 회차 삭제</button></div>
                 <ul id="trialList"></ul>
-                <p class="note">저장한 회차와 현재 측정을 같은 조 노트북·선생님께 보낼 수 있습니다. 다른 노트북에서 받은 회차는 📥 로 표시되고 그래프에 함께 그려집니다. CSV 에는 원시 값·보조 데이터도 모두 들어갑니다.</p>
+                <p class="note">저장한 회차와 현재 측정을 같은 조 노트북·선생님께 보낼 수 있음. 다른 노트북에서 받은 회차는 📥 로 표시되고 그래프에 함께 그려짐. CSV 에는 원시 값·보조 데이터도 모두 들어감.</p>
                 <div id="share-mount"></div>
             </details>
         </div>
         <details class="firmware-guide">
             <summary>센서 / Thonny 준비 안내</summary>
-            <p>Pico-Environment-Sensor를 방향에 맞춰 결합하세요. I2C0 SDA GP20, SCL GP21.
+            <p>Pico-Environment-Sensor를 방향에 맞춰 결합하기. I2C0 SDA GP20, SCL GP21.
                 조도 TSL2591 주소 0x29, 자외선 LTR390 주소 0x53.</p>
-            <p><a href="https://micropython.org/download/RPI_PICO2_W/">이 장치용 MicroPython</a>을 설치하고 아래 네 파일을 Thonny에서 Pico 루트에 저장하세요.
-                기존 main.py도 교체한 뒤 실행합니다. 다른 실험의 BLE 연결을 먼저 해제하세요.</p>
+            <p><a href="https://micropython.org/download/RPI_PICO2_W/">이 장치용 MicroPython</a>을 설치하고 아래 네 파일을 Thonny에서 Pico 루트에 저장하기.
+                기존 main.py도 교체한 뒤 실행함. 다른 실험의 BLE 연결을 먼저 해제하기.</p>
             <p><a href="../firmware/pico2w-environment/main.py?v=extra-v1" download="main.py">main.py</a> ·
                 <a href="../firmware/pico2w-environment/bme280.py" download>bme280.py</a> ·
                 <a href="../firmware/pico2w-environment/imu.py" download>imu.py</a> ·
                 <a href="../firmware/pico2w-environment/extra_sensors.py" download>extra_sensors.py</a> ·
                 <a href="../firmware/pico2w-environment/README.md">상세 안내</a></p>
-            <p>PC/Android Chrome·Edge에서 PicoEnv-XXXX를 선택합니다. Thonny 셸에 BLE=ADVERTISING을 확인하고 중지 버튼을 누르지 마세요.
-                센서 포화 시 측정을 중단합니다. 조도는 이득이 달라지면 원시 카운트를 직접 비교하지 마세요. 자외선 UVS 원시 값은 UV Index가 아닙니다.</p>
+            <p>PC/Android Chrome·Edge에서 PicoEnv-XXXX를 선택함. Thonny 셸에 BLE=ADVERTISING을 확인하고 중지 버튼을 누르지 않기.
+                센서 포화 시 측정을 중단함. 조도는 이득이 달라지면 원시 카운트를 직접 비교하지 않기. 자외선 UVS 원시 값은 UV Index가 아님.</p>
         </details>
         </template>
     </main>
@@ -353,11 +353,11 @@
         window.addEventListener('pageshow', () => { pageLeaving = false; });
         if (!window.isSecureContext || !navigator.bluetooth) {
             connectBleButton.disabled = true;
-            statusSpan.textContent = 'HTTPS에서 PC/Android Chrome 또는 Edge를 사용하세요. Web Bluetooth가 필요합니다.';
+            statusSpan.textContent = 'HTTPS에서 PC/Android Chrome 또는 Edge를 사용하기. Web Bluetooth가 필요함.';
         }
         setInterval(() => {
             if (bleDevice?.gatt.connected && lastSampleAt !== null && performance.now() - lastSampleAt > 15000) {
-                reportSensorError(new Error('15초 동안 센서 데이터가 없습니다. Pico 실행 상태를 확인하고 다시 연결하세요.'));
+                reportSensorError(new Error('15초 동안 센서 데이터가 없음. Pico 실행 상태를 확인하고 다시 연결하기.'));
                 lastSampleAt = null;
             }
         }, 1000);
@@ -419,12 +419,12 @@
                     filters: [{ namePrefix: 'PicoEnv-' }],
                     optionalServices: [UART_SERVICE_UUID] 
                 });
-                if (pageLeaving) throw new Error('페이지 이동으로 연결을 취소했습니다.');
+                if (pageLeaving) throw new Error('페이지 이동으로 연결을 취소함.');
                 
                 bleDevice = device;
                 statusSpan.textContent = `연결 중: ${device.name}`;
                 if (!vocProcessor) vocProcessor = await VOCIndex.create();
-                if (pageLeaving || bleDevice !== device) throw new Error('페이지 이동으로 연결을 취소했습니다.');
+                if (pageLeaving || bleDevice !== device) throw new Error('페이지 이동으로 연결을 취소함.');
                 await PicoBLE.discover(
                     device, UART_SERVICE_UUID, [UART_TX_CHAR_UUID, UART_CMD_CHAR_UUID],
                     attempt => { statusSpan.textContent = `연결 재시도 ${attempt}/2: ${device.name}`; },
@@ -442,13 +442,13 @@
                             // 펌웨어 판 확인 (예전 판이면 한 줄 안내, 측정은 막지 않음). 페이지 알림을 붙이기 전에 한 번.
                             if (typeof PicoFirmware !== 'undefined') {
                                 PicoFirmware.showNotice(await PicoFirmware.probe(dataCharacteristic, commandCharacteristic), statusSpan);
-                                if (pageLeaving || bleDevice !== device) throw new Error('연결 준비가 취소되었습니다.');
+                                if (pageLeaving || bleDevice !== device) throw new Error('연결 준비가 취소됨.');
                             }
                             dataCharacteristic.addEventListener('characteristicvaluechanged', handleNotifications);
                             await dataCharacteristic.startNotifications();
                             for (const command of ['STOP', 'START:ENV_VOC']) {
                                 if (setupFailure) throw setupFailure;
-                                if (pageLeaving || bleDevice !== device) throw new Error('연결 준비가 취소되었습니다.');
+                                if (pageLeaving || bleDevice !== device) throw new Error('연결 준비가 취소됨.');
                                 await commandCharacteristic.writeValueWithResponse(new TextEncoder().encode(command));
                                 if (setupFailure) throw setupFailure;
                             }
@@ -457,7 +457,7 @@
                 );
                 if (pageLeaving) {
                     device.gatt.disconnect();
-                    throw new Error('페이지 이동으로 연결을 취소했습니다.');
+                    throw new Error('페이지 이동으로 연결을 취소함.');
                 }
                 device.addEventListener('gattserverdisconnected', onDisconnected);
                 lastSampleAt = performance.now();
@@ -570,8 +570,8 @@
             vocIndexValue.textContent = voc.index === null ? '준비 중' : String(voc.index);
             measurementNotice.textContent = [
                 voc.index === null ? `VOC Index 준비 중 (${Math.max(data.warmup, voc.learningRemaining, 1)}초 남음)` : '',
-                voc.interrupted ? '데이터 누락/주기 변경으로 VOC 알고리즘을 초기화했습니다.' : '',
-                data.temp > 50 ? '수증기 분압은 권장 근사 범위(-40~50°C)를 벗어난 외삽값입니다.' : ''
+                voc.interrupted ? '데이터 누락/주기 변경으로 VOC 알고리즘을 초기화함.' : '',
+                data.temp > 50 ? '수증기 분압은 권장 근사 범위(-40~50°C)를 벗어난 외삽값임.' : ''
             ].filter(Boolean).join(' / ');
 
             if (isRecording && (lastRecordedTimestamp === null || json.ts - lastRecordedTimestamp >= envIntervalMs - 100)) {
@@ -608,8 +608,8 @@
         }
 
         function saveCurrentTrial() {
-            if (recordedData.length === 0) return alert("저장할 데이터가 없습니다.");
-            const trialName = prompt("저장할 실험 회차의 이름을 입력하세요:", `환경실험 ${new Date().toLocaleString()}`);
+            if (recordedData.length === 0) return alert("저장할 데이터가 없음.");
+            const trialName = prompt("저장할 실험 회차의 이름을 입력하기:", `환경실험 ${new Date().toLocaleString()}`);
             if (trialName) {
                 const trialId = `env_trial_${Date.now()}`;
                 savedTrials[trialId] = { name: trialName, id: trialId, data: JSON.parse(JSON.stringify(recordedData)) };
@@ -663,7 +663,7 @@
             trialList.querySelectorAll('.trial-checkbox').forEach(cb => cb.addEventListener('change', redrawChart));
             trialList.querySelectorAll('.delete-trial-btn').forEach(btn => btn.addEventListener('click', (e) => {
                 const id = e.target.dataset.id;
-                if (savedTrials[id] && confirm(`'${savedTrials[id].name}' 회차를 삭제하시겠습니까?`)) {
+                if (savedTrials[id] && confirm(`'${savedTrials[id].name}' 회차를 삭제하시겠나?`)) {
                     delete savedTrials[id];
                     localStorage.setItem('env_sensor_trials', JSON.stringify(savedTrials));
                     renderTrialList();
@@ -673,7 +673,7 @@
         }
 
         function clearAllTrials() {
-            if (confirm("저장된 모든 회차를 삭제하시겠습니까?")) {
+            if (confirm("저장된 모든 회차를 삭제하시겠나?")) {
                 savedTrials = {};
                 localStorage.removeItem('env_sensor_trials');
                 renderTrialList();
@@ -682,21 +682,21 @@
         }
         
         function cropDataToRange() {
-            if (recordedData.length === 0) return alert("편집할 데이터가 없습니다.");
+            if (recordedData.length === 0) return alert("편집할 데이터가 없음.");
             
             const { min: startTime, max: endTime } = myChart.scales.x;
             
             if (typeof startTime !== 'number' || typeof endTime !== 'number') {
-                 return alert("그래프에서 영역을 먼저 드래그하여 선택해주세요.");
+                 return alert("그래프에서 영역을 먼저 드래그하여 선택하기.");
             }
             
             const cropped = recordedData.filter(d => d.time >= startTime && d.time <= endTime);
-            if (cropped.length === 0) return alert("선택된 범위에 데이터가 없습니다.");
+            if (cropped.length === 0) return alert("선택된 범위에 데이터가 없음.");
 
             const firstTime = cropped[0].time;
             recordedData = cropped.map(d => ({ ...d, time: d.time - firstTime }));
             
-            alert(`데이터를 편집했습니다. (총 ${recordedData.length}개)`);
+            alert(`데이터를 편집함. (총 ${recordedData.length}개)`);
             renderTable(); 
             renderTrialList(); 
             myChart.resetZoom(); 
@@ -704,21 +704,21 @@
         }
 
         function deleteDataInRange() {
-            if (recordedData.length === 0) return alert("삭제할 데이터가 없습니다.");
+            if (recordedData.length === 0) return alert("삭제할 데이터가 없음.");
             
             const { min: startTime, max: endTime } = myChart.scales.x;
             
             if (typeof startTime !== 'number' || typeof endTime !== 'number') {
-                 return alert("그래프에서 영역을 먼저 드래그하여 선택해주세요.");
+                 return alert("그래프에서 영역을 먼저 드래그하여 선택하기.");
             }
             
             const originalCount = recordedData.length;
             recordedData = recordedData.filter(d => d.time < startTime || d.time > endTime);
             const deletedCount = originalCount - recordedData.length;
 
-            if (deletedCount === 0) return alert("선택된 범위에 삭제할 데이터가 없습니다.");
+            if (deletedCount === 0) return alert("선택된 범위에 삭제할 데이터가 없음.");
 
-            alert(`${deletedCount}개의 데이터를 삭제했습니다.`);
+            alert(`${deletedCount}개의 데이터를 삭제함.`);
             renderTable(); 
             renderTrialList(); 
             myChart.resetZoom(); 
@@ -796,7 +796,7 @@
         
         // ★★★ 변경됨 ★★★ (downloadData 함수 수정)
         function downloadData() {
-            if (!Array.isArray(recordedData) || recordedData.length === 0) return alert("다운로드할 데이터가 없습니다.");
+            if (!Array.isArray(recordedData) || recordedData.length === 0) return alert("다운로드할 데이터가 없음.");
             let csvContent = "data:text/csv;charset=utf-8,ID,Time (s),Temperature (C),Humidity (%RH),Pressure (kPa),VaporPressure (kPa),Timestamp (ms),VOC Index,SRAW,Warmup (s),VOC algorithm\n";
             recordedData.forEach(d => {
                  if (d && d.id !== undefined && d.time !== undefined && d.temp !== undefined && d.humidity !== undefined && d.pressure !== undefined && d.vaporPressure !== undefined && d.timestamp !== undefined) {
@@ -816,7 +816,7 @@
         // ★★★ 변경됨 ★★★ (copyDataAndOpenLink 함수 수정)
         async function copyDataAndOpenLink() {
             if (!Array.isArray(recordedData) || recordedData.length === 0) {
-                alert("복사할 데이터가 없습니다. 먼저 측정을 완료해주세요.");
+                alert("복사할 데이터가 없음. 먼저 측정을 완료하기.");
                 return;
             }
 
@@ -829,13 +829,13 @@
 
             try {
                 await navigator.clipboard.writeText(dataString);
-                alert(`데이터 ${recordedData.length}개가 클립보드에 복사되었습니다.\n지능형 과학실 페이지로 이동합니다.`);
+                alert(`데이터 ${recordedData.length}개가 클립보드에 복사됨.\n지능형 과학실 페이지로 이동함.`);
                 
                 window.open('https://science-on.kosac.re.kr/body/data/analysis/stdnt/main.do?rshId=ON010000008261', '_blank');
 
             } catch (err) {
                 console.error('클립보드 복사 실패:', err);
-                alert('데이터 복사에 실패했습니다. 콘솔을 확인해주세요.');
+                alert('데이터 복사에 실패함. 콘솔을 확인하기.');
             }
         }
         

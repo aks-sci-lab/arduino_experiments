@@ -89,7 +89,7 @@ test('새 실험은 EXPS 한 줄이면 된다: 수업 만들기 · 측정값 저
     assert.equal(LS.isClassExp(key), false, '지우면 다시 모르는 실험');
     const app2 = loadLabStore();
     const bad = await app2.post({ action: 'createClass', ban: 2, nStudents: 8, groupSize: 4, exp: key });
-    assert.equal(bad.ok, false); assert.match(String(bad.error), /수업 연결을 쓸 수 없습니다/);
+    assert.equal(bad.ok, false); assert.match(String(bad.error), /수업 연결을 쓸 수 없음/);
 });
 
 test('실험 이름 여러 개를 따로 적은 곳이 없다 (목록은 EXPS 에서 읽는다)', () => {
@@ -105,7 +105,7 @@ test('실험 이름 여러 개를 따로 적은 곳이 없다 (목록은 EXPS �
             if (hit.length >= 3) found.push(rel + ':' + (i + 1) + ' (' + hit.join(', ') + ')');
         });
     });
-    assert.deepEqual(found, [], '실험 목록을 따로 적지 말고 js/class-cloud.js 의 EXPS(ClassCloud.EXPS · LabStore.isGenericExp · ClassCloud.pageExp)에서 읽으세요');
+    assert.deepEqual(found, [], '실험 목록을 따로 적지 말고 js/class-cloud.js 의 EXPS(ClassCloud.EXPS · LabStore.isGenericExp · ClassCloud.pageExp)에서 읽기');
     const store = fs.readFileSync(path.join(ROOT, 'js/lab-store.js'), 'utf8'), chat = fs.readFileSync(path.join(ROOT, 'js/edit-chat.js'), 'utf8');
     assert.doesNotMatch(store, /var\s+(GENERIC_EXPS|CLASS_EXPS)\s*=/);
     assert.doesNotMatch(chat, /EXP_OF/);
@@ -122,8 +122,8 @@ test('저장소를 싣는 페이지는 실험 목록(class-cloud.js)도 싣는�
         if (store && !list && !NO_CLASS.includes(p)) missing.push(p);
         if (NO_CLASS.includes(p) && (list || !store)) extra.push(p);
     });
-    assert.deepEqual(missing, [], '이 페이지에 <script src="../js/class-cloud.js"> 를 더하세요');
-    assert.deepEqual(extra, [], 'NO_CLASS 목록에서 빼세요');
+    assert.deepEqual(missing, [], '이 페이지에 <script src="../js/class-cloud.js"> 를 더하기');
+    assert.deepEqual(extra, [], 'NO_CLASS 목록에서 빼기');
     // 그 페이지의 스크립트는 수업 · 조 공유 요청을 보내지 않는다
     const ble = fs.readFileSync(path.join(ROOT, 'js/ble-explorer.js'), 'utf8');
     assert.doesNotMatch(ble, /action:\s*'(createClass|save|list|joinInfo|heartbeat)'/);

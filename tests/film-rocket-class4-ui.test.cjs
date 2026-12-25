@@ -61,7 +61,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         assert.match(await P.textContent('.ev-screen'), /‘펑’까지 시간 재기/);
         await P.click('#ev-m-sw'); await P.click('#ev-sw1'); await P.waitForTimeout(300); await P.click('#ev-sw2'); await P.click('#ev-sw3');
         await go(P, 't1-result');
-        assert.match(await P.textContent('.ev-screen'), /🔮 우리 예측: 길어질 것 같아요/);
+        assert.match(await P.textContent('.ev-screen'), /🔮 우리 예측: 길어질 것 같음/);
         assert.doesNotMatch(await P.textContent('.ev-screen'), /예측 \d+초/, '몇 초 예측 글 없음');
         assert.equal(await P.locator('#ev-again').count(), 0, '같은 조건 반복 단추 없음 (2026-12-06)');
         assert.match(await P.textContent('.ev-screen'), /다음은 ②/);
@@ -84,22 +84,22 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         assert.match(await P.textContent('.ev-pick2-card.on b'), /5 mL/, '정해 둔 ② 로 자동 맞춤');
         await P.click('[data-pick-plan="0"]');
         await next(P); await P.waitForTimeout(200);
-        assert.equal(await P.getAttribute('#ev-app', 'data-screen'), 't2-cond'); assert.match(await P.textContent('#ev-must'), /값을 하나 바꿔요/);
+        assert.equal(await P.getAttribute('#ev-app', 'data-screen'), 't2-cond'); assert.match(await P.textContent('#ev-must'), /값을 하나 바꾸기/);
         // ② 한 발 → ① ↔ ② 견주기 + 예측과 같았나 + 🎯 도전
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t2.mustChange = null; s.t2.value = 5; window.__filmRocket.show('t2-hand'); });
         await go(P, 't2-hand'); await P.click('.ev-choice[data-k="same"]'); await go(P, 't2-result');
         assert.equal(await P.getAttribute('.ev-pair', 'data-dir'), 'down');
-        assert.match(await P.textContent('.ev-pair'), /① 이 더 높이 올랐어요[\s\S]*예측과 같았어요/);
+        assert.match(await P.textContent('.ev-pair'), /① 이 더 높이 오름[\s\S]*예측과 같았음/);
         assert.equal(await P.isVisible('[data-go="t2-challenge"]'), true, '② 뒤 바로 도전');
         // 예전 자료(같은 값 여러 발) → 그래프 표에 ↕ 범위·오차 판정 그대로
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t2.trials = [{ value: 0, pct: 110, method: 'hand' }, { value: 0, pct: 100, method: 'hand' }, { value: 5, pct: 70, method: 'hand' }, { value: 5, pct: 72, method: 'hand' }]; window.__filmRocket.show('t2-graph'); });
         await go(P, 't2-graph');
         assert.match(await P.textContent('#ev-mini'), /↕ 범위[\s\S]*100%~110%/);
-        assert.match(await P.textContent('#ev-mini'), /차이가 오차보다 큰가요\?[\s\S]*겹치지 않아요/);
+        assert.match(await P.textContent('#ev-mini'), /차이가 오차보다 큰가\?[\s\S]*겹치지 않음/);
         // 정리 문장: 값마다 한 번씩만 재도 결과를 고름 (2026-12-06 '아직 말할 수 없어요' 뺌)
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = [{ value: 10, y: 12, method: 'stopwatch' }, { value: 15, y: 16, method: 'stopwatch' }]; window.__filmRocket.show('end-sentence'); });
         await go(P, 'end-sentence');
-        assert.doesNotMatch(await P.textContent('[data-concl="t1"]'), /아직 말할 수 없어요/);
+        assert.doesNotMatch(await P.textContent('[data-concl="t1"]'), /아직 말할 수 없음/);
         assert.ok(await P.locator('[data-concl="t1"] [data-dir]').count() > 0, '한 번씩 잰 1차시도 결과를 고름');
         assert.ok(await P.locator('[data-concl="t2"] [data-dir]').count() > 0);
 
@@ -132,10 +132,10 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         assert.equal(await A.locator('.ev-think1 .ev-choices').count(), 1, '그 장의 물음 하나만 (2026-12-11)');
         await A.click('.ev-think1[data-c="force"] .ev-choice[data-k="ok"]');
         await go(A, 'sent');
-        assert.match(await A.textContent('.ev-sentlist'), /✅ 보냈어요: 힘 · /);
+        assert.match(await A.textContent('.ev-sentlist'), /✅ 보냄: 힘 · /);
         await T.keyboard.press('ArrowLeft'); await go(A, 'wait');   // 장을 넘기면 그때부터 씀
         const waitShown = await A.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-        assert.match(waitShown, /앞 화면을 봐요[\s\S]*별빛가족[\s\S]*✅ 보냈어요: 힘/, '대기 화면: ' + waitShown);
+        assert.match(waitShown, /앞 화면 보기[\s\S]*별빛가족[\s\S]*✅ 보냄: 힘/, '대기 화면: ' + waitShown);
         assert.doesNotMatch(waitShown, /점|선생님이 설명 중|선생님 연결|도움말|우리 팀 결과/, '그 밖의 글 없음: ' + waitShown);
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px');
         if (process.env.ROCKET_SHOTS) await A.screenshot({ path: path.join(process.env.ROCKET_SHOTS, 'phone-wait-answers.png') });
@@ -143,9 +143,9 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         assert.equal(await A.isVisible('#ev-offline'), false, '연결돼 있으면 안내 없음');
         await A.context().setOffline(true);
         await A.waitForSelector('#ev-offline:not([hidden])', { timeout: 10000 });
-        assert.match(await A.textContent('#ev-offline'), /연결이 끊겼어요[\s\S]*와이파이[\s\S]*새로고침[\s\S]*QR 을 다시 찍어요[\s\S]*팀 이름은 그대로/);
+        assert.match(await A.textContent('#ev-offline'), /연결이 끊김[\s\S]*와이파이[\s\S]*새로고침[\s\S]*QR 을 다시 찍기[\s\S]*팀 이름은 그대로/);
         assert.match(await A.textContent('#ev-offline'), new RegExp(c.classCode));
-        assert.match(await A.textContent('#ev-offline'), /다시 연결되면 저절로 보내요/);
+        assert.match(await A.textContent('#ev-offline'), /다시 연결되면 저절로 보냄/);
         if (process.env.ROCKET_SHOTS) await A.screenshot({ path: path.join(process.env.ROCKET_SHOTS, 'phone-offline.png') });
         await A.context().setOffline(false);
         await A.waitForSelector('#ev-offline', { state: 'hidden', timeout: 10000 });
@@ -161,7 +161,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await T.click('#btnPExit'); await T.click('#btnStageNext'); await T.click('#btnRunPopClose');
         await T.waitForFunction(() => /뚜껑은 왜/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 15000 });
         const toSlide = async re => { for (let k = 0; k < 20 && !re.test(await T.textContent('#pSlides .ls-title')); k++) await T.keyboard.press('ArrowRight'); assert.match(await T.textContent('#pSlides .ls-title'), re); };
-        await toSlide(/이제 폰으로 재요/);
+        await toSlide(/이제 폰으로 재기/);
         await go(A, 't1-safe');
         for (const k of ['goggle', 'face', 'away', 'wait']) await A.check('[data-safe="' + k + '"]');
         await next(A); await go(A, 't1-var');   // ⑤ q-pressure 를 건너뜀
@@ -175,7 +175,7 @@ test('로켓 4차 고침: 2차시 반복·대기 화면·끊김 안내·도전 �
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = [{ value: 2, y: 15, method: 'stopwatch' }, { value: 2, y: 14, method: 'stopwatch' }, { value: 4, y: 8, method: 'stopwatch' }, { value: 4, y: 9, method: 'stopwatch' }]; });
         await toSlide(/도전: 목표 시간에 맞춰 열기/);
         await go(A, 't1-challenge');
-        assert.match(await A.textContent('.ev-screen h2'), /초에 ‘펑’ 하게 만들어요/);
+        assert.match(await A.textContent('.ev-screen h2'), /초에 ‘펑’ 하게 만들기/);
         if (process.env.ROCKET_SHOTS) for (const [w, h] of [[3840, 2160], [1280, 720]]) { await T.setViewportSize({ width: w, height: h }); await T.waitForTimeout(400); await T.screenshot({ path: path.join(process.env.ROCKET_SHOTS, 'present-challenge-' + w + '.png') }); }
         await T.setViewportSize({ width: 1920, height: 1080 });
         assert.equal(await T.locator('#pSlides .ls-answers').count(), 0, '도전 장에는 빈 답 모음 칸 없음');

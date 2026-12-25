@@ -32,20 +32,20 @@
     <span id="pdDevice" data-slot="status"></span>
     <!-- 폰 측정 · 노트북 분석 이원화: 폰으로 열면 측정 화면으로 안내, 그래도 볼 수 있게 (태블릿은 둘 다 됨). 틀이 머리 아래 띠 자리로 옮김 -->
     <section id="phoneNotice" data-slot="bar" class="pd-device-note show-on-phone" aria-labelledby="phoneNoticeTitle">
-        <h2 id="phoneNoticeTitle">📱 이 화면은 노트북용이에요</h2>
-        <p>폰에서는 <b>측정 화면</b>으로 진자 주기를 재요. 측정값은 노트북 분석 화면의 QR 로 연결해 보내요.</p>
+        <h2 id="phoneNoticeTitle">📱 이 화면은 노트북용임</h2>
+        <p>폰에서는 <b>측정 화면</b>으로 진자 주기를 재기. 측정값은 노트북 분석 화면의 QR 로 연결해 보내기.</p>
         <div class="pd-row">
             <a id="toMeasure" class="pd-btnlink primary" href="pendulum-measure.html">📱 측정 화면으로</a>
             <button id="btnForce" type="button" class="secondary">그래도 여기서 보기</button>
         </div>
-        <p class="note">기기 종류가 틀렸다면 맨 위 오른쪽의 '이 기기'(📱)에서 바꿔 주세요.</p>
+        <p class="note">기기 종류가 틀렸다면 맨 위 오른쪽의 '이 기기'(📱)에서 바꾸기.</p>
     </section>
 
     <!-- 1 목적 -->
     <section data-step="purpose" hidden>
         <div class="card" data-block="text" data-key="purpose">
             <h2>1. 실험 목적</h2>
-            <p data-lesson-answer="pd-purpose">스마트폰 센서로 진자의 주기를 측정하고, <b>T²–L 그래프</b>로 중력가속도 g 를 구한다. 구한 g 가 기준값과 다른 까닭(오차 원인)을 <b>데이터를 근거로</b> 설명한다.</p>
+            <p data-lesson-answer="pd-purpose">스마트폰 센서로 진자의 주기를 측정하고, <b>T²–L 그래프</b>로 중력가속도 g 를 구함. 구한 g 가 기준값과 다른 까닭(오차 원인)을 <b>데이터를 근거로</b> 설명함.</p>
         </div>
         <div data-block="ask" data-key="problem"></div>
     </section>
@@ -54,8 +54,8 @@
     <section data-step="theory" data-join hidden>
         <div class="card" data-block="text" data-key="theory">
             <h2>2. 이론</h2>
-            <p>진폭이 작을 때 단진자의 주기는 <b>T = 2π√(ℓ/g)</b> 예요. ℓ 은 매단 곳부터 <b>무게중심</b>까지의 길이예요.</p>
-            <p data-lesson-answer="pd-d">그런데 폰의 무게중심이 정확히 어디인지는 몰라요. 그래서 우리가 잰 줄 길이 L 에 모르는 길이 d 를 더해 ℓ = L + d 라고 두면</p>
+            <p>진폭이 작을 때 단진자의 주기는 <b>T = 2π√(ℓ/g)</b>임. ℓ 은 매단 곳부터 <b>무게중심</b>까지의 길이임.</p>
+            <p data-lesson-answer="pd-d">그런데 폰의 무게중심이 정확히 어디인지는 모름. 그래서 우리가 잰 줄 길이 L 에 모르는 길이 d 를 더해 ℓ = L + d 라고 두면</p>
             <div data-lesson-answer="pd-sq">
             <p class="pd-formula">T² = (4π²/g) · (L + d) = (4π²/g) · L + (4π²/g) · d</p>
             <p>T² 을 세로축, L 을 가로축에 그리면 <b>직선</b>이 되고</p>
@@ -65,7 +65,7 @@
                 <li><b>기울기</b> = 4π²/g → <b>g = 4π² ÷ 기울기</b></li>
                 <li><b>절편</b> = (4π²/g)·d → <b>d = 절편 ÷ 기울기</b></li>
             </ul>
-            <p>즉, d 를 몰라도 <b>기울기만으로 g 를 구할 수 있어요</b>. 길이를 여러 번 바꿔 재야 하는 까닭이에요.</p>
+            <p>즉, d 를 몰라도 <b>기울기만으로 g 를 구할 수 있음</b>. 길이를 여러 번 바꿔 재야 하는 까닭임.</p>
             </div>
         </div>
         <div data-block="ask" data-key="hypothesis" data-join-side="left"></div>
@@ -90,12 +90,12 @@
         <div class="card" data-block="text" data-key="order" data-must data-join-side="left">
             <h2>4. 과정</h2>
             <ol>
-                <li class="cs-hide-solo">5. 데이터에서 반·조를 넣고 <b>조 코드</b>를 만들어요. 화면에 QR 코드가 떠요.</li>
-                <li class="cs-hide-solo">측정할 폰으로 QR 을 찍어 측정 화면을 열어요 (조 코드가 자동으로 들어가요).</li>
-                <li class="cs-show-solo">5. 데이터의 <b>📱 QR</b> 을 측정할 폰으로 찍어 측정 화면을 열어요.</li>
-                <li>폰에 줄 길이 L 을 적고 측정해요. 끝나면 폰에서 <b>💻 노트북으로 보내기</b>.</li>
-                <li>노트북 표에 측정이 자동으로 들어와요. L 을 바꿔(예: 0.5·0.7·0.9·1.1 m) 여러 번 재요.</li>
-                <li>6. 결과에서 T²–L 그래프와 g 를 확인해요.</li>
+                <li class="cs-hide-solo">5. 데이터에서 반·조를 넣고 <b>조 코드</b>를 만들기. 화면에 QR 코드가 뜸.</li>
+                <li class="cs-hide-solo">측정할 폰으로 QR 을 찍어 측정 화면을 열기 (조 코드가 자동으로 들어감).</li>
+                <li class="cs-show-solo">5. 데이터의 <b>📱 QR</b> 을 측정할 폰으로 찍어 측정 화면을 열기.</li>
+                <li>폰에 줄 길이 L 을 적고 측정하기. 끝나면 폰에서 <b>💻 노트북으로 보내기</b>.</li>
+                <li>노트북 표에 측정이 자동으로 들어옴. L 을 바꿔(예: 0.5·0.7·0.9·1.1 m) 여러 번 재기.</li>
+                <li>6. 결과에서 T²–L 그래프와 g 를 확인하기.</li>
             </ol>
             <p class="note">인터넷이 안 되면: 폰에서 <b>CSV 저장</b> → 파일을 노트북으로 옮김 → 5. 데이터에서 <b>CSV 불러오기</b>.</p>
         </div>
@@ -130,7 +130,7 @@
                 <div class="pd-qr-info">
                     <div id="codeLabel">조 코드</div>
                     <div id="codeShow" class="pd-code num"></div>
-                    <p class="note">폰 카메라로 QR 을 비추면 측정 화면이 <span class="cs-hide-solo">이 조 코드로</span><span class="cs-show-solo">이 노트북과 짝지어</span> 열려요.</p>
+                    <p class="note">폰 카메라로 QR 을 비추면 측정 화면이 <span class="cs-hide-solo">이 조 코드로</span><span class="cs-show-solo">이 노트북과 짝지어</span> 열림.</p>
                     <p class="note pd-url"><a id="qrUrl" target="_blank" rel="noopener"></a></p>
                     <div class="pd-row">
                         <button id="btnCopy" class="secondary">🔗 주소 복사</button>
@@ -144,7 +144,7 @@
 
         <section class="card" data-block="tool" data-key="table" data-lesson-at="pd-table">
             <h2>③ 측정값 표</h2>
-            <p class="note">폰에서 보낸 측정이 자동으로 들어와요. 잘못 잰 줄은 '쓰기' 칸의 체크를 끄면 계산에서 빠져요.</p>
+            <p class="note">폰에서 보낸 측정이 자동으로 들어옴. 잘못 잰 줄은 '쓰기' 칸의 체크를 끄면 계산에서 빠짐.</p>
             <div class="pd-table-wrap">
                 <table id="mTable" class="pd-table">
                     <thead><tr><th>쓰기</th><th>번호</th><th>L (m)</th><th>진폭 (°)</th><th>T 평균 (s)</th><th>T 표준편차 (s)</th><th>T² (s²)</th><th>주기 수</th><th>자료</th><th></th></tr></thead>
@@ -155,7 +155,7 @@
 
             <div class="pd-import">
                 <div id="drop" class="pd-drop" tabindex="0" role="button" aria-label="CSV 파일 불러오기">
-                    <span>📄 폰에서 저장한 <b>CSV 파일</b>을 여기에 끌어다 놓거나 <u>눌러서 고르세요</u> (여러 개 가능)</span>
+                    <span>📄 폰에서 저장한 <b>CSV 파일</b>을 여기에 끌어다 놓거나 <u>눌러서 고르기</u> (여러 개 가능)</span>
                 </div>
                 <input id="fileInput" type="file" accept=".csv,text/csv" multiple hidden>
                 <details class="pd-explain">
@@ -182,13 +182,13 @@
         <section class="card" data-block="graph" data-key="graph" data-lesson-at="my-pd-graph" data-side="main">
             <h2>6. 결과: T²–L 그래프</h2>
             <div data-graph-spot></div>
-            <p class="note">점에 마우스를 올리면 값이 보여요. 청록색 선 = 최소제곱 직선(모든 점에서 가장 가까운 직선).</p>
+            <p class="note">점에 마우스를 올리면 값이 보임. 청록색 선 = 최소제곱 직선(모든 점에서 가장 가까운 직선).</p>
         </section>
         <section class="card" data-block="text" data-key="fit" data-lesson-at="my-pd-g" data-side="side" data-must>
             <div class="pd-form">
                 <label>g 기준값 (m/s²) <input id="gRef" type="number" step="0.001" min="9" max="10.5" value="9.80"></label>
             </div>
-            <div id="fitBox" class="pd-result" aria-live="polite">측정이 2개 이상(서로 다른 길이) 모이면 계산해요.</div>
+            <div id="fitBox" class="pd-result" aria-live="polite">측정이 2개 이상(서로 다른 길이) 모이면 계산함.</div>
             <details class="pd-explain">
                 <summary>계산 과정 보기</summary>
                 <div id="fitSteps"></div>
@@ -203,12 +203,12 @@
             <h2>7. 결론 및 검토</h2>
             <p>생각해 볼 질문</p>
             <ol>
-                <li>구한 g 는 기준값과 몇 % 다른가요? 그 차이는 T 표준편차로 설명되는 크기인가요?</li>
-                <li>절편으로 구한 d 는 폰의 실제 크기와 비교해 그럴듯한가요?</li>
-                <li>직선에서 가장 멀리 떨어진 점은 어느 것인가요? 그 측정에서 무엇이 달랐을까요?</li>
-                <li>오차 원인을 "공기저항"처럼 일반적으로 말하지 말고, <b>표와 그래프의 어느 값</b>이 근거인지 함께 써 보세요.</li>
+                <li>구한 g 는 기준값과 몇 % 다른가? 그 차이는 T 표준편차로 설명되는 크기인가?</li>
+                <li>절편으로 구한 d 는 폰의 실제 크기와 비교해 그럴듯한가?</li>
+                <li>직선에서 가장 멀리 떨어진 점은 어느 것인가? 그 측정에서 무엇이 달랐을까?</li>
+                <li>오차 원인을 "공기저항"처럼 일반적으로 말하지 말고, <b>표와 그래프의 어느 값</b>이 근거인지 함께 써 보기.</li>
             </ol>
-            <p class="note">아래 📝 보고서 칸에 항목별로 쓰고, 수업으로 들어왔으면 🤖 AI 에게 피드백을 물어볼 수 있어요.</p>
+            <p class="note">아래 📝 보고서 칸에 항목별로 쓰고, 수업으로 들어왔으면 🤖 AI 에게 피드백을 물어볼 수 있음.</p>
         </div>
         <div data-block="ask" data-key="verdict"></div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js, 틀이 붙임) -->

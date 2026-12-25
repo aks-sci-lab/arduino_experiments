@@ -44,7 +44,7 @@ const top = p => p.evaluate(() => {
 });
 const blank = (p, on) => p.waitForFunction(v => document.documentElement.classList.contains('cs-blank') === v, on, { timeout: 15000 });
 
-for (const [exp, page, say] of [['planck', 'planck-led', '앞 화면을 봐요'], ['training', 'training', '전자칠판을 봐 주세요']]) {
+for (const [exp, page, say] of [['planck', 'planck-led', '앞 화면 보기'], ['training', 'training', '전자칠판 보기']]) {
     test(exp + ': 앞을 보는 장 = 학생 화면에 안내 한마디만, 내 화면 장이면 그대로 돌아옴', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
         const app = loadLabStore(), browser = await chromium.launch();
         try {

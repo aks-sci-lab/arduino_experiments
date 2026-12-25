@@ -168,7 +168,7 @@ const LOW = CTX === 'A' ? [6] : [3, 6];
                 }
                 // 단계 처음: 학생 화면 가림 확인 + 조 활동
                 const sk = L.stage || '';
-                if (sk && !seenKeys.has('stage:' + sk)) {
+                if (sk && !seenKeys.has('stage:' + sk) && (L.mode !== 'look' || /purpose|theory|materials/.test(sk))) {
                     seenKeys.add('stage:' + sk);
                     const ph = phaseOfStage[sk] || chasi;
                     if (ph !== chasi) {

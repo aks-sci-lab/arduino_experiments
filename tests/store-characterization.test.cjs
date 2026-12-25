@@ -148,8 +148,8 @@ async function script(ask) {
     await ask('S3', { action: 'answerMine', space: sp, jo: 1, num: 1, key: 'my-q1' });
     await ask('T1', { action: 'answerList', space: sp, key: 'my-q1' });
     await ask('T2', { action: 'answerList', space: sp, key: 'my-q1' });
-    await ask('T1', { action: 'classLesson', space: sp, lesson: { on: true, stage: '1', i: 4, key: 'my-q2', reveal: true, q: { type: 'text', text: '왜 어두워질까요?' } } });
-    await ask('S2', { action: 'answerSave', space: sp, jo: 1, num: 2, key: 'my-q2', text: '빛의 세기가 줄어요' });
+    await ask('T1', { action: 'classLesson', space: sp, lesson: { on: true, stage: '1', i: 4, key: 'my-q2', reveal: true, q: { type: 'text', text: '왜 어두워질까?' } } });
+    await ask('S2', { action: 'answerSave', space: sp, jo: 1, num: 2, key: 'my-q2', text: '빛의 세기가 줄어듦' });
     await ask('S2', { action: 'answerSave', space: sp, jo: 1, num: 2, key: 'my-q1', choice: 0 });
     await ask('T1', { action: 'answerList', space: sp, key: 'my-q2' });
     await ask('T1', { action: 'classStatus', space: sp });
@@ -164,7 +164,7 @@ async function script(ask) {
     await ask('T1', { action: 'aiList', space: sp });
     await ask('T1', { action: 'aiClaim', space: sp, id: q.id });
     await ask('T1', { action: 'aiClaim', space: sp, id: q.id });
-    await ask('T1', { action: 'aiAnswer', space: sp, id: q.id, status: 'done', answer: '좋은 질문이에요', used: 1, limit: 2, provider: 'claude', model: 'm' });
+    await ask('T1', { action: 'aiAnswer', space: sp, id: q.id, status: 'done', answer: '좋은 질문임', used: 1, limit: 2, provider: 'claude', model: 'm' });
     await ask('S1', { action: 'aiMine', space: sp });
     await ask('T1', { action: 'aiDeskBeat', space: sp, on: true, provider: 'claude', model: 'm' });
     await ask('T2', { action: 'aiDeskBeat', space: sp, on: true });
@@ -199,14 +199,14 @@ async function script(ask) {
     await ask('T2', { action: 'defenseList', space: sp });
     await ask('T1', { action: 'defenseClaim', space: sp, id: did });
     await ask('T1', { action: 'defenseClaim', space: sp, id: did });
-    await ask('T1', { action: 'defenseNext', space: sp, id: did, q: '오차 1.2 % 는 어떻게 구했나요?' });
+    await ask('T1', { action: 'defenseNext', space: sp, id: did, q: '오차 1.2 % 는 어떻게 구했나?' });
     await ask('T2', { action: 'defenseNext', space: sp, id: did, q: '남의 질문' });
     await ask('S1', { action: 'defenseMine', space: sp, group: g1 });
     await ask('S2', { action: 'defenseMine', space: sp, group: g1 });
-    await ask('S1', { action: 'defenseAnswer', space: sp, group: g1, answer: '측정값 평균과 이론값 차이를 이론값으로 나눴어요.', how: 's', paste: 2 });
+    await ask('S1', { action: 'defenseAnswer', space: sp, group: g1, answer: '측정값 평균과 이론값 차이를 이론값으로 나눴음.', how: 's', paste: 2 });
     await ask('S1', { action: 'defenseAnswer', space: sp, group: g1, answer: '또 답' });
     await ask('T1', { action: 'defenseClaim', space: sp, id: did });
-    await ask('T1', { action: 'defenseNext', space: sp, id: did, done: true, end: '마쳤어요' });
+    await ask('T1', { action: 'defenseNext', space: sp, id: did, done: true, end: '마침' });
     await ask('S1', { action: 'defenseMine', space: sp, group: g1 });
     await ask('T1', { action: 'aiDeskBeat', space: sp, on: true, defense: true, provider: 'claude', model: 'm' });
     await ask('T1', { action: 'defenseReset', space: sp, id: did });
@@ -253,8 +253,8 @@ async function script(ask) {
         '1': [
             { ref: 'k:ml-purpose', hide: true },
             { ref: 's:1:2', of: '편광이란', set: { title: '편광이란 (우리 반)', body: '빛이 한 방향으로만 진동하는 것', img: img.ref, bad: 'x' } },
-            { add: 'my-q1', kind: 'ask', title: '편광판을 돌리면?', ask: '밝기가 어떻게 될까요?', resp: { type: 'pick', choices: ['밝아진다', '어두워진다', '그대로', ''], answer: 1 } },
-            { add: 'my-q2', kind: 'ask', title: '왜 어두워질까요?', resp: { type: 'text' }, hide: true },
+            { add: 'my-q1', kind: 'ask', title: '편광판을 돌리면?', ask: '밝기가 어떻게 될까?', resp: { type: 'pick', choices: ['밝아진다', '어두워진다', '그대로', ''], answer: 1 } },
+            { add: 'my-q2', kind: 'ask', title: '왜 어두워질까?', resp: { type: 'text' }, hide: true },
             { add: 'Bad Key', kind: 'ask', title: 'x' },
             { add: 'my-v1', kind: 'vars', title: '변인', vars: { change: '각도', measure: '빛의 세기', predict: 'cos² 에 비례', keep: ['광원 밝기', '거리'] } }
         ],
@@ -376,16 +376,16 @@ test('저장소 지금 동작: 정해진 요청 줄의 답과 저장 내용이 �
         fs.mkdirSync(path.dirname(FIXTURE), { recursive: true });
         fs.writeFileSync(FIXTURE, JSON.stringify(now, null, 1) + '\n');
     }
-    assert.ok(fs.existsSync(FIXTURE), '기록 파일이 없어요. STORE_FIXTURE_WRITE=1 로 한 번 돌려 만듭니다.');
+    assert.ok(fs.existsSync(FIXTURE), '기록 파일이 없음. STORE_FIXTURE_WRITE=1 로 한 번 돌려 만듦.');
     const was = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
-    assert.equal(now.steps.length, was.steps.length, '걸음 수가 기록과 달라요');
+    assert.equal(now.steps.length, was.steps.length, '걸음 수가 기록과 다름');
     now.steps.forEach((s, i) => {
-        assert.deepEqual(s, was.steps[i], (i + 1) + '번째 걸음(' + s.who + ' · ' + s.body.action + ')의 답이 기록과 달라요');
+        assert.deepEqual(s, was.steps[i], (i + 1) + '번째 걸음(' + s.who + ' · ' + s.body.action + ')의 답이 기록과 다름');
     });
-    assert.deepEqual(Object.keys(now.docs), Object.keys(was.docs), '마지막에 남은 문서 목록이 기록과 달라요');
-    Object.keys(now.docs).forEach(p => assert.deepEqual(now.docs[p], was.docs[p], '저장된 문서 ' + p + ' 가 기록과 달라요'));
+    assert.deepEqual(Object.keys(now.docs), Object.keys(was.docs), '마지막에 남은 문서 목록이 기록과 다름');
+    Object.keys(now.docs).forEach(p => assert.deepEqual(now.docs[p], was.docs[p], '저장된 문서 ' + p + ' 가 기록과 다름'));
     // 칸의 차례까지 (위 견주기는 차례를 보지 않음)
-    assert.equal(JSON.stringify(now) === JSON.stringify(was), true, '답 · 문서 안에서 칸의 차례가 기록과 달라요');
+    assert.equal(JSON.stringify(now) === JSON.stringify(was), true, '답 · 문서 안에서 칸의 차례가 기록과 다름');
 });
 
 test('저장소 지금 동작: 두 번 돌려도 같은 답 (시계 · 난수가 정해져 있음)', async () => {
@@ -396,14 +396,14 @@ test('저장소 지금 동작: 두 번 돌려도 같은 답 (시계 · 난수가
 
 test('저장소 지금 동작: 저장소가 받는 요청은 모두 요청 줄에 성공하는 모습으로 한 번 이상 들어 있음', async () => {
     const src = fs.readFileSync(SOURCE, 'utf8');
-    const from = src.indexOf('async function handle(body, auth)'), to = src.indexOf("fail('알 수 없는 요청입니다.')", from);
-    assert.ok(from > 0 && to > from, 'handle 을 찾지 못했어요');
+    const from = src.indexOf('async function handle(body, auth)'), to = src.indexOf("fail('알 수 없는 요청임.')", from);
+    assert.ok(from > 0 && to > from, 'handle 을 찾지 못함');
     const actions = Array.from(new Set((src.slice(from, to).match(/a === '([A-Za-z]+)'/g) || []).map(m => m.slice(7, -1))));
-    assert.ok(actions.length >= 70, '요청 종류를 읽지 못했어요: ' + actions.length);
+    assert.ok(actions.length >= 70, '요청 종류를 읽지 못함: ' + actions.length);
     const now = await runScript();
     const okOnce = new Set(now.steps.filter(s => s.result && s.result.ok === true).map(s => s.body.action));
     const missing = actions.filter(a => !okOnce.has(a));
-    assert.deepEqual(missing, [], '요청 줄에 성공하는 걸음이 없는 요청: ' + missing.join(', ') + ' — tests/store-characterization.test.cjs 의 요청 줄에 걸음을 더하고 기록을 다시 씁니다');
+    assert.deepEqual(missing, [], '요청 줄에 성공하는 걸음이 없는 요청: ' + missing.join(', ') + ' — tests/store-characterization.test.cjs 의 요청 줄에 걸음을 더하고 기록을 다시 씀');
     // 막히는 모습(다른 선생님 · 학생 · 틀린 값)도 함께 적어 둠
-    assert.ok(now.steps.filter(s => s.result && s.result.ok === false).length >= 30, '막히는 걸음이 너무 적어요');
+    assert.ok(now.steps.filter(s => s.result && s.result.ok === false).length >= 30, '막히는 걸음이 너무 적음');
 });

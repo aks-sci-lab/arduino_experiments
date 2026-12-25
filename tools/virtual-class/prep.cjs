@@ -25,15 +25,15 @@ async function fakeAI(route) {
         try {
             const list = JSON.parse(u.slice(u.indexOf('[{'), u.lastIndexOf('}]') + 2));
             const long = list.filter(x => x.tag === 'p' && (x.text || '').length > 25).slice(0, 2);
-            const j = { summary: '긴 안내 글 두 곳을 한 문장으로 줄였어요.', changes: long.map(x => ({ id: x.id, text: (x.text.split(/(?<=[.!?요다])\s/)[0] || x.text).slice(0, 70) })) };
+            const j = { summary: '긴 안내 글 두 곳을 한 문장으로 줄임.', changes: long.map(x => ({ id: x.id, text: (x.text.split(/(?<=[.!?요다])\s/)[0] || x.text).slice(0, 70) })) };
             return text('```json\n' + JSON.stringify(j) + '\n```');
         } catch (e) { /* 아래로 */ }
     }
     // 보고서 AI: 답을 주지 않고 되묻기
-    const q = ['가설에서 조작 변인과 종속 변인이 무엇인지 한 문장에 함께 들어 있나요?',
-        '두 조건 평균의 차이가 반복 측정의 오차 범위보다 큰지 숫자로 비교해 보았나요?',
-        '통제 변인 가운데 실제로 같게 지키기 어려웠던 것은 무엇이었나요?',
-        '손으로 초시계를 누를 때 생기는 오차를 줄이려면 무엇을 바꿀 수 있을까요?'];
+    const q = ['가설에서 조작 변인과 종속 변인이 무엇인지 한 문장에 함께 들어 있나?',
+        '두 조건 평균의 차이가 반복 측정의 오차 범위보다 큰지 숫자로 비교해 보았나?',
+        '통제 변인 가운데 실제로 같게 지키기 어려웠던 것은 무엇이었나?',
+        '손으로 초시계를 누를 때 생기는 오차를 줄이려면 무엇을 바꿀 수 있을까?'];
     AI.report.push(u.slice(0, 120));
     return text('(가짜 AI) ' + q[AI.report.length % q.length]);
 }
@@ -61,7 +61,7 @@ async function prep(S, T, opt, shot) {
     await shot(T, '준비-2-설명장-AI고친안');
     if (await T.isVisible('#aiFix') && !/통과/.test(out.checks)) { await T.click('#aiFix'); await T.waitForTimeout(1500); out.checks2 = (await T.textContent('#aiChecks')).replace(/\s+/g, ' ').trim().slice(0, 300); }
     await T.click('#aiApply'); await T.waitForFunction(() => !document.getElementById('aiDlg').open, null, { timeout: 10000 });
-    await T.click('#btnSave'); await T.waitForFunction(() => /저장했어요/.test(document.getElementById('saveMsg').textContent), null, { timeout: 10000 });
+    await T.click('#btnSave'); await T.waitForFunction(() => /저장함/.test(document.getElementById('saveMsg').textContent), null, { timeout: 10000 });
     out.slidesAfter = (await T.$$eval('#slideList .le-ttl', els => els.map(e => e.textContent.trim()))).length;
     await shot(T, '준비-3-설명장-저장');
     // ✏️ 페이지 글
@@ -89,7 +89,7 @@ async function prep(S, T, opt, shot) {
     if (ok) await T.click('.pe-card:not(.done) [data-go="apply"]', { timeout: 3000 }).catch(() => {});
     out.peCount = (await T.textContent('#peCount').catch(() => '')).replace(/\s+/g, ' ').trim();
     if (await T.isVisible('.pe-chat:not([hidden])')) { await T.click('#peChatX').catch(() => {}); await T.waitForTimeout(300); }
-    await T.click('#peSave'); await T.waitForFunction(() => /저장했어요/.test(document.getElementById('peMsg').textContent), null, { timeout: 10000 }).catch(() => {});
+    await T.click('#peSave'); await T.waitForFunction(() => /저장함/.test(document.getElementById('peMsg').textContent), null, { timeout: 10000 }).catch(() => {});
     out.peMsg = (await T.textContent('#peMsg')).trim();
     await shot(T, '준비-6-페이지글-저장');
     return out;

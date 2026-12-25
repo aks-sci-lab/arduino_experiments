@@ -50,7 +50,7 @@ saveRun(run); share.saved();
 - `devicemotion`: `accelerationIncludingGravity`(m/s²)와 `rotationRate`(°/s). `rotationRate` 가 null 인 기기도 있으니 확인·안내.
 - **샘플 간격이 일정하다고 가정하지 않는다.** 샘플마다 `e.timeStamp`(없으면 `performance.now()`)를 기록하고 실제 시각으로 계산.
 - **아이폰 권한**: `DeviceMotionEvent.requestPermission()` 은 단추 처리 함수 안에서 **다른 await 보다 먼저**. 거절되면 '사파리를 완전히 닫았다 다시 열기'. https 에서만.
-- **화면 켜짐**: `navigator.wakeLock.request('screen')`, `visibilitychange` 에서 다시 켜고, 측정 중 화면을 벗어나면 '기록이 빠졌을 수 있어요'.
+- **화면 켜짐**: `navigator.wakeLock.request('screen')`, `visibilitychange` 에서 다시 켜고, 측정 중 화면을 벗어나면 '기록이 빠졌을 수 있음'.
 - 시작 뒤 1.5초 안에 값이 없으면 센서 없는 기기로 보고 시뮬레이션을 권한다. **시뮬레이션 모드는 필수**, 시뮬레이션 조건을 바꾸면 실험 조건 칸도 같이 맞춘다.
 - 카메라 실험은 노출·화이트밸런스·초점을 따로 고정(말루스 `lockExposure` 방식, 기기 범위에 맞춤).
 

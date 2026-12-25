@@ -74,7 +74,7 @@ test('노출이 심박 범위에서 출렁이면 경고, 고정이면 경고 없
     assert.ok(wob.reasons.some(r => /노출/.test(r)));
     const fixed = H.analyze(H.simulate({ bpm: 75, dur: 30, seed: 2 }));
     assert.equal(fixed.exposure.warn, false);
-    assert.match(fixed.exposure.text, /바뀌지 않았/);
+    assert.match(fixed.exposure.text, /바뀌지 않음/);
     // 노출 값이 없으면 (아이폰 등) '읽을 수 없음'
     const noe = H.analyze(H.simulate({ bpm: 75, dur: 30, seed: 2 }).map(f => Object.assign({}, f, { e: null })));
     assert.equal(noe.exposure.available, false);
@@ -84,8 +84,8 @@ test('신호 품질: 덮지 않음·어두움·포화·움직임', () => {
     const base = Array.from({ length: 30 }, (_, i) => ({ t: i / 30, r: 180, g: 30, y: 72, s: 0 }));
     assert.equal(H.quality(base).level, 'good');
     assert.equal(H.quality(base.map(f => Object.assign({}, f, { r: 120, g: 110 }))).level, 'bad');         // 손가락 없음 (흰 화면)
-    assert.match(H.quality(base.map(f => Object.assign({}, f, { r: 120, g: 110 }))).text, /덮어/);
-    assert.match(H.quality(base.map(f => Object.assign({}, f, { r: 3, g: 1 }))).text, /어두워/);
+    assert.match(H.quality(base.map(f => Object.assign({}, f, { r: 120, g: 110 }))).text, /덮기/);
+    assert.match(H.quality(base.map(f => Object.assign({}, f, { r: 3, g: 1 }))).text, /어두움/);
     assert.equal(H.quality(base.map(f => Object.assign({}, f, { s: 0.9 }))).level, 'fair');
     const moved = base.map((f, i) => Object.assign({}, f, { y: i === 15 ? 110 : 72 }));
     assert.match(H.quality(moved).text, /움직임/);
@@ -241,14 +241,14 @@ test('두 배 후보 검사가 멀쩡한 값을 망가뜨리지 않음: 밝은 �
 test('밝기 판정: 밝음 / 맥파 약함(어두움) / 방이 어두움 / 아주 어두움', () => {
     const ok = H.analyze(H.simulate({ bpm: 70, dur: 30, seed: 1 }));
     assert.equal(ok.light.level, 'ok'); assert.equal(ok.level, 'good');
-    assert.ok(!ok.reasons.some(r => /어두워/.test(r)));
+    assert.ok(!ok.reasons.some(r => /어두움/.test(r)));
     const weak = H.analyze(weakHalf(90, 1));
     assert.equal(weak.light.level, 'dim');
     assert.match(weak.light.text, /플래시/);
     assert.notEqual(weak.level, 'good');
     assert.ok(weak.reasons.some(r => /어두워서 신뢰도 낮음/.test(r)));
     const room = H.analyze(H.simulate({ bpm: 70, dur: 30, seed: 1 }), { scene: { y: 20, exposureTime: 500, iso: 3200 } });
-    assert.equal(room.light.level, 'dim'); assert.match(room.light.text, /방이 어두웠/);
+    assert.equal(room.light.level, 'dim'); assert.match(room.light.text, /방이 어두웠음/);
     // 노출을 길게(50 ms, ISO 3200) 잡은 카메라
     const longE = H.analyze(H.simulate({ bpm: 70, dur: 30, seed: 1 }).map(f => Object.assign({}, f, { exposureTime: 500, iso: 3200, e: 500 * 3200 })));
     assert.equal(longE.light.level, 'dim'); assert.match(longE.light.text, /노출을 길게/);

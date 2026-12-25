@@ -20,12 +20,12 @@
     // ---------- 로그인 ----------
     function showLogin() {
         $('loginCard').hidden = false; $('viewPick').hidden = true; $('viewEdit').hidden = true;
-        $('loginNow').textContent = '선생님 구글 로그인이 필요해요.';
+        $('loginNow').textContent = '선생님 구글 로그인이 필요함.';
         $('btnLogin').hidden = false;
     }
     $('btnLogin').addEventListener('click', function () {
         $('loginMsg').textContent = '⏳ 로그인 창을 여는 중…';
-        Store.signInGoogle().then(function () { $('loginMsg').textContent = ''; }, function (e) { $('loginMsg').textContent = '⚠ 로그인하지 못했어요: ' + (e && e.message || e); });
+        Store.signInGoogle().then(function () { $('loginMsg').textContent = ''; }, function (e) { $('loginMsg').textContent = '⚠ 로그인하지 못함: ' + (e && e.message || e); });
     });
     Store.onUser(function (u) {
         if (st.user && u && u.google && st.user.uid === u.uid) return;
@@ -38,7 +38,7 @@
 
     // ---------- 1) 실험 고르기 ----------
     function showPick() {
-        if (st.dirty && !confirm('저장하지 않은 내용이 있어요. 버리고 나갈까요?')) return;
+        if (st.dirty && !confirm('저장하지 않은 내용이 있음. 버리고 나갈까?')) return;
         setDirty(false); st.exp = '';
         if (location.hash) history.replaceState(null, '', location.pathname + location.search);
         $('viewEdit').hidden = true; $('viewPick').hidden = false;
@@ -47,7 +47,7 @@
         call({ action: 'assessPlanList' }).then(function (r) {
             st.saved = {};
             if (r && r.ok) { r.plans.forEach(function (p) { st.saved[p.id] = p.updatedAt || true; }); $('pickMsg').textContent = ''; }
-            else $('pickMsg').textContent = '⚠ ' + ((r && r.error) || '확인하지 못했어요');
+            else $('pickMsg').textContent = '⚠ ' + ((r && r.error) || '확인하지 못함');
             drawPick();
         });
     }
@@ -72,9 +72,9 @@
         $('saveMsg').textContent = '⏳ 불러오는 중…';
         if (!st.tabs) st.tabs = LabUI.initTabs($('asTabs'), { start: 'info', onShow: function (t) { if (t === 'preview') drawPreview(); } });
         call({ action: 'assessPlanGet', id: planId(exp, flow) }).then(function (r) {
-            if (!r || !r.ok) { $('saveMsg').textContent = '⚠ ' + ((r && r.error) || '불러오지 못했어요'); st.plan = AP.defaultPlan(exp, { flow: flow, expName: expName(exp) }); }
-            else if (r.plan) { st.plan = AP.normalize(r.plan); st.plan.exp = exp; st.plan.flow = flow; $('saveMsg').textContent = '✅ 저장한 계획서를 불러왔어요' + (r.updatedAt ? ' (' + r.updatedAt.slice(0, 10) + ')' : ''); }
-            else { st.plan = AP.defaultPlan(exp, { flow: flow, expName: expName(exp) }); $('saveMsg').textContent = '기본 틀이에요. 고친 뒤 💾 저장하면 내 계정에 남아요.'; }
+            if (!r || !r.ok) { $('saveMsg').textContent = '⚠ ' + ((r && r.error) || '불러오지 못함'); st.plan = AP.defaultPlan(exp, { flow: flow, expName: expName(exp) }); }
+            else if (r.plan) { st.plan = AP.normalize(r.plan); st.plan.exp = exp; st.plan.flow = flow; $('saveMsg').textContent = '✅ 저장한 계획서를 불러옴' + (r.updatedAt ? ' (' + r.updatedAt.slice(0, 10) + ')' : ''); }
+            else { st.plan = AP.defaultPlan(exp, { flow: flow, expName: expName(exp) }); $('saveMsg').textContent = '기본 틀임. 고친 뒤 💾 저장하면 내 계정에 남음.'; }
             setDirty(false); fillInfo(); drawItems();
         });
     }
@@ -179,7 +179,7 @@
         if (!st.plan) return;
         var at = st.plan.items.map(function (x) { return x.kind; }).indexOf('defense');
         if (at >= 0) { openItem(at); return; }
-        if (st.plan.items.length >= AP.LIMITS.items) { alert('평가 요소는 ' + AP.LIMITS.items + '개까지예요.'); return; }
+        if (st.plan.items.length >= AP.LIMITS.items) { alert('평가 요소는 ' + AP.LIMITS.items + '개까지임.'); return; }
         var it = AP.defenseItem(); if (st.plan.items.some(function (x) { return x.key === it.key; })) it.key = 'defense2';
         st.plan.items.push(it); setDirty(true); drawItems(); openItem(st.plan.items.length - 1);
     });
@@ -209,7 +209,7 @@
     });
     $('dCancel').addEventListener('click', function () { $('itemDlg').close(); });
     $('dDel').addEventListener('click', function () {
-        if (!confirm('이 평가 요소를 뺄까요?')) return;
+        if (!confirm('이 평가 요소를 뺄까?')) return;
         st.plan.items.splice(st.edit, 1); st.edit = -1; $('itemDlg').close(); setDirty(true); drawItems();
     });
     $('itemForm').addEventListener('submit', function (ev) {
@@ -231,7 +231,7 @@
         st.tabs && st.tabs.show ? st.tabs.show('preview') : drawPreview();
         var f = $('preview');
         f.srcdoc = AP.planHtml(st.plan, expName(st.exp));
-        f.onload = function () { f.onload = null; try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { $('saveMsg').textContent = '⚠ 인쇄 창을 열지 못했어요. ④ 미리보기에서 Ctrl+P 를 눌러 주세요.'; } };
+        f.onload = function () { f.onload = null; try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { $('saveMsg').textContent = '⚠ 인쇄 창을 열지 못함. ④ 미리보기에서 Ctrl+P 를 누르기.'; } };
     });
 
     // 저장·되돌리기
@@ -241,15 +241,15 @@
         $('btnSave').disabled = true; $('saveMsg').textContent = '⏳ 저장하는 중…';
         call({ action: 'assessPlanSave', id: planId(st.exp, st.flow), plan: plan }).then(function (r) {
             $('btnSave').disabled = false;
-            if (r && r.ok) { st.plan = plan; st.saved[planId(st.exp, st.flow)] = true; setDirty(false); $('saveMsg').textContent = '✅ 내 계정에 저장했어요'; }
-            else $('saveMsg').textContent = '⚠ 저장하지 못했어요: ' + ((r && r.error) || '알 수 없음');
+            if (r && r.ok) { st.plan = plan; st.saved[planId(st.exp, st.flow)] = true; setDirty(false); $('saveMsg').textContent = '✅ 내 계정에 저장함'; }
+            else $('saveMsg').textContent = '⚠ 저장하지 못함: ' + ((r && r.error) || '알 수 없음');
         });
     });
     $('btnReset').addEventListener('click', function () {
-        if (!confirm('저장한 계획서를 지우고 기본 틀로 되돌릴까요?')) return;
+        if (!confirm('저장한 계획서를 지우고 기본 틀로 되돌릴까?')) return;
         call({ action: 'assessPlanReset', id: planId(st.exp, st.flow) }).then(function (r) {
-            if (r && r.ok) { delete st.saved[planId(st.exp, st.flow)]; st.plan = AP.defaultPlan(st.exp, { flow: st.flow, expName: expName(st.exp) }); setDirty(false); fillInfo(); drawItems(); $('saveMsg').textContent = '↩ 기본 틀로 되돌렸어요'; }
-            else $('saveMsg').textContent = '⚠ 되돌리지 못했어요: ' + ((r && r.error) || '알 수 없음');
+            if (r && r.ok) { delete st.saved[planId(st.exp, st.flow)]; st.plan = AP.defaultPlan(st.exp, { flow: st.flow, expName: expName(st.exp) }); setDirty(false); fillInfo(); drawItems(); $('saveMsg').textContent = '↩ 기본 틀로 되돌림'; }
+            else $('saveMsg').textContent = '⚠ 되돌리지 못함: ' + ((r && r.error) || '알 수 없음');
         });
     });
 })();

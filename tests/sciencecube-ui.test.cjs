@@ -21,7 +21,7 @@ const FAKE_CHART = 'window.__charts=[];window.Chart=class{constructor(c,o){this.
 const SHOTS = process.env.SCIENCECUBE_SHOTS;
 
 const def = mode => M.normalizeDefinition({
-    title: '사이언스큐브 시험', description: '센서로 재요', published: true, layout: 'single',
+    title: '사이언스큐브 시험', description: '센서로 재기', published: true, layout: 'single',
     columns: [{ name: M.SENSORS[mode].fields[0][1], unit: M.SENSORS[mode].fields[0][2] }, { name: '조건', unit: '' }],
     xCol: 1, yCol: 0, fit: 'none', questions: [], stepTexts: {}, sensor: { mode, fields: [M.SENSORS[mode].fields[0][0]] }
 });
@@ -133,10 +133,10 @@ test('거리 센서: 값이 카탈로그 범위를 크게 벗어나면 ⚠, 모�
         await page.waitForSelector('#sensorCard:not([hidden])');
         await page.click('#btnSensorConnect');
         await page.waitForFunction(() => /85\.000/.test(document.getElementById('sensorReadouts').textContent), null, { timeout: 10000 });
-        assert.match(await page.textContent('#sensorStatus'), /범위\(0\.15~6\.5 m\)를 벗어났어요/);
+        assert.match(await page.textContent('#sensorStatus'), /범위\(0\.15~6\.5 m\)를 벗어남/);
         await page.evaluate(() => { window.__sc.value = 0.85; });
         await page.waitForFunction(() => /0\.850/.test(document.getElementById('sensorReadouts').textContent), null, { timeout: 5000 });
-        assert.doesNotMatch(await page.textContent('#sensorStatus'), /벗어났어요/);
+        assert.doesNotMatch(await page.textContent('#sensorStatus'), /벗어남/);
         assert.deepEqual(errors, []);
     } finally { await browser.close(); }
 });

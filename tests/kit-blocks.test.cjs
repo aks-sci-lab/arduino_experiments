@@ -44,13 +44,13 @@ test('측정 표: 칸 값은 get 또는 key, 없는 값은 –, 줄 강조는 �
     const m = C.tableModel({
         columns: [{ label: '조건', key: 'label', head: true }, { label: '평균 (s)', get: r => r.mean, num: true }, null, { label: '횟수', get: (r, i) => i + 1 }],
         rows: [{ label: '20 °C', mean: 17.9, mixed: true }, { label: '40 °C', mean: NaN }, { label: '60 °C' }],
-        flag: r => r.mixed ? 'warn' : r.mean == null ? 'nonsense' : '', empty: '아직 없어요', label: '조건별 평균'
+        flag: r => r.mixed ? 'warn' : r.mean == null ? 'nonsense' : '', empty: '아직 없음', label: '조건별 평균'
     });
     assert.deepEqual(m.head, ['조건', '평균 (s)', '횟수']);
     assert.deepEqual(m.cols.map(c => [c.num, c.head]), [[false, true], [true, false], [false, false]]);
     assert.deepEqual(m.rows.map(r => r.cells), [['20 °C', 17.9, 1], ['40 °C', '–', 2], ['60 °C', '–', 3]]);
     assert.deepEqual(m.rows.map(r => r.flag), ['warn', '', ''], '모르는 강조 말은 버림');
-    assert.equal(m.empty, '아직 없어요');
+    assert.equal(m.empty, '아직 없음');
     assert.equal(m.label, '조건별 평균');
     // 0 은 값이다 (– 로 바꾸지 않음)
     assert.deepEqual(C.tableModel({ columns: [{ label: 'n', key: 'n' }], rows: [{ n: 0 }] }).rows[0].cells, [0]);
@@ -59,13 +59,13 @@ test('측정 표: 칸 값은 get 또는 key, 없는 값은 –, 줄 강조는 �
     assert.deepEqual(broken.rows, [{ flag: '', cells: ['–'] }]);
     // 아무것도 안 줘도
     const none = C.tableModel();
-    assert.deepEqual([none.head, none.rows, none.empty], [[], [], '아직 값이 없어요.']);
+    assert.deepEqual([none.head, none.rows, none.empty], [[], [], '아직 값이 없음.']);
 });
 
 test('우리 조 점검: 상태는 네 가지(ok · warn · bad · info), 두 칸 배열도 받음', () => {
     assert.deepEqual(C.STATES, ['ok', 'warn', 'bad', 'info']);
-    assert.deepEqual(C.checkItems([{ state: 'ok', text: '좋아요' }, ['warn', '한 번만 쟀어요', '더 재요'], '그냥 글', null, { state: '??', text: 'x' }]), [
-        { state: 'ok', text: '좋아요', note: '' }, { state: 'warn', text: '한 번만 쟀어요', note: '더 재요' },
+    assert.deepEqual(C.checkItems([{ state: 'ok', text: '좋음' }, ['warn', '한 번만 잼', '더 재기'], '그냥 글', null, { state: '??', text: 'x' }]), [
+        { state: 'ok', text: '좋음', note: '' }, { state: 'warn', text: '한 번만 잼', note: '더 재기' },
         { state: 'info', text: '그냥 글', note: '' }, { state: 'info', text: 'x', note: '' }
     ]);
     assert.deepEqual(C.checkItems(), []);

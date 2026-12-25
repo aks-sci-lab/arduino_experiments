@@ -76,10 +76,10 @@ test('JSON 한 줄 받기: 환경 값과 보드 정보를 같은 번호 순서�
 test('보드 오류 메시지는 한글이 20바이트에서 잘려도 읽고 "보드:" 로 보인다', () => {
     const errors = [];
     const receiver = new EnvironmentProtocol.Receiver(() => {}, error => errors.push(error), N.makeValidator(EnvironmentProtocol.validateSample));
-    const bytes = new TextEncoder().encode(JSON.stringify({ type: 'error', message: '이 보드의 가속도는 1초에 100번까지만 측정합니다.' }) + '\n');
+    const bytes = new TextEncoder().encode(JSON.stringify({ type: 'error', message: '이 보드의 가속도는 1초에 100번까지만 측정함.' }) + '\n');
     for (let i = 0; i < bytes.length; i += 20) receiver.push(bytes.slice(i, i + 20));
     assert.equal(errors.length, 1);
-    assert.equal(N.friendlyError(errors[0]), '보드: 이 보드의 가속도는 1초에 100번까지만 측정합니다.');
+    assert.equal(N.friendlyError(errors[0]), '보드: 이 보드의 가속도는 1초에 100번까지만 측정함.');
 });
 
 test('다른 종류 메시지(조도 등)는 알려 준다', () => {

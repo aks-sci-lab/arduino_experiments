@@ -95,7 +95,7 @@ test('양자점 설명 화면: key 8개 가림 → 교사 풀이 열기 → 열�
         await L.page.click('nav.steps button[data-step="theory"]');
         const lock = await L.page.evaluate(() => { const e = document.querySelector('[data-lesson-answer="qd-box"]'); return { vis: getComputedStyle(e).visibility, after: getComputedStyle(e, '::after').content }; });
         assert.equal(lock.vis, 'hidden');
-        assert.match(lock.after, /2\. 이론 설명 뒤에 열려요/);
+        assert.match(lock.after, /2\. 이론 설명 뒤에 열림/);
         // 가린 자리마다 '언제 열리는지' (1 목적의 접힌 실험 목적 글도 가림)
         const when = await L.page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-lesson-answer]')].map(e => [e.dataset.lessonAnswer, getComputedStyle(e, '::after').content])));
         assert.match(when['qd-measure'], /1\. 목적 설명 뒤에/);
@@ -184,7 +184,7 @@ test('양자점: 설명 화면을 안 쓴 수업·수업 없이 연 화면은 �
     }
 });
 
-test('양자점 설명 화면: 학생이 고르거나 쓰는 장(mode phone)은 노트북·폰 띠가 "✍️ 내 화면에서 해요", 풀이를 열면 "👀 앞 화면을 봐요"', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
+test('양자점 설명 화면: 학생이 고르거나 쓰는 장(mode phone)은 노트북·폰 띠가 "✍️ 내 화면에서 해요", 풀이를 열면 "👀 앞 화면 보기"', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
     const app = loadLabStore();
     const browser = await chromium.launch();
     try {
@@ -198,13 +198,13 @@ test('양자점 설명 화면: 학생이 고르거나 쓰는 장(mode phone)은 
         await T.page.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
         await T.page.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 20000 });
         assert.match((await slide(T.page)).title, /먼저 보기/);
-        await L.page.waitForFunction(() => { const b = document.querySelector('.cs-look-band'); return b && !b.hidden && /내 화면에서 해요/.test(b.textContent); }, null, { timeout: 15000 });
+        await L.page.waitForFunction(() => { const b = document.querySelector('.cs-look-band'); return b && !b.hidden && /내 화면에서 하기/.test(b.textContent); }, null, { timeout: 15000 });
         assert.equal(app.db.docs.get('labClasses/' + cls.space).lesson.mode, 'phone');
         // '우리 생각' 칸에 쓰다가 풀이를 열면 앞 화면을 봐요 (화면은 비고 쓰던 글은 남음)
         await L.page.fill('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea', '알갱이 크기?');
         await T.page.keyboard.press('ArrowRight');
         assert.equal((await slide(T.page)).rev, '1');
-        await L.page.waitForFunction(() => document.documentElement.classList.contains('cs-blank') && /앞 화면을 봐요/.test(document.querySelector('.cs-look-band').textContent), null, { timeout: 15000 });
+        await L.page.waitForFunction(() => document.documentElement.classList.contains('cs-blank') && /앞 화면 보기/.test(document.querySelector('.cs-look-band').textContent), null, { timeout: 15000 });
         assert.equal(await L.page.isVisible('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea'), false, '앞을 보는 동안 화면이 빔');
         assert.equal(await L.page.inputValue('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea'), '알갱이 크기?');
         assert.deepEqual(L.errors, []); assert.deepEqual(T.errors, []);

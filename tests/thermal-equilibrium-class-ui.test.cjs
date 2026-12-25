@@ -83,7 +83,7 @@ test('열평형 A: 설명 화면을 쓴 수업에서 1 목적·2 이론 답 문�
         await waitShown(L.page, 'th-purpose', true);
         const lock = await L.page.evaluate(() => { const e = document.querySelector('details.th-purpose'); return { vis: getComputedStyle(e).visibility, after: getComputedStyle(e, '::after').content }; });
         assert.equal(lock.vis, 'hidden');
-        assert.match(lock.after, /1\. 목적 설명 뒤에 열려요/);
+        assert.match(lock.after, /1\. 목적 설명 뒤에 열림/);
         assert.doesNotMatch(await shownText(L.page, 'purpose'), /열의 이동 방향/, '풀이 전 목적 글 안 보임');
         // '우리 생각' 칸은 변인을 쓰게 이끔 (답은 주지 않음)
         assert.match(await L.page.evaluate(() => document.querySelector('.step-panel[data-step="purpose"] .th-ask').textContent), /○○이 많으면/);
@@ -106,7 +106,7 @@ test('열평형 A: 설명 화면을 쓴 수업에서 1 목적·2 이론 답 문�
         for (const k of ['th-eq', 'th-loss']) assert.equal(await isHidden(L.page, k), true, k + ' 가림');
         const before = await shownText(L.page, 'theory');
         for (const [k, re] of Object.entries(ANS)) assert.doesNotMatch(before, re, k + ' 답이 가린 칸 밖에 보임');
-        assert.match(before, /어느 쪽으로 이동할까요/, '물음은 보임');
+        assert.match(before, /어느 쪽으로 이동할까/, '물음은 보임');
         // 풀이를 열면 그 답 문장이 보임
         for (const k of ['th-eq', 'th-loss']) {
             assert.equal((await app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage: 'theory', i: 1, key: k, reveal: true }, open: [k] })).ok, true);
@@ -210,7 +210,7 @@ test('열평형 C: 수업에서 회차 저장·CSV 불러오기 → 저절로 �
         for (let n = 0; n < 30 && (await sub()).rows !== 1; n++) await L.page.waitForTimeout(200);
         assert.equal((await sub()).rows, 1, '지운 회차는 교사 화면에서 빠짐');
         // ↶ 되돌리기: 회차가 돌아오고 선생님께도 다시 감
-        await L.page.locator('.kit-notice', { hasText: '지웠어요' }).locator('button', { hasText: '되돌리기' }).click();
+        await L.page.locator('.kit-notice', { hasText: '지움' }).locator('button', { hasText: '되돌리기' }).click();
         await runCount(L.page, 2);
         for (let n = 0; n < 30 && (await sub()).rows !== 2; n++) await L.page.waitForTimeout(200);
         assert.equal((await sub()).rows, 2, '되돌린 회차는 교사 화면에 다시');

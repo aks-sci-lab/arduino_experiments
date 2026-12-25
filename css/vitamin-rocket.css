@@ -66,10 +66,10 @@ details.vr-purpose > summary, .vr-timer-card details > summary { min-height: var
 .vr-lv.lv-하 { background: var(--c-danger); }
 
 /* 설명 화면 답 가리기: 가린 자리에 '언제 열리는지' */
-[data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 1. 목적 설명 뒤에 열려요'; }
-[data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 2. 이론 설명 뒤에 열려요'; }
-html.flow-hd [data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 ① 문제 인식 설명 뒤에 열려요'; }
-html.flow-hd [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 ② 가설 설정 설명 뒤에 열려요'; }
+[data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 1. 목적 설명 뒤에 열림'; }
+[data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 2. 이론 설명 뒤에 열림'; }
+html.flow-hd [data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 ① 문제 인식 설명 뒤에 열림'; }
+html.flow-hd [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 ② 가설 설정 설명 뒤에 열림'; }
 @media print {
     .vr-timer-card, .vr-bar { display: none !important; }
     .step-panel { display: block !important; }

@@ -199,7 +199,7 @@ const FAKE_CAM = o => {
                 g.sendVisibleOnData = await pg.isVisible('#cs-send');
                 await pg.evaluate(() => { const d = document.getElementById('cs-share'); if (d) d.open = true; });
                 await pg.click('#cs-send'); await pg.waitForTimeout(2500);
-                g.send = (await pg.textContent('#cs-share').catch(() => '')).replace(/\s+/g, ' ').match(/(보냈[^.。]*|실패[^.。]*)/)?.[0] || '?';
+                g.send = (await pg.textContent('#cs-share').catch(() => '')).replace(/\s+/g, ' ').match(/(보냄[^.。]*|실패[^.。]*)/)?.[0] || '?';
             }
         }
 

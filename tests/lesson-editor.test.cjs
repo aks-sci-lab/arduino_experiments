@@ -41,14 +41,14 @@ test('고친 자료: 글 고치기·숨기기·새 장·순서 → 저장 모양
     assert.deepEqual(R.stages.think.map(e => e.ref), ['s:think:0', 'k:force', 'k:bubble', 'k:pressure', 's:think:4'], '들어가기 5장 (2026-12-11 장 하나에 물음 하나)');
     const of1 = def.stages.end[1].title, of2 = def.stages.end[2].title;
     think[1].set.title = '힘이란 <b>무엇</b>일까?';
-    think[1].set.body = '<p>공을 <b>차요</b></p><script>alert(1)</script>';
+    think[1].set.body = '<p>공을 <b>참</b></p><script>alert(1)</script>';
     think[2].hide = true;
     think.splice(0, 0, { add: 'my-intro1', kind: 'how', title: '오늘 순서', body: '<div>하나</div><img src=x onerror=1>' });
     think.push(think.splice(1, 1)[0]);   // 원래 첫 장을 맨 뒤로
     const E = L.toEdit('rocket', R.stages);
     assert.equal(E.v, 1); assert.equal(E.exp, 'rocket');
     assert.deepEqual(E.stages.end[0], { add: 'my-intro1', kind: 'how', title: '오늘 순서', body: '<p>하나</p>' });
-    assert.deepEqual(E.stages.end[1], { ref: 'k:end-bubble', of: of1, set: { title: '힘이란 <b>무엇</b>일까?', body: '<p>공을 <b>차요</b></p>' } });
+    assert.deepEqual(E.stages.end[1], { ref: 'k:end-bubble', of: of1, set: { title: '힘이란 <b>무엇</b>일까?', body: '<p>공을 <b>참</b></p>' } });
     assert.deepEqual(E.stages.end[2], { ref: 'k:end-pressure', of: of2, hide: true });
     assert.equal(E.stages.t1.every(x => x.ref && !x.set && !x.hide), true, '안 고친 단계는 자리만');
 
@@ -125,10 +125,10 @@ test('고친 자료: 내용 파일에서 제목 · key 가 바뀐 장은 맨 뒤
         { kind: 'how', title: '1교시: 고등학생이 되어 로켓 실험', note: '새 메모' },
         { kind: 'how', title: '체험하면서 관찰할 세 가지' },
         { kind: 'how', title: '발포 비타민 로켓 수업 체험 (23분)', key: 'tr-go-vrocket' },
-        { kind: 'ask', title: '방금 수업에서 가장 인상 깊었던 장치', key: 'my-tr-saw', ask: '무엇입니까?', reveal: '<p>답</p>' },
+        { kind: 'ask', title: '방금 수업에서 가장 인상 깊었던 장치', key: 'my-tr-saw', ask: '무엇인가?', reveal: '<p>답</p>' },
         { kind: 'concept', title: '설명은 전자칠판' }] } };
     const saved = { v: 1, exp: 'training', stages: { rocket: [
-        { ref: 's:rocket:0', of: '1교시: 가족 체험 팀이 되어 봅니다', set: { note: '가족 로켓 때 적은 메모' } },
+        { ref: 's:rocket:0', of: '1교시: 가족 체험 팀이 되어 봄', set: { note: '가족 로켓 때 적은 메모' } },
         { ref: 's:rocket:1', of: '체험하면서 관찰할 세 가지' },
         { ref: 'k:tr-go-rocket', of: '로켓 수업 체험 (23분)', set: { note: '가족 로켓 진행 메모' } },
         { add: 'my-own00001', kind: 'how', title: '내가 더한 장', body: '<p>본문</p>' },

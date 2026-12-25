@@ -137,7 +137,7 @@
             real = mountNow(rootEl, rawSpec, opts);
             handle.spec = real.spec; handle.classLab = real.classLab; handle.steps = real.steps; handle.lab = real.lab;
         }, function () {
-            rootEl.innerHTML = '<div class="card"><h2>실험을 열지 못했어요</h2><p class="note">화면 부품(실험 틀)을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p></div>';
+            rootEl.innerHTML = '<div class="card"><h2>실험을 열지 못함</h2><p class="note">화면 부품(실험 틀)을 불러오지 못함. 인터넷 연결을 확인하고 새로고침하기.</p></div>';
         });
         return handle;
     }
@@ -190,7 +190,7 @@
             r.values = M.calcDerived(r, spec.formulas);
             runs.push(r);
             ownRunsChanged();
-            if (window.LabKit && window.LabKit.notice) window.LabKit.notice('회차를 저장했어요 (' + runs.length + '회차)');
+            if (window.LabKit && window.LabKit.notice) window.LabKit.notice('회차를 저장함 (' + runs.length + '회차)');
             return r;
         }
 
@@ -346,7 +346,7 @@
                     '<div class="ls-row" style="justify-content:center">' +
                     '<button type="button" class="ls-sw-btn" data-sw-go>▶ ' + esc(b.startLabel || '측정 시작') + '</button>' +
                     '<button type="button" class="ls-btn" data-sw-reset>↺ 초기화</button></div>' +
-                    '<p class="note" data-sw-msg>' + esc(b.hint || '조건을 고른 뒤 시작을 누르세요.') + '</p></div></div>';
+                    '<p class="note" data-sw-msg>' + esc(b.hint || '조건을 고른 뒤 시작을 누르기.') + '</p></div></div>';
                 var timeEl = wrap.querySelector('[data-sw-time]');
                 var goBtn = wrap.querySelector('[data-sw-go]');
                 var msgEl = wrap.querySelector('[data-sw-msg]');
@@ -383,7 +383,7 @@
                         var cv = readConds(wrap, conds);
                         var run = addRun({ title: condTitle(conds, cv), conditions: cv, values: Object.assign({}, sw.marks) });
                         var summaryTxt = Object.keys(run.values).map(function (k) { return k + '=' + run.values[k]; }).join(', ');
-                        msgEl.textContent = '✅ 저장했어요 (' + summaryTxt + ')';
+                        msgEl.textContent = '✅ 저장함 (' + summaryTxt + ')';
                         resetSw();
                     }
                 });
@@ -411,10 +411,10 @@
                         if (inp && inp.value !== '' && isFinite(v)) { vals[f.key] = v; ok = true; }
                     });
                     var mEl = wrap.querySelector('[data-ti-msg]');
-                    if (!ok) { mEl.textContent = '측정값을 하나 이상 넣어 주세요.'; return; }
+                    if (!ok) { mEl.textContent = '측정값을 하나 이상 넣기.'; return; }
                     addRun({ title: condTitle(conds2, cv), conditions: cv, values: vals });
                     fields.forEach(function (f) { var inp = wrap.querySelector('[data-val="' + f.key + '"]'); if (inp) inp.value = ''; });
-                    mEl.textContent = '✅ 회차를 저장했어요.';
+                    mEl.textContent = '✅ 회차를 저장함.';
                 });
                 return;
             }
@@ -440,7 +440,7 @@
                     '<button type="button" class="ls-btn primary" data-s-real>' + (isBle ? '📡 블루투스 센서 연결' : '📱 실제 폰 센서 켜기') + '</button>' +
                     '<button type="button" class="ls-btn" data-s-sim>🧪 연습용 측정</button>' +
                     '<button type="button" class="ls-btn good" data-s-save disabled>💾 이 값 회차로 저장</button></div>' +
-                    '<p class="note" data-s-msg>' + esc(b.hint || '센서를 연결하거나 연습용 측정으로 흐름을 시험해 보세요.') + '</p></div>';
+                    '<p class="note" data-s-msg>' + esc(b.hint || '센서를 연결하거나 연습용 측정으로 흐름을 시험해 보기.') + '</p></div>';
                 var vEl = wrap.querySelector('[data-s-val]'), saveBtn = wrap.querySelector('[data-s-save]'), sMsg = wrap.querySelector('[data-s-msg]');
                 var realBtn = wrap.querySelector('[data-s-real]'), simBtn = wrap.querySelector('[data-s-sim]');
                 var drvSel = wrap.querySelector('[data-s-driver]');
@@ -457,7 +457,7 @@
                     realBtn.textContent = isBle ? '📡 블루투스 센서 연결' : '📱 실제 폰 센서 켜기';
                 }
                 realBtn.addEventListener('click', function () {
-                    if (bleCtl || realOff) { stopReal(); sMsg.textContent = '센서 연결을 멈췄어요.'; return; }
+                    if (bleCtl || realOff) { stopReal(); sMsg.textContent = '센서 연결을 멈춤.'; return; }
                     stopSim();
                     if (isBle) {
                         var drv = drvSel ? drvSel.value : defDriver;
@@ -477,7 +477,7 @@
                         };
                         if (drv === 'godirect') {
                             if (!window.VernierSensor) {
-                                sMsg.textContent = '⚠️ 버니어 Go Direct 연결 도구가 불러와지지 않았어요. 페이지를 새로고침해 주세요.';
+                                sMsg.textContent = '⚠️ 버니어 Go Direct 연결 도구가 불러와지지 않음. 페이지를 새로고침하기.';
                                 return;
                             }
                             var vr = window.VernierSensor.unsupportedReason && window.VernierSensor.unsupportedReason();
@@ -489,12 +489,12 @@
                                     onState: onStateCommon, onSample: onSampleCommon
                                 });
                                 bleCtl.connect();
-                            } catch (e) { bleCtl = null; sMsg.textContent = '⚠️ 버니어 센서를 연결하지 못했어요: ' + (e && e.message || e); }
+                            } catch (e) { bleCtl = null; sMsg.textContent = '⚠️ 버니어 센서를 연결하지 못함: ' + (e && e.message || e); }
                             return;
                         }
                         if (drv === 'sciencecube') {
                             if (!window.ScienceCubeSensor) {
-                                sMsg.textContent = '⚠️ 사이언스큐브 연결 도구가 불러와지지 않았어요. 페이지를 새로고침해 주세요.';
+                                sMsg.textContent = '⚠️ 사이언스큐브 연결 도구가 불러와지지 않음. 페이지를 새로고침하기.';
                                 return;
                             }
                             var sr = window.ScienceCubeSensor.unsupportedReason && window.ScienceCubeSensor.unsupportedReason();
@@ -507,11 +507,11 @@
                                     onState: onStateCommon, onSample: onSampleCommon
                                 });
                                 bleCtl.connect();
-                            } catch (e) { bleCtl = null; sMsg.textContent = '⚠️ 사이언스큐브 센서를 연결하지 못했어요: ' + (e && e.message || e); }
+                            } catch (e) { bleCtl = null; sMsg.textContent = '⚠️ 사이언스큐브 센서를 연결하지 못함: ' + (e && e.message || e); }
                             return;
                         }
                         if (!window.CustomLabSensor || !window.CustomLabMath) {
-                            sMsg.textContent = '⚠️ 이 화면에 블루투스 센서 도구가 불러와지지 않았어요. 연습용 측정을 쓰거나 새로고침해 주세요.';
+                            sMsg.textContent = '⚠️ 이 화면에 블루투스 센서 도구가 불러와지지 않음. 연습용 측정을 쓰거나 새로고침하기.';
                             return;
                         }
                         var reason = window.CustomLabSensor.unsupportedReason && window.CustomLabSensor.unsupportedReason();
@@ -526,7 +526,7 @@
                             bleCtl.connect();
                         } catch (e) {
                             bleCtl = null;
-                            sMsg.textContent = '⚠️ 센서를 연결하지 못했어요: ' + (e && e.message || e);
+                            sMsg.textContent = '⚠️ 센서를 연결하지 못함: ' + (e && e.message || e);
                         }
                         return;
                     }
@@ -534,10 +534,10 @@
                     var pMode = b.mode || 'motion';
                     if (pMode === 'mic') {
                         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                            sMsg.textContent = '⚠️ 이 브라우저는 마이크 측정을 지원하지 않아요.';
+                            sMsg.textContent = '⚠️ 이 브라우저는 마이크 측정을 지원하지 않음.';
                             return;
                         }
-                        sMsg.textContent = '🎤 마이크 권한을 허용해 주세요…';
+                        sMsg.textContent = '🎤 마이크 권한을 허용하기…';
                         navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
                             var AC = window.AudioContext || window.webkitAudioContext;
                             var ac = new AC(), src = ac.createMediaStreamSource(stream), an = ac.createAnalyser();
@@ -558,9 +558,9 @@
                                 try { ac.close(); } catch (e) { /* 무시 */ }
                             };
                             realBtn.textContent = '⏹ 폰 센서 멈추기';
-                            sMsg.textContent = '🎤 마이크 소리 세기를 실시간으로 재고 있어요.';
+                            sMsg.textContent = '🎤 마이크 소리 세기를 실시간으로 재고 있음.';
                         }, function () {
-                            sMsg.textContent = '⚠️ 마이크 권한이 거부되었거나 사용할 수 없어요.';
+                            sMsg.textContent = '⚠️ 마이크 권한이 거부되었거나 사용할 수 없음.';
                         });
                         return;
                     }
@@ -570,13 +570,13 @@
                             window.addEventListener('deviceorientation', onOri);
                             realOff = function () { window.removeEventListener('deviceorientation', onOri); };
                             realBtn.textContent = '⏹ 폰 센서 멈추기';
-                            sMsg.textContent = '📱 기울기 센서가 켜졌어요. 기기를 기울여 값을 확인하세요.';
+                            sMsg.textContent = '📱 기울기 센서가 켜짐. 기기를 기울여 값을 확인하기.';
                         };
                         if (window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === 'function') {
                             window.DeviceOrientationEvent.requestPermission().then(function (r) {
                                 if (r === 'granted') startTilt();
-                                else sMsg.textContent = '⚠️ 기울기 센서 권한이 거부되었어요.';
-                            }, function () { sMsg.textContent = '⚠️ 기울기 센서 권한을 요청하지 못했어요.'; });
+                                else sMsg.textContent = '⚠️ 기울기 센서 권한이 거부됨.';
+                            }, function () { sMsg.textContent = '⚠️ 기울기 센서 권한을 요청하지 못함.'; });
                         } else {
                             startTilt();
                         }
@@ -593,19 +593,19 @@
                         window.addEventListener('devicemotion', onMot);
                         realOff = function () { window.removeEventListener('devicemotion', onMot); };
                         realBtn.textContent = '⏹ 폰 센서 멈추기';
-                        sMsg.textContent = '📱 움직임 센서가 켜졌어요. 값이 들어오면 저장할 수 있어요.';
+                        sMsg.textContent = '📱 움직임 센서가 켜짐. 값이 들어오면 저장할 수 있음.';
                     };
                     if (window.DeviceMotionEvent && typeof window.DeviceMotionEvent.requestPermission === 'function') {
                         window.DeviceMotionEvent.requestPermission().then(function (r) {
                             if (r === 'granted') startMotion();
-                            else sMsg.textContent = '⚠️ 움직임 센서 권한이 거부되었어요.';
-                        }, function () { sMsg.textContent = '⚠️ 움직임 센서 권한을 요청하지 못했어요.'; });
+                            else sMsg.textContent = '⚠️ 움직임 센서 권한이 거부됨.';
+                        }, function () { sMsg.textContent = '⚠️ 움직임 센서 권한을 요청하지 못함.'; });
                     } else {
                         startMotion();
                     }
                 });
                 simBtn.addEventListener('click', function () {
-                    if (simTimer) { stopSim(); sMsg.textContent = '연습용 측정을 멈췄어요.'; return; }
+                    if (simTimer) { stopSim(); sMsg.textContent = '연습용 측정을 멈춤.'; return; }
                     stopReal();
                     var base = Number(b.simBase != null ? b.simBase : 25);
                     var step = 0;
@@ -614,7 +614,7 @@
                         step++;
                         setLiveValue(base + Math.sin(step * 0.4) * 2.5 + (Math.random() - 0.5) * 0.6);
                     }, 350);
-                    sMsg.textContent = '🧪 연습용 센서 값이 들어오고 있어요 (다시 누르면 멈춤).';
+                    sMsg.textContent = '🧪 연습용 센서 값이 들어오고 있음 (다시 누르면 멈춤).';
                 });
                 saveBtn.addEventListener('click', function () {
                     if (lastVal == null) return;
@@ -633,7 +633,7 @@
                         .concat((spec.fields || []).map(function (f) { return { label: f.label, get: function (r) { return r.values[f.key] != null ? r.values[f.key] : ''; } }; }));
                     frameBlocks[key] = {
                         title: b.heading || '저장한 회차',
-                        empty: b.empty || '아직 저장한 회차가 없어요. 위에서 측정하면 여기에 쌓여요.',
+                        empty: b.empty || '아직 저장한 회차가 없음. 위에서 측정하면 여기에 쌓임.',
                         name: function (r, i) { return (i + 1) + '회차'; },
                         card: function (r) {
                             var v = r.values[valKeyR];
@@ -696,7 +696,7 @@
                     graph.draw({
                         x: { label: xMeta.label + (xMeta.unit ? ' (' + xMeta.unit + ')' : '') },
                         y: { label: yMeta.label + (yMeta.unit ? ' (' + yMeta.unit + ')' : ''), zero: b.zero !== false },
-                        series: series, legend: true, empty: '측정 회차를 저장하면 그래프가 그려져요.',
+                        series: series, legend: true, empty: '측정 회차를 저장하면 그래프가 그려짐.',
                         title: b.heading || spec.title, file: spec.id || 'lab-chart'
                     });
                     infoEl.textContent = fitText;
@@ -718,7 +718,7 @@
                 cleanups.push(classLab.onRunsChange(function (list) {
                     var res = M.repeatGroups(list, condKey ? [condKey] : [], valKeyS);
                     if (!res.groups.length) {
-                        bodyEl.innerHTML = '<p class="note">저장한 회차가 쌓이면 조건별 평균과 반복 오차 범위를 계산해 보여 줘요.</p>';
+                        bodyEl.innerHTML = '<p class="note">저장한 회차가 쌓이면 조건별 평균과 반복 오차 범위를 계산해 보여 줌.</p>';
                         return;
                     }
                     var cls = res.verdict.status === 'clear' ? 'clear' : (res.verdict.status === 'overlap' ? 'overlap' : '');

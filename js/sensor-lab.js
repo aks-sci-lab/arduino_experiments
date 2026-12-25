@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mode = document.body.dataset.sensor;
     if (mode === 'environment') return; // 합친 환경 페이지의 온도·습도·기압·VOC 화면
     const config = SensorDefinitions.definitions[mode];
-    if (!config) throw new Error('지원하지 않는 센서 페이지입니다.');
+    if (!config) throw new Error('지원하지 않는 센서 페이지임.');
     const displayFields = config.fields.filter(([key]) => key === config.key);
     const element = id => document.getElementById(id);
     const status = element('status');
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     SensorDefinitions.validate(mode, point);
                     return Number.isFinite(point.time) && point.time >= 0;
                 })
-            )) throw new Error('저장된 회차 형식이 올바르지 않습니다.');
+            )) throw new Error('저장된 회차 형식이 올바르지 않음.');
             // 조 공유에서 회차를 구분하려고 번호를 붙인다 (예전 회차는 없음)
             let fixed = false;
             parsed.forEach((trial, i) => { if (!/^[A-Za-z0-9_-]{1,30}$/.test(trial.id || '')) { trial.id = `t${Date.now().toString(36)}${i}`; fixed = true; } });
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function disconnected() {
         cleanConnection();
-        status.textContent = '연결 해제됨 — 측정 데이터는 보존됩니다.';
+        status.textContent = '연결 해제됨 — 측정 데이터는 보존됨.';
         shareStep();
     }
 
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function sendCommand(command) {
-        if (!device?.gatt.connected || !cmd) throw new Error('Pico 연결이 해제되었습니다.');
+        if (!device?.gatt.connected || !cmd) throw new Error('Pico 연결이 해제됨.');
         await cmd.writeValueWithResponse(new TextEncoder().encode(command));
     }
 
@@ -151,31 +151,31 @@ document.addEventListener('DOMContentLoaded', () => {
         connecting = true;
         connectButton.disabled = true;
         cleanConnection();
-        status.textContent = '장치 선택 — 다른 실험의 연결을 먼저 해제하세요.';
+        status.textContent = '장치 선택 — 다른 실험의 연결을 먼저 해제하기.';
         setupFailure = null;
         connectionStage = '장치 선택';
         try {
             const selected = await navigator.bluetooth.requestDevice({
                 filters: [{ namePrefix: 'PicoEnv-' }], optionalServices: [SERVICE]
             });
-            if (pageLeaving) throw new Error('페이지 이동으로 연결을 취소했습니다.');
+            if (pageLeaving) throw new Error('페이지 이동으로 연결을 취소함.');
             device = selected;
             if (mode === 'voc') {
                 connectionStage = 'VOC 알고리즘 준비';
-                if (typeof VOCIndex === 'undefined') throw new Error('VOC 알고리즘 코드가 없습니다. 페이지를 새로고침하세요.');
+                if (typeof VOCIndex === 'undefined') throw new Error('VOC 알고리즘 코드가 없음. 페이지를 새로고침하기.');
                 if (!vocProcessor) vocProcessor = await VOCIndex.create();
                 vocProcessor.reset();
-                if (pageLeaving || device !== selected) throw new Error('페이지 이동으로 연결을 취소했습니다.');
+                if (pageLeaving || device !== selected) throw new Error('페이지 이동으로 연결을 취소함.');
             }
             connectionStage = '서비스 검색';
             const ensureSetup = () => {
                 if (setupFailure) throw setupFailure;
                 if (pageLeaving || device !== selected) {
-                    const error = new Error('페이지 이동으로 연결을 취소했습니다.');
+                    const error = new Error('페이지 이동으로 연결을 취소함.');
                     error.name = 'AbortError';
                     throw error;
                 }
-                if (!selected.gatt.connected) throw new Error('GATT 연결이 준비 중 해제되었습니다.');
+                if (!selected.gatt.connected) throw new Error('GATT 연결이 준비 중 해제됨.');
             };
             await PicoBLE.discover(
                 selected, SERVICE, [TX, CMD],
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
             );
             if (pageLeaving || device !== selected) {
                 selected.gatt.disconnect();
-                throw new Error('페이지 이동으로 연결을 취소했습니다.');
+                throw new Error('페이지 이동으로 연결을 취소함.');
             }
             selected.addEventListener('gattserverdisconnected', disconnected);
             if (!receivedSample) status.textContent = `${selected.name} 연결됨 — 센서 데이터 대기`;
@@ -245,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
     recordButton.addEventListener('click', () => {
         if (recording) {
             endRecording();
-            status.textContent = `측정 완료 (${samples.length}개) — 실시간 표시는 계속됩니다.`;
+            status.textContent = `측정 완료 (${samples.length}개) — 실시간 표시는 계속됨.`;
         } else {
             recording = true; samples = []; firstTimestamp = null;
             tbody.innerHTML = '';
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setInterval(() => {
         if (device?.gatt.connected && lastSampleAt !== null && performance.now() - lastSampleAt > 15000) {
-            fail(new Error('15초 동안 센서 데이터가 없습니다. Pico 셸과 최신 펌웨어를 확인하세요.'));
+            fail(new Error('15초 동안 센서 데이터가 없음. Pico 셸과 최신 펌웨어를 확인하기.'));
         }
     }, 1000);
 
@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (name) persist([...trials, { id: `t${Date.now().toString(36)}`, name, data: JSON.parse(JSON.stringify(samples)) }]);
     });
     element('clearTrialsButton').addEventListener('click', () => {
-        if (confirm('저장된 회차를 모두 삭제할까요?')) persist([]);
+        if (confirm('저장된 회차를 모두 삭제할까?')) persist([]);
     });
     function renderTrials() {
         trialsList.innerHTML = '';
@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const view = document.createElement('button');
             view.textContent = '불러오기';
             view.addEventListener('click', () => {
-                if (recording) return alert('측정을 먼저 중지하세요.');
+                if (recording) return alert('측정을 먼저 중지하기.');
                 samples = JSON.parse(JSON.stringify(trial.data));
                 tbody.innerHTML = '';
                 samples.slice(-500).forEach(appendRow);
@@ -338,12 +338,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateButtons();
                 status.textContent = `회차 불러옴: ${trial.name}`
                     + (mode === 'voc' && samples.some(point => !('vocIndex' in point.data))
-                        ? ' — 이전 SRAW 회차에는 VOC Index가 없습니다. 원시 값은 CSV에서 확인하세요.' : '');
+                        ? ' — 이전 SRAW 회차에는 VOC Index가 없음. 원시 값은 CSV에서 확인하기.' : '');
             });
             const remove = document.createElement('button');
             remove.textContent = '삭제';
             remove.addEventListener('click', () => {
-                if (confirm(`'${trial.name}' 회차를 삭제할까요?`)) persist(trials.filter((_, i) => i !== index));
+                if (confirm(`'${trial.name}' 회차를 삭제할까?`)) persist(trials.filter((_, i) => i !== index));
             });
             li.append(label, view, remove);
             trialsList.appendChild(li);
@@ -414,10 +414,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (!receiverSupported) {
         connectButton.disabled = true;
-        status.textContent = '이전 BLE 수신 코드가 로드되었습니다. Ctrl+Shift+R로 새로고침하거나 최신 페이지 링크로 접속하세요.';
+        status.textContent = '이전 BLE 수신 코드가 로드됨. Ctrl+Shift+R로 새로고침하거나 최신 페이지 링크로 접속하기.';
     } else if (!window.isSecureContext || !navigator.bluetooth) {
         connectButton.disabled = true;
-        status.textContent = 'HTTPS의 PC/Android Chrome·Edge와 Bluetooth가 필요합니다. iPhone Safari는 미지원입니다.';
+        status.textContent = 'HTTPS의 PC/Android Chrome·Edge와 Bluetooth가 필요함. iPhone Safari는 미지원임.';
     }
     updateButtons();
 });

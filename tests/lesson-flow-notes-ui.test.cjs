@@ -78,7 +78,7 @@ test('점검 화면에서 코멘트 달기 · 고치기 · 지우기 · 목록 �
         const pb = await fl.locator('#lfPhone').boundingBox();
         await T.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2); await T.mouse.wheel(0, 300);
         await fl.waitForFunction(() => document.getElementById('lfPhone').contentWindow.scrollY > 50, null, { timeout: 5000 });
-        await spot('#lfPhone', .5, .6); await fl.waitForSelector('.lf-note'); await fl.fill('.lf-note textarea', '글자가 작아요');
+        await spot('#lfPhone', .5, .6); await fl.waitForSelector('.lf-note'); await fl.fill('.lf-note textarea', '글자가 작음');
         await shot('2-학생-폰-코멘트');
         await T.keyboard.press('Control+Enter'); await saved(2);
         await spot('#lfLaptop', .3, .4); await fl.waitForSelector('.lf-note'); await fl.fill('.lf-note textarea', '이 칸을 위로'); await fl.click('.lf-note [type="submit"]'); await saved(3);

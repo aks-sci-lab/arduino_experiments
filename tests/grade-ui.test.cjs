@@ -30,7 +30,7 @@ test('보고서 채점: AI 초안 → 선생님 고침·확정 → CSV', { skip:
         const body = JSON.parse(req.postData()), user = body.messages[0].content;
         sent.push({ system: body.system, user, key: req.headers()['x-api-key'] });
         const keys = [...user.matchAll(/^- key="([a-z0-9_]+)"/gm)].map(m => m[1]);
-        const items = keys.map((k, i) => ({ key: k, level: i === 0 ? '상' : '중', reason: '기준의 말에 맞아요.', quote: i === 0 ? '편광판을 돌리면 빛의 세기가 cos²θ 에 비례' : '지어낸 문장' }));
+        const items = keys.map((k, i) => ({ key: k, level: i === 0 ? '상' : '중', reason: '기준의 말에 맞음.', quote: i === 0 ? '편광판을 돌리면 빛의 세기가 cos²θ 에 비례' : '지어낸 문장' }));
         return json({ content: [{ type: 'text', text: JSON.stringify({ items, prompts: [{ n: 1, specific: true, thinking: true }] }) }] });
     };
     try {
@@ -83,13 +83,13 @@ test('보고서 채점: AI 초안 → 선생님 고침·확정 → CSV', { skip:
         assert.notEqual(await T.textContent('#grTot'), before, '감점 취소가 총점에 반영');
         // 아직 안 정한 요소(그 밖)가 있으면 확정 막힘 → 모두 고르고 확정
         await T.click('#grDone');
-        await T.waitForFunction(() => /아직 안 정한 요소/.test(document.getElementById('grDMsg').textContent) || /확정했어요/.test(document.getElementById('grDMsg').textContent));
+        await T.waitForFunction(() => /아직 안 정한 요소/.test(document.getElementById('grDMsg').textContent) || /확정함/.test(document.getElementById('grDMsg').textContent));
         const sels = await T.$$eval('#grDetail select[data-lv]', a => a.map(s => ({ k: s.getAttribute('data-lv'), v: s.value })));
         for (const s of sels) if (s.v === '-1') await T.selectOption('select[data-lv="' + s.k + '"]', '0');
         await T.selectOption('select[data-lv="' + sels[0].k + '"]', '1');
         assert.match(await T.textContent('#grDetail'), /✏️ 선생님/);
         await T.click('#grDone');
-        await T.waitForFunction(() => /확정했어요/.test(document.getElementById('grDMsg').textContent));
+        await T.waitForFunction(() => /확정함/.test(document.getElementById('grDMsg').textContent));
         assert.equal([...app.db.docs.entries()].filter(([k]) => k.includes('/grades/'))[0][1].status, 'done');
         // 다시 열어도 확정 그대로
         await T.click('#grClose'); await T.click('#grOpen');

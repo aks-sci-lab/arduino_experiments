@@ -117,7 +117,7 @@ test('말루스 수업: 발표 보기 설명 장 → 응답 모음 → 1차시 �
             await P.page.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 15000 });
             assert.match(await P.page.textContent('.cs-resp-q'), /밝기는 어떻게/);
             await P.page.click('.cs-resp-choices button[data-ch="' + ch + '"]');
-            await P.page.waitForFunction(() => /보냈어요/.test(document.querySelector('.cs-resp').textContent));
+            await P.page.waitForFunction(() => /보냄/.test(document.querySelector('.cs-resp').textContent));
         }
         await T.page.waitForFunction(() => [...document.querySelectorAll('#pSlides .ls-choices .ls-cnt')].map(e => e.textContent).join() === '1,1,0', null, { timeout: 15000 });
         assert.equal(await T.page.locator('#pSlides .ls-choices li.ok').count(), 0, '풀이 전 정답 없음');

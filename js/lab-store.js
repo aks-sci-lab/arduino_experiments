@@ -96,12 +96,12 @@
         targetTime: [1, 300], tolTime: [0, 60], tolPct: [0, 100], repeats: [1, 10], targetPct: [10, 300] };
     function cleanSetup(v) {
         if (v == null || v === '') return null;
-        if (typeof v !== 'object' || Array.isArray(v)) fail('행사 설정 형식이 올바르지 않습니다.');
+        if (typeof v !== 'object' || Array.isArray(v)) fail('행사 설정 형식이 올바르지 않음.');
         var out = {};
         Object.keys(SETUP_NUM).forEach(function (k) {
             if (v[k] === '' || v[k] == null) return;
             var r = SETUP_NUM[k], n = Number(v[k]);
-            if (!isFinite(n) || n < r[0] || n > r[1]) fail('행사 설정 값(' + k + ')이 올바르지 않습니다.');
+            if (!isFinite(n) || n < r[0] || n > r[1]) fail('행사 설정 값(' + k + ')이 올바르지 않음.');
             out[k] = Math.round(n * 100) / 100;
         });
         if (v.pieces != null && v.pieces !== '') {
@@ -142,18 +142,18 @@
     function fail(msg) { var e = new Error(msg); e.userError = true; throw e; }
     function cleanGroup(g) {
         g = String(g == null ? '' : g).replace(/\s+/g, '');
-        if (!GROUP_RE.test(g)) fail('조 코드 형식이 올바르지 않습니다 (예: 2-3-4821).');
+        if (!GROUP_RE.test(g)) fail('조 코드 형식이 올바르지 않음 (예: 2-3-4821).');
         return g;
     }
     function cleanClass(c) {
         c = String(c == null ? '' : c).replace(/\s+/g, '');
-        if (!CLASS_RE.test(c)) fail('수업 코드 형식이 올바르지 않습니다 (예: 2-4821).');
+        if (!CLASS_RE.test(c)) fail('수업 코드 형식이 올바르지 않음 (예: 2-4821).');
         return c;
     }
     function numIn(v, lo, hi, name, optional) {
         if ((v === '' || v == null) && optional) return '';
         var n = Number(v);
-        if (!isFinite(n) || n < lo || n > hi) fail(name + ' 값이 올바르지 않습니다.');
+        if (!isFinite(n) || n < lo || n > hi) fail(name + ' 값이 올바르지 않음.');
         return n;
     }
     // 여러 줄 글 (줄바꿈·탭은 남김)
@@ -161,15 +161,15 @@
     function text(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, max); }
     function cleanSummary(v) {
         if (v == null || v === '') return {};
-        if (typeof v !== 'object' || Array.isArray(v)) fail('요약(summary) 형식이 올바르지 않습니다.');
+        if (typeof v !== 'object' || Array.isArray(v)) fail('요약(summary) 형식이 올바르지 않음.');
         var keys = Object.keys(v);
-        if (keys.length > SUMMARY_KEYS) fail('요약(summary) 항목이 너무 많습니다.');
+        if (keys.length > SUMMARY_KEYS) fail('요약(summary) 항목이 너무 많음.');
         var out = {};
         keys.forEach(function (k) {
             // 이름은 30자까지 아무 글자나 (예: '온도(°C)', '최대 a (m/s²)'). '|'·제어 문자, Firestore 가 쓰는 __이름__ 만 막는다
-            if (!/^[^|\u0000-\u001f]{1,30}$/.test(k) || !k.trim() || /^__.*__$/.test(k)) fail('요약 이름이 올바르지 않습니다 (1~30자, | 는 쓸 수 없음).');
+            if (!/^[^|\u0000-\u001f]{1,30}$/.test(k) || !k.trim() || /^__.*__$/.test(k)) fail('요약 이름이 올바르지 않음 (1~30자, | 는 쓸 수 없음).');
             var x = v[k];
-            if (typeof x === 'number') { if (!isFinite(x)) fail('요약 값이 올바르지 않습니다.'); out[k] = x; }
+            if (typeof x === 'number') { if (!isFinite(x)) fail('요약 값이 올바르지 않음.'); out[k] = x; }
             else if (x == null) out[k] = null;
             else out[k] = String(x).replace(/[\u0000-\u001f]/g, ' ').slice(0, 40);
         });
@@ -178,11 +178,11 @@
     function cleanPoints(textValue, isIv, name) {
         if (textValue === '' || textValue == null) return '[]';
         var arr;
-        try { arr = typeof textValue === 'string' ? JSON.parse(textValue) : textValue; } catch (err) { fail(name + ' 형식이 올바르지 않습니다.'); }
-        if (!Array.isArray(arr) || arr.length > PLANCK_POINTS) fail(name + ' 점 수가 너무 많거나 형식이 올바르지 않습니다.');
+        try { arr = typeof textValue === 'string' ? JSON.parse(textValue) : textValue; } catch (err) { fail(name + ' 형식이 올바르지 않음.'); }
+        if (!Array.isArray(arr) || arr.length > PLANCK_POINTS) fail(name + ' 점 수가 너무 많거나 형식이 올바르지 않음.');
         var out = arr.map(function (p) {
             if (!isIv) return numIn(p, 0, 50, name + ' 전압');
-            if (!Array.isArray(p) || p.length < 2 || p.length > 5) fail(name + ' 형식이 올바르지 않습니다.');
+            if (!Array.isArray(p) || p.length < 2 || p.length > 5) fail(name + ' 형식이 올바르지 않음.');
             var row = [numIn(p[0], 0, 50, name + ' 전압'), numIn(p[1], 0, 1000, name + ' 전류')];
             if (p.length > 2) row.push(p[2] == null ? null : numIn(p[2], 0, 50, name + ' 저항 전압'));
             if (p.length > 3) row.push(p[3] == null ? null : numIn(p[3], 0, 1e7, name + ' 저항'));
@@ -190,7 +190,7 @@
             return row;
         });
         var s = JSON.stringify(out);
-        if (s.length > CELL_MAX) fail(name + ' 이 너무 큽니다.');
+        if (s.length > CELL_MAX) fail(name + ' 이 너무 큼.');
         return s;
     }
     function splitGroups(n, size) {
@@ -252,10 +252,10 @@
         // --- 진자 (예전 measurements 시트) ---
         async function saveMeasurement(b) {
             var group = cleanGroup(b.group), id = String(b.id || '');
-            if (!ID_RE.test(id)) fail('측정 번호(id)가 올바르지 않습니다.');
+            if (!ID_RE.test(id)) fail('측정 번호(id)가 올바르지 않음.');
             var raw = Array.isArray(b.raw) ? b.raw : [];
-            if (raw.length > 6) fail('원본 데이터가 너무 큽니다.');
-            raw.forEach(function (r) { if (typeof r !== 'string' || r.length > CELL_MAX) fail('원본 데이터 조각이 너무 큽니다.'); });
+            if (raw.length > 6) fail('원본 데이터가 너무 큼.');
+            raw.forEach(function (r) { if (typeof r !== 'string' || r.length > CELL_MAX) fail('원본 데이터 조각이 너무 큼.'); });
             var space = spaceFor(b, group), key = docKey('pendulum', group, id), exp = expireAt();
             var rec = {
                 exp: 'pendulum', group: group, id: id,
@@ -279,18 +279,18 @@
         }
         async function rawOf(space, group, id) {
             var d = await db.get('labSpaces/' + space + '/raw/' + docKey('pendulum', group, id));
-            if (!d) return { ok: false, error: '그 측정을 찾지 못했습니다.' };
+            if (!d) return { ok: false, error: '그 측정을 찾지 못함.' };
             return { ok: true, id: id, raw: (d.raw || []).map(String) };
         }
 
         // --- LED 플랑크 상수 (예전 planck 시트, 같은 이름의 칸) ---
         async function savePlanck(b) {
             var group = cleanGroup(b.group), id = String(b.id || '');
-            if (!ID_RE.test(id)) fail('측정 번호(id)가 올바르지 않습니다.');
+            if (!ID_RE.test(id)) fail('측정 번호(id)가 올바르지 않음.');
             var device = String(b.device || '');
-            if (!DEVICE_RE.test(device)) fail('노트북 번호가 올바르지 않습니다.');
+            if (!DEVICE_RE.test(device)) fail('노트북 번호가 올바르지 않음.');
             var led = String(b.led == null ? '' : b.led).trim();
-            if (!led) fail('LED 이름이 없습니다.');
+            if (!led) fail('LED 이름이 없음.');
             var ledKey = String(b.ledKey || '');
             var rec = {
                 exp: 'planck', group: group, led: text(led, 40), lambda_nm: numIn(b.lambda, 200, 1100, 'LED 파장'),
@@ -317,22 +317,22 @@
         // --- 공용 저장 (예전 submissions 시트) ---
         async function saveSubmission(b, auth) {
             var exp = String(b.exp || '');
-            if (!isGenericExp(exp)) fail('알 수 없는 실험입니다.');
+            if (!isGenericExp(exp)) fail('알 수 없는 실험임.');
             var group = cleanGroup(b.group), id = String(b.id || '');
             // 팀 이름 수업의 실험(필름통 로켓): 그 팀 자리를 잡은 폰만 그 팀 줄을 쓴다 (규칙도 같은 것을 확인)
             var owner = '';
             if (TEAM_EXPS[exp]) {
                 needUid(auth);
-                if (!isSpace(b.space)) fail('선생님 QR 로 들어온 팀만 보낼 수 있어요.');
+                if (!isSpace(b.space)) fail('선생님 QR 로 들어온 팀만 보낼 수 있음.');
                 var t = await getOrNull('labClasses/' + b.space + '/teams/' + Number(group.split('-')[1]));
-                if (!t || t.uid !== auth.uid) fail('이 팀의 폰이 아니에요. 처음 팀 이름을 정한 폰에서 보내 주세요.');
+                if (!t || t.uid !== auth.uid) fail('이 팀의 폰이 아님. 처음 팀 이름을 정한 폰에서 보내기.');
                 owner = auth.uid;
             }
-            if (!ID_RE.test(id)) fail('측정 번호(id)가 올바르지 않습니다.');
+            if (!ID_RE.test(id)) fail('측정 번호(id)가 올바르지 않음.');
             var device = String(b.device || '');
-            if (!DEVICE_RE.test(device)) fail('노트북 번호가 올바르지 않습니다.');
+            if (!DEVICE_RE.test(device)) fail('노트북 번호가 올바르지 않음.');
             var data = b.data == null ? '' : String(b.data);
-            if (data.length > DATA_MAX) fail('보낸 자료가 너무 큽니다 (' + DATA_MAX + '자까지).');
+            if (data.length > DATA_MAX) fail('보낸 자료가 너무 큼 (' + DATA_MAX + '자까지).');
             var rec = {
                 exp: exp, group: group, id: id, device: device,
                 title: text(String(b.title == null ? '' : b.title).trim() || '측정', 60),
@@ -367,7 +367,7 @@
             var space = isSpace(body.space) ? body.space : '';
             var code = body['class'] != null && body['class'] !== '' ? cleanClass(body['class']) : '';
             if (!space) {
-                if (!code) fail('수업 코드 형식이 올바르지 않습니다 (예: 2-4821).');
+                if (!code) fail('수업 코드 형식이 올바르지 않음 (예: 2-4821).');
                 var look = await getOrNull('labClassCodes/' + code);   // 찾기 기간이 지나면 규칙이 막음 → 못 찾음
                 if (!look || !isSpace(look.space) || (look.joinUntil && new Date(look.joinUntil) < db.now())) return null;
                 space = look.space;
@@ -395,10 +395,10 @@
         async function teamJoin(b, auth) {
             needUid(auth);
             var c = await findClass(b, false);
-            if (!c) fail('그 수업을 찾지 못했습니다. 선생님이 보여 준 QR 을 다시 찍어 주세요.');
-            if (c.mode !== 'team') fail('이 수업은 팀 이름으로 들어가는 수업이 아니에요.');
+            if (!c) fail('그 수업을 찾지 못함. 선생님이 보여 준 QR 을 다시 찍기.');
+            if (c.mode !== 'team') fail('이 수업은 팀 이름으로 들어가는 수업이 아님.');
             var name = cleanTeamName(b.name), key = teamKey(name);
-            if (!key) fail('팀 이름을 넣어 주세요 (12글자까지).');
+            if (!key) fail('팀 이름을 넣기 (12글자까지).');
             var device = String(b.device || '');
             for (var round = 0; round < 3; round++) {
                 var teams = await teamList(c);
@@ -415,10 +415,10 @@
                     catch (e) { if (!/permission|insufficient/i.test(String(e && (e.code || '') + (e.message || '')))) throw e; continue; }   // 같은 순간 다른 폰이 잡음
                     return { ok: true, takeover: true, jo: same.jo, num: 1, name: same.name, group: gs ? gs.code : '', prev: gs ? await lastTeamItem(c, gs.code) : null };
                 }
-                if (same) { var er = new Error('같은 이름의 팀이 벌써 있어요. 우리 팀이 맞으면 선생님께 팀 이름을 말해요 — 선생님이 팀 자리를 이 폰으로 넘겨 줄 수 있어요. 다른 팀이면 다른 이름을 정해 주세요 (예: 이름 뒤에 숫자).'); er.userError = true; er.sameName = true; throw er; }
+                if (same) { var er = new Error('같은 이름의 팀이 벌써 있음. 우리 팀이 맞으면 선생님께 팀 이름을 말하기 — 선생님이 팀 자리를 이 폰으로 넘겨 줄 수 있음. 다른 팀이면 다른 이름을 정하기 (예: 이름 뒤에 숫자).'); er.userError = true; er.sameName = true; throw er; }
                 var used = {}; teams.forEach(function (t) { used[t.jo] = 1; });
                 var g = (c.groups || []).filter(function (x) { return !used[Number(x.jo)]; })[0];
-                if (!g) fail('팀 자리가 다 찼어요 (' + (c.groups || []).length + '팀). 선생님께 알려 주세요.');
+                if (!g) fail('팀 자리가 다 참 (' + (c.groups || []).length + '팀). 선생님께 알리기.');
                 try {
                     await db.set('labClasses/' + c.space + '/teams/' + g.jo, { name: name, key: key, uid: auth.uid, device: DEVICE_RE.test(device) ? device : '', createdAt: db.stamp(), expireAt: classExpire(c) }, { create: true });
                     return { ok: true, jo: Number(g.jo), num: 1, name: name, group: g.code };
@@ -426,7 +426,7 @@
                     if (!(e && (e.exists || /permission|insufficient|already/i.test(String(e.code || '') + String(e.message || ''))))) throw e;   // 같은 순간 다른 팀이 그 자리를 잡음 → 다시
                 }
             }
-            fail('팀 자리를 잡지 못했어요. 다시 눌러 주세요.');
+            fail('팀 자리를 잡지 못함. 다시 누르기.');
         }
         // 그 팀의 가장 최근 팀 줄 (자리를 넘겨 받은 새 폰이 점수·측정을 이어 가도록 — 같은 수업 공간의 줄은 학생도 읽을 수 있음)
         async function lastTeamItem(c, group) {
@@ -437,25 +437,25 @@
         // 교사: 팀 자리를 새 폰에 넘기기 (6차 상 1) — 그 팀 자리의 폰(uid)만 풀고 이름·조 번호는 그대로. 같은 이름으로 들어오는 폰이 이어 받음
         async function teamRelease(b, auth) {
             var c = await ownedClass(b, auth);
-            if (c.mode !== 'team') fail('팀 이름 수업이 아니에요.');
+            if (c.mode !== 'team') fail('팀 이름 수업이 아님.');
             var jo = Math.round(Number(b.jo));
-            if (!(jo >= 1 && jo <= (c.groups || []).length)) fail('팀 번호가 올바르지 않습니다.');
+            if (!(jo >= 1 && jo <= (c.groups || []).length)) fail('팀 번호가 올바르지 않음.');
             var t = await db.get('labClasses/' + c.space + '/teams/' + jo);
-            if (!t) fail('아직 그 자리에 들어온 팀이 없어요.');
+            if (!t) fail('아직 그 자리에 들어온 팀이 없음.');
             await db.update('labClasses/' + c.space + '/teams/' + jo, { uid: '', device: '' });
             return { ok: true, jo: jo, name: String(t.name || '') };
         }
         // 수업 정보 다시 받기 (선생님이 행사 설정을 고친 뒤: 저장해 둔 것을 쓰지 않고 새로 읽음)
         async function classInfo(b) {
             var c = await findClass(b, false);
-            if (!c) return { ok: false, error: '그 수업을 찾지 못했습니다.' };
+            if (!c) return { ok: false, error: '그 수업을 찾지 못함.' };
             return publicClass(c);
         }
         // 교사: 학생에게 열 단계 수 (1 = 첫 단계만, 99 = 모두). 학생 화면은 수업 문서를 실시간으로 듣고 잠금·이동 (js/class-share.js)
         async function classStage(b, auth) {
             var c = await teachClass(b, auth);
             var st = numIn(b.stage, 1, STAGE_ALL, '열 단계');
-            if (st % 1) fail('열 단계는 정수로 넣어 주세요.');
+            if (st % 1) fail('열 단계는 정수로 넣기.');
             await db.update('labClasses/' + c.space, { stage: st });
             return { ok: true, stage: st };
         }
@@ -500,20 +500,20 @@
         function mediaPath(c, jo, part, kind) { return 'labClasses/' + c.space + '/media/' + jo + '~' + part + '~' + kind; }
         function mediaArgs(b) {
             var jo = numIn(b.jo, 1, 99, '팀'), part = String(b.part || ''), kind = String(b.kind || '');
-            if (jo % 1 || !/^t[12]$/.test(part) || !/^(photo|video|gif)$/.test(kind)) fail('도전 장면 번호가 올바르지 않습니다.');
+            if (jo % 1 || !/^t[12]$/.test(part) || !/^(photo|video|gif)$/.test(kind)) fail('도전 장면 번호가 올바르지 않음.');
             return { jo: jo, part: part, kind: kind };
         }
         async function mediaSave(b, auth) {
             needUid(auth);
             var c = await findClass(b, false);   // 저장해 둔 것 말고 새로 (방금 수업을 마쳤는지)
-            if (!c) fail('그 수업을 찾지 못했습니다.');
-            if (c.mode !== 'team') fail('도전 장면은 팀 이름으로 들어가는 수업에서만 보내요.');
-            if (c.done) fail('수업이 끝나 도전 장면을 받지 않아요.');
+            if (!c) fail('그 수업을 찾지 못함.');
+            if (c.mode !== 'team') fail('도전 장면은 팀 이름으로 들어가는 수업에서만 보냄.');
+            if (c.done) fail('수업이 끝나 도전 장면을 받지 않음.');
             var a = mediaArgs(b), data = String(b.data || '');
             var team = await getOrNull('labClasses/' + c.space + '/teams/' + a.jo);
-            if (!team || team.uid !== auth.uid) fail('우리 팀 폰에서만 보낼 수 있어요.');
-            if (!MEDIA_RE[a.kind].test(data)) fail(a.kind === 'photo' ? '사진은 JPEG·WebP 만 보내요.' : a.kind === 'gif' ? '움직이는 그림은 GIF 만 보내요.' : '영상은 WebM·MP4 만 보내요.');
-            if (data.length > (a.kind === 'photo' ? MEDIA.PHOTO_CHARS : MEDIA.VIDEO_CHARS)) fail('도전 장면이 너무 커요.');
+            if (!team || team.uid !== auth.uid) fail('우리 팀 폰에서만 보낼 수 있음.');
+            if (!MEDIA_RE[a.kind].test(data)) fail(a.kind === 'photo' ? '사진은 JPEG·WebP 만 보냄.' : a.kind === 'gif' ? '움직이는 그림은 GIF 만 보냄.' : '영상은 WebM·MP4 만 보냄.');
+            if (data.length > (a.kind === 'photo' ? MEDIA.PHOTO_CHARS : MEDIA.VIDEO_CHARS)) fail('도전 장면이 너무 큼.');
             await db.set(mediaPath(c, a.jo, a.part, a.kind), { jo: a.jo, part: a.part, kind: a.kind, data: data, masked: true, uid: auth.uid, at: db.stamp(),
                 expireAt: new Date(db.now().getTime() + MEDIA.DAYS * 86400000) });
             return { ok: true };
@@ -541,28 +541,28 @@
             needUid(auth);
             var s = await seatOf(b), c = await db.get('labClasses/' + s.c.space, { cache: false }) || s.c;
             var key = String(b.key || ''), L = c.lesson || {}, q = cleanQ(L.q);
-            if (!RESP_KEY_RE.test(key) || !L.on || L.key !== key || !q) fail('선생님이 지금 띄운 물음이 아니에요. 앞 화면을 봐 주세요.');
+            if (!RESP_KEY_RE.test(key) || !L.on || L.key !== key || !q) fail('선생님이 지금 띄운 물음이 아님. 앞 화면 보기.');
             var doc = { key: key, jo: s.jo, num: s.num, uid: auth.uid, at: db.stamp(), expireAt: classExpire(s.c) };
             if (q.type === 'pick') {
                 var ch = Math.round(Number(b.choice));
-                if (!(ch >= 0 && ch < q.choices.length)) fail('고를 답이 올바르지 않습니다.');
+                if (!(ch >= 0 && ch < q.choices.length)) fail('고를 답이 올바르지 않음.');
                 doc.choice = ch;
             } else {
                 var t = text(String(b.text == null ? '' : b.text).trim(), RESP.ANSWER).trim();
-                if (!t) fail('답을 적어 주세요.');
+                if (!t) fail('답을 적기.');
                 doc.text = t;
             }
             var path = answerPath(s.c, key, s.jo, s.num, !!b.phone), old = null;
             try { old = await db.get(path); } catch (e) { old = null; }   // 다른 기기가 쓴 문서는 규칙이 읽기를 막음 → 쓰기에서도 막힘
-            if (old && old.uid && old.uid !== auth.uid) fail('이 자리는 다른 기기가 답했어요. 조·번호를 확인해 주세요.');
-            if (old && old.at instanceof Date && db.now().getTime() - old.at.getTime() < RESP.GAP_MS) fail('조금 뒤에 다시 눌러 주세요.');
+            if (old && old.uid && old.uid !== auth.uid) fail('이 자리는 다른 기기가 답함. 조·번호를 확인하기.');
+            if (old && old.at instanceof Date && db.now().getTime() - old.at.getTime() < RESP.GAP_MS) fail('조금 뒤에 다시 누르기.');
             await db.set(path, doc);
             return { ok: true };
         }
         async function answerMine(b, auth) {
             needUid(auth);
             var s = await seatOf(b), key = String(b.key || '');
-            if (!RESP_KEY_RE.test(key)) fail('물음 번호가 올바르지 않습니다.');
+            if (!RESP_KEY_RE.test(key)) fail('물음 번호가 올바르지 않음.');
             var d = null; try { d = await db.get(answerPath(s.c, key, s.jo, s.num, !!b.phone)); } catch (e) { d = null; }
             if (!d || d.uid !== auth.uid) return { ok: true, answer: null };
             return { ok: true, answer: d.choice != null ? { choice: d.choice } : { text: String(d.text || '') } };
@@ -570,7 +570,7 @@
         // 교사: 한 물음의 답 모두 (발표 보기 프로젝터 모음, 실시간 — Firestore 는 듣고 있는 동안 읽기 한 번씩)
         async function answerList(b, auth) {
             var c = await teachClass(b, auth), key = String(b.key || '');
-            if (!RESP_KEY_RE.test(key)) fail('물음 번호가 올바르지 않습니다.');
+            if (!RESP_KEY_RE.test(key)) fail('물음 번호가 올바르지 않음.');
             var rows = await db.query('labClasses/' + c.space + '/answers', [['key', key]], { live: true });
             return { ok: true, answers: rows.map(function (r) { var x = r.data; return { seat: String(r.id).split('~')[1] || '', jo: Number(x.jo), num: Number(x.num), choice: x.choice == null ? null : Number(x.choice), text: x.text == null ? null : String(x.text), at: iso(x.at) }; })
                 .sort(function (a, z) { return a.jo - z.jo || a.num - z.num || a.seat.localeCompare(z.seat); }) };
@@ -584,9 +584,9 @@
         /* ---------- 📖 선생님이 고친 수업 자료 (projects/lesson-editor.html, 그리는 쪽 js/lesson-slides.js applyEdit) ----------
            lessonEdits/{교사 uid}/exps/{실험}: 그 교사 본인만 읽고 씀(규칙), 학생은 읽지 않음. 교사 자료라 expireAt 없음(정리 작업 대상 아님).
            여기서는 모양·길이만 거름 — 화면에 그릴 때 js/lesson-slides.js 가 허용 태그만 남김(규칙으로 바로 쓴 글도 그렇게) */
-        function needGoogle(auth) { if (!auth || !auth.google || !auth.uid) fail('선생님 구글 로그인이 필요합니다.'); }
+        function needGoogle(auth) { if (!auth || !auth.google || !auth.uid) fail('선생님 구글 로그인이 필요함.'); }
         function lessonEditPath(auth, exp) { return 'lessonEdits/' + auth.uid + '/exps/' + exp; }
-        function lessonExp(b) { var e = String(b.exp || ''); if (!LESSON_EXP_RE.test(e)) fail('실험 이름이 올바르지 않습니다.'); return e; }
+        function lessonExp(b) { var e = String(b.exp || ''); if (!LESSON_EXP_RE.test(e)) fail('실험 이름이 올바르지 않음.'); return e; }
         function cleanLessonEntry(x) {
             if (!x || typeof x !== 'object') return null;
             var o = {};
@@ -626,7 +626,7 @@
         async function editAuth(auth) {
             if (auth && auth.google) return auth;
             var bd = await boardOf(auth);
-            if (!bd || !bd.owner) fail('선생님 구글 로그인이 필요합니다.');
+            if (!bd || !bd.owner) fail('선생님 구글 로그인이 필요함.');
             return { uid: String(bd.owner), google: true, viaBoard: true };
         }
         async function lessonEditGet(b, auth) {
@@ -637,15 +637,15 @@
         async function lessonEditSave(b, auth) {
             needGoogle(auth);
             var exp = lessonExp(b), e = b.edit && typeof b.edit === 'object' ? b.edit : null;
-            if (!e || !e.stages || typeof e.stages !== 'object' || Array.isArray(e.stages)) fail('고친 자료 모양이 올바르지 않습니다.');
+            if (!e || !e.stages || typeof e.stages !== 'object' || Array.isArray(e.stages)) fail('고친 자료 모양이 올바르지 않음.');
             var stages = {}, keys = Object.keys(e.stages);
-            if (keys.length > LESSON_EDIT.STAGES) fail('단계가 너무 많습니다.');
+            if (keys.length > LESSON_EDIT.STAGES) fail('단계가 너무 많음.');
             keys.forEach(function (sk) {
                 if (!STAGE_KEY_RE.test(sk) || !Array.isArray(e.stages[sk])) return;
-                if (e.stages[sk].length > LESSON_EDIT.SLIDES) fail('한 단계의 장은 ' + LESSON_EDIT.SLIDES + '장까지예요.');
+                if (e.stages[sk].length > LESSON_EDIT.SLIDES) fail('한 단계의 장은 ' + LESSON_EDIT.SLIDES + '장까지임.');
                 stages[sk] = e.stages[sk].map(cleanLessonEntry).filter(Boolean);
             });
-            if (JSON.stringify(stages).length > LESSON_EDIT.BYTES) fail('고친 자료가 너무 커요. 긴 글을 줄여 주세요.');
+            if (JSON.stringify(stages).length > LESSON_EDIT.BYTES) fail('고친 자료가 너무 큼. 긴 글을 줄이기.');
             await db.set(lessonEditPath(auth, exp), { v: 1, exp: exp, stages: stages, updatedAt: db.stamp() });
             // 저장한 자료에서 더 쓰지 않는 그림은 지움 (올리고 저장하지 않은 그림·바꾼 그림의 옛 것)
             var used = refsOf(stages), imgs = await db.query(lessonImgColl(auth), [['exp', exp]]), gone = 0;
@@ -673,12 +673,12 @@
         async function lessonImgSave(b, auth) {
             needGoogle(auth);
             var exp = lessonExp(b), data = String(b.data || '');
-            if (!LESSON_IMG_DATA_RE.test(data)) fail('그림은 WebP·JPEG·PNG 만 올릴 수 있어요.');
-            if (data.length > LESSON_IMG.CHARS) fail('그림이 너무 커요 (300KB 아래로 줄여 주세요).');
+            if (!LESSON_IMG_DATA_RE.test(data)) fail('그림은 WebP·JPEG·PNG 만 올릴 수 있음.');
+            if (data.length > LESSON_IMG.CHARS) fail('그림이 너무 큼 (300KB 아래로 줄이기).');
             var w = Math.round(Number(b.w)), h = Math.round(Number(b.h));
-            if (!(w >= 1 && w <= LESSON_IMG.SIDE && h >= 1 && h <= LESSON_IMG.SIDE)) fail('그림 크기가 올바르지 않습니다.');
+            if (!(w >= 1 && w <= LESSON_IMG.SIDE && h >= 1 && h <= LESSON_IMG.SIDE)) fail('그림 크기가 올바르지 않음.');
             var have = await db.query(lessonImgColl(auth), [['exp', exp]]);
-            if (have.length >= LESSON_IMG.PER_EXP) fail('한 실험에 그림은 ' + LESSON_IMG.PER_EXP + '장까지예요. 안 쓰는 그림은 저장할 때 저절로 지워져요.');
+            if (have.length >= LESSON_IMG.PER_EXP) fail('한 실험에 그림은 ' + LESSON_IMG.PER_EXP + '장까지임. 안 쓰는 그림은 저장할 때 저절로 지워짐.');
             var id = 'i' + randomChars(15);
             await db.set(lessonImgColl(auth) + '/' + id, { exp: exp, data: data, w: w, h: h, createdAt: db.stamp() });
             return { ok: true, id: id, ref: 'my-img:' + id };
@@ -686,16 +686,16 @@
         async function lessonImgGet(b, auth) {
             auth = await editAuth(auth);
             var id = String(b.id || '');
-            if (!LESSON_IMG_ID_RE.test(id)) fail('그림 번호가 올바르지 않습니다.');
+            if (!LESSON_IMG_ID_RE.test(id)) fail('그림 번호가 올바르지 않음.');
             var d = await db.get(lessonImgColl(auth) + '/' + id);
-            if (!d) return { ok: false, error: '그 그림을 찾지 못했습니다.' };
+            if (!d) return { ok: false, error: '그 그림을 찾지 못함.' };
             return { ok: true, id: id, data: String(d.data || ''), w: d.w, h: d.h, exp: d.exp };
         }
         // ---------- ✏️ 실험 페이지 글 고치기 (2026-12-09 선생님 "웹페이지를 직접 편집할 수 있는 기능도", js/page-edit.js) ----------
         // 선생님 계정 pageEdits/{uid}/pages/{page} 에 페이지마다 하나: 글 바꾸기·칸 숨기기 목록(ops). 그 선생님 수업(?c=)으로 연 학생 화면이 덮어씀.
         // 사이트 코드는 그대로 — 측정·계산은 바꾸지 않고 글자(textContent)와 숨기기만. 학생 화면은 글자로만 넣음(HTML 아님)
         var PAGE_KEY_RE = /^[a-z0-9-]{1,40}$/, PAGE_TAG_RE = /^[a-z][a-z0-9]{0,10}$/, PAGE_NEAR_RE = /^[A-Za-z][\w-]{0,60}$/, PAGE_OPS = 200, PAGE_TEXT = 400;
-        function pageKey(b) { var k = String(b.page || ''); if (!PAGE_KEY_RE.test(k)) fail('페이지 이름이 올바르지 않습니다.'); return k; }
+        function pageKey(b) { var k = String(b.page || ''); if (!PAGE_KEY_RE.test(k)) fail('페이지 이름이 올바르지 않음.'); return k; }
         function pageEditPath(uid, page) { return 'pageEdits/' + uid + '/pages/' + page; }
         function cleanPageOp(x, withImg) {
             if (!x || typeof x !== 'object') return null;
@@ -709,8 +709,8 @@
             return o;
         }
         function cleanPageOps(list) {
-            if (!Array.isArray(list)) fail('고친 내용 모양이 올바르지 않습니다.');
-            if (list.length > PAGE_OPS) fail('한 페이지에 고친 곳은 ' + PAGE_OPS + '곳까지예요.');
+            if (!Array.isArray(list)) fail('고친 내용 모양이 올바르지 않음.');
+            if (list.length > PAGE_OPS) fail('한 페이지에 고친 곳은 ' + PAGE_OPS + '곳까지임.');
             return list.map(pageOpImg).filter(Boolean);
         }
         function pageOpImg(x) { return cleanPageOp(x, true); }
@@ -730,10 +730,10 @@
         async function pageImgSave(b, auth) {
             needGoogle(auth);
             var page = pageKey(b), data = String(b.data || '');
-            if (!LESSON_IMG_DATA_RE.test(data)) fail('그림은 WebP·JPEG·PNG 만 올릴 수 있어요.');
-            if (data.length > LESSON_IMG.CHARS) fail('그림이 너무 커요 (300KB 아래로 줄여 주세요).');
+            if (!LESSON_IMG_DATA_RE.test(data)) fail('그림은 WebP·JPEG·PNG 만 올릴 수 있음.');
+            if (data.length > LESSON_IMG.CHARS) fail('그림이 너무 큼 (300KB 아래로 줄이기).');
             var have = await db.query(pageImgColl(auth.uid), [['page', page]]);
-            if (have.length >= PAGE_IMG_PER) fail('한 페이지에 그림은 ' + PAGE_IMG_PER + '장까지예요. 안 쓰는 그림은 저장할 때 저절로 지워져요.');
+            if (have.length >= PAGE_IMG_PER) fail('한 페이지에 그림은 ' + PAGE_IMG_PER + '장까지임. 안 쓰는 그림은 저장할 때 저절로 지워짐.');
             var id = 'p' + randomChars(15);
             await db.set(pageImgColl(auth.uid) + '/' + id, { page: page, data: data, createdAt: db.stamp() });
             return { ok: true, id: id };
@@ -798,7 +798,7 @@
         }
         async function siteEditSave(b, auth) {
             needGoogle(auth);
-            if (auth.teacher === false) fail('사이트 관리 교사 계정만 사이트 전체를 고칠 수 있어요.');
+            if (auth.teacher === false) fail('사이트 관리 교사 계정만 사이트 전체를 고칠 수 있음.');
             var words = cleanSiteWords(b.words), pages = cleanSitePages(b.pages);
             if (!words.length && !Object.keys(pages).length) { await db.del('siteEdits/site'); return { ok: true, words: 0, pages: 0 }; }
             await db.set('siteEdits/site', { v: 1, words: words, pages: pages, updatedAt: db.stamp() });
@@ -830,7 +830,7 @@
         // ---------- 📝 평가 계획서·채점 기준표 (선생님 구글 계정에 실험·방법마다 하나, 본인만) ----------
         // 내용 모양은 화면(js/assess-plan.js normalize)이 맞추고, 여기서는 JSON 글 크기만 봄. 교사 자료라 expireAt 없음
         var ASSESS_ID_RE = /^[a-z0-9]{1,20}(-hd)?$/, ASSESS_CHARS = 60000;
-        function assessId(b) { var e = String(b.id || ''); if (!ASSESS_ID_RE.test(e)) fail('평가 계획서 이름이 올바르지 않습니다.'); return e; }
+        function assessId(b) { var e = String(b.id || ''); if (!ASSESS_ID_RE.test(e)) fail('평가 계획서 이름이 올바르지 않음.'); return e; }
         function assessPath(auth, id) { return 'assessPlans/' + auth.uid + '/plans/' + id; }
         async function assessPlanGet(b, auth) {
             needGoogle(auth);
@@ -842,9 +842,9 @@
         async function assessPlanSave(b, auth) {
             needGoogle(auth);
             var id = assessId(b);
-            if (!b.plan || typeof b.plan !== 'object' || Array.isArray(b.plan)) fail('평가 계획서 모양이 올바르지 않습니다.');
+            if (!b.plan || typeof b.plan !== 'object' || Array.isArray(b.plan)) fail('평가 계획서 모양이 올바르지 않음.');
             var json = JSON.stringify(b.plan);
-            if (json.length > ASSESS_CHARS) fail('평가 계획서가 너무 깁니다. 설명을 조금 줄여 주세요.');
+            if (json.length > ASSESS_CHARS) fail('평가 계획서가 너무 긺. 설명을 조금 줄이기.');
             await db.set(assessPath(auth, id), { v: 1, id: id, plan: json, updatedAt: db.stamp() });
             return { ok: true };
         }
@@ -866,7 +866,7 @@
            연결된 PC 는 그 선생님 코멘트를 읽고 '고침' 표시만 할 수 있음 (글 · 자리는 못 바꾸고 다른 자료는 못 봄 — firestore.rules) */
         var NOTE_ID_RE = /^n[a-z0-9]{15}$/, NOTE_EXP_RE = /^[a-z0-9]{1,20}$/, NOTE = { TEXT: 1000, DATA: 6000, MAX: 300, DAYS: 180, PAIR_MS: 10 * 60000 };
         function notePath(auth, id) { return 'flowNotes/' + auth.uid + '/notes' + (id ? '/' + id : ''); }
-        function noteId(b) { var id = String(b.id || ''); if (!NOTE_ID_RE.test(id)) fail('코멘트 번호가 올바르지 않습니다.'); return id; }
+        function noteId(b) { var id = String(b.id || ''); if (!NOTE_ID_RE.test(id)) fail('코멘트 번호가 올바르지 않음.'); return id; }
         function noteOut(id, d) {
             var o = {}; try { o = JSON.parse(String(d.data || '{}')) || {}; } catch (e) { o = {}; }
             return { id: id, exp: String(d.exp || ''), note: o, state: d.state === 'fixed' ? 'fixed' : 'open', reply: String(d.reply || ''), createdAt: iso(d.createdAt), updatedAt: iso(d.updatedAt) };
@@ -880,16 +880,16 @@
         async function flowNoteSave(b, auth) {
             needGoogle(auth);
             var exp = String(b.exp || ''), n = b.note;
-            if (!NOTE_EXP_RE.test(exp)) fail('알 수 없는 실험입니다.');
-            if (!n || typeof n !== 'object' || Array.isArray(n)) fail('코멘트 모양이 올바르지 않습니다.');
-            if (!String(n.text || '').trim()) fail('코멘트를 써 주세요.');
-            if (String(n.text).length > NOTE.TEXT) fail('코멘트는 ' + NOTE.TEXT + '자까지예요.');
+            if (!NOTE_EXP_RE.test(exp)) fail('알 수 없는 실험임.');
+            if (!n || typeof n !== 'object' || Array.isArray(n)) fail('코멘트 모양이 올바르지 않음.');
+            if (!String(n.text || '').trim()) fail('코멘트를 쓰기.');
+            if (String(n.text).length > NOTE.TEXT) fail('코멘트는 ' + NOTE.TEXT + '자까지임.');
             var data = JSON.stringify(n);
-            if (data.length > NOTE.DATA) fail('코멘트가 너무 깁니다.');
+            if (data.length > NOTE.DATA) fail('코멘트가 너무 긺.');
             var id = b.id ? noteId(b) : '', old = id ? await getOrNull(notePath(auth, id)) : null;
-            if (id && !old) fail('그 코멘트를 찾지 못했어요. 이미 지웠을 수 있어요.');
+            if (id && !old) fail('그 코멘트를 찾지 못함. 이미 지웠을 수 있음.');
             if (!id) {
-                if ((await db.query(notePath(auth), [['exp', exp]])).length >= NOTE.MAX) fail('이 실험에 코멘트가 ' + NOTE.MAX + '개 있어요. 고친 코멘트를 지운 뒤 달아 주세요.');
+                if ((await db.query(notePath(auth), [['exp', exp]])).length >= NOTE.MAX) fail('이 실험에 코멘트가 ' + NOTE.MAX + '개 있음. 고친 코멘트를 지운 뒤 달기.');
                 id = 'n' + randomChars(15);
             }
             if (old) await db.update(notePath(auth, id), { data: data, state: 'open', reply: '', updatedAt: db.stamp() });
@@ -901,9 +901,9 @@
         async function flowPcLink(b, auth) {
             needGoogle(auth);
             var code = String(b.code || '').replace(/\s/g, '');
-            if (!/^[0-9]{6}$/.test(code)) fail('PC 에 보이는 6자리 번호를 넣어 주세요.');
+            if (!/^[0-9]{6}$/.test(code)) fail('PC 에 보이는 6자리 번호를 넣기.');
             var p = await getOrNull('labBoardPairs/' + code);
-            if (!p || !p.uid || !(new Date(p.createdAt).getTime() > db.now().getTime() - NOTE.PAIR_MS)) fail('그 번호를 찾지 못했어요. 10분이 지났으면 PC 에서 번호를 다시 받아 주세요.');
+            if (!p || !p.uid || !(new Date(p.createdAt).getTime() > db.now().getTime() - NOTE.PAIR_MS)) fail('그 번호를 찾지 못함. 10분이 지났으면 PC 에서 번호를 다시 받기.');
             await db.set('flowLinks/' + p.uid, { owner: auth.uid, code: code, createdAt: db.stamp(), expireAt: new Date(db.now().getTime() + NOTE.DAYS * 86400000) }, { create: true });
             return { ok: true, pc: String(p.uid) };
         }
@@ -933,19 +933,19 @@
             return { ok: true, setup: setup };
         }
         async function createClass(b, auth) {
-            if (!auth || !auth.google) fail('선생님 구글 로그인이 필요합니다.');
+            if (!auth || !auth.google) fail('선생님 구글 로그인이 필요함.');
             var team = b.mode === 'team';
             var ban = numIn(b.ban, 1, 99, '반'), n = numIn(team ? b.nTeams : b.nStudents, 1, team ? TEAM.MAX : 60, team ? '팀 수' : '학생 수'), size = team ? 1 : numIn(b.groupSize, 1, 10, '조별 인원');
-            if (ban % 1 || n % 1 || size % 1) fail('반·학생 수·조별 인원은 정수로 넣어 주세요.');
+            if (ban % 1 || n % 1 || size % 1) fail('반·학생 수·조별 인원은 정수로 넣기.');
             var exp = String(b.exp || '');
-            if (!isClassExp(exp)) fail('이 실험은 아직 수업 연결을 쓸 수 없습니다.');
-            if (team && !TEAM_EXPS[exp]) fail('이 실험은 팀 이름으로 입장할 수 없습니다.');
-            if (!team && TEAM_EXPS[exp]) fail('이 실험은 \u2018팀 이름으로 입장\u2019 수업으로만 만들 수 있어요.');
+            if (!isClassExp(exp)) fail('이 실험은 아직 수업 연결을 쓸 수 없음.');
+            if (team && !TEAM_EXPS[exp]) fail('이 실험은 팀 이름으로 입장할 수 없음.');
+            if (!team && TEAM_EXPS[exp]) fail('이 실험은 \u2018팀 이름으로 입장\u2019 수업으로만 만들 수 있음.');
             var setup = cleanSetup(b.setup);
             var aiLimit = b.aiLimit === '' || b.aiLimit == null ? AI.LIMIT_DEFAULT : numIn(b.aiLimit, 0, AI.LIMIT_MAX, 'AI 질문 한도');
-            if (aiLimit % 1) fail('AI 질문 한도는 정수로 넣어 주세요.');
+            if (aiLimit % 1) fail('AI 질문 한도는 정수로 넣기.');
             var aiSeat = b.aiSeat === '' || b.aiSeat == null ? 0 : numIn(b.aiSeat, 0, AI.LIMIT_MAX, '학생 한 명 AI 질문 한도');
-            if (aiSeat % 1) fail('학생 한 명 AI 질문 한도는 정수로 넣어 주세요.');
+            if (aiSeat % 1) fail('학생 한 명 AI 질문 한도는 정수로 넣기.');
             // 함께 만드는 수업 (실험 등록의 visits — 교사 연수: 로켓 · 플랑크): 먼저 만들고, 그 코드 · 공간을 이 수업 문서의 setup.visits 에 적어 둠
             //  → 참가자는 이 수업 코드 하나로 그 수업까지 들어감. 인원 · 조는 같게(팀 이름 수업은 팀 수 = 조 수). 중간에 실패하면 만든 것을 지움
             var made = [];
@@ -970,7 +970,7 @@
                     var old = await getOrNull('labClassCodes/' + c);
                     if (!old || (old.joinUntil && new Date(old.joinUntil) < db.now())) code = c;
                 }
-                if (!code) fail('수업 코드를 만들지 못했습니다. 다시 눌러 주세요.');
+                if (!code) fail('수업 코드를 만들지 못함. 다시 누르기.');
                 var four = code.split('-')[1], space = newSpace('c'), now = db.now(), exp2 = expireAt();
                 var groups = splitGroups(n, size).map(function (k, i) { return { jo: i + 1, code: ban + '-' + (i + 1) + '-' + four, size: k }; });
                 var rec = { owner: auth.uid, classCode: code, ban: ban, nStudents: n, groupSize: size, exp: exp, groups: groups, aiLimit: aiLimit, createdAt: now, expireAt: exp2 };
@@ -978,8 +978,8 @@
                 if (team) rec.mode = 'team';
                 if (setup) rec.setup = setup;
                 if (made.length) { rec.setup = rec.setup || {}; rec.setup.visits = {}; made.forEach(function (x) { rec.setup.visits[x.exp] = { c: x.classCode, s: x.space }; }); }
-                if (b.flow != null && b.flow !== '' && b.flow !== 'report' && b.flow !== 'hd') fail('진행 방법은 7단계 또는 가설연역만 고를 수 있어요.');
-                if (b.flow === 'hd') { if (team) fail('팀 이름 수업은 가설연역으로 만들 수 없어요.'); rec.flow = 'hd'; }   // 만든 뒤에는 바꾸지 않음 (규칙)
+                if (b.flow != null && b.flow !== '' && b.flow !== 'report' && b.flow !== 'hd') fail('진행 방법은 7단계 또는 가설연역만 고를 수 있음.');
+                if (b.flow === 'hd') { if (team) fail('팀 이름 수업은 가설연역으로 만들 수 없음.'); rec.flow = 'hd'; }   // 만든 뒤에는 바꾸지 않음 (규칙)
                 rec.stage = b.stage == null || b.stage === '' ? 1 : numIn(b.stage, 1, STAGE_ALL, '열 단계');   // 학생이 볼 수 있는 단계 수 (교사 화면 '▶ 다음 단계 열기'). 예전 수업은 칸이 없음 = 모두 열림
                 await db.set('labClasses/' + space, rec);
                 await db.set('labClassCodes/' + code, { space: space, owner: auth.uid, joinUntil: new Date(now.getTime() + JOIN_DAYS * 86400000), expireAt: exp2 });
@@ -994,14 +994,14 @@
         async function reopenCode(b, auth) {
             var c = await ownedClass(b, auth);
             var cur = await getOrNull('labClassCodes/' + c.classCode);
-            if (cur && cur.space !== c.space) fail('이 수업 코드(' + c.classCode + ')는 지금 다른 수업이 쓰고 있어요. 학생에게 QR·링크로 들어오라고 해 주세요.');
+            if (cur && cur.space !== c.space) fail('이 수업 코드(' + c.classCode + ')는 지금 다른 수업이 쓰고 있음. 학생에게 QR·링크로 들어오라고 하기.');
             var until = new Date(db.now().getTime() + JOIN_DAYS * 86400000);
             await db.set('labClassCodes/' + c.classCode, { space: c.space, owner: auth.uid, joinUntil: until, expireAt: c.expireAt instanceof Date ? c.expireAt : expireAt() });
             return { ok: true, classCode: c.classCode, joinUntil: until.toISOString() };
         }
         async function joinInfo(b) {
             var c = await findClass(b, true);
-            if (!c) return { ok: false, error: '그 수업 코드를 찾지 못했습니다. 선생님이 보여 준 코드나 QR 을 다시 확인하세요.' };
+            if (!c) return { ok: false, error: '그 수업 코드를 찾지 못함. 선생님이 보여 준 코드나 QR 을 다시 확인하기.' };
             return publicClass(c);
         }
         share(K, { classSetup: classSetup, createClass: createClass, getOrNull: getOrNull, joinInfo: joinInfo, reopenCode: reopenCode });
@@ -1015,10 +1015,10 @@
         function seatPath(c, jo, num, phone) { return 'labClasses/' + c.space + '/progress/' + jo + '-' + num + (phone ? '-p' : ''); }
         async function seatOf(b) {
             var c = await findClass(b, true);
-            if (!c) fail('그 수업 코드를 찾지 못했습니다.');
+            if (!c) fail('그 수업 코드를 찾지 못함.');
             var jo = numIn(b.jo, 1, 99, '조'), num = numIn(b.num, 1, 10, '번호');
             var g = (c.groups || []).filter(function (x) { return Number(x.jo) === jo; })[0];
-            if (!g || num % 1 || num > Number(g.size)) fail('이 수업에 없는 조·번호입니다.');
+            if (!g || num % 1 || num > Number(g.size)) fail('이 수업에 없는 조·번호임.');
             return { c: c, jo: jo, num: num, g: g };
         }
         async function heartbeat(b, auth) {
@@ -1064,10 +1064,10 @@
             });
         }
         async function ownedClass(b, auth) {
-            if (!auth || !auth.google) fail('선생님 구글 로그인이 필요합니다.');
+            if (!auth || !auth.google) fail('선생님 구글 로그인이 필요함.');
             var c = await findClass(b, true);
-            if (!c) fail('그 수업을 찾지 못했습니다.');
-            if (c.owner !== auth.uid) fail('이 수업을 만든 선생님만 볼 수 있습니다.');
+            if (!c) fail('그 수업을 찾지 못함.');
+            if (c.owner !== auth.uid) fail('이 수업을 만든 선생님만 볼 수 있음.');
             return c;
         }
         share(K, { heartbeat: heartbeat, leaveSeat: leaveSeat, mergeSeats: mergeSeats, ownedClass: ownedClass, seatOf: seatOf });
@@ -1102,17 +1102,17 @@
         async function teachClass(b, auth) {
             if (auth && auth.google) return ownedClass(b, auth);
             var bd = await boardOf(auth);
-            if (!bd) fail('선생님 구글 로그인이 필요합니다.');
+            if (!bd) fail('선생님 구글 로그인이 필요함.');
             var other = isSpace(b.space) && b.space !== bd.space;
             var c = other ? await boardVisit(bd, function (e, s) { return s === b.space; }) : await findClass({ space: bd.space }, true);
-            if (other && !c) fail('이 전자칠판에 연결된 수업이 아닙니다.');
-            if (!c) fail('그 수업을 찾지 못했습니다.');
+            if (other && !c) fail('이 전자칠판에 연결된 수업이 아님.');
+            if (!c) fail('그 수업을 찾지 못함.');
             c.viaBoard = true;
             return c;
         }
         async function boardStart(b, auth) {
             needUid(auth);
-            if (auth.google) fail('전자칠판 연결은 로그인하지 않은 화면에서 해요.');
+            if (auth.google) fail('전자칠판 연결은 로그인하지 않은 화면에서 하기.');
             for (var t = 0; t < 6; t++) {
                 var code = String(Math.floor(100000 + Math.random() * 900000));
                 try {
@@ -1120,7 +1120,7 @@
                     return { ok: true, code: code, until: new Date(db.now().getTime() + BOARD.PAIR_MS).toISOString() };
                 } catch (e) { if (!(e && e.exists) && !/permission|insufficient|exists/i.test(String(e && (e.code || '') + (e.message || '')))) throw e; }
             }
-            fail('번호를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+            fail('번호를 만들지 못함. 잠시 뒤 다시 누르기.');
         }
         // 전자칠판: 지금 연결된 수업 (없으면 board: null)
         async function boardMine(b, auth) {
@@ -1139,21 +1139,21 @@
             needGoogle(auth);
             var c = await ownedClass(b, auth), code = String(b.code || ''), uid = String(b.board || ''), old = null;
             if (uid) {
-                if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) fail('전자칠판 정보가 올바르지 않습니다.');
+                if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) fail('전자칠판 정보가 올바르지 않음.');
                 old = await getOrNull(boardPath(uid));
-                if (!old || old.owner !== auth.uid) fail('그 전자칠판을 찾지 못했어요. 전자칠판에서 번호를 다시 받아 주세요.');
+                if (!old || old.owner !== auth.uid) fail('그 전자칠판을 찾지 못함. 전자칠판에서 번호를 다시 받기.');
                 code = String(old.code || '');
             } else {
-                if (!/^[0-9]{6}$/.test(code)) fail('전자칠판에 보이는 6자리 번호를 넣어 주세요.');
+                if (!/^[0-9]{6}$/.test(code)) fail('전자칠판에 보이는 6자리 번호를 넣기.');
                 var p = await getOrNull(boardPairPath(code));
-                if (!p || !p.uid || !(new Date(p.createdAt).getTime() > db.now().getTime() - BOARD.PAIR_MS)) fail('그 번호를 찾지 못했어요. 전자칠판에 보이는 번호를 다시 확인해 주세요 (10분이 지나면 새 번호).');
+                if (!p || !p.uid || !(new Date(p.createdAt).getTime() > db.now().getTime() - BOARD.PAIR_MS)) fail('그 번호를 찾지 못함. 전자칠판에 보이는 번호를 다시 확인하기 (10분이 지나면 새 번호).');
                 uid = String(p.uid);
                 old = await getOrNull(boardPath(uid));
-                if (old && old.owner !== auth.uid) fail('그 전자칠판은 다른 선생님 수업에 연결돼 있어요. 전자칠판에서 ‘연결 끊기’ 뒤 새 번호를 받아 주세요.');
+                if (old && old.owner !== auth.uid) fail('그 전자칠판은 다른 선생님 수업에 연결돼 있음. 전자칠판에서 ‘연결 끊기’ 뒤 새 번호를 받기.');
             }
             var until = new Date(db.now().getTime() + BOARD.HOURS * 3600000);
             try { await db.set(boardPath(uid), { owner: auth.uid, space: c.space, code: code, until: until, createdAt: db.stamp(), expireAt: new Date(until.getTime() + 86400000) }); }
-            catch (e) { if (/permission|insufficient/i.test(String(e && (e.code || '') + (e.message || '')))) fail('그 전자칠판에 연결하지 못했어요. 전자칠판에서 ‘연결 끊기’ 뒤 새 번호를 받아 주세요.'); throw e; }
+            catch (e) { if (/permission|insufficient/i.test(String(e && (e.code || '') + (e.message || '')))) fail('그 전자칠판에 연결하지 못함. 전자칠판에서 ‘연결 끊기’ 뒤 새 번호를 받기.'); throw e; }
             return { ok: true, board: uid, space: c.space, classCode: c.classCode, until: until.toISOString() };
         }
         // 선생님: 내 수업에 연결된 전자칠판 목록 (끊기·다른 수업으로)
@@ -1167,11 +1167,11 @@
         async function boardEnd(b, auth) {
             needUid(auth);
             var uid = b.board ? String(b.board) : auth.uid;
-            if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) fail('전자칠판 정보가 올바르지 않습니다.');
+            if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) fail('전자칠판 정보가 올바르지 않음.');
             if (uid !== auth.uid) {
                 needGoogle(auth);
                 var d = await getOrNull(boardPath(uid));
-                if (d && d.owner !== auth.uid) fail('내가 연결한 전자칠판만 끊을 수 있어요.');
+                if (d && d.owner !== auth.uid) fail('내가 연결한 전자칠판만 끊을 수 있음.');
             }
             await db.del(boardPath(uid));
             if (uid === auth.uid && /^[0-9]{6}$/.test(String(b.code || ''))) { try { await db.del(boardPairPath(String(b.code))); } catch (e) { /* 이미 지워짐 */ } }
@@ -1237,7 +1237,7 @@
             return out;
         }
         async function myClasses(b, auth) {
-            if (!auth || !auth.google) fail('선생님 구글 로그인이 필요합니다.');
+            if (!auth || !auth.google) fail('선생님 구글 로그인이 필요함.');
             var rows = await db.query('labClasses', [['owner', auth.uid]]);
             var list = rows.map(function (r) { return publicClass(Object.assign({ space: r.id }, r.data)); });
             list.sort(function (a, c) { return String(c.created).localeCompare(String(a.created)); });
@@ -1266,24 +1266,24 @@
         var expireAt = lend(K, 'expireAt');
         // --- 개발 데이터 (선생님 기기만: 규칙이 roles/{uid}.isTeacher 를 확인) ---
         async function devSave(b, auth) {
-            if (!auth || !auth.google) fail('개발 데이터는 선생님 구글 로그인 기기에서만 보낼 수 있습니다.');
+            if (!auth || !auth.google) fail('개발 데이터는 선생님 구글 로그인 기기에서만 보낼 수 있음.');
             var exp = String(b.exp || '');
-            if (!DEV_EXPS[exp]) fail('개발 데이터를 받지 않는 실험입니다.');
+            if (!DEV_EXPS[exp]) fail('개발 데이터를 받지 않는 실험임.');
             var id = String(b.id || '');
-            if (!ID_RE.test(id)) fail('측정 번호(id)가 올바르지 않습니다.');
+            if (!ID_RE.test(id)) fail('측정 번호(id)가 올바르지 않음.');
             var device = String(b.device || '');
-            if (!DEVICE_RE.test(device)) fail('기기 번호가 올바르지 않습니다.');
+            if (!DEVICE_RE.test(device)) fail('기기 번호가 올바르지 않음.');
             var data = b.data == null ? '' : (typeof b.data === 'string' ? b.data : JSON.stringify(b.data));
-            if (data.length > DATA_MAX) fail('보낸 자료가 너무 큽니다 (' + DATA_MAX + '자까지).');
+            if (data.length > DATA_MAX) fail('보낸 자료가 너무 큼 (' + DATA_MAX + '자까지).');
             var path = 'devlog/' + exp + '~' + id, old = await db.get(path);
             await db.set(path, { exp: exp, id: id, measuredAt: text(b.measuredAt, 40), device: device, summary: cleanSummary(b.summary), data: data, owner: auth.uid, timestamp: db.stamp(), expireAt: expireAt() });
             return { ok: true, id: id, updated: !!old };
         }
         // 서버 쪽(GitHub Actions·시험)만: since 뒤에 저장된 것을 시각 순으로 40개씩
         async function devExport(b, auth) {
-            if (!auth || !auth.admin) fail('관리자만 내보낼 수 있습니다.');
+            if (!auth || !auth.admin) fail('관리자만 내보낼 수 있음.');
             var since = b.since ? Date.parse(String(b.since)) : 0;
-            if (b.since && !isFinite(since)) fail('since 시각이 올바르지 않습니다.');
+            if (b.since && !isFinite(since)) fail('since 시각이 올바르지 않음.');
             var list = (await db.query('devlog', [])).map(function (r) { var t = r.data.timestamp; return { d: r.data, ms: t instanceof Date ? t.getTime() : Date.parse(String(t)) || 0 }; })
                 .filter(function (x) { return x.ms > since; }).sort(function (a, c) { return a.ms - c.ms; });
             var page = list.slice(0, 40);
@@ -1302,16 +1302,16 @@
             getOrNull = lend(K, 'getOrNull'), ownedClass = lend(K, 'ownedClass');
         // --- 보고서 AI · 보고서 글 (js/report-ai.js) ---
         function classPath(c, sub) { return 'labClasses/' + c.space + '/' + sub; }
-        function needUid(auth) { if (!auth || !auth.uid) fail('로그인 정보가 없습니다. 페이지를 새로고침하세요.'); }
+        function needUid(auth) { if (!auth || !auth.uid) fail('로그인 정보가 없음. 페이지를 새로고침하기.'); }
         function classExpire(c) { return c.expireAt instanceof Date ? c.expireAt : expireAt(); }
         async function joinedClass(b) {
             var c = await findClass(b, true);
-            if (!c) fail('그 수업을 찾지 못했습니다. 선생님이 준 QR·링크로 다시 들어오세요.');
+            if (!c) fail('그 수업을 찾지 못함. 선생님이 준 QR·링크로 다시 들어오기.');
             return c;
         }
         function groupIn(c, group) {
             var g = (c.groups || []).filter(function (x) { return x.code === group; })[0];
-            if (!g) fail('이 수업에 없는 조 코드입니다. 위 🏫 수업 참여에서 조·번호를 다시 고르세요.');
+            if (!g) fail('이 수업에 없는 조 코드임. 위 🏫 수업 참여에서 조·번호를 다시 고르기.');
             return g;
         }
         function publicAsk(id, d, full) {
@@ -1328,12 +1328,12 @@
         async function aiAsk(b, auth) {
             needUid(auth);
             var c = await joinedClass(b), group = cleanGroup(b.group), g = groupIn(c, group);
-            if (!aiLimitOf(c)) fail('이 수업은 선생님이 AI 질문을 끄셨어요 (한도 0).');
+            if (!aiLimitOf(c)) fail('이 수업은 선생님이 AI 질문을 끔 (한도 0).');
             var section = String(b.section || '');
-            if (!SECTION_RE.test(section)) fail('보고서 항목이 올바르지 않습니다.');
+            if (!SECTION_RE.test(section)) fail('보고서 항목이 올바르지 않음.');
             var prompt = block(b.prompt, AI.PROMPT + 1).trim();
-            if (!prompt) fail('AI 에게 물을 내용(프롬프트)을 먼저 쓰세요.');
-            if (prompt.length > AI.PROMPT) fail('프롬프트가 너무 깁니다 (' + AI.PROMPT + '자까지).');
+            if (!prompt) fail('AI 에게 물을 내용(프롬프트)을 먼저 쓰기.');
+            if (prompt.length > AI.PROMPT) fail('프롬프트가 너무 긺 (' + AI.PROMPT + '자까지).');
             var attach = (Array.isArray(b.attach) ? b.attach : []).map(String).filter(function (x, i, a) { return (x === 'draft' || x === 'calc') && a.indexOf(x) === i; });
             var draft = attach.indexOf('draft') >= 0 ? block(b.draft, AI.DRAFT) : '', calc = attach.indexOf('calc') >= 0 ? block(b.calc, AI.CALC) : '';
             var device = String(b.device || ''), id = 'a' + randomChars(19);
@@ -1361,9 +1361,9 @@
         async function aiVerify(b, auth) {
             needUid(auth);
             var c = await joinedClass(b), id = String(b.id || '');
-            if (!ASK_ID_RE.test(id)) fail('질문 번호가 올바르지 않습니다.');
+            if (!ASK_ID_RE.test(id)) fail('질문 번호가 올바르지 않음.');
             var path = classPath(c, 'aiAsk') + '/' + id, d = await getOrNull(path);
-            if (!d || d.uid !== auth.uid) fail('그 질문을 찾지 못했습니다.');
+            if (!d || d.uid !== auth.uid) fail('그 질문을 찾지 못함.');
             await db.update(path, { verify: block(b.verify, AI.VERIFY) });
             return { ok: true };
         }
@@ -1376,22 +1376,22 @@
         // 교사: 답하기 전에 '답하는 중'으로 잡기 (교사 화면 두 개가 같은 질문을 두 번 부르지 않게)
         async function aiClaim(b, auth) {
             var c = await ownedClass(b, auth), id = String(b.id || '');
-            if (!ASK_ID_RE.test(id)) fail('질문 번호가 올바르지 않습니다.');
+            if (!ASK_ID_RE.test(id)) fail('질문 번호가 올바르지 않음.');
             var path = classPath(c, 'aiAsk') + '/' + id, d = await db.get(path);
-            if (!d) fail('그 질문을 찾지 못했습니다.');
+            if (!d) fail('그 질문을 찾지 못함.');
             var busyMs = d.busyAt instanceof Date ? d.busyAt.getTime() : Date.parse(String(d.busyAt || ''));
-            if (d.status !== 'wait' && !(d.status === 'busy' && isFinite(busyMs) && db.now().getTime() - busyMs > AI.STALE_MS)) return { ok: false, taken: true, error: '이미 다른 화면이 답하는 중이에요.' };
+            if (d.status !== 'wait' && !(d.status === 'busy' && isFinite(busyMs) && db.now().getTime() - busyMs > AI.STALE_MS)) return { ok: false, taken: true, error: '이미 다른 화면이 답하는 중임.' };
             try { await db.update(path, { status: 'busy', busyAt: db.stamp() }); }
             catch (e) { return { ok: false, taken: true, error: friendlyError(e) }; }
             return { ok: true };
         }
         async function aiAnswer(b, auth) {
             var c = await ownedClass(b, auth), id = String(b.id || '');
-            if (!ASK_ID_RE.test(id)) fail('질문 번호가 올바르지 않습니다.');
+            if (!ASK_ID_RE.test(id)) fail('질문 번호가 올바르지 않음.');
             var status = String(b.status || '');
-            if (['done', 'error', 'limit', 'wait'].indexOf(status) < 0) fail('답 상태가 올바르지 않습니다.');
+            if (['done', 'error', 'limit', 'wait'].indexOf(status) < 0) fail('답 상태가 올바르지 않음.');
             var path = classPath(c, 'aiAsk') + '/' + id;
-            if (!(await db.get(path))) fail('그 질문을 찾지 못했습니다.');
+            if (!(await db.get(path))) fail('그 질문을 찾지 못함.');
             if (status === 'wait') { await db.update(path, { status: 'wait' }); return { ok: true }; }   // 키·한도 문제로 못 답함 → 다시 기다리게
             var up = { status: status, answer: block(b.answer, AI.ANSWER), error: text(b.error, 300), provider: text(b.provider, 20), model: text(b.model, 60),
                 answeredAt: db.stamp(), used: numIn(b.used, 0, 100000, '사용 횟수', true) || 0, limit: numIn(b.limit, 0, AI.LIMIT_MAX, '한도', true) || 0 };
@@ -1416,10 +1416,10 @@
         function cleanSections(v) {
             var out = {};
             if (v == null) return out;
-            if (typeof v !== 'object' || Array.isArray(v)) fail('보고서 형식이 올바르지 않습니다.');
+            if (typeof v !== 'object' || Array.isArray(v)) fail('보고서 형식이 올바르지 않음.');
             var keys = Object.keys(v);
-            if (keys.length > AI.SECTIONS) fail('보고서 항목이 너무 많습니다.');
-            keys.forEach(function (k) { if (!SECTION_RE.test(k)) fail('보고서 항목 이름이 올바르지 않습니다.'); out[k] = block(v[k], AI.TEXT); });
+            if (keys.length > AI.SECTIONS) fail('보고서 항목이 너무 많음.');
+            keys.forEach(function (k) { if (!SECTION_RE.test(k)) fail('보고서 항목 이름이 올바르지 않음.'); out[k] = block(v[k], AI.TEXT); });
             return out;
         }
         // 붙여넣기 기록 (학생 화면 js/report-ai.js 가 셈): { n: 붙여넣기 시도, big: 한꺼번에 많이 들어온 입력, log: [{ t, w: 칸, k: 'paste'|'big', n: 글자 수 }] }
@@ -1436,7 +1436,7 @@
             needUid(auth);
             var c = await joinedClass(b), group = cleanGroup(b.group), g = groupIn(c, group);
             var path = classPath(c, 'reports') + '/' + group + '~' + auth.uid, old = await getOrNull(path);
-            if (old && old.submitted) fail('이미 최종 제출했어요. 고치려면 선생님께 다시 열어 달라고 하세요.');
+            if (old && old.submitted) fail('이미 최종 제출함. 고치려면 선생님께 다시 열어 달라고 하기.');
             var ex = b.external && typeof b.external === 'object' ? b.external : {}, device = String(b.device || '');
             var num = Math.floor(Number(b.num)); num = num >= 1 && num <= 99 ? num : 0;   // 조 안 번호 — 한 학생이 기기를 바꿔도 교사 표에서 한 줄로 (2026-12-09 가상 수업)
             var rec = { uid: auth.uid, group: group, jo: Number(g.jo), num: num, exp: text(c.exp, 60), device: DEVICE_RE.test(device) ? device : '', sections: cleanSections(b.sections),
@@ -1467,9 +1467,9 @@
         // 교사: 최종 제출한 보고서를 학생이 다시 고칠 수 있게
         async function reportReopen(b, auth) {
             var c = await ownedClass(b, auth), id = String(b.id || '');
-            if (!/^\d{1,2}-\d{1,2}-\d{4}~[A-Za-z0-9_-]{1,128}$/.test(id)) fail('보고서 번호가 올바르지 않습니다.');
+            if (!/^\d{1,2}-\d{1,2}-\d{4}~[A-Za-z0-9_-]{1,128}$/.test(id)) fail('보고서 번호가 올바르지 않음.');
             var path = classPath(c, 'reports') + '/' + id;
-            if (!(await db.get(path))) fail('그 보고서를 찾지 못했습니다.');
+            if (!(await db.get(path))) fail('그 보고서를 찾지 못함.');
             await db.update(path, { submitted: false });
             return { ok: true };
         }
@@ -1499,7 +1499,7 @@
             needUid(auth);
             var c = await joinedClass(b), group = cleanGroup(b.group), g = groupIn(c, group), id = group + '~' + auth.uid;
             var rep = await getOrNull(classPath(c, 'reports') + '/' + id);
-            if (!rep || !rep.submitted) fail('보고서를 최종 제출한 뒤에 디펜스를 할 수 있어요.');
+            if (!rep || !rep.submitted) fail('보고서를 최종 제출한 뒤에 디펜스를 할 수 있음.');
             var path = classPath(c, 'defense') + '/' + id, old = await getOrNull(path);
             if (old) return { ok: true, defense: publicDefense(id, old, false) };
             var num = Math.floor(Number(rep.num)); num = num >= 1 && num <= 99 ? num : 0;
@@ -1520,11 +1520,11 @@
             needUid(auth);
             var c = await joinedClass(b), group = cleanGroup(b.group), id = group + '~' + auth.uid;
             var path = classPath(c, 'defense') + '/' + id, d = await getOrNull(path);
-            if (!d || d.uid !== auth.uid) fail('디펜스를 찾지 못했어요. 다시 시작해 주세요.');
-            if (d.status !== 'ask') fail('지금은 답할 차례가 아니에요. 다음 질문을 기다려 주세요.');
+            if (!d || d.uid !== auth.uid) fail('디펜스를 찾지 못함. 다시 시작하기.');
+            if (d.status !== 'ask') fail('지금은 답할 차례가 아님. 다음 질문을 기다리기.');
             var a = block(b.answer, DEF.A + 1).trim();
-            if (!a) fail('답을 말하거나 써 주세요.');
-            if (a.length > DEF.A) fail('답이 너무 길어요 (' + DEF.A + '자까지).');
+            if (!a) fail('답을 말하거나 쓰기.');
+            if (a.length > DEF.A) fail('답이 너무 긺 (' + DEF.A + '자까지).');
             var qs = Array.isArray(d.qs) ? d.qs : [], as = (Array.isArray(d.as) ? d.as : []).slice(0, qs.length);
             while (as.length < qs.length) as.push('');
             as[qs.length - 1] = a;
@@ -1543,11 +1543,11 @@
         // 교사: 질문 만들기 전에 잡기 (교사 화면 두 개가 같은 질문을 두 번 만들지 않게)
         async function defenseClaim(b, auth) {
             var c = await ownedClass(b, auth), id = String(b.id || '');
-            if (!DEF_ID_RE.test(id)) fail('디펜스 번호가 올바르지 않습니다.');
+            if (!DEF_ID_RE.test(id)) fail('디펜스 번호가 올바르지 않음.');
             var path = classPath(c, 'defense') + '/' + id, d = await db.get(path);
-            if (!d) fail('그 디펜스를 찾지 못했습니다.');
+            if (!d) fail('그 디펜스를 찾지 못함.');
             var busyMs = d.busyAt instanceof Date ? d.busyAt.getTime() : Date.parse(String(d.busyAt || ''));
-            if (d.status !== 'wait' && !(d.status === 'busy' && isFinite(busyMs) && db.now().getTime() - busyMs > AI.STALE_MS)) return { ok: false, taken: true, error: '이미 다른 화면이 질문을 만드는 중이에요.' };
+            if (d.status !== 'wait' && !(d.status === 'busy' && isFinite(busyMs) && db.now().getTime() - busyMs > AI.STALE_MS)) return { ok: false, taken: true, error: '이미 다른 화면이 질문을 만드는 중임.' };
             try { await db.update(path, { status: 'busy', busyAt: db.stamp(), updatedAt: db.stamp() }); }
             catch (e) { return { ok: false, taken: true, error: friendlyError(e) }; }
             return { ok: true };
@@ -1555,16 +1555,16 @@
         // 교사: 다음 질문 쓰기 · 마치기 · 다시 기다리게 · 오류
         async function defenseNext(b, auth) {
             var c = await ownedClass(b, auth), id = String(b.id || '');
-            if (!DEF_ID_RE.test(id)) fail('디펜스 번호가 올바르지 않습니다.');
+            if (!DEF_ID_RE.test(id)) fail('디펜스 번호가 올바르지 않음.');
             var path = classPath(c, 'defense') + '/' + id, d = await db.get(path);
-            if (!d) fail('그 디펜스를 찾지 못했습니다.');
+            if (!d) fail('그 디펜스를 찾지 못함.');
             var qs = Array.isArray(d.qs) ? d.qs.slice() : [];
             if (b.status === 'wait') { await db.update(path, { status: 'wait', updatedAt: db.stamp() }); return { ok: true }; }
             if (b.status === 'error') { await db.update(path, { status: 'error', error: text(b.error, 300), updatedAt: db.stamp() }); return { ok: true }; }
             if (b.done) { await db.update(path, { status: 'done', end: text(b.end, DEF.END), error: '', updatedAt: db.stamp() }); return { ok: true }; }
             var q = text(b.q, DEF.Q).trim();
-            if (!q) fail('질문이 비어 있어요.');
-            if (qs.length >= DEF.QN) fail('질문은 ' + DEF.QN + '개까지예요.');
+            if (!q) fail('질문이 비어 있음.');
+            if (qs.length >= DEF.QN) fail('질문은 ' + DEF.QN + '개까지임.');
             qs.push(q);
             await db.update(path, { qs: qs, status: 'ask', error: '', updatedAt: db.stamp() });
             return { ok: true, n: qs.length };
@@ -1572,7 +1572,7 @@
         // 교사: 디펜스 지우기 (학생이 처음부터 다시 하게)
         async function defenseReset(b, auth) {
             var c = await ownedClass(b, auth), id = String(b.id || '');
-            if (!DEF_ID_RE.test(id)) fail('디펜스 번호가 올바르지 않습니다.');
+            if (!DEF_ID_RE.test(id)) fail('디펜스 번호가 올바르지 않음.');
             await db.del(classPath(c, 'defense') + '/' + id);
             return { ok: true };
         }
@@ -1596,9 +1596,9 @@
         }
         async function gradeSave(b, auth) {
             var c = await ownedClass(b, auth), id = String(b.id || '');
-            if (!GRADE_ID_RE.test(id)) fail('보고서 번호가 올바르지 않습니다.');
+            if (!GRADE_ID_RE.test(id)) fail('보고서 번호가 올바르지 않음.');
             var data = String(b.data == null ? '' : b.data);
-            if (!data || data.length > 30000) fail('채점 내용이 너무 깁니다.');
+            if (!data || data.length > 30000) fail('채점 내용이 너무 긺.');
             var num = Math.floor(Number(b.num)); num = num >= 1 && num <= 99 ? num : 0;
             var n = function (v) { v = Number(v); return isFinite(v) ? Math.max(0, Math.min(1000, Math.round(v * 10) / 10)) : 0; };
             await db.set(classPath(c, 'grades') + '/' + id, { group: id.split('~')[0], jo: Math.max(0, Math.min(99, Math.floor(Number(b.jo) || 0))), num: num,
@@ -1630,14 +1630,14 @@
         }
         async function bleSensorSave(b, auth) {
             needGoogle(auth);
-            if (auth.teacher === false) fail('사이트 관리 교사 계정으로 로그인해야 공용 센서 도구를 등록할 수 있습니다.');
+            if (auth.teacher === false) fail('사이트 관리 교사 계정으로 로그인해야 공용 센서 도구를 등록할 수 있음.');
             var id = String(b.id || '').trim().toLowerCase();
-            if (!BLE_SENSOR_ID_RE.test(id)) fail('센서 도구 ID 형식이 올바르지 않습니다.');
+            if (!BLE_SENSOR_ID_RE.test(id)) fail('센서 도구 ID 형식이 올바르지 않음.');
             var name = String(b.name || '').trim().slice(0, 60);
-            if (!name) fail('센서 이름을 넣어 주세요.');
+            if (!name) fail('센서 이름을 넣기.');
             var json = typeof b.json === 'string' ? b.json : JSON.stringify(b.json || {});
-            if (json.length < 2 || json.length > 40000) fail('센서 규칙 크기가 한도(40KB)를 넘었습니다.');
-            try { JSON.parse(json); } catch (e) { fail('센서 규칙 JSON 형식이 올바르지 않습니다.'); }
+            if (json.length < 2 || json.length > 40000) fail('센서 규칙 크기가 한도(40KB)를 넘음.');
+            try { JSON.parse(json); } catch (e) { fail('센서 규칙 JSON 형식이 올바르지 않음.'); }
             var exps = [];
             (Array.isArray(b.experiments) ? b.experiments : []).forEach(function (x) {
                 var s = String(x || '').trim().toLowerCase();
@@ -1654,9 +1654,9 @@
         }
         async function bleSensorDelete(b, auth) {
             needGoogle(auth);
-            if (auth.teacher === false) fail('사이트 관리 교사 계정으로 로그인해야 삭제할 수 있습니다.');
+            if (auth.teacher === false) fail('사이트 관리 교사 계정으로 로그인해야 삭제할 수 있음.');
             var id = String(b.id || '').trim().toLowerCase();
-            if (!BLE_SENSOR_ID_RE.test(id)) fail('센서 도구 ID 형식이 올바르지 않습니다.');
+            if (!BLE_SENSOR_ID_RE.test(id)) fail('센서 도구 ID 형식이 올바르지 않음.');
             await db.del('bleSensors/' + id);
             return { ok: true, id: id };
         }
@@ -1700,12 +1700,12 @@
                 if (a === 'list' || a === 'raw') {
                     var group = cleanGroup(body.group), space = spaceFor(body, group);
                     if (a === 'raw') {
-                        if (!ID_RE.test(String(body.id || ''))) fail('측정 번호(id)가 올바르지 않습니다.');
+                        if (!ID_RE.test(String(body.id || ''))) fail('측정 번호(id)가 올바르지 않음.');
                         return await rawOf(space, group, String(body.id));
                     }
                     if (exp === 'planck') return { ok: true, group: group, items: await listPlanck(space, group) };
                     if (exp && exp !== 'pendulum') {
-                        if (!isGenericExp(exp)) fail('알 수 없는 실험입니다.');
+                        if (!isGenericExp(exp)) fail('알 수 없는 실험임.');
                         return { ok: true, group: group, exp: exp, items: await listSubmissions(space, exp, group) };
                     }
                     return { ok: true, group: group, items: await listPendulum(space, group) };
@@ -1785,7 +1785,7 @@
                 if (a === 'bleSensorList') return await bleSensorList();
                 if (a === 'bleSensorSave') return await bleSensorSave(body, auth);
                 if (a === 'bleSensorDelete') return await bleSensorDelete(body, auth);
-                fail('알 수 없는 요청입니다.');
+                fail('알 수 없는 요청임.');
             } catch (err) {
                 if (err && err.userError) return err.sameName ? { ok: false, error: err.message, sameName: true } : { ok: false, error: err.message };
                 return isNetworkError(err) ? { ok: false, error: friendlyError(err), network: true } : { ok: false, error: friendlyError(err) };
@@ -1803,10 +1803,10 @@
     }
     function friendlyError(err) {
         var code = String(err && err.code || ''), msg = String(err && err.message || err);
-        if (/operation-not-allowed|admin-restricted/i.test(code + msg)) return '익명 로그인이 꺼져 있어요. 선생님: Firebase 콘솔 → Authentication → 로그인 방법 → 익명 사용.';
-        if (/permission-denied|insufficient permissions/i.test(code + msg)) return '저장소가 요청을 막았어요 (권한 없음). 링크·QR 을 다시 확인하거나 선생님께 알려 주세요.';
-        if (isNetworkError(err) || /unavailable|network|offline/i.test(code + msg)) return '인터넷에 연결하지 못했어요 (' + msg.slice(0, 80) + ').';
-        if (/resource-exhausted|quota/i.test(code + msg)) return '오늘 저장소 사용 한도를 넘었어요. 선생님께 알려 주세요.';
+        if (/operation-not-allowed|admin-restricted/i.test(code + msg)) return '익명 로그인이 꺼져 있음. 선생님: Firebase 콘솔 → Authentication → 로그인 방법 → 익명 사용.';
+        if (/permission-denied|insufficient permissions/i.test(code + msg)) return '저장소가 요청을 막음 (권한 없음). 링크·QR 을 다시 확인하거나 선생님께 알리기.';
+        if (isNetworkError(err) || /unavailable|network|offline/i.test(code + msg)) return '인터넷에 연결하지 못함 (' + msg.slice(0, 80) + ').';
+        if (/resource-exhausted|quota/i.test(code + msg)) return '오늘 저장소 사용 한도를 넘음. 선생님께 알리기.';
         return msg.slice(0, 200);
     }
 
@@ -2074,7 +2074,7 @@
         return out;
     }
     var DEMO_TEAMS = ['번개', '별똥별', '우주선', '해바라기', '돌고래', '무지개'];
-    var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜져요', '파장이 짧을수록 커요', '잘 모르겠어요', '측정할 때 손이 떨림', '온도 때문에', '그래프가 직선이라서'];
+    var DEMO_TEXTS = ['빛의 색이 달라서', '에너지가 다르니까', '전압이 높아야 켜짐', '파장이 짧을수록 큼', '잘 모르겠음', '측정할 때 손이 떨림', '온도 때문에', '그래프가 직선이라서'];
     function demoSeed(db) {
         var now = db.now(), until = new Date(now.getTime() + TTL_DAYS * 86400000), CCl = typeof window !== 'undefined' ? window.ClassCloud : null;
         demoClasses(CCl).forEach(function (d, k) {
@@ -2145,7 +2145,7 @@
         // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
         var a = String(body && body.action || '');
         if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|pageImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset|siteEditSave|gradeSave|flowNoteSave|flowNoteDelete|flowPcLink|flowPcEnd)$/.test(a))
-            return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있어요 (만들기·저장·지우기는 진짜 화면에서).' });
+            return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있음 (만들기·저장·지우기는 진짜 화면에서).' });
         return st.core.handle(body, auth).then(function (r) {
             if (a === 'classLesson' && r && r.ok && r.lesson && r.lesson.q) demoAnswers(st.db, body.space || '', r.lesson);
             return r;
@@ -2181,7 +2181,7 @@
     }
     function withTimeout(p, ms) {
         return new Promise(function (res, rej) {
-            var t = setTimeout(function () { rej(new Error('시간 초과 — 인터넷 연결을 확인하세요')); }, ms);
+            var t = setTimeout(function () { rej(new Error('시간 초과 — 인터넷 연결을 확인하기')); }, ms);
             p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
         });
     }
@@ -2266,7 +2266,7 @@
         if (/^[=+\-@]/.test(s) && !/^-?\d/.test(s)) s = "'" + s;   // 엑셀이 수식으로 읽지 않게
         return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     }
-    function bigCell(s, label) { s = String(s == null ? '' : s); return s.length > EXCEL_CELL ? '(너무 큼 ' + s.length + '자 — 전체 자료(JSON)로 받으세요)' : s; }
+    function bigCell(s, label) { s = String(s == null ? '' : s); return s.length > EXCEL_CELL ? '(너무 큼 ' + s.length + '자 — 전체 자료(JSON)로 받기)' : s; }
     /* exp: 실험, items: classExport 의 items, groups: 수업의 조 목록 → { csv, rows }
        한 줄 = 한 회차. 맨 위 한 줄은 열 이름(단위 포함). summary 는 실험이 정한 이름 그대로 열이 된다 */
     function toCsv(exp, items, groups) {

@@ -134,7 +134,7 @@ test('USB 로 펌웨어 올리기 화면: 올리기 → 끊김 → 다시 하기
         // 1) 쓰는 중에 USB 가 빠짐 → 어디서 멈췄는지, 예전 파일 그대로
         await page.click('#flashButton');
         await page.waitForSelector('#flashResult.fail', { timeout: 30000 });
-        assert.match(await page.textContent('#flashResult'), /파일 네 개 쓰고 확인.*USB 연결이 끊겼어요/);
+        assert.match(await page.textContent('#flashResult'), /파일 네 개 쓰고 확인.*USB 연결이 끊김/);
         assert.match(await page.textContent('#flashButton'), /다시 하기/);
         assert.match(await page.textContent('#flashSteps li.fail'), /✗ 파일 네 개/);
         assert.equal(await page.evaluate(() => new TextDecoder().decode(window.__fs['main.py'])), 'FIRMWARE_VERSION = "2026.11-iv"\n');
@@ -142,7 +142,7 @@ test('USB 로 펌웨어 올리기 화면: 올리기 → 끊김 → 다시 하기
 
         // 2) 다시 하기 → 끝까지
         await page.click('#flashButton');
-        await page.waitForFunction(() => { const r = document.getElementById('flashResult'); return !r.hidden && !r.classList.contains('fail') && /다 됐어요/.test(r.textContent); }, null, { timeout: 60000 });
+        await page.waitForFunction(() => { const r = document.getElementById('flashResult'); return !r.hidden && !r.classList.contains('fail') && /다 됨/.test(r.textContent); }, null, { timeout: 60000 });
         const text = await page.textContent('#flashResult');
         assert.ok(text.includes(LATEST), text);
         assert.match(text, /보드 번호는 그대로/);
@@ -181,7 +181,7 @@ test('Web Serial 이 없는 기기(아이폰)·보드를 고르지 않음·포�
         assert.ok(await noSideScroll(p1));
 
         const pc = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-        for (const [opt, pattern] of [[{ cancel: true }, /고르지 않았어요/], [{ busy: true }, /Thonny/]]) {
+        for (const [opt, pattern] of [[{ cancel: true }, /고르지 않음/], [{ busy: true }, /Thonny/]]) {
             const page = await pc.newPage();
             await page.addInitScript(FAKE_SERIAL);
             await page.addInitScript(o => {

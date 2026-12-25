@@ -181,7 +181,7 @@ test('전자기 유도 틀: 태블릿 — 측정 삭제는 묻지 않고 지운 
         const names = () => page.$$eval('#trials tr td:first-child', tds => tds.map(td => td.textContent.trim()));
         assert.deepEqual(await names(), ['5cm-1', '15cm-1', '30cm-1']);
         await page.click('#trials tr:nth-child(2) button.rec');
-        await page.waitForSelector(".kit-notice:has-text(\"'15cm-1' 측정을 지웠어요\")");
+        await page.waitForSelector(".kit-notice:has-text(\"'15cm-1' 측정을 지움\")");
         assert.deepEqual(await names(), ['5cm-1', '30cm-1']);
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('emTrials')).length), 2, '지운 것이 저장됨');
         await page.click('.kit-notice button:has-text("되돌리기")');

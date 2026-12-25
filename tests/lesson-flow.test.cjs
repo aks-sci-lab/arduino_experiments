@@ -20,7 +20,7 @@ test('① 같은 단계: 전자칠판과 학생 화면 단계가 다르면 걸�
     const r = LF.judge(base({ students: [stud('laptop', 'procedure'), stud('phone', 'materials')] }));
     assert.equal(by(r, 'same').ok, false);
     assert.match(by(r, 'same').text, /전자칠판은 ‘4 과정’ 인데 폰은 ‘3 준비물’/);
-    assert.match(LF.judge(base({ students: [stud('laptop', '', { ready: false })] })).find(c => c.id === 'same').text, /노트북 화면이 수업에 들어오지 못했어요/);
+    assert.match(LF.judge(base({ students: [stud('laptop', '', { ready: false })] })).find(c => c.id === 'same').text, /노트북 화면이 수업에 들어오지 못함/);
     // 행사형 폰이 🔒 기다리는 화면
     assert.match(LF.judge(base({ students: [stud('phone', 'locked')] })).find(c => c.id === 'same').text, /기다리는 화면/);
 });
@@ -43,17 +43,17 @@ test('⑥ 폰 스크롤: 폰 화면이 1.5 화면 길이를 넘으면 참고(걸
 });
 
 test('② 잠긴 단계: 장 글이 아직 안 연 단계를 말하면 걸림 (선생님용 글은 보지 않음)', () => {
-    const s = { kind: 'how', title: '💻 이제 노트북으로 재요', body: '<p>5. 데이터 → LED 고르기 → 값 넣기</p>', note: '6. 결과 는 다음 시간' };
+    const s = { kind: 'how', title: '💻 이제 노트북으로 재기', body: '<p>5. 데이터 → LED 고르기 → 값 넣기</p>', note: '6. 결과 는 다음 시간' };
     const r = LF.judge(base({ slide: s }));
     assert.equal(by(r, 'lock').ok, false);
     assert.match(by(r, 'lock').text, /5\. 데이터/);
     assert.doesNotMatch(by(r, 'lock').text, /결과/);
     assert.match(by(r, 'lock').fix, /5 데이터’ 단계 첫 장/);
     assert.equal(by(LF.judge(base({ slide: s, open: STEPS.map(x => x.key) })), 'lock').ok, true, '열려 있으면 통과');
-    assert.deepEqual(LF.stepMentions('‘데이터’ 단계에서 해요', STEPS).map(x => x.key), ['data']);
+    assert.deepEqual(LF.stepMentions('‘데이터’ 단계에서 하기', STEPS).map(x => x.key), ['data']);
     assert.deepEqual(LF.stepMentions('15 데이터', STEPS).map(x => x.key), [], '15 는 5 가 아님');
     // 풀이는 연 뒤에만 봄
-    const rv = { kind: 'ask', title: 'q', ask: '무엇일까?', reveal: '<p>6. 결과 표에 들어가요</p>' };
+    const rv = { kind: 'ask', title: 'q', ask: '무엇일까?', reveal: '<p>6. 결과 표에 들어가기</p>' };
     assert.equal(by(LF.judge(base({ slide: rv })), 'lock').ok, true);
     assert.equal(by(LF.judge(base({ slide: rv, reveal: true })), 'lock').ok, false);
 });
@@ -62,7 +62,7 @@ test('③ 응답 칸: 응답 장인데 답 칸이 없거나 화면 밖이면 걸
     const ok = { shown: true, inView: true };
     assert.equal(by(LF.judge(base({ resp: true, students: [stud('laptop', 'procedure', { resp: ok }), stud('phone', 'procedure', { resp: ok })] })), 'resp').ok, true);
     const miss = LF.judge(base({ resp: true, students: [stud('laptop', 'procedure', { resp: ok }), stud('phone', 'procedure', { resp: null })] }));
-    assert.match(by(miss, 'resp').text, /폰 화면에 답 칸이 안 보여요/);
+    assert.match(by(miss, 'resp').text, /폰 화면에 답 칸이 안 보임/);
     const below = LF.judge(base({ resp: true, students: [stud('laptop', 'procedure', { resp: ok }), stud('phone', 'procedure', { resp: { shown: true, inView: false } })] }));
     assert.match(by(below, 'resp').text, /폰 화면에서 답 칸이 화면 밖/);
     assert.equal(by(LF.judge(base({ resp: true, students: [stud('phone', 'procedure', { respNA: true })] })), 'resp').ok, true, '행사형 폰은 제 화면으로 답함');
@@ -94,7 +94,7 @@ test('같은 장을 물음 → 풀이로 두 번 보면 한 번이라도 걸린 
 });
 
 // ---------- 화면 맞춤 (2026-12-23 선생님 '여전히 안맞아' — 전자칠판은 응답 물음인데 옆 학생 화면에는 답 칸 없이 다른 글) ----------
-const Q = { text: '수업 준비에 AI 를 얼마나 활용해 보셨습니까?', type: 'pick', choices: ['아직 써 보지 않음', '가끔 물어봄', '자주 씀', '수업 자료를 함께 만듦'] };
+const Q = { text: '수업 준비에 AI 를 얼마나 활용해 보셨나?', type: 'pick', choices: ['아직 써 보지 않음', '가끔 물어봄', '자주 씀', '수업 자료를 함께 만듦'] };
 const card = (o) => Object.assign({ shown: true, inView: true, q: Q.text, choices: Q.choices.slice() }, o || {});
 // 눈에 보이는 것까지 읽은 학생 화면 (band: 맨 위 안내, quiet: 안내 · 답 칸 말고는 글이 없음)
 const seen = (dev, step, o) => stud(dev, step, Object.assign({ band: 'look', quiet: true, seen: [], tabs: [], hid: [] }, o || {}));
@@ -104,15 +104,15 @@ test('③ 응답 칸: 답 칸이 문서에 있어도 눈에 안 보이면 걸림
     assert.equal(by(LF.judge(st([seen('laptop', 'procedure', { band: 'phone', resp: card() }), seen('phone', 'procedure', { band: 'phone', resp: card() })])), 'resp').ok, true);
     // 가려져서(visibility) 안 보이는 답 칸: 예전 점검은 '있다'고 봤음
     const hid = by(LF.judge(st([seen('laptop', 'procedure', { resp: card() }), seen('phone', 'procedure', { resp: { shown: false, inView: false, q: null, choices: null } })])), 'resp');
-    assert.equal(hid.ok, false); assert.match(hid.text, /폰 화면에 답 칸이 안 보여요/);
+    assert.equal(hid.ok, false); assert.match(hid.text, /폰 화면에 답 칸이 안 보임/);
     // 앞 물음이 그대로 남은 답 칸
     const old = by(LF.judge(st([seen('laptop', 'procedure', { resp: card({ q: '방금 수업에서 가장 인상 깊었던 장치는?' }) })])), 'resp');
-    assert.equal(old.ok, false); assert.match(old.text, /노트북 답 칸의 물음\(‘방금 수업에서 가장 인상 깊었던 장치는\?’\)이 전자칠판 물음과 달라요/);
+    assert.equal(old.ok, false); assert.match(old.text, /노트북 답 칸의 물음\(‘방금 수업에서 가장 인상 깊었던 장치는\?’\)이 전자칠판 물음과 다름/);
     assert.match(old.fix, /사이트가 화면을 맞추지 못한 것/);
     const ch = by(LF.judge(st([seen('phone', 'procedure', { resp: card({ choices: ['아직 써 보지 않음', '가끔 물어봄'] }) })])), 'resp');
-    assert.equal(ch.ok, false); assert.match(ch.text, /폰 답 칸의 고를 답이 전자칠판과 달라요/);
+    assert.equal(ch.ok, false); assert.match(ch.text, /폰 답 칸의 고를 답이 전자칠판과 다름/);
     // 띄어쓰기 · 문장 부호만 다른 것은 같은 물음
-    assert.equal(by(LF.judge(st([seen('phone', 'procedure', { resp: card({ q: '수업 준비에 AI를 얼마나 활용해 보셨습니까' }) })])), 'resp').ok, true);
+    assert.equal(by(LF.judge(st([seen('phone', 'procedure', { resp: card({ q: '수업 준비에 AI를 얼마나 활용해 보셨나' }) })])), 'resp').ok, true);
     assert.equal(LF.sameText('<b>가</b> 나?', '가나'), true);
 });
 
@@ -120,13 +120,13 @@ test('③ 응답 칸: 풀이를 열어 앞 화면을 보는 동안은 답 칸을
     const after = LF.judge(base({ resp: true, reveal: true, on: true, mode: 'look', q: Q, students: [seen('laptop', 'procedure'), seen('phone', 'procedure')] }));
     assert.equal(by(after, 'resp').ok, true); assert.match(by(after, 'resp').text, /풀이를 연 뒤/);
     const stale = by(LF.judge(base({ on: true, mode: 'look', students: [seen('laptop', 'procedure'), seen('phone', 'procedure', { resp: card() })] })), 'resp');
-    assert.equal(stale.ok, false); assert.match(stale.text, /응답 장이 아닌데 폰 화면에 앞 물음의 답 칸이 남아 있어요/);
+    assert.equal(stale.ok, false); assert.match(stale.text, /응답 장이 아닌데 폰 화면에 앞 물음의 답 칸이 남아 있음/);
 });
 
 test('① 같은 단계: 전자칠판에 보이는 장이 학생에게 알린 장과 다르면 걸림', () => {
     const r = by(LF.judge(base({ slide: { kind: 'how', title: '🔌 회로 꾸미기', body: '' }, board: { scale: 1, title: '👥 두 사람 역할' } })), 'same');
     assert.equal(r.ok, false);
-    assert.match(r.text, /전자칠판에는 ‘👥 두 사람 역할’ 장이 보이는데 학생 화면에는 ‘🔌 회로 꾸미기’ 장으로 알렸어요/);
+    assert.match(r.text, /전자칠판에는 ‘👥 두 사람 역할’ 장이 보이는데 학생 화면에는 ‘🔌 회로 꾸미기’ 장으로 알림/);
     assert.equal(by(LF.judge(base({ slide: { kind: 'how', title: '🔌 <b>회로</b> 꾸미기', body: '' }, board: { scale: 1, title: '🔌 회로 꾸미기' } })), 'same').ok, true);
 });
 
@@ -139,10 +139,10 @@ test('⑦ 앞을 볼 때: 👀 장이면 학생 화면 · 옆 학생 화면에 �
     const look = (S, o) => base(Object.assign({ on: true, mode: 'look', lookBlank: true, students: S }, o || {}));
     assert.equal(by(LF.judge(look([seen('laptop', 'procedure'), seen('phone', 'procedure')])), 'look').ok, true);
     const busy = by(LF.judge(look([seen('laptop', 'procedure'), seen('phone', 'procedure', { quiet: false, seen: ['1. 목적 한 문장으로 적어 보기'] })])), 'look');
-    assert.equal(busy.ok, false); assert.match(busy.text, /전자칠판을 보는 장인데 폰 화면에 다른 글이 보여요 \(‘1\. 목적 한 문장으로 적어 보기’/);
+    assert.equal(busy.ok, false); assert.match(busy.text, /전자칠판을 보는 장인데 폰 화면에 다른 글이 보임 \(‘1\. 목적 한 문장으로 적어 보기’/);
     // 옆 학생 화면만 안 비어도 걸림
     const side = by(LF.judge(look([seen('laptop', 'procedure')], { side: seen('side', 'procedure', { quiet: false, seen: ['실험 순서'] }) })), 'look');
-    assert.equal(side.ok, false); assert.match(side.text, /전자칠판을 보는 장인데 옆 학생 화면에 다른 글이 보여요/);
+    assert.equal(side.ok, false); assert.match(side.text, /전자칠판을 보는 장인데 옆 학생 화면에 다른 글이 보임/);
     // ✍️ 내 화면에서 하는 장 · 설명 장을 안 띄움 · 화면을 스스로 그리는 행사형 · 비우지 않는 사이트는 보지 않음
     const full = [seen('laptop', 'procedure', { quiet: false, band: 'phone' })];
     assert.equal(by(LF.judge(base({ on: true, mode: 'phone', lookBlank: true, students: full })), 'look').ok, true);
@@ -157,19 +157,19 @@ test('⑧ 옆 학생 화면: 전자칠판 옆 학생 화면이 진짜 학생 화
     // 2026-12-23 사진 그대로: 옆 학생 화면은 ✍️ 안내와 그 단계 글만, 답 칸 없음
     const bad = by(LF.judge(st(seen('side', 'intro', { band: 'phone', quiet: false, resp: null }))), 'side');
     assert.equal(bad.ok, false);
-    assert.match(bad.text, /전자칠판 옆 학생 화면이 진짜 학생 화면과 달라요: 학생 노트북에는 답 칸이 있는데 옆 학생 화면에는 없어요/);
-    assert.match(bad.fix, /수업 자료를 고쳐서 풀리는 문제가 아니에요/);
+    assert.match(bad.text, /전자칠판 옆 학생 화면이 진짜 학생 화면과 다름: 학생 노트북에는 답 칸이 있는데 옆 학생 화면에는 없음/);
+    assert.match(bad.fix, /수업 자료를 고쳐서 풀리는 문제가 아님/);
     // 같은 물음의 답 칸이 있으면 통과, 물음이 다르면 걸림
     assert.equal(by(LF.judge(st(seen('side', 'intro', { band: 'phone', quiet: false, resp: card() }))), 'side').ok, true);
-    assert.match(by(LF.judge(st(seen('side', 'intro', { band: 'phone', quiet: false, resp: card({ q: '다른 물음' }) }))), 'side').text, /답 칸의 물음이 서로 달라요/);
+    assert.match(by(LF.judge(st(seen('side', 'intro', { band: 'phone', quiet: false, resp: card({ q: '다른 물음' }) }))), 'side').text, /답 칸의 물음이 서로 다름/);
     // 안내 띠 · 비었는지 · 단계 · 작은 탭 · 가려진 답
     const d = LF.sideDiff(seen('side', 'p2', { band: 'look', quiet: true, tabs: ['mine'], hid: ['a'] }), seen('laptop', 'p3', { band: 'phone', quiet: false, tabs: ['sheet'], hid: [] }));
     assert.equal(d.length, 5, d.join(' / '));
-    assert.match(d.join(' / '), /옆 학생 화면은 비어 있는데 학생 노트북에는 글이 보여요/);
-    assert.match(d.join(' / '), /맨 위 안내가 달라요 \(옆 학생 화면 👀 앞 화면 · 노트북 ✍️ 내 화면\)/);
-    assert.match(d.join(' / '), /단계가 달라요/);
-    assert.match(d.join(' / '), /고른 작은 탭이 달라요/);
-    assert.match(d.join(' / '), /가려진 답이 달라요/);
+    assert.match(d.join(' / '), /옆 학생 화면은 비어 있는데 학생 노트북에는 글이 보임/);
+    assert.match(d.join(' / '), /맨 위 안내가 다름 \(옆 학생 화면 👀 앞 화면 · 노트북 ✍️ 내 화면\)/);
+    assert.match(d.join(' / '), /단계가 다름/);
+    assert.match(d.join(' / '), /고른 작은 탭이 다름/);
+    assert.match(d.join(' / '), /가려진 답이 다름/);
     // 옆 학생 화면을 띄우지 않았으면(⬜ 설명만) 보지 않음
     assert.equal(by(LF.judge(st(null)), 'side').ok, true);
     assert.match(by(LF.judge(st(null)), 'side').text, /띄우지 않음/);
@@ -180,7 +180,7 @@ test('⑧ 옆 학생 화면: 이웃 단계를 합친 노트북 · 화면을 스�
     assert.deepEqual(LF.sideDiff(seen('side', 'materials'), seen('laptop', 'procedure', { steps: ['materials', 'procedure'] })), []);
     const own = (screen) => seen('phone', 'do', { own: true, screen, quiet: false });
     // 장에 도착했을 때 화면 이름이 다르면 걸림, 같은 측정 차시(t1-…)면 같다고 봄, 답을 이미 낸 팀('sent')과 풀이를 연 뒤는 견주지 않음
-    assert.match(LF.sideDiff(Object.assign(own('q-force'), { dev: 'side' }), own('wait')).join(''), /서로 다른 화면이에요 \(q-force · wait\)/);
+    assert.match(LF.sideDiff(Object.assign(own('q-force'), { dev: 'side' }), own('wait')).join(''), /서로 다른 화면임 \(q-force · wait\)/);
     assert.deepEqual(LF.sideDiff(Object.assign(own('t1-make'), { dev: 'side' }), own('t1-shoot')), []);
     assert.deepEqual(LF.sideDiff(Object.assign(own('q-force'), { dev: 'side' }), own('sent')), []);
     assert.deepEqual(LF.sideDiff(Object.assign(own('q-force'), { dev: 'side' }), own('wait'), true), []);
@@ -189,7 +189,7 @@ test('⑧ 옆 학생 화면: 이웃 단계를 합친 노트북 · 화면을 스�
 test('⑨ 말하는 자리: 장의 key 와 짝인 자리가 노트북 · 옆 학생 화면의 첫 화면에 없으면 걸림 (2026-12-24 실제 화면 점검)', () => {
     const at = (a, more) => by(LF.judge(base(Object.assign({ on: true, mode: 'phone', students: [stud('laptop', 'procedure', { at: a }), stud('phone', 'procedure', { at: { shown: false, inView: false } })] }, more))), 'place');
     assert.equal(at({ shown: true, inView: true }).ok, true, '폰은 답만 하므로 보지 않음');
-    assert.match(at({ shown: true, inView: false }).text, /노트북에서 화면 아래에 있어/);
+    assert.match(at({ shown: true, inView: false }).text, /노트북에서 화면 아래에 있음/);
     assert.match(at({ shown: false, inView: false }).text, /잠긴 단계이거나 다른 작은 탭/);
     assert.equal(at(null).ok, true, '자리를 정하지 않은 장');
     assert.equal(at({ shown: false, inView: false }, { mode: 'look' }).ok, true, '앞을 보는 장은 화면을 비움');
@@ -200,7 +200,7 @@ test('② 잠긴 단계: 칸 번호(5-1)로 말해도 그 단계 · ⑧ 옆 학�
     assert.equal(by(LF.judge(base({ slide: s })), 'lock').ok, false);
     assert.deepEqual(LF.stepMentions('2026-5-12 · 15-1', STEPS).map(x => x.key), [], '날짜 · 다른 수는 아님');
     const L = q => stud('laptop', 'procedure', { qr: q }), S = q => stud('side', 'procedure', { qr: q });
-    assert.match(by(LF.judge(base({ students: [L(true)], side: S(false) })), 'side').text, /QR 이 있는데 옆 학생 화면에는 없어요/);
+    assert.match(by(LF.judge(base({ students: [L(true)], side: S(false) })), 'side').text, /QR 이 있는데 옆 학생 화면에는 없음/);
     assert.equal(by(LF.judge(base({ students: [L(true)], side: S(true) })), 'side').ok, true);
 });
 
@@ -213,7 +213,7 @@ test('체험 수업: 전자칠판에 교사 화면이 없거나 학생 화면만
     const pk = { exp: 'planck', step: 'purpose', blank: false }, pc = { exp: 'planck', step: 'conclusion', blank: false };
     assert.equal(run('tr-go-planck', { visitBtn: true }, null, null).ok, true, '열기 전: 모두 연수 화면');
     assert.equal(run('tr-go-planck', { visitBtn: true }, pk, pk).ok, false, '학생 화면만 먼저 열림 (2026-12-24 의 문제)');
-    assert.match(run('tr-go-planck', {}, null, null).text, /여는 단추가 없어요/);
+    assert.match(run('tr-go-planck', {}, null, null).text, /여는 단추가 없음/);
     assert.equal(run('tr-go-planck', { visit: { exp: 'planck' } }, pk, pk).ok, true, '함께 열림');
     assert.equal(run('tr-go-planck', { visit: { exp: 'planck' } }, null, pk).ok, false, '노트북이 안 따라옴');
     assert.equal(run('tr-go-rocket', { visit: { exp: 'rocket' } }, null, { exp: 'rocket', step: '' }).ok, true, '팀 수업은 폰만');

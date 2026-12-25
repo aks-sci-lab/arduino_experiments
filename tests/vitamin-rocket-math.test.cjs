@@ -62,7 +62,7 @@ test('평가 기준: 가설 검증·변인 통제 중심 5가지(합 100%), 자�
     assert.deepEqual(M.RUBRIC.criteria.filter(c => c.auto).map(c => c.key), ['ctrl', 'data', 'verify']);
     M.RUBRIC.criteria.forEach(c => M.RUBRIC.levels.forEach(l => assert.ok(c.desc[l], c.key + l)));
     const good = mk([[{ water: 5 }, 16.8, 1.4], [{ water: 5 }, 17.5, 1.4], [{ water: 5 }, 16.2, 1.4], [{ water: 15 }, 12.1, 1.4], [{ water: 15 }, 12.9, 1.4], [{ water: 15 }, 11.8, 1.4]]);
-    let a = M.autoCheck(good, PLAN, { verdict: '[판정] 지지\n차이 4.6 s 가 오차(범위) 1.3 s 보다 커요' });
+    let a = M.autoCheck(good, PLAN, { verdict: '[판정] 지지\n차이 4.6 s 가 오차(범위) 1.3 s 보다 큼' });
     assert.deepEqual([a.ctrl.level, a.data.level, a.verify.level], ['상', '상', '상']);
     a = M.autoCheck(good, PLAN, { verdict: '[판정] 지지\n빨라졌다' });
     assert.equal(a.verify.level, '중');

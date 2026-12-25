@@ -51,7 +51,7 @@ test('학생 노트북이 전자칠판을 따라감: 안 채운 변인 카드 ·
             assert.equal(await pg.locator('.rai-led:not([hidden])').count(), 0);
             c.doc.stage = 5;
             await until(pg, onStep, 'data', '5. 데이터로 따라감');
-            assert.match(await pg.textContent('.rai-led:not([hidden])'), /변인 카드를 아직 안 채웠어요/);
+            assert.match(await pg.textContent('.rai-led:not([hidden])'), /변인 카드를 아직 안 채움/);
             await pg.reload(); await pg.waitForSelector('#cs-cjoined:not([hidden])', { state: 'attached' });
             await until(pg, onStep, 'data', '새로 고쳐도 5. 데이터');
             await pg.click('.rai-led button');
@@ -59,7 +59,7 @@ test('학생 노트북이 전자칠판을 따라감: 안 채운 변인 카드 ·
             await pop.locator('label:has([data-vc="change"])').first().click();
             await pop.locator('[data-vc="val1"]').fill('10'); await pop.locator('[data-vc="val2"]').fill('20');
             await pop.locator('label:has([data-vc="predict"])').first().click();
-            await pg.click('button:has-text("다 했어요")');
+            await pg.click('button:has-text("다 함")');
             await until(pg, () => !document.querySelector('.rai-led:not([hidden])') && !!document.querySelector('.step-panel[data-step="procedure"] .rai-vc'), null, '알림이 사라지고 카드는 4. 과정으로 돌아감');
             assert.equal(await at(pg), 'data', '보던 단계 그대로');
             await pg.context().close();

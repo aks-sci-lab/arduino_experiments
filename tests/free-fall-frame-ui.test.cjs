@@ -112,7 +112,7 @@ test('자유낙하 틀: 노트북 — 틀 약속 · 머리 한 줄 · 한 화면
         const before = await runTitles(page);
         assert.equal(before.length, 4);
         await page.click('#group-table-body tr:nth-child(2) [data-del]');
-        await page.waitForSelector(".kit-notice:has-text(\"'2회 자유낙하' 회차를 지웠어요\")");
+        await page.waitForSelector(".kit-notice:has-text(\"'2회 자유낙하' 회차를 지움\")");
         assert.equal((await runTitles(page)).length, 3);
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('free-fall:runs')).length), 3, '지운 것이 저장됨');
         await page.click('.kit-notice button:has-text("되돌리기")');
@@ -199,7 +199,7 @@ test('자유낙하 틀: 태블릿 — 작은 탭 ① 찍기 → ② 점 찍기(�
         await T.click('#btn-undo-point');
         assert.equal(await T.evaluate(() => dataPoints.length), 4);
         await T.click('#btn-clear-points');
-        await T.waitForSelector('.kit-notice:has-text("찍은 점 4개를 모두 지웠어요")');
+        await T.waitForSelector('.kit-notice:has-text("찍은 점 4개를 모두 지움")');
         assert.equal(await T.evaluate(() => dataPoints.length), 0, '묻지 않고 바로 지움');
         await T.click('.kit-notice button:has-text("되돌리기")');
         assert.equal(await T.evaluate(() => dataPoints.length), 4, '되돌리면 찍은 점이 그대로');
@@ -230,7 +230,7 @@ test('자유낙하 틀: 태블릿 — 작은 탭 ① 찍기 → ② 점 찍기(�
         assert.match(await T.textContent('#status-msg'), /③ 표 · 사진/);
         // 합성한 뒤 다시 열면 점을 고칠 수 있음: 같은 장면이라 다시 합성하면 같은 회차가 고쳐짐 (회차가 늘지 않음)
         await reopenPick(T);
-        assert.match(await T.textContent('#status-msg'), /점을 고칠 수 있어요/);
+        assert.match(await T.textContent('#status-msg'), /점을 고칠 수 있음/);
         assert.equal(await T.isVisible('#frame-nav-controls'), true, '다시 열면 프레임 줄 · ↩️ 취소가 보임');
         await tapFall(T, 1, 4);
         assert.equal(await T.evaluate(() => dataPoints.length), 5, '점을 하나 더 찍음');
@@ -305,7 +305,7 @@ test('자유낙하 틀: 노트북의 QR 로 연 폰 — 카메라 켜기가 첫 
         assert.equal(await overflow(Ph), 0, '가로 스크롤 없음 (③)');
         assert.deepEqual(await smallButtons(Ph), [], '폰 44px (③)');
         await Ph.click('#cs-rsend');
-        await Ph.waitForFunction(() => /보냈/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
+        await Ph.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
         const group = /group=([\d-]+)/.exec(link)[1];
         assert.equal((await app.get({ action: 'list', exp: 'freefall', group })).items.length, 1, '회차 하나를 보냄');
         // 노트북: 받은 회차가 6. 결과에

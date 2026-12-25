@@ -49,12 +49,12 @@
         window.LabShellCurrent = LabShell.mount(root, spec);
     }
     function fail(e) {
-        root.innerHTML = '<a class="back" href="../index.html">← 메인 페이지</a><div class="card"><h2>실험을 열지 못했어요</h2><p class="note"></p></div>';
+        root.innerHTML = '<a class="back" href="../index.html">← 메인 페이지</a><div class="card"><h2>실험을 열지 못함</h2><p class="note"></p></div>';
         root.querySelector('.note').textContent = String(e && e.message || e);
     }
     if (localId && window.LabMakerStore && window.LabMakerStore.get) {
         window.LabMakerStore.get(localId).then(function (proj) {
-            if (!proj || !proj.spec) throw new Error('이 컴퓨터 저장 공간에서 실험을 찾지 못했어요.');
+            if (!proj || !proj.spec) throw new Error('이 컴퓨터 저장 공간에서 실험을 찾지 못함.');
             openSpec(proj.spec);
         }).catch(fail);
         return;
@@ -62,7 +62,7 @@
     var expId = String(p.get('exp') || 'vrocket-blocks').replace(/[^a-z0-9-]/gi, '');
     if (!expId) expId = 'vrocket-blocks';
     fetch('../data/experiments/' + encodeURIComponent(expId) + '.json')
-        .then(function (r) { if (!r.ok) throw new Error('실험 설계도를 찾지 못했어요 (' + r.status + ')'); return r.json(); })
+        .then(function (r) { if (!r.ok) throw new Error('실험 설계도를 찾지 못함 (' + r.status + ')'); return r.json(); })
         .then(openSpec)
         .catch(fail);
 })();

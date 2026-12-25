@@ -21,7 +21,7 @@
     let saveWarned = false;
     function save() {
         try { localStorage.setItem(KEY, JSON.stringify(state)); }
-        catch (e) { if (!saveWarned) { saveWarned = true; msg('⚠ 이 브라우저에 저장하지 못했어요(저장 공간 부족 또는 사생활 보호 모드). 원본 CSV 로 내려받아 두세요.', 'warn'); } }
+        catch (e) { if (!saveWarned) { saveWarned = true; msg('⚠ 이 브라우저에 저장하지 못함(저장 공간 부족 또는 사생활 보호 모드). 원본 CSV 로 내려받아 두기.', 'warn'); } }
     }
     function msg(html, kind) { const el = $('msg'); el.innerHTML = html || ''; el.className = 'note' + (kind ? ' ' + kind : ''); }
     function status(t) { $('status').textContent = t; }
@@ -61,8 +61,8 @@
     // 계산 쪽(heart-rate-math.js, 고치지 않음)의 '플래시를 켜세요' 안내를 앞 카메라에 맞게
     function lightText(t, f) {
         if ((f || camFacing) !== 'user' || !t) return t;
-        return String(t).replace(/(하거나|이나) 플래시를 켜세요/g, (m, a) => (a === '이나' ? '으로 가세요' : '하세요'))
-            .replace(/ 하거나 플래시를 켜면/g, '하면').replace(/거나 플래시를 끄세요/g, '세요');
+        return String(t).replace(/(하거나|이나) 플래시를 켜기/g, (m, a) => (a === '이나' ? '으로 가기' : '하기'))
+            .replace(/ 하거나 플래시를 켜면/g, '하면').replace(/거나 플래시를 끄기/g, '기');
     }
     function renderFacing() {
         document.querySelectorAll('#facing button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.facing === facing)));
@@ -77,7 +77,7 @@
     }
 
     async function startCamera() {
-        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { msg('이 브라우저에서는 카메라를 쓸 수 없어요. <b>https</b> 주소인지, 크롬·사파리 최신판인지 확인하세요. 아래 🧪 시뮬레이션으로 해 볼 수 있어요.', 'err'); return; }
+        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { msg('이 브라우저에서는 카메라를 쓸 수 없음. <b>https</b> 주소인지, 크롬·사파리 최신판인지 확인하기. 아래 🧪 시뮬레이션으로 해 볼 수 있음.', 'err'); return; }
         status('카메라를 켜는 중…');
         try {
             const want = facing;
@@ -88,17 +88,17 @@
                 if (want !== 'user' || (e1 && e1.name === 'NotAllowedError')) throw e1;
                 // 앞 카메라를 못 고름(없음·이 브라우저가 고르기를 못 함) → 뒤로
                 stream = await navigator.mediaDevices.getUserMedia(video0('environment'));
-                note = '이 폰(브라우저)에서는 앞 카메라를 고를 수 없어 <b>뒤 카메라</b>로 켰어요.';
+                note = '이 폰(브라우저)에서는 앞 카메라를 고를 수 없어 <b>뒤 카메라</b>로 켬.';
             }
             const tr0 = stream.getVideoTracks()[0];
             let got = '';
             try { got = (tr0.getSettings && tr0.getSettings().facingMode) || ''; } catch (e2) { got = ''; }
             camFacing = note ? 'environment' : (got === 'user' || got === 'environment' ? got : want);
-            if (want === 'user' && camFacing !== 'user' && !note) note = '앞 카메라를 골랐지만 이 폰이 <b>뒤 카메라</b>를 켰어요.';
-            if (note) { facing = camFacing; try { localStorage.setItem(FACING_KEY, facing); } catch (e3) { /* 무시 */ } renderFacing(); setTimeout(() => msg('📷 ' + note + ' 뒤 카메라로 재도 돼요.', 'warn'), 0); }
+            if (want === 'user' && camFacing !== 'user' && !note) note = '앞 카메라를 골랐지만 이 폰이 <b>뒤 카메라</b>를 켬.';
+            if (note) { facing = camFacing; try { localStorage.setItem(FACING_KEY, facing); } catch (e3) { /* 무시 */ } renderFacing(); setTimeout(() => msg('📷 ' + note + ' 뒤 카메라로 재도 됨.', 'warn'), 0); }
         } catch (e) {
-            status('📷 카메라를 켜지 못했어요');
-            msg('카메라를 켜지 못했어요: ' + esc(e && e.name === 'NotAllowedError' ? '권한이 거절됨 — 주소창의 🔒 에서 카메라를 허용하세요' : (e && e.message) || e) + '. 아래 🧪 시뮬레이션으로 해 볼 수 있어요.', 'err');
+            status('📷 카메라를 켜지 못함');
+            msg('카메라를 켜지 못함: ' + esc(e && e.name === 'NotAllowedError' ? '권한이 거절됨 — 주소창의 🔒 에서 카메라를 허용하기' : (e && e.message) || e) + '. 아래 🧪 시뮬레이션으로 해 볼 수 있음.', 'err');
             return;
         }
         video.srcObject = stream; video.classList.add('on');
@@ -106,12 +106,12 @@
         track = stream.getVideoTracks()[0];
         try { caps = (track.getCapabilities && track.getCapabilities()) || {}; } catch (e) { caps = {}; }
         const canLock = Array.isArray(caps.exposureMode) && caps.exposureMode.includes('manual');
-        showLock(canLock ? '확인 전' : '⚠ 고정 안 됨', canLock ? '측정 시작 때 잠그고 확인해요' : '이 폰은 노출을 고정할 수 없어요 → 노출 보정으로 계산');
+        showLock(canLock ? '확인 전' : '⚠ 고정 안 됨', canLock ? '측정 시작 때 잠그고 확인하기' : '이 폰은 노출을 고정할 수 없음 → 노출 보정으로 계산');
         renderFacing();
         phase = 'idle'; timeBase = '';
         $('cam').textContent = '📷 카메라 끄기';
         $('start').disabled = false;
-        status(isFront() ? '☝ 검지로 화면 위쪽의 앞 카메라를 덮으세요 (방이 밝아야 해요)' : '☝ 검지로 뒤 카메라를 덮으세요');
+        status(isFront() ? '☝ 검지로 화면 위쪽의 앞 카메라를 덮기 (방이 밝아야 함)' : '☝ 검지로 뒤 카메라를 덮기');
         if (!$('msg').classList.contains('warn')) msg('');
         loop();
     }
@@ -122,7 +122,7 @@
         stream = null; track = null; video.srcObject = null; video.classList.remove('on');
         $('cam').textContent = '📷 카메라 켜기'; $('start').disabled = true;
         $('v-q').textContent = '—'; $('v-qtext').textContent = ''; setCard('v-q', '');
-        status('📷 카메라를 껐어요');
+        status('📷 카메라를 끔');
     }
 
     // 프레임마다: 가운데 60% 영역 평균 + 노출 값
@@ -186,7 +186,7 @@
             liveA = analyzeFrames(rec && rec.lock ? rec.lock : 'unlocked', src);
             $('live-est').textContent = liveA.ok ? `최근 ${Math.round(liveA.dur)}초: ${Math.round(liveA.bpm)} 회/분 · 봉우리 ${liveA.peaks ? liveA.peaks.length : 0}개 ${LEVEL[liveA.level] || ''} · 계산 신호 ${(CH_NAME[liveA.channel] || '?')} · ${liveA.corrected ? '보정 뒤' : '보정 전'}` : '최근 10초: 아직 계산 못 함';
         } else if (!q.covered) { liveA = null; $('live-est').textContent = ''; }
-        if (phase === 'idle') status(q.level === 'good' ? (dimNow ? (isFront() ? '🌙 어두워요 — 앞 카메라는 방 밝기만 써요. 창가나 밝은 곳으로 가면 정확해요' : '🌙 어두워요 — 더 밝은 곳이나 플래시를 켜면 정확해요') : '🟢 준비됐어요 — ▶ 측정 시작') : '☝ ' + lightText(q.text));
+        if (phase === 'idle') status(q.level === 'good' ? (dimNow ? (isFront() ? '🌙 어두움 — 앞 카메라는 방 밝기만 씀. 창가나 밝은 곳으로 가면 정확함' : '🌙 어두움 — 더 밝은 곳이나 플래시를 켜면 정확함') : '🟢 준비됨 — ▶ 측정 시작') : '☝ ' + lightText(q.text));
         if (rec && (phase === 'settle' || phase === 'adjust' || phase === 'verify' || phase === 'rec')) {
             const el = (now - rec.wall) / 1000;
             $('time-st').hidden = false;
@@ -196,7 +196,7 @@
             else {
                 const left = Math.max(0, rec.dur - (now - rec.recWall) / 1000);
                 if (!rec.breath) $('time-st').textContent = '⏱ 남은 시간 ' + Math.ceil(left) + '초';
-                status('🔴 측정 중 — 움직이지 마세요');
+                status('🔴 측정 중 — 움직이지 않기');
             }
             if (phase === 'rec' && rec.frames.length > 10 && now - lastBpmT > 1000) {
                 lastBpmT = now;
@@ -227,7 +227,7 @@
             let best = null; out.forEach(p => { if (!best || Math.abs(p.x - x) < Math.abs(best.x - x)) best = p; });
             if (best) dots.push({ x, y: best.y });
         });
-        plot($('wave'), [{ pts: out, color: '#c62828', width: 2 }, { pts: dots, color: '#1565c0', dots: 4, noLine: true }], { xmin: -6, xmax: 0, xlabel: '초 (지금 = 0)', yticks: false, live: true, empty: '손가락을 올리면 파형이 나와요' });
+        plot($('wave'), [{ pts: out, color: '#c62828', width: 2 }, { pts: dots, color: '#1565c0', dots: 4, noLine: true }], { xmin: -6, xmax: 0, xlabel: '초 (지금 = 0)', yticks: false, live: true, empty: '손가락을 올리면 파형이 나옴' });
     }
 
     // ---------- 노출 고정 ----------
@@ -248,7 +248,7 @@
         note('잠그기 전');
         log.before = log.steps[0];
         if ($('nolock').checked) return { lock: 'unlocked', why: '노출 잠금 끔(선택)', log };
-        if (!canLock) return { lock: 'unlocked', why: '이 폰은 노출 고정을 지원하지 않아요', log };
+        if (!canLock) return { lock: 'unlocked', why: '이 폰은 노출 고정을 지원하지 않음', log };
         // 목표 밝기: 빨강 평균을 잠그기 전 값으로, 단 60~180 안으로 (선생님 폰은 ISO 27 로 잠겨 빨강 2~10 으로 너무 어두웠음 → 더 밝게)
         const rBefore = meanR(0.6), rTarget = Math.min(180, Math.max(60, rBefore));
         log.target = Math.round(rTarget);
@@ -361,7 +361,7 @@
             if (!rec) return;
             rec.lock = v.lock; rec.why = v.why; rec.lockLog = v.log;
             // 🌙 어두우면 짧은 측정은 맥파가 잡음에 묻히기 쉬움 → 한 번 재기는 30초로 (선생님 실측 r27: 15초·빨강 79·ISO 3200)
-            if (!rec.breath && rec.dur < 30 && (v.dark || lastDim)) { rec.dur = 30; rec.longer = true; msg('🌙 어두워서 <b>30초</b> 재요 — 짧으면 맥파가 잡음에 묻히기 쉬워요. 가만히 있어 주세요.', 'warn'); }
+            if (!rec.breath && rec.dur < 30 && (v.dark || lastDim)) { rec.dur = 30; rec.longer = true; msg('🌙 어두워서 <b>30초</b> 재기 — 짧으면 맥파가 잡음에 묻히기 쉬움. 가만히 있기.', 'warn'); }
             const hasExp = live.some(f => Number(f.e) > 0);
             if (v.lock === 'locked') showLock('🔒 고정됨', '밝기 그대로 계산');
             else if (hasExp) showLock('⚠ 고정 안 됨', (v.why ? v.why + ' → ' : '') + '노출 보정으로 계산');
@@ -381,7 +381,7 @@
         if (!r) return;
         if (r.breath) { if (typeof r.onFinish === 'function') r.onFinish(r, !!cancel); return; }
         const dur = r.frames.length > 1 ? r.frames[r.frames.length - 1].t - r.frames[0].t : 0;
-        if (cancel && dur < 8) { msg('8초보다 짧아 저장하지 않았어요.'); return; }
+        if (cancel && dur < 8) { msg('8초보다 짧아 저장하지 않음.'); return; }
         const run = addRun({ lock: r.lock || 'unlocked', why: r.why, torch: r.torch, facing: r.facing, frames: r.frames, scene: r.scene, lockLog: r.lockLog });
         devSend(run);   // 선생님 기기에서만 (개발 데이터 자동 수집, js/dev-collect.js)
     }
@@ -417,11 +417,11 @@
             $('v-bpm').textContent = Math.round(res.bpm);
             $('v-ibi').textContent = res.ibi && res.ibi.length ? Math.round(H.mean(res.ibi)) : Math.round(60000 / res.bpm);
             showLock(res.modeText.split(' ')[0] + ' ' + (res.mode === 'locked' ? '고정됨' : '고정 안 됨'), res.modeText.replace(/^\S+\s*/, '') + (run.why ? ' (' + run.why + ')' : ''));
-            msg(`✅ 저장했어요: <b>${Math.round(res.bpm)} 회/분</b> ${LEVEL[res.level] || ''} (신뢰도 ${Math.round(res.conf * 100)}%) · ${esc(res.modeText)}` +
+            msg(`✅ 저장함: <b>${Math.round(res.bpm)} 회/분</b> ${LEVEL[res.level] || ''} (신뢰도 ${Math.round(res.conf * 100)}%) · ${esc(res.modeText)}` +
                 (res.exposure && res.exposure.warn ? `<br>${esc(res.exposure.text)}` : '') + (res.light && res.light.level !== 'ok' ? `<br>${esc(lightText(res.light.text, run.facing || 'environment'))}` : '') +
-                (res.doubled ? '<br>🔁 처음 찾은 값의 두 배가 더 그럴듯해 바꿨어요 (어두우면 절반으로 잡히기 쉬워요).' : '') +
-                `<br>${esc(signalNote(res))}` + (res.level === 'bad' ? '<br>신뢰도가 낮아요. 손가락을 다시 덮고 가만히 재 보세요.' : ''), res.level === 'bad' || (res.exposure && res.exposure.warn) || (res.light && res.light.level !== 'ok') ? 'warn' : '');
-        } else msg('저장했지만 심박수를 찾지 못했어요: ' + esc((res.reasons || []).join(', ')) + '. 손가락을 다시 덮고 재 보세요.', 'warn');
+                (res.doubled ? '<br>🔁 처음 찾은 값의 두 배가 더 그럴듯해 바꿈 (어두우면 절반으로 잡히기 쉬움).' : '') +
+                `<br>${esc(signalNote(res))}` + (res.level === 'bad' ? '<br>신뢰도가 낮음. 손가락을 다시 덮고 가만히 재 보기.' : ''), res.level === 'bad' || (res.exposure && res.exposure.warn) || (res.light && res.light.level !== 'ok') ? 'warn' : '');
+        } else msg('저장했지만 심박수를 찾지 못함: ' + esc((res.reasons || []).join(', ')) + '. 손가락을 다시 덮고 재 보기.', 'warn');
         if (typeof hooks.onRunSaved === 'function' && !o.fromPhone) { try { hooks.onRunSaved(run); } catch (e) { /* 무시 */ } }
         return run;
     }
@@ -442,7 +442,7 @@
     function signalNote(res) {
         if (!res || !res.channel) return '';
         const same = res.channel === 'r' && res.mode !== 'corrected';
-        return same ? `계산에 쓴 신호: ${signalName(res)} (실시간 그래프와 같음)` : `계산에 쓴 신호: ${signalName(res)} — 실시간 그래프(빨강 · 보정 전)와 달라요`;
+        return same ? `계산에 쓴 신호: ${signalName(res)} (실시간 그래프와 같음)` : `계산에 쓴 신호: ${signalName(res)} — 실시간 그래프(빨강 · 보정 전)와 다름`;
     }
 
     // ---------- 회차 목록 ----------
@@ -474,7 +474,7 @@
     $('runs').addEventListener('click', e => {
         const b = e.target.closest('button');
         if (!b) return;
-        if (b.dataset.del) { if (!confirm('이 회차를 지울까요?')) return; deleteRun(b.dataset.del); }
+        if (b.dataset.del) { if (!confirm('이 회차를 지울까?')) return; deleteRun(b.dataset.del); }
         else if (b.dataset.csv) downloadRunCsv(b.dataset.csv);
         else if (b.dataset.view) { state.pick = b.dataset.view; save(); renderPick(); $('detail-box').open = true; renderDetail(); $('detail-box').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
@@ -521,7 +521,7 @@
             }
         }
         e.target.value = '';
-        msg(`📂 ${ok}개 회차를 불러왔어요` + (bad.length ? ` · 못 읽음: ${esc(bad.join(', '))}` : '') + '.', bad.length ? 'warn' : '');
+        msg(`📂 ${ok}개 회차를 불러옴` + (bad.length ? ` · 못 읽음: ${esc(bad.join(', '))}` : '') + '.', bad.length ? 'warn' : '');
     });
 
     // ---------- 회차 자세히 ----------
@@ -562,7 +562,7 @@
         if (r.lockLog && r.lockLog.steps) why.push(`<p class="note">노출 잠금 과정: ${esc(r.lockLog.steps.map(x => `${x.what} (밝기 ${x.y}, 셔터 ${x.et == null ? '?' : x.et}, ISO ${x.iso == null ? '?' : x.iso})`).join(' → '))}</p>`);
         if (a.quality) why.push(`<p class="note">덮임 판정 근거: 빨강 ${a.quality.R} · 초록 ${a.quality.G} · 파랑 ${a.quality.B == null ? '-' : a.quality.B} · 빨강/초록 ${a.quality.rg}</p>`);
         if (a.light && a.light.level !== 'ok') why.push(`<div class="note warn">${esc(lightText(a.light.text, r.facing || 'environment'))}</div>`);
-        if (a.doubled) why.push(`<p class="note">🔁 두 배 후보 검사: 처음 찾은 ${Math.round(a.doubleCheck.from)}회/분의 두 배 쪽에 따로 고른 박동이 있고, 절반 쪽 파형이 맥박 모양(뾰족함)이 아니라 두 배로 바꿨어요.</p>`);
+        if (a.doubled) why.push(`<p class="note">🔁 두 배 후보 검사: 처음 찾은 ${Math.round(a.doubleCheck.from)}회/분의 두 배 쪽에 따로 고른 박동이 있고, 절반 쪽 파형이 맥박 모양(뾰족함)이 아니라 두 배로 바꿈.</p>`);
         if (a.exposure) why.push(`<div class="note${a.exposure.warn ? ' warn' : ''}">노출 점검: ${esc(a.exposure.text)}</div>`);
         if (a.reasons && a.reasons.length) why.push(`<p class="note">참고: ${esc(a.reasons.join(' · '))}</p>`);
         $('res-why').innerHTML = why.join('');
@@ -572,7 +572,7 @@
             const sp = a.spec.f.map((f, i) => ({ x: f * 60, y: a.spec.p[i] })).filter(p => p.x <= 240), mx = Math.max(...sp.map(p => p.y)) || 1;
             plot($('res-spec'), [{ pts: sp.map(p => ({ x: p.x, y: p.y / mx })), color: '#1565c0', width: 1.5 }, { pts: [{ x: a.bpm, y: 0 }, { x: a.bpm, y: 1 }], color: '#c62828', dash: [4, 3], width: 1.5 }],
                 { xlabel: '빠르기 (회/분)', ymin: 0, ymax: 1.05, yticks: false, xmin: 0, xmax: 240, bands: [{ x0: 0, x1: 36, color: 'rgba(0,0,0,.05)' }, { x0: 210, x1: 240, color: 'rgba(0,0,0,.05)' }] });
-        } else { plot($('res-wave'), [], { empty: '파형을 만들 수 없어요' }); plot($('res-spec'), [], {}); }
+        } else { plot($('res-wave'), [], { empty: '파형을 만들 수 없음' }); plot($('res-spec'), [], {}); }
         // 보정 전·후 (노출 값이 있을 때)
         const es = frames.map(f => Number(f.e)), e0 = es.find(e => e > 0);
         $('cmp-box').hidden = !e0;
@@ -602,21 +602,21 @@
     // 📷 뒤 / 🤳 앞 고르기: 측정 중이 아니면 바로 바꿔 켬
     document.querySelectorAll('#facing button').forEach(b => b.addEventListener('click', async () => {
         const f = b.dataset.facing === 'user' ? 'user' : 'environment';
-        if (rec) { msg('측정 중에는 카메라를 바꿀 수 없어요. 끝난 뒤 바꾸세요.', 'warn'); return; }
+        if (rec) { msg('측정 중에는 카메라를 바꿀 수 없음. 끝난 뒤 바꾸기.', 'warn'); return; }
         facing = f;
         try { localStorage.setItem(FACING_KEY, f); } catch (e) { /* 이 페이지에서만 */ }
         renderFacing();
         if (stream) { stopCamera(); await startCamera(); }
-        else status(f === 'user' ? '🤳 앞 카메라를 골랐어요 — 📷 카메라 켜기' : '📷 뒤 카메라를 골랐어요 — 📷 카메라 켜기');
+        else status(f === 'user' ? '🤳 앞 카메라를 고름 — 📷 카메라 켜기' : '📷 뒤 카메라를 고름 — 📷 카메라 켜기');
     }));
     renderFacing();
     $('start').addEventListener('click', () => start());
     $('stop').addEventListener('click', () => finish(true));
-    document.addEventListener('visibilitychange', () => { if (document.hidden && rec) { finish(true); msg('화면을 벗어나 측정을 멈췄어요.', 'warn'); } });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && rec) { finish(true); msg('화면을 벗어나 측정을 멈춤.', 'warn'); } });
     window.addEventListener('resize', () => { drawLive(); renderDetail(); });
 
     renderRuns(); renderDetail();
-    plot($('wave'), [], { empty: '카메라를 켜고 손가락을 올리면 맥파가 나와요' });
+    plot($('wave'), [], { empty: '카메라를 켜고 손가락을 올리면 맥파가 나옴' });
     // 시험용
     window.__heartRate = { state: () => state, addRun, phase: () => phase };
     // 숨 참기 탐구(js/heart-rate-breath-ui.js)가 같은 카메라·노출 잠금·기록을 쓰도록

@@ -46,7 +46,7 @@ test('규칙: 팀 자리 넘기기 (에뮬레이터)', { skip, timeout: 120000 }
 
         // 새 폰(s2): 같은 이름은 막힘 + 선생님께 말하라는 안내
         const blocked = await S2({ action: 'teamJoin', space: c.space, name: '별빛 가족', device: 'pabc222' });
-        assert.equal(blocked.ok, false); assert.equal(blocked.sameName, true); assert.match(blocked.error, /선생님께 팀 이름을 말해요/);
+        assert.equal(blocked.ok, false); assert.equal(blocked.sameName, true); assert.match(blocked.error, /선생님께 팀 이름을 말하기/);
         // ④ 다른 팀 폰·남의 교사·학생은 자리를 풀지 못함
         await RUT.assertFails(fsOf('s3').doc(teamDoc).update({ uid: '', device: '' }));
         await RUT.assertFails(fsOf('s2').doc(teamDoc).update({ uid: '', device: '' }));

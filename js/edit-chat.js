@@ -35,12 +35,12 @@
         '<div class="pe-thumbs" id="peThumbs"></div>' +
         '<div class="pe-input"><button type="button" id="pePhoto" title="화면 사진 올리기" aria-label="화면 사진 올리기">📷</button>' +
         '<input type="file" id="pePhotoIn" accept="image/png,image/jpeg,image/webp" multiple hidden>' +
-        '<textarea id="peChatIn" rows="2" maxlength="1500" placeholder="무엇을 고칠까요? 예: 이 단계 안내를 중학생 말로 · 사진 속 빨간 칸 글 바꿔 줘"></textarea>' +
+        '<textarea id="peChatIn" rows="2" maxlength="1500" placeholder="무엇을 고칠까? 예: 이 단계 안내를 중학생 말로 · 사진 속 빨간 칸 글 바꿔 줘"></textarea>' +
         '<button type="button" class="good" id="peSend" aria-label="보내기">➤</button></div>' +
         '<details id="peAiSet" class="pe-set"><summary id="peAiSum">🔑 AI 설정</summary>' +
         '<label class="pe-field">AI 회사 <select id="peAiProv"></select></label><label class="pe-field">모델 <input type="text" id="peAiModel" autocomplete="off"></label>' +
         '<div id="peAiKeyWrap"><label class="pe-field">API 키 <input type="password" id="peAiKey" autocomplete="off"></label>' +
-        '<p class="pe-note">키는 이 브라우저에만 있고 서버·학생에게 가지 않아요. 🤖 보고서 AI 와 같은 키를 써요.</p></div>' +
+        '<p class="pe-note">키는 이 브라우저에만 있고 서버·학생에게 가지 않음. 🤖 보고서 AI 와 같은 키를 씀.</p></div>' +
         '<div id="peAiBridgeBox" hidden></div></details>';
     document.body.appendChild(box);
 
@@ -69,7 +69,7 @@
         var sc = document.createElement('script');
         sc.src = ed.base + 'ai-bridge-ui.js';
         sc.onload = function () { peBridgeLoading = false; mountPeBridge(); };
-        sc.onerror = function () { peBridgeLoading = false; bbox.innerHTML = '<p class="pe-note">연결 화면을 불러오지 못했어요. 페이지를 새로고침해 주세요.</p>'; };
+        sc.onerror = function () { peBridgeLoading = false; bbox.innerHTML = '<p class="pe-note">연결 화면을 불러오지 못함. 페이지를 새로고침하기.</p>'; };
         document.head.appendChild(sc);
     }
     function aiLoad() {
@@ -84,15 +84,15 @@
         else if (peBridgeCtl) { peBridgeCtl.destroy(); peBridgeCtl = null; $('peAiBridgeBox').innerHTML = ''; }
         aiSum();
     }
-    function aiSum() { var p = $('peAiProv').value, ok = !!$('peAiKey').value.trim(); $('peAiSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[p].name : (p === 'bridge' ? '내 컴퓨터 AI 를 연결해 주세요' : '키를 넣어 주세요')); if (!ok) $('peAiSet').open = true; }
+    function aiSum() { var p = $('peAiProv').value, ok = !!$('peAiKey').value.trim(); $('peAiSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[p].name : (p === 'bridge' ? '내 컴퓨터 AI 를 연결하기' : '키를 넣기')); if (!ok) $('peAiSet').open = true; }
     $('peAiProv').addEventListener('change', function () { kput(ls, 'provider', $('peAiProv').value); aiLoad(); });
     $('peAiModel').addEventListener('change', function () { kput(ls, 'model:' + $('peAiProv').value, $('peAiModel').value.trim()); });
     $('peAiKey').addEventListener('input', function () { var p = $('peAiProv').value, k = $('peAiKey').value.trim(); kput(ss, 'key:' + p, k); if (kget(ls, 'remember') === '1') kput(ls, 'key:' + p, k); aiSum(); });
 
     function scopeNote() {
-        var t = { page: '이 페이지 글만 고쳐요 (숨은 단계 글도). 내 수업으로 연 학생 화면에 쓰여요.',
-            exp: EXP ? '이 페이지 + 같은 실험의 다른 페이지 + 📖 설명 장(전자칠판)을 함께 맞춰 고쳐요.' : '이 페이지는 설명 장이 있는 실험이 아니라 이 페이지만 고쳐요.',
-            site: '모든 페이지·모든 방문자 화면에서 낱말을 바꿔요 (사이트 관리 선생님만).' }[cs.scope];
+        var t = { page: '이 페이지 글만 고치기 (숨은 단계 글도). 내 수업으로 연 학생 화면에 쓰임.',
+            exp: EXP ? '이 페이지 + 같은 실험의 다른 페이지 + 📖 설명 장(전자칠판)을 함께 맞춰 고치기.' : '이 페이지는 설명 장이 있는 실험이 아니라 이 페이지만 고침.',
+            site: '모든 페이지·모든 방문자 화면에서 낱말을 바꾸기 (사이트 관리 선생님만).' }[cs.scope];
         $('peScopeNote').textContent = t;
     }
     function setScope(k) {
@@ -105,7 +105,7 @@
     box.querySelector('.pe-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-scope]'); if (b && !b.disabled) setScope(b.dataset.scope); });
     function scopeButtons() {
         var be = box.querySelector('[data-scope="exp"]'), bs = box.querySelector('[data-scope="site"]');
-        be.disabled = !EXP; if (!EXP) be.title = '설명 장이 있는 실험 페이지에서 쓸 수 있어요';
+        be.disabled = !EXP; if (!EXP) be.title = '설명 장이 있는 실험 페이지에서 쓸 수 있음';
         bs.hidden = !cs.admin;
     }
     scopeButtons(); scopeNote();
@@ -114,7 +114,7 @@
     function open() {
         if (!ed.canEdit()) return;
         aiLoad(); box.hidden = false; document.documentElement.classList.add('pe-chat-open');
-        if (!$('peLog').children.length) say('ai', '안녕하세요! 고칠 것을 글로 쓰거나 📷 화면 사진을 올려 주세요. 위에서 범위를 골라요. 제가 고친 안을 보여 드리면 ✅ 고른 것만 들어가요.');
+        if (!$('peLog').children.length) say('ai', '고칠 것을 글로 쓰거나 📷 화면 사진을 올리기. 위에서 범위를 고르기. 고친 안이 나오면 ✅ 고른 것만 들어감.');
         ($('peAiKey').value ? $('peChatIn') : $('peAiKey')).focus();
     }
     function close() { box.hidden = true; document.documentElement.classList.remove('pe-chat-open'); unmark(); }
@@ -141,8 +141,8 @@
     });
     function addFiles(files) {
         Array.prototype.slice.call(files || [], 0, 4 - cs.imgs.length).forEach(function (f) {
-            if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 15e6) { say('ai', '⚠ PNG·JPEG·WebP 사진만 올릴 수 있어요.'); return; }
-            shrink(f).then(function (im) { if (im && cs.imgs.length < 4) { cs.imgs.push(im); thumbs(); } }, function () { say('ai', '⚠ 사진을 읽지 못했어요.'); });
+            if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 15e6) { say('ai', '⚠ PNG·JPEG·WebP 사진만 올릴 수 있음.'); return; }
+            shrink(f).then(function (im) { if (im && cs.imgs.length < 4) { cs.imgs.push(im); thumbs(); } }, function () { say('ai', '⚠ 사진을 읽지 못함.'); });
         });
     }
     function shrink(file) {
@@ -248,17 +248,17 @@
         '일관성: 같은 뜻은 범위 안 모든 곳(페이지 글·설명 장)에서 같은 낱말로 쓴다. [고친 기록]을 보고 선생님이 고친 방식과 맞춘다. 학생 화면과 선생님 설명 장(전자칠판)의 흐름·말이 같아야 한다.',
         '고칠 곳: 목록에 있는 id 만. 선생님이 부탁한 곳은 changes 에, 같은 고침이 필요해 보이는 다른 곳은 also 에(왜 그런지 why 한 줄). 부탁받지 않은 곳을 changes 에 넣지 않는다.',
         '사진이 오면 화면 사진으로 보고 목록에서 그 글을 찾아 고친다. 표시(동그라미·화살표)가 있으면 그곳.',
-        '지킬 것: 1) 뜻과 과학 내용은 정확히(가설을 사실처럼, 근사를 정확한 값처럼 쓰지 않음). 2) 단추·칸 이름(tag 가 button, label, summary)은 15자 안. 3) 학생에게 말을 거는 짧은 "~해요" 문장. 4) 용어는 교과서 용어: 측정값이 퍼진 정도는 "흔들림"이 아니라 "오차", 변인은 "조작 변인·종속 변인·통제 변인", 물체의 양은 "질량", 가설은 "지지된다·기각된다". [용어 사전]의 쓰지 않는 말은 쓰지 않는다. 5) 숨기기(hide)는 선생님이 숨겨 달라고 할 때만, 단추·입력 칸 이름은 숨기지 않는다. 6) 페이지 글은 글자만(태그 없이). 설명 장 글은 <b> <br> <ul><li> 만 쓰고 프로젝터 글 한 장 80자 안(선생님용 note 는 길어도 됨). 7) 같은 것을 두 번 묻지 않는다.',
+        '지킬 것: 1) 뜻과 과학 내용은 정확히(가설을 사실처럼, 근사를 정확한 값처럼 쓰지 않음). 2) 단추·칸 이름(tag 가 button, label, summary)은 15자 안. 3) 말투는 개조식: 문장을 "~함, ~음, ~기" 나 명사로 끝낸다("~해요, ~합니다, ~하세요" 를 쓰지 않음). 물음은 "~일까?, ~는?" 으로. 4) 용어는 교과서 용어: 측정값이 퍼진 정도는 "흔들림"이 아니라 "오차", 변인은 "조작 변인·종속 변인·통제 변인", 물체의 양은 "질량", 가설은 "지지된다·기각된다". [용어 사전]의 쓰지 않는 말은 쓰지 않는다. 5) 숨기기(hide)는 선생님이 숨겨 달라고 할 때만, 단추·입력 칸 이름은 숨기지 않는다. 6) 페이지 글은 글자만(태그 없이). 설명 장 글은 <b> <br> <ul><li> 만 쓰고 프로젝터 글 한 장 80자 안(선생님용 note 는 길어도 됨). 7) 같은 것을 두 번 묻지 않는다.',
         '답 모양: {"reply":"선생님께 하는 말 1~3문장","changes":[{"id":"p3","text":"새 글"},{"id":"p7","hide":true},{"id":"s4","field":"body","text":"새 글"}],"also":[{"id":"o1-5","text":"새 글","why":"같은 낱말로 맞춤"}],"words":[{"from":"옛 낱말","to":"새 낱말"}]}',
         'id: p = 이 페이지 글, o<번호>-<번호> = 같은 실험 다른 페이지 글, s = 설명 장(field 는 title·body·ask·reveal·note 중 하나, 장 숨기기는 {"id":"s4","hide":true}). words 는 범위가 사이트 전체일 때만: 모든 페이지에서 똑같이 바꿀 낱말(2자 이상).',
         '고칠 것이 없거나 선생님이 물어본 것이면 changes 를 비우고 reply 로 답한다.'].join('\n');
 
     function send() {
         if (cs.busy) return;
-        if (!RA) { say('ai', '⚠ AI 도구를 불러오지 못했어요. 새로 고쳐 보세요.'); return; }
+        if (!RA) { say('ai', '⚠ AI 도구를 불러오지 못함. 새로 고쳐 보기.'); return; }
         var text = $('peChatIn').value.trim(), key = $('peAiKey').value.trim();
         if (!text && !cs.imgs.length) { $('peChatIn').focus(); return; }
-        if (!key) { say('ai', '🔑 아래 AI 설정에 API 키를 넣어 주세요.'); $('peAiSet').open = true; $('peAiKey').focus(); return; }
+        if (!key) { say('ai', '🔑 아래 AI 설정에 API 키를 넣기.'); $('peAiSet').open = true; $('peAiKey').focus(); return; }
         var imgs = cs.imgs.slice(), scope = cs.scope;
         var mine = null;
         if (imgs.length) { mine = document.createElement('div'); mine.className = 'pe-thumbs'; imgs.forEach(function (im) { var i = document.createElement('img'); i.src = im.url; i.alt = '올린 사진'; mine.appendChild(i); }); }
@@ -292,9 +292,9 @@
                 if (!r.ok) { say('ai', '⚠ ' + r.error); return; }
                 var t = String(r.text || ''), a = t.indexOf('{'), b = t.lastIndexOf('}'), j = null;
                 try { j = JSON.parse(t.slice(a, b + 1)); } catch (e) { j = null; }
-                if (!j || typeof j !== 'object') { say('ai', '⚠ AI 답을 읽지 못했어요. 다시 부탁해 보세요.'); return; }
+                if (!j || typeof j !== 'object') { say('ai', '⚠ AI 답을 읽지 못함. 다시 부탁해 보기.'); return; }
                 var plan = build(j, { page: page, others: others, slides: slides, scope: scope });
-                var reply = String(j.reply || j.summary || '').slice(0, 600) || (plan.length ? '고친 안이에요.' : '고칠 곳을 찾지 못했어요.');
+                var reply = String(j.reply || j.summary || '').slice(0, 600) || (plan.length ? '고친 안임.' : '고칠 곳을 찾지 못함.');
                 cs.turns.push({ me: false, text: reply.slice(0, 400) });
                 say('ai', '🤖 ' + reply, plan.length ? card(plan) : null);
             });
@@ -350,8 +350,8 @@
         var w = [], t = p.kind === 'word' ? p.to : p.kind === 'slide' ? p.plain : p.text;
         if (!t) return w;
         (cs.glossary || []).forEach(function (g) { if (g.word && t.indexOf(g.word) >= 0) w.push('⚠ ‘' + g.word + '’ 대신 ‘' + g.use + '’'); });
-        if ((p.kind === 'page' || p.kind === 'other') && /^(button|label|summary)$/.test(p.it.sig.tag) && t.length > 20) w.push('⚠ 단추·칸 이름이 길어요 (' + t.length + '자)');
-        if (p.kind === 'slide' && p.field !== 'note' && t.length > 80) w.push('⚠ 설명 장 글이 80자를 넘어요 (' + t.length + '자)');
+        if ((p.kind === 'page' || p.kind === 'other') && /^(button|label|summary)$/.test(p.it.sig.tag) && t.length > 20) w.push('⚠ 단추·칸 이름이 긺 (' + t.length + '자)');
+        if (p.kind === 'slide' && p.field !== 'note' && t.length > 80) w.push('⚠ 설명 장 글이 80자를 넘음 (' + t.length + '자)');
         return w;
     }
     function card(plan) {
@@ -366,8 +366,8 @@
         }
         var main = plan.map(function (p, i) { return p.also ? '' : row(p, i); }).join(''), also = plan.map(function (p, i) { return p.also ? row(p, i) : ''; }).join('');
         d.innerHTML = (main ? '<ol class="pe-diff">' + main + '</ol>' : '') +
-            (also ? '<p class="pe-also">💡 다른 곳에도 같은 고침을 할까요? (고르면 함께 들어가요)</p><ol class="pe-diff">' + also + '</ol>' : '') +
-            '<div class="pe-row"><button type="button" class="good" data-go="apply">✅ 고른 것 적용</button><button type="button" class="secondary" data-go="skip">✖ 안 해요</button></div>';
+            (also ? '<p class="pe-also">💡 다른 곳에도 같은 고침을 할까? (고르면 함께 들어감)</p><ol class="pe-diff">' + also + '</ol>' : '') +
+            '<div class="pe-row"><button type="button" class="good" data-go="apply">✅ 고른 것 적용</button><button type="button" class="secondary" data-go="skip">✖ 안 함</button></div>';
         plan.forEach(function (p) { if (p.kind === 'page' && p.it.el) p.it.el.classList.add('pe-aimark'); });
         d.addEventListener('click', function (e) {
             var b = e.target.closest('[data-go]'); if (!b || d.classList.contains('done')) return;
@@ -375,8 +375,8 @@
                 var picks = Array.prototype.filter.call(d.querySelectorAll('input[data-i]'), function (c) { return c.checked; }).map(function (c) { return plan[Number(c.dataset.i)]; });
                 if (!picks.length) return;
                 apply(picks);
-                done(d, '✅ ' + picks.length + '곳을 넣었어요. 화면을 확인하고 💾 저장해요 (↶ 되돌리기 가능).');
-            } else done(d, '✖ 넣지 않았어요.');
+                done(d, '✅ ' + picks.length + '곳을 넣음. 화면을 확인하고 💾 저장하기 (↶ 되돌리기 가능).');
+            } else done(d, '✖ 넣지 않음.');
         });
         return d;
     }

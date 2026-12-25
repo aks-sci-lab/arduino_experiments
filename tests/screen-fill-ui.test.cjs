@@ -44,7 +44,7 @@ test('키우는 규칙 · 겹침 재기: grow 가 없으면 그대로, 있으면
         await SF.layout(page, 'side');
         const draw = (slide) => SF.drawAndMeasure(page, { slide, rows: SF.ROWS });
         // 글 한 줄뿐인 장
-        const plain = { kind: 'concept', title: '짧은 글', body: '<p>글 한 줄입니다.</p>' };
+        const plain = { kind: 'concept', title: '짧은 글', body: '<p>글 한 줄임.</p>' };
         const a = await draw(plain), b = await draw(Object.assign({ grow: 1.35 }, plain));
         assert.equal(a.scale, 1, 'grow 없는 장은 그대로');
         assert.ok(b.scale >= 1.3 && b.scale <= 1.35, 'grow 장은 커짐 ' + b.scale);
@@ -53,7 +53,7 @@ test('키우는 규칙 · 겹침 재기: grow 가 없으면 그대로, 있으면
         assert.ok(a.fill < 40, '거의 빈 장은 낮게 나옴(' + a.fill + ' %) — 늘 높게 나오는 자가 아님');
         // 카드 다섯 장: 글이 커져도 카드 글이 더 여러 줄로 끊기지 않고, 카드 속 그림 글자도 작아지지 않음
         const icon = '<svg viewBox="0 0 120 100"><rect x="10" y="10" width="100" height="80" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/><text x="60" y="62" font-size="24" text-anchor="middle">가</text></svg>';
-        const cards = { kind: 'how', title: '카드 다섯 장이 한 줄에 놓이는 장', body: '<p>카드 아래 글 한 줄입니다.</p>',
+        const cards = { kind: 'how', title: '카드 다섯 장이 한 줄에 놓이는 장', body: '<p>카드 아래 글 한 줄임.</p>',
             flow: ['초안', '프롬프트', 'AI 답', '검증 메모', '최종 보고서'].map((t, i) => ({ n: i + 1, img: icon, t })) };
         const c = await draw(cards), d = await draw(Object.assign({ grow: 1.35 }, cards));
         assert.equal(c.scale, 1);
@@ -63,7 +63,7 @@ test('키우는 규칙 · 겹침 재기: grow 가 없으면 그대로, 있으면
         assert.equal(d.titleLines, c.titleLines, '제목 줄 수');
         assert.ok(d.minText >= c.minText - 0.5, '카드 그림 글자 ' + c.minText + ' → ' + d.minText);
         // 긴 제목: 제목은 처음 줄 수를 지키고 본문은 커짐
-        const long = { kind: 'concept', title: '제목이 화면 너비에 거의 닿을 만큼 긴 장은 제목을 덜 키웁니다 가나다라', body: '<p>글 한 줄입니다.</p>' };
+        const long = { kind: 'concept', title: '제목이 화면 너비에 거의 닿을 만큼 긴 장은 제목을 덜 키움 가나다라', body: '<p>글 한 줄임.</p>' };
         const e = await draw(long), f = await draw(Object.assign({ grow: 1.35 }, long));
         assert.equal(f.titleLines, e.titleLines, '제목 줄 수');
         assert.ok(f.scale > 1.1, '본문은 커짐 ' + f.scale);
@@ -88,8 +88,8 @@ test('키우는 규칙 · 겹침 재기: grow 가 없으면 그대로, 있으면
         assert.deepEqual(await probe('.ls-foot summary', 10), ['선생님용'], "'선생님용' 글자 위에 10px 겹친 상자");
         // 보기 네 개 + 설명 세 줄인 물음 장(키우지 않으면 맨 아래 안내 줄이 점까지 내려오는 장): grow 를 적으면 본문이 제 칸에 들어갈 때까지 줄어 넘침 · 겹침이 없음
         const tall = { kind: 'ask', title: '보기가 네 개인 물음', key: 'my-test-tall', mode: 'phone', img: icon,
-            body: '<p>설명 글 첫째 줄입니다.</p><p>설명 글 둘째 줄입니다.</p><p>설명 글 셋째 줄입니다.</p>',
-            ask: '어느 것일까요?', resp: { type: 'pick', choices: ['하나', '둘', '셋', '넷'], answer: 0 } };
+            body: '<p>설명 글 첫째 줄임.</p><p>설명 글 둘째 줄임.</p><p>설명 글 셋째 줄임.</p>',
+            ask: '어느 것일까?', resp: { type: 'pick', choices: ['하나', '둘', '셋', '넷'], answer: 0 } };
         const g = await draw(Object.assign({ grow: 1.35 }, tall));
         assert.equal(g.over, false, 'grow 장은 넘치지 않음(' + g.scale + '배)');
         assert.deepEqual(g.hit, []);

@@ -16,7 +16,7 @@ try { ({ chromium } = require('playwright')); } catch (e) { /* 없으면 건너�
 const DEF = M.normalizeDefinition({
     title: '옴의 법칙 확인', description: '[목표] 전압과 전류의 관계', published: true, layout: 'steps',
     columns: [{ name: '전압', unit: 'V' }, { name: '전류', unit: 'mA' }, { name: '메모', unit: '' }],
-    xCol: 0, yCol: 1, fit: 'proportional', questions: ['기울기는 무엇을 뜻하나요?', '오차의 원인은?'],
+    xCol: 0, yCol: 1, fit: 'proportional', questions: ['기울기는 무엇을 뜻하나?', '오차의 원인은?'],
     stepTexts: { theory: 'V = IR', materials: '', procedure: '' }, sensor: { mode: 'none' }
 });
 
@@ -157,7 +157,7 @@ test('화면: 교사 수업 만들기 → 학생 2명 같은 조 보내기·자�
         await a.page.fill('#questions textarea[data-q="0"]', '저항의 역수');
         a.page.on('dialog', d => d.accept());
         await a.page.click('#btnSubmit');
-        await a.page.waitForFunction(() => /보냈습니다/.test(document.getElementById('submitStatus').textContent));
+        await a.page.waitForFunction(() => /보냄/.test(document.getElementById('submitStatus').textContent));
         assert.ok(await noSideScroll(a.page), '학생 A 가로 스크롤');
         // 시트에는 이름·학번이 없고 조 코드가 글자로 남는다
         const docs = app.items();
@@ -192,7 +192,7 @@ test('화면: 교사 수업 만들기 → 학생 2명 같은 조 보내기·자�
         b.page.on('dialog', d => d.accept());
         await b.page.click('#stepNav button[data-step="conclusion"]');
         await b.page.click('#btnSubmit');
-        await b.page.waitForFunction(() => /보냈습니다/.test(document.getElementById('submitStatus').textContent));
+        await b.page.waitForFunction(() => /보냄/.test(document.getElementById('submitStatus').textContent));
         // 새로고침해도 불러온 값이 남음
         await b.page.reload();
         await b.page.click('#stepNav button[data-step="data"]');
@@ -227,7 +227,7 @@ test('화면: 한 화면 방식 · ?c= 없이 열면 조 공유·선생님께 �
         assert.equal(await s.page.isVisible('#btnSignIn'), false);
         assert.equal(await s.page.isVisible('#btnSubmit'), false, '선생님께 보내기 단추 없음');
         assert.equal(await s.page.isVisible('#btnPrint'), true, '인쇄는 그대로');
-        assert.match(await s.page.innerText('#submitCard'), /수업 QR 로 들어오지 않아/);
+        assert.match(await s.page.innerText('#submitCard'), /수업 QR 로 들어오지 않음/);
         await s.page.fill('#dataTable input[data-r="0"][data-c="0"]', '1');
         assert.ok(await noSideScroll(s.page));
         assert.deepEqual(await smallButtons(s.page), []);

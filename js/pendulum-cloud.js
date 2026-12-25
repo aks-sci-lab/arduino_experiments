@@ -100,7 +100,7 @@
     function unpackSamples(parts) {
         var text = Array.isArray(parts) ? parts.join('') : String(parts || '');
         var f = text.split('|');
-        if (f[0] !== 'P1') throw new Error('원본 데이터 형식이 아닙니다.');
+        if (f[0] !== 'P1') throw new Error('원본 데이터 형식이 아님.');
         var n = +f[1], cols = CHANNELS.map(function (ch, k) {
             var vals = f[3 + k] ? f[3 + k].split(',') : [], acc = 0;
             return vals.map(function (d) { acc += parseInt(d, 36); return acc / (ch[0] === 't' ? 1 : ch[1]); });
@@ -118,9 +118,9 @@
     function buildSavePayload(o) {
         var r = o.result || {}, c = o.conditions || {};
         var L = Number(c.L);
-        if (!isGroupCode(o.group)) return { error: '조 코드가 없습니다. 노트북 화면의 QR 로 다시 열어 주세요.' };
-        if (!(L > 0)) return { error: '줄 길이 L 을 먼저 적어 주세요.' };
-        if (!r || r.error || !Number.isFinite(r.T)) return { error: '주기가 계산되지 않았습니다. 다시 측정해 주세요.' };
+        if (!isGroupCode(o.group)) return { error: '조 코드가 없음. 노트북 화면의 QR 로 다시 열기.' };
+        if (!(L > 0)) return { error: '줄 길이 L 을 먼저 적기.' };
+        if (!r || r.error || !Number.isFinite(r.T)) return { error: '주기가 계산되지 않음. 다시 측정하기.' };
         var packed = packSamples(o.samples || []);
         return {
             payload: {
@@ -173,7 +173,7 @@
             var me = Array.prototype.slice.call(document.scripts).filter(function (sc) { return /pendulum-cloud\.js/.test(sc.src); })[0];
             var sc = document.createElement('script');
             sc.src = me ? me.src.replace(/pendulum-cloud\.js.*$/, 'lab-store.js') : '/js/lab-store.js';
-            sc.onload = function () { res(g.LabStore); }; sc.onerror = function () { labLoading = null; rej(new Error('저장소 도구를 불러오지 못했습니다.')); };
+            sc.onload = function () { res(g.LabStore); }; sc.onerror = function () { labLoading = null; rej(new Error('저장소 도구를 불러오지 못함.')); };
             document.head.appendChild(sc);
         });
         return labLoading;
@@ -186,7 +186,7 @@
     }
     function request(url, init, fetchImpl, ms) {
         if (isLab(url)) return labRequest(url, init, ms);
-        return Promise.resolve({ ok: false, error: '예전 선생님 시트(Apps Script) 주소는 이제 쓰지 않아요. 선생님께 새 QR 을 받으세요.', legacy: true });
+        return Promise.resolve({ ok: false, error: '예전 선생님 시트(Apps Script) 주소는 이제 쓰지 않음. 선생님께 새 QR 을 받기.', legacy: true });
     }
     function query(base, params) {
         var q = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');

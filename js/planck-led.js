@@ -89,9 +89,9 @@
         const iv = view(led).iv;
         if (!iv.length) return '아직 안 잼';
         const imax = Math.max.apply(null, iv.map(p => p.i));
-        if (imax < 0.1) return '⚠ 전류가 아주 작아요 — V_R 단위(mV · V)를 확인해요';
-        if (state.curMode === 'extrapolate') return state.iMin + ' mA 넘는 점이 ' + iv.filter(p => p.i >= state.iMin).length + '개 — 전압을 더 올려 재요';
-        return '전류가 ' + state.iRef + ' mA 까지 안 올라갔어요 — 전압을 더 올려 재요';
+        if (imax < 0.1) return '⚠ 전류가 아주 작음 — V_R 단위(mV · V)를 확인하기';
+        if (state.curMode === 'extrapolate') return state.iMin + ' mA 넘는 점이 ' + iv.filter(p => p.i >= state.iMin).length + '개 — 전압을 더 올려 재기';
+        return '전류가 ' + state.iRef + ' mA 까지 안 올라감 — 전압을 더 올려 재기';
     };
     const methodName = m => m === 'glow' ? '빛 기준' : (state.curMode === 'current' ? '전류 기준(기준 전류)' : '전류 기준');
 
@@ -148,10 +148,10 @@
         document.querySelectorAll('.pot-range').forEach(e => { e.textContent = rPot > 2000 ? '20 kΩ' : '2 kΩ'; });
         document.querySelectorAll('.need-limit').forEach(e => { e.hidden = g.safeToEnd; });
         const limitLine = g.safeToEnd
-            ? '✅ <b>손잡이를 끝까지 돌려도 안전</b>: 고정 저항 ' + ohm(rs) + ' 덕분에 최대 약 <b>' + g.endLow.toFixed(1) + ' mA</b> (순방향 전압이 낮은 LED, 약 ' + vfLow.toFixed(1) + ' V). 안전 한계 표시는 필요 없습니다<br>'
+            ? '✅ <b>손잡이를 끝까지 돌려도 안전</b>: 고정 저항 ' + ohm(rs) + ' 덕분에 최대 약 <b>' + g.endLow.toFixed(1) + ' mA</b> (순방향 전압이 낮은 LED, 약 ' + vfLow.toFixed(1) + ' V). 안전 한계 표시는 필요 없음<br>'
             : '🛑 <b>안전 한계</b>: 가운데 다리 ~ − 쪽 다리 저항 <b class="big">' + ohm(g.rLower) + '</b> (손잡이 약 ' + pct(g.xMax) + ' 위치)' +
-              ' <span class="note">— 이보다 더 돌리면 순방향 전압이 낮은 LED(약 ' + vfLow.toFixed(1) + ' V)에 ' + iMax + ' mA 넘게 흐릅니다' +
-              (rs ? '' : '. 고정 저항(' + g.seriesR + ' Ω 이상)을 넣으면 끝까지 돌려도 안전합니다') + '</span><br>';
+              ' <span class="note">— 이보다 더 돌리면 순방향 전압이 낮은 LED(약 ' + vfLow.toFixed(1) + ' V)에 ' + iMax + ' mA 넘게 흐름' +
+              (rs ? '' : '. 고정 저항(' + g.seriesR + ' Ω 이상)을 넣으면 끝까지 돌려도 안전함') + '</span><br>';
         $('setup-out').innerHTML =
             '🔧 <b>' + ohm(rPot) + ' 가변저항</b>: 양 끝 다리 → 건전지 +, −  /  가운데 다리 → ' + (rs ? '고정 저항 ' + ohm(rs) + ' → ' : '') + 'LED<br>' +
             '▶️ 시작: 손잡이를 <b>− 쪽 끝</b>까지 (가운데 다리 ~ − 쪽 다리 0 Ω, LED 전압 0 V)<br>' +
@@ -162,18 +162,18 @@
         // 준비물 탭에 보이는 짧은 요약
         $('bat-summary').innerHTML = '건전지 <b>' + Number(vb.toFixed(2)) + ' V</b> · 가변저항 ' + ohm(rPot) + ' · 고정 저항 ' + (rs ? ohm(rs) : '없음') + '<br>' +
             (g.safeToEnd
-                ? '✅ 손잡이를 끝까지 돌려도 LED 전류는 최대 약 <b>' + g.endLow.toFixed(1) + ' mA</b> 입니다.'
-                : '🛑 손잡이를 끝까지 돌리면 LED 에 ' + iMax + ' mA 넘게 흐릅니다. 고정 저항을 <b>' + ohm(g.seriesR) + ' 이상</b>으로 바꾸거나, 아래 \'선생님용\'의 안전 한계를 표시하세요.') +
+                ? '✅ 손잡이를 끝까지 돌려도 LED 전류는 최대 약 <b>' + g.endLow.toFixed(1) + ' mA</b>임.'
+                : '🛑 손잡이를 끝까지 돌리면 LED 에 ' + iMax + ' mA 넘게 흐름. 고정 저항을 <b>' + ohm(g.seriesR) + ' 이상</b>으로 바꾸거나, 아래 \'선생님용\'의 안전 한계를 표시하기.') +
             '<br>파랑 LED 최대 전류: 약 ' + g.iHighAtLimit.toFixed(1) + ' mA';
         const warns = [];
         const typed = num(state.bat);
-        if (state.bat !== '' && (typed == null || typed < BAT_MIN || typed > BAT_MAX)) warns.push('⚠️ 건전지 전압은 ' + BAT_MIN + '~' + BAT_MAX + ' V 사이로 넣으세요. 지금은 4.5 V 로 계산합니다.');
-        if (vb > 9) warns.push('⚠️ 9 V 보다 높은 전압은 권하지 않습니다. 손잡이가 매우 예민해지고, 실수로 연결을 잘못하면 LED·멀티미터가 망가질 수 있습니다.');
+        if (state.bat !== '' && (typed == null || typed < BAT_MIN || typed > BAT_MAX)) warns.push('⚠️ 건전지 전압은 ' + BAT_MIN + '~' + BAT_MAX + ' V 사이로 넣기. 지금은 4.5 V 로 계산함.');
+        if (vb > 9) warns.push('⚠️ 9 V 보다 높은 전압은 권하지 않음. 손잡이가 매우 예민해지고, 실수로 연결을 잘못하면 LED·멀티미터가 망가질 수 있음.');
         if (g.iHighAtLimit < 2) warns.push(vb > vfHigh + 0.3 && rs > g.seriesR * 1.3
-            ? '⚠️ 고정 저항(' + ohm(rs) + ')이 커서 순방향 전압이 높은 LED(파랑·초록·보라)에 전류가 충분히 흐르지 않습니다. ' + g.seriesR + '~' + Math.round(g.seriesR * 1.3 / 10) * 10 + ' Ω 정도로 바꾸세요.'
-            : '⚠️ 건전지 전압이 낮아 순방향 전압이 높은 LED(파랑·초록·보라, 약 ' + vfHigh.toFixed(1) + ' V)에 전류가 충분히 흐르지 않습니다. <b>4.5 V (건전지 3개)</b> 이상을 쓰세요.');
-        if (g.xMax < 0.7) warns.push('⚠️ 안전 한계가 손잡이 ' + pct(g.xMax) + ' 로 낮아 조절할 수 있는 범위가 좁습니다. 고정 저항을 넣거나, 건전지 전압을 낮추거나, 10 kΩ 가변저항을 쓰세요.');
-        if (g.drainMa > 5) warns.push('ℹ️ 가변저항에 늘 ' + g.drainMa.toFixed(1) + ' mA 가 흘러 건전지가 빨리 닳습니다. 측정하지 않을 때는 건전지를 빼 두세요.');
+            ? '⚠️ 고정 저항(' + ohm(rs) + ')이 커서 순방향 전압이 높은 LED(파랑·초록·보라)에 전류가 충분히 흐르지 않음. ' + g.seriesR + '~' + Math.round(g.seriesR * 1.3 / 10) * 10 + ' Ω 정도로 바꾸기.'
+            : '⚠️ 건전지 전압이 낮아 순방향 전압이 높은 LED(파랑·초록·보라, 약 ' + vfHigh.toFixed(1) + ' V)에 전류가 충분히 흐르지 않음. <b>4.5 V (건전지 3개)</b> 이상을 쓰기.');
+        if (g.xMax < 0.7) warns.push('⚠️ 안전 한계가 손잡이 ' + pct(g.xMax) + ' 로 낮아 조절할 수 있는 범위가 좁음. 고정 저항을 넣거나, 건전지 전압을 낮추거나, 10 kΩ 가변저항을 쓰기.');
+        if (g.drainMa > 5) warns.push('ℹ️ 가변저항에 늘 ' + g.drainMa.toFixed(1) + ' mA 가 흘러 건전지가 빨리 닳음. 측정하지 않을 때는 건전지를 빼 두기.');
         $('setup-warn').innerHTML = warns.join('<br>');
         $('setup-warn').hidden = !warns.length;
     }
@@ -214,7 +214,7 @@
         const tr = e.target.closest('tr');
         const led = state.leds.find(l => l.id === tr.dataset.id); if (!led) return;
         const n = led.iv.length + led.glow.length + PCL.extCount(led);
-        if (n && !confirm(led.name + ' LED 의 측정값 ' + n + '개도 함께 지워집니다. 삭제할까요?')) return;
+        if (n && !confirm(led.name + ' LED 의 측정값 ' + n + '개도 함께 지워짐. 삭제할까?')) return;
         state.leds = state.leds.filter(l => l !== led);
         save(); renderAll();
     });
@@ -261,7 +261,7 @@
         ['in-v', 'in-i', 'in-vr', 'btn-add-iv', 'in-gv', 'btn-add-glow', 'btn-clear-led'].forEach(id => { $(id).disabled = !led; });
         renderSensorButtons();
         if (!led) {
-            $('thr-out').textContent = '3. 실험 준비물 탭에서 사용할 LED 를 하나 이상 고르세요.';
+            $('thr-out').textContent = '3. 실험 준비물 탭에서 사용할 LED 를 하나 이상 고르기.';
             $('meas-head').innerHTML = ''; $('meas-body').innerHTML = '';
             drawIV(null, null);
             return;
@@ -319,8 +319,8 @@
         const out = $('i-calc');
         if (state.iMode !== 'resistor') { out.textContent = ''; return; }
         const r = rUsed(), vr = vrInput();
-        if (!r) out.innerHTML = '⚠️ 고정 저항 값을 넣으세요. 회로 탭에서 고정 저항을 "없음"으로 골랐다면 저항을 넣거나 "전류계로 직접"을 고르세요.';
-        else if (vr == null) out.textContent = 'I = V_R ÷ ' + r + ' Ω 로 계산합니다.';
+        if (!r) out.innerHTML = '⚠️ 고정 저항 값을 넣기. 회로 탭에서 고정 저항을 "없음"으로 골랐다면 저항을 넣거나 "전류계로 직접"을 고르기.';
+        else if (vr == null) out.textContent = 'I = V_R ÷ ' + r + ' Ω 로 계산함.';
         else out.innerHTML = '→ 전류 I = ' + vr.toFixed(4) + ' V ÷ ' + r + ' Ω = <b>' + (vr / r * 1000).toFixed(4) + ' mA</b>';
     }
 
@@ -330,19 +330,19 @@
         let i, rec;
         if (state.iMode === 'resistor') {
             const r = rUsed(), vr = vrInput();
-            if (!r) { alert('고정 저항 값(Ω)을 넣으세요.'); return; }
-            if (v == null || vr == null || v < 0 || vr < 0) { alert('LED 전압과 저항 전압을 모두 0 이상의 숫자로 넣으세요.'); return; }
+            if (!r) { alert('고정 저항 값(Ω)을 넣기.'); return; }
+            if (v == null || vr == null || v < 0 || vr < 0) { alert('LED 전압과 저항 전압을 모두 0 이상의 숫자로 넣기.'); return; }
             i = vr / r * 1000;
             rec = { v, i, vr, r };
         } else {
             i = num($('in-i').value);
-            if (v == null || i == null || v < 0 || i < 0) { alert('전압(V)과 전류(mA)를 모두 0 이상의 숫자로 넣으세요.'); return; }
+            if (v == null || i == null || v < 0 || i < 0) { alert('전압(V)과 전류(mA)를 모두 0 이상의 숫자로 넣기.'); return; }
             rec = { v, i };
         }
         led.iv.push(rec);
         const warns = [];
-        if (i > parseFloat(state.iMax)) warns.push('⚠️ 전류가 ' + state.iMax + ' mA 를 넘었습니다. LED 가 뜨거워지면 문턱 전압이 바뀝니다. 전압을 더 올리지 마세요.');
-        if (i > 30) warns.push('⚠️ 30 mA 이상은 LED 가 망가질 수 있습니다. 단위(mA, V/mV)를 확인하세요.');
+        if (i > parseFloat(state.iMax)) warns.push('⚠️ 전류가 ' + state.iMax + ' mA 를 넘음. LED 가 뜨거워지면 문턱 전압이 바뀜. 전압을 더 올리지 않기.');
+        if (i > 30) warns.push('⚠️ 30 mA 이상은 LED 가 망가질 수 있음. 단위(mA, V/mV)를 확인하기.');
         $('iv-warn').innerHTML = warns.join('<br>'); $('iv-warn').hidden = !warns.length;
         save(); renderAll();
         $('in-i').value = ''; $('in-vr').value = '';
@@ -352,7 +352,7 @@
     function addGlow() {
         const led = current(); if (!led) return;
         const v = num($('in-gv').value);
-        if (v == null || v <= 0) { alert('빛이 보인 전압(V)을 숫자로 넣으세요.'); return; }
+        if (v == null || v <= 0) { alert('빛이 보인 전압(V)을 숫자로 넣기.'); return; }
         led.glow.push(v);
         $('in-gv').value = '';
         saveDraft();
@@ -393,7 +393,7 @@
         return sensor;
     }
     $('btn-sensor').addEventListener('click', () => {
-        if (!window.CustomLabSensor) { $('sensor-status').textContent = '⚠ 센서 연결 코드를 불러오지 못했습니다. 페이지를 새로고침하세요.'; return; }
+        if (!window.CustomLabSensor) { $('sensor-status').textContent = '⚠ 센서 연결 코드를 불러오지 못함. 페이지를 새로고침하기.'; return; }
         const reason = window.CustomLabSensor.unsupportedReason();
         if (reason) { $('sensor-status').textContent = '⚠ ' + reason; return; }
         const s = sensorController();
@@ -415,7 +415,7 @@
             if (!target) return;
             target.iv.push({ v: Math.round(r.v * 10000) / 10000, i: Math.round(r.i * 10000) / 10000, src: 'sensor', n: r.n });
             const warns = [];
-            if (r.i > parseFloat(state.iMax)) warns.push('⚠️ 전류가 ' + state.iMax + ' mA 를 넘었습니다. LED 가 뜨거워지면 문턱 전압이 바뀝니다. 전압을 더 올리지 마세요.');
+            if (r.i > parseFloat(state.iMax)) warns.push('⚠️ 전류가 ' + state.iMax + ' mA 를 넘음. LED 가 뜨거워지면 문턱 전압이 바뀜. 전압을 더 올리지 않기.');
             $('iv-warn').innerHTML = warns.join('<br>'); $('iv-warn').hidden = !warns.length;
             save(); renderAll();
         }, SENSOR_WINDOW_MS);
@@ -462,7 +462,7 @@
     $('btn-clear-led').addEventListener('click', () => {
         const led = current(); if (!led) return;
         const glow = state.method === 'glow';
-        if (!confirm(led.name + ' LED 의 ' + (glow ? '빛 기준' : '전류 기준(I–V)') + ' 기록을 지울까요?' + (PCL.extCount(led) ? ' (다른 노트북에서 불러온 값도 지웁니다. 자동 불러오기가 켜져 있으면 다시 들어옵니다)' : ''))) return;
+        if (!confirm(led.name + ' LED 의 ' + (glow ? '빛 기준' : '전류 기준(I–V)') + ' 기록을 지울까?' + (PCL.extCount(led) ? ' (다른 노트북에서 불러온 값도 지움. 자동 불러오기가 켜져 있으면 다시 들어옴)' : ''))) return;
         if (glow) led.glow = []; else led.iv = [];
         Object.keys(led.ext || {}).forEach(k => {
             led.ext[k][glow ? 'glow' : 'iv'] = [];
@@ -499,13 +499,13 @@
             '<td><b>' + (t.error ? '–' : t.v0.toFixed(3)) + '</b>' + (t.error && whyNo(led, t) ? '<br><small class="pk-why">' + esc(whyNo(led, t)) + '</small>' : '') + '</td><td>' + (other.error ? '–' : other.v0.toFixed(3)) + '</td>' +
             '<td>' + P.photonVolt(led.lambda).toFixed(3) + '</td>' +
             '<td><input type="checkbox" data-fit="1"' + (led.fit ? ' checked' : '') + (t.error ? ' disabled' : '') + '></td></tr>').join('')
-            : '<tr><td colspan="7" class="note">사용할 LED 가 없습니다.</td></tr>';
+            : '<tr><td colspan="7" class="note">사용할 LED 가 없음.</td></tr>';
 
         const verdict = $('verdict');
         if (!res) {
             $('results').innerHTML = '';
             verdict.hidden = false; verdict.className = 'warn';
-            verdict.textContent = '문턱 전압을 구한 LED 가 ' + items.length + '개입니다. 파장이 다른 LED 2개 이상(3개 이상 추천)을 측정하면 플랑크 상수를 계산합니다. (현재 기준: ' + methodName(state.method) + ')';
+            verdict.textContent = '문턱 전압을 구한 LED 가 ' + items.length + '개임. 파장이 다른 LED 2개 이상(3개 이상 추천)을 측정하면 플랑크 상수를 계산함. (현재 기준: ' + methodName(state.method) + ')';
             $('calc').innerHTML = '';
             drawPlanck(null, items);
             return;
@@ -523,9 +523,9 @@
         verdict.hidden = false;
         verdict.className = err <= 10 ? 'ok' : 'warn';
         verdict.innerHTML = '기준: <b>' + methodName(state.method) + '</b>. 기준값 h = 6.626 × 10<sup>−34</sup> J·s 와 ' +
-            (err <= 10 ? '잘 맞습니다 (차이 ' + err.toFixed(1) + ' %).' : err <= 25 ? '조금 차이가 납니다 (차이 ' + err.toFixed(1) + ' %). 아래 \'결과가 기준값과 다른 까닭\'을 살펴보세요.' : '차이가 큽니다 (차이 ' + err.toFixed(1) + ' %). 파장 값, LED 극성, 전압계 연결 위치(LED 다리에 바로), 단위(mA)를 확인하세요.');
+            (err <= 10 ? '잘 맞음 (차이 ' + err.toFixed(1) + ' %).' : err <= 25 ? '조금 차이가 남 (차이 ' + err.toFixed(1) + ' %). 아래 \'결과가 기준값과 다른 까닭\'을 살펴보기.' : '차이가 큼 (차이 ' + err.toFixed(1) + ' %). 파장 값, LED 극성, 전압계 연결 위치(LED 다리에 바로), 단위(mA)를 확인하기.');
         const miss = rows.filter(r => r.t.error && view(r.led).iv.length && state.method !== 'glow').map(r => r.led.name);
-        if (miss.length) verdict.innerHTML += '<br>⚠ V₀ 를 못 구한 LED(' + esc(miss.join(', ')) + ')는 빠지고 ' + f.n + '개로 계산했어요 — 위 표의 까닭을 보고 다시 재요.';
+        if (miss.length) verdict.innerHTML += '<br>⚠ V₀ 를 못 구한 LED(' + esc(miss.join(', ')) + ')는 빠지고 ' + f.n + '개로 계산함 — 위 표의 까닭을 보고 다시 재기.';
         $('calc').innerHTML = calcHtml(res);
         drawPlanck(res, items);
     }
@@ -600,7 +600,7 @@
         let mode = state.ivY, ymin = 0, ymax = iTop > 0 ? iTop * 1.15 : 0.1, yticks = null, yfmt = null, ty = y => y, pts = all;
         if (mode === 'log') {
             const pos = all.filter(p => p.i > 0);
-            if (!pos.length) { msgs.push('0 보다 큰 전류가 없어 로그 눈금으로 그릴 수 없습니다. 자동 눈금으로 보여 줍니다.'); mode = 'auto'; }
+            if (!pos.length) { msgs.push('0 보다 큰 전류가 없어 로그 눈금으로 그릴 수 없음. 자동 눈금으로 보여 줌.'); mode = 'auto'; }
             else {
                 const lo = Math.floor(Math.log10(Math.min(...pos.map(p => p.i))));
                 let hi = Math.ceil(Math.log10(Math.max(...pos.map(p => p.i))));
@@ -609,15 +609,15 @@
                 yticks = []; for (let k = lo; k <= hi; k++) yticks.push(k);
                 yfmt = pow10Label;
                 pts = pos;
-                if (pos.length < all.length) msgs.push('전류가 0 인 점 ' + (all.length - pos.length) + '개는 로그 눈금에 나타나지 않습니다.');
+                if (pos.length < all.length) msgs.push('전류가 0 인 점 ' + (all.length - pos.length) + '개는 로그 눈금에 나타나지 않음.');
             }
         } else if (mode === 'manual') {
             const mn = num(state.ivYmin), mx = num(state.ivYmax);
             if (mn != null && mx != null && mn < mx) {
                 ymin = mn; ymax = mx;
                 const out = all.filter(p => p.i < mn || p.i > mx).length;
-                if (out) msgs.push('정한 범위 밖에 있는 점 ' + out + '개는 보이지 않습니다.');
-            } else msgs.push('최소 < 최대가 되도록 두 값을 넣으세요. 지금은 자동 눈금으로 보여 줍니다.');
+                if (out) msgs.push('정한 범위 밖에 있는 점 ' + out + '개는 보이지 않음.');
+            } else msgs.push('최소 < 최대가 되도록 두 값을 넣기. 지금은 자동 눈금으로 보여 줌.');
         }
         const o = {
             xmin: vmin, xmax: vmax + 0.05 * (vmax - vmin + 0.1), ymin, ymax, yticks, yfmt,
@@ -692,13 +692,13 @@
         }
         try {
             await navigator.clipboard.writeText(lines.join('\n'));
-            $('copy-status').textContent = '복사했습니다. 시트에서 A1 을 선택하고 붙여넣기(Ctrl+V) 하세요.';
+            $('copy-status').textContent = '복사함. 시트에서 A1 을 선택하고 붙여넣기(Ctrl+V) 하기.';
         } catch (e) {
-            $('copy-status').textContent = '복사하지 못했습니다. CSV 다운로드를 이용하세요.';
+            $('copy-status').textContent = '복사하지 못함. CSV 다운로드를 이용하기.';
         }
     });
     $('btn-clear-all').addEventListener('click', () => {
-        if (!confirm('모든 LED 의 측정값을 지울까요? (LED 목록과 파장은 남습니다)')) return;
+        if (!confirm('모든 LED 의 측정값을 지울까? (LED 목록과 파장은 남음)')) return;
         state.leds.forEach(l => { l.iv = []; l.glow = []; l.ext = {}; });
         save(); renderAll();
     });
@@ -741,10 +741,10 @@
         const notes = [];
         if (cur.res && glow.res) {
             const better = Math.abs(cur.res.errorPct) <= Math.abs(glow.res.errorPct) ? '전류 기준' : '빛 기준';
-            notes.push('두 기준 중 기준값에 더 가까운 것: <b>' + better + '</b>. 표 1 의 V₀ 와 \'비교\' 칸을 색깔별로 비교해 보세요. 어느 색에서 차이가 큰가요?');
+            notes.push('두 기준 중 기준값에 더 가까운 것: <b>' + better + '</b>. 표 1 의 V₀ 와 \'비교\' 칸을 색깔별로 비교해 보기. 어느 색에서 차이가 큰가?');
         }
-        if (cur.res) notes.push('기준값 h = 6.626 × 10⁻³⁴ J·s. 이론대로라면 절편은 0 V 입니다. 우리 결과의 절편은 ' + cur.res.fit.intercept.toFixed(2) + ' V 입니다.');
-        else notes.push('5. 데이터 수집에서 LED 2개 이상(3개 이상 추천)을 측정하면 결과가 여기에 요약됩니다.');
+        if (cur.res) notes.push('기준값 h = 6.626 × 10⁻³⁴ J·s. 이론대로라면 절편은 0 V 임. 우리 결과의 절편은 ' + cur.res.fit.intercept.toFixed(2) + ' V 임.');
+        else notes.push('5. 데이터 수집에서 LED 2개 이상(3개 이상 추천)을 측정하면 결과가 여기에 요약됨.');
         html += '<p class="note">' + notes.join('<br>') + '</p>';
         $('concl-sum').innerHTML = html;
     }
@@ -810,7 +810,7 @@
                     });
                     const res = PCL.applyEntries(state.leds, r.entries.map(en => Object.assign(en, { src: 'f:' + f.name, label: '파일 ' + f.name })), newLedId);
                     changed = changed || res.changed;
-                    msgs.push('✅ ' + esc(f.name) + ': 측정값 ' + res.points + '개를 합쳤습니다' + (res.newLeds ? ' (새 LED ' + res.newLeds + '개)' : '') + '.');
+                    msgs.push('✅ ' + esc(f.name) + ': 측정값 ' + res.points + '개를 합침' + (res.newLeds ? ' (새 LED ' + res.newLeds + '개)' : '') + '.');
                 }
                 if (changed) { save(); renderAll(); }
                 return { html: msgs.join('<br>'), error: msgs.some(m => m.startsWith('⚠')) };
@@ -821,7 +821,7 @@
     }
     $('btn-send2').addEventListener('click', () => {
         if (!share) return;
-        if (!PCF.isGroupCode(share.group())) { $('send2-status').textContent = '먼저 5. 데이터 수집 아래쪽 \'👥 조 공유\'에서 조 코드를 정하세요.'; return; }
+        if (!PCF.isGroupCode(share.group())) { $('send2-status').textContent = '먼저 5. 데이터 수집 아래쪽 \'👥 조 공유\'에서 조 코드를 정하기.'; return; }
         share.send('#send2-status');
     });
 

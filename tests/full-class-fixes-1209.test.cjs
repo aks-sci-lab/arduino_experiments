@@ -13,7 +13,7 @@ test('전자기 유도: 저장할 때 브라우저 입력 창(prompt)을 띄우�
 test('자유낙하 폰 카드: 기기 이름을 태블릿·노트북에 맞게, 받은 뒤에는 기다리는 중을 바꿈', () => {
     const s = R('js/class-share.js');
     assert.match(s, /function devWord\(\)/);
-    assert.doesNotMatch(s, /📤 보내면 몇 초 안에 이 노트북에 들어와요/);
+    assert.doesNotMatch(s, /📤 보내면 몇 초 안에 이 노트북에 들어옴/);
     assert.match(s, /폰에서 받은 측정/);
 });
 test('로켓 처음·지금 비교: 정의 글 앞 낱말을 두 번 쓰지 않음', () => {

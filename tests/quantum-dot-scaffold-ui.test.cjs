@@ -66,7 +66,7 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
 
         // ⑦ 1 목적: 현상 그림 + 물음이 먼저, 목적 글은 접힘, '우리 생각' 칸 (틀: 그림 블록 옆 · 좁은 화면에서는 바로 아래의 물음 칸 블록)
         assert.equal(await P.isVisible('.qd-look svg'), true);
-        assert.match(await P.textContent('.qd-look .qd-ask'), /무엇이 다른가요\? 왜 그럴까요\?/);
+        assert.match(await P.textContent('.qd-look .qd-ask'), /무엇이 다른가\? 왜 그럴까\?/);
         assert.equal(await P.$eval('details.qd-purpose-more', d => d.open), false, '목적 글은 접힘(답이 먼저 안 보이게)');
         assert.equal(await P.isVisible('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea'), true);
         assert.match(await P.textContent('[data-step="purpose"] .rai-inline[data-sec="problem"]'), /우리 생각/);
@@ -85,7 +85,7 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
         await P.fill(vc + ' input[data-vc="val2"]', '180초');
         assert.match(await P.textContent(vc + ' [data-vc-q]'), /가열 시간을 60초 → 180초 로 바꾸면/);
         await P.check(vc + ' input[data-vc="predict"][value="up"]');
-        await P.fill(vc + ' input[data-vc="reason"]', '알갱이가 커지면 띠 틈이 작아져서');
+        await P.fill(vc + ' input[data-vc="reason"]', '알갱이가 커지면 띠 간격이 작아져서');
         await P.fill(vc + ' input[data-vc="extra"]', '같은 컵');
         const design = await P.evaluate(() => ReportAI.current.state().sections.design);
         assert.match(design, /^\[바꿀 것\] 가열 시간\n\[바꿀 값\] 60초 → 180초\n\[재는 것\] .+\n\[같게 둘 것\] 재료 비율 \(요소\/구연산\), 물의 양, 희석, 비춘 빛\n\[더 같게 둘 것\] 같은 컵\n\[예상\] 길어진다 \(빨강 쪽으로\)\n\[까닭\] 알갱이가/);
@@ -97,7 +97,7 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
         assert.match(await P.textContent('#var-now'), /바꿀 것: 가열 시간/);
         const warn = '.tab-panel[data-tab="sample"] [data-var-warn]';
         await P.waitForSelector(warn + ':visible');
-        assert.match(await P.textContent(warn), /두 가지가 함께 바뀌었어요.*희석.*그대로 둘까요\?/s);
+        assert.match(await P.textContent(warn), /두 가지가 함께 바뀜.*희석.*그대로 둘까\?/s);
         assert.doesNotMatch(await P.textContent(warn), /가열 시간<\/b>도/);
         assert.deepEqual(await small(P, warn + ' button'), []);
         await P.click(warn + ' [data-var-fix]');
@@ -107,7 +107,7 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
         await P.selectOption('#in-light', '395 nm');
         await P.waitForSelector(warn + ':visible');
         await P.click(warn + ' [data-var-ok]');
-        assert.equal(await P.isVisible(warn), false, '그대로 둘게요');
+        assert.equal(await P.isVisible(warn), false, '그대로 둠');
         // 막지 않음: 그대로 저장됨
         await P.click('#qdTabs button[data-tab="save"]');
         assert.equal(await P.isDisabled('#btn-save'), false);
@@ -115,23 +115,23 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
         assert.match(await P.textContent('#save-msg'), /시료 2 저장/);
 
         // 빛을 함께 바꾼 채 저장 → ⚠ 두 가지가 바뀐 시료, 기본은 맞춤에서 뺌
-        assert.match(await P.textContent('#mine-mix'), /두 가지가 바뀌었어요 · 비춘 빛도/, '카드 줄 아래 고르는 칸');
+        assert.match(await P.textContent('#mine-mix'), /두 가지가 바뀜 · 비춘 빛도/, '카드 줄 아래 고르는 칸');
         assert.match(await P.textContent('#mine-list .kit-run >> nth=1'), /시료 2 · 180초 · 1:1[\s\S]*≈\d+ nm[\s\S]*⚠ 두 가지가 바뀜/, '시료 카드에도 표시');
         await P.click('nav.steps button[data-step="result"]');
         const cmp6 = '.step-panel[data-step="result"] [data-rai-compare="design"]';
         await P.waitForSelector(cmp6 + ' .rai-cmp-grid');
         assert.match(await P.textContent('#tbody'), /⚠ 두 가지가 바뀜 \(비춘 빛\) · 맞춤에서 뺌/);
         assert.doesNotMatch(await P.textContent('#tbody tr:first-child'), /⚠/, '한 가지만 바꾼(첫) 시료는 그대로');
-        assert.match(await P.textContent(cmp6), /2개 이상 있어야[\s\S]*시료 1개는 두 가지가 바뀌어 뺐어요/);
-        assert.match(await P.textContent('#xy-fit'), /직선에서 뺐어요 \(속 빈 점\)/);
+        assert.match(await P.textContent(cmp6), /2개 이상 있어야[\s\S]*시료 1개는 두 가지가 바뀌어 뺌/);
+        assert.match(await P.textContent('#xy-fit'), /직선에서 뺌 \(속 빈 점\)/);
         // ④ '넣기' 를 고르면 직선·예상 ↔ 결과가 바뀜 (60초 470 nm → 180초 ≈ 530 nm = 길어짐)
         await P.check('#mix-box [data-mix-no="2"] input[value="in"]');
         await P.fill('#mix-box [data-mix-no="2"] [data-mix-why]', '빛은 파장에 영향이 작을 것 같아서');
         await P.press('#mix-box [data-mix-no="2"] [data-mix-why]', 'Tab');
-        assert.match(await P.textContent('#xy-fit'), /최소제곱 직선[\s\S]*점 2개[\s\S]*넣었어요/);
+        assert.match(await P.textContent('#xy-fit'), /최소제곱 직선[\s\S]*점 2개[\s\S]*넣음/);
         const c6 = await P.textContent(cmp6);
         assert.match(c6, /내 예상.*가열 시간을 60초 → 180초 로 바꾸면.*길어진다/s);
-        assert.match(c6, /결과.*봉우리 파장이 길어졌어요.*\+\d+ nm.*두 가지가 바뀌었지만 넣었어요/s);
+        assert.match(c6, /결과.*봉우리 파장이 길어짐.*\+\d+ nm.*두 가지가 바뀌었지만 넣음/s);
         assert.match(c6, /예상과 같은 방향/);
 
         // ① 7 결론: 분석 질문 칸 없음, 내 예상 ↔ 결과, 물음은 보고서 항목 위, 예전 글은 보고서로 옮김 + 접기
@@ -142,10 +142,10 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
         assert.match(await P.textContent('.qd-hand'), /이 기기에 저장/, '수업 없이: 이 기기 저장·인쇄');
         await P.click('#rai-tabs button[data-tab="analysis"]');
         assert.match(await P.textContent('#rai-q-analysis'), /6-2 그래프의 기울기/);
-        assert.match(await P.textContent('#rai-q-analysis'), /두 가지가 바뀐 시료\(⚠\)를 어떻게 다뤘나요/, '그런 시료가 있을 때만');
+        assert.match(await P.textContent('#rai-q-analysis'), /두 가지가 바뀐 시료\(⚠\)를 어떻게 다뤘나/, '그런 시료가 있을 때만');
         await P.click('#rai-tabs button[data-tab="conclusion"]');
         assert.match(await P.textContent('#rai-q-conclusion'), /스토크스 이동/);
-        assert.match(await P.textContent('#rai-q-conclusion'), /내 예상과 결과가 같았나요/);
+        assert.match(await P.textContent('#rai-q-conclusion'), /내 예상과 결과가 같았나/);
         assert.match(await P.inputValue('#rai-t-analysis'), /\(예전 분석 질문 · 가열 시간 ↔ 봉우리 파장\) 기울기가 양수라 길어졌다/);
         assert.match(await P.inputValue('#rai-t-conclusion'), /에너지 차이는 약 0\.7 eV/);
         assert.equal(await P.isVisible('#old-notes'), true);

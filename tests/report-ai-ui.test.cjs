@@ -37,7 +37,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         const system = prov === 'gemini' ? body.systemInstruction.parts[0].text : prov === 'claude' ? body.system : body.messages[0].content;
         const user = prov === 'gemini' ? body.contents[0].parts[0].text : prov === 'claude' ? body.messages[0].content : body.messages[1].content;
         aiCalls.push({ prov, body, headers: h, system, user, test: /한 단어/.test(system) });
-        const text = /준비/.test(user) && /한 단어/.test(system) ? '준비' : '가짜 답 ' + (++answerN) + ': 어느 값이 근거인가요?';
+        const text = /준비/.test(user) && /한 단어/.test(system) ? '준비' : '가짜 답 ' + (++answerN) + ': 어느 값이 근거인가?';
         if (prov === 'gemini') return json(200, { candidates: [{ content: { parts: [{ text }] } }] });
         if (prov === 'claude') return json(200, { content: [{ type: 'text', text }] });
         return json(200, { choices: [{ message: { role: 'assistant', content: text } }] });
@@ -66,7 +66,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         assert.match(await T.textContent('#preview'), /AI 질문 조마다 2번/);
         await T.click('#btnCreate');
         await T.waitForSelector('#classOut:not([hidden])');
-        await T.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); const r = document.getElementById('btnToRun'); if (r && r.offsetParent) { const m = /class=([a-z0-9]{24})/.exec(location.hash); location.hash = '#class=' + m[1] + '&view=run'; } }); await T.click('#btnStageAll'); await T.waitForFunction(() => /모든 단계를 열었어요/.test(document.getElementById('stageMsg').textContent));
+        await T.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); const r = document.getElementById('btnToRun'); if (r && r.offsetParent) { const m = /class=([a-z0-9]{24})/.exec(location.hash); location.hash = '#class=' + m[1] + '&view=run'; } }); await T.click('#btnStageAll'); await T.waitForFunction(() => /모든 단계를 엶/.test(document.getElementById('stageMsg').textContent));
         const link = await T.getAttribute('#outLink', 'href');
         const space = /[?&]s=(c[a-z0-9]{23})/.exec(link)[1];
         assert.equal(app.db.docs.get('labClasses/' + space).aiLimit, 2);
@@ -79,11 +79,11 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
             await T.fill('#aiKey', 'wrong-key');
             await T.click('#aiTest');
             await T.waitForFunction(() => /⚠️/.test(document.getElementById('aiTestMsg').textContent));
-            assert.match(await T.textContent('#aiTestMsg'), /API 키가 틀렸/, p + ' 틀린 키');
+            assert.match(await T.textContent('#aiTestMsg'), /API 키가 틀렸음/, p + ' 틀린 키');
             await T.fill('#aiKey', KEYS[p]);
             await T.click('#aiTest');
             await T.waitForFunction(() => /✅/.test(document.getElementById('aiTestMsg').textContent), null, { timeout: 10000 });
-            assert.match(await T.textContent('#aiTestMsg'), /키가 맞아요/, p);
+            assert.match(await T.textContent('#aiTestMsg'), /키가 맞음/, p);
         }
         assert.ok(aiCalls.some(c => c.prov === 'claude' && c.headers['anthropic-dangerous-direct-browser-access'] === 'true'));
         // 키는 기본으로 이 탭에만 (localStorage 에 없음)
@@ -100,9 +100,9 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         await S.waitForSelector('#cs-cjoined:not([hidden])');
         await S.click('nav.steps button[data-step="conclusion"]');
         await S.waitForSelector('#report-ai .rai-card');
-        assert.match(await S.textContent('#report-ai'), /AI 사용 기록은 평가에 반영됩니다/);
-        assert.match(await S.textContent('#report-ai'), /개인정보는 넣지 마세요/);
-        await S.waitForFunction(() => /선생님 화면이 켜져 있어요/.test(document.getElementById('rai-status').textContent), null, { timeout: 15000 });
+        assert.match(await S.textContent('#report-ai'), /AI 사용 기록은 평가에 반영됨/);
+        assert.match(await S.textContent('#report-ai'), /개인정보는 넣지 않기/);
+        await S.waitForFunction(() => /선생님 화면이 켜져 있음/.test(document.getElementById('rai-status').textContent), null, { timeout: 15000 });
         // 프롬프트가 비면 단추 꺼짐
         await S.click('.rai-tabs button[data-tab="theory"]');   // 첫 탭은 1. 목적 '우리 생각'
         await S.fill('#rai-t-theory', '말루스 법칙은 I = I0 cos²θ 이다.');
@@ -121,11 +121,11 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         // 검증·수정 메모
         await S.fill('#rai-l-theory textarea[data-vid]', '교과서 2단원으로 확인함');
         await S.click('#rai-l-theory button[data-verify]');
-        await S.waitForFunction(() => /저장했어요/.test(document.querySelector('#rai-l-theory [data-vmsg]').textContent));
+        await S.waitForFunction(() => /저장함/.test(document.querySelector('#rai-l-theory [data-vmsg]').textContent));
 
         // ---- 교사 화면 꺼짐 → 학생 안내, 다시 켜면 답 ----
         await T.uncheck('#aiOn');
-        await S.waitForFunction(() => /선생님 화면이 켜져 있어야 AI 답이 와요/.test(document.getElementById('rai-status').textContent), null, { timeout: 15000 });
+        await S.waitForFunction(() => /선생님 화면이 켜져 있어야 AI 답이 옴/.test(document.getElementById('rai-status').textContent), null, { timeout: 15000 });
         await S.click('.rai-tabs button[data-tab="conclusion"]');
         await S.fill('#rai-t-conclusion', '오차 원인은 주변 빛이다.');
         await S.fill('#rai-p-conclusion', '내가 쓴 오차 원인이 데이터와 맞는지 검토해 줘');
@@ -136,7 +136,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         // ---- 한도(2) 넘음 ----
         // 2026-12-09 전체 기능 가상 수업: 한도를 다 쓰면 보내기 전에 단추가 꺼지고 띠에 알림 (예전에는 보낸 뒤에야 막힘). 서버 쪽 막기는 report-ai-rules 시험
         await S.fill('#rai-p-conclusion', '한 번 더 봐 줘');
-        await S.waitForFunction(() => document.querySelector('[data-askbtn="conclusion"]').disabled && /다 썼어요/.test(document.getElementById('rai-status').textContent), null, { timeout: 20000 });
+        await S.waitForFunction(() => document.querySelector('[data-askbtn="conclusion"]').disabled && /다 씀/.test(document.getElementById('rai-status').textContent), null, { timeout: 20000 });
         assert.match(await S.textContent('[data-askbtn="conclusion"]'), /AI 질문 다 씀/);
         assert.equal(aiCalls.filter(c => !c.test).length, 2, '한도를 넘은 질문은 AI 를 부르지 않음');
 
@@ -146,10 +146,10 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         await S.click('.rai-tabs button[data-tab="submit"]');
         await S.waitForFunction(() => /선생님께 저장됨/.test(document.getElementById('rai-save').textContent), null, { timeout: 15000 });
         await S.click('#rai-submit');
-        await S.waitForFunction(() => /최종 제출했어요/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
+        await S.waitForFunction(() => /최종 제출함/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
         assert.equal(await S.evaluate(() => document.getElementById('rai-t-conclusion').readOnly), true);
         const printed = await S.evaluate(() => ReportAI.current.printHtml());
-        assert.match(printed, /오차 원인은 주변 빛이다/); assert.match(printed, /교과서 2단원으로 확인함/); assert.match(printed, /AI 사용 기록은 평가에 반영됩니다/);
+        assert.match(printed, /오차 원인은 주변 빛이다/); assert.match(printed, /교과서 2단원으로 확인함/); assert.match(printed, /AI 사용 기록은 평가에 반영됨/);
 
         // ---- 교사: 조별 보기 · CSV ----
         await T.click('#aiViewRefresh');
@@ -237,7 +237,7 @@ test('보고서 AI: 가짜 조 코드·수업 전체 상한·한 기기가 조�
         await T.click('#btnLogin'); await T.waitForSelector('#btnSettings:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.evaluate(() => window.ctMake.open());
         // 수업 하나: 조 2개, 조마다 한도 1 → 수업 전체 상한 2
         await T.fill('#inBan', '3'); await T.fill('#inN', '4'); await T.fill('#inSize', '2'); await T.fill('#inAiLimit', '1');
-        await T.selectOption('#inExp', 'malus'); await T.click('#btnCreate'); await T.waitForSelector('#classOut:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); const r = document.getElementById('btnToRun'); if (r && r.offsetParent) { const m = /class=([a-z0-9]{24})/.exec(location.hash); location.hash = '#class=' + m[1] + '&view=run'; } }); await T.click('#btnStageAll'); await T.waitForFunction(() => /모든 단계를 열었어요/.test(document.getElementById('stageMsg').textContent));
+        await T.selectOption('#inExp', 'malus'); await T.click('#btnCreate'); await T.waitForSelector('#classOut:not([hidden])'); await T.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); const r = document.getElementById('btnToRun'); if (r && r.offsetParent) { const m = /class=([a-z0-9]{24})/.exec(location.hash); location.hash = '#class=' + m[1] + '&view=run'; } }); await T.click('#btnStageAll'); await T.waitForFunction(() => /모든 단계를 엶/.test(document.getElementById('stageMsg').textContent));
         const cls = Object.entries(app.db.dump('labClasses/')).find(([p]) => p.split('/').length === 2)[1];
         const sp = Object.keys(app.db.dump('labClasses/')).find(p => p.split('/').length === 2).split('/')[1];
         const [g1, g2] = cls.groups.map(g => g.code), four = g1.split('-')[2];
@@ -283,7 +283,7 @@ test('보고서 AI: 가짜 조 코드·수업 전체 상한·한 기기가 조�
         assert.equal(await T.getAttribute('#aiModel', 'type'), 'text', '모델은 직접 쓸 수 있는 글칸');
         await T.click('#aiTest');
         await T.waitForFunction(() => /⚠️/.test(document.getElementById('aiTestMsg').textContent));
-        assert.match(await T.textContent('#aiTestMsg'), /모델 이름을 확인하세요/);
+        assert.match(await T.textContent('#aiTestMsg'), /모델 이름을 확인하기/);
         await T.fill('#aiModel', 'claude-haiku-5-5');
         assert.equal(await T.inputValue('#aiModel'), 'claude-haiku-5-5');
         assert.deepEqual(errors, []);

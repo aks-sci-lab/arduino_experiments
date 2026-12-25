@@ -232,9 +232,9 @@
         const fr = (frames || []).filter(f => f && Number.isFinite(f.t)).sort((a, b) => a.t - b.t);
         const withFace = fr.filter(f => roiRgb(f, 'all'));
         const win = opts.win || WIN;
-        if (withFace.length < 10) return { ok: false, error: '얼굴 색 자료가 거의 없어요' };
+        if (withFace.length < 10) return { ok: false, error: '얼굴 색 자료가 거의 없음' };
         const t0 = withFace[0].t, t1 = withFace[withFace.length - 1].t, dur = t1 - t0;
-        if (dur < win + 1) return { ok: false, error: '측정이 너무 짧아요 (' + (win + 1) + '초 이상 필요, 지금 ' + dur.toFixed(1) + '초)' };
+        if (dur < win + 1) return { ok: false, error: '측정이 너무 짧음 (' + (win + 1) + '초 이상 필요, 지금 ' + dur.toFixed(1) + '초)' };
         const fps = (withFace.length - 1) / dur;
         const series = {}, signal = {};
         const rois = ['all'].concat(ROIS);
@@ -375,14 +375,14 @@
     function choosePath(cap) {
         cap = cap || {};
         const why = [];
-        if (cap.dual === 'ok') return { path: 'dual', why: ['같은 폰에서 앞·뒤 카메라를 함께 열 수 있어요'] };
+        if (cap.dual === 'ok') return { path: 'dual', why: ['같은 폰에서 앞·뒤 카메라를 함께 열 수 있음'] };
         if (cap.dual === 'fail') why.push('같은 폰 동시 열기 실패: ' + (cap.dualError || '이유 모름'));
-        else why.push('같은 폰 동시 열기는 아직 시험하지 않았어요');
-        if (cap.server) return { path: 'phone2', why: why.concat(['사이트 저장소가 있어 두 번째 폰으로 손가락을 잴 수 있어요']) };
-        why.push('사이트 저장소가 없어 두 번째 폰을 이을 수 없어요');
-        if (cap.bluetooth) return { path: 'ble', why: why.concat(['이 브라우저는 블루투스 심박계를 쓸 수 있어요']) };
-        why.push('이 브라우저는 블루투스(Web Bluetooth)를 쓸 수 없어요');
-        return { path: 'wrist', why: why.concat(['손목 맥박을 15초씩 4번 세어 넣어요']) };
+        else why.push('같은 폰 동시 열기는 아직 시험하지 않음');
+        if (cap.server) return { path: 'phone2', why: why.concat(['사이트 저장소가 있어 두 번째 폰으로 손가락을 잴 수 있음']) };
+        why.push('사이트 저장소가 없어 두 번째 폰을 이을 수 없음');
+        if (cap.bluetooth) return { path: 'ble', why: why.concat(['이 브라우저는 블루투스 심박계를 쓸 수 있음']) };
+        why.push('이 브라우저는 블루투스(Web Bluetooth)를 쓸 수 없음');
+        return { path: 'wrist', why: why.concat(['손목 맥박을 15초씩 4번 세어 넣기']) };
     }
 
     // ---------- 시계 맞추기 (서버 왕복) ----------
@@ -472,13 +472,13 @@
             else if (c[0] === 'hr') s.truth.points.push({ t: n(c[1]), bpm: n(c[2]) });
             else if (c[0] === 'wrist') s.truth.counts.push({ t0: n(c[1]), t1: n(c[2]), count: n(c[3]) });
         });
-        if (!s.frames.length) return { error: '얼굴 프레임(face 줄)을 찾지 못했어요' };
+        if (!s.frames.length) return { error: '얼굴 프레임(face 줄)을 찾지 못함' };
         return s;
     }
     function parseJson(text) {
         let o;
-        try { o = JSON.parse(String(text || '')); } catch (e) { return { error: 'JSON 을 읽지 못했어요' }; }
-        if (!o || o.kind !== 'face-hr' || !Array.isArray(o.frames)) return { error: '얼굴 심박 개발 페이지에서 내보낸 파일이 아니에요' };
+        try { o = JSON.parse(String(text || '')); } catch (e) { return { error: 'JSON 을 읽지 못함' }; }
+        if (!o || o.kind !== 'face-hr' || !Array.isArray(o.frames)) return { error: '얼굴 심박 개발 페이지에서 내보낸 파일이 아님' };
         o.truth = Object.assign({ source: '', finger: [], points: [], counts: [] }, o.truth || {});
         return o;
     }

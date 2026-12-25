@@ -44,19 +44,19 @@
     // learn: 학습 모드 값, fast: 빠른 모드 값
     const SETTINGS = [
         { key: 'autoAdvance', label: '다음 각도 자동 진행', learn: false, fast: true,
-          desc: '같은 각도를 계획한 횟수만큼 재면 계획의 다음 각도로 넘어갑니다. 끄면 학생이 각도를 직접 고릅니다.' },
+          desc: '같은 각도를 계획한 횟수만큼 재면 계획의 다음 각도로 넘어감. 끄면 학생이 각도를 직접 고름.' },
         { key: 'track', label: '빛 위치 자동 추적', learn: true, fast: true,
-          desc: '측정 직전에 초록 사각형을 화면 속 빛 번짐 중심으로 옮깁니다. 학습과 관계없는 떨림만 줄여 주므로 학습 모드에서도 켭니다. 단, 편광판이나 폰이 돌아간 것(각도 변화)은 보정하지 못합니다.' },
+          desc: '측정 직전에 초록 사각형을 화면 속 빛 번짐 중심으로 옮김. 학습과 관계없는 떨림만 줄여 주므로 학습 모드에서도 켬. 단, 편광판이나 폰이 돌아간 것(각도 변화)은 보정하지 못함.' },
         { key: 'delay', label: '측정 전 대기 (초)', type: 'number', learn: 2, fast: 2,
-          desc: '버튼을 누른 손 떨림이 가라앉을 때까지 기다립니다.' },
+          desc: '버튼을 누른 손 떨림이 가라앉을 때까지 기다림.' },
         { key: 'autoExclude', label: '의심 값 자동 결측', learn: false, fast: true,
-          desc: '판단 기준에 걸린 값을 자동으로 결측 처리합니다. 끄면 ⚠ 의심 표시만 하고, 뺄지는 학생이 결정합니다.' },
+          desc: '판단 기준에 걸린 값을 자동으로 결측 처리함. 끄면 ⚠ 의심 표시만 하고, 뺄지는 학생이 결정함.' },
         { key: 'requireReason', label: '결측 처리할 때 사유 입력 필수', learn: true, fast: false,
-          desc: '값을 뺄 때 이유를 적어야 합니다. 이유는 실험 기록과 내보내기에 남습니다.' },
+          desc: '값을 뺄 때 이유를 적어야 함. 이유는 실험 기록과 내보내기에 남음.' },
         { key: 'normGate', label: '정규화 전에 생각해 보기 질문', learn: true, fast: false,
-          desc: '정규화 결과를 보기 전에 "회차를 어떻게 공정하게 비교할까?"에 대한 생각을 먼저 적게 합니다.' },
+          desc: '정규화 결과를 보기 전에 "회차를 어떻게 공정하게 비교할까?"에 대한 생각을 먼저 적게 함.' },
         { key: 'showVerdict', label: '판정 문구 표시', learn: false, fast: true,
-          desc: '"말루스 법칙과 잘 일치합니다" 같은 판정을 보여 줍니다. 결론을 학생 대신 내리므로 학습 모드에서는 끕니다.' }
+          desc: '"말루스 법칙과 잘 일치함" 같은 판정을 보여 줌. 결론을 학생 대신 내리므로 학습 모드에서는 끔.' }
     ];
     const settings = {};
     function applyPreset(mode) { SETTINGS.forEach(d => { settings[d.key] = d[mode]; }); }
@@ -135,7 +135,7 @@
 
     async function startCamera() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            showMsg('이 브라우저/주소에서는 카메라를 쓸 수 없습니다. https 주소로 접속했는지 확인하세요. (사진 불러오기는 사용 가능)');
+            showMsg('이 브라우저/주소에서는 카메라를 쓸 수 없음. https 주소로 접속했는지 확인하기. (사진 불러오기는 사용 가능)');
             return;
         }
         try {
@@ -155,7 +155,7 @@
             $('btn-cam').textContent = '📷 카메라 다시 켜기';
             refreshButtons();
         } catch (e) {
-            showMsg('카메라를 켤 수 없습니다: ' + (e && e.message ? e.message : e) + ' — 권한을 허용했는지, https 주소인지 확인하세요.');
+            showMsg('카메라를 켤 수 없음: ' + (e && e.message ? e.message : e) + ' — 권한을 허용했는지, https 주소인지 확인하기.');
         }
     }
 
@@ -177,13 +177,13 @@
             sl.oninput = async () => {
                 upd();
                 try { await state.track.applyConstraints({ advanced: [{ exposureMode: 'manual', [key]: parseFloat(sl.value) }] }); }
-                catch (e) { showMsg('노출 설정을 적용하지 못했습니다: ' + e.message); }
+                catch (e) { showMsg('노출 설정을 적용하지 못함: ' + e.message); }
             };
         };
         bind('row-exp', 'sl-exp', 'txt-exp', c.exposureTime, s.exposureTime, v => (v / 10).toFixed(1) + ' ms', 'exposureTime');
         bind('row-iso', 'sl-iso', 'txt-iso', c.iso, s.iso, v => String(Math.round(v)), 'iso');
         if (!canLock) {
-            showMsg('이 기기/브라우저는 웹에서 노출 고정을 지원하지 않습니다. 기본 카메라 앱에서 노출을 고정(AE/AF 잠금 또는 프로 모드)해 각도별로 사진을 찍은 뒤 "사진 불러오기"로 측정하세요.');
+            showMsg('이 기기/브라우저는 웹에서 노출 고정을 지원하지 않음. 기본 카메라 앱에서 노출을 고정(AE/AF 잠금 또는 프로 모드)해 각도별로 사진을 찍은 뒤 "사진 불러오기"로 측정하기.');
         }
     }
 
@@ -232,7 +232,7 @@
             if (c.focusDistance && fd !== undefined) full.focusDistance = fd;
             parts.push({ name: '초점', full, mode: { focusMode: 'manual' } });
         }
-        if (!parts.length) { showMsg('이 기기/브라우저는 웹에서 노출 고정을 지원하지 않습니다. 기본 카메라 앱에서 노출을 고정해 사진을 찍은 뒤 "사진 불러오기"로 측정하세요.'); return; }
+        if (!parts.length) { showMsg('이 기기/브라우저는 웹에서 노출 고정을 지원하지 않음. 기본 카메라 앱에서 노출을 고정해 사진을 찍은 뒤 "사진 불러오기"로 측정하기.'); return; }
         const done = [], failed = [];
         for (const p of parts) {
             const r = await tryLock(p.full, p.mode);
@@ -244,9 +244,9 @@
         if (n.whiteBalanceMode) bits.push('화이트밸런스: ' + n.whiteBalanceMode);
         if (n.focusMode) bits.push('초점: ' + n.focusMode);
         const exposureOk = done.includes('노출');
-        if (!failed.length) showMsg('고정 적용됨 — ' + (bits.join(', ') || '설정 완료') + '. 값이 "manual"이 아니면 기기가 일부 고정을 지원하지 않는 것입니다.', true);
-        else if (exposureOk) showMsg('노출은 고정했어요 (' + bits.join(', ') + '). 이 기기에서 안 된 것: ' + failed.join(', ') + ' — 밝기 측정에는 노출 고정이 가장 중요해서 그대로 측정해도 돼요.', true);
-        else showMsg('노출 고정 실패: ' + failed.join(', ') + ' — 기본 카메라 앱에서 노출을 고정(AE 잠금·프로 모드)해 사진을 찍은 뒤 "사진 불러오기"로 측정하세요.');
+        if (!failed.length) showMsg('고정 적용됨 — ' + (bits.join(', ') || '설정 완료') + '. 값이 "manual"이 아니면 기기가 일부 고정을 지원하지 않는 것임.', true);
+        else if (exposureOk) showMsg('노출은 고정함 (' + bits.join(', ') + '). 이 기기에서 안 된 것: ' + failed.join(', ') + ' — 밝기 측정에는 노출 고정이 가장 중요해서 그대로 측정해도 됨.', true);
+        else showMsg('노출 고정 실패: ' + failed.join(', ') + ' — 기본 카메라 앱에서 노출을 고정(AE 잠금·프로 모드)해 사진을 찍은 뒤 "사진 불러오기"로 측정하기.');
     }
 
     function loadPhoto(file) {
@@ -259,7 +259,7 @@
             refreshButtons();
             showMsg('');
         };
-        img.onerror = () => showMsg('사진을 열 수 없습니다.');
+        img.onerror = () => showMsg('사진을 열 수 없음.');
         img.src = URL.createObjectURL(file);
     }
 
@@ -460,7 +460,7 @@
     async function settle() {
         const sec = Math.max(0, Math.min(10, parseFloat(settings.delay) || 0));
         for (let t = Math.ceil(sec); t > 0; t--) {
-            $('rec-status').textContent = '✋ 폰에서 손을 떼세요… ' + t;
+            $('rec-status').textContent = '✋ 폰에서 손을 떼기… ' + t;
             await sleep(Math.min(1000, sec * 1000 - (Math.ceil(sec) - t) * 1000));
         }
     }
@@ -483,7 +483,7 @@
     async function recordPoint() {
         if (state.busy || !srcEl()) return;
         const theta = parseFloat($('angle').value);
-        if (!isFinite(theta)) { $('rec-status').textContent = '각도를 입력하세요.'; return; }
+        if (!isFinite(theta)) { $('rec-status').textContent = '각도를 입력하기.'; return; }
         state.busy = true; refreshButtons();
         await settle();
         let note = '';
@@ -508,10 +508,10 @@
             else note += ' · ⚠ 의심 (' + why.join(', ') + ')';
         }
         $('move-warn').hidden = !moved;
-        $('move-warn').innerHTML = moved ? '⚠️ 이번 회차 첫 측정 때보다 빛 위치가 많이 옮겨졌습니다. 폰이나 스크린이 움직였다면 다시 맞춘 뒤 <b>새 회차</b>를 시작하세요.' : '';
+        $('move-warn').innerHTML = moved ? '⚠️ 이번 회차 첫 측정 때보다 빛 위치가 많이 옮겨짐. 폰이나 스크린이 움직였다면 다시 맞춘 뒤 <b>새 회차</b>를 시작하기.' : '';
         const pl = plan();
         const next = M.nextPlannedAngle(M.planProgress(pl.angles, state.points, state.run), pl.repeats, theta);
-        if (next == null) note += ' · 계획한 측정을 모두 마쳤습니다';
+        if (next == null) note += ' · 계획한 측정을 모두 마침';
         else if (settings.autoAdvance) $('angle').value = next;
         else if (next !== theta) note += ' · 다음 계획 각도: ' + next + '°';
         $('rec-status').textContent = theta + '° 기록 완료' + (r.sat > 0.01 ? ' (⚠ 포화)' : '') + note;
@@ -552,7 +552,7 @@
         $('move-warn').hidden = true;
         const pl = plan();
         $('angle').value = pl.angles.length ? pl.angles[0] : 0;
-        $('rec-status').textContent = state.run + '회차를 시작합니다. 카메라·스크린 정렬을 다시 확인하세요.';
+        $('rec-status').textContent = state.run + '회차를 시작함. 카메라·스크린 정렬을 다시 확인하기.';
         save(); render(); savedRun();
     }
 
@@ -562,7 +562,7 @@
         if (i < 0) return;
         state.points.splice(i, 1);
         save(); render(); savedRun();
-        window.LabKit.notice(p.run + '회차 ' + p.theta + '° 측정값을 삭제했어요', {
+        window.LabKit.notice(p.run + '회차 ' + p.theta + '° 측정값을 삭제함', {
             undo: () => {
                 if (state.points.indexOf(p) >= 0) return;
                 state.points.splice(Math.min(i, state.points.length), 0, p);
@@ -576,9 +576,9 @@
         // 이유를 적는 팝업 (공통 부품). 사유 필수 설정이면 빈칸으로는 닫히지 않음
         const must = !!settings.requireReason;
         const reason = await window.LabKit.ask(p.run + '회차 ' + p.theta + '° 를 결측 처리하는 이유' + (must ? '' : ' (선택)'), {
-            text: must ? '이유를 적어야 결측 처리할 수 있어요.' : '적지 않고 확인을 눌러도 돼요.',
+            text: must ? '이유를 적어야 결측 처리할 수 있음.' : '적지 않고 확인을 눌러도 됨.',
             placeholder: '예: 측정 중 폰이 밀림, 반복값 차이가 큼', maxLength: 80, ok: '결측 처리',
-            check: v => must && !v ? '이유를 적어야 결측 처리할 수 있습니다.' : ''
+            check: v => must && !v ? '이유를 적어야 결측 처리할 수 있음.' : ''
         });
         if (reason == null || state.points.indexOf(p) < 0) return;
         p.excluded = true;
@@ -606,7 +606,7 @@
         const darkTxt = pl.plan.dark === 'none' ? '배경은 빼지 않음' : '배경을 재서 뺌';
         $('plan-banner').innerHTML = pl.started
             ? '📋 <b>내 계획</b>: 각도 ' + pl.angles.length + '개 × ' + pl.repeats + '번 · ' + darkTxt
-            : '📋 <b>4. 과정</b>에서 계획을 세우지 않아 <b>기본 계획</b>(0°~180°, 15° 간격, 1번)으로 측정합니다. <button class="secondary" data-go="procedure">📘 계획 세우러 가기</button>';
+            : '📋 <b>4. 과정</b>에서 계획을 세우지 않아 <b>기본 계획</b>(0°~180°, 15° 간격, 1번)으로 측정함. <button class="secondary" data-go="procedure">📘 계획 세우러 가기</button>';
         $('dark-row').hidden = pl.plan.dark === 'none';
 
         const prog = M.planProgress(pl.angles, state.points, state.run);
@@ -654,7 +654,7 @@
         if (c.sat) crit.push('포화 픽셀');
         if (c.repeat) crit.push('같은 각도 반복값 ' + c.repeatPct + '% 넘게 차이');
         $('crit-summary').innerHTML = '<b>측정 전에 정한 의심 기준:</b> ' + (crit.join(', ') || '없음') + (c.note ? ' · 그 밖의 기준: ' + escapeHtml(c.note) : '') +
-            '<br>⚠ 표시는 기준에 걸린 값입니다. 뺄 값은 <b>결측</b>을 누르고 이유를 적으세요.';
+            '<br>⚠ 표시는 기준에 걸린 값임. 뺄 값은 <b>결측</b>을 누르고 이유를 적기.';
         $('tbody').innerHTML = '';
         const all = allPoints();
         all.forEach((p, i) => {
@@ -722,7 +722,7 @@
             }));
             drawChart($('chart-resid'), { series: res, curves: [{ pts: [{ x: minT, y: 0 }, { x: maxT, y: 0 }], color: '#999', dash: [6, 4] }], xl: '각도 θ (°)', yl: '잔차', xmin: minT, xmax: maxT, symmetric: true });
         } else {
-            drawChart($('chart-resid'), { series: [], xl: '각도 θ (°)', yl: '잔차', message: '모델을 하나 이상 고르세요' });
+            drawChart($('chart-resid'), { series: [], xl: '각도 θ (°)', yl: '잔차', message: '모델을 하나 이상 고르기' });
         }
 
         renderNormalization(pts, km ? an[km] : null, km, dataSeries, minT, maxT);
@@ -742,10 +742,10 @@
         [['chart-before', showB], ['chart-after', showA]].forEach(([id, on]) => { const fig = $(id).closest('.ml-fig'); if (fig) fig.hidden = !on; });
         const cell = (t, v) => '<div>' + t + '<b>' + v + '</b></div>';
         if (!an) {
-            $('norm-results').innerHTML = '<div style="grid-column:1/-1">② 모델 비교에서 모델을 고르면 정규화 결과가 보입니다.</div>';
+            $('norm-results').innerHTML = '<div style="grid-column:1/-1">② 모델 비교에서 모델을 고르면 정규화 결과가 보임.</div>';
             if (showB) drawChart($('chart-before'), { series: dataSeries, xl: '각도 θ (°)', yl: '정규화 전: 밝기 I', xmin: minT, xmax: maxT });
-            if (showA) drawChart($('chart-after'), { series: [], xl: 'θ − θ₀ (°)', yl: '정규화 후', message: '모델을 고르세요' });
-            drawChart($('chart-line'), { series: [], xl: 'f(θ − θ₀)', yl: '(I − B) / A', message: '모델을 고르세요' });
+            if (showA) drawChart($('chart-after'), { series: [], xl: 'θ − θ₀ (°)', yl: '정규화 후', message: '모델을 고르기' });
+            drawChart($('chart-line'), { series: [], xl: 'f(θ − θ₀)', yl: '(I − B) / A', message: '모델을 고르기' });
             return;
         }
         const nRuns = an.runs.filter(r => r.fit).length;
@@ -753,7 +753,7 @@
             cell('정규화 전 R² (모든 회차를 곡선 하나로)', an.raw ? an.raw.r2.toFixed(4) : '–') +
             cell('정규화 후 R² (회차마다 정규화)', an.r2 != null ? an.r2.toFixed(4) : '–') +
             cell('분석한 회차 / 사용한 점', nRuns + '회차 / ' + an.used + '개') +
-            (nRuns < 2 ? '<div style="grid-column:1/-1">💡 회차가 2개 이상이면 정규화 전후 차이가 잘 보입니다. <b>새 회차</b>로 한 번 더 측정해 보세요.</div>' : '');
+            (nRuns < 2 ? '<div style="grid-column:1/-1">💡 회차가 2개 이상이면 정규화 전후 차이가 잘 보임. <b>새 회차</b>로 한 번 더 측정해 보기.</div>' : '');
         if (showB) {
             const curves = an.runs.filter(r => r.fit && an.raw).length && an.raw
                 ? [{ pts: Array.from({ length: Math.round((maxT - minT) / 2) + 1 }, (_, i) => ({ x: minT + 2 * i, y: an.raw.model(minT + 2 * i) })), color: '#333', dash: [] }]
@@ -790,8 +790,8 @@
         v.hidden = false;
         v.className = good ? 'ok' : 'warn';
         v.textContent = good
-            ? '✅ 회차별로 정규화한 cos² 모델 R² = ' + an.r2.toFixed(4) + ' — 측정값이 말루스 법칙과 잘 일치합니다.'
-            : '⚠️ 회차별로 정규화한 cos² 모델 R² = ' + an.r2.toFixed(4) + ' — 오차가 큽니다. 포화, 자동 노출, 빔/스크린 움직임, 레이저 출력 변동, 각도 오차를 점검하세요.';
+            ? '✅ 회차별로 정규화한 cos² 모델 R² = ' + an.r2.toFixed(4) + ' — 측정값이 말루스 법칙과 잘 일치함.'
+            : '⚠️ 회차별로 정규화한 cos² 모델 R² = ' + an.r2.toFixed(4) + ' — 오차가 큼. 포화, 자동 노출, 빔/스크린 움직임, 레이저 출력 변동, 각도 오차를 점검하기.';
     }
 
     function escapeHtml(t) {
@@ -888,23 +888,23 @@
         catch (e) {
             const ta = document.createElement('textarea');
             ta.value = text; document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); el.textContent = okMsg; } catch (e2) { el.textContent = '복사 실패: 직접 선택해서 복사하세요.'; }
+            try { document.execCommand('copy'); el.textContent = okMsg; } catch (e2) { el.textContent = '복사 실패: 직접 선택해서 복사하기.'; }
             ta.remove();
         }
     }
     function copyTable() {
         const rows = [GS_HEADER].concat(sheetRows());
-        copyText(rows.map(r => r.map(v => String(v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n'), '복사됨 — 시트에 붙여넣으세요.', $('gs-status'));
+        copyText(rows.map(r => r.map(v => String(v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n'), '복사됨 — 시트에 붙여넣기.', $('gs-status'));
     }
     async function sendToSheet() {
         const url = $('gs-url').value.trim();
-        if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { $('gs-status').textContent = 'script.google.com 웹 앱 URL을 입력하세요.'; return; }
+        if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { $('gs-status').textContent = 'script.google.com 웹 앱 URL을 입력하기.'; return; }
         try { localStorage.setItem(STORE_KEY + '-gs', JSON.stringify({ url, name: $('gs-name').value })); } catch (e) { /* 무시 */ }
         $('gs-status').textContent = '전송 중…';
         try {
             // text/plain + no-cors: 사전 요청(CORS preflight) 없이 보내며, 응답은 읽을 수 없다.
             await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ header: GS_HEADER, rows: sheetRows() }) });
-            $('gs-status').textContent = allPoints().length + '행 전송 요청 완료 — 시트에서 확인하세요.';
+            $('gs-status').textContent = allPoints().length + '행 전송 요청 완료 — 시트에서 확인하기.';
         } catch (e) { $('gs-status').textContent = '전송 실패: ' + e.message; }
     }
     try {
@@ -914,7 +914,7 @@
     $('btn-copy').onclick = copyTable;
     $('btn-gs').onclick = sendToSheet;
     $('btn-copy-code').onclick = () => copyText($('gs-code').textContent, '코드 복사됨', $('gs-status'));
-    $('btn-copy-report').onclick = () => copyText(reportText(), '복사됨 — 보고서나 과제 칸에 붙여넣으세요.', $('report-status'));
+    $('btn-copy-report').onclick = () => copyText(reportText(), '복사됨 — 보고서나 과제 칸에 붙여넣기.', $('report-status'));
 
     // ---------- 7단계 ----------
     // 단계를 옮길 때: 과정이면 예측 그래프를 다시 그리고, 결과·결론이면 분석을 다시 그린다
@@ -982,11 +982,11 @@
     $('btn-clear').onclick = async () => {
         const n = state.points.length;
         if (!n) return;
-        if (!(await window.LabKit.confirm('측정 데이터를 모두 지울까요?', { text: '이 기기에서 잰 측정값 ' + n + '개가 지워져요.', ok: '모두 지우기', danger: true }))) return;
+        if (!(await window.LabKit.confirm('측정 데이터를 모두 지울까?', { text: '이 기기에서 잰 측정값 ' + n + '개가 지워짐.', ok: '모두 지우기', danger: true }))) return;
         const keep = { points: state.points, refPos: state.refPos, run: state.run };
         state.points = []; state.refPos = null; state.run = 1; $('move-warn').hidden = true;
         save(); render(); savedRun();
-        window.LabKit.notice('측정값 ' + n + '개를 지웠어요', { undo: () => { if (state.points.length) return; state.points = keep.points; state.refPos = keep.refPos; state.run = keep.run; save(); render(); savedRun(); } });
+        window.LabKit.notice('측정값 ' + n + '개를 지움', { undo: () => { if (state.points.length) return; state.points = keep.points; state.refPos = keep.refPos; state.run = keep.run; save(); render(); savedRun(); } });
     };
     $('btn-zoom').onclick = () => setZoom(!state.zoom);
     $('btn-new-run').onclick = newRun;
@@ -997,7 +997,7 @@
     $('norm-answer').oninput = e => { notes.normAnswer = e.target.value; saveNotes(); };
     $('btn-norm-open').onclick = () => {
         // 한 줄이라도 적으면 열림 ('모르겠음' 도 됨 — 가상 수업에서 막다른 곳이었음)
-        if (!notes.normAnswer.trim()) { $('norm-gate-msg').textContent = '한 줄이라도 적어 주세요. 잘 모르겠으면 "모르겠어요" 라고 적어도 열려요.'; return; }
+        if (!notes.normAnswer.trim()) { $('norm-gate-msg').textContent = '한 줄이라도 적기. 잘 모르겠으면 "모르겠음" 라고 적어도 열림.'; return; }
         notes.normOpen = true; saveNotes(); renderAnalysis();
     };
     [['cer-claim', 'claim'], ['cer-evidence', 'evidence'], ['cer-reasoning', 'reasoning']].forEach(([id, key]) => {
@@ -1024,7 +1024,7 @@
             const pl = plan();
             const next = M.nextPlannedAngle(M.planProgress(pl.angles, state.points, state.run), pl.repeats, pl.angles[0]);
             $('angle').value = next != null ? next : pl.angles[0];
-            $('rec-status').textContent = '계획대로 측정을 시작하세요. 먼저 카메라를 켜고 측정 영역을 맞춥니다.';
+            $('rec-status').textContent = '계획대로 측정을 시작하기. 먼저 카메라를 켜고 측정 영역을 맞춤.';
             showStep('data');
         });
         T.onChange(() => { if (state.tab !== 'procedure') render(); });
@@ -1068,7 +1068,7 @@
                     const r = MS.parseCsv(await f.text());
                     if (r.error) { msgs.push('⚠ ' + escapeHtml(f.name) + ': ' + escapeHtml(r.error)); continue; }
                     state.extFile['f:' + f.name] = { from: '📂 ' + f.name, runs: r.runs };
-                    msgs.push('✅ ' + escapeHtml(f.name) + ': 회차 ' + Object.keys(r.runs).length + '개, 측정값 ' + r.points + '개를 6. 결과에 합쳤습니다.');
+                    msgs.push('✅ ' + escapeHtml(f.name) + ': 회차 ' + Object.keys(r.runs).length + '개, 측정값 ' + r.points + '개를 6. 결과에 합침.');
                 }
                 save(); render();
                 return { html: msgs.join('<br>'), error: msgs.some(m => m.startsWith('⚠')) };
@@ -1079,7 +1079,7 @@
             onPhoneData: n => {
                 const el = $('phone-note');
                 el.hidden = false;
-                el.innerHTML = '🆕 <b>폰에서 새 회차 ' + n + '개</b>가 들어왔어요. <button type="button" class="secondary" data-go="result">6. 결과에서 보기 →</button>';
+                el.innerHTML = '🆕 <b>폰에서 새 회차 ' + n + '개</b>가 들어옴. <button type="button" class="secondary" data-go="result">6. 결과에서 보기 →</button>';
             },
             // 폰 회차 목록의 🗑: 그 회차의 측정점을 지움 (id 'run3' → 3회차)
             deleteItem: id => {
@@ -1111,10 +1111,10 @@
     window.addEventListener('lab-device', () => { makePhoneCard(); render(); });
     if (window.LabUI && LabUI.deviceSwitch) LabUI.deviceSwitch('#device-switch');
     $('btn-send2').onclick = () => {
-        if (!share) { $('send2-status').textContent = '조 공유를 불러오지 못했습니다. 6. 결과의 CSV 다운로드를 쓰세요.'; return; }
-        if (!share.group()) { $('send2-status').textContent = '먼저 5. 데이터의 \'👥 조 공유\'에서 조 코드를 정하세요.'; return; }
+        if (!share) { $('send2-status').textContent = '조 공유를 불러오지 못함. 6. 결과의 CSV 다운로드를 쓰기.'; return; }
+        if (!share.group()) { $('send2-status').textContent = '먼저 5. 데이터의 \'👥 조 공유\'에서 조 코드를 정하기.'; return; }
         // 이 노트북이 직접 잰 값은 없고 태블릿·폰에서 받은 값만 있으면: 그 기기가 이미 선생님께 보냈음
-        if (!state.points.length && MS.extCount(allExt()) > 0) { $('send2-status').textContent = '✅ 측정값은 태블릿·폰에서 이미 선생님께 갔어요. 이 노트북에서 더 보낼 것은 없어요.'; return; }
+        if (!state.points.length && MS.extCount(allExt()) > 0) { $('send2-status').textContent = '✅ 측정값은 태블릿·폰에서 이미 선생님께 감. 이 노트북에서 더 보낼 것은 없음.'; return; }
         share.send('#send2-status');
     };
     setZoom(state.zoom);

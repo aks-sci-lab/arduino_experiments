@@ -67,7 +67,7 @@ test('📱 폰 카드: 조 코드 없이도 QR 주소 → 폰이 보내면 노�
         assert.equal(u.searchParams.get('group'), group);
         assert.match(u.searchParams.get('s'), /^p[a-z0-9]{23}$/, '이 노트북·폰 짝 공간');
         assert.match(await lp.textContent('#pc'), /기다리는 중/);
-        assert.match(await lp.textContent('#pc'), /QR 도구를 불러오지 못했어요/, 'QR 도구가 막히면 주소 안내');
+        assert.match(await lp.textContent('#pc'), /QR 도구를 불러오지 못함/, 'QR 도구가 막히면 주소 안내');
         assert.equal(await lp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
         // 다시 그려도 조 코드는 그대로
         await lp.reload();

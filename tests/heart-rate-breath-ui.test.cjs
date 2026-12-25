@@ -73,7 +73,7 @@ test('숨 참기 탐구: 안전 확인 · 멈춤 · 지표 · 동의해야 보�
         assert.equal(await P.isDisabled('#br-start'), true);
         assert.match(await P.textContent('#br-why'), /카메라를 먼저/);
         await P.click('#cam');
-        await P.waitForFunction(() => /좋아요/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
+        await P.waitForFunction(() => /좋음/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
         await P.waitForFunction(() => /안전 확인 셋/.test(document.getElementById('br-why').textContent));
         await P.check('#br-sit'); await P.check('#br-watch');
         assert.equal(await P.isDisabled('#br-start'), true, '둘만 체크하면 아직 막힘');
@@ -117,7 +117,7 @@ test('숨 참기 탐구: 안전 확인 · 멈춤 · 지표 · 동의해야 보�
         await P.waitForFunction(() => !document.getElementById('br-send').disabled);
         assert.match(await P.textContent('#br-send'), /1개/);
         await P.click('#br-send');
-        await P.waitForFunction(() => /보냈|못했/.test(document.getElementById('br-send-st').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /보냄|못함/.test(document.getElementById('br-send-st').textContent), null, { timeout: 15000 });
         const rows = (await app.get({ action: 'list', exp: 'heartrate', group: GB })).items;
         console.log('시트:', rows.map(r => r.title + ' ' + JSON.stringify(r.summary)));
         assert.equal(rows.length, 1);

@@ -81,7 +81,7 @@ test('저장소: 수업 만들기 값 검사', async () => {
     assert.match(await bad({ ban: 0 }), /반/);
     assert.match(await bad({ nStudents: 61 }), /학생 수/);
     assert.match(await bad({ groupSize: 0 }), /조별 인원/);
-    assert.match(await bad({ exp: 'nope' }), /수업 연결을 쓸 수 없습니다/);
+    assert.match(await bad({ exp: 'nope' }), /수업 연결을 쓸 수 없음/);
     assert.equal((await app.post({ action: 'createClass', ban: 2, nStudents: 8, groupSize: 4, exp: 'custom:abcDEF_12' })).ok, true);
 });
 

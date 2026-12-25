@@ -41,16 +41,16 @@ test('응답 물음 만들기 → 띄우기 → 학생 답 → 프로젝터 모�
             await E.evaluate(([a, r]) => { const set = (f, v) => { const ed = document.querySelector('#slideForm .le-rich[data-f="' + f + '"]'); ed.innerHTML = v; ed.dispatchEvent(new Event('input', { bubbles: true })); }; set('ask', a); if (r) set('reveal', r); }, [ask, reveal || '']);
             if (choices) { await E.fill('#slideForm textarea[data-r="choices"]', choices.join('\n')); await E.selectOption('#slideForm select[data-r="answer"]', String(answer)); }
         };
-        await addResp('예상해 봐요', '가열을 오래 하면 형광 색은?', 'pick', ['파래진다', '붉어진다', '그대로'], 1, '<p>시료가 커질수록 붉어져요</p>');
+        await addResp('예상해 보기', '가열을 오래 하면 형광 색은?', 'pick', ['파래진다', '붉어진다', '그대로'], 1, '<p>시료가 커질수록 붉어짐</p>');
         await E.focus('#slideList [data-grip="1"]'); await E.keyboard.press('ArrowUp');   // 새 장은 고른 장 다음에 생김 → 맨 앞으로
         // 미리보기에 고를 답
         await E.waitForFunction(() => document.getElementById('prevFrame').contentDocument.querySelectorAll('.ls-choices li').length === 3);
-        await addResp('한 줄로', '왜 그렇게 생각해요?', 'text');   // 고른 장(맨 앞) 다음
+        await addResp('한 줄로', '왜 그렇게 생각하나?', 'text');   // 고른 장(맨 앞) 다음
         const t1 = await E.$$eval('#slideList .le-ttl', els => els.map(e => e.textContent));
-        assert.deepEqual(t1.slice(0, 2), ['예상해 봐요', '한 줄로'], t1.join(' / '));
+        assert.deepEqual(t1.slice(0, 2), ['예상해 보기', '한 줄로'], t1.join(' / '));
         assert.match(await E.textContent('#slideList .le-item:first-child'), /📱 응답/);
         await E.click('#btnSave');
-        await E.waitForFunction(() => /저장했어요/.test(document.getElementById('saveMsg').textContent));
+        await E.waitForFunction(() => /저장함/.test(document.getElementById('saveMsg').textContent));
         const saved = app.db.docs.get('lessonEdits/teacher-1/exps/qdot').stages.purpose.slice(0, 2);
         assert.deepEqual(saved[0].resp, { type: 'pick', choices: ['파래진다', '붉어진다', '그대로'], answer: 1 });
         assert.deepEqual(saved[1].resp, { type: 'text' });
@@ -61,7 +61,7 @@ test('응답 물음 만들기 → 띄우기 → 학생 답 → 프로젝터 모�
         const P = await ctx({ viewport: { width: 1600, height: 900 } }, 'P', TEACHER);
         await P.goto(ROOT + 'projects/class-teacher.html#class=' + cls.space + '&view=present'); await P.reload();
         await P.waitForFunction(() => document.querySelector('#presentPane.ls-on #pSlides .ls-choices'), null, { timeout: 15000 });
-        assert.equal(await P.textContent('#pSlides .ls-title'), '예상해 봐요');
+        assert.equal(await P.textContent('#pSlides .ls-title'), '예상해 보기');
         await P.waitForFunction(() => /답한 기기 <b>0<\/b>/.test(document.querySelector('#pSlides .ls-rnote').innerHTML), null, { timeout: 10000 });
         const lqOf = () => app.calls.filter(c => c.body.action === 'classLesson' && c.body.lesson && c.body.lesson.q).pop();
         for (let k = 0; k < 50 && !lqOf(); k++) await P.waitForTimeout(100);
@@ -80,9 +80,9 @@ test('응답 물음 만들기 → 띄우기 → 학생 답 → 프로젝터 모�
         await S1.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 15000 });
         assert.match(await S1.textContent('.cs-resp-q'), /가열을 오래 하면 형광 색은\?/);
         assert.deepEqual(await S1.$$eval('.cs-resp-choices button', b => b.map(x => x.textContent)), ['A 파래진다', 'B 붉어진다', 'C 그대로']);
-        assert.match(await S1.textContent('.cs-look-band'), /내 화면에서 해요/);
+        assert.match(await S1.textContent('.cs-look-band'), /내 화면에서 하기/);
         await S1.click('.cs-resp-choices button[data-ch="1"]');
-        await S1.waitForFunction(() => /보냈어요/.test(document.querySelector('.cs-resp').textContent));
+        await S1.waitForFunction(() => /보냄/.test(document.querySelector('.cs-resp').textContent));
         assert.equal(await S1.getAttribute('.cs-resp-choices button[data-ch="1"]', 'aria-pressed'), 'true');
         assert.equal(await S1.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '폰 가로 스크롤');
         const small = await S1.evaluate(() => [...document.querySelectorAll('.cs-resp button')].filter(b => b.getBoundingClientRect().height < 43.5).length);
@@ -91,7 +91,7 @@ test('응답 물음 만들기 → 띄우기 → 학생 답 → 프로젝터 모�
         await join(S2, 2, 1);
         await S2.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 15000 });
         await S2.click('.cs-resp-choices button[data-ch="0"]');
-        await S2.waitForFunction(() => /보냈어요/.test(document.querySelector('.cs-resp').textContent));
+        await S2.waitForFunction(() => /보냄/.test(document.querySelector('.cs-resp').textContent));
 
         // 4) 프로젝터: 수만(막대), 조 번호는 선생님용 접기, 정답 표시는 아직 없음
         const counts = () => P.$$eval('#pSlides .ls-choices .ls-cnt', els => els.map(e => Number(e.textContent)));
@@ -117,7 +117,7 @@ test('응답 물음 만들기 → 띄우기 → 학생 답 → 프로젝터 모�
         await S1.waitForSelector('.cs-resp textarea', { timeout: 15000 });
         await S1.fill('.cs-resp textarea', '<img src=x onerror="window.__x=1">커져서');
         await S1.click('.cs-resp button[data-send]');
-        await S1.waitForFunction(() => /보냈어요/.test(document.querySelector('.cs-resp').textContent));
+        await S1.waitForFunction(() => /보냄/.test(document.querySelector('.cs-resp').textContent));
         await P.waitForFunction(() => document.querySelector('#pSlides .ls-texts li'), null, { timeout: 15000 });
         assert.equal(await P.locator('#pSlides .ls-texts img').count(), 0);
         assert.match(await P.textContent('#pSlides .ls-texts li'), /<img src=x onerror="window.__x=1">커져서/);
@@ -128,7 +128,7 @@ test('응답 물음 만들기 → 띄우기 → 학생 답 → 프로젝터 모�
         // 6) 다음 장 = 기본 자료의 응답 물음 '👀 먼저 보기'(2026-12-09 my-qd-look) → 학생 물음이 바뀜
         await P.keyboard.press('ArrowRight');
         await P.waitForFunction(() => document.querySelector('#pSlides .ls-title').textContent === '👀 먼저 보기');
-        await S1.waitForFunction(() => /무엇이 다른가요/.test((document.querySelector('.cs-resp-q') || {}).textContent || ''), null, { timeout: 15000 });
+        await S1.waitForFunction(() => /무엇이 다른가/.test((document.querySelector('.cs-resp-q') || {}).textContent || ''), null, { timeout: 15000 });
         // 물음이 아닌 장으로 넘기면 답 칸이 사라짐 (풀이 → 다음 장)
         await P.keyboard.press('ArrowRight');
         await P.waitForSelector('#pSlides .ls-reveal');

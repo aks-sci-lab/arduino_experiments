@@ -15,7 +15,7 @@
 <main class="bx">
     <p class="bx-top"><a href="../index.html">← 메인으로</a> <span class="dev-badge">🛠 개발용 도구</span></p>
     <h1>블루투스 센서 해석 도구</h1>
-    <p class="lead">시판 무선 센서가 보내는 바이트를 기록하고, 어느 자리를 어떤 형식으로 읽으면 온도·힘·전압이 되는지 <b>해석 규칙</b>을 찾아 저장합니다. 선생님·개발자용이며 수업 화면이 아닙니다.</p>
+    <p class="lead">시판 무선 센서가 보내는 바이트를 기록하고, 어느 자리를 어떤 형식으로 읽으면 온도·힘·전압이 되는지 <b>해석 규칙</b>을 찾아 저장함. 선생님·개발자용이며 수업 화면이 아님.</p>
 
     <!-- 연결 상태 띠: 어느 탭에서나 보임 -->
     <div class="dash-bar bx-bar">
@@ -38,9 +38,9 @@
     <section class="tab-panel" data-tab="connect">
         <p id="support" class="box"></p>
         <details class="card" id="svcBox">
-            <summary><b>열어 볼 서비스 고르기</b> <span class="note">(Web Bluetooth 는 여기 적은 서비스만 열 수 있어요)</span></summary>
+            <summary><b>열어 볼 서비스 고르기</b> <span class="note">(Web Bluetooth 는 여기 적은 서비스만 열 수 있음)</span></summary>
             <div id="stdServices" class="chk-list"></div>
-            <label for="customUuids"><b>직접 넣을 서비스 UUID (여러 개 가능)</b> <span class="note">줄바꿈·쉼표·공백 모두 가능. 크롬 <code>Services: …</code> 줄을 통째로 붙여 넣어도 자동으로 뽑아요 (0x1800·0x1801 시스템 기본은 자동 제외)</span></label>
+            <label for="customUuids"><b>직접 넣을 서비스 UUID (여러 개 가능)</b> <span class="note">줄바꿈·쉼표·공백 모두 가능. 크롬 <code>Services: …</code> 줄을 통째로 붙여 넣어도 자동으로 뽑음 (0x1800·0x1801 시스템 기본은 자동 제외)</span></label>
             <textarea id="customUuids" rows="3" spellcheck="false" placeholder="Services: 00001800-..., 0000180a-..., 49535343-fe7d-4ae5-8fa9-9fafd205e455"></textarea>
             <p id="uuidMsg" class="note"></p>
         </details>
@@ -53,11 +53,11 @@
             <p id="vendorNote" class="box ok" hidden></p>
             <div id="autoFeedNote" class="box" hidden></div>
             <div id="uuidHelpBox" class="box warn" hidden>
-                <p><b>🔎 데이터 서비스가 안 보이나요?</b> 웹 블루투스는 위 ‘열어 볼 서비스’에 적은 UUID 만 열어 줍니다. 제조사 전용 서비스는 아래 방법으로 30초 만에 찾을 수 있어요.</p>
+                <p><b>🔎 데이터 서비스가 안 보이나?</b> 웹 블루투스는 위 ‘열어 볼 서비스’에 적은 UUID 만 열어 줌. 제조사 전용 서비스는 아래 방법으로 30초 만에 찾을 수 있음.</p>
                 <ol>
                     <li><b>PC 크롬</b>: 새 탭 주소창에 <code>chrome://bluetooth-internals/#devices</code> 입력 → <b>Start Scan</b> → 이 기기 옆 <b>Inspect</b> → <b>Services: …</b> 줄을 통째로 복사 (복사 뒤 <b>Disconnect</b> 또는 탭 닫기)</li>
                     <li><b>스마트폰</b>: 무료 앱 <b>nRF Connect</b> 로 스캔·연결 → 서비스 UUID 복사</li>
-                    <li>복사한 내용을 위 <b>‘열어 볼 서비스 고르기 → 직접 넣을 서비스 UUID’</b> 칸에 붙여 넣고 <b>🔍 기기 찾아 연결</b>을 다시 누르세요 (여러 개도 한꺼번에 처리돼요).</li>
+                    <li>복사한 내용을 위 <b>‘열어 볼 서비스 고르기 → 직접 넣을 서비스 UUID’</b> 칸에 붙여 넣고 <b>🔍 기기 찾아 연결</b>을 다시 누르기 (여러 개도 한꺼번에 처리됨).</li>
                 </ol>
                 <div class="row">
                     <button type="button" id="btnCopyBtInternals" class="btn small">📋 chrome://bluetooth-internals/#devices 복사</button>
@@ -66,7 +66,7 @@
                 <p id="uuidHelpMsg" class="note" role="status"></p>
             </div>
             <div id="vernierBox" class="card" hidden>
-                <p class="note">버니어 센서는 연결한 뒤 처음 인사(init) 명령을 받지 못하면 잠시 뒤 스스로 끊는 것 같아요. 공개 도구(godirect-js)가 보내는 것과 같은 명령을 보냅니다. 다른 회사 센서에는 아무 명령도 보내지 않아요.</p>
+                <p class="note">버니어 센서는 연결한 뒤 처음 인사(init) 명령을 받지 못하면 잠시 뒤 스스로 끊는 것 같음. 공개 도구(godirect-js)가 보내는 것과 같은 명령을 보냄. 다른 회사 센서에는 아무 명령도 보내지 않음.</p>
                 <label class="inline"><input type="checkbox" id="vernierAuto" checked> 연결하면 자동으로 보내기</label>
                 <div class="row"><button type="button" id="btnVernierInit" class="btn">📨 버니어 초기화 보내기</button></div>
                 <p id="vernierMsg" class="note" role="status"></p>
@@ -102,11 +102,11 @@
             </select>
             <button type="button" id="btnClear" class="btn danger">🗑 기록 지우기</button>
         </div>
-        <p class="note">같은 길이의 패킷끼리 비교해 <mark class="chg">값이 바뀌는 바이트</mark>를 칠합니다. 측정값이 들어 있을 가능성이 큰 자리예요.</p>
+        <p class="note">같은 길이의 패킷끼리 비교해 <mark class="chg">값이 바뀌는 바이트</mark>를 칠함. 측정값이 들어 있을 가능성이 큰 자리임.</p>
         <div id="framingSuggest" class="box ok" hidden></div>
         <details class="card" id="prepBox">
             <summary><b>📦 포장 풀기 (전처리)</b> <span id="prepBadge" class="note">그대로 (원본 바이트)</span></summary>
-            <p class="note">Base64(<code>{{…}}</code>), 16진수 글자, 텍스트/CSV 숫자로 감싸서 보내는 센서의 포장을 먼저 풀고 아래 표·참값 맞추기·그래프에 적용합니다.</p>
+            <p class="note">Base64(<code>{{…}}</code>), 16진수 글자, 텍스트/CSV 숫자로 감싸서 보내는 센서의 포장을 먼저 풀고 아래 표·참값 맞추기·그래프에 적용함.</p>
             <div class="row">
                 <label for="prepType" class="inline">방식</label>
                 <select id="prepType">
@@ -137,7 +137,7 @@
         <div class="tbl-wrap"><table id="logTable" class="log"><thead><tr><th>시각(s)</th><th>특성</th><th>길이</th><th>16진수</th></tr></thead><tbody></tbody></table></div>
         <details class="card warn-box" id="writeBox">
             <summary><b>✏️ 특성에 쓰기 · 시작·주기 변경 명령 (주의)</b></summary>
-            <p class="note">⚠️ 센서 설정을 바꾸거나 기기가 이상하게 동작할 수 있어요. 무엇을 보내는지 알 때만 쓰세요. 센서를 깨우는 시작 명령이나 주기 변경 명령을 찾으면 프로필에 함께 저장해 대시보드에서 자동 실행할 수 있어요.</p>
+            <p class="note">⚠️ 센서 설정을 바꾸거나 기기가 이상하게 동작할 수 있음. 무엇을 보내는지 알 때만 쓰기. 센서를 깨우는 시작 명령이나 주기 변경 명령을 찾으면 프로필에 함께 저장해 대시보드에서 자동 실행할 수 있음.</p>
             <label for="writeChar">쓸 특성</label>
             <select id="writeChar"></select>
             <div class="row">
@@ -151,7 +151,7 @@
             </div>
             <label for="writeHex">보낼 값</label>
             <input type="text" id="writeHex" spellcheck="false" placeholder="01 00 (글자 모드 예: START\r\n)">
-            <label class="inline"><input type="checkbox" id="writeOk"> 센서 설정을 바꿀 수 있음을 알고 보냅니다</label>
+            <label class="inline"><input type="checkbox" id="writeOk"> 센서 설정을 바꿀 수 있음을 알고 보냄</label>
             <div class="row">
                 <button type="button" id="btnWrite" class="btn danger" disabled>보내기</button>
                 <button type="button" id="btnAddInitCmd" class="btn" disabled>➕ 시작 명령에 추가</button>
@@ -185,7 +185,7 @@
                         <option value="2000">2.0초 (0.5 Hz)</option>
                     </select>
                 </div>
-                <label for="rateCmdTpl">주기 명령 템플릿 <span class="note">위 ‘쓸 특성’으로 보냅니다</span></label>
+                <label for="rateCmdTpl">주기 명령 템플릿 <span class="note">위 ‘쓸 특성’으로 보냄</span></label>
                 <input type="text" id="rateCmdTpl" maxlength="200" spellcheck="false" placeholder="예: SET_SENSOR_RATE:{{ms}}\r\n 또는 RATE:{{hz}}\n">
                 <div class="row">
                     <button type="button" id="btnSaveRateCmd" class="btn" disabled>💾 주기 명령 저장</button>
@@ -231,7 +231,7 @@
             <select id="ruleChar"></select>
         </div>
         <p id="rulePrepNote" class="box ok" hidden></p>
-        <p id="ruleEmpty" class="note">먼저 ① 연결에서 🔔 알림을 켜거나 📖 읽어 기록을 모으세요. ④ 저장에서 예전 기록 파일을 불러와도 돼요.</p>
+        <p id="ruleEmpty" class="note">먼저 ① 연결에서 🔔 알림을 켜거나 📖 읽어 기록을 모으기. ④ 저장에서 예전 기록 파일을 불러와도 됨.</p>
         <nav class="subtabs" id="ruleTabs" aria-label="해석 규칙">
             <button data-tab="auto">🤖 자동 역추적</button>
             <button data-tab="fields">필드</button>
@@ -239,8 +239,8 @@
             <button data-tab="chart">값·그래프</button>
         </nav>
         <div class="tab-panel" data-tab="auto">
-            <p class="note">연결해서 받은 패킷을 <b>포장 풀기 → 자리·형식 추론 → 전체 패킷 로컬 검증 → 규칙 저장</b>까지 한 번에 자동화합니다. API 키 없이도 동작하며, Gemini·Claude·GPT API 키를 넣으면 복잡한 시판 센서도 AI 가 함께 역추적합니다.</p>
-            <label for="aiHint"><b>센서 힌트 (선택)</b> <span class="note">무슨 센서인지, 측정 중 무엇을 바꿨는지 적으면 정확도가 크게 올라가요</span></label>
+            <p class="note">연결해서 받은 패킷을 <b>포장 풀기 → 자리·형식 추론 → 전체 패킷 로컬 검증 → 규칙 저장</b>까지 한 번에 자동화함. API 키 없이도 동작하며, Gemini·Claude·GPT API 키를 넣으면 복잡한 시판 센서도 AI 가 함께 역추적함.</p>
+            <label for="aiHint"><b>센서 힌트 (선택)</b> <span class="note">무슨 센서인지, 측정 중 무엇을 바꿨는지 적으면 정확도가 크게 올라감</span></label>
             <input type="text" id="aiHint" maxlength="300" placeholder="예: 사이언스큐브 온도 센서, 지금 약 25°C이고 손으로 잡으니 올라감">
             <div class="row">
                 <label for="aiApprox" class="inline">대략 현재값</label>
@@ -256,7 +256,7 @@
             <div id="aiResultBox" class="card" hidden></div>
             <details class="card" id="aiCfgBox">
                 <summary><b>🔑 외부 AI API 설정</b> <span id="aiCfgBadge" class="note">키 없음</span></summary>
-                <p class="note">선생님 개인 API 키(Gemini·Claude·GPT)는 이 브라우저에만 두고 서버로 절대 보내지 않습니다. 수업 연결 화면에서 저장한 키가 있으면 자동으로 불러옵니다.</p>
+                <p class="note">선생님 개인 API 키(Gemini·Claude·GPT)는 이 브라우저에만 두고 서버로 절대 보내지 않음. 수업 연결 화면에서 저장한 키가 있으면 자동으로 불러옴.</p>
                 <div class="row">
                     <label for="aiProvider" class="inline">AI 회사</label>
                     <select id="aiProvider"></select>
@@ -270,18 +270,18 @@
                     <button type="button" id="aiKeyShow" class="btn small">👁 보기</button>
                     <button type="button" id="btnAiTest" class="btn small">🔑 키 시험</button>
                 </div>
-                <label class="inline"><input type="checkbox" id="aiRemember"> 이 브라우저에 키 기억 (공용 PC 에서는 끄세요)</label>
+                <label class="inline"><input type="checkbox" id="aiRemember"> 이 브라우저에 키 기억 (공용 PC 에서는 끄기)</label>
                 <p id="aiTestMsg" class="note" role="status"></p>
             </details>
         </div>
         <div class="tab-panel" data-tab="fields">
-            <p class="note">시작 위치는 0부터 셉니다. 값 = 읽은 수(마스크를 쓰면 그 비트만) × 배율 + 더할 값</p>
+            <p class="note">시작 위치는 0부터 셈. 값 = 읽은 수(마스크를 쓰면 그 비트만) × 배율 + 더할 값</p>
             <div id="fieldList" class="field-list"></div>
             <div class="row"><button type="button" id="btnAddField" class="btn">➕ 필드 추가</button></div>
             <p id="latestDecoded" class="box mono"></p>
         </div>
         <div class="tab-panel" data-tab="truth">
-            <p class="note">온도계·저울처럼 믿을 수 있는 기기로 잰 값을 넣고 📌 를 누르면, 이 특성의 <b>가장 최근 패킷</b>과 짝지어 둡니다. 값을 바꿔 가며(데우기·식히기, 추 바꾸기) 3번 이상 찍으세요.</p>
+            <p class="note">온도계·저울처럼 믿을 수 있는 기기로 잰 값을 넣고 📌 를 누르면, 이 특성의 <b>가장 최근 패킷</b>과 짝지어 둠. 값을 바꿔 가며(데우기·식히기, 추 바꾸기) 3번 이상 찍기.</p>
             <div class="row">
                 <input type="number" id="truthVal" step="any" inputmode="decimal" placeholder="참값 (예: 23.5)" aria-label="참값">
                 <button type="button" id="btnTruth" class="btn primary">📌 참값 찍기</button>
@@ -292,7 +292,7 @@
             <div class="tbl-wrap"><table id="candTable" class="log" hidden><thead><tr><th>순위</th><th>자리</th><th>형식</th><th>배율</th><th>더할 값</th><th>r²</th><th>오차</th><th></th></tr></thead><tbody></tbody></table></div>
         </div>
         <div class="tab-panel" data-tab="chart">
-            <div class="chart-box"><canvas id="chart"></canvas><p id="chartNote" class="note" hidden>그래프 도구(Chart.js)를 불러오지 못했어요. 아래 표로 보세요.</p></div>
+            <div class="chart-box"><canvas id="chart"></canvas><p id="chartNote" class="note" hidden>그래프 도구(Chart.js)를 불러오지 못함. 아래 표로 보기.</p></div>
             <div class="tbl-wrap"><table id="decTable" class="log"></table></div>
         </div>
     </section>
@@ -307,7 +307,7 @@
             <label for="sensorName"><b>센서 도구 이름</b></label>
             <input type="text" id="sensorName" maxlength="60" placeholder="예: 무선 온도 센서 (TH-100)">
             <fieldset class="exp-pick" id="ruleExpsBox">
-                <legend><b>사용할 실험에 체크하세요</b> <span class="note">(체크한 실험의 무선 센서 목록에 이 도구가 바로 뜹니다)</span></legend>
+                <legend><b>사용할 실험에 체크하기</b> <span class="note">(체크한 실험의 무선 센서 목록에 이 도구가 바로 뜸)</span></legend>
                 <div id="ruleExps" class="svc-list"></div>
             </fieldset>
             <label for="ruleNotes">메모</label>
@@ -326,7 +326,7 @@
             <details><summary>지금 규칙 JSON 보기</summary><pre id="rulePreview" class="mono pre"></pre></details>
         </div>
         <div class="tab-panel" data-tab="logfile">
-            <p class="note">기록을 파일로 남겨 두면 센서 없이도 ③ 해석에서 다시 분석할 수 있어요.</p>
+            <p class="note">기록을 파일로 남겨 두면 센서 없이도 ③ 해석에서 다시 분석할 수 있음.</p>
             <div class="row">
                 <button type="button" id="btnCsv" class="btn info">⬇ 기록 CSV</button>
                 <button type="button" id="btnLogJson" class="btn info">⬇ 기록 JSON</button>
@@ -341,23 +341,23 @@
         <h2>쓰는 순서</h2>
         <ol>
             <li>① 연결: 센서를 켜고 🔍. 목록에 서비스가 안 보이면 nRF Connect 앱(휴대폰)으로 서비스 UUID 를 찾아 '직접 넣을 서비스'에 넣고 다시 연결</li>
-            <li>🔔 알림을 켜면 ② 기록에 바이트가 쌓여요. 센서 값을 바꿔 보며(손으로 쥐기, 누르기) 어느 바이트가 움직이는지 봅니다</li>
-            <li>③ 해석 → 🤖 자동 역추적(또는 참값 맞추기): 로컬·AI 자동 분석으로 포장 풀기·필드·검증을 한 번에 끝냅니다</li>
-            <li>④ 저장: 센서 도구 이름을 정하고 사용할 실험에 체크한 뒤 저장(또는 ☁️ 공용 등록)하면, 체크된 실험의 무선 센서 목록에서 바로 호출할 수 있어요</li>
+            <li>🔔 알림을 켜면 ② 기록에 바이트가 쌓임. 센서 값을 바꿔 보며(손으로 쥐기, 누르기) 어느 바이트가 움직이는지 봄</li>
+            <li>③ 해석 → 🤖 자동 역추적(또는 참값 맞추기): 로컬·AI 자동 분석으로 포장 풀기·필드·검증을 한 번에 끝냄</li>
+            <li>④ 저장: 센서 도구 이름을 정하고 사용할 실험에 체크한 뒤 저장(또는 ☁️ 공용 등록)하면, 체크된 실험의 무선 센서 목록에서 바로 호출할 수 있음</li>
         </ol>
         <h2>되는 기기</h2>
         <ul>
-            <li>PC 크롬·엣지, 안드로이드 크롬. 아이폰·아이패드 사파리는 Web Bluetooth 가 없어 <b>Bluefy</b> 같은 블루투스 브라우저 앱을 써야 해요</li>
-            <li>https 주소에서만 됩니다. 센서 전용 앱이 센서와 연결돼 있으면 끊고 해 보세요 (한 번에 한 곳만 연결되는 센서가 많아요)</li>
-            <li>브라우저가 보안상 막아 둔 서비스·특성(예: 사람 입력 장치, 일련번호)은 열 수 없어요</li>
+            <li>PC 크롬·엣지, 안드로이드 크롬. 아이폰·아이패드 사파리는 Web Bluetooth 가 없어 <b>Bluefy</b> 같은 블루투스 브라우저 앱을 써야 함</li>
+            <li>https 주소에서만 됨. 센서 전용 앱이 센서와 연결돼 있으면 끊고 해 보기 (한 번에 한 곳만 연결되는 센서가 많음)</li>
+            <li>브라우저가 보안상 막아 둔 서비스·특성(예: 사람 입력 장치, 일련번호)은 열 수 없음</li>
         </ul>
         <h2>법적·윤리 주의</h2>
         <ul class="legal">
-            <li>학교가 <b>산 기기를 우리 수업 사이트와 함께 쓰기 위한(상호 운용)</b> 분석에만 씁니다</li>
-            <li>제조사 펌웨어·앱의 코드를 복사하거나 배포하지 않아요. 기기가 보내는 값만 봅니다</li>
-            <li>암호화·인증(페어링 암호, 잠금)을 뚫지 않아요. 값이 암호화되어 있으면 해석할 수 없을 수 있어요</li>
-            <li>상표·제품 이름은 설명용이에요. 찾은 규칙을 공개하기 전에 제조사 약관을 확인하세요</li>
-            <li>이 화면은 학생 개인정보를 다루지 않고, 기록은 이 브라우저와 내려받은 파일에만 남아요</li>
+            <li>학교가 <b>산 기기를 우리 수업 사이트와 함께 쓰기 위한(상호 운용)</b> 분석에만 씀</li>
+            <li>제조사 펌웨어·앱의 코드를 복사하거나 배포하지 않음. 기기가 보내는 값만 봄</li>
+            <li>암호화·인증(페어링 암호, 잠금)을 뚫지 않음. 값이 암호화되어 있으면 해석할 수 없을 수 있음</li>
+            <li>상표·제품 이름은 설명용임. 찾은 규칙을 공개하기 전에 제조사 약관을 확인하기</li>
+            <li>이 화면은 학생 개인정보를 다루지 않고, 기록은 이 브라우저와 내려받은 파일에만 남음</li>
         </ul>
     </section>
 </main>

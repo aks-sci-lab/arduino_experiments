@@ -166,7 +166,7 @@ test('진행 방법 화면: 수업 없이 고르기·기억, 가설연역 수업
         assert.equal(await selected(S1), 'problem', '잠긴 ② 로 가는 다음 단추도 막힘');
         await layout(S1, '학생 폰 가설연역');
         await T.click('#btnStageNext');
-        await T.waitForFunction(() => /② 가설 설정.*까지 열었어요/.test(document.getElementById('stageMsg').textContent));
+        await T.waitForFunction(() => /② 가설 설정.*까지 엶/.test(document.getElementById('stageMsg').textContent));
         // 단계를 열면 설명부터 (2026-11-23): 🎬 발표 보기로 넘어감
         await T.waitForSelector('#presentPane:not([hidden])');
         for (const S of P) await S.waitForFunction(() => { const b = document.querySelector('nav.steps button[aria-selected="true"]'); return b && b.dataset.step === 'hypothesis'; }, null, { timeout: 15000 });

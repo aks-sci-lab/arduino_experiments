@@ -65,9 +65,9 @@
 
     function parseBackup(text) {
         var j;
-        try { j = JSON.parse(String(text || '')); } catch (e) { return { ok: false, error: '올바른 JSON 파일이 아니에요.' }; }
+        try { j = JSON.parse(String(text || '')); } catch (e) { return { ok: false, error: '올바른 JSON 파일이 아님.' }; }
         var p = j && j.kind === 'sensor-lab-maker-backup' && j.project ? j.project : (j && j.spec ? j : (j && j.menus ? makeProject(j) : null));
-        if (!p || !p.spec || !Array.isArray(p.spec.menus)) return { ok: false, error: '실험 설계도 형식이 아니에요.' };
+        if (!p || !p.spec || !Array.isArray(p.spec.menus)) return { ok: false, error: '실험 설계도 형식이 아님.' };
         p.id = newId(); // 덮어쓰기 방지: 새 번호로 불러옴
         p.updatedAt = new Date().toISOString();
         return { ok: true, project: p };

@@ -56,7 +56,7 @@ test('이상기체 설명 장: 4차시 분량 · 80자 · 응답 물음 · 학�
     const all = Object.values(st).flat();
     assert.deepEqual(all.map(s => [s.title, text(s.body) + text(s.ask), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80), [], '80자 넘는 장');
     // 2차시 = 준비물·과정 + 5 데이터 첫 장(실험 1 을 재려면 5. 데이터 탭이 열려야 함), 3차시 = 5 데이터 나머지·결과
-    assert.match(st.data[0].title, /이제 노트북·태블릿으로 재요/);
+    assert.match(st.data[0].title, /이제 노트북·태블릿으로 재기/);
     const per = [st.purpose.concat(st.theory), st.materials.concat(st.procedure, st.data.slice(0, 1)), st.data.slice(1).concat(st.result), st.conclusion];
     per.forEach((list, i) => {
         assert.ok(list.length >= 4 && list.length <= 9, (i + 1) + '차시 장 수 ' + list.length);
@@ -103,7 +103,7 @@ test('이상기체 수업: 발표 보기 설명 장 → 태블릿·노트북 응
             await P.page.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 15000 });
             assert.match(await P.page.textContent('.cs-resp-q'), /피스톤/);
             await P.page.click('.cs-resp-choices button[data-ch="' + ch + '"]');
-            await P.page.waitForFunction(() => /보냈어요/.test(document.querySelector('.cs-resp').textContent));
+            await P.page.waitForFunction(() => /보냄/.test(document.querySelector('.cs-resp').textContent));
         }
         await T.page.waitForFunction(() => [...document.querySelectorAll('#pSlides .ls-choices .ls-cnt')].map(e => e.textContent).join() === '1,1,0', null, { timeout: 15000 });
         assert.equal(await T.page.locator('#pSlides .ls-choices li.ok').count(), 0, '풀이 전 정답 없음');

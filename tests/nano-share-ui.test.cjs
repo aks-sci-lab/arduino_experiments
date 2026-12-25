@@ -124,7 +124,7 @@ test('Nano 페이지: 수업 참여 → 같은 조 보내기·자동 불러오�
         // 📤 보내기 (조 공유 칸을 펼쳐서)
         await ap.evaluate(() => { document.getElementById('cs-share').open = true; });
         await ap.click('#cs-send');
-        await ap.waitForFunction(() => /보냈/.test(document.getElementById('cs-status').textContent), null, { timeout: 15000 });
+        await ap.waitForFunction(() => /보냄/.test(document.getElementById('cs-status').textContent), null, { timeout: 15000 });
         assert.ok(app.items('nano').length >= 1, '저장소에 저장');
 
         // 학생 B: 자동 불러오기로 📥 회차가 생긴다

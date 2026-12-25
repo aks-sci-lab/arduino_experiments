@@ -56,7 +56,7 @@ test('쓰다가 USB 가 끊기면 예전 펌웨어가 그대로이고, 다시 �
     await assert.rejects(PicoFlash.flash(board, siteFiles(), fast), error => {
         assert.equal(error.stage, 'write');
         assert.equal(error.detail, 'closed');
-        assert.match(PicoFlash.friendly(error), /파일 네 개 쓰고 확인.*USB 연결이 끊겼어요.*그대로/);
+        assert.match(PicoFlash.friendly(error), /파일 네 개 쓰고 확인.*USB 연결이 끊김.*그대로/);
         return true;
     });
     for (const name of ['main.py', 'bme280.py', 'imu.py', 'extra_sensors.py']) assert.equal(board.text(name), OLD[name], name);
@@ -71,7 +71,7 @@ test('확인이 맞지 않으면 바꾸지 않고 멈춘다', async () => {
     const board = new FakePicoBoard({ files: OLD, corrupt: 'imu.py' });
     await assert.rejects(PicoFlash.flash(board, siteFiles(), fast), error => {
         assert.equal(error.stage, 'write');
-        assert.match(error.message, /imu\.py.*확인이 맞지 않아요/);
+        assert.match(error.message, /imu\.py.*확인이 맞지 않음/);
         return true;
     });
     assert.equal(board.text('main.py'), OLD['main.py']);

@@ -93,7 +93,7 @@ test('설명 장: 끌어 놓기·복제·지우기 되돌리기·새 장 숨기�
             assert.equal(small, 0, name + ' 단추 44px');
             if (name === '노트북') {
                 await T.click('#btnSave');
-                await T.waitForFunction(() => /저장했어요/.test(document.getElementById('saveMsg').textContent));
+                await T.waitForFunction(() => /저장함/.test(document.getElementById('saveMsg').textContent));
                 const doc = S.app.db.docs.get('lessonEdits/teacher-1/exps/rocket');
                 assert.match(doc.stages.think[0].add, /^my-/);
                 assert.equal(doc.stages.think[0].hide, true, '새 장 숨김 저장');
@@ -137,7 +137,7 @@ test('실험 페이지: 로그인한 선생님에게만 ✏️ 편집 단추, �
             await T.waitForSelector('.pe-bar');
             assert.match(T.url(), /pedit=1/);
             assert.equal(await T.$('#labEditFab'), null, '편집 중에는 단추 없음');
-            await T.waitForFunction(() => /고친 것이 없어요/.test(document.getElementById('peMsg').textContent));
+            await T.waitForFunction(() => /고친 것이 없음/.test(document.getElementById('peMsg').textContent));
             assert.equal(await T.isVisible('#peSave'), true);
             await T.click('section[data-step="purpose"] h2');
             await T.waitForSelector('.pe-pop[open]');

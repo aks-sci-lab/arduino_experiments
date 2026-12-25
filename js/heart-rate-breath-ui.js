@@ -18,7 +18,7 @@
     try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') state = Object.assign(state, s); } catch (e) { /* 무시 */ }
     if (!Array.isArray(state.runs)) state.runs = [];
     if (!Array.isArray(state.phoneRuns)) state.phoneRuns = [];
-    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { core.msg('⚠ 숨 참기 회차를 이 브라우저에 저장하지 못했어요. CSV 로 내려받아 두세요.', 'warn'); } }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { core.msg('⚠ 숨 참기 회차를 이 브라우저에 저장하지 못함. CSV 로 내려받아 두기.', 'warn'); } }
 
     // ---------- 모드 바꾸기 ----------
     function setMode(m) {
@@ -40,7 +40,7 @@
     function gate() {
         const allSafe = safety.every(id => $(id).checked), cam = core.hasCamera(), idle = core.phase() === 'idle';
         $('br-start').disabled = !(allSafe && cam && idle && !timeline);
-        $('br-why').textContent = timeline ? '' : !cam ? '📷 위 띠에서 카메라를 먼저 켜세요' : !allSafe ? '안전 확인 셋을 모두 체크해야 시작돼요' : !idle ? '' : `약 ${Math.round((B.REST + state.hold + B.RECOVER) * SCALE / 60 * 10) / 10}분 걸려요`;
+        $('br-why').textContent = timeline ? '' : !cam ? '📷 위 띠에서 카메라를 먼저 켜기' : !allSafe ? '안전 확인 셋을 모두 체크해야 시작됨' : !idle ? '' : `약 ${Math.round((B.REST + state.hold + B.RECOVER) * SCALE / 60 * 10) / 10}분 걸림`;
     }
     safety.forEach(id => $(id).addEventListener('change', gate));
     setInterval(() => { if (state.mode === 'breath') gate(); }, 500);
@@ -76,7 +76,7 @@
         if ($('br-start').disabled) return;
         timeline = { stopped: false, marks: {} };
         showRun(true);
-        setPhase('prep', null, '손가락을 카메라에 대고 가만히 — 노출을 맞추는 중이에요');
+        setPhase('prep', null, '손가락을 카메라에 대고 가만히 — 노출을 맞추는 중임');
         $('br-result').hidden = true;
         const ok = await core.start({ breath: true, onRec, onFinish });
         if (ok === false) { timeline = null; showRun(false); gate(); }
@@ -93,11 +93,11 @@
         const t = timeline;
         if (!t || !t.rec) return;
         const now = performance.now();
-        if (now < t.holdStartWall) { setPhase('rest', (t.holdStartWall - now) / 1000, '편하게 앉아 숨 쉬세요 · 손가락은 그대로'); return; }
+        if (now < t.holdStartWall) { setPhase('rest', (t.holdStartWall - now) / 1000, '편하게 앉아 숨 쉬기 · 손가락은 그대로'); return; }
         if (t.marks.holdStart == null) t.marks.holdStart = frameNow(t.rec);
-        if (now < t.holdEndWall) { setPhase('hold', (t.holdEndWall - now) / 1000, '숨을 참으세요 · 힘들면 바로 ■ 멈춤'); return; }
+        if (now < t.holdEndWall) { setPhase('hold', (t.holdEndWall - now) / 1000, '숨을 참기 · 힘들면 바로 ■ 멈춤'); return; }
         if (t.marks.holdEnd == null) { t.marks.holdEnd = frameNow(t.rec); }
-        if (now < t.endWall) { setPhase('rec', (t.endWall - now) / 1000, '편하게 숨 쉬세요 · 손가락은 그대로'); return; }
+        if (now < t.endWall) { setPhase('rec', (t.endWall - now) / 1000, '편하게 숨 쉬기 · 손가락은 그대로'); return; }
         clearInterval(t.timer); t.timer = null;
         setPhase('rec', 0, '계산하는 중…');
         core.finish(false);
@@ -119,7 +119,7 @@
         timeline = null;
         if (cancel || !t || t.marks.holdStart == null || t.marks.holdEnd == null) {
             showRun(false); gate();
-            core.msg('숨 참기 측정을 그만둬서 저장하지 않았어요. 다시 하려면 ▶ 숨 참기 측정 시작.', 'warn');
+            core.msg('숨 참기 측정을 그만둬서 저장하지 않음. 다시 하려면 ▶ 숨 참기 측정 시작.', 'warn');
             return;
         }
         const ph0 = { holdStart: round1(t.marks.holdStart), holdEnd: round1(t.marks.holdEnd), end: round1(frameNow(rec)), holdPlanned: t.planned, stopped: t.stopped, scale: SCALE };
@@ -131,10 +131,10 @@
             save();
             showRun(false); gate();
             if (share) share.saved();
-            core.msg(`💾 숨 참기 회차를 저장했어요 (참은 시간 ${Math.round(ph0.holdEnd - ph0.holdStart)}초${ph0.stopped ? ', 멈춤' : ''}). 위 띠에서 보낼 회차를 체크하고 📤 를 누르면 노트북에서 결과를 봐요.`);
+            core.msg(`💾 숨 참기 회차를 저장함 (참은 시간 ${Math.round(ph0.holdEnd - ph0.holdStart)}초${ph0.stopped ? ', 멈춤' : ''}). 위 띠에서 보낼 회차를 체크하고 📤 를 누르면 노트북에서 결과를 봄.`);
             return;
         }
-        setPhase('rec', 0, '계산하는 중… (몇 초 걸려요)');
+        setPhase('rec', 0, '계산하는 중… (몇 초 걸림)');
         setTimeout(() => {
             const frames = rec.frames;
             const ph = ph0;
@@ -153,7 +153,7 @@
             if (share) share.saved();
             devSend(run);
             const m = run.metrics;
-            core.msg(`✅ 숨 참기 회차를 저장했어요: 안정 ${m.restMean == null ? '-' : m.restMean} → 숨 참기 마지막 10초 ${m.holdLastMean == null ? '-' : m.holdLastMean} 회/분 (변화율 ${m.changePct == null ? '-' : m.changePct}%)` + (run.consent ? '' : ' · 수업 분석 동의를 안 해서 보내지 않아요'));
+            core.msg(`✅ 숨 참기 회차를 저장함: 안정 ${m.restMean == null ? '-' : m.restMean} → 숨 참기 마지막 10초 ${m.holdLastMean == null ? '-' : m.holdLastMean} 회/분 (변화율 ${m.changePct == null ? '-' : m.changePct}%)` + (run.consent ? '' : ' · 수업 분석 동의를 안 해서 보내지 않음'));
             $('br-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 30);
     }
@@ -176,7 +176,7 @@
         const ys = series.flatMap(x => x.pts.map(p => p.y)).filter(Number.isFinite);
         let ymin, ymax;
         if (ys.length) { const lo = Math.min(...ys), hi = Math.max(...ys), mid = (lo + hi) / 2, half = Math.max(10, (hi - lo) / 2 + 3); ymin = Math.floor(mid - half); ymax = Math.ceil(mid + half); }
-        core.plot(cv, series, { xlabel: o.align ? '숨 참기 시작부터 (초)' : '시간 (초)', ylabel: '심박수 (회/분)', bands, ymin, ymax, empty: '쓸 수 있는 창이 없어요' });
+        core.plot(cv, series, { xlabel: o.align ? '숨 참기 시작부터 (초)' : '시간 (초)', ylabel: '심박수 (회/분)', bands, ymin, ymax, empty: '쓸 수 있는 창이 없음' });
     }
     function title(r, i) { return `${i + 1}회 · ${r.from ? r.from + ' · ' : ''}숨 참기 ${r.ph.holdPlanned}초` + (r.ph.stopped ? ` (${Math.round(r.metrics.heldSec)}초에 멈춤)` : '') + (r.ph.scale && r.ph.scale !== 1 ? ' · 시험' : ''); }
     function renderResult() {
@@ -231,7 +231,7 @@
         if (!b) return;
         if (b.dataset.view) { state.view = b.dataset.view; save(); renderResult(); $('br-result').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         else if (b.dataset.csv) { const r = state.runs.find(x => x.id === b.dataset.csv); if (r) core.download('breath_' + r.id + '.csv', B.breathCsv(r)); }
-        else if (b.dataset.del) { if (!confirm('이 숨 참기 회차를 지울까요?')) return; state.runs = state.runs.filter(x => x.id !== b.dataset.del); if (state.view === b.dataset.del) state.view = ''; save(); renderRuns(); renderResult(); if (share) share.saved(); }
+        else if (b.dataset.del) { if (!confirm('이 숨 참기 회차를 지울까?')) return; state.runs = state.runs.filter(x => x.id !== b.dataset.del); if (state.view === b.dataset.del) state.view = ''; save(); renderRuns(); renderResult(); if (share) share.saved(); }
     });
     $('br-csv-all').addEventListener('click', () => core.download('breath_all.csv', state.runs.map(B.breathCsv).join('\n')));
     window.addEventListener('resize', () => { if (state.mode === 'breath') { renderResult(); renderRuns(); } });
@@ -295,7 +295,7 @@
     function phoneNote(n) {
         const el = $('br-phone-note');
         el.hidden = false;
-        el.innerHTML = `🆕 <b>폰에서 새 회차 ${n}개</b>가 들어왔어요. 숨 참기는 아래 '내 숨 참기 회차'에, 한 번 재기는 '🗂 측정 회차'에 있어요.`;
+        el.innerHTML = `🆕 <b>폰에서 새 회차 ${n}개</b>가 들어옴. 숨 참기는 아래 '내 숨 참기 회차'에, 한 번 재기는 '🗂 측정 회차'에 있음.`;
     }
     core.hooks.onRunSaved = () => { if (PHONE && share) share.saved(); };
     core.hooks.onRunDeleted = () => { if (PHONE && share) share.saved(); };
@@ -330,9 +330,9 @@
         } catch (e) { share = null; }
     }
     $('br-send').addEventListener('click', () => {
-        if (!state.runs.some(r => r.consent)) { $('br-send-st').textContent = "'수업 분석 동의'를 체크한 회차가 없어 보내지 않아요."; return; }
-        if (!share) { $('br-send-st').textContent = '조 공유를 불러오지 못했어요. CSV 로 내세요.'; return; }
-        if (!share.group()) { $('br-send-st').textContent = "먼저 아래 '👥 조 공유'에서 조 코드를 정하세요 (수업 QR 로 들어왔으면 저절로)."; return; }
+        if (!state.runs.some(r => r.consent)) { $('br-send-st').textContent = "'수업 분석 동의'를 체크한 회차가 없어 보내지 않음."; return; }
+        if (!share) { $('br-send-st').textContent = '조 공유를 불러오지 못함. CSV 로 내기.'; return; }
+        if (!share.group()) { $('br-send-st').textContent = "먼저 아래 '👥 조 공유'에서 조 코드를 정하기 (수업 QR 로 들어왔으면 저절로)."; return; }
         share.send('#br-send-st');
     });
 

@@ -63,7 +63,7 @@ for i in $(seq 1 50); do s=$(gh run list --repo aks-sci-lab/arduino_experiments 
 | `… has billing disabled` (fields/expireAt) | TTL 은 결제 계정(Blaze) 필요 | `firestore.indexes.json` 의 `ttl` 을 `false`. 6개월 삭제는 매일 정리 작업이 맡음 |
 | 정리 작업 `requires a COLLECTION_GROUP_ASC index … not ready yet` | 색인 만드는 중 | 몇 분 뒤 정리 작업 다시 |
 | 정리 작업 `requires … index` (not ready 아님) | 그 칸의 색인이 `firestore.indexes.json` 에 없음 | 색인 추가 PR |
-| 학생 화면 '익명 로그인이 꺼져 있어요' | Firebase 익명 로그인 꺼짐 | 사용자가 콘솔 Authentication → 로그인 방법 → 익명 사용 |
+| 학생 화면 '익명 로그인이 꺼져 있음' | Firebase 익명 로그인 꺼짐 | 사용자가 콘솔 Authentication → 로그인 방법 → 익명 사용 |
 
 ## 5. 끝나면
 

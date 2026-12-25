@@ -44,7 +44,7 @@ function client(o) {
     const now = f => ({ fieldPath: f, setToServerValue: 'REQUEST_TIME' });
     async function owner() {
         const l = await get('flowLinks/' + o.uid);
-        if (!l || !(new Date(l.expireAt) > new Date())) throw new Say('아직 선생님이 승인하지 않았거나 연결이 끝났어요.\n점검 화면의 📋 코멘트 → 💻 PC 연결에 번호를 넣어 주세요. 번호를 받은 지 10분이 지났으면 connect 로 다시 받아요.');
+        if (!l || !(new Date(l.expireAt) > new Date())) throw new Say('아직 선생님이 승인하지 않았거나 연결이 끝남.\n점검 화면의 📋 코멘트 → 💻 PC 연결에 번호를 넣기. 번호를 받은 지 10분이 지났으면 connect 로 다시 받기.');
         return l.owner;
     }
     async function list() {
@@ -58,12 +58,12 @@ function client(o) {
         return out.sort((a, b) => a.exp.localeCompare(b.exp) || (a.note.k || 0) - (b.note.k || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
     }
     async function mark(id, state, reply) {
-        if (!/^n[a-z0-9]{15}$/.test(String(id))) throw new Say('코멘트 번호가 올바르지 않아요: ' + id);
+        if (!/^n[a-z0-9]{15}$/.test(String(id))) throw new Say('코멘트 번호가 올바르지 않음: ' + id);
         const own = await owner();
         try {
             await req(url + ':commit', { writes: [{ update: { name: root + '/flowNotes/' + own + '/notes/' + id, fields: { state: str(state), reply: str(String(reply || '').slice(0, 500)) } },
                 updateMask: { fieldPaths: ['state', 'reply'] }, updateTransforms: [now('updatedAt')], currentDocument: { exists: true } }] });
-        } catch (e) { if (e.status === 404) throw new Say('그 코멘트가 없어요 (선생님이 지웠을 수 있어요): ' + id); throw e; }
+        } catch (e) { if (e.status === 404) throw new Say('그 코멘트가 없음 (선생님이 지웠을 수 있음): ' + id); throw e; }
     }
     // 번호 만들기 (전자칠판 연결과 같은 자리) — 이미 있는 번호면 다른 번호로
     async function pair() {
@@ -93,7 +93,7 @@ function real(me) {
     let t = null;
     return client({ base: 'https://firestore.googleapis.com', projectId: siteConfig().projectId, uid: me.uid, token: async () => {
         if (!t) t = (await google('https://securetoken.googleapis.com/v1/token', { grant_type: 'refresh_token', refresh_token: me.refresh }).catch(e => {
-            if (e.status === 400) throw new Say('이 PC 의 연결이 끝났어요. node tools/flow-notes.cjs connect 로 다시 연결해 주세요.');
+            if (e.status === 400) throw new Say('이 PC 의 연결이 끝남. node tools/flow-notes.cjs connect 로 다시 연결하기.');
             throw e;
         })).id_token;
         return t;
@@ -122,26 +122,26 @@ async function main(argv) {
     if (cmd === 'connect') {
         if (me && !flag('--new')) {
             const ok = await real(me).owner().then(() => true, () => false);
-            if (ok) { console.log('이미 연결돼 있어요. list 로 코멘트를 볼 수 있어요. (다시 연결하려면 connect --new)'); return; }
+            if (ok) { console.log('이미 연결돼 있음. list 로 코멘트를 볼 수 있음. (다시 연결하려면 connect --new)'); return; }
         }
         const j = await google('https://identitytoolkit.googleapis.com/v1/accounts:signUp', { returnSecureToken: true });
         me = { uid: j.localId, refresh: j.refreshToken }; save(me);
         const code = await real(me).pair();
-        console.log('PC 연결 번호: ' + code + '  (10분 안에)\n선생님: 사이트의 🔍 수업 흐름 점검 → 📋 코멘트 → 💻 PC 연결에 이 번호를 넣어 주세요.\n그다음: node tools/flow-notes.cjs list');
+        console.log('PC 연결 번호: ' + code + '  (10분 안에)\n선생님: 사이트의 🔍 수업 흐름 점검 → 📋 코멘트 → 💻 PC 연결에 이 번호를 넣기.\n그다음: node tools/flow-notes.cjs list');
         return;
     }
-    if (!me) throw new Say('이 PC 는 아직 연결되지 않았어요. 먼저: node tools/flow-notes.cjs connect');
+    if (!me) throw new Say('이 PC 는 아직 연결되지 않음. 먼저: node tools/flow-notes.cjs connect');
     const c = real(me);
-    if (cmd === 'disconnect') { await c.unlink(); fs.unlinkSync(FILE); console.log('이 PC 연결을 끊었어요.'); return; }
+    if (cmd === 'disconnect') { await c.unlink(); fs.unlinkSync(FILE); console.log('이 PC 연결을 끊음.'); return; }
     if (cmd === 'done' || cmd === 'open') {
-        if (!args[0]) throw new Say('코멘트 번호를 넣어 주세요 (list 에서 ■ 뒤).');
-        if (cmd === 'done' && !String(args[1] || '').trim()) throw new Say('무엇을 고쳤는지 한 줄을 함께 넣어 주세요: done ' + args[0] + ' "PR 350: 글자를 키움"');
+        if (!args[0]) throw new Say('코멘트 번호를 넣기 (list 에서 ■ 뒤).');
+        if (cmd === 'done' && !String(args[1] || '').trim()) throw new Say('무엇을 고쳤는지 한 줄을 함께 넣기: done ' + args[0] + ' "PR 350: 글자를 키움"');
         await c.mark(args[0], cmd === 'done' ? 'fixed' : 'open', args[1]);
         console.log((cmd === 'done' ? '고침 표시: ' : '다시 고칠 것으로: ') + args[0]); return;
     }
     const all = (await c.list()).filter(x => !args[0] || x.exp === args[0]), rows = flag('--all') ? all : all.filter(x => x.state !== 'fixed');
     if (flag('--json')) { console.log(JSON.stringify(rows, null, 1)); return; }
-    console.log(rows.length ? '코멘트 ' + rows.length + '개\n\n' + rows.map(describe).join('\n\n') : '고칠 코멘트가 없어요.' + (all.length ? ' (고친 것 ' + all.length + '개는 --all)' : ''));
+    console.log(rows.length ? '코멘트 ' + rows.length + '개\n\n' + rows.map(describe).join('\n\n') : '고칠 코멘트가 없음.' + (all.length ? ' (고친 것 ' + all.length + '개는 --all)' : ''));
 }
 module.exports = { client, describe, siteConfig, dec };
-if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error('⚠ ' + (e instanceof Say ? e.message : '하지 못했어요: ' + String(e && e.message || e).slice(0, 300))); process.exitCode = 1; });
+if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error('⚠ ' + (e instanceof Say ? e.message : '하지 못함: ' + String(e && e.message || e).slice(0, 300))); process.exitCode = 1; });
