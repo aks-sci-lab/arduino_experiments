@@ -195,7 +195,8 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
                     if (sk === 'data') {   // ① 조건: 1조는 사람처럼 단추로 물 5 mL + 초시계
                         const p1 = G[1].pg;
                         await go(p1, 'data');
-                        for (let i = 0; i < 1; i++) await p1.click('.vr-cond[data-var="water"] [data-dec]');
+                        // 변인 카드의 ① 값(물 5 mL)에서 시작하므로 이미 5 면 누를 것이 없음 (2026-12-25)
+                        while (await p1.evaluate(() => Number(window.__vrocket.state.cond.water)) > 5) await p1.click('.vr-cond[data-var="water"] [data-dec]');
                         await S.shot(p1, '데이터-조건'); tdump('05-데이터-노트북', await S.seen(p1));
                         for (const gr of GROUPS) { await go(G[gr.jo].pg, 'data'); await addRuns(G[gr.jo].pg, gr.m1); }
                         // 3조(화면을 안 읽음): ② 로 가며 물과 비타민을 함께 바꿈 → ⚠
