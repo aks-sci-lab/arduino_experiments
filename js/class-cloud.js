@@ -57,8 +57,9 @@
         // 가족 행사 (행사형 화면): 조를 미리 나누지 않고 가족이 팀 이름을 정해 들어옴 (team: true → 수업 만들 때 '팀 수'·예비 실험 값)
         // 교사 연수 (2026-12-09, 12-15 4교시로): 전자칠판 설명 장 + 참여 교사 노트북(projects/training.html). 단계 = 시작·1~4교시·마무리
         //  visits: 이 수업을 만들면 함께 만들어지는 다른 수업 — 참가자는 이 수업 코드 하나로 그 수업까지 들어감 (2026-12-24 사용자 '그냥 하나로 하는게 좋지 않을까', js/training.js)
+        //   1교시 로켓은 고등 발포 비타민 로켓(vrocket) — 2026-12-24 사용자 '불러 올 로켓 실험은 고등 버전으로 바꾸고' (예전에는 가족 행사 필름통 로켓 rocket)
         training: { name: '교사 연수: 웹앱 하나로 끝내는 과학실험 수업', icon: '🧑‍🏫', page: 'projects/training.html', steps: { intro: '시작', rocket: '1교시 로켓 체험', p1: '2교시 플랑크 · AI', p2: '3교시 무대 뒤', p3: '4교시 만들어 보기', wrap: '마무리' }, gate: ['intro', 'rocket', 'p1', 'p2', 'p3', 'wrap'], ready: true, noData: true,
-            visits: ['rocket', 'planck'] },   // noData: 측정값이 없음 → 📋 '측정값 보낸 조'·'점' 을 보이지 않음
+            visits: ['vrocket', 'planck'] },   // noData: 측정값이 없음 → 📋 '측정값 보낸 조'·'점' 을 보이지 않음
         rocket: { name: '발포비타민 필름통 로켓 (가족 행사)', icon: '🚀', page: 'projects/film-rocket.html', steps: { enter: '입장', think: '들어가기', t1: '1차시 · 뚜껑 열리는 시간', t2: '2차시 · 로켓 높이', end: '정리' }, gate: ['think', 't1', 't2', 'end'], ready: true, team: true }
     };
     var CUSTOM_RE = /^custom:([A-Za-z0-9_-]{1,40})$/;

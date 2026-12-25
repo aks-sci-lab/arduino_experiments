@@ -80,11 +80,17 @@ test('고친 자료: 규칙으로 바로 쓴 이상한 글도 그릴 때 거름 
     assert.deepEqual(M.stages.purpose.map(x => x.title), ['나', '<b>물음</b> 장', '가']);
     assert.equal(M.stages.purpose[0].body, '<p>바꿈</p>');
     assert.deepEqual(M.stages.conclusion.map(x => x.key), ['my-end'], '기본 장이 없는 단계에도 더할 수 있음');
-    // 내용 파일에 앞쪽 장이 새로 더해짐 → 순서 자리('s:purpose:1')가 밀려도 원래 제목으로 같은 장을 찾고, 새 장은 끝에 붙음
+    // 내용 파일에 앞쪽 장이 새로 더해짐 → 순서 자리('s:purpose:1')가 밀려도 원래 제목으로 같은 장을 찾고,
+    //   새 장은 기본 순서의 제자리에(앞 장이 없으니 뒤에 오는 '가' 바로 앞 — 예전에는 맨 뒤에 붙었음, 2026-12-24)
     const def2 = { title: 'x', stages: { purpose: [{ kind: 'why', title: '새로 더한 장', body: '<p>0</p>' }].concat(def.stages.purpose) } };
     const M2 = L.applyEdit(def2, edit);
-    assert.deepEqual(M2.stages.purpose.map(x => x.title), ['나', '<b>물음</b> 장', '가', '새로 더한 장']);
+    assert.deepEqual(M2.stages.purpose.map(x => x.title), ['나', '<b>물음</b> 장', '새로 더한 장', '가']);
     assert.equal(M2.stages.purpose[0].body, '<p>바꿈</p>');
+    // 사이 · 끝에 더해진 장은 기본 순서로 바로 앞 장의 뒤에
+    const def3 = { title: 'x', stages: { purpose: [def.stages.purpose[0], { kind: 'why', title: '사이 1' }, { kind: 'why', title: '사이 2' }, def.stages.purpose[1], { kind: 'why', title: '끝' }] } };
+    assert.deepEqual(L.applyEdit(def3, edit).stages.purpose.map(x => x.title), ['나', '끝', '<b>물음</b> 장', '가', '사이 1', '사이 2']);
+    // 그 단계를 고친 적이 없으면 기본 순서 그대로
+    assert.deepEqual(L.applyEdit(def3, { stages: { other: [] } }).stages.purpose.map(x => x.title), ['가', '사이 1', '사이 2', '나', '끝']);
     // 기본 내용이 없는 실험(설명 장 파일 없음)도 고친 자료만으로
     assert.deepEqual(L.applyEdit(null, edit).stages.conclusion.map(x => x.title), ['정리']);
     assert.equal(L.applyEdit(def, null), def, '고친 자료 없으면 그대로');
@@ -111,6 +117,31 @@ test('저장소: 구글 로그인한 선생님 본인 계정에만 (다른 선�
     assert.equal((await T1({ action: 'lessonEditSave', exp: 'rocket', edit: big })).ok, false, '한 단계 60장까지');
     assert.equal((await T1({ action: 'lessonEditReset', exp: 'rocket' })).ok, true);
     assert.equal((await T1({ action: 'lessonEditGet', exp: 'rocket' })).edit, null, '되돌리기 = 지우기');
+});
+
+test('고친 자료: 내용 파일에서 제목 · key 가 바뀐 장은 맨 뒤로 밀리지 않고 제자리에 (2026-12-24 연수 1교시 로켓을 고등 버전으로)', () => {
+    // 선생님이 예전 연수 자료를 고쳐 저장해 둠(가족 로켓 때) → 내용 파일의 1교시 첫 장 제목과 체험 장의 제목 · key 가 바뀜
+    const def = { title: 't', stages: { rocket: [
+        { kind: 'how', title: '1교시: 고등학생이 되어 로켓 실험', note: '새 메모' },
+        { kind: 'how', title: '체험하면서 관찰할 세 가지' },
+        { kind: 'how', title: '발포 비타민 로켓 수업 체험 (23분)', key: 'tr-go-vrocket' },
+        { kind: 'ask', title: '방금 수업에서 가장 인상 깊었던 장치', key: 'my-tr-saw', ask: '무엇입니까?', reveal: '<p>답</p>' },
+        { kind: 'concept', title: '설명은 전자칠판' }] } };
+    const saved = { v: 1, exp: 'training', stages: { rocket: [
+        { ref: 's:rocket:0', of: '1교시: 가족 체험 팀이 되어 봅니다', set: { note: '가족 로켓 때 적은 메모' } },
+        { ref: 's:rocket:1', of: '체험하면서 관찰할 세 가지' },
+        { ref: 'k:tr-go-rocket', of: '로켓 수업 체험 (23분)', set: { note: '가족 로켓 진행 메모' } },
+        { add: 'my-own00001', kind: 'how', title: '내가 더한 장', body: '<p>본문</p>' },
+        { ref: 'k:my-tr-saw', of: '방금 수업에서 가장 인상 깊었던 장치' },
+        { ref: 's:rocket:4', of: '설명은 전자칠판' }] } };
+    const M = L.applyEdit(def, saved).stages.rocket;
+    assert.deepEqual(M.map(x => x.title), ['1교시: 고등학생이 되어 로켓 실험', '체험하면서 관찰할 세 가지', '발포 비타민 로켓 수업 체험 (23분)', '내가 더한 장', '방금 수업에서 가장 인상 깊었던 장치', '설명은 전자칠판'],
+        '체험 장이 응답 물음 앞(기본 순서의 제자리)에, 선생님이 더한 장은 그 자리에');
+    assert.equal(M[0].note, '새 메모', '다른 장이 된 자리에는 예전 메모를 얹지 않음');
+    assert.equal(M[2].key, 'tr-go-vrocket'); assert.equal(M[2].note, undefined);
+    // 편집 화면이 쓰는 목록도 같은 순서 → 다시 저장하면 그 순서로 남음
+    const R = L.resolveEdit(def, saved);
+    assert.deepEqual(L.applyEdit(def, L.toEdit('training', R.stages)).stages.rocket.map(x => x.title), M.map(x => x.title));
 });
 
 test('고친 자료: 제목 끝의 시간만 바뀐 장도 제자리에 (2026-12-24 연수 \'플랑크 수업 체험 (16분)\' → \'(11분)\')', () => {

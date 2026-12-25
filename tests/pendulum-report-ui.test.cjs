@@ -33,6 +33,8 @@ const ready = page => page.waitForFunction(() => document.readyState === 'comple
 const lab = (page, fn, arg) => page.evaluate(new Function('arg', 'var lab = document.querySelector("[data-lab]")._kitFrame; return (' + fn.toString() + ')(lab, arg);'), arg);
 const show = async (page, step) => { await lab(page, (l, s) => l.show(s), step); await K.frames(page); };
 const box = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; }, sel);
+// 여러 자리를 한 번에 잼(같은 순간의 배치). 위아래 자리를 견줄 때는 이것으로 — 하나씩 재는 사이에 화면이 바뀌면 서로 다른 모습을 견주게 됨
+const boxes = (page, sels) => page.evaluate(m => { const out = {}; Object.keys(m).forEach(k => { const e = document.querySelector(m[k]), r = e && e.getBoundingClientRect(); out[k] = r ? { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom } : null; }); return out; }, sels);
 const nextRows = page => page.evaluate(() => Array.from(document.querySelectorAll('.step-next')).filter(e => e.getClientRects().length).length);
 
 // 페이지 열기: 가짜 저장소 + (수업 없이 열 때) 심어 둔 자료. tests/kit-page.cjs 의 openKit 과 같은 길 — 페이지를 열기 전에 자료를 심어야 해서 여기에 둠
@@ -146,8 +148,10 @@ test('진자 분석 ② 수업(노트북): 수업 띠는 머리 아래 · 조 �
         // 고르기 전에는 고르는 화면만(2026-12-24) → 고른 뒤 제자리
         await pg.selectOption('#cs-cjo', '1'); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
         await pg.waitForSelector('#cs-cjoined:not([hidden])');
-        const head = await box(pg, '.kit-head'), bar = await box(pg, '.cs-bar'), nav = await box(pg, 'nav.steps');
-        assert.ok(head.h <= 64 && bar.y >= head.b - 1 && bar.b <= nav.y + 1, '머리 한 줄 → 수업 띠 → 단계 탭');
+        // 머리 · 수업 띠 · 단계 탭은 한 번에 잼: 고른 직후 띠에 '✅ …참여했습니다' 한 줄이 떴다가 진행 상황 보내기의 답이 오면 지워져(js/class-share.js beat) 띠가 한 줄 낮아진다.
+        //  하나씩 재면 그 사이에 줄이 지워져 띠는 앞 모습 · 단계 탭은 뒤 모습으로 재어 가끔 실패했다(2026-12-24 PR 351 자동 시험에서 한 번, 답을 붙잡아 두고 다시 만들어 확인)
+        const { head, bar, nav } = await boxes(pg, { head: '.kit-head', bar: '.cs-bar', nav: 'nav.steps' });
+        assert.ok(head.h <= 64 && bar.y >= head.b - 1 && bar.b <= nav.y + 1, '머리 한 줄 → 수업 띠 → 단계 탭 ' + JSON.stringify({ head, bar, nav }));
         await pg.evaluate(p => ReportAI.current.setSection('design', p), PLAN);
         await show(pg, 'data');
         await pg.waitForSelector('#qrCard:not([hidden])');

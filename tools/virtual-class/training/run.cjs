@@ -1,4 +1,7 @@
 // 교사 연수 가상 수업: 연수 강사(노트북 준비 → 4K 전자칠판 150 %, 손가락) + 참여 교사 노트북 8대(24명 중 대표: 초보 4 · 중급 4)
+// ⚠ 2026-12-24: 연수는 '입장 한 번'(연수 수업을 만들면 체험 수업도 함께 만들어짐)과 '1교시 = 고등 발포 비타민 로켓(vrocket)'으로 바뀌었다.
+//   이 대본은 그 전 흐름(가족 필름통 로켓 · 수업 코드 칸 #tr-join-rocket)이라 그대로는 끝까지 돌지 않는다 — 다시 쓸 때는 1교시 부분부터 고친다.
+//   지금 흐름을 진짜 키 · 단추로 넘겨 보는 것은 tests/training-one-code-ui.test.cjs, 기록은 docs/history/2026-12-24-training-vrocket.md
 //   node tools/virtual-class/training/run.cjs /tmp/vf-tr
 'use strict';
 const fs = require('node:fs'), path = require('node:path');

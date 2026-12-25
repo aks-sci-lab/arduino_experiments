@@ -47,7 +47,32 @@ test('발포 비타민 로켓 설명 장: 4차시 분량 · 80자 · 장마다 �
     }
 });
 
-// 🎬 발표 보기(교사 화면)에서 24장을 풀이까지 모두 그려 4K 배율 100·150·200% 에서 넘치지 않고 글자가 너무 작아지지 않는지
+// 그림 속 보기 숫자 · 평가 기준은 학생 화면이 쓰는 계산(js/vitamin-rocket-math.js)과 같아야 함 — 그림만 고치고 계산이 달라지는 일을 막음
+test('발포 비타민 로켓 설명 장: 그림 속 보기 숫자는 학생 화면의 판정과 같고, 평가 기준 이름 · 비중도 같음', () => {
+    const { lesson, examples: EX, rubric } = require('../js/lesson-content/vrocket.js');
+    const M = require('../js/vitamin-rocket-math.js');
+    let no = 1;
+    const run = (water, t) => ({ no: no++, cond: M.cleanCond({ water, tablet: 0.5, temp: 20, piece: 'whole', mass: 0 }), tWait: t, tFlight: 1.4 });
+    const judge = b => M.verdict(EX.base.map(t => run(5, t)).concat(b.map(t => run(15, t))), { change: 'water', val1: '5', val2: '15', predict: 'faster' });
+    // '↕ 조금 다르면 지지일까?': ① 평균 15.2 s, ② 평균 14.8 s → 차이 0.4 < 오차 1.2 → 판단 보류
+    const close = judge(EX.close);
+    assert.deepEqual([close.a.stat.mean, close.b.stat.mean, Math.abs(close.diff), close.jitter, close.state, close.verdict], [15.2, 14.8, 0.4, 1.2, 'unclear', 'hold']);
+    const all = Object.values(lesson.stages).flat();
+    assert.match(all.find(s => s.key === 'vr-spread').body, /① 평균 15\.2 s, ② 평균 14\.8 s/);
+    // '📊 차이와 오차 견주기': 차이 3.3 > 오차 1.2 → 예상한 방향이면 지지
+    const clear = judge(EX.clear);
+    assert.deepEqual([clear.b.stat.mean, Math.abs(clear.diff), clear.jitter, clear.state, clear.verdict], [11.9, 3.3, 1.2, 'clear', 'support']);
+    // '🔄 결과가 가설과 반대라면?': 차이 3.4 > 오차 1.2, 방향이 반대 → 기각
+    const opp = judge(EX.opposite);
+    assert.deepEqual([opp.b.stat.mean, opp.diff, opp.jitter, opp.state, opp.verdict], [18.6, 3.4, 1.2, 'clear', 'reject']);
+    // 📏 h = g t² / 8: 강사용 글의 보기(1.4 s → 약 2.4 m)
+    assert.equal(M.round(M.height(1.4), 1), 2.4);
+    // 📋 평가 기준 그림: 이름 · 비중 · 🤖(자료로 미리 점검) 표시
+    assert.deepEqual(rubric.map(r => [r[0], r[1], !!r[2]]), M.RUBRIC.criteria.map(c => [c.name, c.weight, !!c.auto]));
+    assert.equal(rubric.reduce((a, r) => a + r[1], 0), 100);
+});
+
+// 🎬 발표 보기(교사 화면)에서 26장을 풀이까지 모두 그려 4K 배율 100·150·200% 에서 넘치지 않고 글자가 너무 작아지지 않는지
 let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
 test('발포 비타민 로켓 설명 장: 4K(3840×2160 배율 100·150·200%) 넘침 없음 · 글자 줄임 없음에 가까움', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
     const http = require('node:http');
@@ -93,7 +118,7 @@ test('발포 비타민 로켓 설명 장: 4K(3840×2160 배율 100·150·200%) �
                 })));
                 return { n, min, bad };
             });
-            assert.equal(r.n, 25 + 16, '25장 + 풀이 16장');
+            assert.equal(r.n, 26 + 17, '26장 + 풀이 17장');
             assert.deepEqual(r.bad, [], w + '×' + h + ' (가장 작은 배율 ' + r.min + ')');
         }
         assert.deepEqual(errors, []);

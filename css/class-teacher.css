@@ -615,4 +615,5 @@ html.ct-sheet-on { overflow: hidden; }
 .ct-visit-bar button { flex: 0 0 auto; min-height: 44px; margin: 0; padding: 0 var(--sp-3); border: 0; border-radius: var(--r-ctl); background: var(--c-secondary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .ct-visit iframe { flex: 1 1 auto; min-height: 0; width: 100%; border: 0; }
 html.ct-visiting { overflow: hidden; }
+.ct-visit-miss { margin: .6em 0 0; padding: .35em .7em; border-left: .3em solid var(--c-warn-text); border-radius: .3em; background: var(--c-warn-bg); color: var(--c-warn-text); font-size: .72em; line-height: 1.45; text-align: left; }
 .ct-visit-open { display: block; margin: .6em auto 0; min-height: 2.4em; padding: .3em 1.2em; border: 0; border-radius: .5em; background: var(--c-success); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }

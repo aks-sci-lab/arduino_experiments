@@ -256,8 +256,8 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         }
         // 1교시 로켓: 잘못된 코드는 팝업 안내 (새 탭 안 엶)
         await pg.click('nav.steps button[data-step="rocket"]');
-        await pg.fill('#tr-join-rocket .tr-code', '12');
-        await pg.click('#tr-join-rocket button[type=submit]');
+        await pg.fill('#tr-join-vrocket .tr-code', '12');
+        await pg.click('#tr-join-vrocket button[type=submit]');
         await pg.waitForSelector('#tr-pop[open]');
         assert.match(await pg.textContent('#tr-pop'), /반-숫자 4개/);
         await pg.keyboard.press('Escape');

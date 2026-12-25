@@ -1,16 +1,23 @@
 /* 🎬 발표 보기 설명 화면 — 발포 비타민 로켓 (고등학교 · 가설 검증 · 변인 통제, 7단계 · 가설연역)
    형식은 js/lesson-slides.js 맨 위. 개념 문장은 projects/vitamin-rocket.html 2. 이론과 같은 말.
    분량 기준(2026-11-27): 한 장에 일 하나 · 전자칠판 글 80자 안('🔧 선생님용' 빼고) · 차시마다 8장 안팎 · 같은 것을 두 번 묻지 않기.
+   (2026-12-24 선생님 요청 '고등학교 버전도 화면에 정보가 최소 70퍼센트 있도록 · 수업에 맞는 문체인지 점검' —
+    26장 모두에 그림(옆 그림 · 그림 카드 줄 · 큰 그림)이나 고를 답, 글 · 그림은 화면에 맞게 키움(grow),
+    말은 고등학생에게 맞게: '펑' → 발사, '반응 빠르기' → 반응 속도, '겉넓이' → 표면적.
+    연수 주제의 성취기준 물리학 [12물리01-03](작용 반작용 · 운동량 보존, 발사체)에 맞춰 '왜 위로 날아갈까' 한 장을 더함. 기록 docs/history/2026-12-24-training-vrocket.md)
 
    차시 시간표 (1차시 ≈ 45분, 실험 3차시 + 보고서 1차시)
-     1차시 — 1 목적 · 2 이론               (설명 8장 ≈ 32분 + '우리 생각'·가설 쓰기 10분)
+     1차시 — 1 목적 · 2 이론               (설명 9장 ≈ 32분 + '우리 생각'·가설 쓰기 10분)
      2차시 — 3 준비물 · 4 과정 · ① 측정     (설명 7장 ≈ 22분 + 변인 카드·① 조건 3번 20분)
      3차시 — 5 데이터 · 6 결과              (설명 6장 ≈ 18분 + ② 조건 3번 15분 + 판정 10분)
      4차시 — 7 결론 · 보고서 쓰기           (설명 4장 ≈ 11분 + 보고서 30분)
    평가 중점: 가설 검증 · 변인 통제 (기준은 js/vitamin-rocket-math.js RUBRIC, 학생 화면 7. 결론 📋)
 
    key 가 'my-vr-…' 인 장 = 📱 학생이 답하는 물음(resp). 띄우면 학생 태블릿·노트북에 답 칸, 전자칠판에 수·막대(정답 ✅ 는 풀이 뒤).
-   그 밖의 key = 학생 화면의 답(data-lesson-answer)과 짝 — 풀이를 열면 학생 화면에서도 열림(같은 단계에 둠). */
+   그 밖의 key = 학생 화면의 답(data-lesson-answer) 또는 말하는 자리(data-lesson-at)와 짝 — 풀이를 열면 학생 화면에서도 열림(같은 단계에 둠).
+
+   그림: 아래 '그림 조각'(네모 · 글 · 화살표 · 필름통 · 그래프)을 모아 그림. 답이 보이는 그림은 revealImg(풀이를 연 뒤에만).
+   그림 속 보기 숫자는 js/vitamin-rocket-math.js 의 판정(차이 > 오차(↕ 범위 가운데 큰 값))과 맞춤 — tests/vitamin-rocket-lesson.test.cjs 가 다시 계산해 봄. */
 (function (root, factory) {
     var data = factory();
     if (typeof module === 'object' && module.exports) module.exports = data;
@@ -21,160 +28,478 @@
 })(typeof self !== 'undefined' ? self : typeof globalThis !== 'undefined' ? globalThis : null, function () {
     'use strict';
 
-    var SVG_TWO = '<svg viewBox="0 0 260 180" role="img" aria-label="물이 적은 필름통과 물이 많은 필름통, 같은 발포 비타민">' +
-        '<rect x="0" y="160" width="260" height="20" fill="#eceff1"/>' +
-        '<g transform="translate(40 50)"><rect width="56" height="100" rx="8" fill="#fff" stroke="#455a64" stroke-width="3"/><rect x="3" y="74" width="50" height="23" rx="4" fill="#90caf9"/><rect x="-4" y="96" width="64" height="10" rx="3" fill="#78909c"/><text x="28" y="-10" text-anchor="middle" font-size="14" font-weight="700" fill="#1565c0">물 5 mL</text></g>' +
-        '<g transform="translate(164 50)"><rect width="56" height="100" rx="8" fill="#fff" stroke="#455a64" stroke-width="3"/><rect x="3" y="38" width="50" height="59" rx="4" fill="#90caf9"/><rect x="-4" y="96" width="64" height="10" rx="3" fill="#78909c"/><text x="28" y="-10" text-anchor="middle" font-size="14" font-weight="700" fill="#1565c0">물 15 mL</text></g>' +
-        '<text x="130" y="110" text-anchor="middle" font-size="26">❓</text></svg>';
-    var SVG_FLIGHT = '<svg viewBox="0 0 260 180" role="img" aria-label="로켓이 올라갔다 내려오는 길. 올라간 시간과 내려온 시간이 같아 각각 t의 절반">' +
-        '<line x1="20" y1="160" x2="240" y2="160" stroke="#455a64" stroke-width="3"/>' +
-        '<path d="M90 158 L90 30" stroke="#1565c0" stroke-width="4" stroke-dasharray="7 5"/><path d="M80 44 L90 30 L100 44" stroke="#1565c0" stroke-width="4" fill="none"/>' +
-        '<path d="M170 30 L170 158" stroke="#ef6c00" stroke-width="4" stroke-dasharray="7 5"/><path d="M160 144 L170 158 L180 144" stroke="#ef6c00" stroke-width="4" fill="none"/>' +
-        '<text x="60" y="100" text-anchor="end" font-size="14" font-weight="700" fill="#1565c0">t/2</text><text x="200" y="100" font-size="14" font-weight="700" fill="#ef6c00">t/2</text>' +
-        '<text x="130" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#455a64">h ?</text></svg>';
+    /* ===================== 그림 조각 ===================== */
+    var INK = '#37474f', PRI = '#1565c0', SOFT = '#e3f2fd', GRN = '#2e7d32', GSOFT = '#e8f5e9', AMB = '#ef6c00', ASOFT = '#fff3e0',
+        RED = '#c62828', RSOFT = '#ffebee', LINE = '#b0bec5', PALE = '#eceff1', WHITE = '#fff', MUTE = '#546e7a', WATER = '#90caf9', LID = '#78909c', TAB = '#ffb74d', CLAY = '#a1887f';
+    var r1 = function (n) { return Math.round(n * 10) / 10; };
+    // 방울 자리를 고르게 흩는 수 (0~1, 늘 같은 값)
+    function frac(n) { var v = Math.sin(n) * 43758.5453; return v - Math.floor(v); }
+    function svg(w, h, label, inner) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + label + '">' + inner + '</svg>'; }
+    function at(x, y, inner, s) { return '<g transform="translate(' + x + ' ' + y + ')' + (s ? ' scale(' + s + ')' : '') + '">' + inner + '</g>'; }
+    function box(x, y, w, h, fill, stroke, rx, sw) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx == null ? 4 : rx) + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 2.5) + '"' : '') + '/>'; }
+    // 글: thin = 보통 굵기(작은 설명 줄), 기본은 굵게
+    function txt(x, y, s, size, fill, anchor, thin) { return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 13) + '" fill="' + (fill || INK) + '" text-anchor="' + (anchor || 'middle') + '"' + (thin ? '' : ' font-weight="700"') + '>' + s + '</text>'; }
+    function ln(x1, y1, x2, y2, c, sw, dash) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || INK) + '" stroke-width="' + (sw || 2.5) + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>'; }
+    function dot(x, y, r, fill, stroke, sw) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 2.5) + '"' : '') + '/>'; }
+    function pth(d, fill, stroke, sw, dash) { return '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 2.5) + '" stroke-linecap="round" stroke-linejoin="round"' : '') + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>'; }
+    function arr(x1, y1, x2, y2, c, sw) {
+        var a = Math.atan2(y2 - y1, x2 - x1), h = 9, k = c || INK;
+        return ln(x1, y1, r1(x2 - Math.cos(a) * 4), r1(y2 - Math.sin(a) * 4), k, sw || 2.5) +
+            '<path d="M' + x2 + ' ' + y2 + 'L' + r1(x2 - h * Math.cos(a - 0.5)) + ' ' + r1(y2 - h * Math.sin(a - 0.5)) + 'L' + r1(x2 - h * Math.cos(a + 0.5)) + ' ' + r1(y2 - h * Math.sin(a + 0.5)) + 'Z" fill="' + k + '"/>';
+    }
+    // 둥근 딱지(바탕 연한 색) · 단추(바탕 진한 색, 흰 글)
+    function pill(x, y, w, h, s, fill, c, size) { return box(x, y, w, h, fill || SOFT, c || PRI, h / 2, 2) + txt(x + w / 2, r1(y + h / 2 + (size || 13) * 0.36), s, size || 13, c || PRI); }
+    function btn(x, y, w, h, s, fill, size) { return box(x, y, w, h, fill || PRI, null, 8) + txt(x + w / 2, r1(y + h / 2 + (size || 13) * 0.36), s, size || 13, WHITE); }
+    // 작은 표시: 확인 · 주의 · 자물쇠 · 초시계 · 사람 (모두 30 × 30 안팎, s 로 크기)
+    function tick(x, y, s, c) { return at(x, y, dot(15, 15, 15, c || GRN) + pth('M7.5 15.5 L13 21 L23 9.5', 'none', WHITE, 4), s); }
+    function warn(x, y, s) { return at(x, y, pth('M15 2 L29 27 H1 Z', ASOFT, AMB, 3) + ln(15, 11, 15, 18, AMB, 3) + dot(15, 22.5, 1.8, AMB), s); }
+    function lock(x, y, s, c) { var k = c || INK; return at(x, y, pth('M8 14 V9 a7 7 0 0 1 14 0 V14', 'none', k, 3.2) + box(3, 14, 24, 17, k, null, 4) + dot(15, 22.5, 2.8, WHITE), s); }
+    function watch(x, y, s) { return at(x, y, box(12, 0, 6, 5, INK, null, 1) + dot(15, 18, 12.5, WHITE, INK, 3) + ln(15, 18, 15, 10, INK) + ln(15, 18, 21, 21, RED), s); }
+    function person(x, y, s, fill) { return at(x, y, pth('M0 33 Q0 19 14 19 Q28 19 28 33 Z', fill || SOFT, INK) + dot(14, 9, 8, fill || SOFT, INK), s); }
+    function doc(x, y, w, h, n) { var s = pth('M0 0 H' + (w - 12) + ' L' + w + ' 12 V' + h + ' H0 Z', WHITE, INK) + pth('M' + (w - 12) + ' 0 V12 H' + w, 'none', INK, 2), i; for (i = 0; i < n; i++) s += ln(9, 22 + i * r1((h - 36) / Math.max(1, n - 1)), i === n - 1 ? r1(w * 0.55) : w - 9, 22 + i * r1((h - 36) / Math.max(1, n - 1)), LINE, 3); return at(x, y, s); }
+    /* 필름통 로켓: 뚜껑을 아래로 세운 모습 (x, y = 몸체 왼쪽 위). f = 물이 찬 비율(0~1)
+       o = { w, h, tab: 비타민 조각, gas: 기체 방울 수(물 위 빈 공간까지 골고루), clay: 위에 붙인 점토 } */
+    function can(x, y, f, o) {
+        o = o || {};
+        var w = o.w || 56, h = o.h || 96, wh = Math.round((h - 8) * f), s = box(0, 0, w, h, WHITE, INK, Math.min(8, w / 5), 3), i;
+        if (wh > 0) s += box(3, h - 4 - wh, w - 6, wh, WATER, null, 3);
+        if (o.tab) s += box(r1(w / 2 - w * 0.17), h - 13, r1(w * 0.34), 8, TAB, AMB, 3, 1.5);
+        for (i = 0; i < (o.gas || 0); i++) s += dot(r1(w * (0.2 + 0.6 * frac(i * 12.9898 + 4.1))), r1(h - 22 - (h - 36) * frac(i * 78.233 + 1.7)), i % 3 ? 2.8 : 3.8, WHITE, LID, 1.5);
+        if (o.clay) s += box(r1(w * 0.18), -13, r1(w * 0.64), 15, CLAY, INK, 7, 2.5);
+        return at(x, y, s + box(-5, h - 4, w + 10, 11, LID, null, 3));
+    }
+    // 그래프 축: 원점 (x0, y0), 가로축 끝 x1, 세로축 끝 y1(위). 이름은 축 끝에
+    function axes(x0, y0, x1, y1, xl, yl) { return arr(x0, y0, x1, y0, INK, 2.5) + arr(x0, y0, x0, y1, INK, 2.5) + txt(x1, y0 - 9, xl, 13, MUTE, 'end') + txt(x0 - 8, y1 - 9, yl, 13, MUTE, 'start'); }
+    /* 반복 측정 한 줄: 값마다 점 ●, 평균은 세로 줄, ↕ 범위는 주황 띠(학생 화면 6-3 그래프의 주황 막대와 같은 뜻). sx = 값 → 가로 자리 */
+    function stat(v) { var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v); return { lo: lo, hi: hi, range: r1(hi - lo), mean: r1(v.reduce(function (a, b) { return a + b; }, 0) / v.length) }; }
+    function dotRow(sx, y, vals, c, o) {
+        o = o || {};
+        var t = stat(vals), s = '';
+        if (o.range) s += box(r1(sx(t.lo) - 8), y - 12, r1(sx(t.hi) - sx(t.lo) + 16), 24, ASOFT, AMB, 12, 1.8);
+        if (o.dots !== false) vals.forEach(function (v) { s += dot(sx(v), y, 5.5, c); });
+        if (o.mean) s += ln(sx(t.mean), y - 19, sx(t.mean), y + 19, c, 3.5);
+        return s;
+    }
+    function numAxis(sx, y, ticks, x0, x1) { var s = ln(x0, y, x1, y, INK, 2.5); ticks.forEach(function (v) { s += ln(sx(v), y - 4, sx(v), y + 5, INK, 2) + txt(sx(v), y + 22, v, 13, MUTE); }); return s; }
+    // 그림 카드 줄(flow): [번호, 그림 조각(w × h 안에 그림), 글] …
+    function cards(list, w, h) { return list.map(function (x) { return { n: x[0], img: '<svg viewBox="0 0 ' + w + ' ' + h + '">' + x[1] + '</svg>', t: x[2] }; }); }
+
+    /* ===================== 보기 숫자 (그림 · 글 · 시험이 함께 씀) ===================== */
+    // 발사까지 걸린 시간 t_발사 (s). 차이 = 두 평균의 차, 오차 = ↕ 범위 가운데 큰 값
+    var EX = {
+        base: [14.6, 15.2, 15.8],      // ① 물 5 mL: 평균 15.2, ↕ 1.2
+        close: [14.3, 14.7, 15.4],     // ② 평균 14.8, ↕ 1.1 → 차이 0.4 < 오차 1.2: 판단 보류
+        clear: [11.4, 11.9, 12.4],     // ② 평균 11.9, ↕ 1.0 → 차이 3.3 > 오차 1.2: 바꾼 것 때문
+        opposite: [18.0, 18.6, 19.2]   // ② 평균 18.6, ↕ 1.2 → 차이 3.4 > 오차 1.2, 방향이 가설과 반대: 기각
+    };
+
+    /* ===================== 옆 그림 (260 × 320) ===================== */
+    var FIG = {};
+    // 1 목적 · 먼저 보기: 물만 다른 두 로켓
+    FIG.two = svg(260, 320, '뚜껑을 아래로 세운 필름통 로켓 두 개. 발포 비타민 반 알은 같고 물만 5 mL 와 15 mL 로 다르다. 발사까지 몇 초가 걸릴지는 물음표',
+        box(0, 289, 260, 31, PALE, null, 0) + pill(28, 6, 204, 30, '발포 비타민 ½ 알 · 같은 통', SOFT, PRI, 13.5) +
+        watch(51, 46, 1.5) + txt(74, 116, '? 초', 17, AMB) + watch(163, 46, 1.5) + txt(186, 116, '? 초', 17, AMB) +
+        txt(74, 144, '물 5 mL', 16, PRI) + txt(186, 144, '물 15 mL', 16, PRI) +
+        can(38, 154, 5 / 35, { w: 72, h: 128, tab: 1, gas: 5 }) + can(150, 154, 15 / 35, { w: 72, h: 128, tab: 1, gas: 5 }) + txt(130, 312, '뚜껑을 아래로 세움', 13, MUTE));
+    // 1 목적 · 오늘 알아낼 것: 네 걸음 (풀이 전에는 물음, 풀이 뒤에는 이름)
+    function planFig(done) {
+        var q = ['무엇을 확인할까?', '어떻게 공정하게 견줄까?', '몇 번 잴까?', '무엇으로 판정할까?'],
+            a = [['가설', '바꿀 것 · 잴 것 · 방향'], ['변인 통제', '하나만 바꾸기'], ['반복 측정', '조건마다 3번 넘게'], ['판정', '차이 > 오차 ?']], s = '', i, y;
+        for (i = 0; i < 4; i++) {
+            y = 6 + i * 79;
+            s += box(6, y, 248, 62, done ? GSOFT : SOFT, done ? GRN : PRI, 12, 2.5) + dot(36, y + 31, 18, done ? GRN : PRI) + txt(36, y + 38, i + 1, 20, WHITE) +
+                (done ? txt(66, y + 27, a[i][0], 18, GRN, 'start') + txt(66, y + 50, a[i][1], 14, INK, 'start') : txt(66, y + 37, q[i], 15.5, INK, 'start'));
+            if (i < 3) s += arr(130, y + 64, 130, y + 78, MUTE, 3);
+        }
+        return svg(260, 320, done ? '가설 → 변인 통제 → 반복 측정 → 판정, 네 걸음' : '짐작을 확인하는 네 걸음의 물음: 무엇을 확인할까, 어떻게 공정하게 견줄까, 몇 번 잴까, 무엇으로 판정할까', s);
+    }
+    // 2 이론 · 기체: 마른 알과 물에 넣은 알 (풀이 뒤에는 화학 반응식과 압력)
+    function gasFig(done) {
+        var s = '';
+        if (!done) {
+            s += txt(130, 22, '마른 알 — 변화 없음', 14, MUTE) + box(98, 40, 64, 22, TAB, AMB, 11, 2.5) +
+                txt(48, 50, 'NaHCO₃', 14, PRI) + txt(48, 70, '탄산수소', 12.5, INK) + txt(48, 86, '나트륨', 12.5, INK) + ln(84, 50, 96, 50, LINE, 2.5) +
+                txt(212, 50, 'C₆H₈O₇', 14, PRI) + txt(212, 70, '시트르산', 12.5, INK) + ln(164, 50, 176, 50, LINE, 2.5) +
+                ln(10, 102, 250, 102, LINE, 2, '4 5') + txt(130, 126, '물에 넣고 뚜껑을 닫으면', 14, INK) +
+                can(76, 140, 0.34, { w: 76, h: 150, tab: 1 }) + txt(196, 226, '?', 44, AMB) + dot(100, 212, 4, WHITE, LID, 1.5) + dot(118, 196, 5, WHITE, LID, 1.5) + dot(132, 216, 3.5, WHITE, LID, 1.5) +
+                box(0, 301, 260, 19, PALE, null, 0);
+        } else {
+            s += box(6, 6, 248, 68, SOFT, null, 10) + txt(130, 32, '3NaHCO₃ + C₆H₈O₇', 15.5, PRI) + txt(130, 60, '→ Na₃C₆H₅O₇ + 3H₂O + 3CO₂↑', 15.5, PRI) +
+                can(76, 92, 0.3, { w: 76, h: 156, tab: 1, gas: 14 }) + box(94, 104, 40, 24, WHITE, null, 6) + txt(114, 122, 'CO₂', 16, PRI) +
+                arr(98, 160, 82, 160, RED, 3.5) + arr(130, 160, 146, 160, RED, 3.5) + arr(114, 206, 114, 228, RED, 3.5) +
+                txt(36, 152, '기체가', 13.5, RED) + txt(36, 172, '쌓여', 13.5, RED) + txt(208, 152, '벽과 뚜껑을', 13.5, RED) + txt(208, 172, '밀어냄', 13.5, RED) +
+                box(0, 259, 260, 12, PALE, null, 0) + pill(28, 284, 204, 30, 'CO₂ 가 쌓일수록 압력 ↑', RSOFT, RED, 13.5);
+        }
+        return svg(260, 320, done ? '화학 반응식 3NaHCO₃ + C₆H₈O₇ → Na₃C₆H₅O₇ + 3H₂O + 3CO₂. 닫힌 통에 이산화 탄소가 쌓여 압력이 커진다' : '마른 발포 비타민에는 탄산수소 나트륨과 시트르산이 들어 있고 변화가 없다. 물에 넣고 뚜껑을 닫으면 어떻게 될지는 물음표', s);
+    }
+    // 2 이론 · 반응 속도: 생긴 기체의 양 – 시간 그래프
+    function rateFig(done) {
+        var fast = 'M34 250 C 48 150, 78 110, 240 104', s = axes(34, 250, 252, 40, '시간', '생긴 기체의 양') +
+            pth('M34 250 C 96 150, 150 112, 240 108', 'none', PRI, 4) + txt(166, 152, '처음', 14, PRI, 'start');
+        if (!done) s += pth(fast, 'none', AMB, 4, '9 7') + txt(84, 92, '더 빠르게 ?', 15, AMB, 'start');
+        else s += pth(fast, 'none', AMB, 4) + txt(250, 94, '온도 ↑ · 표면적 ↑', 13, AMB, 'end') + pth('M34 250 C 48 104, 84 62, 240 56', 'none', GRN, 4) + txt(250, 46, '비타민 양 ↑', 13, GRN, 'end');
+        return svg(260, 320, done ? '온도를 높이거나 표면적을 넓히면 그래프가 더 가파르고, 비타민 양을 늘리면 더 가파르고 더 높이 올라간다' : '생긴 기체의 양과 시간 그래프. 처음 곡선보다 더 가파른 곡선을 만들 방법은 물음표',
+            s + box(6, 276, 248, 38, SOFT, null, 10) + txt(130, 300, '기울기가 클수록 반응 속도가 큼', 13.5, PRI));
+    }
+    // 2 이론 · 압력과 빈 공간 (풀이 전: 두 통의 빈 공간, 풀이 뒤: 압력 – 시간 그래프)
+    FIG.space = svg(260, 320, '물 5 mL 통은 빈 공간 30 mL, 물 15 mL 통은 빈 공간 20 mL. 뚜껑이 열리는 문턱 압력은 같다',
+        txt(70, 26, '물 5 mL', 16, PRI) + txt(190, 26, '물 15 mL', 16, PRI) +
+        can(34, 38, 5 / 35, { w: 72, h: 188, tab: 1 }) + can(154, 38, 15 / 35, { w: 72, h: 188, tab: 1 }) +
+        txt(70, 112, '빈 공간', 14, MUTE) + txt(70, 136, '30 mL', 18, INK) + txt(190, 90, '빈 공간', 14, MUTE) + txt(190, 114, '20 mL', 18, INK) +
+        box(0, 233, 260, 12, PALE, null, 0) + arr(96, 268, 76, 240, RED, 2.5) + arr(164, 268, 184, 240, RED, 2.5) +
+        box(22, 266, 216, 48, RSOFT, RED, 10, 2) + txt(130, 286, '뚜껑이 열리는 압력', 13.5, RED) + txt(130, 305, '(문턱 압력)은 같음', 13.5, RED));
+    FIG.press = svg(260, 320, '통 안 압력과 시간 그래프. 물 15 mL(빈 공간 20 mL) 쪽이 더 가파르게 올라 문턱 압력에 먼저 닿아 먼저 발사된다',
+        axes(40, 232, 252, 36, '시간', '통 안 압력') + ln(40, 84, 246, 84, RED, 2.5, '8 6') + txt(246, 74, '문턱 압력', 13.5, RED, 'end') +
+        ln(40, 232, 140, 84, AMB, 4) + ln(40, 232, 190, 84, PRI, 4) + ln(140, 84, 140, 232, AMB, 2, '3 5') + ln(190, 84, 190, 232, PRI, 2, '3 5') +
+        dot(140, 84, 5.5, AMB) + dot(190, 84, 5.5, PRI) + txt(132, 254, '먼저 발사', 13.5, AMB) + txt(200, 254, '발사', 13.5, PRI) +
+        ln(10, 281, 34, 281, AMB, 4.5) + txt(42, 286, '물 15 mL · 빈 공간 20 mL', 13.5, INK, 'start') + ln(10, 305, 34, 305, PRI, 4.5) + txt(42, 310, '물 5 mL · 빈 공간 30 mL', 13.5, INK, 'start'));
+    // 2 이론 · 왜 위로 날아갈까: 작용 반작용 · 운동량 보존 (물리학 [12물리01-03] 발사체)
+    function pushFig(done) {
+        var s = box(0, 206, 260, 10, PALE, null, 0) + box(99, 196, 62, 11, LID, null, 3) + box(104, 36, 52, 104, WHITE, INK, 8, 3) +
+            ln(116, 146, 110, 188, WATER, 4.5) + ln(130, 146, 130, 190, WATER, 4.5) + ln(144, 146, 150, 188, WATER, 4.5) + dot(121, 170, 3.4, WHITE, LID, 1.5) + dot(138, 160, 2.8, WHITE, LID, 1.5) +
+            txt(52, 74, '기체 · 물', 14, RED) + arr(52, 106, 52, 180, RED, 5) + txt(208, 74, '통', 14, PRI);
+        if (!done) s += txt(52, 94, '아래로', 13.5, RED) + txt(208, 96, '?', 22, PRI) + ln(208, 180, 208, 122, PRI, 5, '10 9') + pth('M208 106 L199 124 H217 Z', PRI) +
+            box(8, 228, 244, 84, PALE, null, 12) + txt(130, 259, '발사 전: 멈춰 있음', 15, INK) + txt(130, 290, '(운동량의 합 = 0)', 15, INK);
+        else s += txt(52, 94, '받는 힘 ↓', 13.5, RED) + txt(208, 94, '받는 힘 ↑', 13.5, PRI) + arr(208, 180, 208, 106, PRI, 5) + txt(130, 24, '크기는 같고 방향은 반대', 14, INK) +
+            box(8, 228, 244, 84, SOFT, PRI, 12, 2.5) + txt(130, 252, '운동량의 크기도 같음', 15, PRI) + txt(130, 277, '(질량 × 속도)', 13.5, INK) + txt(130, 301, '통의 질량이 클수록 느리게 출발', 13.5, AMB);
+        return svg(260, 320, done ? '기체와 물이 받는 힘과 통이 받는 힘은 크기가 같고 방향이 반대. 운동량의 크기도 같아 통의 질량이 클수록 느리게 출발한다' : '뚜껑이 열리는 순간 기체와 물은 아래로 뿜어진다. 통이 위로 가는 까닭은 물음표. 발사 전에는 멈춰 있어 운동량의 합이 0', s);
+    }
+    // 2 이론 · 뜬 시간으로 높이
+    function flightFig(done) {
+        var s = ln(8, 250, 252, 250, INK, 3) + box(52, 241, 40, 9, LID, null, 3) +
+            pth('M72 64 Q111 16 150 64', 'none', LINE, 3, '6 6') + arr(72, 234, 72, 66, PRI, 4) + arr(150, 66, 150, 244, AMB, 4) +
+            box(99, 24, 24, 32, WHITE, INK, 5, 2.5) + txt(130, 20, '최고점', 13, MUTE, 'start') +
+            txt(62, 142, '올라감', 14, PRI, 'end') + txt(62, 168, done ? 't/2' : '? 초', 18, PRI, 'end') + txt(160, 142, '내려옴', 14, AMB, 'start') + txt(160, 168, done ? 't/2' : '? 초', 18, AMB, 'start') +
+            ln(232, 40, 232, 250, RED, 2.5) + ln(223, 40, 241, 40, RED, 2.5) + box(212, 130, 40, 32, WHITE, null, 4) + txt(232, 153, done ? 'h' : 'h ?', 19, RED) +
+            dot(40, 280, 6, AMB) + ln(48, 280, 212, 280, INK, 2.5) + dot(220, 280, 6, PRI) + txt(130, 272, '뜬 시간 t', 14, INK) + txt(40, 306, '발사', 13.5, INK) + txt(220, 306, '착지', 13.5, INK) +
+            (done ? txt(130, 306, '1.4 s → h ≈ 2.4 m', 14, GRN) : '');
+        return svg(260, 320, done ? '올라간 시간과 내려온 시간은 각각 뜬 시간의 절반. 뜬 시간 1.4초면 높이 약 2.4 m' : '로켓이 올라갔다 내려오는 길. 올라간 시간, 내려온 시간, 높이 h 는 물음표. 발사부터 착지까지가 뜬 시간 t', s);
+    }
+    // 반복 측정 그림 (2 이론 '평균이 조금 다르면' · 6 결과 '차이와 오차' · '가설과 반대라면')
+    function repeatFig(o) {
+        var sx = function (v) { return r1(o.x0 + (v - o.v0) * o.k); }, A = EX.base, B = o.b, a = stat(A), b = stat(B), s = '', diff = r1(Math.abs(b.mean - a.mean)), err = Math.max(a.range, b.range);
+        s += txt(130, 22, o.title, 14, INK) + numAxis(sx, 190, o.ticks, 14, 250) + txt(250, 182, 's', 13, MUTE, 'end') +
+            txt(16, 88, '①', 19, PRI) + txt(16, 152, '②', 19, GRN) + ln(30, 82, 246, 82, PALE, 2) + ln(30, 146, 246, 146, PALE, 2) +
+            dotRow(sx, 82, A, PRI, { range: o.spread, dots: o.spread, mean: true }) + dotRow(sx, 146, B, GRN, { range: o.spread, dots: o.spread, mean: true }) +
+            txt(sx(a.mean), 54, '평균 ' + a.mean.toFixed(1), 13.5, PRI) + txt(sx(b.mean), 118, '평균 ' + b.mean.toFixed(1), 13.5, GRN);
+        if (o.spread) s += rangeText(sx, 82, a) + rangeText(sx, 146, b);
+        return svg(260, 320, o.label, s + o.foot(diff.toFixed(1), err.toFixed(1)));
+    }
+    // ↕ 범위 글: 띠 오른쪽에, 자리가 모자라면 왼쪽에
+    function rangeText(sx, y, t) { var right = sx(t.hi) + 54 < 258; return txt(r1(right ? sx(t.hi) + 13 : sx(t.lo) - 13), y + 5, '↕ ' + t.range.toFixed(1), 13.5, AMB, right ? 'start' : 'end'); }
+    function footBox(fill, c, a, b, ca, cb) { return box(8, 232, 244, 80, fill, c, 12, 2.5) + txt(130, 263, a, 16.5, ca || INK) + txt(130, 294, b, 16.5, cb || c); }
+    function spreadFig(done) {
+        return repeatFig({ b: EX.close, x0: 40, v0: 14, k: 96, ticks: [14, 15, 16], spread: done, title: '발사까지 걸린 시간 t_발사',
+            label: done ? '반복해서 잰 값을 모두 그리면 ↕ 범위가 1.2초, 평균의 차이는 0.4초. 차이가 오차보다 작아 판단 보류' : '① 평균 15.2초, ② 평균 14.8초. 평균만 보면 차이 0.4초',
+            foot: function (d, e) { return done ? footBox(ASOFT, AMB, '차이 ' + d + ' s < 오차 ' + e + ' s', '→ 판단 보류') : footBox(SOFT, PRI, '평균의 차이 ' + d + ' s', '다시 재도 같을까?', INK, PRI); } });
+    }
+    function diffFig(done) {
+        return repeatFig({ b: EX.clear, x0: 22, v0: 11, k: 42, ticks: [11, 12, 13, 14, 15, 16], spread: true, title: '보기: ① 물 5 mL → ② 물 15 mL',
+            label: '보기 자료. ① 평균 15.2초 ↕ 1.2, ② 평균 11.9초 ↕ 1.0. 차이 3.3초가 오차 1.2초보다 크다',
+            foot: function (d, e) { return done ? footBox(GSOFT, GRN, '차이 ' + d + ' s > 오차 ' + e + ' s', '→ 바꾼 것 때문') : footBox(SOFT, PRI, '차이 ' + d + ' s', '오차 ' + e + ' s (↕ 가운데 큰 값)', PRI, AMB); } });
+    }
+    function oppositeFig(done) {
+        return repeatFig({ b: EX.opposite, x0: 24, v0: 11, k: 24, ticks: [12, 14, 16, 18, 20], spread: true, title: '가설: ② 가 더 짧을 것이다',
+            label: done ? '가설을 기각하고 까닭을 찾아 새 가설을 세운다' : '가설은 ② 가 더 짧을 것이라고 했지만 결과는 ② 평균 18.6초로 ① 평균 15.2초보다 길다. 차이 3.4초는 오차 1.2초보다 크다',
+            foot: function (d, e) {
+                return done ? pill(4, 244, 70, 32, '기각', RSOFT, RED, 14) + arr(77, 260, 91, 260, INK, 2.5) + pill(94, 244, 78, 32, '까닭 찾기', ASOFT, AMB, 13.5) + arr(175, 260, 189, 260, INK, 2.5) + pill(192, 244, 64, 32, '새 가설', GSOFT, GRN, 13.5) + txt(130, 304, '자료는 그대로 둠', 14, INK)
+                    : footBox(RSOFT, RED, '차이 ' + d + ' s > 오차 ' + e + ' s', '방향은 가설과 반대', INK, RED);
+            } });
+    }
+    // 4 과정 · 두 가지가 함께 바뀌면: 조건 표
+    function tableFig(done) {
+        var rows = [['물의 양', '5 mL', '15 mL', 1], ['물 온도', '20 °C', '40 °C', 1], ['비타민', '½ 알', '½ 알', 0]], s = box(6, 6, 248, 36, SOFT, null, 8) + txt(54, 30, '조건', 14, MUTE) + txt(140, 31, '①', 18, PRI) + txt(216, 31, '②', 18, PRI), i, y;
+        for (i = 0; i < 3; i++) {
+            y = 44 + i * 42;
+            s += (rows[i][3] ? box(180, y + 3, 72, 36, ASOFT, AMB, 8, 2) : '') + txt(54, y + 27, rows[i][0], 14.5, INK) + txt(140, y + 27, rows[i][1], 15.5, INK) + txt(216, y + 27, rows[i][2], 15.5, rows[i][3] ? AMB : INK) + ln(6, y + 42, 254, y + 42, LINE, 1.5);
+        }
+        s += box(6, 182, 248, 44, PALE, null, 8) + txt(54, 210, 't_발사', 14.5, INK) + txt(140, 210, '15.2 s', 15.5, INK) + txt(216, 210, '9.8 s', 15.5, RED);
+        s += done ? box(8, 240, 244, 72, ASOFT, AMB, 12, 2.5) + warn(22, 256, 1.35) + txt(156, 269, '두 가지가 함께 바뀜', 15, AMB) + txt(156, 296, '원인을 가릴 수 없음', 15, INK)
+            : pill(8, 244, 116, 34, '물 때문 ?', SOFT, PRI, 14.5) + pill(136, 244, 116, 34, '온도 때문 ?', SOFT, PRI, 14.5) + txt(130, 306, '②에서 바뀐 조건은 두 가지', 13.5, AMB);
+        return svg(260, 320, done ? '물의 양과 물 온도가 함께 바뀌어 원인을 가릴 수 없다' : '조건 표. ①은 물 5 mL, 20 °C, 비타민 반 알. ②는 물 15 mL, 40 °C, 비타민 반 알. 발사 시간은 15.2초에서 9.8초로 짧아졌다', s);
+    }
+    // 4 과정 · 같게 둘 것: 로켓 둘레의 다섯 자리 (풀이 전에는 물음표)
+    function keepFig(done) {
+        var L = [[2, 40, '점토 질량', 90, 55, 110, 82], [2, 176, '물 온도', 90, 191, 104, 222], [170, 96, '통 종류', 170, 111, 160, 126], [170, 158, '비타민 양', 170, 173, 142, 240], [170, 216, '조각 크기', 170, 231, 144, 246]],
+            s = box(0, 262, 260, 10, PALE, null, 0) + can(100, 96, 0.3, { w: 60, h: 158, tab: 1, clay: 1 });
+        L.forEach(function (p) {
+            s += ln(p[3], p[4], p[5], p[6], done ? GRN : MUTE, 2) + (done ? box(p[0], p[1], 88, 30, GSOFT, GRN, 8, 2) + lock(p[0] + 5, p[1] + 6, 0.56, GRN) + txt(p[0] + 55, p[1] + 20, p[2], 12.5, GRN)
+                : '<rect x="' + p[0] + '" y="' + p[1] + '" width="88" height="30" rx="8" fill="' + WHITE + '" stroke="' + MUTE + '" stroke-width="2" stroke-dasharray="5 4"/>' + txt(p[0] + 44, p[1] + 22, '?', 19, MUTE));
+        });
+        return svg(260, 320, done ? '같게 둘 것: 점토 질량, 물 온도, 통 종류, 비타민 양, 조각 크기' : '물의 양만 바꾸는 로켓. 같게 둘 것 다섯 자리는 물음표',
+            s + pill(14, 282, 232, 32, '바꿀 것: 물의 양 (5 → 15 mL)', SOFT, PRI, 13.5));
+    }
+    // 4 과정 · 변인 카드(보기): 하나만 고르고 나머지는 잠금
+    FIG.card = (function () {
+        var names = ['물의 양', '비타민 양', '물 온도', '조각 크기', '점토 질량'], s = box(4, 4, 252, 312, WHITE, LINE, 14, 2.5) + box(4, 4, 252, 42, SOFT, null, 14) + txt(130, 32, '변인 카드 (보기)', 15.5, PRI), i, y;
+        for (i = 0; i < 5; i++) {
+            y = 56 + i * 51;
+            s += box(14, y, 232, 43, i ? PALE : SOFT, i ? null : PRI, 10, 2.5) + txt(28, y + 28, names[i], 15.5, i ? INK : PRI, 'start') +
+                (i ? lock(206, y + 7, 0.92, MUTE) + txt(198, y + 27, '같게', 12.5, MUTE, 'end') : pill(118, y + 8, 120, 27, '① 5 → ② 15 mL', WHITE, PRI, 12.5));
+        }
+        return svg(260, 320, '변인 카드 보기. 바꿀 것은 물의 양 하나(① 5 mL → ② 15 mL), 비타민 양 · 물 온도 · 조각 크기 · 점토 질량은 같게 둔다', s);
+    })();
+    // 4 과정 · 몇 번 재야 할까: 1번 · 2번 · 3번 넘게
+    function repFig(done) {
+        var rows = [['1번', [15.2]], ['2번', [14.6, 15.8]], ['3번 넘게', EX.base]], notes = [['오차를 알 수 없음', RED], ['어느 값에 가까울까?', AMB], ['평균 15.2 · ↕ 1.2', GRN]],
+            sx = function (v) { return r1(40 + (v - 14) * 90); }, s = '';
+        rows.forEach(function (r, i) {
+            var y = 6 + i * 105, on = done && i === 2;
+            s += box(6, y, 248, 94, on ? GSOFT : WHITE, on ? GRN : LINE, 12, 2.5) + txt(18, y + 27, r[0], 16.5, on ? GRN : INK, 'start') + ln(28, y + 54, 232, y + 54, LINE, 2.5) +
+                dotRow(sx, y + 54, r[1], PRI, { range: done && i > 0, mean: on }) + (done ? txt(130, y + 84, notes[i][0], 13.5, notes[i][1]) : '');
+        });
+        return svg(260, 320, done ? '1번 재면 오차를 알 수 없고, 3번 넘게 재면 평균 15.2초와 ↕ 범위 1.2초를 알 수 있다' : '같은 조건을 1번, 2번, 3번 잰 값을 점으로 나타낸 그림', s);
+    }
+    // 5 데이터 · 손의 반응 시간
+    function reactFig(done) {
+        var s = txt(10, 26, 't_발사 약 15 s', 15.5, INK, 'start') + box(10, 38, 240, 36, SOFT, PRI, 6, 2.5) + txt(10, 126, '뜬 시간 약 1.4 s', 15.5, INK, 'start') + box(10, 138, 240, 36, GSOFT, GRN, 6, 2.5);
+        if (done) s += box(246.5, 38, 3.5, 36, RED, null, 0) + txt(250, 96, '0.15 s 는 약 1 %', 14, RED, 'end') + box(224, 138, 26, 36, RED, null, 4) + txt(250, 196, '0.15 s 는 약 11 %', 14, RED, 'end') +
+            box(8, 232, 244, 80, RSOFT, RED, 12, 2.5) + txt(130, 263, 'h 는 t² 에 비례', 16, INK) + txt(130, 294, '→ 높이는 약 20 % 달라짐', 16, RED);
+        else s += txt(250, 96, '늦게 누른 시간은 몇 % ?', 13.5, MUTE, 'end') + txt(250, 196, '늦게 누른 시간은 몇 % ?', 13.5, MUTE, 'end') +
+            box(8, 232, 244, 80, PALE, null, 12) + txt(130, 263, '눈으로 보고 → 손으로 누름', 15, INK) + txt(130, 294, '그 사이에 걸리는 시간', 15, INK);
+        return svg(260, 320, done ? '반응 시간 0.15초는 발사까지 걸린 시간 15초의 약 1 %, 뜬 시간 1.4초의 약 11 %. 높이는 약 20 % 달라진다' : '발사까지 걸린 시간 약 15초와 뜬 시간 약 1.4초를 나타낸 막대. 늦게 누른 시간이 몇 % 인지는 물음표', s);
+    }
+    // 6 결과 · 판정 갈림길
+    FIG.decide = svg(260, 320, '판정 갈림길. 차이가 오차보다 크지 않으면 판단 보류. 크고 예상한 방향이면 지지, 반대 방향이면 기각',
+        box(40, 6, 180, 48, SOFT, PRI, 12, 2.5) + txt(130, 37, '차이 > 오차 ?', 17.5, PRI) +
+        arr(92, 54, 64, 100, INK, 2.5) + txt(42, 82, '아니요', 13, MUTE) + arr(168, 54, 196, 100, INK, 2.5) + txt(204, 80, '예', 13, MUTE) +
+        box(6, 102, 112, 50, ASOFT, AMB, 12, 2.5) + txt(62, 134, '판단 보류', 16.5, AMB) + txt(62, 174, '더 재거나', 13, MUTE) + txt(62, 193, '차이를 크게', 13, MUTE) +
+        box(134, 102, 122, 50, SOFT, PRI, 12, 2.5) + txt(195, 133, '예상한 방향 ?', 15, PRI) +
+        arr(172, 152, 160, 198, INK, 2.5) + arr(218, 152, 230, 198, INK, 2.5) +
+        box(128, 200, 60, 62, GSOFT, GRN, 12, 2.5) + txt(158, 222, '예', 13, MUTE) + txt(158, 250, '지지', 18.5, GRN) +
+        box(196, 200, 60, 62, RSOFT, RED, 12, 2.5) + txt(226, 222, '아니요', 13, MUTE) + txt(226, 250, '기각', 18.5, RED) +
+        pill(10, 282, 240, 32, '근거는 차이 · 오차 두 숫자', SOFT, PRI, 14));
+    // 7 결론 · 오차가 생기는 곳
+    FIG.errors = (function () {
+        var s = txt(130, 24, '오차가 생기는 곳', 15.5, INK) + ln(40, 62, 220, 62, INK, 2.5), others = ['뚜껑을 닫는 세기', '물 온도가 식음', '통에 남은 물기'];
+        [['▶', '시작', 40], ['💥', '발사', 130], ['⬇', '착지', 220]].forEach(function (b) { s += dot(b[2], 62, 16, WHITE, PRI, 3) + txt(b[2], 68, b[0], 15, PRI) + txt(b[2], 100, b[1], 14, INK) + txt(b[2], 120, '±0.1~0.2 s', 12.5, RED); });
+        s += txt(130, 148, '누를 때마다 손의 반응 시간', 13.5, MUTE);
+        others.forEach(function (t, i) { var y = 164 + i * 50; s += box(8, y, 244, 40, PALE, null, 10) + dot(30, y + 20, 6, AMB) + txt(48, y + 26, t, 15, INK, 'start'); });
+        return svg(260, 320, '오차가 생기는 곳. 시작 · 발사 · 착지 단추를 누를 때마다 손의 반응 시간 0.1~0.2초, 뚜껑을 닫는 세기, 물 온도가 식음, 통에 남은 물기', s);
+    })();
+    // 7 결론 · 평가 기준 (큰 그림 520 × 200). 비중은 js/vitamin-rocket-math.js RUBRIC
+    var RUBRIC = [['가설 설정', 20, 0, '바꿀 것 · 잴 것 · 방향과 까닭'], ['변인 통제', 25, 1, '하나만 바꾸고 나머지는 같게'], ['반복 측정', 20, 1, '두 조건을 3번 넘게'],
+        ['가설 검증 (판정)', 25, 1, '차이와 오차를 숫자로 견줌'], ['한계와 개선', 10, 0, '오차 원인과 줄이는 방법']];
+    FIG.rubric = (function () {
+        var s = '';
+        RUBRIC.forEach(function (r, i) {
+            var y = 5 + i * 39, w = r[1] * 4;
+            s += box(4, y, 512, 33, i % 2 ? WHITE : PALE, null, 8) + txt(14, y + 23, r[2] ? '🤖' : '', 15, INK, 'start') + txt(40, y + 22, r[0], 14.5, INK, 'start') +
+                box(160, y + 7, w, 19, r[2] ? PRI : LID, null, 5) + txt(168 + w, y + 22, r[1] + ' %', 14.5, r[2] ? PRI : MUTE, 'start') + txt(316, y + 22, r[3], 13.5, INK, 'start');
+        });
+        return svg(520, 200, '평가 기준 다섯 가지와 비중: 가설 설정 20, 변인 통제 25, 반복 측정 20, 가설 검증 25, 한계와 개선 10 퍼센트. 변인 통제 · 반복 측정 · 가설 검증은 화면이 자료로 미리 점검', s);
+    })();
+
+    /* ===================== 그림 카드 줄에 쓰는 그림 ===================== */
+    var I = {};
+    // 안전 (160 × 120)
+    I.goggles = box(30, 40, 46, 38, SOFT, INK, 15, 3.5) + box(84, 40, 46, 38, SOFT, INK, 15, 3.5) + ln(76, 56, 84, 56, INK, 3.5) + ln(30, 56, 10, 46, INK, 4.5) + ln(130, 56, 150, 46, INK, 4.5) + ln(40, 52, 50, 47, WHITE, 3.5) + ln(94, 52, 104, 47, WHITE, 3.5);
+    I.back = ln(8, 102, 152, 102, INK, 2.5) + can(18, 50, 0.35, { w: 28, h: 46 }) + person(108, 50, 1.5) + arr(80, 84, 56, 84, PRI, 3) + arr(80, 84, 102, 84, PRI, 3) + txt(79, 72, '1 m', 16, PRI);
+    I.wait30 = ln(8, 102, 152, 102, INK, 2.5) + can(22, 50, 0.35, { w: 28, h: 46, tab: 1, gas: 3 }) + watch(76, 12, 2.1) + txt(108, 96, '30초', 16, PRI);
+    // 준비물 (120 × 110)
+    I.cans = ln(6, 94, 114, 94, INK, 2.5) + can(12, 30, 0, { w: 24, h: 56 }) + can(48, 30, 0, { w: 24, h: 56 }) + can(84, 30, 0, { w: 24, h: 56 });
+    I.tabs = pth('M40 24 A30 30 0 0 0 40 84 Z', TAB, AMB, 2.5) + txt(28, 104, '½', 15, INK) + pth('M66 84 V54 A30 30 0 0 1 96 84 Z', TAB, AMB, 2.5) + txt(80, 104, '¼', 15, INK);
+    I.tools = box(10, 26, 50, 16, WHITE, INK, 3, 2.5) + ln(60, 34, 78, 34, INK, 3) + ln(78, 26, 78, 42, INK, 3) + ln(10, 34, 2, 34, INK, 2.5) + ln(22, 26, 22, 33, INK, 1.5) + ln(34, 26, 34, 33, INK, 1.5) + ln(46, 26, 46, 33, INK, 1.5) +
+        box(94, 10, 10, 64, WHITE, INK, 5, 2.5) + ln(99, 40, 99, 78, RED, 4) + dot(99, 82, 9, RED, INK, 2.5) + box(14, 64, 46, 26, CLAY, INK, 13, 2.5);
+    I.tablet = box(12, 16, 96, 72, WHITE, INK, 9, 4) + watch(24, 30, 1.25) + txt(82, 50, '12.48', 13.5, INK) + box(64, 60, 36, 14, PRI, null, 5);
+    // 시간 재는 방법 (160 × 120)
+    I.start = ln(8, 100, 152, 100, INK, 2.5) + can(22, 28, 0.35, { w: 40, h: 68, tab: 1, gas: 3 }) + btn(82, 44, 70, 34, '▶ 시작', PRI, 14);
+    I.launch = ln(8, 100, 152, 100, INK, 2.5) + box(17, 92, 50, 9, LID, null, 3) + box(22, 6, 40, 58, WHITE, INK, 8, 3) + ln(32, 70, 28, 86, WATER, 4) + ln(42, 70, 42, 88, WATER, 4) + ln(52, 70, 56, 86, WATER, 4) + btn(82, 44, 70, 34, '💥 발사', AMB, 14);
+    I.land = ln(8, 100, 152, 100, INK, 2.5) + box(8, 62, 58, 36, WHITE, INK, 8, 3) + btn(82, 26, 70, 30, '⬇ 착지', PRI, 13.5) + arr(117, 58, 117, 68, INK, 2.5) + btn(82, 70, 70, 30, '💾 저장', GRN, 13.5);
+    // ② 조건 재기 (160 × 120)
+    I.run1 = dot(80, 40, 28, SOFT, PRI, 3.5) + txt(80, 52, '1', 34, PRI) + tick(36, 82, 0.9) + tick(67, 82, 0.9) + tick(98, 82, 0.9);
+    I.rinse = can(28, 22, 0, { w: 40, h: 68 }) + pth('M96 20 q9 14 0 20 q-9 -6 0 -20 Z', WATER, PRI, 2) + pth('M120 36 q9 14 0 20 q-9 -6 0 -20 Z', WATER, PRI, 2) + box(84, 70, 60, 34, WHITE, INK, 6, 2.5) + pth('M92 82 q7 -7 14 0 t14 0 t14 0', 'none', LINE, 2.5) + pth('M92 94 q7 -7 14 0 t14 0 t14 0', 'none', LINE, 2.5);
+    I.run2 = dot(80, 40, 28, GSOFT, GRN, 3.5) + txt(80, 52, '2', 34, GRN) + dot(49.5, 95.5, 12, WHITE, LID, 3) + dot(80.5, 95.5, 12, WHITE, LID, 3) + dot(111.5, 95.5, 12, WHITE, LID, 3);
+    // 재는 동안 점검 (160 × 120)
+    I.warnc = warn(44, 4, 2.4) + pill(20, 84, 120, 28, '물 15 mL · 40 °C', ASOFT, AMB, 12.5);
+    I.same = person(16, 24, 2.1) + btn(84, 28, 68, 30, '💥 발사', AMB, 13) + btn(84, 66, 68, 30, '⬇ 착지', PRI, 13);
+    I.sent = btn(8, 40, 66, 36, '💾 저장', PRI, 13.5) + arr(78, 58, 96, 58, INK, 3) + tick(100, 36, 1.45) + txt(122, 104, '보냄', 14, GRN);
+    // 주장 · 증거 · 추론 (160 × 120)
+    I.claim = pill(28, 8, 104, 28, '지지', GSOFT, GRN, 14.5) + pill(28, 46, 104, 28, '기각', RSOFT, RED, 14.5) + pill(28, 84, 104, 28, '판단 보류', ASOFT, AMB, 14.5);
+    I.evid = (function () { var sx = function (v) { return r1(14 + (v - 11) * 26); }; return dotRow(sx, 26, EX.base, PRI, { range: true, mean: true }) + dotRow(sx, 60, EX.clear, GRN, { range: true, mean: true }) + ln(10, 82, 150, 82, INK, 2.5) + txt(46, 106, '차이 3.3', 13, PRI) + txt(116, 106, '오차 1.2', 13, AMB); })();
+    I.reason = ln(8, 106, 152, 106, INK, 2.5) + can(26, 14, 0.3, { w: 48, h: 82, tab: 1, gas: 9 }) + txt(116, 46, 'CO₂', 17, PRI) + txt(116, 78, '압력 ↑', 16, RED);
+    // 제출 (240 × 120)
+    I.data = (function () { var s = '', i, y; for (i = 0; i < 3; i++) { y = 8 + i * 36; s += box(26, y, 188, 30, WHITE, LINE, 8, 2.5) + txt(38, y + 21, '회차 ' + (i + 1), 13.5, INK, 'start') + box(92, y + 10, 70 - i * 12, 10, SOFT, null, 5) + tick(182, y + 3, 0.8); } return s; })();
+    I.report = doc(34, 8, 76, 104, 5) + btn(128, 40, 100, 40, '📤 최종 제출', PRI, 13.5);
 
     var lesson = {
         title: '발포 비타민 로켓 (고등 · 가설 검증)',
         stages: {
             /* ---------- 1차시 · 1. 목적 ---------- */
             purpose: [
-                { kind: 'ask', title: '👀 먼저 보기: 어느 쪽이 먼저 날까?', mode: 'phone', min: 5,
-                    body: '<p>같은 비타민 ½ 알, 물만 달라요.</p>',
-                    img: SVG_TWO,
-                    ask: '어느 쪽이 먼저 펑 할까요? 왜 그렇게 생각해요?',
-                    reveal: '<p>조 생각을 <b>우리 생각</b> 칸에 — "○○하면 …, 왜냐하면 …"</p>',
+                { kind: 'ask', title: '👀 먼저 보기: 어느 쪽이 먼저?', key: 'vr-think', mode: 'phone', min: 4,
+                    body: '<p>발포 비타민 ½ 알은 같고, <b>물의 양</b>만 달라요.</p>',
+                    img: FIG.two,
+                    ask: '어느 쪽이 먼저 발사될까요? 그렇게 생각한 까닭은?',
+                    reveal: '<p>조 생각을 <b>우리 생각</b> 칸에 써요 — "○○하면 …, 왜냐하면 …"</p>',
                     note: '시연 한 번(물 10 mL, ½ 알)을 보여 주고 시작해도 좋다. 정답을 말하지 말고 조마다 생각과 까닭을 두세 개 듣는다. 이 수업의 평가 중점은 가설 검증과 변인 통제 — 끝에 7. 결론의 📋 평가 기준을 보여 준다.' },
                 { kind: 'ask', title: '🎯 오늘 알아낼 것', key: 'vr-purpose', min: 3,
-                    ask: '우리 생각이 맞는지 확인하려면 무엇을 해야 할까요?',
-                    reveal: '<p>가설 → <b>하나만 바꿔</b> 반복 측정 → 차이 vs 오차로 <b>판정</b></p>',
+                    body: '<p>방금 쓴 우리 생각은 아직 <b>짐작</b>이에요.</p>',
+                    img: planFig(false), revealImg: planFig(true),
+                    ask: '짐작이 맞는지 확인하려면 무엇을 해야 할까요?',
+                    reveal: '<p><b>가설</b>을 세우고, <b>하나만 바꿔</b> 여러 번 잰 뒤, 차이와 오차를 견주어 <b>판정</b>해요.</p>',
                     note: '풀이를 열면 학생 화면 1. 목적의 "🎯 실험 목적 보기"가 열린다. 가설연역 수업이면 ① 문제 인식 → ② 가설 설정 순서.' }
             ],
 
             /* ---------- 1차시 · 2. 이론: 한 장에 개념 하나 ---------- */
             theory: [
-                { kind: 'ask', title: '🫧 물에 넣으면?', key: 'vr-gas', min: 4,
-                    body: '<p>탄산수소 나트륨과 시트르산이 들어 있어요.</p>',
-                    ask: '물에 닿으면 무엇이 생기고, 닫힌 통에서 무슨 일이?',
-                    reveal: '<p class="formula">NaHCO₃ + 산 → CO₂↑ + 물 + 염</p><p>💬 말로: 이산화 탄소가 쌓여 통 속 압력이 커져요.</p>',
-                    note: '전체 식: 3NaHCO₃ + C₆H₈O₇ → Na₃C₆H₅O₇ + 3H₂O + 3CO₂. 마른 상태에서는 반응하지 않는다(산·염기가 물에 녹아야 함).' },
-                { kind: 'ask', title: '⚡ 더 빨리 생기게 하려면?', key: 'vr-rate', min: 4,
-                    ask: '기체가 더 빨리 생기게 할 방법 두 가지는?',
-                    reveal: '<ul><li><b>온도</b>를 높인다</li><li>잘게 나눠 <b>겉넓이</b>를 넓힌다</li><li>비타민 <b>양</b>을 늘린다</li></ul>',
-                    note: '반응 빠르기 요인(화학Ⅰ·Ⅱ). 대략 10 °C 오를 때 2배 안팎. 이 셋이 곧 바꿀 수 있는 변인 후보 — 다음 장의 빈 공간(물의 양)과 점토(질량)까지 다섯.' },
-                { kind: 'ask', title: '💥 언제 펑 할까?', key: 'vr-pressure', min: 4,
-                    body: '<p>뚜껑은 <b>문턱 압력</b>까지 버텨요.</p>',
+                { kind: 'ask', title: '🫧 물에 넣으면 무슨 일이?', key: 'vr-gas', min: 4,
+                    body: '<p>발포 비타민에는 <b>탄산수소 나트륨</b>과 <b>시트르산</b>이 들어 있어요.</p>',
+                    img: gasFig(false), revealImg: gasFig(true),
+                    ask: '물에 녹으면 무엇이 생기고, 닫힌 통 안은 어떻게 될까요?',
+                    reveal: '<p><b>이산화 탄소</b> 기체가 생겨요. 닫힌 통 안에 쌓이면 <b>압력</b>이 커져요.</p>',
+                    note: '산과 염기가 물에 녹아야 반응한다(마른 상태에서는 반응하지 않음). 반응식의 계수는 탄산수소 나트륨 3 : 시트르산 1 — 시트르산이 수소 이온을 셋 내놓는 산이기 때문.' },
+                { kind: 'ask', title: '⚡ 기체를 더 빨리 만들려면?', key: 'vr-rate', min: 4,
+                    body: '<p>기체가 생기는 빠르기를 <b>반응 속도</b>라고 해요.</p>',
+                    img: rateFig(false), revealImg: rateFig(true),
+                    ask: '반응 속도를 빠르게 하는 방법 두 가지를 말해 봐요.',
+                    reveal: '<ul><li><b>온도</b> 높이기</li><li>잘게 나눠 <b>표면적</b> 넓히기</li><li>비타민 <b>양</b> 늘리기</li></ul>',
+                    note: '반응 속도에 영향을 주는 요인(화학). 온도가 10 °C 오르면 대략 2배 안팎. 양을 늘리면 빨라질 뿐 아니라 생기는 기체의 양도 늘어난다(그래프의 초록 선). 이 셋이 곧 바꿀 수 있는 변인 후보 — 다음 장의 빈 공간(물의 양)과 점토(질량)까지 다섯.' },
+                { kind: 'ask', title: '💥 언제 발사될까?', key: 'vr-pressure', min: 4,
+                    body: '<p>뚜껑은 통 안 압력이 <b>문턱 압력</b>이 될 때까지 버텨요.</p>',
+                    img: FIG.space, revealImg: FIG.press,
                     ask: '물을 더 넣으면 빈 공간과 압력은 어떻게 될까요?',
-                    reveal: '<p class="formula">PV = nRT</p><p>💬 말로: 빈 공간 V 가 작으면 압력이 빨리 커져요.</p>',
-                    note: '필름통 약 35 mL. 물이 늘면 빈 공간이 줄어 같은 기체로도 압력이 빨리 오른다. 다만 물에 녹는 CO₂, 비타민이 물에 퍼지는 빠르기 등 다른 효과도 있어 결과가 단순하지 않을 수 있다 — 그래서 실험으로 판정한다.' },
-                { kind: 'ask', title: '📏 자 없이 높이 재기', key: 'vr-height', min: 4,
-                    body: '<p>뜬 시간 t 만 재요.</p>',
-                    img: SVG_FLIGHT,
+                    reveal: '<p class="formula">PV = nRT</p><p>💬 말로: 빈 공간 V 가 작으면 같은 양의 기체로도 압력이 빨리 커져요.</p>',
+                    note: '필름통 약 35 mL. 물이 늘면 빈 공간이 줄어 같은 기체로도 압력이 빨리 오른다. 다만 물에 녹는 CO₂, 비타민이 물에 퍼지는 속도 등 다른 효과도 있어 결과가 단순하지 않을 수 있다 — 그래서 실험으로 판정한다. 그래프는 기체가 일정하게 생긴다고 본 어림.' },
+                { kind: 'ask', title: '🚀 왜 위로 날아갈까?', min: 3,
+                    body: '<p>뚜껑이 열리면 기체와 물이 <b>아래로</b> 뿜어져 나와요.</p>',
+                    img: pushFig(false), revealImg: pushFig(true),
+                    ask: '통은 왜 위로 날아갈까요?',
+                    reveal: '<p><b>작용 반작용</b> — 통이 기체 · 물을 아래로 밀면 기체 · 물도 통을 위로 밀어요. <b>운동량</b>은 보존돼요.</p>',
+                    note: '물리학 [12물리01-03] 작용과 반작용 관계 · 운동량 보존 법칙(발사체). 발사 전 운동량의 합은 0 → 통의 운동량과 뿜어진 기체 · 물의 운동량은 크기가 같고 방향이 반대. 같은 힘을 같은 시간 받으면 질량이 큰 통은 속력이 작아 덜 높이 올라간다 — 점토(질량)를 바꾸는 조의 가설 근거.' },
+                { kind: 'ask', title: '📏 자 없이 높이 구하기', key: 'vr-height', min: 4,
+                    body: '<p>로켓이 떠 있던 시간(<b>뜬 시간</b> t)만 재요.</p>',
+                    img: flightFig(false), revealImg: flightFig(true),
                     ask: '올라간 시간과 내려온 시간은 어떤 관계일까요?',
-                    reveal: '<p class="formula">h = g t² / 8</p><p>💬 말로: 내려온 시간 t/2 로 h = ½g(t/2)²</p>',
-                    note: '공기 저항을 무시한 근사. t = 1.4 s 면 약 2.4 m. 손으로 누르는 반응 시간(0.1~0.2 s)이 t² 에 들어가 높이 오차가 크다 — 3차시 물음으로 이어진다.' },
-                { kind: 'ask', title: '✍️ 검증할 수 있는 가설', key: 'my-vr-hyp', mode: 'phone', min: 4,
-                    ask: '재서 확인할 수 있는 가설은 어느 것일까요?',
-                    resp: { type: 'pick', choices: ['로켓은 재미있게 날 것이다', '물을 5→15 mL 로 늘리면 발사가 빨라질 것이다', '발포 비타민은 몸에 좋다'], answer: 1 },
-                    reveal: '<p><b>바꿀 것 · 잴 것 · 방향</b>이 다 있어요. 까닭도 붙여요.</p>',
+                    reveal: '<p class="formula">h = g t² / 8</p><p>💬 말로: 내려오는 데 t/2 가 걸리므로 h = ½ g (t/2)² 이에요.</p>',
+                    note: '공기 저항을 무시한 어림. t = 1.4 s 면 약 2.4 m. 손으로 누르는 반응 시간(0.1~0.2 s)이 t² 에 들어가 높이 오차가 크다 — 3차시 물음으로 이어진다.' },
+                { kind: 'ask', title: '✍️ 검증할 수 있는 가설은?', key: 'my-vr-hyp', mode: 'phone', min: 3,
+                    ask: '측정해서 확인할 수 있는 가설은 어느 것일까요?',
+                    resp: { type: 'pick', choices: ['로켓은 멋지게 날 것이다', '물을 5 mL 에서 15 mL 로 늘리면 발사까지 걸린 시간이 짧아질 것이다', '발포 비타민은 몸에 좋을 것이다'], answer: 1 },
+                    reveal: '<p><b>바꿀 것 · 잴 것 · 방향</b>이 모두 있어요. 까닭도 붙여 써요.</p>',
                     note: '좋은 가설: (조작 변인)을 ①→② 로 바꾸면 (종속 변인)이 ~할 것이다, 왜냐하면 (개념). 학생 화면의 ② 가설 설정 칸(가설연역) 또는 변인 카드에 쓴다.' },
-                { kind: 'ask', title: '↕ 조금 다르면 맞은 걸까?', key: 'vr-spread', min: 4,
-                    body: '<p>① 평균 15.2 s, ② 평균 14.8 s</p>',
-                    ask: '이것만으로 가설이 맞았다고 할 수 있을까요?',
-                    reveal: '<p><b>차이 &gt; 오차</b>일 때만. 아니면 <b>판단 보류</b>예요.</p>',
-                    note: '오차 = 같은 조건 반복값의 범위(가장 큰 값 − 가장 작은 값). 0.4 s 차이는 반복 범위가 1 s 면 말할 수 없다. 이것이 가설 판정 평가의 핵심.' }
+                { kind: 'ask', title: '↕ 조금 다르면 지지일까?', key: 'vr-spread', min: 3,
+                    body: '<p>① 평균 15.2 s, ② 평균 14.8 s 였어요.</p>',
+                    img: spreadFig(false), revealImg: spreadFig(true),
+                    ask: '이것만으로 가설이 지지되었다고 할 수 있을까요?',
+                    reveal: '<p><b>차이 &gt; 오차</b>일 때만 지지예요. 아니면 <b>판단 보류</b> — 더 재요.</p>',
+                    note: '오차 = 같은 조건 반복값의 범위(가장 큰 값 − 가장 작은 값), 두 조건 가운데 큰 쪽. 0.4 s 차이는 반복 범위가 1.2 s 면 말할 수 없다. 이것이 가설 판정 평가의 핵심.' }
             ],
 
             /* ---------- 2차시 · 3. 준비물 ---------- */
             materials: [
                 { kind: 'safety', title: '⚠️ 안전 먼저', min: 3,
-                    body: '<ul><li><b>보안경</b>, 통을 얼굴로 향하지 않기</li><li>세우고 <b>1 m</b> 물러나기</li><li>안 날아도 30초 기다리기</li></ul>',
-                    note: '물은 통의 ⅓ 이하, 따뜻한 물은 50 °C 이하. 끼우는 뚜껑(필름통)만, 돌려 잠그는 병 금지. 천장·조명 아래 금지.' },
-                { kind: 'why', title: '🧰 준비물', min: 2,
-                    body: '<ul><li>같은 필름통 3~4개 · 비타민 ¼·½ 알</li><li>주사기 · 온도계 · 점토</li><li>태블릿 ⏱ 초시계</li></ul>',
-                    note: '비타민은 미리 칼로 ¼·½ 알로 나눠 지퍼백에. 같은 상표·같은 통을 쓴다(통 종류도 통제 변인). 쟁반·휴지.' }
+                    flow: cards([['', I.goggles, '보안경 쓰기'], ['', I.back, '세우면 바로<br>1 m 물러나기'], ['', I.wait30, '안 날아도<br>30초 기다리기']], 160, 120), flowArrow: false,
+                    body: '<ul><li>뚜껑을 닫은 통은 <b>얼굴 쪽으로 향하지 않아요</b>.</li><li>물은 <b>20 mL 이하</b>, 따뜻한 물은 <b>50 °C 이하</b></li></ul>',
+                    note: '끼우는 뚜껑(필름통)만, 돌려 잠그는 병 금지. 천장·조명 아래 금지. 물 20 mL 는 통(약 35 mL)의 절반을 조금 넘는 양 — 학생 화면의 물 조건도 5~20 mL 까지만 고를 수 있다.' },
+                { kind: 'how', title: '🧰 준비물 (조마다)', min: 2,
+                    flow: cards([['', I.cans, '필름통<br>3~4개'], ['', I.tabs, '발포 비타민<br>¼ · ½ 알'], ['', I.tools, '주사기 · 점토<br>온도계'], ['', I.tablet, '태블릿<br>⏱ 초시계']], 120, 110), flowArrow: false,
+                    body: '<p>통과 비타민은 <b>같은 종류</b>로 준비해요 — 통의 종류도 <b>통제 변인</b>이에요.</p>',
+                    note: '비타민은 미리 칼로 ¼·½ 알로 나눠 지퍼백에. 같은 상표·같은 통을 쓴다. 그 밖에 보안경 · 전자저울 · 쟁반 · 휴지.' }
             ],
 
             /* ---------- 2차시 · 4. 과정: 변인 통제 → 하는 방법 ---------- */
             procedure: [
                 { kind: 'ask', title: '⚠ 두 가지가 함께 바뀌면?', min: 3,
-                    body: '<p>②에서 물을 늘리며 <b>따뜻한 물</b>도 썼어요.</p>',
-                    ask: '빨라졌다면 무엇 때문일까요?',
-                    reveal: '<p><b>가릴 수 없어요.</b> 바꿀 것은 하나만 — 화면이 ⚠ 로 알려 줘요.</p>',
+                    body: '<p>② 에서 물을 늘리면서 <b>따뜻한 물</b>도 썼어요.</p>',
+                    img: tableFig(false), revealImg: tableFig(true),
+                    ask: '발사가 빨라졌다면 무엇 때문일까요?',
+                    reveal: '<p><b>알 수 없어요.</b> 바꿀 것은 하나만 — 함께 바뀌면 화면에 ⚠ 가 떠요.</p>',
                     note: '학생 화면 5-1 은 처음 회차와 다른 조건이 있으면 ⚠(막지는 않음), 6-1 변인 통제 점검에서 그 회차를 견주기에서 뺀다. 물 온도는 ±3 °C 안이면 같은 조건으로 본다.' },
                 { kind: 'ask', title: '🔒 같게 둘 것은?', key: 'my-vr-keep', mode: 'phone', min: 4,
-                    body: '<p>물의 양을 바꾸는 조예요.</p>',
+                    body: '<p>이 조는 <b>물의 양</b>만 바꾸기로 했어요.</p>',
+                    img: keepFig(false), revealImg: keepFig(true),
                     ask: '같게 둘 것(통제 변인)을 세 가지 써요.',
                     resp: { type: 'text' },
-                    reveal: '<p>비타민 양 · 조각 · 물 온도 · 통 · 점토 — 화면 🔒 칸</p>',
+                    reveal: '<p>비타민 양 · 조각 크기 · 물 온도 · 통 · 점토 질량 — 화면 🔒 칸에 있어요.</p>',
                     note: '전자칠판 답 모음에서 "누르는 사람", "통 헹구기"처럼 화면에 없는 통제 변인을 쓴 답을 칭찬한다(방법의 통제).' },
                 { kind: 'vars', title: '⚖️ 우리 조 변인 통제 (① → ②)', mode: 'phone', min: 4,
+                    img: FIG.card,
                     vars: {
                         change: '변인 카드에서 하나만',
-                        keep: ['나머지 🔒'],
-                        measure: 't_발사 · 뜬 시간 → h',
-                        predict: '① → ② 로 바꾸면?'
+                        keep: ['나머지는 모두 🔒'],
+                        measure: 't_발사 또는 뜬 시간(→ 높이 h)',
+                        predict: '① → ② 로 바꾸면 어떻게 될까요?'
                     },
                     note: '바꿀 것 후보: 물의 양 · 비타민 양 · 물 온도 · 조각 크기 · 점토(질량, 높이를 볼 때). 변인 카드에서 바꿀 것·①→② 값·예상을 정해야 5. 데이터로 넘어간다. 예상이 곧 무엇을 잴지(t_발사 또는 h)를 정한다.' },
-                { kind: 'how', title: '⏱ 재는 법', min: 3,
-                    body: '<ol><li>뚜껑 닫고 세우며 <b>▶</b></li><li>펑 → <b>💥</b></li><li>바닥에 닿으면 <b>⬇</b> → 💾</li></ol>',
-                    note: '스페이스바도 된다. 한 사람이 계속 누르게 한다(누르는 사람도 통제 변인). 느린 영상으로 쟀다면 ✏️ 직접 넣기. 수업이면 저장할 때 선생님께 저절로 간다.' },
+                { kind: 'how', title: '⏱ 시간 재는 방법', min: 3,
+                    flow: cards([[1, I.start, '뚜껑 닫아 세우며<br>▶ 시작'], [2, I.launch, '날아오르는 순간<br>💥 발사'], [3, I.land, '바닥에 닿으면<br>⬇ 착지 → 💾 저장']], 160, 120),
+                    body: '<p>단추는 <b>한 사람</b>이 끝까지 눌러요 — 누르는 사람도 통제 변인이에요.</p>',
+                    note: '스페이스바도 된다. 느린 영상으로 쟀다면 ✏️ 직접 넣기. 수업이면 저장할 때 선생님께 저절로 간다. 착지를 못 봤으면 💥 뒤에 바로 💾 — 높이 없이 t_발사만 저장된다.' },
                 { kind: 'ask', title: '🔁 몇 번 재야 할까?', key: 'my-vr-rep', mode: 'phone', min: 3,
+                    img: repFig(false), revealImg: repFig(true),
                     ask: '한 조건을 몇 번 재야 오차를 알 수 있을까요?',
                     resp: { type: 'pick', choices: ['1번', '2번', '3번 넘게'], answer: 2 },
-                    reveal: '<p><b>3번 넘게</b> — 평균과 ↕ 범위를 함께 봐요.</p>',
-                    note: '2차시 남은 시간에 ① 조건 3번. 비타민 한 알을 ¼로 나누면 조마다 8~12회 분량.' }
+                    reveal: '<p><b>3번 넘게</b> 재야 평균과 ↕ 범위를 알 수 있어요.</p>',
+                    note: '2차시 남은 시간에 ① 조건 3번. 조마다 두 조건 × 3번 = 6번을 재므로 비타민은 ½ 알씩이면 3알, ¼ 알씩이면 1알 반 — 다시 잴 것까지 조마다 한 알쯤 더 준비한다.' }
             ],
 
             /* ---------- 3차시 · 5. 데이터 ---------- */
             data: [
-                { kind: 'how', title: '📱 이제 ② 조건을 재요', mode: 'phone', min: 2,
-                    body: '<ul><li>① 3번 → ② 3번</li><li>매번 통을 헹구고 닦기</li></ul>',
-                    note: '① 을 다 못 잰 조는 먼저 마저. 화면 5-1 위 줄이 "지금 조건은 ② … 몇 번 쟀어요"를 보여 준다.' },
+                { kind: 'how', title: '🧪 이제 ② 조건을 재요', mode: 'phone', min: 2,
+                    flow: cards([[1, I.run1, '① 조건<br>3번'], [2, I.rinse, '통을 헹구고<br>물기 닦기'], [3, I.run2, '② 조건<br>3번']], 160, 120),
+                    body: '<p>① 을 다 못 잰 조는 ① 부터 마저 재요. 회차마다 <b>💾 저장</b>을 눌러요.</p>',
+                    note: '화면 5-1 위 줄이 "지금 조건은 ② … 몇 번 쟀어요"를 보여 준다. 수업이면 저장할 때 선생님께 저절로 간다.' },
                 { kind: 'ask', title: '⏱ 손으로 재면 오차는?', key: 'my-vr-react', mode: 'phone', min: 3,
-                    ask: '누르는 손의 반응 시간은 얼마쯤일까요?',
+                    img: reactFig(false), revealImg: reactFig(true),
+                    ask: '단추를 누르는 손의 반응 시간은 얼마쯤일까요?',
                     resp: { type: 'pick', choices: ['0.01 s', '0.1~0.2 s', '1 s'], answer: 1 },
-                    reveal: '<p>약 <b>0.1~0.2 s</b> — 뜬 시간(약 1.4 s)의 높이에 더 크게 남아요.</p>',
-                    note: 't_발사(10~20 s)에서는 1 % 안팎이지만 h = g t²/8 에서는 t 오차의 두 배 비율이 된다. 한계·개선(느린 영상, 같은 사람이 누르기)으로 이어진다.' },
+                    reveal: '<p>약 <b>0.1~0.2 s</b> — 짧은 <b>뜬 시간</b>에서 더 크게 드러나요.</p>',
+                    note: 't_발사(10~20 s)에서는 1 % 안팎이지만 h = g t²/8 에서는 t 오차의 두 배 비율이 된다(0.15 s 면 약 20 %). 한계·개선(느린 영상, 같은 사람이 누르기)으로 이어진다.' },
                 { kind: 'how', title: '✅ 재는 동안 점검', key: 'vr-runs', mode: 'phone', min: 2,
-                    body: '<ul><li>⚠ 가 떴나?</li><li>같은 사람이 누르나?</li><li>💾 → ✅ 보냄</li></ul>',
+                    flow: cards([['', I.warnc, '⚠ 가 떴나?'], ['', I.same, '같은 사람이<br>누르나?'], ['', I.sent, '💾 저장하면<br>✅ 보냄']], 160, 120), flowArrow: false,
+                    body: '<p>⚠ 는 바꿀 것 말고 <b>다른 조건</b>도 달라졌다는 표시예요.</p>',
                     note: '📋 진행 상황에서 "⚠ 두 가지가 함께 바뀐 회차", "↕ 반복 3번 안 됨" 조를 찾아 먼저 간다.' }
             ],
 
             /* ---------- 3차시 · 6. 결과 ---------- */
             result: [
-                { kind: 'ask', title: '📊 차이 vs 오차', key: 'vr-diff', mode: 'phone', min: 4,
-                    body: '<p>6-2 표: ①·② 평균과 ↕ 범위</p>',
-                    ask: '①·② 차이가 오차보다 큰가요?',
-                    reveal: '<p>크면 <b>바꾼 것 때문</b>이라 말할 수 있어요. 아니면 더 재요.</p>',
-                    note: '조마다 두 숫자(차이, 오차)를 소리 내어 말하게 한 뒤 풀이. 6-3 그래프의 주황 막대가 ↕ 범위.' },
+                { kind: 'ask', title: '📊 차이와 오차 견주기', key: 'vr-diff', mode: 'phone', min: 4,
+                    body: '<p>6-2 표에서 ① · ② 의 <b>평균</b>과 <b>↕ 오차</b>를 찾아요.</p>',
+                    img: diffFig(false), revealImg: diffFig(true),
+                    ask: '우리 조는 ① · ② 차이가 오차보다 큰가요?',
+                    reveal: '<p>크면 <b>바꾼 것 때문</b>이라고 말할 수 있어요. 크지 않으면 더 재요.</p>',
+                    note: '조마다 두 숫자(차이, 오차)를 소리 내어 말하게 한 뒤 풀이. 6-3 그래프의 주황 막대가 ↕ 범위. 그림은 보기 자료 — 우리 조 숫자는 학생 화면에 있다.' },
                 { kind: 'ask', title: '⚖️ 우리 조 판정', key: 'my-vr-verdict', mode: 'phone', min: 4,
-                    ask: '자료로 본 우리 조 가설은 어떻게 되었나요?',
+                    img: FIG.decide,
+                    ask: '자료로 볼 때 우리 조 가설은 어떻게 판정되나요?',
                     resp: { type: 'pick', choices: ['지지', '기각', '판단 보류'] },
-                    reveal: '<p>판정마다 <b>두 숫자</b>(차이 · 오차)로 까닭을 말해요.</p>',
-                    note: '정답 없는 물음. 전자칠판 막대를 보고 "판단 보류" 조에 무엇을 더 재면 되는지 묻는다. 학생 화면 6-3 판정 도우미와 다르게 고른 조는 다시 확인.' },
-                { kind: 'ask', title: '🔄 가설과 반대라면?', min: 3,
-                    body: '<p>"빨라질 것"이라 했는데 ②가 더 느렸어요.</p>',
-                    ask: '자료를 버릴까요, 가설을 고칠까요?',
-                    reveal: '<p>자료는 그대로 — 가설을 <b>기각</b>하고 까닭을 찾아요.</p>',
+                    reveal: '<p>판정의 근거는 <b>두 숫자</b>(차이 · 오차)예요.</p>',
+                    note: '정답 없는 물음. 전자칠판 막대를 보고 "판단 보류" 조에 무엇을 더 재면 되는지 묻는다. 학생 화면 6-3 판정 도우미와 다르게 고른 조는 다시 확인. 갈림길 그림은 방향이 있는 예상일 때 — "거의 같을 것이다"라고 예상한 조는 차이가 오차보다 크면 기각, 3번 넘게 재도 오차 안이면 지지.' },
+                { kind: 'ask', title: '🔄 결과가 가설과 반대라면?', min: 3,
+                    body: '<p>"짧아질 것이다"라고 했는데 ② 가 더 오래 걸렸어요.</p>',
+                    img: oppositeFig(false), revealImg: oppositeFig(true),
+                    ask: '자료를 버려야 할까요, 가설을 고쳐야 할까요?',
+                    reveal: '<p>자료는 그대로 두고 가설을 <b>기각</b>해요. 까닭을 찾아 <b>새 가설</b>을 세워요.</p>',
                     note: '기각도 좋은 결과다. 물이 많으면 비타민이 더 천천히 퍼지거나 CO₂ 가 더 많이 녹는 등 새 가설로 이어진다.' }
             ],
 
             /* ---------- 4차시 · 7. 결론 ---------- */
             conclusion: [
-                { kind: 'how', title: '✍️ 주장 · 증거 · 추론', key: 'vr-report', mode: 'phone', min: 3,
-                    body: '<ul><li><b>주장</b> — 지지? 기각? 보류?</li><li><b>증거</b> — 차이 · 오차 숫자</li><li><b>추론</b> — 기체 · 압력 · 반응 빠르기</li></ul>' },
+                { kind: 'how', title: '✍️ 주장 · 증거 · 추론으로 쓰기', key: 'vr-report', mode: 'phone', min: 3,
+                    flow: cards([['주장', I.claim, '가설의 판정'], ['증거', I.evid, '차이와 오차<br>(숫자로)'], ['추론', I.reason, '기체 발생 · 압력<br>반응 속도']], 160, 120), flowArrow: false,
+                    body: '<p>보고서의 결론에는 이 세 가지가 <b>모두</b> 들어가야 해요.</p>' },
                 { kind: 'ask', title: '🛠 오차를 줄이려면?', key: 'my-vr-fix', mode: 'phone', min: 3,
-                    ask: '우리 조 측정에서 오차를 줄일 방법 하나를 써요.',
+                    img: FIG.errors,
+                    ask: '우리 조 측정에서 오차를 줄일 방법 한 가지를 써요.',
                     resp: { type: 'text' },
-                    reveal: '<p>느린 영상 · 같은 사람 · 더 여러 번 … <b>무엇이 줄지</b>도 써요.</p>' },
-                { kind: 'how', title: '📋 평가 기준', min: 3,
-                    body: '<ul><li>가설 · 변인 통제 · 반복</li><li><b>가설 판정</b> · 한계</li><li>7. 결론의 🤖 점검 보기</li></ul>',
-                    note: '기준: 가설 설정 20 · 변인 통제 25 · 반복 측정 20 · 가설 검증 25 · 한계와 개선 10 (%). 🤖 는 자료로 미리 매긴 참고 수준이고 최종은 선생님이 보고서 글로 매긴다.' },
+                    reveal: '<p>느린 영상으로 재기 · 같은 사람이 누르기 · 더 여러 번 재기 — <b>무엇이 줄어드는지</b>도 써요.</p>' },
+                { kind: 'how', title: '📋 평가 기준', key: 'vr-rubric', mode: 'phone', min: 3,
+                    flow: [{ img: FIG.rubric }],
+                    body: '<p>표의 오른쪽은 <b>상</b> 수준이에요. 🤖 기준은 내 화면 <b>우리 조 점검</b>에서 지금 확인해요.</p>',
+                    note: '학생 화면이 7. 결론의 📋 평가 기준 · 우리 조 점검으로 열린다. 기준: 가설 설정 20 · 변인 통제 25 · 반복 측정 20 · 가설 검증 25 · 한계와 개선 10 (%). 🤖 는 자료로 미리 매긴 참고 수준이고 최종은 선생님이 보고서 글로 매긴다.' },
                 { kind: 'how', title: '📝 내는 곳은 하나', key: 'vr-submit', mode: 'phone', min: 2,
-                    body: '<ul><li>측정값 — 저장하면 저절로 ✅</li><li>글 — 📝 <b>보고서</b> → <b>📤 최종 제출</b></li></ul>' }
+                    flow: cards([['측정값', I.data, '저장할 때 저절로 ✅ 보냄'], ['보고서', I.report, '다 쓰면 📤 최종 제출']], 240, 120), flowArrow: false,
+                    body: '<p>측정값은 이미 선생님께 가 있어요. <b>보고서</b>만 내면 끝나요.</p>' }
             ]
         }
     };
 
-    return { key: 'vrocket', lesson: lesson };
+    /* 화면 채움 (2026-12-24 선생님 '화면에 정보가 최소 70퍼센트 있도록'): 글 · 그림이 화면보다 작은 장은 넘치지 않는 데까지 키움 (js/lesson-slides.js fit).
+       선생님이 편집 화면에서 더한 새 장도 같은 값(lesson.grow) */
+    var GROW = 1.35;
+    lesson.grow = GROW;
+    Object.keys(lesson.stages).forEach(function (k) { lesson.stages[k].forEach(function (s) { s.grow = GROW; }); });
+
+    return { key: 'vrocket', lesson: lesson, examples: EX, rubric: RUBRIC };
 });

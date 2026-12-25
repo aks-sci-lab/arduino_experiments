@@ -24,6 +24,9 @@
         var v = slide.kind === 'vars' && slide.vars ? [slide.vars.change, (slide.vars.keep || []).join(' '), slide.vars.measure, slide.vars.predict].join(' ') : '';
         return len(slide.body) + len(slide.ask) + len(v);
     }
+    // 단계를 보여 줄 이름: '4 과정'. 이름에 제 숫자가 있는 수업은 그 이름 그대로('1교시 로켓 체험')
+    var OWN_NO_RE = /^\d+[^\s\d.·)]/;   // 숫자 바로 뒤에 글자('1교시' · '1차시'). '5 데이터' · '5. 데이터' 는 아님
+    function stepLabel(s) { return s ? (s.label || (s.n + ' ' + s.name)) : ''; }
     /* 장 글이 말하는 학생 화면 단계: '5. 데이터', '5 데이터', '‘데이터’ 단계' 같은 말 → [{ key, n, name }]
        steps = [{ key, n(1부터), name }] (그 실험 단계 이름). 🔧 선생님용(note)은 보지 않음 — 학생 화면에 안 보이고 선생님이 앞일을 적어 두는 곳 */
     function stepMentions(text, steps) {
@@ -92,7 +95,7 @@
     // 학생 화면이 그 단계를 보여 주는지: 넓은 가로 화면에서 이웃 단계를 합치면(docs/kit.md '이웃 단계 합치기') 탭 두 개가 함께 켜진다
     function onStep(s, k) { return s.step === k || !!(s.steps && s.steps.indexOf(k) >= 0); }
     function judge(st) {
-        var out = [], S = st.students || [], name = function (k) { if (k === 'locked') return '🔒 기다리는 화면'; var f = (st.steps || []).filter(function (x) { return x.key === k; })[0]; return f ? f.n + ' ' + f.name : (k || '?'); };
+        var out = [], S = st.students || [], name = function (k) { if (k === 'locked') return '🔒 기다리는 화면'; var f = (st.steps || []).filter(function (x) { return x.key === k; })[0]; return f ? stepLabel(f) : (k || '?'); };
         // ① 같은 단계: 전자칠판이 설명하는 단계 = 학생 화면 단계. 전자칠판에 보이는 장도 학생에게 알린 장(수업 문서)과 같아야 함
         var off = S.filter(function (s) { return s.ready && !onStep(s, st.stage); });
         var notJoined = S.filter(function (s) { return !s.ready; });
@@ -109,8 +112,8 @@
         var locked = stepMentions(said, st.steps).filter(function (m) { return st.open.indexOf(m.key) < 0; });
         out.push(locked.length ? {
             id: 'lock', name: '잠긴 단계', ok: false,
-            text: '이 장은 ‘' + locked.map(function (m) { return m.n + '. ' + m.name; }).join('’·‘') + '’ 을(를) 말하는데 학생 화면에서는 아직 🔒 잠겨 있어요.',
-            fix: '이 장을 ‘' + locked[0].n + ' ' + locked[0].name + '’ 단계 첫 장으로 옮기면, 장을 넘길 때 그 단계가 함께 열려요.'
+            text: '이 장은 ‘' + locked.map(function (m) { return m.label || (m.n + '. ' + m.name); }).join('’·‘') + '’ 을(를) 말하는데 학생 화면에서는 아직 🔒 잠겨 있어요.',
+            fix: '이 장을 ‘' + stepLabel(locked[0]) + '’ 단계 첫 장으로 옮기면, 장을 넘길 때 그 단계가 함께 열려요.'
         } : { id: 'lock', name: '잠김 없음', ok: true, text: '이 장이 말하는 단계가 학생 화면에 열려 있어요' });
         // ③ 응답 칸: 📱 응답 장이면 학생 화면에 답 칸이 눈에 보여야 하고(내려야 보이면 ⚠), 그 물음 · 고를 답이 전자칠판과 같아야 함.
         //    풀이를 열어 '👀 앞 화면을 봐요'로 바뀐 뒤에는 답 칸을 찾지 않음(⑦ 앞을 볼 때가 봄). 응답 장이 아닌데 답 칸이 남아 있어도 ⚠
@@ -333,7 +336,10 @@
         $('lfExp').textContent = (E.icon || '') + ' ' + E.name;
         st.team = !!E.team;
         st.gates = CC.gateSteps(exp, '').slice();
-        st.steps = st.gates.map(function (k, i) { return { key: k, n: i + 1, name: String(CC.stepName(exp, k, '') || k).replace(/^\d+\s*[.·]?\s*/, '') }; });
+        // 단계 이름에 제 숫자가 있는 수업('1교시 로켓 체험' · '1차시 · 뚜껑 열리는 시간')은 보여 줄 때 그 이름 그대로(label) —
+        //   순번을 앞에 붙이면 1교시가 '2 교시 로켓 체험'으로 보였음(2026-12-24). 장이 말하는 단계 찾기(stepMentions)는 예전처럼 n · name 으로
+        var rawName = function (k) { return String(CC.stepName(exp, k, '') || k); }, ownNo = st.gates.some(function (k) { return OWN_NO_RE.test(rawName(k)); });
+        st.steps = st.gates.map(function (k, i) { var o = { key: k, n: i + 1, name: rawName(k).replace(/^\d+\s*[.·]?\s*/, '') }; if (ownNo) o.label = rawName(k); return o; });
         var own = flowDef();
         // 부모(편집 화면)가 준 자료를 내 창에도 둠 → 전자칠판 틀(발표 보기)의 LessonSlides.load 가 이것을 씀
         if (own) { root.LAB_FLOW_DEF = { exp: exp, def: own }; staleCheck(); }
@@ -769,12 +775,12 @@
                 var c = chipState(k);
                 chips += '<button type="button" class="lf-chip ' + c + (k === st.cur ? ' cur' : '') + (notes && notes.has(k) ? ' noted' : '') + '" data-k="' + k + '" title="' + (k + 1) + '장 · ' + esc(plain(x.slide.title)) + '" aria-label="' + (k + 1) + '장 ' + (c === 'warn' ? '걸림' : c === 'ok' ? '통과' : '아직') + (notes && notes.has(k) ? ' · 코멘트 있음' : '') + '">' + (c === 'warn' ? '⚠' : c === 'ok' ? '✓' : (k + 1)) + '</button>';
             });
-            return chips ? '<div class="lf-grp"><span>' + esc(st.steps[gi].n + ' ' + st.steps[gi].name) + '</span><div>' + chips + '</div></div>' : '';
+            return chips ? '<div class="lf-grp"><span>' + esc(stepLabel(st.steps[gi])) + '</span><div>' + chips + '</div></div>' : '';
         }).join('');
         var w = warnCount(), seen = st.res.filter(Boolean).length;
         if (st.slides.length) count((st.running ? '⏳ ' : '') + (st.cur >= 0 ? (st.cur + 1) + ' / ' : '') + st.slides.length + '장' + (seen ? ' · 본 장 ' + seen : '') + (w ? ' · <b class="w">⚠ ' + w + '장</b>' : ''));
         $('lfSum').hidden = !seen;
-        $('lfBoardCap').textContent = st.cur >= 0 ? st.steps[st.gates.indexOf(st.slides[st.cur].gate)].n + ' ' + st.steps[st.gates.indexOf(st.slides[st.cur].gate)].name + ' · ' + (st.cur + 1) + '장' + (st.reveal ? ' · 풀이 열림' : '') : '';
+        $('lfBoardCap').textContent = st.cur >= 0 ? stepLabel(st.steps[st.gates.indexOf(st.slides[st.cur].gate)]) + ' · ' + (st.cur + 1) + '장' + (st.reveal ? ' · 풀이 열림' : '') : '';
     }
     function drawRunBtn() {
         var b = $('lfRun'), end = st.cur >= 0 && st.cur === st.slides.length - 1 && !st.running;
@@ -818,7 +824,7 @@
         $('lfSumBox').innerHTML = '<h2>' + (rows.length ? '⚠ 걸린 장 ' + rows.length + '개 — 누르면 그 장으로 가요' : '✓ 걸린 장이 없어요') + '</h2>' +
             (rows.length ? '<ol class="lf-rows">' + rows.map(function (k) {
                 var x = st.slides[k], bad = st.res[k].filter(function (c) { return !c.ok; });
-                return '<li class="lf-row"><span class="lf-n">' + (k + 1) + '장</span><span class="lf-rt"><b>' + esc(plain(x.slide.title)) + '</b><small>' + esc(st.steps[st.gates.indexOf(x.gate)].n + ' ' + st.steps[st.gates.indexOf(x.gate)].name) + '</small>' +
+                return '<li class="lf-row"><span class="lf-n">' + (k + 1) + '장</span><span class="lf-rt"><b>' + esc(plain(x.slide.title)) + '</b><small>' + esc(stepLabel(st.steps[st.gates.indexOf(x.gate)])) + '</small>' +
                     bad.map(function (c) { return '<span>⚠ ' + esc(c.name) + ': ' + esc(c.text) + '</span>'; }).join('') + '</span>' +
                     '<button type="button" class="kit-btn" data-go="' + k + '">👀 그 장 보기</button>' + actBtns(k, bad).replace(/<button[^>]*data-next[^>]*>[^<]*<\/button>/, '') + '</li>';
             }).join('') + '</ol>' : '') +

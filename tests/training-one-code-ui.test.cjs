@@ -1,5 +1,6 @@
 // 교사 연수: 코드 하나로 한 번만 입장 (2026-12-24 사용자 '그냥 하나로 하는게 좋지 않을까')
 // 연수 수업을 만들면 로켓 · 플랑크 수업도 함께 만들어지고, 강사가 체험 장을 띄우면 참여 화면 위에 그 수업이 저절로 열림. 🔍 수업 흐름 점검에서도 같음
+// 로켓은 고등 발포 비타민 로켓(vrocket) — 2026-12-24 사용자 '불러 올 로켓 실험은 고등 버전으로 바꾸고' (예전에는 가족 체험 필름통 로켓: 팀 수업 · 폰에만 열림)
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -11,12 +12,11 @@ const REPO = path.join(__dirname, '..'), ORIGIN = 'https://lab.test';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const make = (app, o) => app.post(Object.assign({ action: 'createClass', ban: 1, nStudents: 8, groupSize: 4, exp: 'training', stage: 1, aiLimit: 5 }, o));
 
-test('연수 수업을 만들면 로켓(팀 수 = 조 수) · 플랑크(같은 인원) 수업도 만들고 코드를 연수 수업에 적음', async () => {
+test('연수 수업을 만들면 발포 비타민 로켓(고등) · 플랑크 수업도 같은 인원 · 조로 만들고 코드를 연수 수업에 적음', async () => {
     const app = loadLabStore(), r = await make(app);
     assert.equal(r.ok, true, r.error);
-    assert.deepEqual(r.also.map(x => [x.exp, x.mode, x.groups.length, x.stage]), [['rocket', 'team', 2, 1], ['planck', '', 2, 1]]);
-    assert.equal(r.also[1].aiLimit, 5);
-    assert.deepEqual(r.setup.visits, { rocket: { c: r.also[0].classCode, s: r.also[0].space }, planck: { c: r.also[1].classCode, s: r.also[1].space } });
+    assert.deepEqual(r.also.map(x => [x.exp, x.mode, x.groups.length, x.stage, x.aiLimit]), [['vrocket', '', 2, 1, 5], ['planck', '', 2, 1, 5]]);
+    assert.deepEqual(r.setup.visits, { vrocket: { c: r.also[0].classCode, s: r.also[0].space }, planck: { c: r.also[1].classCode, s: r.also[1].space } });
     // 학생이 받는 수업 정보에도 있고, 다른 실험은 예전 그대로 하나만
     assert.deepEqual((await app.post({ action: 'joinInfo', 'class': r.classCode })).setup.visits, r.setup.visits);
     const p = await make(app, { exp: 'planck' });
@@ -34,7 +34,7 @@ test('중간에 실패하면 먼저 만든 수업을 지움', async () => {
     assert.deepEqual([...app.db.docs.keys()].filter(k => /^labClass/.test(k)), []);
 });
 
-test('참가자: 연수에 한 번 입장 → 체험 장에서 플랑크 · 로켓이 저절로 열리고 다음 장에서 접힘', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
+test('참가자: 연수에 한 번 입장 → 체험 장에서 로켓 · 플랑크가 조 · 번호 그대로 저절로 열리고 다음 장에서 접힘', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
     const app = loadLabStore(), cls = await make(app), browser = await chromium.launch(), errors = [];
     try {
         const join = async (view, num, extra) => {
@@ -59,21 +59,25 @@ test('참가자: 연수에 한 번 입장 → 체험 장에서 플랑크 · 로�
         };
         const slide = (stage, n, key, reveal) => app.post({ action: 'classStage', space: cls.space, stage: n }).then(() => app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage, i: 1, key, mode: 'phone', reveal: !!reveal }, open: [] }));
         const L = await join({ width: 1366, height: 768 }, 1), P = await join({ width: 390, height: 844 }, 2, '&device=phone');
-        // 1교시: 로켓은 폰에만 저절로, 팀 이름 칸에 '2조'
+        // 1교시: 발포 비타민 로켓(고등)은 노트북 · 폰 모두에 조 · 번호 그대로 열림 (팀 수업이 아니라서 팀 이름 칸 · 수업 코드 칸 없음)
         // 장에 도착하기만 했을 때는 그대로, 강사가 ▶ 로 전자칠판에 교사 화면을 열면(reveal) 함께 열림 (2026-12-24)
-        await slide('rocket', 2, 'tr-go-rocket');
-        await P.waitForSelector('.tr-enter[data-exp="rocket"]:visible', { timeout: 40000 }); await P.waitForTimeout(1000);
-        assert.equal(await P.isVisible('#tr-go'), false, '전자칠판보다 먼저 열리지 않음');
-        await slide('rocket', 2, 'tr-go-rocket', true);
-        await P.waitForSelector('#tr-go:not([hidden]) iframe', { timeout: 40000 });
-        assert.equal(await P.frameLocator('#tr-go iframe').locator('#ev-name').inputValue({ timeout: 20000 }), '2조');
+        await slide('rocket', 2, 'tr-go-vrocket');
+        for (const p of [L, P]) await p.waitForSelector('.tr-enter[data-exp="vrocket"]:visible', { timeout: 40000 });
+        await P.waitForTimeout(1000);
+        for (const p of [L, P]) assert.equal(await p.isVisible('#tr-go'), false, '전자칠판보다 먼저 열리지 않음');
+        assert.equal(await L.isVisible('#tr-join-vrocket'), false, '수업 코드 칸 없음');
+        await slide('rocket', 2, 'tr-go-vrocket', true);
+        for (const [p, seat] of [[L, /2조 1번/], [P, /2조 2번/]]) {
+            await p.waitForSelector('#tr-go:not([hidden]) iframe', { timeout: 40000 });
+            const V = p.frameLocator('#tr-go iframe:not([hidden])');
+            await V.locator('#cs-cjoined:not([hidden])').waitFor({ timeout: 20000 });
+            assert.match(await V.locator('#cs-cjoined').textContent(), seat);
+            assert.match(await V.locator('h1').first().textContent(), /발포 비타민 로켓/);
+        }
         assert.equal(await P.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-        await L.waitForSelector('.tr-enter[data-exp="rocket"]:visible', { timeout: 40000 });
-        assert.equal(await L.isVisible('#tr-go'), false, '노트북은 저절로 열지 않음');
-        assert.equal(await L.isVisible('#tr-join-rocket'), false, '수업 코드 칸 없음');
         // 2교시: 노트북에 플랑크가 조 · 번호 그대로 열림
         await slide('p1', 3, 'tr-go-planck', true);
-        await L.waitForSelector('#tr-go:not([hidden]) iframe', { timeout: 40000 });
+        await L.waitForSelector('#tr-go:not([hidden]) iframe[src*="planck-led"]:not([hidden])', { timeout: 40000 });   // 1교시의 로켓 화면이 플랑크로 바뀔 때까지
         const F = L.frameLocator('#tr-go iframe:not([hidden])');
         await F.locator('#cs-cjoined:not([hidden])').waitFor({ timeout: 20000 });
         assert.match(await F.locator('#cs-cjoined').textContent(), /2조 1번/);
@@ -108,10 +112,15 @@ test('🔍 수업 흐름 점검: 연수의 로켓 · 플랑크 장에서 학생 
         const open = (id, fn, arg) => page.waitForFunction(([id, fn, arg]) => { const f = document.getElementById(id).contentDocument.querySelector('#tr-go:not([hidden]) iframe:not([hidden])'); return f && f.contentDocument && new Function('d', 'arg', 'return ' + fn)(f.contentDocument, arg); }, [id, fn, arg], { timeout: 30000 });
         const STEP = '((d.querySelector("nav.steps [aria-selected=true]") || {}).dataset || {}).step === arg';
         const next = async () => { await page.evaluate(() => LessonFlow.stepOne(1)); await page.waitForFunction(() => !LessonFlow.state.busy, null, { timeout: 60000 }); };
-        await go('로켓 수업 체험'); await next();
-        await open('lfPhone', '(d.getElementById("ev-app") || { dataset: {} }).dataset.screen === "wait"');   // 전자칠판의 로켓 첫 장(앞 화면을 보는 장)을 따라감
+        await go('로켓 수업 체험');
+        // 단계 이름은 '1교시 로켓 체험' 그대로 (순번을 앞에 붙여 1교시가 '2 교시 로켓 체험'으로 보였음, 2026-12-24)
+        assert.match(await page.textContent('#lfBoardCap'), /^1교시 로켓 체험 · 8장/);
+        assert.deepEqual(await page.$$eval('.lf-grp > span', l => l.map(e => e.textContent)), ['시작', '1교시 로켓 체험', '2교시 플랑크 · AI', '3교시 무대 뒤', '4교시 만들어 보기', '마무리']);
+        await next();
+        for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'purpose');   // 노트북 · 폰 모두 발포 비타민 로켓 수업의 1 목적에
+        for (const id of ['lfLaptop', 'lfPhone']) await open(id, '/발포 비타민 로켓/.test((d.querySelector("h1") || {}).textContent || "") && !!arg', 1);
         // 전자칠판 옆 학생 화면도 참가자 화면처럼 수업 코드 칸 없이 단추
-        assert.deepEqual(await page.evaluate(() => { const d = document.getElementById('lfBoard').contentDocument.getElementById('presentFrame').contentDocument; return [d.getElementById('tr-join-rocket').hidden, d.querySelector('.tr-enter[data-exp="rocket"]').hidden]; }), [true, false]);
+        assert.deepEqual(await page.evaluate(() => { const d = document.getElementById('lfBoard').contentDocument.getElementById('presentFrame').contentDocument; return [d.getElementById('tr-join-vrocket').hidden, d.querySelector('.tr-enter[data-exp="vrocket"]').hidden]; }), [true, false]);
         await go('플랑크 수업 체험'); await next();
         for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'purpose');
         // 체험 화면이 초점을 가져가도 → 키가 점검을 한 장씩 넘김 (2026-12-24: 여기서 키가 멈춰 있었음)
