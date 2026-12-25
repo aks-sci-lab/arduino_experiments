@@ -79,7 +79,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
             await T.fill('#aiKey', 'wrong-key');
             await T.click('#aiTest');
             await T.waitForFunction(() => /⚠️/.test(document.getElementById('aiTestMsg').textContent));
-            assert.match(await T.textContent('#aiTestMsg'), /API 키가 틀렸음/, p + ' 틀린 키');
+            assert.match(await T.textContent('#aiTestMsg'), /API 키가 틀렸/, p + ' 틀린 키');
             await T.fill('#aiKey', KEYS[p]);
             await T.click('#aiTest');
             await T.waitForFunction(() => /✅/.test(document.getElementById('aiTestMsg').textContent), null, { timeout: 10000 });

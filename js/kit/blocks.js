@@ -17,7 +17,7 @@
 //   lab.block('runs').part.set(회차들);                                    // LabKit.runs 가 돌려주는 것 그대로
 //   lab.block('graph').part.draw({ x: { label: '…' }, y: { label: '…' }, series: [ … ] });   // LabChart.draw 의 spec 그대로
 //   lab.block('means').part.set({ columns: [{ label: '조건', key: 'label', head: true }, { label: '평균 (s)', get: 줄 => 줄.mean, num: true }],
-//                                 rows: 줄들, empty: '회차를 저장하면 같은 조건끼리 묶여요.', flag: 줄 => 줄.mixed ? 'warn' : '' });
+//                                 rows: 줄들, empty: '회차를 저장하면 같은 조건끼리 묶임.', flag: 줄 => 줄.mixed ? 'warn' : '' });
 //   lab.block('control').part.set([{ state: 'ok', text: LabKit.rich('바꿀 것(조작 변인): **물의 온도**') }, { state: 'warn', text: '조건 하나만 쟀어요' }]);
 // 칸 · 줄에 넣는 글은 글자 그대로 들어간다(HTML 로 읽지 않음). 굵게 할 곳은 LabKit.rich('보통 **굵게** 보통').
 (function (root, factory) {

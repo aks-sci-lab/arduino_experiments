@@ -95,7 +95,7 @@ test('자유낙하 수업 태블릿: 회차 ①·② · 값마다 평균·범위
         assert.match(await P.$eval('#ff-val option:checked', o => o.textContent), /① 골프공 \(0번 잼\)/);
         await P.click('#btn-strobo');
         await P.click('.steps button[data-step=result]');
-        assert.match(await P.textContent('#ff-warn'), /기준 길이를 재지 않음/);
+        assert.match(await P.textContent('#ff-warn'), /기준 길이를 재지 않아/);
         await P.waitForFunction(() => /선생님께 보냄/.test(document.getElementById('ff-sent').textContent), null, { timeout: 15000 });
         // 그 회차는 지우고 다시 (지워도 저절로 보냄)
         await P.click('#group-table-body button[data-del]');

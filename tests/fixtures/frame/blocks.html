@@ -26,7 +26,7 @@
                 <path d="M220 16 v12 l-10 6 20 8 -20 8 20 8 -10 6 v10" fill="none" stroke="#455a64" stroke-width="3"/>
                 <rect x="198" y="74" width="44" height="36" rx="3" fill="#ef9a9a" stroke="#455a64" stroke-width="2"/>
             </svg>
-            <p>같은 용수철에 가벼운 추와 무거운 추를 매달고 살짝 당겼다 놓아요.</p>
+            <p>같은 용수철에 가벼운 추와 무거운 추를 매달고 살짝 당겼다 놓기.</p>
         </div>
         <div data-block="ask" data-key="think" data-sec="problem"></div>
     </section>
@@ -34,7 +34,7 @@
     <section data-step="theory">
         <div class="card" data-block="text" data-key="concept">
             <h2>주기</h2>
-            <p>한 번 오르내리는 데 걸리는 시간이에요. 10번 오르내린 시간을 재서 10으로 나눠요.</p>
+            <p>한 번 오르내리는 데 걸리는 시간임. 10번 오르내린 시간을 재서 10으로 나누기.</p>
         </div>
         <div data-block="ask" data-key="hypothesis"></div>
     </section>
@@ -42,7 +42,7 @@
     <section data-step="materials">
         <div class="card" data-block="text" data-key="safety" data-must>
             <h2>⚠ 안전</h2>
-            <p>추가 발등에 떨어지지 않게 낮은 곳에서 해요.</p>
+            <p>추가 발등에 떨어지지 않게 낮은 곳에서 하기.</p>
         </div>
         <div class="card" data-block="text" data-key="things">
             <h2>준비물</h2>
@@ -54,7 +54,7 @@
         <div data-block="vars" data-key="vars"></div>
         <div class="card" data-block="text" data-key="how">
             <h2>하는 순서</h2>
-            <p>추를 매달고 10번 오르내리는 시간을 세 번씩 재요.</p>
+            <p>추를 매달고 10번 오르내리는 시간을 세 번씩 재기.</p>
         </div>
     </section>
 
@@ -69,7 +69,7 @@
         <div class="card" data-block="graph" data-key="graph">
             <h2>질량 – 주기² 그래프</h2>
             <div data-graph-spot></div>
-            <p id="graphNote">질량이 클수록 주기² 이 커지는지 봐요.</p>
+            <p id="graphNote">질량이 클수록 주기² 이 커지는지 보기.</p>
         </div>
         <div class="card" data-block="runs" data-key="runs"></div>
     </section>
@@ -123,11 +123,11 @@
         vars: [{ key: 'mass', name: '추의 질량' }, { key: 'pull', name: '당기는 길이' }],
         choose: ['mass', 'pull'],
         measure: '주기 T (s) — 10번 오르내린 시간 ÷ 10',
-        predictQ: '{var}을(를) ①에서 ②로 바꾸면 주기는 어떻게 될까요?',
+        predictQ: '{var}을(를) ①에서 ②로 바꾸면 주기는 어떻게 될까?',
         predict: [{ key: 'up', label: '길어진다' }, { key: 'down', label: '짧아진다' }, { key: 'same', label: '달라지지 않는다' }],
         result: function () {
             var g = groups();
-            if (g.length < 2) return { dir: 'unknown', text: '조건 둘 이상으로 재면 결과가 여기에 나와요.' };
+            if (g.length < 2) return { dir: 'unknown', text: '조건 둘 이상으로 재면 결과가 여기에 나옴.' };
             var d = g[g.length - 1].mean - g[0].mean;
             return { dir: Math.abs(d) < 0.02 ? 'same' : d > 0 ? 'up' : 'down', text: '질량 ' + g[0].mass + ' g → ' + g[g.length - 1].mass + ' g 에서 주기 ' + fmt(g[0].mean) + ' s → ' + fmt(g[g.length - 1].mean) + ' s' };
         }
@@ -137,7 +137,7 @@
         steps: { flows: q.get('flows') !== '0', defaultFlow: 'hd', onShow: function () { render(); } },
         blocks: {
             runs: {
-                title: '저장한 회차', empty: '아직 저장한 회차가 없어요. 위에서 재고 💾 이 회차 저장을 눌러요.',
+                title: '저장한 회차', empty: '아직 저장한 회차가 없음. 위에서 재고 💾 이 회차 저장을 누르기.',
                 name: function (r) { return r.no + '회차'; },
                 card: function (r) { return { sub: r.mass + ' g', value: fmt(period(r)), unit: 's' }; },
                 detail: function (r) { return [['추의 질량 (조작 변인)', r.mass + ' g'], ['10번 오르내린 시간', fmt(r.t10) + ' s'], ['주기 (종속 변인)', fmt(period(r)) + ' s']]; },
@@ -145,7 +145,7 @@
                 onClear: function () { var old = runs.slice(); runs = []; render(); return function () { runs = old; render(); }; },
                 csv: { file: 'spring', columns: [{ label: 'no', key: 'no' }, { label: 'mass_g', key: 'mass' }, { label: 't10_s', key: 't10' }] }
             },
-            means: { empty: '회차를 저장하면 같은 조건끼리 묶여요.', columns: [{ label: '추의 질량', head: true }, { label: '횟수', num: true }, { label: '평균 주기 (s)', num: true }] }
+            means: { empty: '회차를 저장하면 같은 조건끼리 묶임.', columns: [{ label: '추의 질량', head: true }, { label: '횟수', num: true }, { label: '평균 주기 (s)', num: true }] }
         },
         report: {
             contextFrom: '[data-key="control"], [data-key="means"]',
@@ -164,7 +164,7 @@
         var g = groups();
         if (part('runs')) part('runs').set(runs);
         if (part('means')) part('means').set({
-            label: '조건별 평균 주기', empty: '회차를 저장하면 같은 조건끼리 묶여요.', rows: g,
+            label: '조건별 평균 주기', empty: '회차를 저장하면 같은 조건끼리 묶임.', rows: g,
             columns: [
                 { label: '추의 질량', get: function (x) { return x.mass + ' g'; }, head: true },
                 { label: '횟수', key: 'n', num: true },
@@ -174,11 +174,11 @@
         });
         if (part('control')) part('control').set(runs.length ? [
             { state: 'ok', text: LabKit.rich('바꾼 것(조작 변인): **추의 질량** · 재는 것(종속 변인): **주기**') },
-            g.length < 2 ? { state: 'warn', text: '📏 조건 하나만 쟀어요', note: '다른 질량으로도 재요' } : { state: 'ok', text: '✅ 조건 ' + g.length + '가지를 쟀어요' },
-            g.some(function (x) { return x.n < 3; }) ? ['warn', '↕ 세 번보다 적게 잰 조건이 있어요', '세 번씩 재면 오차를 알 수 있어요'] : ['ok', '✅ 조건마다 세 번 넘게 쟀어요']
-        ] : [{ state: 'bad', text: '<b>아직</b> 잰 회차가 없어요' }]);
+            g.length < 2 ? { state: 'warn', text: '📏 조건 하나만 잼', note: '다른 질량으로도 재기' } : { state: 'ok', text: '✅ 조건 ' + g.length + '가지를 잼' },
+            g.some(function (x) { return x.n < 3; }) ? ['warn', '↕ 세 번보다 적게 잰 조건이 있음', '세 번씩 재면 오차를 알 수 있음'] : ['ok', '✅ 조건마다 세 번 넘게 잼']
+        ] : [{ state: 'bad', text: '<b>아직</b> 잰 회차가 없음' }]);
         if (part('graph')) part('graph').draw({
-            x: { label: '추의 질량 (g)', zero: true }, y: { label: '주기² (s²)', zero: true }, empty: '회차를 저장하면 점이 찍혀요.',
+            x: { label: '추의 질량 (g)', zero: true }, y: { label: '주기² (s²)', zero: true }, empty: '회차를 저장하면 점이 찍힘.',
             series: [{ label: '회차', line: false, dots: 5, pts: runs.map(function (r) { return { x: r.mass, y: period(r) * period(r) }; }) }]
         });
         if (window.ReportAI && ReportAI.current && ReportAI.current.renderCompare) ReportAI.current.renderCompare();

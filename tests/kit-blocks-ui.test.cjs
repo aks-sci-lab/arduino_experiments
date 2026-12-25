@@ -94,7 +94,7 @@ for (const dev of ['phone', 'tablet', 'laptop', 'board']) {
             const items = await page.evaluate(() => Array.from(document.querySelectorAll('[data-key="control"] .kit-check > li')).map(li => li.getAttribute('data-state') + ':' + li.textContent));
             assert.deepEqual(items, [
                 'ok:바꾼 것(조작 변인): 추의 질량 · 재는 것(종속 변인): 주기', 'ok:✅ 조건 2가지를 잼',
-                'warn:↕ 세 번보다 적게 잰 조건이 있어요세 번씩 재면 오차를 알 수 있음'
+                'warn:↕ 세 번보다 적게 잰 조건이 있음세 번씩 재면 오차를 알 수 있음'
             ]);
             const control = await box(page, '[data-key="control"]'), means = await box(page, '[data-key="means"]');
             if (wide) assert.ok(means.x >= control.r - 1, '넓은 가로 화면: 표(오른쪽 칸으로 옮긴 것)는 점검 오른쪽');

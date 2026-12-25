@@ -188,7 +188,7 @@
         }
     };
     /* 화면 채움(docs/ui-rules.md): 글 · 그림을 넘치지 않는 데까지 이 배수 안에서 키움(js/lesson-slides.js fit). 선생님이 더한 새 장도 같은 값(lesson.grow) */
-    var GROW = 1.8;
+    var GROW = 2;
     lesson.grow = GROW;
     Object.keys(lesson.stages).forEach(function (k) { lesson.stages[k].forEach(function (s) { s.grow = GROW; }); });
     return { key: 'qdot', lesson: lesson };

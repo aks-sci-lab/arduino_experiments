@@ -227,7 +227,7 @@ test('화면: 한 화면 방식 · ?c= 없이 열면 조 공유·선생님께 �
         assert.equal(await s.page.isVisible('#btnSignIn'), false);
         assert.equal(await s.page.isVisible('#btnSubmit'), false, '선생님께 보내기 단추 없음');
         assert.equal(await s.page.isVisible('#btnPrint'), true, '인쇄는 그대로');
-        assert.match(await s.page.innerText('#submitCard'), /수업 QR 로 들어오지 않음/);
+        assert.match(await s.page.innerText('#submitCard'), /수업 QR 로 들어오지 않아/);
         await s.page.fill('#dataTable input[data-r="0"][data-c="0"]', '1');
         assert.ok(await noSideScroll(s.page));
         assert.deepEqual(await smallButtons(s.page), []);

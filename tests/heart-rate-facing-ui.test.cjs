@@ -109,7 +109,7 @@ test('심박수 앞 카메라 고르기: 기억·플래시 숨김·facing 기록
         await B.click('#facing button[data-facing="user"]');
         await B.click('#cam');
         await B.waitForFunction(() => window.__hrCore.hasCamera());
-        await B.waitForFunction(() => /앞 카메라를 고를 수 없음/.test(document.getElementById('msg').textContent));
+        await B.waitForFunction(() => /앞 카메라를 고를 수 없/.test(document.getElementById('msg').textContent));
         console.log('③', (await B.textContent('#msg')).replace(/\s+/g, ' '));
         assert.equal(await B.evaluate(() => window.__hrCore.facing()), 'environment');
         assert.deepEqual(await pressed(B), ['environment'], '뒤로 돌아감');

@@ -130,7 +130,7 @@ test('심박수 한 화면: 노출 고정됨 / 잠금 확인 실패 → 노출 �
     if (process.env.SHOT_DIR) fs.writeFileSync(process.env.SHOT_DIR + '/run-b.json', JSON.stringify(b));
     console.log('B 출렁임:', b.res.bpm, b.res.level, b.lock, b.why, '|', b.res.modeText, '|', b.res.exposure && b.res.exposure.text);
     assert.equal(b.lock, 'unlocked');
-    assert.match(b.why, /계속 바뀜|맞출 수 없음/);   // 밝기가 출렁여 맞추기에서 먼저 걸리거나, 값이 계속 바뀜으로 걸림
+    assert.match(b.why, /계속 바뀜|맞출 수 없/);   // 밝기가 출렁여 맞추기에서 먼저 걸리거나, 값이 계속 바뀜으로 걸림
     assert.equal(b.res.mode, 'corrected');
     assert.match(await B.textContent('#msg'), /노출 보정 뒤 — 실시간 그래프\(빨강 · 보정 전\)와 다름/);
     assert.ok(Math.abs(b.res.bpm - 67) <= 4, '보정 뒤 67 ≈ ' + b.res.bpm);
@@ -211,10 +211,10 @@ test('심박수 한 화면: 노출 고정됨 / 잠금 확인 실패 → 노출 �
     await F.waitForFunction(() => window.__heartRate.state().runs.length > 0, null, { timeout: 40000 });
     const fr = (await F.evaluate(() => window.__heartRate.state().runs)).pop();
     console.log('F 맞추기 실패:', fr.lock, fr.why, fr.res.bpm, fr.res.mode, fr.res.alt && fr.res.alt.chosen);
-    assert.equal(fr.lock, 'unlocked'); assert.match(fr.why, /맞출 수 없음/);
+    assert.equal(fr.lock, 'unlocked'); assert.match(fr.why, /맞출 수 없/);
     assert.ok(fr.lockLog.steps.some(x => /자동 노출로 되돌림/.test(x.what)));
     assert.ok(Math.abs(fr.res.bpm - 75) <= 4, '75 ≈ ' + fr.res.bpm);
-    assert.match(await F.textContent('#v-locktext'), /맞출 수 없음/);
+    assert.match(await F.textContent('#v-locktext'), /맞출 수 없/);
     // '노출 잠금 끄기' 를 고르면 잠그지 않음
     await F.check('#nolock');
     await F.click('#start');

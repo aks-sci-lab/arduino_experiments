@@ -58,7 +58,7 @@
             /* ===== 1차시: 1 목적 · 2 이론 ===== */
             purpose: [
                 { kind: 'ask', min: 4, title: '👀 먼저 보기: 건전지 없이 전류가?', key: 'my-em-look', mode: 'phone',
-                    body: '<p>코일에 <b>검류계만</b> 이었음. 건전지는 없음.</p>',
+                    body: '<p>코일에 <b>검류계만</b> 연결함. 건전지는 없음.</p>',
                     img: SVG_LOOK,
                     ask: '자석을 코일 속에 넣고 가만히 두면 바늘은?',
                     resp: { type: 'pick', choices: ['움직이지 않는다', '움직였다가 0 으로', '계속 한쪽에 머문다'], answer: 1 },
@@ -185,7 +185,7 @@
         }
     };
     /* 화면 채움(docs/ui-rules.md): 글 · 그림을 넘치지 않는 데까지 이 배수 안에서 키움(js/lesson-slides.js fit). 선생님이 더한 새 장도 같은 값(lesson.grow) */
-    var GROW = 1.8;
+    var GROW = 2;
     lesson.grow = GROW;
     Object.keys(lesson.stages).forEach(function (k) { lesson.stages[k].forEach(function (s) { s.grow = GROW; }); });
     return { key: 'eminduction', lesson: lesson };

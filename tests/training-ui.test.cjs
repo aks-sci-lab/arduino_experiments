@@ -80,7 +80,7 @@ test('연수 말투 · 숫자: 전자칠판 장과 참여 화면에 아이에게
     const all = Object.values(lesson.stages).flat();
     const plain = h => String(h || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ');
     // 참여자가 교사 → 해요체(~해요 · ~봐요 · ~예요 …)와 박수 그림 글자 없음. 따옴표로 옮긴 실제 화면 글(로켓 폰의 '앞 화면을 봐요')은 뺌
-    const CHILD = /(하기|보기|임|임|됨|줌|옴|어요|아요|워요|👏|🧒)/;
+    const CHILD = /(해요|봐요|예요|이에요|돼요|줘요|와요|어요|아요|워요|합니다|습니다|👏|🧒)/;
     const QUOTED = /'[^']*'|"[^"]*"|“[^”]*”/g;
     const bad = [];
     all.forEach((s, i) => {
@@ -160,7 +160,7 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
             ['🔒 강사의 설명 뒤에 열림', '🔒 강사의 설명 뒤에 열림'], '가린 칸 글');
         // 앞을 보는 장 → 참여 화면은 비움 (2026-12-23). 말투는 비우기를 잠깐 풀고 화면 전체에서 확인
         assert.equal((await L.page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim(), '👀 전자칠판 보기');
-        assert.doesNotMatch(await L.page.evaluate(() => { const h = document.documentElement; h.classList.remove('cs-blank'); const t = document.body.innerText; h.classList.add('cs-blank'); return t; }), /선생님|앞 화면|하기|보기/, '참여 화면에 학생용 말투 없음');
+        assert.doesNotMatch(await L.page.evaluate(() => { const h = document.documentElement; h.classList.remove('cs-blank'); const t = document.body.innerText; h.classList.add('cs-blank'); return t; }), /선생님|앞 화면|해요|봐요/, '참여 화면에 학생용 말투 없음');
         // 측정값이 없는 수업 → 전자칠판 아래 띠에 빈 화면만 나오던 🧩 모아 보기 단추를 보이지 않음
         assert.equal(await T.page.evaluate(() => document.getElementById('btnPGather').hidden), true, '연수 수업엔 🧩 모아 보기 없음');
         if (SHOTS) await L.page.screenshot({ path: SHOTS + '/4-노트북-풀이전-가림-1366.png' });
