@@ -28,24 +28,24 @@ const quotaLeft = () => (quotaLimit() > 0 ? Math.max(0, quotaLimit() - quotaUsed
 
 function renderQuota() {
   $('ai-quota').textContent = ai.source === 'teacher' && state.account.aiConfig && quotaLimit() > 0
-    ? `오늘 사용 ${quotaUsed()} / ${quotaLimit()}회 (하루 사용 횟수는 안내용이며, 실제 상한은 교사가 키에 설정한 할당량입니다)`
+    ? `오늘 사용 ${quotaUsed()} / ${quotaLimit()}회 (하루 사용 횟수는 안내용이며, 실제 상한은 교사가 키에 설정한 할당량임)`
     : '';
 }
 
 // ---------- 사용 가능 여부 ----------
 function teacherState() {
   const { aiState, user, aiConfig, unavailable, isAdmin } = state.account;
-  if (unavailable) return { ok: false, msg: 'Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요.' };
-  if (!user) return { ok: false, msg: '교사가 제공한 API는 로그인한 사용자만 쓸 수 있습니다. 오른쪽 위의 "Google 로그인"을 눌러 주세요. (내 API 키를 쓰면 로그인 없이도 됩니다)' };
+  if (unavailable) return { ok: false, msg: 'Firebase를 불러오지 못함. 인터넷 연결을 확인하고 새로고침하기.' };
+  if (!user) return { ok: false, msg: '교사가 제공한 API는 로그인한 사용자만 쓸 수 있음. 오른쪽 위의 "Google 로그인"을 누르기. (내 API 키를 쓰면 로그인 없이도 됨)' };
   if (aiState === 'loading') return { ok: false, msg: '교사 API 설정을 불러오는 중…' };
-  if (aiState === 'denied') return { ok: false, msg: '지금은 교사 API를 관리자만 쓸 수 있습니다. 선생님께 사용 허용을 요청하거나 "내 API 키"를 선택하세요.' };
-  if (aiState === 'unset') return { ok: false, msg: isAdmin ? '교사 API가 아직 없습니다. 🔧 관리자 탭에서 모델과 API 키를 저장하세요.' : '교사 API가 아직 준비되지 않았습니다. 선생님께 문의하거나 "내 API 키"를 선택하세요.' };
-  if (aiState === 'error') return { ok: false, msg: '교사 API 설정을 불러오지 못했습니다. 잠시 후 다시 시도하세요.' };
-  return aiConfig ? { ok: true, msg: '' } : { ok: false, msg: '교사 API 설정이 없습니다.' };
+  if (aiState === 'denied') return { ok: false, msg: '지금은 교사 API를 관리자만 쓸 수 있음. 선생님께 사용 허용을 요청하거나 "내 API 키"를 선택하기.' };
+  if (aiState === 'unset') return { ok: false, msg: isAdmin ? '교사 API가 아직 없음. 🔧 관리자 탭에서 모델과 API 키를 저장하기.' : '교사 API가 아직 준비되지 않음. 선생님께 문의하거나 "내 API 키"를 선택하기.' };
+  if (aiState === 'error') return { ok: false, msg: '교사 API 설정을 불러오지 못함. 잠시 후 다시 시도하기.' };
+  return aiConfig ? { ok: true, msg: '' } : { ok: false, msg: '교사 API 설정이 없음.' };
 }
 
 function personalState() {
-  return ai.personalKey && ai.personalModel ? { ok: true, msg: '' } : { ok: false, msg: '"API 선택"에서 내 API 키와 모델을 입력하세요.' };
+  return ai.personalKey && ai.personalModel ? { ok: true, msg: '' } : { ok: false, msg: '"API 선택"에서 내 API 키와 모델을 입력하기.' };
 }
 
 const usable = () => (ai.source === 'teacher' ? teacherState() : personalState());
@@ -64,7 +64,7 @@ export function renderAI() {
   $('ai-teacher-box').hidden = ai.source !== 'teacher';
   $('ai-personal-box').hidden = ai.source !== 'personal';
   const t = teacherState();
-  $('ai-gate').textContent = t.ok ? `✔ 교사 API를 쓸 수 있습니다 (모델: ${state.account.aiConfig.model})` : t.msg;
+  $('ai-gate').textContent = t.ok ? `✔ 교사 API를 쓸 수 있음 (모델: ${state.account.aiConfig.model})` : t.msg;
   $('ai-gate').className = t.ok ? 'notice' : 'notice warn';
   const u = usable();
   for (const [needId, bodyId] of [['ai-need', 'ai-body'], ['tk-need', null]]) {
@@ -139,7 +139,7 @@ function buildTrainingSummary() {
 function renderAnalysis(box, r) {
   box.replaceChildren(
     el('div', `AI 판정: ${r.verdict} (확신도 ${r.confidence}%)`, 'big'),
-    el('div', r.consistent_with_model ? '✔ 학습된 모델의 예측과 일치' : '✖ 학습된 모델의 예측과 다름 — 데이터·모델을 점검해 보세요'),
+    el('div', r.consistent_with_model ? '✔ 학습된 모델의 예측과 일치' : '✖ 학습된 모델의 예측과 다름 — 데이터·모델을 점검해 보기'),
     el('h4', '근거'), list(r.evidence),
     el('h4', '물리적 해석'), el('div', r.physics_explanation),
     el('h4', '측정 개선 팁'), list(r.measurement_tips),
@@ -164,14 +164,14 @@ async function runAI(btn, box, task) {
 function onAnalyze() {
   const box = $('ai-result');
   const summary = buildSummary();
-  if (!summary) { box.hidden = false; box.textContent = '먼저 📱 판정 탭에서 4초 이상 측정하세요.'; return; }
+  if (!summary) { box.hidden = false; box.textContent = '먼저 📱 판정 탭에서 4초 이상 측정하기.'; return; }
   runAI($('btn-ai'), box, async () => renderAnalysis(box, await analyzeWithGemini({ ...settings(), summary })));
 }
 
 function onAnalyzeTraining() {
   const box = $('ai-train-result');
   const summary = buildTrainingSummary();
-  if (!summary) { box.hidden = false; box.textContent = '먼저 🧠 학습 탭에서 모델을 학습하세요.'; return; }
+  if (!summary) { box.hidden = false; box.textContent = '먼저 🧠 학습 탭에서 모델을 학습하기.'; return; }
   runAI($('btn-ai-train'), box, async () => { box.textContent = await interpretTraining({ ...settings(), summary }); });
 }
 
@@ -213,9 +213,9 @@ function prepare() {
   const n = Number($('tk-n').value);
   const windows = sampleWindows(allRecordings(), n);
   const names = [...new Set(windows.map(w => w.label))];
-  if (names.length < 2) throw new Error('라벨이 2개 이상인 기록이 필요합니다. 🧪 데이터 탭에서 기록하세요.');
+  if (names.length < 2) throw new Error('라벨이 2개 이상인 기록이 필요함. 🧪 데이터 탭에서 기록하기.');
   const formats = chosenFormats();
-  if (!formats.length) throw new Error('입력 형식을 1개 이상 고르세요.');
+  if (!formats.length) throw new Error('입력 형식을 1개 이상 고르기.');
   return { windows, labelNames: names.map(labelName), formats };
 }
 
@@ -235,7 +235,7 @@ async function onCountTokens() {
       rows.push({ name: fmt.name, prompt: total / windows.length });
     }
     renderTokenTable(rows.map(r => ({ ...r, output: null, thoughts: null, ms: null, acc: null })), null);
-    setTk(`구간 ${windows.length}개 × 형식 ${formats.length}개의 입력 토큰을 셌습니다. (생성하지 않았으므로 답변 토큰·정확도는 없습니다)`);
+    setTk(`구간 ${windows.length}개 × 형식 ${formats.length}개의 입력 토큰을 셈. (생성하지 않았으므로 답변 토큰·정확도는 없음)`);
   } catch (e) {
     setTk('오류: ' + explainError(e));
   } finally {
@@ -248,8 +248,8 @@ async function onRunTokens() {
   try {
     const { windows, labelNames, formats } = prepare();
     const calls = windows.length * formats.length;
-    if (ai.source === 'teacher' && calls > quotaLeft()) throw new Error(`오늘 남은 사용 횟수(${quotaLeft()}회)보다 호출이 많습니다(${calls}회). 구간 수를 줄이세요.`);
-    if (calls > 12 && !confirm(`Gemini를 ${calls}번 호출합니다. 계속할까요?`)) return;
+    if (ai.source === 'teacher' && calls > quotaLeft()) throw new Error(`오늘 남은 사용 횟수(${quotaLeft()}회)보다 호출이 많음(${calls}회). 구간 수를 줄이기.`);
+    if (calls > 12 && !confirm(`Gemini를 ${calls}번 호출함. 계속할까?`)) return;
     const { apiKey, model } = settings();
     const idOf = Object.fromEntries(labelIds().map(id => [labelName(id), id]));
     const rows = [];
@@ -269,7 +269,7 @@ async function onRunTokens() {
       rows.push({ name: fmt.name, prompt: acc.prompt / n, output: acc.output / n, thoughts: acc.thoughts / n, ms: acc.ms / n, acc: acc.ok / n });
     }
     renderTokenTable(rows, localResult(windows));
-    setTk(`구간 ${windows.length}개(라벨: ${labelNames.join(', ')})를 ${formats.length}가지 형식으로 분류시켰습니다.`);
+    setTk(`구간 ${windows.length}개(라벨: ${labelNames.join(', ')})를 ${formats.length}가지 형식으로 분류시킴.`);
   } catch (e) {
     setTk('오류: ' + explainError(e));
   } finally {
@@ -313,15 +313,15 @@ function renderTokenTable(rows, local) {
   const note = $('tk-note');
   note.hidden = !(raw && feat);
   if (raw && feat) {
-    note.textContent = `💡 같은 정보를 숫자 200개 대신 특징 10개로 요약해서 보내면 입력 토큰이 약 ${(raw.prompt / feat.prompt).toFixed(1)}배 줄어듭니다. `
-      + '좋은 요약(특징)은 정확도뿐 아니라 비용과 시간도 줄입니다. 학습된 모델은 곱셈·덧셈만 하므로 토큰 0, 응답은 1000분의 몇 ms입니다. (1시간 환산 = 2초마다 판정할 때 1800번)';
+    note.textContent = `💡 같은 정보를 숫자 200개 대신 특징 10개로 요약해서 보내면 입력 토큰이 약 ${(raw.prompt / feat.prompt).toFixed(1)}배 줄어듦. `
+      + '좋은 요약(특징)은 정확도뿐 아니라 비용과 시간도 줄임. 학습된 모델은 곱셈·덧셈만 하므로 토큰 0, 응답은 1000분의 몇 ms임. (1시간 환산 = 2초마다 판정할 때 1800번)';
   }
 }
 
 export function initAI() {
   setBeforeCall(() => {
     if (ai.source !== 'teacher') return;
-    if (quotaLimit() > 0 && quotaUsed() >= quotaLimit()) throw new Error(`오늘 교사 API 사용 횟수(${quotaLimit()}회)를 모두 썼습니다. 내일 다시 쓰거나 "내 API 키"를 선택하세요.`);
+    if (quotaLimit() > 0 && quotaUsed() >= quotaLimit()) throw new Error(`오늘 교사 API 사용 횟수(${quotaLimit()}회)를 모두 씀. 내일 다시 쓰거나 "내 API 키"를 선택하기.`);
     writeLocal(quotaKey(), String(quotaUsed() + 1));
   });
 
@@ -334,15 +334,15 @@ export function initAI() {
   for (const id of ['ps-key', 'ps-model', 'ps-remember']) $(id).addEventListener('change', readPersonal);
   $('btn-ps-models').addEventListener('click', () => psAction($('btn-ps-models'), async () => {
     readPersonal();
-    if (!ai.personalKey) return setPs('API 키를 먼저 입력하세요.');
+    if (!ai.personalKey) return setPs('API 키를 먼저 입력하기.');
     setPs('모델 목록을 불러오는 중…');
     const names = await listModels(ai.personalKey);
     $('ps-model-list').replaceChildren(...names.map(n => { const o = document.createElement('option'); o.value = n; return o; }));
-    setPs(`사용 가능한 모델 ${names.length}개를 불러왔습니다. 모델 칸을 눌러 선택하세요.`);
+    setPs(`사용 가능한 모델 ${names.length}개를 불러옴. 모델 칸을 눌러 선택하기.`);
   }));
   $('btn-ps-test').addEventListener('click', () => psAction($('btn-ps-test'), async () => {
     readPersonal();
-    if (!ai.personalKey || !ai.personalModel) return setPs('API 키와 모델을 모두 입력하세요.');
+    if (!ai.personalKey || !ai.personalModel) return setPs('API 키와 모델을 모두 입력하기.');
     setPs('연결 테스트 중…');
     const reply = await testConnection({ apiKey: ai.personalKey, model: ai.personalModel });
     setPs(`✔ 연결 성공 (응답: ${reply.slice(0, 40)})`);

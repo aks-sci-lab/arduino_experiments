@@ -20,12 +20,12 @@ test('AI 에게 부탁하기 → 미리보기·점검 → 적용·되돌리기·
     const browser = await chromium.launch(), errors = [], aiCalls = [];
     // 가짜 AI: 첫 답은 80자 넘는 본문(점검에 걸림) + 새 응답 장, 다시 부탁하면 짧게
     const replies = [
-        { summary: '둘째 장을 고치고 응답 물음 장을 더했어요.', slides: [
-            { from: 1, title: '힘이란? (AI)', body: '<p>' + '공을 세게 차면 더 멀리 가요. '.repeat(5) + '</p><script>window.__x=1</script>' },
-            { from: null, kind: 'ask', title: '어느 쪽이 더 셀까?', ask: '어느 쪽이 공을 더 세게 밀까요?', reveal: '<p>힘이 큰 쪽이에요.</p>', resp: { type: 'pick', choices: ['발로 세게', '발로 살살'], answer: 0 } }] },
-        { summary: '본문을 80자 안으로 줄였어요.', slides: [
-            { from: 1, title: '힘이란? (AI)', body: '<p>공을 <b>세게</b> 차면 더 멀리 가요.</p>', note: '<p>더 긴 설명은 여기에.</p>' },
-            { from: null, kind: 'ask', title: '어느 쪽이 더 셀까?', ask: '어느 쪽이 공을 더 세게 밀까요?', reveal: '<p>힘이 큰 쪽이에요.</p>', resp: { type: 'pick', choices: ['발로 세게', '발로 살살'], answer: 0 } }] }
+        { summary: '둘째 장을 고치고 응답 물음 장을 더함.', slides: [
+            { from: 1, title: '힘이란? (AI)', body: '<p>' + '공을 세게 차면 더 멀리 감. '.repeat(5) + '</p><script>window.__x=1</script>' },
+            { from: null, kind: 'ask', title: '어느 쪽이 더 셀까?', ask: '어느 쪽이 공을 더 세게 밀까?', reveal: '<p>힘이 큰 쪽임.</p>', resp: { type: 'pick', choices: ['발로 세게', '발로 살살'], answer: 0 } }] },
+        { summary: '본문을 80자 안으로 줄임.', slides: [
+            { from: 1, title: '힘이란? (AI)', body: '<p>공을 <b>세게</b> 차면 더 멀리 감.</p>', note: '<p>더 긴 설명은 여기에.</p>' },
+            { from: null, kind: 'ask', title: '어느 쪽이 더 셀까?', ask: '어느 쪽이 공을 더 세게 밀까?', reveal: '<p>힘이 큰 쪽임.</p>', resp: { type: 'pick', choices: ['발로 세게', '발로 살살'], answer: 0 } }] }
     ];
     const ctx = async (opt, name) => {
         const c = await browser.newContext(opt);
@@ -126,7 +126,7 @@ test('AI 에게 부탁하기 → 미리보기·점검 → 적용·되돌리기·
         assert.match(await T.textContent('#slideList'), /📱 응답/);
         await shot(T, '4-적용뒤-편집화면.png');
         await T.click('#btnSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('saveMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('saveMsg').textContent));
         const doc = JSON.stringify(app.db.docs.get('lessonEdits/teacher-1/exps/rocket'));
         assert.match(doc, /힘이란\? \(AI\)/); assert.match(doc, /"resp"/); assert.ok(!/sk-ant/.test(doc));
         // ↶ 되돌리기 → 원래 목록, 다시 적용 후 저장

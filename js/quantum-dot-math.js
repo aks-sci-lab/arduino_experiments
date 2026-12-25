@@ -399,10 +399,10 @@
     }
     function parseCsv(text) {
         const lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'));
-        if (!lines.length) return { error: '빈 파일입니다.', samples: [] };
+        if (!lines.length) return { error: '빈 파일임.', samples: [] };
         const head = splitCsvLine(lines[0]).map(h => h.trim());
         const at = k => head.indexOf(k);
-        if (at('no') < 0 || at('heat_s') < 0) return { error: '이 실험의 CSV 가 아닙니다 (no·heat_s 열이 없음).', samples: [] };
+        if (at('no') < 0 || at('heat_s') < 0) return { error: '이 실험의 CSV 가 아님 (no·heat_s 열이 없음).', samples: [] };
         const samples = [];
         lines.slice(1).forEach(l => {
             const c = splitCsvLine(l), g = k => (at(k) >= 0 ? c[at(k)] : '');
@@ -421,7 +421,7 @@
             const s = cleanSample(d);
             if (s) samples.push(s);
         });
-        if (!samples.length) return { error: '시료 줄이 없습니다.', samples: [] };
+        if (!samples.length) return { error: '시료 줄이 없음.', samples: [] };
         return { samples };
     }
 

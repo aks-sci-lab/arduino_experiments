@@ -30,7 +30,7 @@ test('열평형 설명 장: 4차시 분량 · 80자 · 장마다 분 · 응답 �
     // 이론 첫 장은 th-eq (수업 시험이 i:0 으로 씀)
     assert.equal(st.theory[0].key, 'th-eq');
     // 식 뒤에는 말로 한 줄
-    all.forEach(s => [s.body, s.reveal].forEach(h => { if (/class="formula"/.test(h || '')) assert.match(h, /formula">[^<]*<\/p><p>💬 말로/, s.title); }));
+    all.forEach(s => [s.body, s.reveal].forEach(h => { if (/class="formula"/.test(h || '')) assert.match(h, /formula">(?:(?!<\/p>).)*<\/p><p>💬 말로/, s.title); }));
     // 응답 물음(my-th-…): 정답은 학생에게 가지 않음
     const resp = all.filter(s => s.resp);
     assert.ok(resp.length >= 3);

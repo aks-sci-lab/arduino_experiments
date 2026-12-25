@@ -56,11 +56,11 @@ const setup = (page, o) => page.evaluate(o => {
         window.__log.push({ name: e.item.dataset.name, from: e.from.dataset.z || 'list', to: e.to.dataset.z || 'list', oldIndex: e.oldIndex, index: e.index, undo: e.undo });
         window.__last = e;
         if (window.__deny) return false;
-        if (o.notice && !e.undo) window.__notes.push(window.LabKit.notice(e.to.dataset.z ? e.item.dataset.name + ' 카드를 ' + e.to.dataset.name + ' 칸에 놓았어요' : e.item.dataset.name + '을 ' + (e.index + 1) + '번째로 옮겼어요', { undo: e.revert }));
+        if (o.notice && !e.undo) window.__notes.push(window.LabKit.notice(e.to.dataset.z ? e.item.dataset.name + ' 카드를 ' + e.to.dataset.name + ' 칸에 놓음' : e.item.dataset.name + '을 ' + (e.index + 1) + '번째로 옮김', { undo: e.revert }));
     };
     window.__d1 = window.LabKit.drag(list, { item: '.t-row', handle: '.kit-grip', onDrop: window.__rec });
     const bo = { item: '.t-chip', zone: '.t-zone', list: '.t-cards', onDrop: window.__rec };
-    if (o.refuse) bo.canDrop = (it, z) => !(z.dataset.z === 'dep' && it.dataset.name !== '열리는 시간') || (o.refuse === 'why' ? "'재는 것' 칸에는 열리는 시간 카드만 놓아요" : false);
+    if (o.refuse) bo.canDrop = (it, z) => !(z.dataset.z === 'dep' && it.dataset.name !== '열리는 시간') || (o.refuse === 'why' ? "'재는 것' 칸에는 열리는 시간 카드만 놓기" : false);
     if (o.sort === false) bo.sort = false;
     if (o.hold != null) bo.hold = o.hold;
     if (o.tap === false) bo.tap = false;
@@ -175,7 +175,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             assert.equal(await order(page), '2 3 1 4 5 6');
             assert.deepEqual((await log(page)).pop(), { name: '1번 장', from: 'list', to: 'list', oldIndex: 0, index: 2, undo: false });
             isClean(await marks(page));
-            assert.match(await page.locator('.kit-notice').last().innerText(), /1번 장을 3번째로 옮겼어요/);
+            assert.match(await page.locator('.kit-notice').last().innerText(), /1번 장을 3번째로 옮김/);
             await noNotes(page);
 
             // ② 카드를 잡고 끌어 '바꿀 것' 칸으로 (손가락은 길게 누른 뒤). 판을 화면 가운데에 두고 (가장자리에서는 화면을 밀어 주므로)
@@ -197,7 +197,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             isClean(await marks(page));
             // 옮긴 뒤 알림의 '되돌리기' 로 제자리에
             await page.waitForSelector('.kit-notice');
-            assert.match(await page.locator('.kit-notice').last().innerText(), /물의 양 카드를 바꿀 것 칸에 놓았어요/);
+            assert.match(await page.locator('.kit-notice').last().innerText(), /물의 양 카드를 바꿀 것 칸에 놓음/);
             await shot(page, dev, '3-되돌리기-알림');
             await page.locator('.kit-notice button').last().click();
             await K.still(page);
@@ -216,8 +216,8 @@ for (const dev of Object.keys(K.DEVICES)) {
                 hOver: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             }));
             assert.equal(p.title, '비타민 양');
-            assert.equal(p.text, '어디로 옮길까요?');
-            assert.deepEqual(p.rows.slice(0, 4), ['변인 카드 모음 지금 여기', '바꿀 것', '재는 것 여기에는 놓을 수 없어요 (꺼짐)', '같게 둘 것']);
+            assert.equal(p.text, '어디로 옮길까?');
+            assert.deepEqual(p.rows.slice(0, 4), ['변인 카드 모음 지금 여기', '바꿀 것', '재는 것 여기에는 놓을 수 없음 (꺼짐)', '같게 둘 것']);
             assert.equal(p.rows.length, 6, '칸 넷 + 한 칸 앞 · 뒤: ' + p.rows.join(' | '));
             assert.equal(p.hOver, 0);
             await shot(page, dev, '4-눌러서-옮기기');
@@ -286,7 +286,7 @@ test('놓을 수 없는 칸은 빨간 점선으로 알리고 받지 않음 · �
 test('놓을 수 없는 칸에서 손을 떼면 까닭을 경고 알림으로: 기본 글 · canDrop 이 준 글 · 팝업의 줄에도 · 다른 데서 떼면 알림 없음', { skip: SKIP, timeout: 90000 }, async () => {
     const warns = page => page.$$eval('.kit-notice.warn:not(.closing)', es => es.map(e => e.textContent));
     const noWarn = page => page.evaluate(() => { document.querySelectorAll('.kit-notice').forEach(n => n.click()); }).then(() => page.waitForFunction(() => !document.querySelector('.kit-notice')));
-    for (const [dev, refuse, why, line] of [['tablet', true, "'재는 것' 칸에는 놓을 수 없어요", '여기에는 놓을 수 없어요'], ['laptop', 'why', "'재는 것' 칸에는 열리는 시간 카드만 놓아요", "'재는 것' 칸에는 열리는 시간 카드만 놓아요"]]) {
+    for (const [dev, refuse, why, line] of [['tablet', true, "'재는 것' 칸에는 놓을 수 없음", '여기에는 놓을 수 없음'], ['laptop', 'why', "'재는 것' 칸에는 열리는 시간 카드만 놓기", "'재는 것' 칸에는 열리는 시간 카드만 놓기"]]) {
         const r = await open(dev, { refuse }), { ctx, page, errors, hand } = r;
         try {
             // 받지 않는 칸 위에서 뗌 → 제자리 + 경고 알림 (화면 읽어 주기에도 같은 글)
@@ -349,7 +349,7 @@ test('onDrop 이 false 를 돌려주면 제자리로 · e.revert() 는 한 번�
         assert.deepEqual(res, [false, true, false, true, false], '받지 않는 칸 · 같은 자리 · 카드가 아닌 것은 false');
         await K.still(page);
         assert.deepEqual((await where(page)).tray, ['물의 양', '통의 크기', '물의 온도', '비타민 양']);
-        assert.match(await page.evaluate(() => new Promise(done => setTimeout(() => done(document.querySelector('.kit-live').textContent), 80))), /통의 크기: 변인 카드 모음 2번째로 옮겼어요/);
+        assert.match(await page.evaluate(() => new Promise(done => setTimeout(() => done(document.querySelector('.kit-live').textContent), 80))), /통의 크기: 변인 카드 모음 2번째로 옮김/);
         isClean(await marks(page));
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }

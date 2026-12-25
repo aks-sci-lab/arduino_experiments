@@ -114,7 +114,7 @@
         function draw() {
             if (!alive || !box.isConnected) { destroy(); return; }
             if (phoneHold) {
-                box.innerHTML = '<div class="ab-box"><p class="ab-note">📱 <b>💻 내 컴퓨터 구독 AI</b>는 교사 컴퓨터(윈도우·맥)에서 쓰는 기능이에요. 휴대폰·태블릿에서는 위 <b>AI 회사</b>에서 Gemini·Claude·GPT 를 고르고 API 키를 넣어 주세요.</p>' +
+                box.innerHTML = '<div class="ab-box"><p class="ab-note">📱 <b>💻 내 컴퓨터 구독 AI</b>는 교사 컴퓨터(윈도우·맥)에서 쓰는 기능임. 휴대폰·태블릿에서는 위 <b>AI 회사</b>에서 Gemini·Claude·GPT 를 고르고 API 키를 넣기.</p>' +
                     '<div class="ab-row"><button type="button" class="ab-btn" data-ab="phone-anyway">그래도 이 기기에서 찾기</button></div></div>';
                 return;
             }
@@ -129,35 +129,35 @@
             var one, two, three;
 
             if (on) {
-                one = stepHtml(1, 'AI 연결이 켜져 있어요', '', 'done');
+                one = stepHtml(1, 'AI 연결이 켜져 있음', '', 'done');
             } else {
                 var old = !!(st.running && !st.versionOk);
-                one = stepHtml(1, old ? 'AI 연결을 새 판으로 바꿔 주세요' : saved ? 'AI 연결이 꺼져 있어요' : '이 컴퓨터에서 AI 연결을 켜 주세요',
+                one = stepHtml(1, old ? 'AI 연결을 새 판으로 바꾸기' : saved ? 'AI 연결이 꺼져 있음' : '이 컴퓨터에서 AI 연결을 켜기',
                     '<p class="ab-note">' + (old
-                        ? '컴퓨터에 깔린 AI 연결이 예전 판이라 연결할 수 없어요. 새로 받아 설치해 주세요.'
+                        ? '컴퓨터에 깔린 AI 연결이 예전 판이라 연결할 수 없음. 새로 받아 설치하기.'
                         : saved
-                            ? '바탕화면이나 시작 메뉴의 <b>AI 연결 켜기</b>를 누른 뒤 [다시 찾기]를 눌러 주세요. 연결해 둔 열쇠는 기억하고 있어요.'
-                            : '<b>AI 연결</b>은 이 컴퓨터에 로그인된 구독 AI(Claude · ChatGPT · Gemini)를 API 키 없이 이어 주는 작은 프로그램이에요. 웹앱제작기와 같은 프로그램을 그대로 씁니다 (관리자 권한 필요 없음).') + '</p>' +
+                            ? '바탕화면이나 시작 메뉴의 <b>AI 연결 켜기</b>를 누른 뒤 [다시 찾기]를 누르기. 연결해 둔 열쇠는 기억하고 있음.'
+                            : '<b>AI 연결</b>은 이 컴퓨터에 로그인된 구독 AI(Claude · ChatGPT · Gemini)를 API 키 없이 이어 주는 작은 프로그램임. 웹앱제작기와 같은 프로그램을 그대로 씀 (관리자 권한 필요 없음).') + '</p>' +
                     '<div class="ab-row">' +
                     (saved && !old ? '' : '<a class="ab-btn primary" href="' + esc(RA.BRIDGE_DOWNLOAD) + '" target="_blank" rel="noopener" data-ab="download">⬇ 윈도우용 받기</a>') +
-                    '<button type="button" class="ab-btn ' + (saved && !old ? 'primary' : '') + '" data-ab="find"' + (busy ? ' disabled' : '') + '>' + (busy === 'find' ? '찾는 중…' : '↻ 켰어요, 다시 찾기') + '</button></div>' +
-                    '<details class="ab-more"><summary>맥 · 리눅스 (Node 18 이상)</summary><p class="ab-note">웹앱제작기 웹판에서 내려받은 <span class="ab-mono">webapp-ide-ai-connect.mjs</span> 를 <span class="ab-mono">node webapp-ide-ai-connect.mjs --open</span> 으로 켜세요.</p></details>' +
-                    '<p class="ab-note">크롬·엣지가 "이 기기의 다른 앱·서비스에 접근"을 물으면 <b>[허용]</b>을 눌러 주세요.</p>', 'now');
+                    '<button type="button" class="ab-btn ' + (saved && !old ? 'primary' : '') + '" data-ab="find"' + (busy ? ' disabled' : '') + '>' + (busy === 'find' ? '찾는 중…' : '↻ 켬, 다시 찾기') + '</button></div>' +
+                    '<details class="ab-more"><summary>맥 · 리눅스 (Node 18 이상)</summary><p class="ab-note">웹앱제작기 웹판에서 내려받은 <span class="ab-mono">webapp-ide-ai-connect.mjs</span> 를 <span class="ab-mono">node webapp-ide-ai-connect.mjs --open</span> 으로 켜기.</p></details>' +
+                    '<p class="ab-note">크롬·엣지가 "이 기기의 다른 앱·서비스에 접근"을 물으면 <b>[허용]</b>을 누르기.</p>', 'now');
             }
 
             if (paired) {
-                two = stepHtml(2, '이 사이트와 연결했어요', '<p class="ab-note">연결 열쇠가 이 브라우저에 저장됐어요. <button type="button" class="ab-link" data-ab="unpair"' + (busy ? ' disabled' : '') + '>연결 끊기</button></p>', 'done');
+                two = stepHtml(2, '이 사이트와 연결함', '<p class="ab-note">연결 열쇠가 이 브라우저에 저장됨. <button type="button" class="ab-link" data-ab="unpair"' + (busy ? ' disabled' : '') + '>연결 끊기</button></p>', 'done');
             } else if (!on) {
-                two = stepHtml(2, '이 사이트와 연결하기', '<p class="ab-note">AI 연결을 켜면 [🔗 연결하기]가 나와요.</p>', 'wait');
+                two = stepHtml(2, '이 사이트와 연결하기', '<p class="ab-note">AI 연결을 켜면 [🔗 연결하기]가 나옴.</p>', 'wait');
             } else {
                 two = stepHtml(2, '이 사이트와 연결하기',
-                    '<p class="ab-note">[🔗 연결하기]를 누르면 AI 연결의 <b>허락 창</b>이 떠요. 창에 보이는 주소가 <span class="ab-mono">' + esc(location.origin) + '</span> 인지 보고 <b>[허락]</b>을 눌러 주세요.</p>' +
+                    '<p class="ab-note">[🔗 연결하기]를 누르면 AI 연결의 <b>허락 창</b>이 뜸. 창에 보이는 주소가 <span class="ab-mono">' + esc(location.origin) + '</span> 인지 보고 <b>[허락]</b>을 누르기.</p>' +
                     '<div class="ab-row"><button type="button" class="ab-btn primary" data-ab="pair"' + (busy ? ' disabled' : '') + '>' + (pairing ? '🔗 허락 창 다시 열기' : '🔗 연결하기') + '</button>' +
                     (pairing ? '<span class="ab-note">⏳ 허락 창에서 [허락]을 기다리는 중…</span>' : '') + '</div>', 'now');
             }
 
             if (!paired) {
-                three = stepHtml(3, '쓸 AI 고르기', '<p class="ab-note">연결하면 이 컴퓨터에 있는 구독 AI 가 여기에 보여요.</p>', 'wait');
+                three = stepHtml(3, '쓸 AI 고르기', '<p class="ab-note">연결하면 이 컴퓨터에 있는 구독 AI 가 여기에 보임.</p>', 'wait');
             } else {
                 var pick = curCli();
                 var list = st.clis || [];
@@ -174,8 +174,8 @@
                 }).join('');
                 var none = !list.some(function (c) { return c.installed && c.loggedIn !== false; });
                 three = stepHtml(3, '쓸 AI 고르기',
-                    (none ? '<p class="ab-note">아직 쓸 수 있는 AI 가 없어요. <a href="' + esc(pageUrl) + '" target="_blank" rel="noopener">AI 연결 창</a>에서 설치·로그인한 뒤 [↻ 다시 확인]을 눌러 주세요.</p>'
-                        : '<p class="ab-note">쓸 AI 를 고르고 [시험]으로 확인해 보세요.</p>') +
+                    (none ? '<p class="ab-note">아직 쓸 수 있는 AI 가 없음. <a href="' + esc(pageUrl) + '" target="_blank" rel="noopener">AI 연결 창</a>에서 설치·로그인한 뒤 [↻ 다시 확인]을 누르기.</p>'
+                        : '<p class="ab-note">쓸 AI 를 고르고 [시험]으로 확인해 보기.</p>') +
                     '<div class="ab-clis" role="radiogroup" aria-label="쓸 AI">' + rows + '</div>' +
                     '<div class="ab-row"><button type="button" class="ab-btn" data-ab="find"' + (busy ? ' disabled' : '') + '>↻ 다시 확인</button>' +
                     '<a class="ab-link" href="' + esc(pageUrl) + '" target="_blank" rel="noopener">AI 연결 창 열기 ↗</a></div>', 'now');
@@ -218,7 +218,7 @@
             var origin = '';
             try { origin = new URL(url).origin; } catch (e) { origin = ''; }
             pairing = { state: state, win: win, origin: origin, url: url };
-            if (!win) note = { t: '팝업이 막혔어요. 주소창 오른쪽의 팝업 막힘을 풀거나 아래 [허락 창 열기]를 눌러 주세요.', err: true };
+            if (!win) note = { t: '팝업이 막힘. 주소창 오른쪽의 팝업 막힘을 풀거나 아래 [허락 창 열기]를 누르기.', err: true };
             draw();
             if (!win) {
                 var row = box.querySelector('.ab-box');
@@ -235,7 +235,7 @@
             if (!pairing || !d || d.type !== PAIR_MSG || e.origin !== pairing.origin || d.state !== pairing.state) return;
             pairing = null;
             if (d.denied || !d.token || !RA.validBridgeToken(d.token)) {
-                note = { t: '허락 창에서 연결을 취소했어요. 다시 하려면 [🔗 연결하기]를 눌러 주세요.' };
+                note = { t: '허락 창에서 연결을 취소함. 다시 하려면 [🔗 연결하기]를 누르기.' };
                 draw();
                 return;
             }
@@ -247,9 +247,9 @@
                 if (r.paired) {
                     setToken(tok);
                     pickBest();
-                    note = { t: '✓ 내 컴퓨터 AI 와 연결했어요. 아래에서 쓸 AI 를 고르고 [시험]해 보세요.', ok: true };
+                    note = { t: '✓ 내 컴퓨터 AI 와 연결함. 아래에서 쓸 AI 를 고르고 [시험]해 보기.', ok: true };
                 } else {
-                    note = { t: r.error || '연결 확인에 실패했어요. 다시 해 주세요.', err: true };
+                    note = { t: r.error || '연결 확인에 실패함. 다시 하기.', err: true };
                 }
                 busy = '';
                 draw();
@@ -264,7 +264,7 @@
                 var what = b.dataset.ab;
                 if (what === 'phone-anyway') { phoneHold = false; draw(); load({ login: true }); return; }
                 if (what === 'download') {
-                    note = { t: '받은 파일을 열어 설치하고, 바탕화면의 "AI 연결 켜기"를 누르면 여기가 저절로 바뀌어요.' };
+                    note = { t: '받은 파일을 열어 설치하고, 바탕화면의 "AI 연결 켜기"를 누르면 여기가 저절로 바뀜.' };
                     startPoll();
                     setTimeout(draw, 0);
                     return;
@@ -281,7 +281,7 @@
                         setToken('');
                         return load({ login: false, quiet: true });
                     }).then(function () {
-                        note = { t: '연결을 끊었어요. 다시 쓰려면 [🔗 연결하기]를 눌러 주세요.' };
+                        note = { t: '연결을 끊음. 다시 쓰려면 [🔗 연결하기]를 누르기.' };
                         busy = ''; draw(); onChange();
                     });
                     return;
@@ -296,7 +296,7 @@
                     RA.callAI({ provider: 'bridge', model: id, key: getToken(), bridgeUrl: st && st.url || bridgeUrl,
                         system: '한 단어로만 답한다.', user: '준비됐으면 "준비"라고만 답해.', timeoutMs: 60000 }).then(function (c) {
                         var sec = ((Date.now() - t0) / 1000).toFixed(1);
-                        tests[id] = c.ok ? { t: '✓ 답했어요 (' + sec + '초): ' + c.text.slice(0, 30), ok: true } : { t: c.error, err: true };
+                        tests[id] = c.ok ? { t: '✓ 답함 (' + sec + '초): ' + c.text.slice(0, 30), ok: true } : { t: c.error, err: true };
                         busy = '';
                         if (!c.ok && (c.code === 'bridge-off' || c.code === 'unpaired' || c.code === 'bridge-old')) {
                             load({ quiet: true });

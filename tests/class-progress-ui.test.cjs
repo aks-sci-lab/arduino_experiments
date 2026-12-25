@@ -69,7 +69,7 @@ test('교사 화면 진행 표시: 노트북+폰 합치기 · 옛 자리 치우�
         await P.waitForSelector('.cs-phone');
         for (let i = 0; i < 3; i++) await P.click('#save');
         await P.click('#cs-rsend');
-        await P.waitForFunction(() => /보냈어요/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
         // 노트북이 다시 신호 (예전에는 여기서 폰 신호를 덮어써 '점 0'·✅ 없음)
         await L.evaluate(() => share.beat(true));
         await new Promise(r => setTimeout(r, 400));

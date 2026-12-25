@@ -15,7 +15,7 @@
         tab: 'purpose',
         method: 'boyle',         // 'boyle' (실험 1) | 'gay' (실험 2)
         dir: 'down',             // 실험 1 과정: 'down' (감압) | 'up' (복귀)
-        setup: { vMax: '60', vStart: '20', dead: '0', vol: '' },
+        setup: { vMax: '50', vStart: '20', dead: '0', vol: '' },
         boyle: [],               // [{ v (mL), p (kPa), t (°C), dir, src: 'sensor' | 'hand' }]
         gay: [],                 // [{ at (ms), t (°C), p (kPa), src }]
         gInt: '5',               // 실험 2 자동 기록 간격 (초)
@@ -113,7 +113,7 @@
     const DIR_COLOR = { down: '#007bff', up: '#e67e22' };
     function curve(f, a, b, n) { const out = []; for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; out.push({ x, y: f(x) }); } return out; }
     function drawPV(cv, ba, mode) {
-        if (!ba) { drawChart(cv, { xmin: 0, xmax: 60, ymin: 0, ymax: 110, xl: 'V (mL)', yl: 'P (kPa)', empty: '실험 1 기록이 없습니다' }); return; }
+        if (!ba) { drawChart(cv, { xmin: 0, xmax: 60, ymin: 0, ymax: 110, xl: 'V (mL)', yl: 'P (kPa)', empty: '실험 1 기록이 없음' }); return; }
         const xmax = Math.max(...ba.rows.map(r => r.vol)) * 1.15, ymax = Math.max(...ba.rows.map(r => r.p)) * 1.1;
         const xmin = Math.min(...ba.rows.map(r => r.vol)) * 0.7;
         const lines = [];
@@ -131,7 +131,7 @@
         });
     }
     function drawVinv(cv, ba) {
-        if (!ba) { drawChart(cv, { xmin: 0, xmax: 0.03, ymin: 0, ymax: 60, xl: '1/P (1/kPa)', yl: 'V (mL)', empty: '실험 1 기록이 없습니다' }); return; }
+        if (!ba) { drawChart(cv, { xmin: 0, xmax: 0.03, ymin: 0, ymax: 60, xl: '1/P (1/kPa)', yl: 'V (mL)', empty: '실험 1 기록이 없음' }); return; }
         const xmax = Math.max(...ba.rows.map(r => 1 / r.p)) * 1.1;
         const ys = ba.rows.map(r => r.vol);
         const lines = [{ pts: [{ x: 0, y: 0 }, { x: xmax, y: 0 }], color: '#ccc', width: 1 }];
@@ -149,7 +149,7 @@
         });
     }
     function drawPT(cv, ga, extend) {
-        if (!ga) { drawChart(cv, { xmin: 10, xmax: 50, ymin: 60, ymax: 80, xl: '온도 t (°C)', yl: 'P (kPa)', empty: '실험 2 기록이 없습니다' }); return; }
+        if (!ga) { drawChart(cv, { xmin: 10, xmax: 50, ymin: 60, ymax: 80, xl: '온도 t (°C)', yl: 'P (kPa)', empty: '실험 2 기록이 없음' }); return; }
         const r = ga.rows.length > 400 ? 2.5 : ga.rows.length > 100 ? 3.5 : 5;
         const pts = ga.rows.map(q => ({ x: q.t, y: q.p, color: '#dc3545', r, hollow: !!q.from }));
         const lines = [], vlines = [];
@@ -171,7 +171,7 @@
     // ---------- 결과 HTML (화면과 보고서가 함께 쓴다) ----------
     const box = (label, value, note) => '<div>' + label + '<b>' + value + '</b>' + (note ? '<span class="note">' + note + '</span>' : '') + '</div>';
     function boyleTable(ba) {
-        if (!ba) return '<p class="note">실험 1 기록이 없습니다.</p>';
+        if (!ba) return '<p class="note">실험 1 기록이 없음.</p>';
         return '<div class="tbl-wrap" style="max-height:none"><table class="sum-table"><thead><tr><th>#</th><th>과정</th><th>눈금 (mL)</th>' +
             (ba.dead ? '<th>V (mL)</th>' : '') + '<th>P (kPa)</th><th>t (°C)</th><th>PV (kPa·mL)</th><th>PV/T (kPa·mL/K)</th></tr></thead><tbody>' +
             ba.rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td class="dir-' + (r.dir || 'down') + '">' + dirName(r.dir) + fromTag(r.from) + '</td><td>' + fx(r.v, 1) + '</td>' +
@@ -181,14 +181,14 @@
     }
     // 실험 2 표: 점이 많으면 고르게 골라 maxRows 줄만 보인다
     function gayTable(ga, maxRows) {
-        if (!ga) return '<p class="note">실험 2 기록이 없습니다.</p>';
+        if (!ga) return '<p class="note">실험 2 기록이 없음.</p>';
         const n = ga.rows.length;
         const idx = [];
         if (n <= maxRows) for (let i = 0; i < n; i++) idx.push(i);
         else for (let k = 0; k < maxRows; k++) idx.push(Math.round(k * (n - 1) / (maxRows - 1)));
         return '<div class="tbl-wrap" style="max-height:none"><table class="sum-table"><thead><tr><th>#</th><th>시간 (s)</th><th>t (°C)</th><th>T (K)</th><th>P (kPa)</th><th>P/T (kPa/K)</th></tr></thead><tbody>' +
             idx.map(i => { const r = ga.rows[i]; return '<tr><td>' + (i + 1) + fromTag(r.from) + '</td><td>' + fx(r.s, 0) + '</td><td>' + fx(r.t, 2) + '</td><td>' + fx(r.T, 2) + '</td><td>' + fx(r.p, 3) + '</td><td>' + fx(r.pt, 4) + '</td></tr>'; }).join('') +
-            '</tbody></table></div>' + (n > maxRows ? '<p class="note">전체 ' + n + '개 중 ' + maxRows + '개를 고르게 골라 보였습니다. 계산에는 모두 씁니다.</p>' : '');
+            '</tbody></table></div>' + (n > maxRows ? '<p class="note">전체 ' + n + '개 중 ' + maxRows + '개를 고르게 골라 보임. 계산에는 모두 씀.</p>' : '');
     }
     function boyleResults(ba) {
         if (!ba) return '';
@@ -218,21 +218,21 @@
         }
         if (ga.t0 != null) {
             out.push(box('절대 영도 추정 t₀ = −b/a', fx(ga.t0, 0) + ' °C', ga.sT0 != null ? '표준오차 ± ' + fx(ga.sT0, 0) + ' °C' : ''));
-            out.push(box('참값(−273.15 °C)과 차이', (ga.errK >= 0 ? '+' : '') + fx(ga.errK, 0) + ' °C', '오차율 ' + fx(ga.errPct, 1) + ' %'));
+            out.push(box('기준값(−273.15 °C)과 차이', (ga.errK >= 0 ? '+' : '') + fx(ga.errK, 0) + ' °C', '오차율 ' + fx(ga.errPct, 1) + ' %'));
         } else if (ga.fit) {
-            out.push(box('절대 영도 추정', '계산 불가', '온도가 오를 때 압력이 오르지 않았습니다. 공기가 새는지 확인하세요'));
+            out.push(box('절대 영도 추정', '계산 불가', '온도가 오를 때 압력이 오르지 않음. 공기가 새는지 확인하기'));
         }
         out.push(box('P/T 평균', fx(ga.ptMean, 4) + ' kPa/K', '변동 ' + fx(ga.ptCv, 2) + ' %'));
         if (ga.molMean != null) out.push(box('용기 속 공기의 양 n', sci(ga.molMean, 2) + ' mol', '용기 부피 ' + ga.volume + ' L 로 계산'));
         return out.join('');
     }
     function combHtml(ba, ga, su) {
-        if (!ba && !ga) return '<p class="note">5. 데이터 수집에서 측정하면 여기에 종합 결과가 나옵니다.</p>';
+        if (!ba && !ga) return '<p class="note">5. 데이터 수집에서 측정하면 여기에 종합 결과가 나옴.</p>';
         const rows = [];
         if (ba) rows.push('<tr><td>실험 1 (주사기, n·T 일정)</td><td>PV/T = ' + fx(ba.pvtMean, 3) + ' kPa·mL/K</td><td>' + fx(ba.pvtCv, 2) + ' %</td><td>' + sci(ba.molMean, 2) + ' mol</td></tr>');
         if (ga) rows.push('<tr><td>실험 2 (용기, n·V 일정)</td><td>P/T = ' + fx(ga.ptMean, 4) + ' kPa/K' + (su.vol ? '<br>PV/T = ' + fx(ga.ptMean * su.vol * 1000, 1) + ' kPa·mL/K' : '') + '</td><td>' + fx(ga.ptCv, 2) + ' %</td><td>' + (ga.molMean != null ? sci(ga.molMean, 2) + ' mol' : '<span class="note">용기 부피를 넣으면 계산</span>') + '</td></tr>');
         return '<div class="tbl-wrap" style="max-height:none"><table class="sum-table"><thead><tr><th>실험</th><th>일정해야 하는 값</th><th>변동</th><th>n = PV/RT</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' +
-            '<p class="note">두 실험 모두에서 PV/T (= nR) 가 거의 일정하면, P·V·T 를 함께 묶은 PV = nRT 가 성립한다고 볼 수 있습니다. 변동이 몇 % 안쪽이면 측정 오차 범위로 봅니다. n 은 R = 8.314 J/(mol·K) 로 계산한 값입니다 (kPa·mL = 10⁻³ J).</p>';
+            '<p class="note">두 실험 모두에서 PV/T (= nR) 가 거의 일정하면, P·V·T 를 함께 묶은 PV = nRT 가 성립한다고 볼 수 있음. 변동이 몇 % 안쪽이면 측정 오차 범위로 봄. n 은 R = 8.314 J/(mol·K) 로 계산한 값임 (kPa·mL = 10⁻³ J).</p>';
     }
     function calcHtml(ba, ga) {
         const part = (title, f, xn, yn, xd, yd, tail) => {
@@ -245,7 +245,7 @@
         const out = [];
         if (ba && ba.fit) out.push(part('실험 1: V = a·(1/P) + b', ba.fit, '1/P (1/kPa)', 'V (mL)', 5, 1, '<br>→ PV 상수 k = a = ' + fx(ba.k, 0) + ' kPa·mL'));
         if (ga && ga.fit) out.push(part('실험 2: P = a·t + b', ga.fit, 't (°C)', 'P (kPa)', 1, 2, ga.t0 != null ? '<br>→ t₀ = −b / a = ' + fx(ga.t0, 1) + ' °C' : ''));
-        return out.join('') || '<p class="note">점이 2개 이상 (온도·압력이 서로 다른 값) 있어야 계산할 수 있습니다.</p>';
+        return out.join('') || '<p class="note">점이 2개 이상 (온도·압력이 서로 다른 값) 있어야 계산할 수 있음.</p>';
     }
     function conclSummary(ba, ga) {
         const rows = [];
@@ -255,7 +255,7 @@
         if (ga && ga.t0 != null) rows.push(['실험 2: 절대 영도 추정 (오차율)', fx(ga.t0, 0) + ' °C (' + fx(ga.errPct, 1) + ' %)']);
         if (ga && ga.fit) rows.push(['실험 2: P–t 직선 R²', fx(ga.fit.r2, 4)]);
         if (ga) rows.push(['실험 2: P/T 변동', fx(ga.ptCv, 2) + ' %']);
-        if (!rows.length) return '<p class="note">5. 데이터 수집에서 측정하면 결과가 여기에 요약됩니다.</p>';
+        if (!rows.length) return '<p class="note">5. 데이터 수집에서 측정하면 결과가 여기에 요약됨.</p>';
         return '<div class="tbl-wrap" style="max-height:none"><table class="sum-table"><tbody>' +
             rows.map(r => '<tr><td>' + r[0] + '</td><td><b>' + r[1] + '</b></td></tr>').join('') + '</tbody></table></div>';
     }
@@ -270,15 +270,15 @@
         const su = setupNums(state.setup);
         const { lim, stop } = stopPressure(su);
         document.querySelectorAll('.stop-p').forEach(e => { e.textContent = '약 ' + stop + ' kPa'; });
-        if (!lim) { $('plan-out').innerHTML = '주사기 최대 눈금과 처음 부피를 넣으면, 펌프질을 어디까지 해도 되는지 계산합니다.'; return; }
+        if (!lim) { $('plan-out').innerHTML = '주사기 최대 눈금과 처음 부피를 넣으면, 펌프질을 어디까지 해도 되는지 계산함.'; return; }
         const lines = [];
-        if (su.vStart >= su.vMax) lines.push('⚠️ 처음 부피가 최대 눈금보다 작아야 합니다.');
+        if (su.vStart >= su.vMax) lines.push('⚠️ 처음 부피가 최대 눈금보다 작아야 함.');
         else {
-            lines.push('처음 ' + su.vStart + ' mL 의 공기는 압력이 <b>약 ' + lim.toFixed(0) + ' kPa</b> 가 되면 ' + su.vMax + ' mL 눈금(끝)에 닿습니다.');
-            lines.push('🛑 실험 1 은 압력이 <b class="big">' + stop + ' kPa</b> 가 될 때까지만 펌프질하세요' + (stop === 40 ? ' (센서 측정 한계 30 kPa 보다 여유를 둠).' : ' (피스톤이 빠지지 않게 여유를 둠).'));
+            lines.push('처음 ' + su.vStart + ' mL 의 공기는 압력이 <b>약 ' + lim.toFixed(0) + ' kPa</b> 가 되면 ' + su.vMax + ' mL 눈금(끝)에 닿음.');
+            lines.push('🛑 실험 1 은 압력이 <b class="big">' + stop + ' kPa</b> 가 될 때까지만 펌프질하기' + (stop === 40 ? ' (센서 측정 한계 30 kPa 보다 여유를 둠).' : ' (피스톤이 빠지지 않게 여유를 둠).'));
             const vEnd = (su.vStart + su.dead) * pNow() / stop - su.dead;
-            lines.push('그때 주사기 눈금은 약 <b>' + vEnd.toFixed(0) + ' mL</b> 가 됩니다.');
-            if (stop > 65) lines.push('⚠️ 압력 범위가 좁아 점을 많이 얻기 어렵습니다. 처음 부피를 <b>' + Math.round(su.vMax * 0.35) + ' mL</b> 정도로 줄이세요.');
+            lines.push('그때 주사기 눈금은 약 <b>' + vEnd.toFixed(0) + ' mL</b> 가 됨.');
+            if (stop > 65) lines.push('⚠️ 압력 범위가 좁아 점을 많이 얻기 어려움. 처음 부피를 <b>' + Math.round(su.vMax * 0.35) + ' mL</b> 정도로 줄이기.');
         }
         $('plan-out').innerHTML = lines.join('<br>');
     }
@@ -303,7 +303,7 @@
         if (device) { const prev = device; prev.removeEventListener('gattserverdisconnected', onDisconnected); onDisconnected(); if (prev.gatt.connected) prev.gatt.disconnect(); }
         try {
             const dev = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'PicoEnv-' }], optionalServices: [SERVICE] });
-            if (pageLeaving) throw new Error('페이지 이동으로 연결을 취소했습니다.');
+            if (pageLeaving) throw new Error('페이지 이동으로 연결을 취소함.');
             device = dev;
             setStatus('연결 중: ' + dev.name);
             await PicoBLE.discover(dev, SERVICE, [TX_CHAR, CMD_CHAR],
@@ -330,7 +330,7 @@
                         }
                     }
                 });
-            if (pageLeaving) { dev.gatt.disconnect(); throw new Error('페이지 이동으로 연결을 취소했습니다.'); }
+            if (pageLeaving) { dev.gatt.disconnect(); throw new Error('페이지 이동으로 연결을 취소함.'); }
             dev.addEventListener('gattserverdisconnected', onDisconnected);
             lastSampleAt = Date.now();
             setStatus('연결됨: ' + dev.name + ' — 센서 값 기다리는 중');
@@ -339,7 +339,7 @@
             if (device && device.gatt.connected) device.gatt.disconnect();
             onDisconnected();
             if (error.name !== 'NotFoundError') setStatus('연결 실패: ' + (setupFailure || error).message);
-            else setStatus('연결 안 됨 (장치를 고르지 않았습니다)');
+            else setStatus('연결 안 됨 (장치를 고르지 않음)');
         } finally {
             connecting = false;
             $('btn-connect').disabled = false;
@@ -363,7 +363,7 @@
         if (connecting) setupFailure = error;
         disconnect();
         const low = /outside its specified range/.test(error.message) || (live.length && live[live.length - 1].p < 35);
-        setStatus('센서 오류: ' + error.message + (low ? ' — 압력이 30 kPa 아래로 내려가 측정이 멈췄습니다. 밸브로 공기를 조금 넣은 뒤 다시 연결하세요.' : ''));
+        setStatus('센서 오류: ' + error.message + (low ? ' — 압력이 30 kPa 아래로 내려가 측정이 멈춤. 밸브로 공기를 조금 넣은 뒤 다시 연결하기.' : ''));
     }
     function onSample(packet) {
         const d = packet.data;
@@ -376,7 +376,7 @@
     }
     // 15초 동안 값이 없으면 연결을 정리한다
     setInterval(() => {
-        if (connected() && lastSampleAt && Date.now() - lastSampleAt > 15000) onSensorError(new Error('15초 동안 센서 값이 없습니다. 센서 전원과 거리를 확인하고 다시 연결하세요.'));
+        if (connected() && lastSampleAt && Date.now() - lastSampleAt > 15000) onSensorError(new Error('15초 동안 센서 값이 없음. 센서 전원과 거리를 확인하고 다시 연결하기.'));
     }, 1000);
 
     function renderLive() {
@@ -392,7 +392,7 @@
         else if (!span) { badge.className = 'badge wait'; badge.textContent = '⏳ 확인 중'; }
         else if (span.p <= STABLE_P && span.t <= STABLE_T) { badge.className = 'badge ok'; badge.textContent = '✅ 안정'; }
         else { badge.className = 'badge wait'; badge.textContent = '⏳ 변하는 중 (10초 동안 ' + span.p.toFixed(2) + ' kPa, ' + span.t.toFixed(1) + ' °C)'; }
-        $('live-warn').textContent = ok && last.p < 40 ? '⚠️ 40 kPa 아래입니다. 30 kPa 아래로 내려가면 측정이 멈추니 펌프질을 멈추세요.' : '';
+        $('live-warn').textContent = ok && last.p < 40 ? '⚠️ 40 kPa 아래임. 30 kPa 아래로 내려가면 측정이 멈추니 펌프질을 멈추기.' : '';
         // 센서가 연결되어 있으면 입력 칸에 최근 3초 평균을 넣고 고칠 수 없게 한다
         for (const [id, key, d] of [['in-p', 'p', 2], ['in-t', 't', 1], ['in-gp', 'p', 3], ['in-gt', 't', 2]]) {
             const el = $(id);
@@ -405,7 +405,7 @@
         const cv = $('chart-live');
         const now = Date.now();
         const use = live.filter(s => s.at >= now - 300000);
-        if (use.length < 2) { drawChart(cv, { xmin: -300, xmax: 0, ymin: 0, ymax: 110, xd: 0, xl: '시간 (초 전)', yl: '압력 (kPa)', empty: connected() ? '센서 값 기다리는 중' : '센서를 연결하면 실시간 그래프가 나옵니다' }); return; }
+        if (use.length < 2) { drawChart(cv, { xmin: -300, xmax: 0, ymin: 0, ymax: 110, xd: 0, xl: '시간 (초 전)', yl: '압력 (kPa)', empty: connected() ? '센서 값 기다리는 중' : '센서를 연결하면 실시간 그래프가 나옴' }); return; }
         const [pmin, pmax] = padRange(use.map(s => s.p), 0.2);
         const [tmin, tmax] = padRange(use.map(s => s.t), 0.5);
         drawChart(cv, {
@@ -424,13 +424,13 @@
         const a = fresh() ? G.recentAverage(live, 3000) : null;
         const p = a ? a.p : num($('in-p').value), t = a ? a.t : num($('in-t').value);
         const msg = $('boyle-msg');
-        if (!(v > 0)) { msg.textContent = '⚠️ 주사기 눈금 V 를 넣으세요.'; $('in-v').focus(); return; }
-        if (!(p > 0 && p < 200)) { msg.textContent = '⚠️ 압력 P (kPa) 를 넣으세요. 센서를 연결하면 자동으로 들어갑니다.'; return; }
-        if (t == null || t < -30 || t > 80) { msg.textContent = '⚠️ 온도 t (°C) 를 넣으세요.'; return; }
+        if (!(v > 0)) { msg.textContent = '⚠️ 주사기 눈금 V 를 넣기.'; $('in-v').focus(); return; }
+        if (!(p > 0 && p < 200)) { msg.textContent = '⚠️ 압력 P (kPa) 를 넣기. 센서를 연결하면 자동으로 들어감.'; return; }
+        if (t == null || t < -30 || t > 80) { msg.textContent = '⚠️ 온도 t (°C) 를 넣기.'; return; }
         state.boyle.push({ v, p: +p.toFixed(3), t: +t.toFixed(2), dir: state.dir, src: a ? 'sensor' : 'hand' });
         const span = a ? G.recentSpan(live, 10000) : null;
-        msg.textContent = '기록했습니다: V = ' + v + ' mL, P = ' + p.toFixed(2) + ' kPa, t = ' + t.toFixed(1) + ' °C' +
-            (span && (span.p > STABLE_P || span.t > STABLE_T) ? ' — ⚠️ 아직 값이 변하는 중이었습니다. 이상하면 지우고 안정된 뒤 다시 기록하세요.' : '');
+        msg.textContent = '기록함: V = ' + v + ' mL, P = ' + p.toFixed(2) + ' kPa, t = ' + t.toFixed(1) + ' °C' +
+            (span && (span.p > STABLE_P || span.t > STABLE_T) ? ' — ⚠️ 아직 값이 변하는 중이었음. 이상하면 지우고 안정된 뒤 다시 기록하기.' : '');
         $('in-v').value = ''; state.draft.v = '';
         save(); renderData(); renderResults(); sendToTeacher(800);
         // 방금 기록한 줄이 표 안에서 보이게 (표가 길면 표 안에서만 스크롤됨 — 화면은 움직이지 않음)
@@ -443,17 +443,17 @@
     let autoTimer = null;
     function addGayPoint(fromTimer) {
         const msg = $('gay-msg');
-        if (state.gay.length >= MAX_GAY) { stopAuto(); msg.textContent = '⚠️ 최대 ' + MAX_GAY + '개까지 기록할 수 있습니다. 기록 간격을 늘려 다시 하세요.'; return; }
+        if (state.gay.length >= MAX_GAY) { stopAuto(); msg.textContent = '⚠️ 최대 ' + MAX_GAY + '개까지 기록할 수 있음. 기록 간격을 늘려 다시 하기.'; return; }
         let p, t, src;
         if (fresh()) {
             const a = G.recentAverage(live, Math.min(3000, parseFloat(state.gInt) * 1000));
             p = a.p; t = a.t; src = 'sensor';
         } else if (fromTimer) {
-            msg.textContent = '⚠️ 센서 값이 들어오지 않아 이번 기록을 건너뛰었습니다.';
+            msg.textContent = '⚠️ 센서 값이 들어오지 않아 이번 기록을 건너뜀.';
             return;
         } else {
             p = num($('in-gp').value); t = num($('in-gt').value); src = 'hand';
-            if (!(p > 0 && p < 200) || t == null || t < -30 || t > 80) { msg.textContent = '⚠️ 압력 P (kPa) 와 온도 t (°C) 를 넣으세요.'; return; }
+            if (!(p > 0 && p < 200) || t == null || t < -30 || t > 80) { msg.textContent = '⚠️ 압력 P (kPa) 와 온도 t (°C) 를 넣기.'; return; }
             $('in-gp').value = ''; $('in-gt').value = ''; state.draft.gp = ''; state.draft.gt = '';
         }
         state.gay.push({ at: Date.now(), p: +p.toFixed(3), t: +t.toFixed(2), src });
@@ -461,7 +461,7 @@
         if (state.tab === 'result') renderResults();
     }
     function startAuto() {
-        if (!fresh()) { $('gay-msg').textContent = '⚠️ 자동 기록은 센서를 연결해야 쓸 수 있습니다. 센서가 없으면 \'지금 값 한 번 기록\'으로 직접 입력하세요.'; return; }
+        if (!fresh()) { $('gay-msg').textContent = '⚠️ 자동 기록은 센서를 연결해야 쓸 수 있음. 센서가 없으면 \'지금 값 한 번 기록\'으로 직접 입력하기.'; return; }
         stopAuto();
         addGayPoint(true);
         autoTimer = setInterval(() => addGayPoint(true), parseFloat(state.gInt) * 1000);
@@ -486,7 +486,7 @@
         $('boyle-body').innerHTML = state.boyle.map((q, i) =>
             '<tr><td>' + (i + 1) + '</td><td class="dir-' + q.dir + '">' + dirName(q.dir) + '</td><td>' + fx(q.v, 1) + '</td><td>' + fx(q.p, 2) + '</td><td>' + fx(q.t, 1) + '</td><td>' + fx(q.p * (q.v + setupNums(state.setup).dead), 0) +
             '</td><td class="acts"><button class="danger" data-del-b="' + i + '">삭제</button></td></tr>').join('') ||
-            '<tr><td colspan="7" class="note">아직 기록이 없습니다.</td></tr>';
+            '<tr><td colspan="7" class="note">아직 기록이 없음.</td></tr>';
         // 다른 노트북·CSV 에서 불러온 값 (삭제는 '👥 조 공유'의 '불러온 값 지우기')
         const ex = GS.combined({ boyle: [], gay: [], ext: state.ext });
         $('boyle-body').innerHTML += ex.boyle.map((q, i) =>
@@ -496,11 +496,11 @@
         $('gay-body').innerHTML = gp.map((q, i) => ({ q, i })).reverse().map(({ q, i }) =>
             '<tr><td>' + (i + 1) + '</td><td>' + fx(q.s, 0) + '</td><td>' + fx(q.t, 2) + '</td><td>' + fx(q.p, 3) + '</td><td>' + fx(q.p / G.kelvin(q.t), 4) +
             '</td><td class="acts"><button class="danger" data-del-g="' + i + '">삭제</button></td></tr>').join('') ||
-            '<tr><td colspan="6" class="note">아직 기록이 없습니다.</td></tr>';
-        if (ex.gay.length) $('gay-body').innerHTML += '<tr class="ext-row"><td colspan="6">📥 불러온 값 ' + ex.gay.length + '개 (' + esc([...new Set(ex.gay.map(q => q.from))].join(', ')) + ') — 그래프·결과에 함께 씁니다</td></tr>';
+            '<tr><td colspan="6" class="note">아직 기록이 없음.</td></tr>';
+        if (ex.gay.length) $('gay-body').innerHTML += '<tr class="ext-row"><td colspan="6">📥 불러온 값 ' + ex.gay.length + '개 (' + esc([...new Set(ex.gay.map(q => q.from))].join(', ')) + ') — 그래프·결과에 함께 씀</td></tr>';
         if (ga) {
             $('gay-msg').textContent = (autoTimer ? '⏺ 자동 기록 중 · ' : '') + ga.rows.length + '개 기록, 온도 ' + fx(ga.tMin, 1) + ' ~ ' + fx(ga.tMax, 1) + ' °C (폭 ' + fx(ga.tMax - ga.tMin, 1) + ' °C)' +
-                (ga.tMax - ga.tMin < 15 ? ' — 15 °C 이상이 되도록 더 데우거나 식혀 보세요.' : ' ✅');
+                (ga.tMax - ga.tMin < 15 ? ' — 15 °C 이상이 되도록 더 데우거나 식혀 보기.' : ' ✅');
         }
         $('sel-dir').value = state.dir;
         $('sel-gint').value = state.gInt;
@@ -514,14 +514,14 @@
         if (!ba && !ga) return '';
         const nos = a => a.join('·') + '번';
         const items = G.groupCheck(ba, ga).map(c => {
-            if (c.kind === 'outlier') return '<li data-check="outlier">❓ 실험 1 의 <b>' + nos(c.nos) + ' 점</b>은 V–1/P 직선(그래프 2)에서 많이 벗어나요. 그때 무슨 일이 있었을까요? 지우고 다시 잴지 조원과 정해요.</li>';
-            if (c.kind === 'cool') return '<li data-check="cool">❓ 실험 1 의 <b>' + nos(c.nos) + ' 점</b>은 첫 점보다 온도가 <b>' + fx(c.dt, 1) + ' °C</b> 낮을 때 기록했어요. 왜 낮았을까요? 이 점들의 PV 는 어떻게 되었나요?</li>';
-            if (c.kind === 'leak') return '<li data-check="leak">❓ 실험 2 에서 식혀 처음 온도 가까이 돌아온 <b>' + nos(c.nos) + ' 점</b>의 압력이, 처음 점으로 기대한 값보다 <b>' + fx(c.drop, 2) + ' kPa</b> 낮아요. 데울 때와 식힐 때 무엇이 달라졌을까요?</li>';
+            if (c.kind === 'outlier') return '<li data-check="outlier">❓ 실험 1 의 <b>' + nos(c.nos) + ' 점</b>은 V–1/P 직선(그래프 2)에서 많이 벗어남. 그때 무슨 일이 있었을까? 지우고 다시 잴지 조원과 정하기.</li>';
+            if (c.kind === 'cool') return '<li data-check="cool">❓ 실험 1 의 <b>' + nos(c.nos) + ' 점</b>은 첫 점보다 온도가 <b>' + fx(c.dt, 1) + ' °C</b> 낮을 때 기록함. 왜 낮았을까? 이 점들의 PV 는 어떻게 되었나?</li>';
+            if (c.kind === 'leak') return '<li data-check="leak">❓ 실험 2 에서 식혀 처음 온도 가까이 돌아온 <b>' + nos(c.nos) + ' 점</b>의 압력이, 처음 점으로 기대한 값보다 <b>' + fx(c.drop, 2) + ' kPa</b> 낮음. 데울 때와 식힐 때 무엇이 달라졌을까?</li>';
             return '';
         });
         return '<h3>🔎 우리 조 점검</h3>' + (items.length
             ? '<ul>' + items.join('') + '</ul>'
-            : '<p class="note" data-check="none">튀는 점 · 식은 채 기록한 점 · 공기가 샌 흔적이 눈에 띄지 않아요. 그래프를 보며 조원과 한 번 더 확인해요.</p>');
+            : '<p class="note" data-check="none">튀는 점 · 식은 채 기록한 점 · 공기가 샌 흔적이 눈에 띄지 않음. 그래프를 보며 조원과 한 번 더 확인하기.</p>');
     }
 
     function renderResults() {
@@ -573,9 +573,9 @@
         }
         try {
             await navigator.clipboard.writeText(lines.join('\n'));
-            $('copy-status').textContent = lines.length ? '복사했습니다. 시트에서 A1 을 선택하고 붙여넣기(Ctrl+V) 하세요.' : '복사할 측정값이 없습니다.';
+            $('copy-status').textContent = lines.length ? '복사함. 시트에서 A1 을 선택하고 붙여넣기(Ctrl+V) 하기.' : '복사할 측정값이 없음.';
         } catch (e) {
-            $('copy-status').textContent = '복사하지 못했습니다. CSV 다운로드를 이용하세요.';
+            $('copy-status').textContent = '복사하지 못함. CSV 다운로드를 이용하기.';
         }
     });
     // 지우기: 공통 팝업으로 한 번 묻고, 지운 뒤에는 알림의 '↶ 되돌리기'로 되살릴 수 있음 (docs/kit.md)
@@ -585,22 +585,22 @@
         K.notice(text, { undo: () => { back(); save(); renderAll(); sendToTeacher(0); } });
     }
     $('btn-clear-all').addEventListener('click', async () => {
-        if (!(await K.confirm('모든 측정값을 지울까요?', { text: '실험 1·2 의 측정값과 불러온 값이 모두 지워져요. 쓴 글은 남아요.', ok: '모두 지우기', danger: true }))) return;
+        if (!(await K.confirm('모든 측정값을 지울까?', { text: '실험 1·2 의 측정값과 불러온 값이 모두 지워짐. 쓴 글은 남음.', ok: '모두 지우기', danger: true }))) return;
         const was = { boyle: state.boyle, gay: state.gay, ext: state.ext };
         stopAuto(); state.boyle = []; state.gay = []; state.ext = {};
-        cleared('모든 측정값을 지웠어요', () => { state.boyle = was.boyle; state.gay = was.gay; state.ext = was.ext; });
+        cleared('모든 측정값을 지움', () => { state.boyle = was.boyle; state.gay = was.gay; state.ext = was.ext; });
     });
     $('btn-clear-boyle').addEventListener('click', async () => {
-        if (!state.boyle.length || !(await K.confirm('실험 1 기록을 모두 지울까요?', { text: '기록한 ' + state.boyle.length + '점이 지워져요.', ok: '지우기', danger: true }))) return;
+        if (!state.boyle.length || !(await K.confirm('실험 1 기록을 모두 지울까?', { text: '기록한 ' + state.boyle.length + '점이 지워짐.', ok: '지우기', danger: true }))) return;
         const was = state.boyle;
         state.boyle = [];
-        cleared('실험 1 기록을 지웠어요', () => { state.boyle = was; });
+        cleared('실험 1 기록을 지움', () => { state.boyle = was; });
     });
     $('btn-clear-gay').addEventListener('click', async () => {
-        if (!state.gay.length || !(await K.confirm('실험 2 기록을 모두 지울까요?', { text: '기록한 ' + state.gay.length + '점이 지워져요.', ok: '지우기', danger: true }))) return;
+        if (!state.gay.length || !(await K.confirm('실험 2 기록을 모두 지울까?', { text: '기록한 ' + state.gay.length + '점이 지워짐.', ok: '지우기', danger: true }))) return;
         const was = state.gay;
         stopAuto(); state.gay = [];
-        cleared('실험 2 기록을 지웠어요', () => { state.gay = was; });
+        cleared('실험 2 기록을 지움', () => { state.gay = was; });
     });
 
     // ---------- 보고서 (미리보기·인쇄·제출한 보고서 보기) ----------
@@ -627,9 +627,9 @@
         return '<div class="card">' +
             '<h1>이상기체 상태 방정식 검증 실험 보고서</h1>' +
             // 학번은 예전에 제출된 보고서(?report=)에 들어 있을 때만 그대로 보여 준다 — 새로 받지는 않음
-            '<div class="meta">' + (st.id ? '학번 <b>' + esc(st.id) + '</b> · ' : '') + '이름 <b>' + esc(st.name || '–') + '</b>' + (st.members ? ' · 모둠원 ' + esc(st.members) : '') +
+            '<div class="meta">' + (st.id ? '학번 <b>' + esc(st.id) + '</b> · ' : '') + '이름 <b>' + esc(st.name || '–') + '</b>' + (st.members ? ' · 조원 ' + esc(st.members) : '') +
             (meta.email ? '<br>계정 ' + esc(meta.email) : '') + '<br>' + esc(meta.when) + '</div>' +
-            '<h2>1. 실험 목표</h2><ol class="big-list">' + goals + '</ol><h3>가설</h3>' + answer(tx.hypo) +
+            '<h2>1. 실험 목적</h2><ol class="big-list">' + goals + '</ol><h3>가설</h3>' + answer(tx.hypo) +
             '<h2>2. 실험 이론</h2><ul>' +
             '<li>보일 법칙 (n, T 일정): <b>PV = 일정</b></li>' +
             '<li>샤를·게이뤼삭 법칙 (n, V 일정): <b>P / T = 일정</b>, T(K) = t(°C) + 273.15 → P–t 직선을 연장하면 −273.15 °C (절대 영도) 에서 P = 0</li>' +
@@ -638,9 +638,9 @@
             '<h2>3. 실험 준비물</h2>' + mats +
             '<p class="note">주사기 최대 눈금 ' + esc(d.setup.vMax || '–') + ' mL, 처음 부피 ' + esc(d.setup.vStart || '–') + ' mL, 숨은 부피 ' + su.dead + ' mL' + (su.vol ? ', 감압 용기 부피 ' + su.vol + ' L' : '') + '</p>' +
             '<h2>4. 실험 과정</h2><ol>' +
-            '<li>피코 환경 센서 모듈(압력·온도)과 끝을 막은 주사기를 감압 용기에 넣고, 블루투스로 실시간 값을 받는다.</li>' +
-            '<li>실험 1: 손 펌프로 공기를 조금씩 빼면서, 온도·압력이 안정될 때마다 주사기 눈금 V 와 압력 P, 온도 t 를 기록한다.</li>' +
-            '<li>실험 2: 용기를 약 70 kPa 로 감압해 밀폐하고, 따뜻한 물에 담갔다가 식히는 동안 압력과 온도를 자동으로 기록한다.</li></ol>' +
+            '<li>피코 환경 센서 모듈(압력·온도)과 끝을 막은 주사기를 감압 용기에 넣고, 블루투스로 실시간 값을 받음.</li>' +
+            '<li>실험 1: 손 펌프로 공기를 조금씩 빼면서, 온도·압력이 안정될 때마다 주사기 눈금 V 와 압력 P, 온도 t 를 기록함.</li>' +
+            '<li>실험 2: 용기를 약 70 kPa 로 감압해 밀폐하고, 따뜻한 물에 담갔다가 식히는 동안 압력과 온도를 자동으로 기록함.</li></ol>' +
             '<h2>5. 데이터</h2><h3>표 1. 실험 1 (압력과 부피)</h3>' + boyleTable(ba) +
             '<h3>표 2. 실험 2 (온도와 압력)</h3>' + gayTable(ga, 30) +
             '<h2>6. 결과</h2>' +
@@ -690,11 +690,11 @@
                 const d = new Date(sendSt.at);
                 k = 'ok'; html = '✅ 선생님께 보냄 (' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ') · 실험 1 ' + state.boyle.length + '점 · 실험 2 ' + state.gay.length + '점';
             } else {
-                k = 'no'; html = '⚠ 아직 선생님께 못 보냈어요' + (sendSt.err ? ' — ' + esc(sendSt.err) : '') + ' <button type="button" data-ig-resend>📤 다시 보내기</button>';
+                k = 'no'; html = '⚠ 아직 선생님께 못 보냄' + (sendSt.err ? ' — ' + esc(sendSt.err) : '') + ' <button type="button" data-ig-resend>📤 다시 보내기</button>';
             }
         }
         // 머리 한 줄의 보내기 상태는 짧게(시각 없이), 5. 데이터의 기록 칸에는 그대로
-        const short = k === 'ok' ? '✅ 선생님께 보냄 · 실험 1 ' + state.boyle.length + '점 · 실험 2 ' + state.gay.length + '점' : k === 'no' ? '⚠ 아직 못 보냈어요 <button type="button" data-ig-resend>📤 다시 보내기</button>' : html;
+        const short = k === 'ok' ? '✅ 선생님께 보냄 · 실험 1 ' + state.boyle.length + '점 · 실험 2 ' + state.gay.length + '점' : k === 'no' ? '⚠ 아직 못 보냄 <button type="button" data-ig-resend>📤 다시 보내기</button>' : html;
         els.forEach(e => { e.hidden = false; e.dataset.sent = k; e.innerHTML = e.id === 'sentLine' ? short : html; });
     }
     function sendToTeacher(delay) {
@@ -715,10 +715,10 @@
             sendSt.busy = false;
             if (r && r.busy) { sendToTeacher(1500); return; }
             if (r && r.ok && !r.skipped) { sendSt.at = Date.now(); sendSt.sig = sig; }
-            else if (r && r.skipped) sendSt.err = '위 수업 참여 띠에서 조·번호를 먼저 고르세요.';
-            else sendSt.err = r && r.error ? String(r.error) : '인터넷 연결을 확인하세요.';
+            else if (r && r.skipped) sendSt.err = '위 수업 참여 띠에서 조·번호를 먼저 고르기.';
+            else sendSt.err = r && r.error ? String(r.error) : '인터넷 연결을 확인하기.';
             renderSent();
-        }, () => { sendSt.busy = false; sendSt.err = '인터넷 연결을 확인하세요.'; renderSent(); });
+        }, () => { sendSt.busy = false; sendSt.err = '인터넷 연결을 확인하기.'; renderSent(); });
     }
     document.addEventListener('click', e => { if (e.target.closest('[data-ig-resend]')) sendToTeacher(0); });
 
@@ -754,7 +754,7 @@
                     if (r.error) { msgs.push('⚠ ' + esc(f.name) + ': ' + esc(r.error)); continue; }
                     state.ext['f:' + f.name] = { from: '파일 ' + f.name, sentAt: new Date().toISOString(), boyle: r.boyle, gay: r.gay };
                     changed = true;
-                    msgs.push('✅ ' + esc(f.name) + ': 실험 1 ' + r.boyle.length + '점, 실험 2 ' + r.gay.length + '점을 불러왔습니다.');
+                    msgs.push('✅ ' + esc(f.name) + ': 실험 1 ' + r.boyle.length + '점, 실험 2 ' + r.gay.length + '점을 불러옴.');
                 }
                 if (changed) { save(); renderAll(); }
                 return { html: msgs.join('<br>'), error: msgs.some(m => m.startsWith('⚠')) };
@@ -764,8 +764,8 @@
         };
     }
     $('btn-send2').addEventListener('click', () => {
-        if (!share) { $('send2-status').textContent = '조 공유 기능을 불러오지 못했습니다. 6. 결과에서 CSV 를 받아 선생님께 내세요.'; return; }
-        if (!window.PendulumCloud.isGroupCode(share.group())) { $('send2-status').textContent = '먼저 5. 데이터 수집 아래쪽 \'👥 조 공유\'에서 조 코드를 정하세요.'; return; }
+        if (!share) { $('send2-status').textContent = '조 공유 기능을 불러오지 못함. 6. 결과에서 CSV 를 받아 선생님께 내기.'; return; }
+        if (!window.PendulumCloud.isGroupCode(share.group())) { $('send2-status').textContent = '먼저 5. 데이터 수집 아래쪽 \'👥 조 공유\'에서 조 코드를 정하기.'; return; }
         share.send('#send2-status');
     });
 
@@ -793,18 +793,18 @@
             db = firebase.firestore();
             auth.onAuthStateChanged(u => { user = u; loadReport(); });
         } catch (e) {
-            $('rv-body').innerHTML = '<div class="card"><p>❌ 로그인 도구를 불러오지 못했습니다: ' + esc(e.message) + '</p><p class="note">인터넷 연결을 확인하고 다시 여세요.</p></div>';
+            $('rv-body').innerHTML = '<div class="card"><p>❌ 로그인 도구를 불러오지 못함: ' + esc(e.message) + '</p><p class="note">인터넷 연결을 확인하고 다시 열기.</p></div>';
         }
     }
     function signIn() {
         if (!auth) return;
-        auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => K.notice('로그인하지 못했어요: ' + err.message, { kind: 'warn', ms: 0 }));
+        auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => K.notice('로그인하지 못함: ' + err.message, { kind: 'warn', ms: 0 }));
     }
     // 본인 또는 선생님만 읽을 수 있다 (firestore.rules)
     async function loadReport() {
         document.body.classList.add('report-mode');
         if (!user) {
-            $('rv-body').innerHTML = '<div class="card"><p>🔒 예전에 제출한 보고서를 보려면 구글 로그인이 필요합니다 (선생님·제출한 학생).</p><button id="rv-login">구글 로그인</button></div>';
+            $('rv-body').innerHTML = '<div class="card"><p>🔒 예전에 제출한 보고서를 보려면 구글 로그인이 필요함 (선생님·제출한 학생).</p><button id="rv-login">구글 로그인</button></div>';
             $('rv-login').addEventListener('click', signIn);
             return;
         }
@@ -812,11 +812,11 @@
         try {
             const doc = await db.collection('experiments').doc(reportId).get();
             const data = doc.exists ? doc.data() : null;
-            if (!data || !data.report) throw new Error('보고서를 찾을 수 없습니다.');
+            if (!data || !data.report) throw new Error('보고서를 찾을 수 없음.');
             const when = data.timestamp && data.timestamp.toDate ? data.timestamp.toDate().toLocaleString('ko-KR') : '';
             showReport(data.report, { when: '제출 ' + when, email: data.userEmail });
         } catch (e) {
-            $('rv-body').innerHTML = '<div class="card"><p>❌ 보고서를 열 수 없습니다: ' + esc(e.message) + '</p><p class="note">본인이 제출한 보고서이거나 선생님 계정이어야 볼 수 있습니다.</p></div>';
+            $('rv-body').innerHTML = '<div class="card"><p>❌ 보고서를 열 수 없음: ' + esc(e.message) + '</p><p class="note">본인이 제출한 보고서이거나 선생님 계정이어야 볼 수 있음.</p></div>';
         }
     }
 
@@ -845,7 +845,7 @@
         const again = () => { save(); renderData(); renderResults(); sendToTeacher(800); };
         again();
         // 잘못 눌러도 바로 되살릴 수 있게 (그 사이 다른 줄을 지웠어도 제자리 가까이에 넣음)
-        if (gone) K.notice((list === state.boyle ? '실험 1 ' : '실험 2 ') + (at + 1) + '번 기록을 지웠어요', { undo: () => { list.splice(Math.min(at, list.length), 0, gone); again(); } });
+        if (gone) K.notice((list === state.boyle ? '실험 1 ' : '실험 2 ') + (at + 1) + '번 기록을 지움', { undo: () => { list.splice(Math.min(at, list.length), 0, gone); again(); } });
     });
     document.addEventListener('click', e => {
         if (!e.target.closest('[data-step="result"] .subtabs button, [data-step="result"] [data-tab-go]')) return;
@@ -855,7 +855,7 @@
     $('btn-disconnect').addEventListener('click', disconnect);
     if (!window.isSecureContext || !navigator.bluetooth) {
         $('btn-connect').disabled = true;
-        setStatus('이 브라우저는 블루투스 연결을 지원하지 않습니다 (Android·PC 의 Chrome·Edge, https 필요). 센서 값을 보고 직접 입력하세요.');
+        setStatus('이 브라우저는 블루투스 연결을 지원하지 않음 (Android·PC 의 Chrome·Edge, https 필요). 센서 값을 보고 직접 입력하기.');
     }
     window.addEventListener('pagehide', () => { pageLeaving = true; disconnect(); });
     window.addEventListener('pageshow', () => { pageLeaving = false; });

@@ -30,8 +30,8 @@
     function message(result) {
         if (!result || (result.state !== 'old' && result.state !== 'none')) return '';
         const from = result.state === 'none' ? '판 정보 없음' : result.fw;
-        return '⚠ 보드 펌웨어가 예전 판이에요 (' + from + ' → ' + LATEST + '). '
-            + '보드 번호 정하기 화면에서 올리세요. 측정은 지금처럼 할 수 있어요.';
+        return '⚠ 보드 펌웨어가 예전 판임 (' + from + ' → ' + LATEST + '). '
+            + '보드 번호 정하기 화면에서 올리기. 측정은 지금처럼 할 수 있음.';
     }
 
     // GET_BOARD 를 보내고 답(board 또는 error 한 줄)을 기다린다. 판을 못 읽으면 state 'unknown'.

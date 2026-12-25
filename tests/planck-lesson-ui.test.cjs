@@ -107,7 +107,7 @@ test('플랑크 수업: 발표 보기 설명 장 → 폰 응답 모음 → 풀�
             await P.page.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 15000 });
             assert.match(await P.page.textContent('.cs-resp-q'), /먼저 켜지는 LED/);
             await P.page.click('.cs-resp-choices button[data-ch="' + ch + '"]');
-            await P.page.waitForFunction(() => /보냈어요/.test(document.querySelector('.cs-resp').textContent));
+            await P.page.waitForFunction(() => /보냄/.test(document.querySelector('.cs-resp').textContent));
         }
         await T.page.waitForFunction(() => [...document.querySelectorAll('#pSlides .ls-choices .ls-cnt')].map(e => e.textContent).join() === '1,0,1,0', null, { timeout: 15000 });
         assert.equal(await T.page.locator('#pSlides .ls-choices li.ok').count(), 0, '풀이 전 정답 없음');
@@ -190,15 +190,15 @@ test('플랑크 가상 수업 뒤: 태블릿 첫 화면 넣는 줄 · V₀ 못 �
         await add('빨강', [[1.7, 5], [1.8, 60], [1.9, 400], [2.0, 900], [2.1, 1500]]);
         await add('초록', [[2.2, 5], [2.3, 60], [2.4, 400], [2.5, 900], [2.6, 1500]]);
         await add('파랑', [[2.5, 0.005], [2.6, 0.06], [2.7, 0.4], [2.8, 0.9]]);   // V 로 적음 (칸은 mV)
-        assert.match(await p.textContent('#thr-out'), /전류가 아주 작아요 — V_R 단위/);
+        assert.match(await p.textContent('#thr-out'), /전류가 아주 작음 — V_R 단위/);
         await add('노랑', [[1.8, 2], [1.85, 30], [1.9, 200]]);                  // 1 mA 넘는 점 0개
         await p.click('nav.steps button[data-step="result"]');
         const sum = await p.textContent('#sum-body');
-        assert.match(sum, /V_R 단위/); assert.match(sum, /1 mA 넘는 점이 0개 — 전압을 더 올려 재요/);
+        assert.match(sum, /V_R 단위/); assert.match(sum, /1 mA 넘는 점이 0개 — 전압을 더 올려 재기/);
         assert.match(await p.textContent('#verdict'), /V₀ 를 못 구한 LED\(노랑, 파랑\)는 빠지고 2개로/);
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
         await p.click('#btn-send2');
-        await p.waitForFunction(() => /보냈습니다/.test(document.getElementById('send2-status').textContent));
+        await p.waitForFunction(() => /보냄/.test(document.getElementById('send2-status').textContent));
 
         // 교사: 📋 진행 상황 → 🔬 결과 탭을 열면 새로 불러옴 (처음 불러올 때는 0줄)
         await T.page.click('#btnPExit');

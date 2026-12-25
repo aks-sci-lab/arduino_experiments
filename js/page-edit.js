@@ -36,6 +36,8 @@
         if (/^img$/i.test(el.tagName)) { var s = el.getAttribute('src') || ''; return !s || /^data:/i.test(s) ? '' : ('img ' + s.split(/[?#]/)[0].split('/').pop()).slice(0, 120); }
         var v = el.getAttribute('viewBox'); return v ? ('svg ' + v.replace(/\s+/g, ' ').trim()).slice(0, 120) : '';
     }
+    // 가설연역 화면은 단계 이름이 바뀌어 있으므로(js/lab-ui.js flowText) 고친 목록의 원래 글도 같은 이름으로 바꿔 견줌
+    function flowSame(a, b) { if (a === b) return true; var F = window.LabUI && LabUI.flowText; return !!F && F(a) === F(b); }
     function textOf(el) { return el.dataset && el.dataset.peOf != null ? el.dataset.peOf : isMedia(el) ? mediaKey(el) : norm(origText(el)); }
     // 글만 바꿀 수 있는 요소: 안에 입력 칸·단추·그림 없이 글과 굵게 같은 꾸밈만
     function textOk(el) {
@@ -50,7 +52,7 @@
         doc = doc || document;
         var root = near ? doc.getElementById(near) : doc.body;
         if (!root) return [];
-        return Array.prototype.filter.call(root.querySelectorAll(tag), function (e) { return !inUi(e) && textOf(e) === of; });
+        return Array.prototype.filter.call(root.querySelectorAll(tag), function (e) { return !inUi(e) && flowSame(textOf(e), of); });
     }
     function sigOf(el) {
         var tag = el.tagName.toLowerCase(), near = nearOf(el), of = textOf(el);
@@ -162,7 +164,7 @@
     if (EMBED) document.documentElement.classList.add('pe-embed');
     var bar = document.createElement('div');
     bar.className = 'pe-ui pe-bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '페이지 편집');
-    bar.innerHTML = '<div class="pe-row"><b>✏️ 페이지 편집</b> <span class="pe-help">글·그림을 누르면 고치거나 숨겨요 · 단추·링크도 눌러 고칠 수 있어요</span> <span class="pe-count" id="peCount"></span></div>' +
+    bar.innerHTML = '<div class="pe-row"><b>✏️ 페이지 편집</b> <span class="pe-help">글·그림을 누르면 고치거나 숨김 · 단추·링크도 눌러 고칠 수 있음</span> <span class="pe-count" id="peCount"></span></div>' +
         '<div class="pe-row"><button type="button" id="peAI">💬 AI 채팅</button><button type="button" id="pePhone">📱 학생 화면</button><button type="button" id="peUndo" disabled>↶ 되돌리기</button>' +
         '<button type="button" id="peSave" class="good">💾 내 계정에 저장</button><button type="button" id="peReset" class="danger">↩ 모두 원래대로</button>' +
         '<button type="button" id="peLogin" hidden>🔐 구글 로그인</button><a id="peExit" class="pe-btn" href="#">✕ 끝내기</a></div>' +
@@ -193,7 +195,7 @@
 
     Store.onUser(function (u) {
         st.user = u;
-        if (!u || !u.google) { $('peLogin').hidden = false; lock(true); msg('🔐 로그인한 선생님만 고칠 수 있어요. 구글 로그인을 해 주세요.'); return; }
+        if (!u || !u.google) { $('peLogin').hidden = false; lock(true); msg('🔐 로그인한 선생님만 고칠 수 있음. 구글 로그인을 하기.'); return; }
         lock(false);
         $('peLogin').hidden = true;
         if (EMBED) { window.parent.postMessage({ type: 'pe-ready', page: PAGE }, location.origin); return; }
@@ -201,8 +203,8 @@
             if (r && r.ok) {
                 Object.assign(IMGS, r.imgs || {});
                 if (!st.dirty) { st.ops = r.ops || []; redraw(); watch(function () { return st.ops; }); }
-                msg(r.ops && r.ops.length ? '✏️ 내가 고친 것을 불러왔어요. 이 선생님 수업으로 연 학생 화면에 쓰여요.' : '고친 것이 없어요. 글을 눌러 고쳐 보세요. 💾 저장하면 내 수업 학생 화면에 쓰여요.');
-            } else msg('⚠ 내가 고친 것을 읽지 못했어요: ' + ((r && r.error) || ''));
+                msg(r.ops && r.ops.length ? '✏️ 내가 고친 것을 불러옴. 이 선생님 수업으로 연 학생 화면에 쓰임.' : '고친 것이 없음. 글을 눌러 고쳐 보기. 💾 저장하면 내 수업 학생 화면에 쓰임.');
+            } else msg('⚠ 내가 고친 것을 읽지 못함: ' + ((r && r.error) || ''));
         });
     });
     // 로그인한 선생님만 고침 (2026-12-11 선생님 "로그인 된 상태에서만 편집할 수 있게"): 로그인 전에는 고치기 단추를 감추고 글을 눌러도 팝업 없음
@@ -212,7 +214,7 @@
         document.documentElement.classList.toggle('pe-locked', on);
     }
     lock(true);
-    $('peLogin').addEventListener('click', function () { Store.signInGoogle().catch(function (e) { msg('⚠ 로그인하지 못했어요: ' + (e && e.message || e)); }); });
+    $('peLogin').addEventListener('click', function () { Store.signInGoogle().catch(function (e) { msg('⚠ 로그인하지 못함: ' + (e && e.message || e)); }); });
 
     // ---------- 눌러서 고치기 ----------
     var hoverEl = null;
@@ -253,13 +255,13 @@
     var pop = document.createElement('dialog');
     pop.className = 'pe-ui pe-pop'; pop.setAttribute('aria-labelledby', 'pePopTitle');
     pop.innerHTML = '<div class="pe-head"><h2 id="pePopTitle">✏️ 이 글 고치기</h2><button type="button" class="pe-x" data-act="close" aria-label="닫기">✕</button></div>' +
-        '<p class="pe-was" id="peWas"></p><label class="pe-field">바꿀 글 <textarea id="peText" rows="3" maxlength="400"></textarea></label><p class="pe-note" id="peNoText" hidden>이 칸 안에는 입력 칸·단추가 있어 글은 못 바꾸고 숨기기만 돼요.</p>' +
+        '<p class="pe-was" id="peWas"></p><label class="pe-field">바꿀 글 <textarea id="peText" rows="3" maxlength="400"></textarea></label><p class="pe-note" id="peNoText" hidden>이 칸 안에는 입력 칸·단추가 있어 글은 못 바꾸고 숨기기만 됨.</p>' +
         '<div class="pe-imgrow" id="peImgRow" hidden><label class="pe-btn good pe-file">🖼 다른 그림으로 바꾸기<input type="file" id="peImgIn" accept="image/png,image/jpeg,image/webp"></label>' +
-        '<span class="pe-note" id="peImgMsg">사진·PNG·JPEG·WebP · 선생님 기기에서 줄여 올려요 (300KB 아래)</span></div>' +
+        '<span class="pe-note" id="peImgMsg">사진·PNG·JPEG·WebP · 선생님 기기에서 줄여 올리기 (300KB 아래)</span></div>' +
         '<div class="pe-row"><button type="button" class="good" data-act="text">✅ 이 글로 바꾸기</button><button type="button" data-act="hide" id="peHideOne">🙈 이 글 숨기기</button>' +
         '<button type="button" data-act="hidebox" id="peHideBox">🙈 둘러싼 칸 숨기기</button><button type="button" data-act="show" id="peShow" hidden>👁 다시 보이기</button>' +
         '<button type="button" class="secondary" data-act="undo" id="peOne" hidden>↩ 이 곳 원래대로</button></div>' +
-        '<p class="pe-note">바꾼 것은 이 선생님 수업으로 연 학생 화면(🎬 발표 보기 포함)에 쓰여요. 측정·계산은 바뀌지 않아요.</p>';
+        '<p class="pe-note">바꾼 것은 이 선생님 수업으로 연 학생 화면(🎬 발표 보기 포함)에 쓰임. 측정·계산은 바뀌지 않음.</p>';
     document.body.appendChild(pop);
     var cur = null;
     function boxOf(el) { var b = el.parentElement && el.parentElement.closest(BOX_SEL); return b && b !== document.body && !inUi(b) ? b : null; }
@@ -271,7 +273,7 @@
         $('peText').value = media ? '' : norm(el.textContent); $('peText').disabled = !ok;
         $('peText').closest('label').hidden = media;
         $('peNoText').hidden = ok || media;
-        $('peImgRow').hidden = !media; $('peImgIn').value = ''; $('peImgMsg').textContent = '사진·PNG·JPEG·WebP · 선생님 기기에서 줄여 올려요 (300KB 아래)';
+        $('peImgRow').hidden = !media; $('peImgIn').value = ''; $('peImgMsg').textContent = '사진·PNG·JPEG·WebP · 선생님 기기에서 줄여 올리기 (300KB 아래)';
         $('peHideOne').textContent = media ? '🙈 이 그림 숨기기' : '🙈 이 글 숨기기';
         pop.querySelector('[data-act="text"]').hidden = media;
         pop.querySelector('[data-act="text"]').disabled = !ok;
@@ -300,7 +302,7 @@
         else if (act === 'show') { var h = el.closest('[data-pe-hide]'); if (h) { var hs = sigOf(h); st.ops = st.ops.filter(function (x) { return !(same(x, hs) && x.hide); }); } }
         else if (act === 'undo') dropOps(sig);
         setDirty(true); closePop(); redraw();
-        msg('✏️ 고쳤어요. 💾 저장해야 학생 화면에 쓰여요.');
+        msg('✏️ 고침. 💾 저장해야 학생 화면에 쓰임.');
     });
 
     // 🖼 그림 고르기 → 줄이기 → 내 계정에 올리기 → 고친 목록에 { img: id }
@@ -309,19 +311,19 @@
         $('peImgMsg').textContent = '⏳ 그림을 줄여 올리는 중…';
         shrink(f).then(function (o) {
             return Store.call('lab:', { action: 'pageImgSave', page: PAGE, data: o.data }).then(function (r) {
-                if (!r || !r.ok) throw new Error((r && r.error) || '올리지 못했어요.');
+                if (!r || !r.ok) throw new Error((r && r.error) || '올리지 못함.');
                 IMGS[r.id] = o.data;
                 var sig = sigOf(el);
                 snapshot(); st.ops = st.ops.filter(function (x) { return !(same(x, sig) && x.img); }); st.ops.push(Object.assign({}, sig, { img: r.id }));
                 setDirty(true); closePop(); redraw();
-                msg('🖼 그림을 바꿨어요. 💾 저장해야 학생 화면에 쓰여요.');
+                msg('🖼 그림을 바꿈. 💾 저장해야 학생 화면에 쓰임.');
             });
         }).catch(function (e) { $('peImgMsg').textContent = '⚠ ' + (e && e.message || e); });
     });
     // 그림 줄이기 (📖 수업 자료 편집과 같은 방법): 캔버스로 다시 그려 긴 변 1280px, WebP → JPEG, 품질을 낮추며 300KB 아래로
     function shrink(file) {
         return new Promise(function (res, rej) {
-            if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { rej(new Error('사진·PNG·JPEG·WebP 그림만 올릴 수 있어요.')); return; }
+            if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { rej(new Error('사진·PNG·JPEG·WebP 그림만 올릴 수 있음.')); return; }
             var url = URL.createObjectURL(file), im = new Image();
             im.onload = function () {
                 URL.revokeObjectURL(url);
@@ -336,29 +338,29 @@
                         if (d.indexOf('data:' + types[t]) === 0 && d.length <= 400000) out = { data: d, w: w, h: h };
                     }
                 }
-                if (out) res(out); else rej(new Error('그림을 300KB 아래로 줄이지 못했어요.'));
+                if (out) res(out); else rej(new Error('그림을 300KB 아래로 줄이지 못함.'));
             };
-            im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('그림을 읽지 못했어요.')); };
+            im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('그림을 읽지 못함.')); };
             im.src = url;
         });
     }
 
-    $('peUndo').addEventListener('click', function () { if (!st.undo.length) return; restore(st.undo.pop()); setDirty(true); redraw(); msg('↶ 되돌렸어요.'); });
+    $('peUndo').addEventListener('click', function () { if (!st.undo.length) return; restore(st.undo.pop()); setDirty(true); redraw(); msg('↶ 되돌림.'); });
     $('peSave').addEventListener('click', function () {
-        if (!st.user || !st.user.google) { msg('🔐 먼저 구글 로그인을 해 주세요.'); $('peLogin').focus(); return; }
+        if (!st.user || !st.user.google) { msg('🔐 먼저 구글 로그인을 하기.'); $('peLogin').focus(); return; }
         $('peSave').disabled = true; msg('⏳ 저장하는 중…');
         var jobs = [Store.call('lab:', { action: 'pageEditSave', page: PAGE, ops: st.ops }).then(function (r) { return { what: '이 페이지', ok: !!(r && r.ok), error: r && r.error }; })];
         if (hooks.save) jobs = jobs.concat(hooks.save());   // 💬 AI 채팅이 고친 다른 페이지·설명 장·사이트 전체
         Promise.all(jobs).then(function (rs) {
             $('peSave').disabled = false;
             var bad = rs.filter(function (x) { return !x.ok; });
-            if (!bad.length) { setDirty(false); msg('✅ 저장했어요' + (rs.length > 1 ? ' (' + rs.map(function (x) { return x.what; }).join(' · ') + ')' : '') + '. 내 수업으로 여는 학생 화면에 쓰여요 (열려 있는 화면은 새로 고치면 보여요).'); }
+            if (!bad.length) { setDirty(false); msg('✅ 저장함' + (rs.length > 1 ? ' (' + rs.map(function (x) { return x.what; }).join(' · ') + ')' : '') + '. 내 수업으로 여는 학생 화면에 쓰임 (열려 있는 화면은 새로 고치면 보임).'); }
             else msg('⚠ 저장하지 못한 곳: ' + bad.map(function (x) { return x.what + (x.error ? ' (' + x.error + ')' : ''); }).join(' · '));
         });
     });
     $('peReset').addEventListener('click', function () {
-        if (!st.ops.length || !confirm('이 페이지에서 고친 것을 모두 지우고 원래대로 할까요? (저장해야 학생 화면에도 원래대로 보여요)')) return;
-        snapshot(); st.ops = []; setDirty(true); redraw(); msg('↩ 모두 원래대로 했어요. 💾 저장하면 학생 화면도 원래대로.');
+        if (!st.ops.length || !confirm('이 페이지에서 고친 것을 모두 지우고 원래대로 할까? (저장해야 학생 화면에도 원래대로 보임)')) return;
+        snapshot(); st.ops = []; setDirty(true); redraw(); msg('↩ 모두 원래대로 함. 💾 저장하면 학생 화면도 원래대로.');
     });
 
     // ---------- 📱 학생 화면 보기 (2026-12-14 선생님 "학생 화면도 수정할 수 있게"): 폰 크기 칸에 같은 페이지를 폰 화면으로 열고 거기서 눌러 고침 ----------
@@ -366,7 +368,7 @@
     var phone = document.createElement('dialog');
     phone.className = 'pe-ui pe-pop pe-phone'; phone.setAttribute('aria-labelledby', 'pePhoneTitle');
     phone.innerHTML = '<div class="pe-head"><h2 id="pePhoneTitle">📱 학생 화면 (폰)</h2><button type="button" class="pe-x" data-act="close" aria-label="닫기">✕</button></div>' +
-        '<p class="pe-note">학생 폰에 보이는 모습이에요. 글을 누르면 여기서도 고칠 수 있어요. 💾 저장은 아래 띠에서.</p><div class="pe-phone-frame"><iframe id="pePhoneFrame" title="학생 폰 화면"></iframe></div>';
+        '<p class="pe-note">학생 폰에 보이는 모습임. 글을 누르면 여기서도 고칠 수 있음. 💾 저장은 아래 띠에서.</p><div class="pe-phone-frame"><iframe id="pePhoneFrame" title="학생 폰 화면"></iframe></div>';
     document.body.appendChild(phone);
     function phoneWin() { var f = $('pePhoneFrame'); return phone.open && f && f.contentWindow; }
     function phonePost() { var w = phoneWin(); if (w) w.postMessage({ type: 'pe-ops', ops: st.ops, words: st.ext.words, imgs: usedImgs() }, location.origin); }
@@ -392,7 +394,7 @@
         var f = $('pePhoneFrame');
         if (!EMBED && f && e.source === f.contentWindow) {
             if (d.type === 'pe-ready') phonePost();
-            else if (d.type === 'pe-change' && Array.isArray(d.ops)) { if (d.imgs && typeof d.imgs === 'object') Object.assign(IMGS, d.imgs); snapshot(); st.ops = d.ops.slice(0, 300); setDirty(true); redraw(); msg('📱 학생 화면에서 고쳤어요. 💾 저장해야 학생 화면에 쓰여요.'); }
+            else if (d.type === 'pe-change' && Array.isArray(d.ops)) { if (d.imgs && typeof d.imgs === 'object') Object.assign(IMGS, d.imgs); snapshot(); st.ops = d.ops.slice(0, 300); setDirty(true); redraw(); msg('📱 학생 화면에서 고침. 💾 저장해야 학생 화면에 쓰임.'); }
         }
     });
 
@@ -403,7 +405,7 @@
         var sc = document.createElement('script'); sc.src = PageEdit._ed.base + 'edit-chat.js'; document.head.appendChild(sc);
         $('peAI').addEventListener('click', function () {
             if (!canEdit()) return;
-            if (window.EditChat) window.EditChat.open(); else msg('⏳ AI 채팅을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.');
+            if (window.EditChat) window.EditChat.open(); else msg('⏳ AI 채팅을 불러오는 중임. 잠시 뒤 다시 누르기.');
         });
     }
     drawCount();

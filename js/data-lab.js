@@ -54,11 +54,11 @@
             else if (ex && ex.sim) data = { id, title: ex.title, note: ex.note + ' · 출처: ' + ex.src + (ex.garbage ? ' · 🗑 ' + ex.garbage : ''), frames: D.makeExample(id), lock: 'unlocked', truth: ex.truth, garbage: ex.garbage };
             else if (ex) {
                 const r = await fetch('../data/heart-rate/' + ex.file);
-                if (!r.ok) throw new Error('파일을 받지 못했어요 (' + r.status + ')');
+                if (!r.ok) throw new Error('파일을 받지 못함 (' + r.status + ')');
                 const p = H.parseCsv(await r.text());
                 data = { id, title: ex.title, note: ex.note + ' · 출처: ' + ex.src + ' (그때 앱이 낸 값 ' + (p.meta['심박수'] || '-') + '회/분)', frames: p.frames, lock: /true/.test(p.meta.locked || '') ? 'csv-locked' : 'unlocked' };
             }
-        } catch (e) { showMsg('자료를 불러오지 못했어요: ' + e.message); data = null; }
+        } catch (e) { showMsg('자료를 불러오지 못함: ' + e.message); data = null; }
         if (!data) return;
         store.src = id; save();
         $('src').value = id;
@@ -74,7 +74,7 @@
         if (!f) return;
         const p = H.parseCsv(await f.text());
         e.target.value = '';
-        if (p.error || !p.frames.length) { showMsg('CSV 를 읽지 못했어요: ' + (p.error || '자료 줄이 없음') + ' — 심박수 페이지의 원본 CSV 또는 phyphox CSV 를 넣어 주세요.'); return; }
+        if (p.error || !p.frames.length) { showMsg('CSV 를 읽지 못함: ' + (p.error || '자료 줄이 없음') + ' — 심박수 페이지의 원본 CSV 또는 phyphox CSV 를 넣기.'); return; }
         custom.push({ title: f.name.slice(0, 40), note: `불러온 파일 ${f.name} · ${p.frames.length}줄 (${p.from === 'phyphox' ? 'phyphox' : '심박수 페이지'} 형식) · 이 브라우저 안에서만 계산`, frames: p.frames, lock: /true|1/.test(p.meta.locked || '') ? 'csv-locked' : 'unlocked' });
         fillSources();
         loadSource('csv:' + (custom.length - 1));
@@ -111,7 +111,7 @@
         const el = $('phone-new');
         if (!el || !n) return;
         el.hidden = false;
-        el.innerHTML = '🆕 <b>폰에서 새 측정 ' + n + '개</b>가 들어왔어요. 위 <b>자료</b> 목록의 \'📱 폰에서 받은 측정\'에서 고르세요.';
+        el.innerHTML = '🆕 <b>폰에서 새 측정 ' + n + '개</b>가 들어옴. 위 <b>자료</b> 목록의 \'📱 폰에서 받은 측정\'에서 고르기.';
     }
     let share = null;
     if (window.ClassShare) {
@@ -221,11 +221,11 @@
         plot($('c0b'), [{ pts: d.series.map(p => ({ x: p.t, y: p.r })), color: C.r }], { xlabel: '초', ylabel: '평균 빨강' });
         const f = data.frames[0] || {};
         $('f0').innerHTML = `<ul>
-            <li>실제 폰 사진 한 장(1920×1080) = 화소 <b>${fmt(d.phonePixels, 0)}</b>개 × 3색 = 숫자 <b>${fmt(d.phoneNumbers, 0)}</b>개 → 평균 <b>3</b>개. 1초에 30장이면 숫자 약 ${fmt(d.phoneNumbers * 30 / 1e6, 0)}백만 개가 1초에 90개로 줄어요.</li>
+            <li>실제 폰 사진 한 장(1920×1080) = 화소 <b>${fmt(d.phonePixels, 0)}</b>개 × 3색 = 숫자 <b>${fmt(d.phoneNumbers, 0)}</b>개 → 평균 <b>3</b>개. 1초에 30장이면 숫자 약 ${fmt(d.phoneNumbers * 30 / 1e6, 0)}백만 개가 1초에 90개로 줄어듦.</li>
             <li>영역 ${settings.roi}% = 폰 사진에서 화소 약 <b>${fmt(d.roiPixelsPhone, 0)}</b>개 (그림은 ${d.W}×${d.H} 로 줄여 흉내, 영역 안 ${fmt(d.avg.n, 0)}칸)</li>
             <li>첫 사진의 평균: 빨강 <b>${fmt(d.avg.r)}</b> · 초록 <b>${fmt(d.avg.g)}</b> · 밝기 <b>${fmt(d.avg.y)}</b></li>
             <li>평균에 남은 변동(잡음): 맥파 크기 <b>${fmt(d.pulseAmp, 2)}</b> ÷ 잡음 <b>${fmt(d.noise, 2)}</b> = <b>${fmt(d.snr)}</b>배 (클수록 맥파가 잘 보임)</li>
-            <li>지금 고른 자료의 첫 줄: 빨강 ${fmt(f.r, 2)} · 초록 ${fmt(f.g, 2)} · 밝기 ${fmt(f.y, 2)} — 이 세 숫자가 사진 한 장의 전부예요.</li></ul>`;
+            <li>지금 고른 자료의 첫 줄: 빨강 ${fmt(f.r, 2)} · 초록 ${fmt(f.g, 2)} · 밝기 ${fmt(f.y, 2)} — 이 세 숫자가 사진 한 장의 전부임.</li></ul>`;
     }
     function r1() {
         const s = res.s1, t0 = s.t0, fr = data.frames;
@@ -274,7 +274,7 @@
         const s = res.s4;
         plot($('c4a'), [{ pts: thin(s.before, 1500), color: C.y }, { pts: thin(s.trend, 1500), color: C.orange, width: 2.5 }], { xlabel: '초', legend: [{ color: C.y, text: '신호' }, { color: C.orange, text: '느린 흐름' }] });
         plot($('c4b'), [{ pts: thin(s.after, 1500), color: C.r }], { xlabel: '초' });
-        $('f4').innerHTML = `<ul><li>느린 흐름: ${s.win ? `<b>${s.win}</b>초 동안의 평균(이동평균)을 빼요 — 이보다 느린 오르내림이 사라짐` : '빼지 않음 (평균만 뺌)'}</li>
+        $('f4').innerHTML = `<ul><li>느린 흐름: ${s.win ? `<b>${s.win}</b>초 동안의 평균(이동평균)을 빼기 — 이보다 느린 오르내림이 사라짐` : '빼지 않음 (평균만 뺌)'}</li>
             <li>남긴 범위: 분당 <b>${s.bandBpm[0]}~${s.bandBpm[1]}</b>회 (1초에 ${fmt(s.band[0], 2)}~${fmt(s.band[1], 2)}번 오르내림)</li>
             <li>남은 변동 크기: 거르기 전의 <b>${s.keepPct}%</b></li></ul>`;
     }
@@ -288,7 +288,7 @@
         $('f5').innerHTML = `<ul><li>① 봉우리 <b>${s.nPeaks}</b>개 (최소 간격 ${s.minGap}초${s.minGapAuto ? ', 자동' : ''}) → 박동 간격 ${s.ibiOk.length}개${s.ibiDropped ? `, 튀는 간격 ${s.ibiDropped}개 뺌` : ''} → 평균 간격으로 <b>${fmt(s.bpmPeaks)}</b> 회/분${Number.isFinite(s.cv) ? ` (간격 고름: 변동 ${fmt(s.cv * 100, 0)}%)` : ''}</li>
             <li>박동 간격(ms): ${s.ibi.slice(0, 24).join(', ')}${s.ibi.length > 24 ? ' …' : ''}</li>
             <li>② 주파수 분석: 가장 센 빠르기 <b>${fmt(fft)}</b> 회/분 (주황 선, 뚜렷함 ${fmt(s.peakRatio * 100, 0)}%)</li>
-            <li>두 방법의 차이: <b>${fmt(res.s6.agreePct)}%</b> ${res.s6.agreePct != null && res.s6.agreePct < 5 ? '— 잘 맞음 ✅' : '— 많이 다름 ⚠️ (어느 쪽을 믿을지 생각해 보세요)'}</li></ul>`;
+            <li>두 방법의 차이: <b>${fmt(res.s6.agreePct)}%</b> ${res.s6.agreePct != null && res.s6.agreePct < 5 ? '— 잘 맞음 ✅' : '— 많이 다름 ⚠️ (어느 쪽을 믿을지 생각해 보기)'}</li></ul>`;
     }
     function r6() {
         const f = res.s6 || { bpm: null };
@@ -313,12 +313,12 @@
     let sheetText = '';
     $('copy').addEventListener('click', async () => {
         renderSheet();
-        try { await navigator.clipboard.writeText(sheetText); $('copy-msg').textContent = '📋 복사했어요 — 보고서에 붙여 넣으세요'; }
+        try { await navigator.clipboard.writeText(sheetText); $('copy-msg').textContent = '📋 복사함 — 보고서에 붙여 넣기'; }
         catch (e) {
             const ta = document.createElement('textarea'); ta.value = sheetText; document.body.appendChild(ta); ta.select();
             let ok = false; try { ok = document.execCommand('copy'); } catch (er) { ok = false; }
             ta.remove();
-            $('copy-msg').textContent = ok ? '📋 복사했어요' : '복사가 막혔어요 — 기록 모음을 손으로 골라 복사하세요';
+            $('copy-msg').textContent = ok ? '📋 복사함' : '복사가 막힘 — 기록 모음을 손으로 골라 복사하기';
         }
     });
     $('print').addEventListener('click', () => { renderSheet(); document.body.classList.add('print-sheet'); window.print(); setTimeout(() => document.body.classList.remove('print-sheet'), 500); });

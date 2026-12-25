@@ -119,7 +119,7 @@ test('얼굴 심박 개발 페이지: 동시 카메라 → 측정·비교, 실�
     await A.click('#auto');
     await A.waitForFunction(() => document.querySelector('.path-pick [data-path=dual]').getAttribute('aria-pressed') === 'true', null, { timeout: 10000 });
     assert.match(await A.textContent('#path-log'), /동시 열기 성공/);
-    assert.match(await A.textContent('#dual-st'), /함께 돌아요/);
+    assert.match(await A.textContent('#dual-st'), /함께 돎/);
     await A.click('#tabs [data-tab=measure]');
     await A.selectOption('#dur', '30');
     await A.click('#start');
@@ -202,7 +202,7 @@ test('얼굴 심박 개발 페이지: 동시 카메라 → 측정·비교, 실�
     await B.click('#start');
     await B.waitForFunction(() => window.__faceHr.session() && window.__faceHr.session().meta.path === 'phone2', null, { timeout: 45000 });
     await P.click('#p-stop');
-    await P.waitForFunction(() => /보냈|못했/.test(document.body.textContent) && !/보내는 중/.test(document.getElementById('cs-pmsg') ? document.getElementById('cs-pmsg').textContent : ''), null, { timeout: 20000 }).catch(() => {});
+    await P.waitForFunction(() => /보냄|못함/.test(document.body.textContent) && !/보내는 중/.test(document.getElementById('cs-pmsg') ? document.getElementById('cs-pmsg').textContent : ''), null, { timeout: 20000 }).catch(() => {});
     const rows = (await app.get({ action: 'list', exp: 'heartrate', group: '9-9-4821' })).items;
     console.log('시트:', rows.map(r => r.id + ' n=' + r.n + ' ' + JSON.stringify(r.summary)));
     assert.ok(rows.some(r => r.n > 300 && /손가락/.test(r.title)), '손가락 자료가 시트에');

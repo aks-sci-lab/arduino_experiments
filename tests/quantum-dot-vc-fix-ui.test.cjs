@@ -91,7 +91,7 @@ test('양자점 가상 수업 뒤: 태블릿 저절로 보내기 · 기준 시�
         await pg.click('#mine-list .kit-run >> nth=2');
         assert.match(await pg.textContent('.kit-popup'), /시료 3[\s\S]*가열 시간[\s\S]*분광 봉우리/);
         await pg.click('.kit-popup button:has-text("이 시료 지우기")');
-        await pg.waitForSelector('.kit-notice:has-text("시료 3을 지웠어요")');
+        await pg.waitForSelector('.kit-notice:has-text("시료 3을 지움")');
         assert.deepEqual(T.dialogs, [], '기본 알림 창으로 묻지 않음');
         await pg.waitForFunction(() => [...document.querySelectorAll('.qd-sent')].some(e => !e.hidden && e.dataset.sent === 'ok' && /시료 3개/.test(e.textContent)), null, { timeout: 15000 });
         const got = await app.post({ action: 'classExport', space: cls.space, classCode: cls.classCode });

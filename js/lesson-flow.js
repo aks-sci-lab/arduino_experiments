@@ -69,17 +69,17 @@
             if (acted) return out;
             var a = side.screen || '', b = ref.screen || '', part = function (x) { var m = /^(t\d+)-/.exec(x); return m ? m[1] : x; };
             // 답을 이미 낸 팀은 '✅ 보냈어요'(sent) — 옆 학생 화면은 팀이 아니라 늘 답하기 전 화면이라 견주지 않음
-            if (a && b && a !== b && b !== 'sent' && part(a) !== part(b)) out.push('옆 학생 화면과 학생 ' + who + '이 서로 다른 화면이에요 (' + a + ' · ' + b + ')');
+            if (a && b && a !== b && b !== 'sent' && part(a) !== part(b)) out.push('옆 학생 화면과 학생 ' + who + '이 서로 다른 화면임 (' + a + ' · ' + b + ')');
             return out;
         }
-        if (side.quiet != null && ref.quiet != null && side.quiet !== ref.quiet) out.push(side.quiet ? '옆 학생 화면은 비어 있는데 학생 ' + who + '에는 글이 보여요' : '학생 ' + who + '은 비어 있는데 옆 학생 화면에는 글이 보여요');
-        if (side.band != null && ref.band != null && side.band !== ref.band) out.push('맨 위 안내가 달라요 (옆 학생 화면 ' + bandName(side.band) + ' · ' + who + ' ' + bandName(ref.band) + ')');
-        if (cardOn(side) !== cardOn(ref)) out.push(cardOn(ref) ? '학생 ' + who + '에는 답 칸이 있는데 옆 학생 화면에는 없어요' : '옆 학생 화면에는 답 칸이 있는데 학생 ' + who + '에는 없어요');
-        else if (cardOn(side) && side.resp.q != null && ref.resp.q != null && !sameText(side.resp.q, ref.resp.q)) out.push('답 칸의 물음이 서로 달라요');
-        if (side.step && ref.step && !onStep(ref, side.step) && !onStep(side, ref.step)) out.push('단계가 달라요');
-        if (side.tabs && ref.tabs && side.tabs.join('|') !== ref.tabs.join('|')) out.push('고른 작은 탭이 달라요 (옆 학생 화면 ' + (side.tabs.join(' · ') || '없음') + ' · ' + who + ' ' + (ref.tabs.join(' · ') || '없음') + ')');
-        if (side.qr != null && ref.qr != null && side.qr !== ref.qr) out.push(ref.qr ? '학생 ' + who + '에는 QR 이 있는데 옆 학생 화면에는 없어요' : '옆 학생 화면에는 QR 이 있는데 학생 ' + who + '에는 없어요');
-        if (side.hid && ref.hid && side.hid.slice().sort().join('|') !== ref.hid.slice().sort().join('|')) out.push('가려진 답이 달라요');
+        if (side.quiet != null && ref.quiet != null && side.quiet !== ref.quiet) out.push(side.quiet ? '옆 학생 화면은 비어 있는데 학생 ' + who + '에는 글이 보임' : '학생 ' + who + '은 비어 있는데 옆 학생 화면에는 글이 보임');
+        if (side.band != null && ref.band != null && side.band !== ref.band) out.push('맨 위 안내가 다름 (옆 학생 화면 ' + bandName(side.band) + ' · ' + who + ' ' + bandName(ref.band) + ')');
+        if (cardOn(side) !== cardOn(ref)) out.push(cardOn(ref) ? '학생 ' + who + '에는 답 칸이 있는데 옆 학생 화면에는 없음' : '옆 학생 화면에는 답 칸이 있는데 학생 ' + who + '에는 없음');
+        else if (cardOn(side) && side.resp.q != null && ref.resp.q != null && !sameText(side.resp.q, ref.resp.q)) out.push('답 칸의 물음이 서로 다름');
+        if (side.step && ref.step && !onStep(ref, side.step) && !onStep(side, ref.step)) out.push('단계가 다름');
+        if (side.tabs && ref.tabs && side.tabs.join('|') !== ref.tabs.join('|')) out.push('고른 작은 탭이 다름 (옆 학생 화면 ' + (side.tabs.join(' · ') || '없음') + ' · ' + who + ' ' + (ref.tabs.join(' · ') || '없음') + ')');
+        if (side.qr != null && ref.qr != null && side.qr !== ref.qr) out.push(ref.qr ? '학생 ' + who + '에는 QR 이 있는데 옆 학생 화면에는 없음' : '옆 학생 화면에는 QR 이 있는데 학생 ' + who + '에는 없음');
+        if (side.hid && ref.hid && side.hid.slice().sort().join('|') !== ref.hid.slice().sort().join('|')) out.push('가려진 답이 다름');
         return out;
     }
 
@@ -102,19 +102,19 @@
         var seenTitle = st.board && st.board.title, otherSlide = !!seenTitle && !!(st.slide && st.slide.title) && !sameText(seenTitle, st.slide.title);
         out.push(off.length || notJoined.length || otherSlide ? {
             id: 'same', name: '같은 단계', ok: false,
-            text: notJoined.length ? notJoined.map(function (s) { return devName(s.dev); }).join('·') + ' 화면이 수업에 들어오지 못했어요.'
-                : otherSlide ? '전자칠판에는 ‘' + plain(seenTitle) + '’ 장이 보이는데 학생 화면에는 ‘' + plain(st.slide.title) + '’ 장으로 알렸어요.'
-                : '전자칠판은 ‘' + name(st.stage) + '’ 인데 ' + off.map(function (s) { return devName(s.dev) + '은 ‘' + name(s.step) + '’'; }).join(', ') + ' 에 있어요.',
-            fix: notJoined.length || !otherSlide ? (st.open.indexOf(st.stage) < 0 ? '이 단계가 아직 학생에게 열리지 않았어요. 이 장 앞에 단계를 여는 장(그 단계 첫 장)이 있는지 보세요.' : '학생 화면이 이 단계로 넘어가지 않았어요. 학생 페이지의 단계 단추를 확인하세요.') : SITE_FIX
+            text: notJoined.length ? notJoined.map(function (s) { return devName(s.dev); }).join('·') + ' 화면이 수업에 들어오지 못함.'
+                : otherSlide ? '전자칠판에는 ‘' + plain(seenTitle) + '’ 장이 보이는데 학생 화면에는 ‘' + plain(st.slide.title) + '’ 장으로 알림.'
+                : '전자칠판은 ‘' + name(st.stage) + '’ 인데 ' + off.map(function (s) { return devName(s.dev) + '은 ‘' + name(s.step) + '’'; }).join(', ') + ' 에 있음.',
+            fix: notJoined.length || !otherSlide ? (st.open.indexOf(st.stage) < 0 ? '이 단계가 아직 학생에게 열리지 않음. 이 장 앞에 단계를 여는 장(그 단계 첫 장)이 있는지 보기.' : '학생 화면이 이 단계로 넘어가지 않음. 학생 페이지의 단계 단추를 확인하기.') : SITE_FIX
         } : { id: 'same', name: '같은 단계', ok: true, text: '전자칠판 ' + name(st.stage) + ' · ' + S.map(function (s) { return devName(s.dev) + ' ' + name(s.step); }).join(' · ') });
         // ② 잠긴 단계: 이 장 글이 시키는 단계가 학생 화면에서 잠겨 있음
         var s = st.slide || {}, said = [s.title, s.body, s.ask, st.reveal ? s.reveal : ''].join(' ');
         var locked = stepMentions(said, st.steps).filter(function (m) { return st.open.indexOf(m.key) < 0; });
         out.push(locked.length ? {
             id: 'lock', name: '잠긴 단계', ok: false,
-            text: '이 장은 ‘' + locked.map(function (m) { return m.label || (m.n + '. ' + m.name); }).join('’·‘') + '’ 을(를) 말하는데 학생 화면에서는 아직 🔒 잠겨 있어요.',
-            fix: '이 장을 ‘' + stepLabel(locked[0]) + '’ 단계 첫 장으로 옮기면, 장을 넘길 때 그 단계가 함께 열려요.'
-        } : { id: 'lock', name: '잠김 없음', ok: true, text: '이 장이 말하는 단계가 학생 화면에 열려 있어요' });
+            text: '이 장은 ‘' + locked.map(function (m) { return m.label || (m.n + '. ' + m.name); }).join('’·‘') + '’ 을(를) 말하는데 학생 화면에서는 아직 🔒 잠겨 있음.',
+            fix: '이 장을 ‘' + stepLabel(locked[0]) + '’ 단계 첫 장으로 옮기면, 장을 넘길 때 그 단계가 함께 열림.'
+        } : { id: 'lock', name: '잠김 없음', ok: true, text: '이 장이 말하는 단계가 학생 화면에 열려 있음' });
         // ③ 응답 칸: 📱 응답 장이면 학생 화면에 답 칸이 눈에 보여야 하고(내려야 보이면 ⚠), 그 물음 · 고를 답이 전자칠판과 같아야 함.
         //    풀이를 열어 '👀 앞 화면을 봐요'로 바뀐 뒤에는 답 칸을 찾지 않음(⑦ 앞을 볼 때가 봄). 응답 장이 아닌데 답 칸이 남아 있어도 ⚠
         var devs = function (a) { return a.map(function (x) { return devName(x.dev); }).join('·'); };
@@ -124,38 +124,38 @@
             var wrongC = st.q && st.q.type === 'pick' ? S.filter(function (x) { return x.ready && cardOn(x) && x.resp.choices && !sameList(x.resp.choices, st.q.choices); }) : [];
             out.push(miss.length || below.length || wrongQ.length || wrongC.length ? {
                 id: 'resp', name: '응답 칸', ok: false,
-                text: miss.length ? devs(miss) + ' 화면에 답 칸이 안 보여요.'
-                    : wrongQ.length ? devs(wrongQ) + ' 답 칸의 물음(‘' + plain(wrongQ[0].resp.q) + '’)이 전자칠판 물음과 달라요.'
-                    : wrongC.length ? devs(wrongC) + ' 답 칸의 고를 답이 전자칠판과 달라요.'
-                    : devs(below) + ' 화면에서 답 칸이 화면 밖에 있어 내려야 보여요.',
-                fix: miss.length ? '응답 장의 물음과 고를 답이 비어 있지 않은지 보세요.' : wrongQ.length || wrongC.length ? SITE_FIX : '학생 페이지의 이 단계 글을 줄이거나(✏ 학생 화면 고치기) 물음을 짧게 하세요.'
-            } : { id: 'resp', name: '응답 칸', ok: true, text: st.q ? '노트북 · 폰 모두 전자칠판과 같은 물음의 답 칸이 보여요' : '노트북 · 폰 모두 답 칸이 보여요' });
+                text: miss.length ? devs(miss) + ' 화면에 답 칸이 안 보임.'
+                    : wrongQ.length ? devs(wrongQ) + ' 답 칸의 물음(‘' + plain(wrongQ[0].resp.q) + '’)이 전자칠판 물음과 다름.'
+                    : wrongC.length ? devs(wrongC) + ' 답 칸의 고를 답이 전자칠판과 다름.'
+                    : devs(below) + ' 화면에서 답 칸이 화면 밖에 있어 내려야 보임.',
+                fix: miss.length ? '응답 장의 물음과 고를 답이 비어 있지 않은지 보기.' : wrongQ.length || wrongC.length ? SITE_FIX : '학생 페이지의 이 단계 글을 줄이거나(✏ 학생 화면 고치기) 물음을 짧게 하기.'
+            } : { id: 'resp', name: '응답 칸', ok: true, text: st.q ? '노트북 · 폰 모두 전자칠판과 같은 물음의 답 칸이 보임' : '노트북 · 폰 모두 답 칸이 보임' });
         } else {
             var stale = st.resp ? [] : S.filter(function (x) { return x.ready && cardOn(x); });
-            out.push(stale.length ? { id: 'resp', name: '응답 칸', ok: false, text: '응답 장이 아닌데 ' + devs(stale) + ' 화면에 앞 물음의 답 칸이 남아 있어요.', fix: SITE_FIX }
-                : { id: 'resp', name: '응답 칸', ok: true, text: st.resp ? '풀이를 연 뒤 — 전자칠판을 봐요' : '응답 장 아님' });
+            out.push(stale.length ? { id: 'resp', name: '응답 칸', ok: false, text: '응답 장이 아닌데 ' + devs(stale) + ' 화면에 앞 물음의 답 칸이 남아 있음.', fix: SITE_FIX }
+                : { id: 'resp', name: '응답 칸', ok: true, text: st.resp ? '풀이를 연 뒤 — 전자칠판 보기' : '응답 장 아님' });
         }
         // ④ 글 넘침: 전자칠판 글자를 많이 줄여야 들어감 · 프로젝터 글 80자 넘음 · 학생 화면 가로 스크롤
         var n = textLen(s), sc = st.board && st.board.scale, wide = S.filter(function (x) { return x.ready && x.hscroll > 1; }), why = [];
-        if (sc && sc < MIN_SCALE) why.push('전자칠판 글자를 ' + Math.round(sc * 100) + '% 까지 줄여야 한 화면에 들어가요');
-        if (n > MAX_TEXT) why.push('프로젝터 글이 ' + n + '자예요 (기준 ' + MAX_TEXT + '자)');
-        wide.forEach(function (x) { why.push(devName(x.dev) + ' 화면이 옆으로 ' + Math.round(x.hscroll) + 'px 넘쳐요'); });
-        out.push(why.length ? { id: 'over', name: '글 넘침', ok: false, text: why.join(' · ') + '.', fix: wide.length && !(n > MAX_TEXT) ? '학생 페이지의 넓은 표·그림을 확인하세요.' : '긴 설명은 🔧 선생님용으로 옮기거나 장을 둘로 나누세요.' }
+        if (sc && sc < MIN_SCALE) why.push('전자칠판 글자를 ' + Math.round(sc * 100) + '% 까지 줄여야 한 화면에 들어가기');
+        if (n > MAX_TEXT) why.push('프로젝터 글이 ' + n + '자임 (기준 ' + MAX_TEXT + '자)');
+        wide.forEach(function (x) { why.push(devName(x.dev) + ' 화면이 옆으로 ' + Math.round(x.hscroll) + 'px 넘침'); });
+        out.push(why.length ? { id: 'over', name: '글 넘침', ok: false, text: why.join(' · ') + '.', fix: wide.length && !(n > MAX_TEXT) ? '학생 페이지의 넓은 표·그림을 확인하기.' : '긴 설명은 🔧 선생님용으로 옮기거나 장을 둘로 나누기.' }
             : { id: 'over', name: '글 넘침 없음', ok: true, text: '전자칠판 ' + (sc ? Math.round(sc * 100) + '%' : '답이 모인 뒤') + ' · ' + n + '자 · 가로 스크롤 없음' });
         // ⑤ 앞 장과 이어짐: 풀이를 열면 학생 화면의 짝 답도 열림 · 짝 답이 학생 화면에 있음 · 같은 물음을 두 번 묻지 않음
         var link = [], soft = '';
         // 짝 답이 없는 것은 흐름이 막히지는 않음 → '참고'(soft): 칩은 ✓, 목록에만
         if (s.key && !/^my-/.test(s.key) && s.ask && S.some(function (x) { return x.ready && x.hasKey === false; }) && !S.some(function (x) { return x.hasKey; }))
-            soft = '참고: 이 장과 짝인 답(‘' + s.key + '’)이 학생 화면에 없어요 — 풀이를 열어도 학생 화면에는 새로 열리는 것이 없어요.';
-        S.forEach(function (x) { if (x.ready && x.answerHidden && x.answerHidden.length) link.push('풀이를 열었는데 ' + devName(x.dev) + ' 화면에서는 ‘' + x.answerHidden.join('’·‘') + '’ 답이 아직 가려져 있어요'); });
-        if (st.dup >= 0) link.push((st.dup + 1) + '장 ‘' + plain(st.dupTitle) + '’ 과 같은 물음이에요 — 같은 것을 두 번 묻지 않아요');
-        out.push(link.length ? { id: 'link', name: '앞 장과 이어짐', ok: false, text: link.join(' · ') + '.', fix: st.dup >= 0 && link.length === 1 ? '두 장 가운데 하나의 물음을 바꾸거나 숨기세요.' : '이 장의 물음 · 풀이를 학생 화면 답과 맞추세요.' }
+            soft = '참고: 이 장과 짝인 답(‘' + s.key + '’)이 학생 화면에 없음 — 풀이를 열어도 학생 화면에는 새로 열리는 것이 없음.';
+        S.forEach(function (x) { if (x.ready && x.answerHidden && x.answerHidden.length) link.push('풀이를 열었는데 ' + devName(x.dev) + ' 화면에서는 ‘' + x.answerHidden.join('’·‘') + '’ 답이 아직 가려져 있음'); });
+        if (st.dup >= 0) link.push((st.dup + 1) + '장 ‘' + plain(st.dupTitle) + '’ 과 같은 물음임 — 같은 것을 두 번 묻지 않음');
+        out.push(link.length ? { id: 'link', name: '앞 장과 이어짐', ok: false, text: link.join(' · ') + '.', fix: st.dup >= 0 && link.length === 1 ? '두 장 가운데 하나의 물음을 바꾸거나 숨기기.' : '이 장의 물음 · 풀이를 학생 화면 답과 맞추기.' }
             : soft ? { id: 'link', name: '앞 장과 이어짐', ok: true, soft: true, text: soft }
-            : { id: 'link', name: '앞 장과 이어짐', ok: true, text: st.openKeys && st.openKeys.length ? '연 풀이가 학생 화면에도 열려요' : '앞뒤 장 연결에 걸린 것 없음' });
+            : { id: 'link', name: '앞 장과 이어짐', ok: true, text: st.openKeys && st.openKeys.length ? '연 풀이가 학생 화면에도 열림' : '앞뒤 장 연결에 걸린 것 없음' });
         // ⑥ 폰 스크롤 (2026-12-22 선생님 '스크롤을 최소화하는 방향으로'): 폰 화면이 위아래로 몇 화면 길이인지 — 길면 '참고'(흐름이 막히지는 않음)
         var ph = S.filter(function (x) { return x.ready && x.dev === 'phone' && x.pages > 0; })[0];
         out.push(!ph ? { id: 'scroll', name: '폰 스크롤', ok: true, text: '폰 화면 없음' }
-            : ph.pages > LONG_PAGES ? { id: 'scroll', name: '폰 스크롤', ok: true, soft: true, text: '참고: 폰 화면이 위아래로 ' + ph.pages.toFixed(1) + '화면 길이예요 — 이 장에 필요한 것만 첫 화면에 두면 학생이 스크롤하지 않아요.' }
+            : ph.pages > LONG_PAGES ? { id: 'scroll', name: '폰 스크롤', ok: true, soft: true, text: '참고: 폰 화면이 위아래로 ' + ph.pages.toFixed(1) + '화면 길이임 — 이 장에 필요한 것만 첫 화면에 두면 학생이 스크롤하지 않음.' }
             : { id: 'scroll', name: '폰 스크롤', ok: true, text: '폰 ' + ph.pages.toFixed(1) + '화면 길이' });
         // ⑦ 앞을 볼 때 (2026-12-23 선생님 '앞을 보라고 할때는 화면에 아무것도 표시 안되게'): 👀 앞 화면을 보는 장이면 학생 화면(옆 학생 화면도)에는 안내 한마디만.
         //    화면을 스스로 그리는 행사형(own)은 보지 않음. 학생이 자기 화면을 써야 하는 장인데 👀 장으로 적으면 활동 중에 화면이 빔 → 그런 장은 ✍️ 장으로
@@ -164,23 +164,23 @@
             var busy = all.filter(function (x) { return x.quiet === false; });
             out.push(busy.length ? {
                 id: 'look', name: '앞을 볼 때', ok: false,
-                text: '전자칠판을 보는 장인데 ' + busy.map(function (x) { return x.dev === 'side' ? '옆 학생 화면' : devName(x.dev) + ' 화면'; }).join(' · ') + '에 다른 글이 보여요' + (busy[0].seen && busy[0].seen.length ? ' (‘' + String(busy[0].seen[0]).slice(0, 24) + '’ …)' : '') + '.',
+                text: '전자칠판을 보는 장인데 ' + busy.map(function (x) { return x.dev === 'side' ? '옆 학생 화면' : devName(x.dev) + ' 화면'; }).join(' · ') + '에 다른 글이 보임' + (busy[0].seen && busy[0].seen.length ? ' (‘' + String(busy[0].seen[0]).slice(0, 24) + '’ …)' : '') + '.',
                 fix: SITE_FIX
-            } : { id: 'look', name: '앞을 볼 때', ok: true, text: '전자칠판을 보는 장 — 학생 화면에는 안내만 보여요' });
+            } : { id: 'look', name: '앞을 볼 때', ok: true, text: '전자칠판을 보는 장 — 학생 화면에는 안내만 보임' });
         } else out.push({ id: 'look', name: '앞을 볼 때', ok: true, text: st.on === false ? '설명 장을 띄우지 않음' : st.mode === 'look' ? '전자칠판을 보는 장 (화면을 비우지 않는 사이트)' : '학생이 자기 화면에서 하는 장' });
         // ⑧ 옆 학생 화면 (2026-12-23 선생님 '여전히 안맞아' — 전자칠판은 응답 물음인데 옆 학생 화면에는 답 칸 없이 다른 글이 보였음):
         //    발표 보기의 옆 학생 화면은 진짜 학생 화면과 같은 상태여야 함 (노트북과 견줌, 팀으로 들어가는 수업은 폰)
         var ref = S.filter(function (x) { return x.ready && x.dev === 'laptop'; })[0] || S.filter(function (x) { return x.ready; })[0];
         var sd = st.side && st.side.ready && ref ? sideDiff(st.side, ref, !!st.reveal) : [];
-        out.push(sd.length ? { id: 'side', name: '옆 학생 화면', ok: false, text: '전자칠판 옆 학생 화면이 진짜 학생 화면과 달라요: ' + sd.join(' · ') + '.', fix: SITE_FIX }
+        out.push(sd.length ? { id: 'side', name: '옆 학생 화면', ok: false, text: '전자칠판 옆 학생 화면이 진짜 학생 화면과 다름: ' + sd.join(' · ') + '.', fix: SITE_FIX }
             : { id: 'side', name: '옆 학생 화면', ok: true, text: st.side && st.side.ready && ref ? '옆 학생 화면 = 학생 ' + devName(ref.dev) + ' (안내 · 답 칸 · 단계)' : '옆 학생 화면을 띄우지 않음' });
         // ⑨ 말하는 자리 (2026-12-24 실제 화면 점검: 작은 탭이 다르거나, 말하는 그래프가 화면 아래에 있거나, 잠긴 단계의 일을 시켰음):
         //    장의 key 와 짝인 자리([data-lesson-at])가 노트북 · 옆 학생 화면의 첫 화면에 보여야 함. 폰은 답만 하므로 보지 않음
         var pl = S.filter(function (x) { return x.dev === 'laptop'; }).concat(st.side ? [st.side] : []).filter(function (x) { return x && x.ready && x.at; });
         var lost = st.on && st.mode === 'phone' ? pl.filter(function (x) { return !x.at.inView; }) : [];
-        out.push(lost.length ? { id: 'place', name: '말하는 자리', ok: false, text: '이 장이 말하는 자리가 ' + devs(lost) + '에서 ' + (lost[0].at.shown ? '화면 아래에 있어 내려야 보여요.' : '안 보여요 (잠긴 단계이거나 다른 작은 탭).'),
-            fix: '이 장을 그 자리가 있는 단계로 옮기세요. 단계가 맞다면 학생 페이지의 자리 표시(data-lesson-at)를 확인하세요.' }
-            : { id: 'place', name: '말하는 자리', ok: true, text: pl.length && st.mode === 'phone' ? '이 장이 말하는 자리가 학생 노트북 첫 화면에 보여요' : '자리를 정해 둔 장이 아님' });
+        out.push(lost.length ? { id: 'place', name: '말하는 자리', ok: false, text: '이 장이 말하는 자리가 ' + devs(lost) + '에서 ' + (lost[0].at.shown ? '화면 아래에 있어 내려야 보임.' : '안 보임 (잠긴 단계이거나 다른 작은 탭).'),
+            fix: '이 장을 그 자리가 있는 단계로 옮기기. 단계가 맞다면 학생 페이지의 자리 표시(data-lesson-at)를 확인하기.' }
+            : { id: 'place', name: '말하는 자리', ok: true, text: pl.length && st.mode === 'phone' ? '이 장이 말하는 자리가 학생 노트북 첫 화면에 보임' : '자리를 정해 둔 장이 아님' });
         // ⑩ 체험 수업 (2026-12-24 선생님 '교사용 전자칠판 화면은 안가져온거같아' · '계속 화면이 안맞는 오류가 발생해'):
         //    함께 만든 다른 수업(교사 연수의 로켓 · 플랑크)을 체험하는 장이면 전자칠판 · 학생 화면에 '눈에 보이는 수업'이 같아야 함. 그 수업이 없는 실험은 이 규칙이 없음
         if (st.visits) out.push(judgeVisit(st, S));
@@ -193,19 +193,19 @@
     function judgeVisit(st, S) {
         var want = visitKey((st.slide || {}).key), b = st.board || {}, bv = b.visit || null, bad = [];
         var nm = function (e) { return e ? '‘' + ((st.visits[e] || {}).name || e) + '’ 수업' : '원래 수업 화면'; };
-        if (want && !st.visits[want.exp]) bad.push('이 장이 여는 수업(' + want.exp + ')이 함께 만들어지지 않았어요');
-        if (want && !bv && !b.visitBtn) bad.push('전자칠판에 ' + nm(want.exp) + '의 교사 화면을 여는 단추가 없어요');
-        if (bv && (!want || bv.exp !== want.exp)) bad.push('전자칠판에는 ' + nm(bv.exp) + '의 교사 화면이 떠 있어요');
+        if (want && !st.visits[want.exp]) bad.push('이 장이 여는 수업(' + want.exp + ')이 함께 만들어지지 않음');
+        if (want && !bv && !b.visitBtn) bad.push('전자칠판에 ' + nm(want.exp) + '의 교사 화면을 여는 단추가 없음');
+        if (bv && (!want || bv.exp !== want.exp)) bad.push('전자칠판에는 ' + nm(bv.exp) + '의 교사 화면이 떠 있음');
         var open = want && (want.step || bv) ? want.exp : '';
         S.concat(st.side && !bv ? [st.side] : []).forEach(function (s) {   // 교사 화면이 떠 있으면 옆 학생 화면은 그 뒤에 가려져 안 보임
             if (!s || !s.ready) return;
             var should = open && !((st.visits[open] || {}).team && s.dev !== 'phone') ? open : '', got = s.visit ? s.visit.exp : '';
-            if (got !== should) bad.push(devName(s.dev) + '에는 ' + nm(got) + '이 보여요 (전자칠판과 맞는 것은 ' + nm(should) + ')');
-            else if (should && want.step && s.visit.step !== want.step) bad.push(devName(s.dev) + '이 ' + nm(got) + '의 할 일 단계(' + want.step + ')에 있지 않아요');
-            else if (should && want.step && s.visit.blank) bad.push(devName(s.dev) + '에서 할 일이 있는 장인데 ' + nm(got) + '이 비어 있어요');
+            if (got !== should) bad.push(devName(s.dev) + '에는 ' + nm(got) + '이 보임 (전자칠판과 맞는 것은 ' + nm(should) + ')');
+            else if (should && want.step && s.visit.step !== want.step) bad.push(devName(s.dev) + '이 ' + nm(got) + '의 할 일 단계(' + want.step + ')에 있지 않음');
+            else if (should && want.step && s.visit.blank) bad.push(devName(s.dev) + '에서 할 일이 있는 장인데 ' + nm(got) + '이 비어 있음');
         });
         return bad.length ? { id: 'visit', name: '체험 수업', ok: false, text: bad.join(' · ') + '.', fix: SITE_FIX }
-            : { id: 'visit', name: '체험 수업', ok: true, text: want ? (bv ? '전자칠판과 학생 화면에 ' + nm(want.exp) + '이 함께 열려 있어요' : want.step ? '학생 화면이 ' + nm(want.exp) + '의 할 일 단계예요' : '▶ 를 한 번 더 누르면 ' + nm(want.exp) + '이 함께 열려요') : '체험 장 아님' };
+            : { id: 'visit', name: '체험 수업', ok: true, text: want ? (bv ? '전자칠판과 학생 화면에 ' + nm(want.exp) + '이 함께 열려 있음' : want.step ? '학생 화면이 ' + nm(want.exp) + '의 할 일 단계임' : '▶ 를 한 번 더 누르면 ' + nm(want.exp) + '이 함께 열림') : '체험 장 아님' };
     }
     // 같은 장을 여러 번 본 결과(물음 → 풀이)를 하나로: 같은 id 가 한 번이라도 걸리면 걸림
     function merge(a, b) {
@@ -215,7 +215,7 @@
 
     var LONG_PAGES = 1.5;   // 폰 화면 길이가 이 배수를 넘으면 '참고'
     // 수업 자료(장)를 고쳐서는 풀리지 않는 걸림 — 사이트 코드가 화면을 맞추지 못한 것
-    var SITE_FIX = '수업 자료를 고쳐서 풀리는 문제가 아니에요. 사이트가 화면을 맞추지 못한 것이니 이 화면을 찍어 알려 주세요.';
+    var SITE_FIX = '수업 자료를 고쳐서 풀리는 문제가 아님. 사이트가 화면을 맞추지 못한 것이니 이 화면을 찍어 알리기.';
     var api = { judge: judge, visitKey: visitKey, onStep: onStep, merge: merge, stepMentions: stepMentions, dupAsks: dupAsks, textLen: textLen, plain: plain, sameText: sameText, sideDiff: sideDiff, MAX_TEXT: MAX_TEXT, MIN_SCALE: MIN_SCALE };
     if (!root || !root.document || !root.document.getElementById('lfApp')) return api;
 
@@ -323,15 +323,15 @@
             if (!r[0] || !r[1] || JSON.stringify(r[0]) === JSON.stringify(r[1])) return;
             var n = doc.createElement('div'), t = doc.createElement('span'), b = doc.createElement('button');
             n.className = 'lf-stale'; n.id = 'lfStale'; n.setAttribute('role', 'alert');
-            t.textContent = '⚠ 이 편집 화면을 연 뒤에 사이트의 수업 자료가 바뀌었어요. 지금 보이는 것은 예전 장이에요.';
+            t.textContent = '⚠ 이 편집 화면을 연 뒤에 사이트의 수업 자료가 바뀜. 지금 보이는 것은 예전 장임.';
             b.type = 'button'; b.className = 'kit-btn primary'; b.textContent = '새로 고침';
             b.addEventListener('click', function () { P.location.reload(); });
             n.append(t, b); $('lfStrip').parentNode.insertBefore(n, $('lfStrip')); layout();
         }, function () { /* 못 견주면 그대로 */ });
     }
     function start() {
-        if (!exp || !CC || !CC.EXPS[exp] || !CC.gateSteps(exp, '')) { count('⚠ 단계를 여는 실험이 아니에요'); return; }
-        if (!(Store && Store.demo && Store.demo.on)) { count('⚠ 개발자 모드가 아니에요'); return; }
+        if (!exp || !CC || !CC.EXPS[exp] || !CC.gateSteps(exp, '')) { count('⚠ 단계를 여는 실험이 아님'); return; }
+        if (!(Store && Store.demo && Store.demo.on)) { count('⚠ 개발자 모드가 아님'); return; }
         var E = CC.EXPS[exp];
         $('lfExp').textContent = (E.icon || '') + ' ' + E.name;
         st.team = !!E.team;
@@ -344,11 +344,11 @@
         // 부모(편집 화면)가 준 자료를 내 창에도 둠 → 전자칠판 틀(발표 보기)의 LessonSlides.load 가 이것을 씀
         if (own) { root.LAB_FLOW_DEF = { exp: exp, def: own }; staleCheck(); }
         (own ? Promise.resolve(own) : LS.loadBase(exp)).then(function (def) {
-            if (!def) { count('⚠ 이 실험에는 설명 장이 없어요'); return; }
+            if (!def) { count('⚠ 이 실험에는 설명 장이 없음'); return; }
             st.def = def; st.slides = buildSlides();
             st.res = st.slides.map(function () { return null; });
             var d = (Store.demo.classes(CC) || []).filter(function (x) { return x.exp === exp; })[0];
-            if (!d) { count('⚠ 예시 수업이 없어요'); return; }
+            if (!d) { count('⚠ 예시 수업이 없음'); return; }
             st.code = d.code; st.teamName = '번개'; st.space = ('cdemo' + exp + '000000000000000000000000').slice(0, 24);
             drawStrip(); drawBottom();
             openVisits().then(openFrames);
@@ -399,9 +399,9 @@
         layout();
         count('⏳ 세 화면을 여는 중…');
         ready().then(function (ok) {
-            if (!ok) { count('⚠ 화면을 열지 못했어요 — ↻ 다시 열어 주세요'); return; }
+            if (!ok) { count('⚠ 화면을 열지 못함 — ↻ 다시 열기'); return; }
             st.ready = true; drawRunBtn();
-            count(st.slides.length + '장 · → 키나 ‘다음 장 ▶’ 로 한 장씩 넘기며 점검해요');
+            count(st.slides.length + '장 · → 키나 ‘다음 장 ▶’ 로 한 장씩 넘기며 점검하기');
             // 학생 페이지가 편집 단추(✏️)를 띄우면 숨김 — 학생은 보지 않는 단추
             ['lfLaptop', 'lfPhone'].forEach(function (id) { hideTeacherBits(id); $(id).addEventListener('load', function () { hideTeacherBits(id); }); });
             boardKeys(); $('lfBoard').addEventListener('load', boardKeys);
@@ -419,7 +419,7 @@
                 var u; try { u = new F.w.URL(a.href, F.w.location.href); } catch (er) { return; }
                 if (u.pathname === F.w.location.pathname && u.search === F.w.location.search) return;   // 같은 페이지 안(#…)은 그대로
                 e.preventDefault(); e.stopPropagation();
-                count('🔒 점검 중에는 학생 화면에서 다른 페이지로 가지 않아요');
+                count('🔒 점검 중에는 학생 화면에서 다른 페이지로 가지 않음');
             }, true);
         }
         if (!F.d.getElementById('lf-hide')) { var s = F.d.createElement('style'); s.id = 'lf-hide'; s.textContent = '.lab-edit-fab{display:none!important}'; F.d.head.appendChild(s); }
@@ -586,7 +586,7 @@
         // 체험 장을 떠났는데 그동안 전자칠판에 교사 화면이 한 번도 안 열렸으면 그 장의 걸림 (▶ 를 눌러도 안 열린 것)
         var pv = sn.idx > st.far && st.slides[st.far] && visitKey(st.slides[st.far].slide.key);
         if (pv && st.res[st.far] && !st.log.some(function (g) { return g.k === st.far && g.visit; })) {
-            var miss = { id: 'visit', name: '체험 수업', ok: false, text: '▶ 를 눌러 넘기는 동안 전자칠판에 교사 화면이 열리지 않았어요.', fix: SITE_FIX };
+            var miss = { id: 'visit', name: '체험 수업', ok: false, text: '▶ 를 눌러 넘기는 동안 전자칠판에 교사 화면이 열리지 않음.', fix: SITE_FIX };
             st.res[st.far] = merge(st.res[st.far], [miss]);
         }
         st.far = sn.idx;
@@ -720,7 +720,7 @@
                 st.busy = false; drawRunBtn(); drawStrip(); drawBottom();
                 if (!moved && dir > 0) showSum(true);
             });
-        }).catch(function () { st.busy = false; drawRunBtn(); count('⚠ 넘기다 멈췄어요 — 다시 눌러 주세요'); });
+        }).catch(function () { st.busy = false; drawRunBtn(); count('⚠ 넘기다 멈춤 — 다시 누르기'); });
     }
     function typing(e) { var t = e.target, n = t && t.tagName; return n === 'INPUT' || n === 'TEXTAREA' || n === 'SELECT' || (t && t.isContentEditable); }
     function onKey(e) {
@@ -742,7 +742,7 @@
                     if (sn) { st.cur = sn.idx; record(sn); st.view = -1; }
                     drawStrip(); drawBottom(); loop();
                 });
-            }).catch(function () { st.running = false; st.busy = false; drawRunBtn(); count('⚠ 넘기다 멈췄어요 — ▶ 이어서 점검'); });
+            }).catch(function () { st.running = false; st.busy = false; drawRunBtn(); count('⚠ 넘기다 멈춤 — ▶ 이어서 점검'); });
         })();
     }
     function finish() {
@@ -792,7 +792,7 @@
     }
     function drawBottom() {
         var k = st.cur, r = k >= 0 ? st.res[k] : null, box = $('lfBottom');
-        if (!r) { box.innerHTML = '<p class="lf-hint">→ 키나 ‘다음 장 ▶’ 를 누를 때마다 전자칠판이 한 장 넘어가고, 전자칠판 옆 학생 화면 · 학생 노트북 · 폰에 보이는 것이 그 장과 맞는지 함께 점검해요. 학생 화면은 눌러서 스크롤해 볼 수 있어요. AI 를 쓰지 않는 규칙 점검이라 돈이 들지 않아요. 점검 학생은 변인 카드를 안 채운 채로 따라가요 — 안 채운 조의 화면도 멈추지 않는지 보려는 거예요.</p>'; return; }
+        if (!r) { box.innerHTML = '<p class="lf-hint">→ 키나 ‘다음 장 ▶’ 를 누를 때마다 전자칠판이 한 장 넘어가고, 전자칠판 옆 학생 화면 · 학생 노트북 · 폰에 보이는 것이 그 장과 맞는지 함께 점검하기. 학생 화면은 눌러서 스크롤해 볼 수 있음. AI 를 쓰지 않는 규칙 점검이라 돈이 들지 않음. 점검 학생은 변인 카드를 안 채운 채로 따라감 — 안 채운 조의 화면도 멈추지 않는지 보려는 것임.</p>'; return; }
         var bad = r.filter(function (c) { return !c.ok; });
         box.innerHTML = '<ul class="lf-checks">' + r.map(function (c) {
             return '<li class="' + (c.ok ? (c.soft ? 'ok soft' : 'ok') : 'warn') + '"><b>' + (c.ok ? (c.soft ? 'ℹ ' : '✓ ') : '⚠ ') + esc(c.name) + '</b>' + (c.ok ? '<small>' + esc(c.text) + '</small>' : '<span>' + esc(c.text) + '</span>') + '</li>';
@@ -809,7 +809,7 @@
     function sumNotes() {
         var long = Object.keys(st.pages).map(Number).filter(function (k) { return st.pages[k] > LONG_PAGES; }).sort(function (a, b) { return a - b; });
         var most = long.slice().sort(function (a, b) { return st.pages[b] - st.pages[a]; })[0];
-        return (long.length ? '<p class="lf-soft">ℹ 폰 스크롤: ' + long.length + '장에서 폰 화면이 ' + LONG_PAGES + '화면보다 길어요 (가장 긴 곳 ' + (most + 1) + '장 ' + st.pages[most].toFixed(1) + '화면) — 지금 할 일 · 답 칸은 첫 화면 안에 두면 학생이 스크롤하지 않아요.</p>' : '');
+        return (long.length ? '<p class="lf-soft">ℹ 폰 스크롤: ' + long.length + '장에서 폰 화면이 ' + LONG_PAGES + '화면보다 긺 (가장 긴 곳 ' + (most + 1) + '장 ' + st.pages[most].toFixed(1) + '화면) — 지금 할 일 · 답 칸은 첫 화면 안에 두면 학생이 스크롤하지 않음.</p>' : '');
     }
     function showSum(on) {
         if (on && notes) { if (notes.hold()) return; notes.leave(); }
@@ -821,16 +821,16 @@
         var rows = [];
         st.res.forEach(function (r, k) { if (r && r.some(function (c) { return !c.ok; })) rows.push(k); });
         var seen = st.res.filter(Boolean).length, all = seen === st.slides.length;
-        $('lfSumBox').innerHTML = '<h2>' + (rows.length ? '⚠ 걸린 장 ' + rows.length + '개 — 누르면 그 장으로 가요' : '✓ 걸린 장이 없어요') + '</h2>' +
+        $('lfSumBox').innerHTML = '<h2>' + (rows.length ? '⚠ 걸린 장 ' + rows.length + '개 — 누르면 그 장으로 감' : '✓ 걸린 장이 없음') + '</h2>' +
             (rows.length ? '<ol class="lf-rows">' + rows.map(function (k) {
                 var x = st.slides[k], bad = st.res[k].filter(function (c) { return !c.ok; });
                 return '<li class="lf-row"><span class="lf-n">' + (k + 1) + '장</span><span class="lf-rt"><b>' + esc(plain(x.slide.title)) + '</b><small>' + esc(stepLabel(st.steps[st.gates.indexOf(x.gate)])) + '</small>' +
                     bad.map(function (c) { return '<span>⚠ ' + esc(c.name) + ': ' + esc(c.text) + '</span>'; }).join('') + '</span>' +
                     '<button type="button" class="kit-btn" data-go="' + k + '">👀 그 장 보기</button>' + actBtns(k, bad).replace(/<button[^>]*data-next[^>]*>[^<]*<\/button>/, '') + '</li>';
             }).join('') + '</ol>' : '') +
-            '<p class="lf-okline">' + (all ? '✓ 나머지 ' + (seen - rows.length) + '장은 전자칠판 · 옆 학생 화면 · 노트북 · 폰이 서로 맞았고, 잠긴 단계 · 넘치는 글 · 안 보이는 답 칸이 없었어요.' : '아직 ' + (st.slides.length - seen) + '장을 보지 않았어요 — 다음 장 ▶ 으로 이어서') + '</p>' +
+            '<p class="lf-okline">' + (all ? '✓ 나머지 ' + (seen - rows.length) + '장은 전자칠판 · 옆 학생 화면 · 노트북 · 폰이 서로 맞았고, 잠긴 단계 · 넘치는 글 · 안 보이는 답 칸이 없었음.' : '아직 ' + (st.slides.length - seen) + '장을 보지 않음 — 다음 장 ▶ 으로 이어서') + '</p>' +
             sumNotes() +
-            '<p class="lf-note">AI 를 쓰지 않는 규칙 점검이라 돈이 들지 않아요. 결과는 이 화면에만 있고, 닫으면 사라져요.</p>';
+            '<p class="lf-note">AI 를 쓰지 않는 규칙 점검이라 돈이 들지 않음. 결과는 이 화면에만 있고, 닫으면 사라짐.</p>';
     }
 
     // ---- 누르기 ----

@@ -27,7 +27,7 @@ test('로켓 계산: 변인별 까닭 보기·우리 숫자·오차·요약 20�
     assert.deepEqual(M.becauseFor('t1', 'tablet', ''), []);
     assert.notDeepEqual(M.becauseFor('t1', 'tablet', 'down'), M.becauseFor('t1', 'tablet', 'up'));
     for (const d of ['down', 'up', 'same']) for (const k of [['t1', 'tablet'], ['t2', 'mass']]) {
-        const l = M.becauseFor(k[0], k[1], d); assert.ok(l.some(t => /오차/.test(t)) && l.includes('잘 모르겠어요'), k + d);
+        const l = M.becauseFor(k[0], k[1], d); assert.ok(l.some(t => /오차/.test(t)) && l.includes('잘 모르겠음'), k + d);
         for (const t of l) assert.equal(M.cleanShort(t), t, '보기는 40자 안: ' + t);
         assert.equal(/빨라져서/.test(l.join()), false, '가족 로켓에서 가속도 말(빨라져서) 없음');
     }
@@ -79,7 +79,7 @@ test('로켓 설명 장: 압력을 ‘펑’ 장면에 잇는 장 (풀이 그림
     assert.match(LessonSlides.render(s, true), /③ 뚜껑이 못 버티면/);
 });
 
-test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫자·결과판 💬·반복 막대·우리 팀 물음', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
+test('로켓 비계 4: 아직 말할 수 없음·변인별 보기·우리 숫자·결과판 💬·반복 막대·우리 팀 물음', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
     const app = loadLabStore(), api = labServer(app);
     const stat = http.createServer((req, res) => {
         const p = path.join(REPO, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -121,7 +121,7 @@ test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.changed = 'water'; s.t1.plan = [10, 15]; s.t1.trials = [11, 12, 13].map(y => ({ value: 10, y, predict: 10, method: 'stopwatch' })); s.last = s.t1.trials[2]; });
         await show(A, 'end-sentence');
         const box1 = A.locator('.ev-concl[data-concl="t1"]');
-        assert.match(await box1.locator('.ev-notyet').textContent(), /아직 말할 수 없어요 — 값을 하나 바꿔 재야 알 수 있어요/);
+        assert.match(await box1.locator('.ev-notyet').textContent(), /아직 말할 수 없음 — 값을 하나 바꿔 재야 알 수 있음/);
         assert.equal(await box1.locator('[data-dir]').count(), 0, '결과 고르기 없음');
         assert.equal(await box1.locator('[data-why]').count(), 0, '까닭 고르기도 없음');
         assert.match(await box1.locator('.ev-evidence').textContent(), /물의 양을 10 mL 로 했더니 평균 12초/);
@@ -133,14 +133,14 @@ test('로켓 비계 4: 아직 말할 수 없어요·변인별 보기·우리 숫
         assert.match(await A.textContent('.ev-teamq'), /우리 팀 물음/, '결과 비교 화면에도 물음 줄');
         assert.equal(await A.locator('#ev-chart').count(), 0, '가족 체험형은 그래프 캔버스 없음');
         assert.match(await A.textContent('.ev-concept-link'), /압력[\s\S]*일정한 넓이에 작용하는 힘/);
-        assert.match(await A.textContent('.ev-spread'), /차이가 오차보다 큰가요\?.*겹치지 않아요/);
+        assert.match(await A.textContent('.ev-spread'), /차이가 오차보다 큰가\?.*겹치지 않음/);
         assert.match(await A.textContent('#ev-mini'), /11\.0초~13\.0초|11초~13초/);
         assert.match(await A.textContent('#ev-mini'), /15\.0초~17\.0초|15초~17초/);
         // 겹치면 '말하기 어려워요'
         await A.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials.push({ value: 15, y: 12, predict: 12, method: 'stopwatch' }); });
         await show(A, 't1-graph');
         assert.equal(await A.getAttribute('.ev-spread', 'data-spread'), 'overlap');
-        assert.match(await A.textContent('.ev-spread'), /차이가 있다고 말하기 어려워요/);
+        assert.match(await A.textContent('.ev-spread'), /차이가 있다고 말하기 어려움/);
 
         // ① 변인별 왜냐하면 보기 + ② 우리 숫자
         await show(A, 'end-sentence');

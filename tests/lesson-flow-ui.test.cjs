@@ -46,12 +46,12 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         assert.equal(await T.isVisible('#btnFlow'), true);
         // 저장하지 않은 고침: 1 목적 둘째 장 본문을 길게 → 점검이 이 글로 전자칠판을 그려 '글 넘침' 을 찾아야 함
         await T.click('#slideList .le-pickslide[data-i="1"]');
-        await T.evaluate(() => { const ed = document.querySelector('#slideForm .le-rich[data-f="body"]'); ed.innerHTML = '<p>' + '길게 쓴 설명 글이에요 '.repeat(9) + '</p>'; ed.dispatchEvent(new Event('input', { bubbles: true })); });
+        await T.evaluate(() => { const ed = document.querySelector('#slideForm .le-rich[data-f="body"]'); ed.innerHTML = '<p>' + '길게 쓴 설명 글임 '.repeat(9) + '</p>'; ed.dispatchEvent(new Event('input', { bubbles: true })); });
         await T.waitForFunction(() => /저장하지 않은/.test(document.getElementById('dirtyMsg').textContent));
         // 4 과정 첫 장이 아직 잠긴 5. 데이터를 말하게 고침 → 점검이 '잠긴 단계' 를 찾아야 함 (2026-12-23 수업 자료의 걸린 장을 모두 고쳐, 시험이 직접 만듦)
         await T.click('#stageTabs button:has-text("과정")');
         await T.click('#slideList .le-pickslide[data-i="0"]');
-        await T.evaluate(() => { const ed = document.querySelector('#slideForm .le-rich[data-f="body"]'); ed.innerHTML = '<p>5. 데이터 에서 재요</p>'; ed.dispatchEvent(new Event('input', { bubbles: true })); });
+        await T.evaluate(() => { const ed = document.querySelector('#slideForm .le-rich[data-f="body"]'); ed.innerHTML = '<p>5. 데이터 에서 재기</p>'; ed.dispatchEvent(new Event('input', { bubbles: true })); });
         const lockTitle = await T.inputValue('#slideForm input[data-f="title"]');
         const savedBefore = JSON.stringify([...app.db.docs.keys()].filter(k => /^lessonEdits\//.test(k)));
         await shot(T, '1-편집-단추');
@@ -122,7 +122,7 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         await shot(T, '3-걸린-장-목록');
 
         // 칩 누르기 → 그 장으로 가서 결과를 보임
-        const k = await fl.evaluate(() => LessonFlow.state.slides.findIndex(x => /5\. 데이터 에서 재요/.test(x.slide.body)));
+        const k = await fl.evaluate(() => LessonFlow.state.slides.findIndex(x => /5\. 데이터 에서 재기/.test(x.slide.body)));
         await fl.click('#lfStrip .lf-chip[data-k="' + k + '"]');
         await fl.waitForFunction(k => LessonFlow.state.cur === k && !LessonFlow.state.busy, k, { timeout: 60000 });
         assert.match(await fl.textContent('#lfBottom'), /잠긴 단계[\s\S]*5\. 데이터/);

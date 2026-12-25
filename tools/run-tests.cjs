@@ -62,7 +62,7 @@ function shard(files, spec) {
     if (!spec) return files.slice();
     const m = /^(\d+)\/(\d+)$/.exec(spec);
     const i = m ? Number(m[1]) : 0, n = m ? Number(m[2]) : 0;
-    if (!(i >= 1 && i <= n)) throw new Error('--shard 는 2/3 처럼 적어요 (받은 값: ' + spec + ')');
+    if (!(i >= 1 && i <= n)) throw new Error('--shard 는 2/3 처럼 적기 (받은 값: ' + spec + ')');
     return files.filter((_, k) => k % n === i - 1);
 }
 
@@ -139,13 +139,13 @@ function parseArgs(argv) {
         const a = argv[i];
         if (a === '--strict') opt.strict = true;
         else if (a === '--list') opt.list = true;
-        else if (a === '--jobs') { opt.jobs = Number(argv[++i]); if (!(Number.isInteger(opt.jobs) && opt.jobs >= 1)) throw new Error('--jobs 는 1 이상의 정수로 적어요'); }
+        else if (a === '--jobs') { opt.jobs = Number(argv[++i]); if (!(Number.isInteger(opt.jobs) && opt.jobs >= 1)) throw new Error('--jobs 는 1 이상의 정수로 적기'); }
         else if (a === '--shard') opt.shard = String(argv[++i]);
         else if (a === '--only') { opt.only = String(argv[++i] || ''); new RegExp(opt.only); }
         else if (!opt.kind) opt.kind = a;
         else throw new Error('모르는 값: ' + a);
     }
-    if (opt.kind !== 'all' && !KINDS.includes(opt.kind)) throw new Error('무엇을 돌릴지 적어요: ' + KINDS.join(' | ') + ' | all');
+    if (opt.kind !== 'all' && !KINDS.includes(opt.kind)) throw new Error('무엇을 돌릴지 적기: ' + KINDS.join(' | ') + ' | all');
     return opt;
 }
 
@@ -171,7 +171,7 @@ async function main(argv) {
     }
     if (opt.list) return 0;
     // 돌린 시험이 하나도 없으면 통과가 아니라 실패 (--only 를 잘못 적었거나 묶음이 비었을 때 조용히 지나가지 않게)
-    if (!all.length) { console.log('돌릴 시험 파일이 없어요' + (opt.only ? ' (--only ' + opt.only + ')' : '')); return 1; }
+    if (!all.length) { console.log('돌릴 시험 파일이 없음' + (opt.only ? ' (--only ' + opt.only + ')' : '')); return 1; }
 
     const failed = all.filter(r => verdict(r, opt.strict) === 'fail');
     const skipped = all.filter(r => r.skipped > 0);
@@ -188,7 +188,7 @@ async function main(argv) {
     if (skipped.length) {
         console.log('건너뛴 시험' + (opt.strict ? ' (--strict 라서 실패로 침)' : '') + ':');
         skipped.forEach(r => r.skippedNames.forEach(n => console.log('  △ ' + r.file + ' — ' + n)));
-        console.log('  화면 시험은 Playwright 가, 규칙 시험은 에뮬레이터(FIRESTORE_EMULATOR_HOST)와 @firebase/rules-unit-testing·firebase 가 있어야 돌아요.');
+        console.log('  화면 시험은 Playwright 가, 규칙 시험은 에뮬레이터(FIRESTORE_EMULATOR_HOST)와 @firebase/rules-unit-testing·firebase 가 있어야 돎.');
     }
     if (failed.length) {
         console.log('실패한 시험 파일 ' + failed.length + '개:');

@@ -198,9 +198,9 @@
 
     async function connectPicoEnv(cb) {
         var nav = root && root.navigator;
-        if (!nav || !nav.bluetooth) throw new Error('이 브라우저는 Web Bluetooth 를 지원하지 않습니다. 크롬·엣지를 쓰세요.');
-        if (!root.PicoBLE || !root.EnvironmentProtocol) throw new Error('Pico 센서 연결 도구(pico-ble.js)를 불러오지 못했습니다.');
-        cb.onStatus && cb.onStatus('PicoEnv 센서를 고르세요…');
+        if (!nav || !nav.bluetooth) throw new Error('이 브라우저는 Web Bluetooth 를 지원하지 않음. 크롬·엣지를 쓰기.');
+        if (!root.PicoBLE || !root.EnvironmentProtocol) throw new Error('Pico 센서 연결 도구(pico-ble.js)를 불러오지 못함.');
+        cb.onStatus && cb.onStatus('PicoEnv 센서를 고르기…');
         var device = await nav.bluetooth.requestDevice({
             filters: [{ namePrefix: 'PicoEnv-' }],
             optionalServices: [PICO_SERVICE]
@@ -259,13 +259,13 @@
     async function connectDecodedProfile(profile, cb) {
         var nav = root && root.navigator;
         var B = getDecode();
-        if (!nav || !nav.bluetooth) throw new Error('이 브라우저는 Web Bluetooth 를 지원하지 않습니다. 크롬·엣지를 쓰세요.');
-        if (!B) throw new Error('BLE 해석 도구(ble-decode.js)를 불러오지 못했습니다.');
+        if (!nav || !nav.bluetooth) throw new Error('이 브라우저는 Web Bluetooth 를 지원하지 않음. 크롬·엣지를 쓰기.');
+        if (!B) throw new Error('BLE 해석 도구(ble-decode.js)를 불러오지 못함.');
         var chRule = profile.characteristics && profile.characteristics[0];
         var field = chRule && chRule.fields && (
             chRule.fields.find(function (f) { return /온도|temp|°c/i.test((f.name || '') + ' ' + (f.unit || '')); }) || chRule.fields[0]
         );
-        if (!chRule || !field) throw new Error('이 센서 도구에 읽을 필드가 없습니다.');
+        if (!chRule || !field) throw new Error('이 센서 도구에 읽을 필드가 없음.');
 
         var optSet = new Set(STD_OPTIONAL);
         (profile.characteristics || []).forEach(function (c) { if (c.service) optSet.add(c.service); });
@@ -273,7 +273,7 @@
         if (profile.rateCommand && profile.rateCommand.service) optSet.add(profile.rateCommand.service);
         if (profile.pollCommand && profile.pollCommand.service) optSet.add(profile.pollCommand.service);
 
-        cb.onStatus && cb.onStatus('"' + profile.name + '" 센서를 고르세요…');
+        cb.onStatus && cb.onStatus('"' + profile.name + '" 센서를 고르기…');
         var device = await nav.bluetooth.requestDevice({
             acceptAllDevices: true,
             optionalServices: Array.from(optSet)
@@ -282,7 +282,7 @@
         var dataChar = await findCharacteristic(server, chRule.service, chRule.characteristic);
         if (!dataChar) {
             try { device.gatt.disconnect(); } catch (e) {}
-            throw new Error('선택한 기기에서 특성(' + B.shortUuid(chRule.characteristic) + ')을 찾지 못했습니다.');
+            throw new Error('선택한 기기에서 특성(' + B.shortUuid(chRule.characteristic) + ')을 찾지 못함.');
         }
 
         var closed = false, pollTimer = null, cmdPollTimer = null;
@@ -334,7 +334,7 @@
                 for (var i = 0; i < profile.initCommands.length; i++) {
                     var ic = profile.initCommands[i];
                     var wChar = await findCharacteristic(server, ic.service, ic.characteristic);
-                    if (!wChar) throw new Error('시작 명령 특성(' + B.shortUuid(ic.characteristic) + ')을 찾지 못했습니다.');
+                    if (!wChar) throw new Error('시작 명령 특성(' + B.shortUuid(ic.characteristic) + ')을 찾지 못함.');
                     await writeChunked(wChar, B.encodeCommand(ic.payload, ic.mode));
                     if (ic.delayMs > 0) await new Promise(function (r) { setTimeout(r, ic.delayMs); });
                 }
@@ -392,7 +392,7 @@
             var sc = document.createElement('script');
             sc.src = '../vendor/godirect/godirect.min.umd.js';
             sc.onload = function () { if (root.godirect) resolve(root.godirect); else { godirectPromise = null; reject(new Error('Vernier 도구 초기화 실패')); } };
-            sc.onerror = function () { godirectPromise = null; reject(new Error('Vernier 도구를 불러오지 못했습니다.')); };
+            sc.onerror = function () { godirectPromise = null; reject(new Error('Vernier 도구를 불러오지 못함.')); };
             document.head.appendChild(sc);
         });
         return godirectPromise;
@@ -400,8 +400,8 @@
 
     async function connectAutoTemp(cb) {
         var nav = root && root.navigator;
-        if (!nav || !nav.bluetooth) throw new Error('이 브라우저는 Web Bluetooth 를 지원하지 않습니다. 크롬·엣지를 쓰세요.');
-        cb.onStatus && cb.onStatus('Vernier 또는 표준 BLE 온도 센서를 고르세요…');
+        if (!nav || !nav.bluetooth) throw new Error('이 브라우저는 Web Bluetooth 를 지원하지 않음. 크롬·엣지를 쓰기.');
+        cb.onStatus && cb.onStatus('Vernier 또는 표준 BLE 온도 센서를 고르기…');
         var device = await nav.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: STD_OPTIONAL });
         var server = await device.gatt.connect();
         var hasVernier = false;
@@ -412,7 +412,7 @@
             gdev.enableDefaultSensors();
             var enabled = gdev.sensors.filter(function (s) { return s.enabled; });
             var tempS = enabled.find(function (s) { return /temp/i.test(s.name); }) || gdev.sensors.find(function (s) { return /temp/i.test(s.name); }) || enabled[0] || gdev.sensors[0];
-            if (!tempS) { try { gdev.close(); } catch (e) {} throw new Error('Vernier 온도 채널을 찾지 못했습니다.'); }
+            if (!tempS) { try { gdev.close(); } catch (e) {} throw new Error('Vernier 온도 채널을 찾지 못함.'); }
             gdev.sensors.forEach(function (s) { s.setEnabled(s === tempS); });
             var onVal = function (s) { if (typeof s.value === 'number' && isFinite(s.value)) cb.onValue && cb.onValue(s.value); };
             var closed = false;
@@ -448,7 +448,7 @@
         }
         if (!char) {
             try { device.gatt.disconnect(); } catch (e) {}
-            throw new Error('표준 온도 서비스를 찾지 못했습니다. 블루투스 센서 해석 도구에서 규칙을 만들어 등록해 보세요.');
+            throw new Error('표준 온도 서비스를 찾지 못함. 블루투스 센서 해석 도구에서 규칙을 만들어 등록해 보기.');
         }
         var closed2 = false, pollTimer2 = null;
         var onCh = function (ev) { var v = parser(ev.target.value); if (isFinite(v)) cb.onValue && cb.onValue(v); };
@@ -479,7 +479,7 @@
     // 사이언스큐브: js/sciencecube.js 의 연결을 이 목록의 핸들 모양({ deviceName, channelLabel, disconnect })으로 감싼다
     function connectScienceCube(option, cb) {
         var SC = root && root.ScienceCubeSensor;
-        if (!SC) return Promise.reject(new Error('사이언스큐브 연결 코드를 불러오지 못했습니다. 페이지를 새로고침하세요.'));
+        if (!SC) return Promise.reject(new Error('사이언스큐브 연결 코드를 불러오지 못함. 페이지를 새로고침하기.'));
         var reason = SC.unsupportedReason();
         if (reason) return Promise.reject(new Error(reason));
         var kind = SC.KINDS[option.mode || 'sc-temp'];
@@ -507,25 +507,25 @@
                 },
                 onState: function (connected) {
                     if (connected) return;
-                    if (!settled) { conn.destroy(); done(reject, new Error((lastStatus || '연결하지 못했습니다.').replace(/^⚠ /, ''))); }
+                    if (!settled) { conn.destroy(); done(reject, new Error((lastStatus || '연결하지 못함.').replace(/^⚠ /, ''))); }
                     else if (!byUser) cb.onDisconnect && cb.onDisconnect('연결 끊김');
                 }
             });
             conn.connect().then(function () {
                 // 장치를 고르지 않았을 때 등: 연결도 끊김도 없이 끝남
-                if (!settled && !conn.isConnected()) { conn.destroy(); done(reject, new Error((lastStatus || '연결하지 못했습니다.').replace(/^⚠ /, ''))); }
+                if (!settled && !conn.isConnected()) { conn.destroy(); done(reject, new Error((lastStatus || '연결하지 못함.').replace(/^⚠ /, ''))); }
             });
         });
     }
 
     async function connectTempSensor(option, cb) {
         cb = cb || {};
-        if (!option) throw new Error('연결할 센서를 먼저 선택하세요.');
+        if (!option) throw new Error('연결할 센서를 먼저 선택하기.');
         if (option.kind === 'pico-env') return connectPicoEnv(cb);
         if (option.kind === 'decoder' && option.decoder) return connectDecodedProfile(option.decoder, cb);
         if (option.kind === 'auto-temp') return connectAutoTemp(cb);
         if (option.kind === 'sciencecube') return connectScienceCube(option, cb);
-        throw new Error('지원하지 않는 센서 형식입니다.');
+        throw new Error('지원하지 않는 센서 형식임.');
     }
 
     return {

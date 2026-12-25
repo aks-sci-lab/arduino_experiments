@@ -182,7 +182,7 @@ test('블루투스 해석 도구: 탐색 → 기록 → 참값 도우미 → 규
         await page.click('#bxTabs [data-tab="save"]');
         await page.fill('#sensorName', '가짜 온도 센서');
         await page.click('#btnSaveRule');
-        assert.match(await page.textContent('#ruleMsg'), /저장했어요/);
+        assert.match(await page.textContent('#ruleMsg'), /저장함/);
         assert.match(await page.textContent('#savedRules'), /가짜 온도 센서/);
         const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#btnRuleFile')]);
         const dec = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
@@ -207,7 +207,7 @@ test('블루투스 해석 도구: 탐색 → 기록 → 참값 도우미 → 규
         await page.click('#bxTabs [data-tab="save"]');
         await page.click('#saveTabs [data-tab="logfile"]');
         await page.setInputFiles('#logFileIn', logPath);
-        await page.waitForFunction(() => /불러왔어요/.test(document.getElementById('logMsg').textContent));
+        await page.waitForFunction(() => /불러옴/.test(document.getElementById('logMsg').textContent));
         await page.click('#bxTabs [data-tab="rules"]');
         await page.click('#ruleTabs [data-tab="fields"]');
         await page.waitForFunction(() => /온도 = \d+\.\d+ °C/.test(document.getElementById('latestDecoded').textContent));
@@ -230,7 +230,7 @@ test('블루투스 해석 도구: Web Bluetooth 가 없으면 안내', { skip: !
         await page.route(/^https:\/\/cdn\.jsdelivr\.net\//, r => r.abort());
         await page.addInitScript(() => { Object.defineProperty(navigator, 'bluetooth', { value: undefined }); });
         await page.goto('http://localhost:' + server.address().port + '/projects/ble-explorer.html');
-        assert.match(await page.textContent('#support'), /지원하지 않아요|Bluefy|https/);
+        assert.match(await page.textContent('#support'), /지원하지 않음|Bluefy|https/);
     } finally {
         await browser.close();
         server.close();

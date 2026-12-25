@@ -31,13 +31,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     btnCloudSubmit.addEventListener('click', async () => {
         if (!auth || !currentUser) {
-            alert('실험 데이터를 제출하려면 메인 페이지(index.html)에서 구글 로그인이 필요합니다.');
+            alert('실험 데이터를 제출하려면 메인 페이지(index.html)에서 구글 로그인이 필요함.');
             return;
         }
         const api = window.__phoneAccel;
         const samples = api ? api.getSamples() : [];
         if (!samples || samples.length === 0) {
-            alert('제출할 측정 데이터가 없습니다. 먼저 실험을 진행하세요.');
+            alert('제출할 측정 데이터가 없음. 먼저 실험을 진행하기.');
             return;
         }
 
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 stargazingSample: []
             };
             await db.collection('experiments').add(doc);
-            alert('✅ Cloud DB에 성공적으로 제출되었습니다!');
+            alert('✅ Cloud DB에 성공적으로 제출됨!');
         } catch (e) {
             alert('❌ 제출 실패: ' + e.message);
         } finally {

@@ -174,14 +174,14 @@
         opts = opts || {};
         var kind = opts.kind === 'acc' ? 'acc' : 'gyro';
         var res = { kind: kind, warnings: [], periods: [], crossings: [], used: [] };
-        if (!samples || samples.length < 10) { res.error = '데이터가 너무 적습니다. 측정을 더 길게 하세요.'; return res; }
+        if (!samples || samples.length < 10) { res.error = '데이터가 너무 적음. 측정을 더 길게 하기.'; return res; }
         var axis = opts.axis && opts.axis !== 'auto' ? opts.axis : pickAxis(samples, kind === 'acc' ? ACC_AXES : GYRO_AXES);
         res.axis = axis; res.axisLabel = AXIS_LABEL[axis] || axis;
         var tAll = samples.map(function (s) { return (s.t - samples[0].t) / 1000; });
         var skip = Math.max(0, num(opts.skip, 0));
         var start = 0; while (start < tAll.length && tAll[start] < skip) start++;
         var times = tAll.slice(start), raw = column(samples, axis).slice(start);
-        if (times.length < 10) { res.error = '건너뛴 시간이 너무 깁니다.'; return res; }
+        if (times.length < 10) { res.error = '건너뛴 시간이 너무 긺.'; return res; }
         var dts = [];
         for (var j = 1; j < times.length; j++) dts.push(times[j] - times[j - 1]);
         res.rate = 1 / mean(dts);
@@ -203,15 +203,15 @@
         var step = kind === 'acc' ? 2 : 1;
         var full = [];
         for (var i = 0; i + step < cr.length; i += step) full.push({ t0: cr[i], t1: cr[i + step], T: cr[i + step] - cr[i] });
-        if (!full.length) { res.error = '진동이 감지되지 않았습니다. 진자가 충분히 흔들렸는지, 고른 축이 맞는지 확인하세요.'; return res; }
+        if (!full.length) { res.error = '진동이 감지되지 않음. 진자가 충분히 흔들렸는지, 고른 축이 맞는지 확인하기.'; return res; }
         // 손으로 놓는 순간 등 튀는 값 빼기: 중앙값에서 25% 넘게 벗어난 주기
         var md = median(full.map(function (p) { return p.T; }));
         var good = full.filter(function (p) { return Math.abs(p.T - md) <= 0.25 * md; });
         var dropped = full.length - good.length;
-        if (dropped) res.warnings.push('중앙값과 25% 넘게 다른 주기 ' + dropped + '개는 계산에서 뺐습니다.');
+        if (dropped) res.warnings.push('중앙값과 25% 넘게 다른 주기 ' + dropped + '개는 계산에서 뺌.');
         var n = Math.round(num(opts.nPeriods, 10));
         var use = n > 0 ? good.slice(0, n) : good;
-        if (n > 0 && good.length < n) res.warnings.push('주기가 ' + good.length + '개만 찾아졌습니다 (정한 수: ' + n + '개). 더 오래 측정하세요.');
+        if (n > 0 && good.length < n) res.warnings.push('주기가 ' + good.length + '개만 찾아짐 (정한 수: ' + n + '개). 더 오래 측정하기.');
         res.periods = use.map(function (p, k) { return { index: k + 1, t0: p.t0, t1: p.t1, T: p.T }; });
         res.crossings = [];
         use.forEach(function (p) {
@@ -229,12 +229,12 @@
         res.Tsem = Ts.length > 1 ? res.Tstd / Math.sqrt(Ts.length) : 0;
         res.freq = 1 / res.T;
         if (fDom && Math.abs(fDom * res.T / step - 1) > 0.1) {
-            res.warnings.push('0 통과로 구한 주기와 FFT 로 본 진동이 서로 맞지 않습니다. 잡음이 많을 수 있으니 회전 속도로 계산하거나 "잡음 줄이기"를 크게 해 보세요.');
+            res.warnings.push('0 통과로 구한 주기와 FFT 로 본 진동이 서로 맞지 않음. 잡음이 많을 수 있으니 회전 속도로 계산하거나 "잡음 줄이기"를 크게 해 보기.');
         }
-        if (res.rate < 20) res.warnings.push('1초에 ' + res.rate.toFixed(0) + '번만 기록되었습니다. 다른 앱을 닫고 다시 측정해 보세요.');
+        if (res.rate < 20) res.warnings.push('1초에 ' + res.rate.toFixed(0) + '번만 기록됨. 다른 앱을 닫고 다시 측정해 보기.');
         if (kind === 'acc') {
             var a = rms(y);
-            if (a < 0.03) res.warnings.push('가속도 변화가 아주 작습니다(' + a.toFixed(3) + ' m/s²). 회전 속도로 계산하는 편이 정확합니다.');
+            if (a < 0.03) res.warnings.push('가속도 변화가 아주 작음(' + a.toFixed(3) + ' m/s²). 회전 속도로 계산하는 편이 정확함.');
         }
         if (opts.fft) {
             var f = dominantFrequency(times, y);
@@ -310,7 +310,7 @@
     /* 중력 방향 축과 부호, 흔들림 정도를 본다.
        안드로이드 크롬은 세운 폰의 가속도 y 가 약 +9.8, 아이폰 사파리는 약 −9.8 로 부호가 반대일 수 있다. */
     function calibrate(samples) {
-        if (!samples || samples.length < 5) return { ok: false, error: '센서 값이 들어오지 않았습니다.' };
+        if (!samples || samples.length < 5) return { ok: false, error: '센서 값이 들어오지 않음.' };
         var g = {}, sd = {}, gy = {};
         ACC_AXES.forEach(function (k) { var c = column(samples, k); g[k] = mean(c); sd[k] = std(c); });
         GYRO_AXES.forEach(function (k) { gy[k] = mean(column(samples, k)); });
@@ -322,8 +322,8 @@
             ok: true, gravity: g, magnitude: mag, axis: axis, sign: g[axis] >= 0 ? 1 : -1,
             shake: shake, gyroBias: gy, still: shake < 0.3, n: samples.length, warnings: []
         };
-        if (!(mag > 7 && mag < 12.5)) res.warnings.push('중력 크기가 ' + mag.toFixed(2) + ' m/s² 로 9.8 과 많이 다릅니다. 이 기기는 중력을 포함한 가속도를 주지 않을 수 있습니다.');
-        if (!res.still) res.warnings.push('보정하는 동안 폰이 움직였습니다. 가만히 매단 채로 다시 시작해 보세요.');
+        if (!(mag > 7 && mag < 12.5)) res.warnings.push('중력 크기가 ' + mag.toFixed(2) + ' m/s² 로 9.8 과 많이 다름. 이 기기는 중력을 포함한 가속도를 주지 않을 수 있음.');
+        if (!res.still) res.warnings.push('보정하는 동안 폰이 움직임. 가만히 매단 채로 다시 시작해 보기.');
         return res;
     }
 

@@ -77,7 +77,7 @@ test('📱 폰 연결: 노트북(1280) QR → 폰(Pixel 7) 저장 → 노트북 
   await check(P, 'P(Pixel7) 회차 3개');
   await P.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/phone-runs.png' : '/dev/null' }).catch(() => {});
   await P.click('#cs-rsend');
-  await P.waitForFunction(() => /보냈|못했/.test(document.getElementById('cs-pmsg').textContent));
+  await P.waitForFunction(() => /보냄|못함/.test(document.getElementById('cs-pmsg').textContent));
   console.log('P sent:', await P.textContent('#cs-pmsg'), '| states:', await P.locator('.cs-rst').allTextContents());
   assert.deepEqual(await P.locator('.cs-rst').allTextContents(), ['✅ 보냄', '보내기 전', '✅ 보냄']);
   await L.waitForFunction(() => document.getElementById('got').textContent.includes('run3'), null, { timeout: 15000 });
@@ -109,12 +109,12 @@ test('📱 폰 연결: 노트북(1280) QR → 폰(Pixel 7) 저장 → 노트북 
   await P.route('**/exec**', r => r.abort());
   await P.click('#save');
   await P.click('#cs-rsend');
-  await P.waitForFunction(() => /못했/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 40000 });
+  await P.waitForFunction(() => /못함/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 40000 });
   assert.equal(await P.locator('.cs-run input[type=checkbox][data-id=run4]').isChecked(), true);
   assert.match(await P.textContent('#cs-rsend'), /1개/);
   await P.unroute('**/exec**');
   await P.click('#cs-rsend');
-  await P.waitForFunction(() => /보냈어요/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 20000 });
+  await P.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 20000 });
   assert.equal(await P.locator('.cs-run input[type=checkbox][data-id=run4]').isChecked(), false);
   console.log('P retry ok:', await P.locator('.cs-rst').allTextContents());
   // ---- 2) 수업 있음 ----
@@ -137,7 +137,7 @@ test('📱 폰 연결: 노트북(1280) QR → 폰(Pixel 7) 저장 → 노트북 
   assert.equal(await P2.locator('#cs-rsend').count(), 0);   // 바로 보내기 방식이면 회차 고르기 없음
   console.log('P2 me:', (await P2.textContent('#cs-cme')).replace(/\s+/g, ' '), '| pick hidden', await P2.isHidden('#cs-cpick'), '| change hidden', await P2.isHidden('#cs-cchange'));
   await P2.click('#save');
-  await P2.waitForFunction(() => /보냈|못했/.test(document.getElementById('cs-pmsg').textContent));
+  await P2.waitForFunction(() => /보냄|못함/.test(document.getElementById('cs-pmsg').textContent));
   await L2.waitForFunction(() => document.getElementById('got').textContent.includes('📱 폰'), null, { timeout: 15000 });
   console.log('L2 got phone data ✓');
   await check(P2, 'P2(Pixel7)');
@@ -150,7 +150,7 @@ test('📱 폰 연결: 노트북(1280) QR → 폰(Pixel 7) 저장 → 노트북 
   // 실패 시 다시 보내기
   await P2.route('**/exec**', r => r.abort());
   await P2.click('#save');
-  await P2.waitForFunction(() => /못했/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 40000 });
+  await P2.waitForFunction(() => /못함/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 40000 });
   assert.equal(await P2.isVisible('#cs-presend'), true);
   console.log('P2 fail:', (await P2.textContent('#cs-pmsg')).slice(0, 80), '| resend shown', await P2.isVisible('#cs-presend'));
   assert.deepEqual(errors, []);

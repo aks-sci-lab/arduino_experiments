@@ -55,7 +55,7 @@ test('로켓: 설명 중에 들어온 팀은 설명이 닫혀도 · 새로고침
         await lessonOn(F);
         await F.fill('#ev-name', '늦은 가족'); await F.click('#ev-start');
         await go(F, 'wait');
-        assert.match(await F.textContent('.ev-screen'), /앞 화면을 봐요[\s\S]*늦은 가족/);
+        assert.match(await F.textContent('.ev-screen'), /앞 화면 보기[\s\S]*늦은 가족/);
         assert.equal(await F.evaluate(() => window.__filmRocket.state().lastReal), 'think-intro', '설명 중에 들어와도 하던 곳은 첫 화면');
 
         // ② 설명 중에 새로고침 → 이름 화면이 아니라 다시 대기 화면

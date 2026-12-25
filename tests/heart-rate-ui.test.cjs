@@ -88,7 +88,7 @@ test('심박수 한 화면: 노출 고정됨 / 잠금 확인 실패 → 노출 �
     async function measure(pg, dur) {
         console.log('  측정 시작', dur + '초');
         await pg.click('#cam');
-        await pg.waitForFunction(() => /좋아요/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
+        await pg.waitForFunction(() => /좋음/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
         await pg.selectOption('#dur', String(dur));
         const n0 = await pg.evaluate(() => window.__heartRate.state().runs.length);
         await pg.click('#start');
@@ -130,9 +130,9 @@ test('심박수 한 화면: 노출 고정됨 / 잠금 확인 실패 → 노출 �
     if (process.env.SHOT_DIR) fs.writeFileSync(process.env.SHOT_DIR + '/run-b.json', JSON.stringify(b));
     console.log('B 출렁임:', b.res.bpm, b.res.level, b.lock, b.why, '|', b.res.modeText, '|', b.res.exposure && b.res.exposure.text);
     assert.equal(b.lock, 'unlocked');
-    assert.match(b.why, /계속 바뀜|맞출 수 없어/);   // 밝기가 출렁여 맞추기에서 먼저 걸리거나, 값이 계속 바뀜으로 걸림
+    assert.match(b.why, /계속 바뀜|맞출 수 없/);   // 밝기가 출렁여 맞추기에서 먼저 걸리거나, 값이 계속 바뀜으로 걸림
     assert.equal(b.res.mode, 'corrected');
-    assert.match(await B.textContent('#msg'), /노출 보정 뒤 — 실시간 그래프\(빨강 · 보정 전\)와 달라요/);
+    assert.match(await B.textContent('#msg'), /노출 보정 뒤 — 실시간 그래프\(빨강 · 보정 전\)와 다름/);
     assert.ok(Math.abs(b.res.bpm - 67) <= 4, '보정 뒤 67 ≈ ' + b.res.bpm);
     assert.match(await B.textContent('#v-lock'), /고정 안 됨/);
     assert.match(await B.textContent('#v-locktext'), /노출 보정/);
@@ -171,7 +171,7 @@ test('심박수 한 화면: 노출 고정됨 / 잠금 확인 실패 → 노출 �
     // ---- E. 잠그면 어두워지는 폰 → 밝기 맞추기 ----
     const E = await page(devices['Pixel 7'], 'E', fakeCamera(75, 'stale'));
     await E.click('#cam');
-    await E.waitForFunction(() => /좋아요/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
+    await E.waitForFunction(() => /좋음/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
     await E.selectOption('#dur', '15');
     await E.click('#start');
     await E.waitForFunction(() => window.__heartRate.state().runs.length > 0, null, { timeout: 40000 });
@@ -190,7 +190,7 @@ test('심박수 한 화면: 노출 고정됨 / 잠금 확인 실패 → 노출 �
     // ---- G. ISO 27 로 알려 주는 폰 ----
     const G = await page(devices['Pixel 7'], 'G', fakeCamera(78, 'iso27'));
     await G.click('#cam');
-    await G.waitForFunction(() => /좋아요/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
+    await G.waitForFunction(() => /좋음/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
     await G.selectOption('#dur', '15');
     await G.click('#start');
     await G.waitForFunction(() => window.__heartRate.state().runs.length > 0, null, { timeout: 40000 });
@@ -205,16 +205,16 @@ test('심박수 한 화면: 노출 고정됨 / 잠금 확인 실패 → 노출 �
     // ---- F. 다시 밝힐 수 없는 폰 → 자동 노출 + 보정 ----
     const F = await page(devices['Pixel 7'], 'F', fakeCamera(75, 'capped'));
     await F.click('#cam');
-    await F.waitForFunction(() => /좋아요/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
+    await F.waitForFunction(() => /좋음/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
     await F.selectOption('#dur', '15');
     await F.click('#start');
     await F.waitForFunction(() => window.__heartRate.state().runs.length > 0, null, { timeout: 40000 });
     const fr = (await F.evaluate(() => window.__heartRate.state().runs)).pop();
     console.log('F 맞추기 실패:', fr.lock, fr.why, fr.res.bpm, fr.res.mode, fr.res.alt && fr.res.alt.chosen);
-    assert.equal(fr.lock, 'unlocked'); assert.match(fr.why, /맞출 수 없어/);
+    assert.equal(fr.lock, 'unlocked'); assert.match(fr.why, /맞출 수 없/);
     assert.ok(fr.lockLog.steps.some(x => /자동 노출로 되돌림/.test(x.what)));
     assert.ok(Math.abs(fr.res.bpm - 75) <= 4, '75 ≈ ' + fr.res.bpm);
-    assert.match(await F.textContent('#v-locktext'), /맞출 수 없어/);
+    assert.match(await F.textContent('#v-locktext'), /맞출 수 없/);
     // '노출 잠금 끄기' 를 고르면 잠그지 않음
     await F.check('#nolock');
     await F.click('#start');
@@ -227,7 +227,7 @@ test('심박수 한 화면: 노출 고정됨 / 잠금 확인 실패 → 노출 �
     // ---- D. 어두운 곳 ----
     const D = await page(devices['Pixel 7'], 'D', fakeCamera(72, 'lock', 0.15));
     await D.click('#cam');
-    await D.waitForFunction(() => /어두워요/.test(document.getElementById('status').textContent), null, { timeout: 10000 });
+    await D.waitForFunction(() => /어두움/.test(document.getElementById('status').textContent), null, { timeout: 10000 });
     console.log('D 측정 전:', await D.textContent('#status'));
     await D.selectOption('#dur', '15');
     await D.click('#start');
@@ -241,11 +241,11 @@ test('심박수 한 화면: 노출 고정됨 / 잠금 확인 실패 → 노출 �
     assert.equal(d.res.light.level, 'dim');
     assert.notEqual(d.res.level, 'good');
     assert.ok(Math.abs(d.res.bpm - 72) <= 4, '72 ≈ ' + d.res.bpm);
-    assert.match(await D.textContent('#msg'), /어두워요/);
+    assert.match(await D.textContent('#msg'), /어두움/);
     assert.match(await D.textContent('#runs'), /🌙 어두움/);
     const [dl2] = await Promise.all([D.waitForEvent('download'), D.click(`[data-csv="${d.id}"]`)]);
     const csv2 = fs.readFileSync(await dl2.path(), 'utf8');
-    assert.match(csv2, /# 밝기 판정: 🌙 어두워요/);
+    assert.match(csv2, /# 밝기 판정: 🌙 어두움/);
     assert.match(csv2.trim().split('\n').pop(), /,1,dim$/);
     await layout(D, 'D Pixel 7');
 

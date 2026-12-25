@@ -330,7 +330,7 @@ test('블록 실험 수업: 회차 저장 → 저절로 보냄 → 같은 조 �
         await join(A, 1);
         await A.waitForSelector('#cs-share', { state: 'attached' });
         await A.evaluate(() => window.app.classLab.saveRun({ title: '1회', conditions: {}, values: { a: 1.5 } }));
-        await A.waitForFunction(() => /보냈습니다/.test(document.getElementById('cs-status').textContent));
+        await A.waitForFunction(() => /보냄/.test(document.getElementById('cs-status').textContent));
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '수업 375px 가로 스크롤');
 
         const B = await open(url);

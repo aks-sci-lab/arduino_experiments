@@ -81,7 +81,7 @@
     function renderMyList() {
         var ul = $('lmMyList');
         if (!st.projects.length) {
-            ul.innerHTML = '<li class="note">아직 이 컴퓨터에 저장된 실험이 없어요. 위 [➕ 빈 실험 새로 만들기]나 아래 공식 실험을 가져와 시작해 보세요.</li>';
+            ul.innerHTML = '<li class="note">아직 이 컴퓨터에 저장된 실험이 없음. 위 [➕ 빈 실험 새로 만들기]나 아래 공식 실험을 가져와 시작해 보기.</li>';
             return;
         }
         ul.innerHTML = st.projects.map(function (p) {
@@ -110,21 +110,21 @@
                 if (st.cur && st.cur.id === target.id) st.cur = null;
                 return refreshMyList();
             }).then(function () {
-                notice('실험을 지웠어요', { undo: function () { Store.save(removed).then(refreshMyList); } });
+                notice('실험을 지움', { undo: function () { Store.save(removed).then(refreshMyList); } });
             });
         }
     });
 
     $('lmNew').addEventListener('click', function () {
         var spec = M.defaultSpec({ id: 'lab-' + Date.now().toString(36).slice(-4), title: '새 과학 실험' });
-        spec.menus[0].blocks.push({ k: 'b-intro', type: 'intro', heading: '👀 먼저 보기', ask: '무엇이 달라질까요?' });
+        spec.menus[0].blocks.push({ k: 'b-intro', type: 'intro', heading: '👀 먼저 보기', ask: '무엇이 달라질까?' });
         spec.menus[4].blocks.push({ k: 'b-ti', type: 'tableInput', heading: '📝 측정값 기록' }, { k: 'b-runs', type: 'runs', heading: '🗂️ 저장한 회차' });
         spec.menus[5].blocks.push({ k: 'b-chart', type: 'chart', heading: '📈 실험 그래프', fit: 'linear' }, { k: 'b-stats', type: 'repeatStats', heading: '📊 반복 오차 판정' });
         spec.menus[6].blocks.push({ k: 'b-report', type: 'report' });
         var proj = Store.makeProject(spec);
         Store.save(proj).then(refreshMyList).then(function () {
             selectProject(proj, 'blocks');
-            notice('새 실험을 만들었어요');
+            notice('새 실험을 만듦');
         });
     });
 
@@ -138,7 +138,7 @@
             if (!r.ok) { notice(r.error, { kind: 'warn' }); return; }
             Store.save(r.project).then(refreshMyList).then(function () {
                 selectProject(r.project, 'blocks');
-                notice('백업 파일을 불러왔어요');
+                notice('백업 파일을 불러옴');
             });
         });
     });
@@ -152,13 +152,13 @@
                 return st.officials;
             })
             .catch(function () {
-                $('lmOfficialList').innerHTML = '<li class="note">공식 실험 목록을 불러오지 못했어요.</li>';
+                $('lmOfficialList').innerHTML = '<li class="note">공식 실험 목록을 불러오지 못함.</li>';
                 return [];
             });
     }
     function renderOfficials() {
         var ul = $('lmOfficialList');
-        if (!st.officials.length) { ul.innerHTML = '<li class="note">등록된 공식 블록 실험이 아직 없어요.</li>'; return; }
+        if (!st.officials.length) { ul.innerHTML = '<li class="note">등록된 공식 블록 실험이 아직 없음.</li>'; return; }
         ul.innerHTML = st.officials.map(function (o) {
             return '<li class="lm-item"><div class="lm-item-main"><b>' + esc((o.icon || '🧪') + ' ' + o.title) + ' <span class="lm-badge">v' + esc(o.version) + '</span></b>' +
                 '<small>' + esc(o.summary || o.notes || '') + '</small></div>' +
@@ -178,10 +178,10 @@
                 var proj = Store.makeProject(spec, { fromOfficial: true });
                 return Store.save(proj).then(refreshMyList).then(function () {
                     selectProject(proj, 'blocks');
-                    notice('공식 실험을 내 PC 로 가져왔어요');
+                    notice('공식 실험을 내 PC 로 가져옴');
                 });
             })
-            .catch(function (e) { notice('가져오지 못했어요: ' + e.message, { kind: 'warn' }); })
+            .catch(function (e) { notice('가져오지 못함: ' + e.message, { kind: 'warn' }); })
             .then(function () { btn.disabled = false; });
     });
 
@@ -192,7 +192,7 @@
     }
     function renderBlocksPane() {
         if (!st.cur) {
-            $('lmMenuList').innerHTML = '<li class="note">먼저 [📂 내 실험]에서 실험을 만들거나 열어 주세요.</li>';
+            $('lmMenuList').innerHTML = '<li class="note">먼저 [📂 내 실험]에서 실험을 만들거나 열기.</li>';
             $('lmBlockList').innerHTML = '';
             return;
         }
@@ -213,7 +213,7 @@
         $('lmBlocksTitle').textContent = m ? ((m.no || '') + '. ' + m.label + ' — 블록 목록') : '블록 목록';
         var bl = $('lmBlockList');
         if (!m || !(m.blocks || []).length) {
-            bl.innerHTML = '<li class="note">이 메뉴에 블록이 없어요. 위 [➕ 블록 넣기]로 필요한 블록을 끼워 보세요.</li>';
+            bl.innerHTML = '<li class="note">이 메뉴에 블록이 없음. 위 [➕ 블록 넣기]로 필요한 블록을 끼워 보기.</li>';
             if (st.dragCtl) { st.dragCtl.destroy(); st.dragCtl = null; }
             return;
         }
@@ -234,7 +234,7 @@
                     var arr = m.blocks, moved = arr.splice(e.oldIndex, 1)[0];
                     arr.splice(e.index, 0, moved);
                     saveCur();
-                    if (!e.undo) notice('블록 순서를 바꿨어요', { undo: e.revert });
+                    if (!e.undo) notice('블록 순서를 바꿈', { undo: e.revert });
                 }
             });
         }
@@ -257,12 +257,12 @@
         var k = type.slice(0, 4) + '-' + Math.random().toString(36).slice(2, 6);
         var kind = M.BLOCK_KINDS[type];
         var b = { k: k, type: type, heading: kind.icon + ' ' + kind.name };
-        if (type === 'intro') { b.body = ''; b.ask = '무엇이 어떻게 변할까요?'; b.goals = []; }
+        if (type === 'intro') { b.body = ''; b.ask = '무엇이 어떻게 변할까?'; b.goals = []; }
         else if (type === 'theory') { b.cards = [{ tab: '핵심 개념', title: '이론 정리', body: '', formula: '' }]; }
         else if (type === 'list') { b.items = ['항목 1', '항목 2']; b.checkable = false; }
         else if (type === 'stopwatch') { b.startLabel = '측정 시작'; b.stages = [{ key: 't', label: '측정 끝', btn: '⏹ 멈춤 · 저장' }]; }
         else if (type === 'chart') { b.fit = 'linear'; }
-        else if (type === 'custom') { b.html = '<p>AI 로 자유롭게 마감할 칸이에요.</p><button id="go">측정값 예시 저장</button>'; b.code = 'root.querySelector("#go").onclick=function(){app.classLab.saveRun({title:"자유 칸",values:{value:10}});};'; }
+        else if (type === 'custom') { b.html = '<p>AI 로 자유롭게 마감할 칸임.</p><button id="go">측정값 예시 저장</button>'; b.code = 'root.querySelector("#go").onclick=function(){app.classLab.saveRun({title:"자유 칸",values:{value:10}});};'; }
         return b;
     }
 
@@ -273,12 +273,12 @@
             var info = M.BLOCK_KINDS[k];
             return { label: info.icon + ' ' + info.name + ' (' + info.group + ')', detail: info.desc, value: k };
         });
-        Kit.pick('어떤 블록을 넣을까요?', items).then(function (type) {
+        Kit.pick('어떤 블록을 넣을까?', items).then(function (type) {
             if (!type) return;
             m.blocks = m.blocks || [];
             m.blocks.push(defaultBlock(type));
             saveCur(); renderBlocksPane();
-            notice(M.BLOCK_KINDS[type].name + ' 블록을 넣었어요');
+            notice(M.BLOCK_KINDS[type].name + ' 블록을 넣음');
         });
     });
 
@@ -304,7 +304,7 @@
             var ht = body.querySelector('[data-ef="html"]'); if (ht) b.html = ht.value;
             var cd = body.querySelector('[data-ef="code"]'); if (cd) b.code = cd.value;
             saveCur(); renderBlocksPane();
-            notice('블록 내용을 저장했어요');
+            notice('블록 내용을 저장함');
         });
     }
 
@@ -317,7 +317,7 @@
             var idx = Number(dl.dataset.bdel);
             var removed = m.blocks.splice(idx, 1)[0];
             saveCur(); renderBlocksPane();
-            notice('블록을 뺐어요', { undo: function () { m.blocks.splice(idx, 0, removed); saveCur(); renderBlocksPane(); } });
+            notice('블록을 뺌', { undo: function () { m.blocks.splice(idx, 0, removed); saveCur(); renderBlocksPane(); } });
         }
     });
 
@@ -361,9 +361,9 @@
     }
 
     $('lmAiRun').addEventListener('click', function () {
-        if (!st.cur) { notice('먼저 실험을 열어 주세요', { kind: 'warn' }); return; }
+        if (!st.cur) { notice('먼저 실험을 열기', { kind: 'warn' }); return; }
         var reqTxt = $('lmAiPrompt').value.trim();
-        if (!reqTxt) { notice('AI 에게 부탁할 내용을 써 주세요', { kind: 'warn' }); return; }
+        if (!reqTxt) { notice('AI 에게 부탁할 내용을 쓰기', { kind: 'warn' }); return; }
         var out = $('lmAiStatus'), btn = $('lmAiRun');
         btn.disabled = true; out.hidden = false; out.className = 'lm-status'; out.textContent = '⏳ AI 가 블록 설계도를 마감하고 5중 검사하는 중…';
         AI.finishWithAI({ spec: st.cur.spec, request: reqTxt, decisions: st.cur.decisions, callAI: callTeacherAI }).then(function (r) {
@@ -390,7 +390,7 @@
         if (!st.mergeCtx) { box.innerHTML = ''; return; }
         var conflicts = st.mergeCtx.plan.conflicts;
         if (!conflicts.length) {
-            box.innerHTML = '<p class="note">겹치는 블록이 없어요! [✅ 병합 결과 적용하기]를 누르면 새 판이 바로 반영돼요.</p>';
+            box.innerHTML = '<p class="note">겹치는 블록이 없음! [✅ 병합 결과 적용하기]를 누르면 새 판이 바로 반영됨.</p>';
             $('lmApplyMerge').hidden = false;
             return;
         }
@@ -417,22 +417,22 @@
     $('lmCheckUpdate').addEventListener('click', function () {
         if (!st.cur || !st.cur.spec.upstream || !st.cur.baseSpec) {
             $('lmMergeStatus').hidden = false; $('lmMergeStatus').className = 'lm-status';
-            $('lmMergeStatus').textContent = '공식 실험에서 가져온 프로젝트에서만 업데이트 병합을 쓸 수 있어요.';
+            $('lmMergeStatus').textContent = '공식 실험에서 가져온 프로젝트에서만 업데이트 병합을 쓸 수 있음.';
             return;
         }
         var up = st.cur.spec.upstream, msg = $('lmMergeStatus');
         msg.hidden = false; msg.className = 'lm-status'; msg.textContent = '⏳ 공식 실험 새 판을 확인하는 중…';
         loadManifest().then(function (list) {
             var entry = list.filter(function (x) { return x.id === up.expId; })[0];
-            if (!entry) { msg.textContent = '공식 목록에서 이 실험을 찾지 못했어요.'; return; }
+            if (!entry) { msg.textContent = '공식 목록에서 이 실험을 찾지 못함.'; return; }
             if (entry.version === up.baseVersion) {
                 msg.className = 'lm-status ok';
-                msg.textContent = '✅ 이미 최신 판 (v' + entry.version + ') 이에요.';
+                msg.textContent = '✅ 이미 최신 판 (v' + entry.version + ') 임.';
                 $('lmConflictList').innerHTML = ''; $('lmApplyMerge').hidden = true;
                 return;
             }
             return fetch('../' + entry.file, { cache: 'no-store' }).then(function (r) {
-                if (!r.ok) throw new Error('새 판 파일을 받지 못했어요 (' + r.status + ')');
+                if (!r.ok) throw new Error('새 판 파일을 받지 못함 (' + r.status + ')');
                 return r.json();
             }).then(function (nextSpec) {
                 var plan = M.classifyMerge(st.cur.baseSpec, st.cur.spec, nextSpec);
@@ -469,7 +469,7 @@
     $('lmApplyMerge').addEventListener('click', function () {
         if (!st.cur || !st.mergeCtx) return;
         var res = M.applyAutoMerge(st.cur.baseSpec, st.cur.spec, st.mergeCtx.nextSpec, st.mergeCtx.resolutions);
-        if (res.unresolved.length) { notice('아직 결정하지 않은 충돌 블록이 있어요', { kind: 'warn' }); return; }
+        if (res.unresolved.length) { notice('아직 결정하지 않은 충돌 블록이 있음', { kind: 'warn' }); return; }
         var check = AI.checkSpec(res.spec);
         if (!check.ok) { $('lmMergeStatus').className = 'lm-status err'; $('lmMergeStatus').textContent = '검사 실패: ' + check.errors.join(' / '); return; }
         Store.addSnapshot(st.cur, 'v' + st.mergeCtx.nextSpec.version + ' 병합 전');
@@ -478,14 +478,14 @@
         st.mergeCtx = null;
         $('lmApplyMerge').hidden = true; $('lmConflictList').innerHTML = '';
         $('lmMergeStatus').className = 'lm-status ok';
-        $('lmMergeStatus').textContent = '✅ 새 판 병합을 마쳤어요 (언제든 아래 스냅샷에서 되돌릴 수 있어요).';
+        $('lmMergeStatus').textContent = '✅ 새 판 병합을 마침 (언제든 아래 스냅샷에서 되돌릴 수 있음).';
         saveCur(); renderBlocksPane(); renderSnaps();
     });
 
     function renderSnaps() {
         var ul = $('lmSnapList');
         if (!st.cur || !(st.cur.snapshots || []).length) {
-            ul.innerHTML = '<li class="note">AI 마감이나 병합을 하면 여기에 되돌리기 지점이 자동으로 쌓여요.</li>';
+            ul.innerHTML = '<li class="note">AI 마감이나 병합을 하면 여기에 되돌리기 지점이 자동으로 쌓임.</li>';
             return;
         }
         ul.innerHTML = st.cur.snapshots.map(function (sn, i) {
@@ -501,7 +501,7 @@
             st.mergeCtx = null;
             $('lmConflictList').innerHTML = ''; $('lmApplyMerge').hidden = true;
             saveCur(); renderBlocksPane(); renderSnaps();
-            notice('선택한 시점으로 되돌렸어요');
+            notice('선택한 시점으로 되돌림');
         }
     });
 
@@ -517,7 +517,7 @@
         return s;
     }
     function renderPreviewPane() {
-        if (!st.cur) { $('lmCheckOut').textContent = '먼저 실험을 열어 주세요.'; return; }
+        if (!st.cur) { $('lmCheckOut').textContent = '먼저 실험을 열기.'; return; }
         var chk = AI.checkSpec(st.cur.spec);
         var out = $('lmCheckOut');
         out.className = 'lm-status ' + (chk.ok ? 'ok' : 'err');
@@ -539,14 +539,14 @@
     $('lmExportHtml').addEventListener('click', function () {
         if (!st.cur) return;
         var chk = AI.checkSpec(st.cur.spec);
-        if (!chk.ok) { notice('점검 오류를 먼저 고쳐 주세요: ' + chk.errors[0], { kind: 'warn' }); return; }
+        if (!chk.ok) { notice('점검 오류를 먼저 고치기: ' + chk.errors[0], { kind: 'warn' }); return; }
         downloadFile((st.cur.spec.id || 'my-lab') + '.html', Shell.exportHtml(st.cur.spec), 'text/html;charset=utf-8');
-        notice('단일 HTML 을 내려받았어요');
+        notice('단일 HTML 을 내려받음');
     });
     $('lmExportJson').addEventListener('click', function () {
         if (!st.cur) return;
         downloadFile((st.cur.spec.id || 'my-lab') + '-backup.json', Store.exportBackup(st.cur), 'application/json;charset=utf-8');
-        notice('프로젝트 백업을 내려받았어요');
+        notice('프로젝트 백업을 내려받음');
     });
     if ($('lmOpenFull')) {
         $('lmOpenFull').addEventListener('click', function () {
@@ -567,11 +567,11 @@
         $('lmStartClass').addEventListener('click', function () {
             if (!st.cur) return;
             var chk = AI.checkSpec(st.cur.spec);
-            if (!chk.ok) { notice('점검 오류를 먼저 고쳐 주세요: ' + chk.errors[0], { kind: 'warn' }); return; }
+            if (!chk.ok) { notice('점검 오류를 먼저 고치기: ' + chk.errors[0], { kind: 'warn' }); return; }
             var rawUrl = $('lmDeployUrl') ? String($('lmDeployUrl').value || '').trim() : '';
             var cleanUrl = rawUrl ? cleanDeployUrl(rawUrl) : '';
             if (rawUrl && !cleanUrl) {
-                if ($('lmClassNote')) $('lmClassNote').textContent = '⚠️ https:// 로 시작하는 올바른 주소를 넣어 주세요 (공식 실험이면 비워 두세요).';
+                if ($('lmClassNote')) $('lmClassNote').textContent = '⚠️ https:// 로 시작하는 올바른 주소를 넣기 (공식 실험이면 비워 두기).';
                 return;
             }
             st.cur.spec.deployUrl = cleanUrl;

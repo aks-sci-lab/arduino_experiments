@@ -114,9 +114,9 @@
     // 'A5 01 ff', 'a501ff', '0xA5,0x01' 모두 받음. 잘못되면 오류
     function parseHex(text) {
         const s = String(text || '').replace(/0x/gi, '').replace(/[\s,:;-]+/g, '');
-        if (!s) throw new Error('16진수를 넣어 주세요 (예: 01 A0 FF).');
-        if (!/^[0-9a-fA-F]+$/.test(s)) throw new Error('0~9, A~F 만 쓸 수 있어요.');
-        if (s.length % 2) throw new Error('16진수 글자 수가 홀수예요. 한 바이트는 두 글자입니다 (예: 0A).');
+        if (!s) throw new Error('16진수를 넣기 (예: 01 A0 FF).');
+        if (!/^[0-9a-fA-F]+$/.test(s)) throw new Error('0~9, A~F 만 쓸 수 있음.');
+        if (s.length % 2) throw new Error('16진수 글자 수가 홀수임. 한 바이트는 두 글자임 (예: 0A).');
         const out = new Uint8Array(s.length / 2);
         for (let i = 0; i < out.length; i++) out[i] = parseInt(s.substr(i * 2, 2), 16);
         return out;
@@ -125,7 +125,7 @@
     function encodeCommand(text, mode) {
         if (mode === 'ascii') {
             const raw = String(text === undefined || text === null ? '' : text);
-            if (!raw) throw new Error('보낼 글자를 넣어 주세요 (예: START\\r\\n).');
+            if (!raw) throw new Error('보낼 글자를 넣기 (예: START\\r\\n).');
             const unescaped = raw.replace(/\\([rnt0\\])/g, (_, ch) => ({ r: '\r', n: '\n', t: '\t', '0': '\0', '\\': '\\' }[ch]));
             return new TextEncoder().encode(unescaped);
         }
@@ -288,10 +288,10 @@
     function findCandidates(samples, opts) {
         opts = opts || {};
         const list = (samples || []).filter(s => s && Number.isFinite(Number(s.truth)) && toBytes(s.bytes).length);
-        if (list.length < 3) return { ok: false, reason: '참값을 3번 이상 찍어 주세요 (서로 다른 값으로).', candidates: [] };
+        if (list.length < 3) return { ok: false, reason: '참값을 3번 이상 찍기 (서로 다른 값으로).', candidates: [] };
         const ys = list.map(s => Number(s.truth));
         if (Math.max.apply(null, ys) === Math.min.apply(null, ys)) {
-            return { ok: false, reason: '참값이 모두 같아요. 값이 달라질 때(데우기·식히기 등) 찍어 주세요.', candidates: [] };
+            return { ok: false, reason: '참값이 모두 같음. 값이 달라질 때(데우기·식히기 등) 찍기.', candidates: [] };
         }
         const minLen = Math.min.apply(null, list.map(s => toBytes(s.bytes).length));
         const formats = opts.formats ? FORMATS.filter(f => opts.formats.includes(f.id)) : FORMATS;
@@ -628,17 +628,17 @@
     const SCHEMA = 'sensor-lab-ble-decoder';
     function validateDecoder(obj) {
         const errors = [];
-        if (!obj || typeof obj !== 'object') return { ok: false, errors: ['JSON 모양이 아니에요.'] };
-        if (obj.schema !== SCHEMA) errors.push('해석 규칙 파일이 아니에요 (schema 가 ' + SCHEMA + ' 여야 함).');
-        if (!Array.isArray(obj.characteristics)) errors.push('characteristics 목록이 없어요.');
+        if (!obj || typeof obj !== 'object') return { ok: false, errors: ['JSON 모양이 아님.'] };
+        if (obj.schema !== SCHEMA) errors.push('해석 규칙 파일이 아님 (schema 가 ' + SCHEMA + ' 여야 함).');
+        if (!Array.isArray(obj.characteristics)) errors.push('characteristics 목록이 없음.');
         const chars = [];
         (obj.characteristics || []).forEach((c, i) => {
             const service = normUuid(c && c.service), characteristic = normUuid(c && c.characteristic);
-            if (!characteristic) { errors.push((i + 1) + '번째 특성 UUID 가 잘못됐어요.'); return; }
+            if (!characteristic) { errors.push((i + 1) + '번째 특성 UUID 가 잘못됨.'); return; }
             let preprocess = null;
             if (c && c.preprocess !== undefined && c.preprocess !== null) {
                 if (typeof c.preprocess !== 'object' || !PREPROCESS_TYPES.includes(c.preprocess.type)) {
-                    errors.push((i + 1) + '번째 특성의 포장 풀기(preprocess) 형식이 잘못됐어요.');
+                    errors.push((i + 1) + '번째 특성의 포장 풀기(preprocess) 형식이 잘못됨.');
                     return;
                 }
                 const np = normalizePreprocess(c.preprocess);
@@ -646,12 +646,12 @@
             }
             const fields = [];
             (Array.isArray(c.fields) ? c.fields : []).forEach((f, j) => {
-                if (!f || !FORMAT_BY_ID[f.format]) { errors.push((i + 1) + '번째 특성 ' + (j + 1) + '번째 필드 형식이 잘못됐어요.'); return; }
+                if (!f || !FORMAT_BY_ID[f.format]) { errors.push((i + 1) + '번째 특성 ' + (j + 1) + '번째 필드 형식이 잘못됨.'); return; }
                 const offset = Number(f.offset);
-                if (!Number.isInteger(offset) || offset < 0 || offset > 511) { errors.push((i + 1) + '번째 특성 ' + (j + 1) + '번째 필드 시작 위치가 잘못됐어요.'); return; }
+                if (!Number.isInteger(offset) || offset < 0 || offset > 511) { errors.push((i + 1) + '번째 특성 ' + (j + 1) + '번째 필드 시작 위치가 잘못됨.'); return; }
                 const scale = f.scale === undefined || f.scale === '' ? 1 : Number(f.scale);
                 const add = f.add === undefined || f.add === '' ? 0 : Number(f.add);
-                if (!Number.isFinite(scale) || !Number.isFinite(add)) { errors.push((i + 1) + '번째 특성 ' + (j + 1) + '번째 필드 배율·더할 값이 숫자가 아니에요.'); return; }
+                if (!Number.isFinite(scale) || !Number.isFinite(add)) { errors.push((i + 1) + '번째 특성 ' + (j + 1) + '번째 필드 배율·더할 값이 숫자가 아님.'); return; }
                 const cleanField = {
                     name: String(f.name || ('값' + (j + 1))).slice(0, 40), offset, format: f.format, scale, add,
                     unit: String(f.unit || '').slice(0, 20), mask: f.mask === undefined || f.mask === null ? '' : String(f.mask).slice(0, 20)
@@ -659,7 +659,7 @@
                 if (f.match && typeof f.match === 'object') {
                     const mo = Number(f.match.offset), mv = Number(f.match.value);
                     if (!Number.isInteger(mo) || mo < 0 || mo > 511 || !Number.isInteger(mv) || mv < 0 || mv > 255) {
-                        errors.push((i + 1) + '번째 특성 ' + (j + 1) + '번째 필드의 조건(match)이 잘못됐어요.');
+                        errors.push((i + 1) + '번째 특성 ' + (j + 1) + '번째 필드의 조건(match)이 잘못됨.');
                         return;
                     }
                     cleanField.match = { offset: mo, value: mv };
@@ -672,10 +672,10 @@
         });
         const initCommands = [];
         if (obj.initCommands !== undefined) {
-            if (!Array.isArray(obj.initCommands)) errors.push('initCommands 는 목록이어야 해요.');
+            if (!Array.isArray(obj.initCommands)) errors.push('initCommands 는 목록이어야 함.');
             else obj.initCommands.slice(0, 20).forEach((cmd, i) => {
                 const characteristic = normUuid(cmd && cmd.characteristic);
-                if (!characteristic) { errors.push((i + 1) + '번째 시작 명령의 특성 UUID 가 잘못됐어요.'); return; }
+                if (!characteristic) { errors.push((i + 1) + '번째 시작 명령의 특성 UUID 가 잘못됨.'); return; }
                 const service = normUuid(cmd && cmd.service) || '';
                 const mode = cmd && cmd.mode === 'ascii' ? 'ascii' : 'hex';
                 const payload = String(cmd && cmd.payload !== undefined ? cmd.payload : '').slice(0, 200);
@@ -688,7 +688,7 @@
         if (obj.rateCommand !== undefined && obj.rateCommand !== null) {
             const rc = obj.rateCommand;
             if (typeof rc !== 'object' || Array.isArray(rc)) {
-                errors.push('rateCommand 모양이 잘못됐어요.');
+                errors.push('rateCommand 모양이 잘못됨.');
             } else {
                 const characteristic = normUuid(rc.characteristic);
                 const service = normUuid(rc.service) || '';
@@ -699,7 +699,7 @@
                     Object.keys(rc.map).slice(0, 20).forEach(k => {
                         const ms = parseInt(k, 10);
                         if (!Number.isInteger(ms) || ms < 10 || ms > 3600000) {
-                            errors.push('rateCommand.map 의 간격(' + k + 'ms)이 잘못됐어요.');
+                            errors.push('rateCommand.map 의 간격(' + k + 'ms)이 잘못됨.');
                             return;
                         }
                         const pay = String(rc.map[k] || '').slice(0, 200);
@@ -707,9 +707,9 @@
                     });
                 }
                 if (!characteristic) {
-                    errors.push('rateCommand 의 특성 UUID 가 잘못됐어요.');
+                    errors.push('rateCommand 의 특성 UUID 가 잘못됨.');
                 } else if (!template && !Object.keys(map).length) {
-                    errors.push('rateCommand 에 template 또는 map 이 필요해요.');
+                    errors.push('rateCommand 에 template 또는 map 이 필요함.');
                 } else {
                     if (template) {
                         try { buildRateCommand({ service, characteristic, mode, template }, 1000); } catch (e) { errors.push('rateCommand.template: ' + e.message); }
@@ -724,14 +724,14 @@
         if (obj.pollCommand !== undefined && obj.pollCommand !== null) {
             const pc = obj.pollCommand;
             if (typeof pc !== 'object' || Array.isArray(pc)) {
-                errors.push('pollCommand 모양이 잘못됐어요.');
+                errors.push('pollCommand 모양이 잘못됨.');
             } else {
                 const characteristic = normUuid(pc.characteristic);
                 const service = normUuid(pc.service) || '';
                 const mode = pc.mode === 'hex' ? 'hex' : 'ascii';
                 const payload = String(pc.payload !== undefined ? pc.payload : '').slice(0, 200);
                 const onlyFasterThanMs = Math.max(0, Math.min(60000, Math.round(Number(pc.onlyFasterThanMs) || 0)));
-                if (!characteristic) errors.push('pollCommand 의 특성 UUID 가 잘못됐어요.');
+                if (!characteristic) errors.push('pollCommand 의 특성 UUID 가 잘못됨.');
                 else {
                     try {
                         encodeCommand(payload, mode);
@@ -812,7 +812,7 @@
     }
     function recordsFromJson(text) {
         const obj = JSON.parse(text);
-        if (!obj || obj.schema !== 'sensor-lab-ble-log' || !Array.isArray(obj.records)) throw new Error('기록 파일(sensor-lab-ble-log)이 아니에요.');
+        if (!obj || obj.schema !== 'sensor-lab-ble-log' || !Array.isArray(obj.records)) throw new Error('기록 파일(sensor-lab-ble-log)이 아님.');
         return {
             meta: obj.meta || {},
             records: obj.records.map(r => ({ t: Number(r.t) || 0, at: String(r.at || ''), char: normUuid(r.char) || String(r.char || ''), bytes: r.hex ? parseHex(r.hex) : new Uint8Array(0) }))

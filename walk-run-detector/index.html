@@ -41,11 +41,11 @@
         <button id="btn-stop" disabled>■ 정지</button>
         <button id="btn-reset">↺ 초기화</button>
       </div>
-      <p id="status" class="muted">대기 중 — 스마트폰을 손에 쥐거나 팔에 고정한 뒤 측정을 시작하세요.</p>
+      <p id="status" class="muted">대기 중 — 스마트폰을 손에 쥐거나 팔에 고정한 뒤 측정을 시작하기.</p>
 
       <div class="verdict" id="verdict" data-state="idle">
         <div class="verdict-label" id="verdict-label">—</div>
-        <div class="verdict-reason" id="verdict-reason">측정을 시작하면 최근 4초 데이터를 학습된 모델로 판정합니다.</div>
+        <div class="verdict-reason" id="verdict-reason">측정을 시작하면 최근 4초 데이터를 학습된 모델로 판정함.</div>
       </div>
       <div id="prob-bars" class="prob-bars"></div>
 
@@ -89,7 +89,7 @@
       </div>
 
       <div class="subpanel" data-group="data" data-sub="rec">
-        <p class="muted">라벨(동작)을 고르고 휴대폰을 든 채로 그 동작을 하세요. 사람·속도·휴대폰 위치를 바꿔 여러 번 기록할수록 모델이 좋아집니다.</p>
+        <p class="muted">라벨(동작)을 고르고 휴대폰을 든 채로 그 동작을 하기. 사람·속도·휴대폰 위치를 바꿔 여러 번 기록할수록 모델이 좋아짐.</p>
         <div id="rec-warning" class="notice warn" hidden></div>
         <div class="form-grid">
           <label class="field">라벨 <select id="rec-label"></select></label>
@@ -106,7 +106,7 @@
           <button id="btn-rec-cancel" disabled>취소</button>
         </div>
         <div id="rec-progress" class="progress" hidden><div id="rec-bar"></div></div>
-        <p id="rec-status" class="muted">버튼을 누르면 3초 카운트다운 뒤 기록이 시작됩니다. 시작 전에 휴대폰을 몸에 고정하세요.</p>
+        <p id="rec-status" class="muted">버튼을 누르면 3초 카운트다운 뒤 기록이 시작됨. 시작 전에 휴대폰을 몸에 고정하기.</p>
         <canvas id="rec-chart" height="160" aria-label="기록 중인 가속도 그래프"></canvas>
         <div id="rec-result" class="ai-box" hidden>
           <div id="rec-result-text"></div>
@@ -128,24 +128,24 @@
         </div>
         <p id="data-status" class="muted"></p>
         <div class="table-wrap"><table id="data-table" class="data-table"></table></div>
-        <p class="muted">☆ 평가용: 교사가 지정한 기록은 학습에서 빠지고 조별 모델 비교에만 쓰입니다.</p>
+        <p class="muted">☆ 평가용: 교사가 지정한 기록은 학습에서 빠지고 조별 모델 비교에만 쓰임.</p>
       </div>
 
       <div class="subpanel" data-group="data" data-sub="labels" hidden>
-        <p class="muted">걷기·뛰기 말고도 동작을 추가해 보세요 (예: 계단 오르기, 제자리 뛰기, 천천히 걷기). 라벨이 3개 이상이면 모델이 여러 동작을 구별합니다. 최대 6개.</p>
+        <p class="muted">걷기·뛰기 말고도 동작을 추가해 보기 (예: 계단 오르기, 제자리 뛰기, 천천히 걷기). 라벨이 3개 이상이면 모델이 여러 동작을 구별함. 최대 6개.</p>
         <div class="ask">
           <input id="label-new" type="text" maxlength="10" placeholder="새 라벨 이름 (10자 이하)">
           <button id="btn-label-add">추가</button>
         </div>
         <p id="label-status" class="muted"></p>
         <div class="table-wrap"><table id="label-table" class="data-table"></table></div>
-        <p class="muted">추가한 라벨에는 시뮬레이션 데이터가 없습니다. 센서로 직접 기록하세요. 라벨마다 기록이 2개 이상 있어야 학습할 수 있습니다.</p>
+        <p class="muted">추가한 라벨에는 시뮬레이션 데이터가 없음. 센서로 직접 기록하기. 라벨마다 기록이 2개 이상 있어야 학습할 수 있음.</p>
       </div>
     </section>
 
     <!-- ===== 탐색 ===== -->
     <section class="card" id="panel-explore" role="tabpanel" aria-labelledby="tab-explore" hidden>
-      <p class="muted"><b>두 동작을 구별하려면 어떤 데이터가 필요할까?</b> 모은 데이터를 특징별로 살펴보고, 가장 잘 구별하는 특징을 찾아보세요. 이 결과를 보고 🧠 학습 탭에서 쓸 특징을 직접 고를 수 있습니다.</p>
+      <p class="muted"><b>두 동작을 구별하려면 어떤 데이터가 필요할까?</b> 모은 데이터를 특징별로 살펴보고, 가장 잘 구별하는 특징을 찾아보기. 이 결과를 보고 🧠 학습 탭에서 쓸 특징을 직접 고를 수 있음.</p>
       <div class="form-grid two">
         <label class="field">라벨 A <select id="ex-a"></select></label>
         <label class="field">라벨 B <select id="ex-b"></select></label>
@@ -156,7 +156,7 @@
         <button role="tab" data-sub="scatter" aria-selected="false">⬤ 2차원 산점도</button>
       </div>
       <div class="subpanel" data-group="explore" data-sub="rank">
-        <p class="muted">"정확도" = 그 특징 하나에 기준선 한 줄만 그어 맞힌 비율 (50%는 찍기). 줄을 누르면 아래에 분포가 나옵니다.</p>
+        <p class="muted">"정확도" = 그 특징 하나에 기준선 한 줄만 그어 맞힌 비율 (50%는 찍기). 줄을 누르면 아래에 분포가 나옴.</p>
         <div class="table-wrap"><table id="ex-table" class="data-table"></table></div>
         <h4 id="ex-hist-title">분포</h4>
         <canvas id="ex-hist" height="180" aria-label="특징 분포 히스토그램"></canvas>
@@ -170,7 +170,7 @@
         </div>
         <canvas id="scatter" height="280" aria-label="특징 산점도"></canvas>
         <div id="scatter-legend" class="legend"></div>
-        <p class="muted">★ = 📱 판정 탭에서 방금 판정한 구간. 점들이 라벨별로 뭉쳐 갈라질수록 구별하기 쉬운 특징 조합입니다.</p>
+        <p class="muted">★ = 📱 판정 탭에서 방금 판정한 구간. 점들이 라벨별로 뭉쳐 갈라질수록 구별하기 쉬운 특징 조합임.</p>
       </div>
     </section>
 
@@ -183,7 +183,7 @@
       </div>
 
       <div class="subpanel" data-group="train" data-sub="setup">
-        <p class="muted">기록을 4초 구간(2초씩 이동)으로 잘라 특징을 계산하고, 라벨을 구별하도록 학습합니다. 학습은 이 브라우저 안에서 이루어집니다.</p>
+        <p class="muted">기록을 4초 구간(2초씩 이동)으로 잘라 특징을 계산하고, 라벨을 구별하도록 학습함. 학습은 이 브라우저 안에서 이루어짐.</p>
         <div id="train-summary" class="muted"></div>
         <h4>사용할 특징 <button class="small" id="btn-feat-all">모두</button> <button class="small" id="btn-feat-top">탐색 상위 3개</button></h4>
         <div id="feat-list" class="feat-list"></div>
@@ -209,28 +209,28 @@
       </div>
 
       <div class="subpanel" data-group="train" data-sub="result" hidden>
-        <p id="result-empty" class="muted">아직 학습한 결과가 없습니다. ⚙ 설정·학습에서 학습을 시작하세요.</p>
+        <p id="result-empty" class="muted">아직 학습한 결과가 없음. ⚙ 설정·학습에서 학습을 시작하기.</p>
         <div id="train-result" hidden>
           <div class="stats" id="train-metrics"></div>
-          <p class="muted">테스트 정확도는 <b>학습에 쓰지 않은 기록</b>으로 잰 값입니다. 학습 정확도만 높고 테스트 정확도가 낮으면 외워버린(과적합) 것입니다.</p>
+          <p class="muted">테스트 정확도는 <b>학습에 쓰지 않은 기록</b>으로 잰 값임. 학습 정확도만 높고 테스트 정확도가 낮으면 외워버린(과적합) 것임.</p>
           <h4>라벨별 성적 (테스트)</h4>
           <div class="table-wrap"><table id="perclass" class="data-table"></table></div>
           <h4>혼동 행렬 (테스트) — 행: 실제, 열: 예측</h4>
           <div class="table-wrap"><table id="confusion" class="data-table"></table></div>
           <div id="weights-box">
             <h4>어떤 특징을 중요하게 봤나? (표준화 가중치)</h4>
-            <p class="muted">양수(빨강)면 그 특징이 클수록 해당 라벨 쪽으로, 음수(파랑)면 반대쪽으로 판단합니다.</p>
+            <p class="muted">양수(빨강)면 그 특징이 클수록 해당 라벨 쪽으로, 음수(파랑)면 반대쪽으로 판단함.</p>
             <div class="table-wrap"><table id="weights" class="data-table"></table></div>
           </div>
         </div>
       </div>
 
       <div class="subpanel" data-group="train" data-sub="curve" hidden>
-        <p class="muted"><b>데이터가 얼마나 있어야 할까?</b> 같은 테스트 기록으로, 학습 기록을 라벨마다 1개, 2개, 3개… 늘려 가며 정확도가 어떻게 달라지는지 봅니다. (⚙ 설정의 특징·모델 종류로 계산)</p>
+        <p class="muted"><b>데이터가 얼마나 있어야 할까?</b> 같은 테스트 기록으로, 학습 기록을 라벨마다 1개, 2개, 3개… 늘려 가며 정확도가 어떻게 달라지는지 봄. (⚙ 설정의 특징·모델 종류로 계산)</p>
         <div class="btn-row"><button id="btn-curve" class="primary">📉 학습곡선 그리기</button></div>
         <p id="curve-status" class="muted"></p>
         <canvas id="curve-chart" height="220" aria-label="학습곡선"></canvas>
-        <p class="muted">선: 평균 테스트 정확도, 음영: 4번 반복했을 때의 최소~최대. 곡선이 아직 오르고 있다면 데이터를 더 모으면 좋아진다는 뜻입니다.</p>
+        <p class="muted">선: 평균 테스트 정확도, 음영: 4번 반복했을 때의 최소~최대. 곡선이 아직 오르고 있다면 데이터를 더 모으면 좋아진다는 뜻임.</p>
       </div>
     </section>
 
@@ -242,7 +242,7 @@
       </div>
 
       <div class="subpanel" data-group="compare" data-sub="publish">
-        <p class="muted">조별로 모델을 만들어 게시하면, 모든 조의 모델을 <b>같은 평가용 기록</b>으로 채점해 비교할 수 있습니다. 로그인이 필요합니다.</p>
+        <p class="muted">조별로 모델을 만들어 게시하면, 모든 조의 모델을 <b>같은 평가용 기록</b>으로 채점해 비교할 수 있음. 로그인이 필요함.</p>
         <label class="field">우리 조 이름 <input id="group-name" type="text" maxlength="12" placeholder="예) 3조"></label>
         <div id="cmp-model-line" class="model-line"></div>
         <div class="btn-row">
@@ -250,7 +250,7 @@
           <button id="btn-gm-delete">게시 취소</button>
         </div>
         <p id="gm-status" class="muted"></p>
-        <p class="muted">한 사람당 모델 하나만 게시됩니다(다시 게시하면 덮어씀). 같은 조 학생이 각자 만든 모델도 같은 조 이름으로 게시해 비교할 수 있습니다.</p>
+        <p class="muted">한 사람당 모델 하나만 게시됨(다시 게시하면 덮어씀). 같은 조 학생이 각자 만든 모델도 같은 조 이름으로 게시해 비교할 수 있음.</p>
       </div>
 
       <div class="subpanel" data-group="compare" data-sub="rank" hidden>
@@ -267,7 +267,7 @@
         <div class="btn-row"><button id="btn-compare" class="primary">🏆 모든 조 모델 불러와 채점</button></div>
         <p id="cmp-status" class="muted"></p>
         <div id="cmp-list" class="cards"></div>
-        <p class="muted">"자체 정확도"는 학생이 학습할 때 본 테스트 정확도, "평가 정확도"는 여기서 새로 채점한 값입니다. 둘의 차이가 크면 처음 보는 데이터에 약한 모델입니다.</p>
+        <p class="muted">"자체 정확도"는 학생이 학습할 때 본 테스트 정확도, "평가 정확도"는 여기서 새로 채점한 값임. 둘의 차이가 크면 처음 보는 데이터에 약한 모델임.</p>
       </div>
     </section>
 
@@ -280,7 +280,7 @@
       </div>
 
       <div class="subpanel" data-group="ai" data-sub="api">
-        <fieldset class="choice stack"><legend>어떤 API를 쓸까요?</legend>
+        <fieldset class="choice stack"><legend>어떤 API를 쓸까?</legend>
           <label><input type="radio" name="ai-source" value="teacher" checked> 🏫 교사가 제공한 API (제한됨: 하루 사용 횟수 등)</label>
           <label><input type="radio" name="ai-source" value="personal"> 👤 내 API 키 (내가 발급한 Gemini 키)</label>
         </fieldset>
@@ -296,20 +296,20 @@
             <input id="ps-model" list="ps-model-list" placeholder="예) gemini-2.5-flash" autocomplete="off">
             <datalist id="ps-model-list"></datalist>
           </label>
-          <label class="field inline"><input id="ps-remember" type="checkbox"> 이 기기(브라우저)에 키 저장 — 공용 컴퓨터에서는 체크하지 마세요</label>
+          <label class="field inline"><input id="ps-remember" type="checkbox"> 이 기기(브라우저)에 키 저장 — 공용 컴퓨터에서는 체크하지 않기</label>
           <div class="btn-row">
             <button id="btn-ps-models">모델 목록 불러오기</button>
             <button id="btn-ps-test">연결 테스트</button>
           </div>
           <p id="ps-status" class="muted"></p>
-          <div class="notice">키는 이 브라우저에서 Google 서버로만 전송되며 선생님·다른 학생에게 보이지 않습니다. 사용 요금은 키 주인에게 청구됩니다. 키는 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 발급합니다.</div>
+          <div class="notice">키는 이 브라우저에서 Google 서버로만 전송되며 선생님·다른 학생에게 보이지 않음. 사용 요금은 키 주인에게 청구됨. 키는 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 발급함.</div>
         </div>
       </div>
 
       <div class="subpanel" data-group="ai" data-sub="ask" hidden>
         <p id="ai-need" class="notice" hidden></p>
         <div id="ai-body">
-          <p class="muted">측정·학습 결과 요약을 AI에게 보내 판정 근거와 물리적 해석을 받아봅니다. 원본 데이터 전체가 아니라 통계 요약과 짧은 파형만 전송됩니다.</p>
+          <p class="muted">측정·학습 결과 요약을 AI에게 보내 판정 근거와 물리적 해석을 받아봄. 원본 데이터 전체가 아니라 통계 요약과 짧은 파형만 전송됨.</p>
           <label class="field">실험 메모 (선택)
             <input id="ai-memo" type="text" placeholder="예) 휴대폰을 오른손에 쥐고 복도에서 걷다가 뛰었음">
           </label>
@@ -320,7 +320,7 @@
           <div id="ai-train-result" class="ai-box" hidden></div>
           <h4>AI에게 질문하기</h4>
           <div class="ask">
-            <textarea id="ai-question" rows="2" placeholder="예) 뛸 때 최소 |a|가 거의 0이 되는 이유는 뭔가요?"></textarea>
+            <textarea id="ai-question" rows="2" placeholder="예) 뛸 때 최소 |a|가 거의 0이 되는 이유는 뭔가?"></textarea>
             <button id="btn-ask">질문</button>
           </div>
           <div id="ai-answer" class="ai-box" hidden></div>
@@ -328,7 +328,7 @@
       </div>
 
       <div class="subpanel" data-group="ai" data-sub="tokens" hidden>
-        <p class="muted"><b>LLM으로 동작을 분류하면 토큰이 얼마나 들까?</b> 같은 4초 구간을 Gemini에게 "무슨 동작이야?" 하고 물을 때, 입력 형식에 따라 토큰이 달라집니다. 우리가 학습시킨 모델은 같은 일을 토큰 0개로 합니다.</p>
+        <p class="muted"><b>LLM으로 동작을 분류하면 토큰이 얼마나 들까?</b> 같은 4초 구간을 Gemini에게 "무슨 동작이야?" 하고 물을 때, 입력 형식에 따라 토큰이 달라짐. 우리가 학습시킨 모델은 같은 일을 토큰 0개로 함.</p>
         <p id="tk-need" class="notice" hidden></p>
         <div class="form-grid">
           <label class="field">라벨마다 비교할 구간 수
@@ -349,54 +349,54 @@
     <!-- ===== 원리 ===== -->
     <section class="card" id="panel-theory" role="tabpanel" aria-labelledby="tab-theory" hidden>
       <details open>
-        <summary>가속도 센서는 무엇을 재나요?</summary>
-        <p>스마트폰 가속도 센서는 <b>중력을 포함한 가속도</b>를 잽니다. 가만히 놓아 두면 |a| ≈ g = 9.8 m/s²이 나오고,
-          자유낙하하면 |a| ≈ 0이 됩니다. 세 축의 크기 |a| = √(ax²+ay²+az²) 는 휴대폰을 어떻게 들었는지와 상관없이 쓸 수 있습니다.</p>
+        <summary>가속도 센서는 무엇을 재나?</summary>
+        <p>스마트폰 가속도 센서는 <b>중력을 포함한 가속도</b>를 잼. 가만히 놓아 두면 |a| ≈ g = 9.8 m/s²이 나오고,
+          자유낙하하면 |a| ≈ 0이 됨. 세 축의 크기 |a| = √(ax²+ay²+az²) 는 휴대폰을 어떻게 들었는지와 상관없이 쓸 수 있음.</p>
       </details>
       <details>
-        <summary>걷기와 뛰기는 왜 다르게 보이나요?</summary>
+        <summary>걷기와 뛰기는 왜 다르게 보이나?</summary>
         <ul>
-          <li><b>걷기</b>: 항상 한 발 이상이 땅에 닿아 있어 |a|가 g 근처에서 부드럽게 오르내립니다.</li>
-          <li><b>뛰기</b>: 두 발이 모두 떨어지는 <b>체공</b> 때문에 |a|가 0 근처까지 내려가고, 착지 때 지면이 짧은 시간에 큰 힘을 주어 큰 봉우리가 생깁니다. (F·Δt = Δp)</li>
+          <li><b>걷기</b>: 항상 한 발 이상이 땅에 닿아 있어 |a|가 g 근처에서 부드럽게 오르내림.</li>
+          <li><b>뛰기</b>: 두 발이 모두 떨어지는 <b>체공</b> 때문에 |a|가 0 근처까지 내려가고, 착지 때 지면이 짧은 시간에 큰 힘을 주어 큰 봉우리가 생김. (F·Δt = Δp)</li>
         </ul>
       </details>
       <details>
-        <summary>이 앱은 어떻게 "학습"하나요? (머신러닝)</summary>
+        <summary>이 앱은 어떻게 "학습"하나? (머신러닝)</summary>
         <ol>
-          <li><b>데이터 모으기</b>: 동작 이름(라벨)을 붙여 기록합니다.</li>
-          <li><b>특징 뽑기</b>: 4초 구간마다 평균, 표준편차 σ, 최소·최대, 케이던스 등 10개 숫자로 요약합니다.</li>
-          <li><b>탐색</b>: 어떤 특징이 두 동작을 잘 가르는지 살펴봅니다.</li>
-          <li><b>학습</b>: 정답이 있는 예시에서 "어떤 특징이 어떤 값일 때 어느 라벨이었나"를 컴퓨터가 스스로 찾습니다.</li>
-          <li><b>평가</b>: 학습에 쓰지 않은 기록으로 정확도를 잽니다. 이것이 진짜 실력입니다.</li>
-          <li><b>비교</b>: 조마다 만든 모델을 같은 평가용 기록으로 채점해 가장 잘 구별하는 모델을 찾습니다.</li>
+          <li><b>데이터 모으기</b>: 동작 이름(라벨)을 붙여 기록함.</li>
+          <li><b>특징 뽑기</b>: 4초 구간마다 평균, 표준편차 σ, 최소·최대, 케이던스 등 10개 숫자로 요약함.</li>
+          <li><b>탐색</b>: 어떤 특징이 두 동작을 잘 가르는지 살펴봄.</li>
+          <li><b>학습</b>: 정답이 있는 예시에서 "어떤 특징이 어떤 값일 때 어느 라벨이었나"를 컴퓨터가 스스로 찾음.</li>
+          <li><b>평가</b>: 학습에 쓰지 않은 기록으로 정확도를 잼. 이것이 진짜 실력임.</li>
+          <li><b>비교</b>: 조마다 만든 모델을 같은 평가용 기록으로 채점해 가장 잘 구별하는 모델을 찾음.</li>
         </ol>
       </details>
       <details>
         <summary>빅데이터와 공정한 비교</summary>
         <ul>
-          <li>데이터가 많고 다양할수록(사람·속도·휴대폰 위치) 처음 보는 상황에서도 잘 맞힙니다. 학습곡선으로 확인해 보세요.</li>
-          <li>모델 점수를 비교하려면 <b>모든 조가 같은 평가용 기록</b>으로 채점해야 하고, 그 기록은 <b>학습에 쓰면 안 됩니다</b>(시험 문제를 미리 보고 공부하면 점수가 부풀려지므로).</li>
-          <li>라벨을 틀리게 붙이면 모델이 나빠집니다. 데이터 품질이 양만큼 중요합니다.</li>
+          <li>데이터가 많고 다양할수록(사람·속도·휴대폰 위치) 처음 보는 상황에서도 잘 맞힘. 학습곡선으로 확인해 보기.</li>
+          <li>모델 점수를 비교하려면 <b>모든 조가 같은 평가용 기록</b>으로 채점해야 하고, 그 기록은 <b>학습에 쓰면 안 됨</b>(시험 문제를 미리 보고 공부하면 점수가 부풀려지므로).</li>
+          <li>라벨을 틀리게 붙이면 모델이 나빠짐. 데이터 품질이 양만큼 중요함.</li>
         </ul>
       </details>
       <details>
         <summary>토큰이란? 머신러닝 모델과 LLM의 차이</summary>
         <ul>
-          <li><b>토큰</b>은 LLM이 글을 읽고 쓰는 단위(대략 단어 조각)입니다. 입력·출력 토큰 수에 따라 시간과 비용이 정해집니다.</li>
-          <li>숫자 200개를 그대로 넣으면 토큰이 많이 들고, 특징 10개로 요약하면 훨씬 적게 듭니다. 좋은 요약(특징)은 비용도 줄입니다.</li>
-          <li>우리가 학습시킨 소형 모델은 곱셈·덧셈만 하므로 토큰이 0이고 1000분의 몇 초면 끝납니다. 대신 이 일 하나만 할 수 있습니다. LLM은 무엇이든 설명할 수 있지만 느리고 비쌉니다.</li>
+          <li><b>토큰</b>은 LLM이 글을 읽고 쓰는 단위(대략 단어 조각)임. 입력·출력 토큰 수에 따라 시간과 비용이 정해짐.</li>
+          <li>숫자 200개를 그대로 넣으면 토큰이 많이 들고, 특징 10개로 요약하면 훨씬 적게 듦. 좋은 요약(특징)은 비용도 줄임.</li>
+          <li>우리가 학습시킨 소형 모델은 곱셈·덧셈만 하므로 토큰이 0이고 1000분의 몇 초면 끝남. 대신 이 일 하나만 할 수 있음. LLM은 무엇이든 설명할 수 있지만 느리고 비쌈.</li>
         </ul>
       </details>
       <details>
         <summary>탐구 활동 아이디어</summary>
         <ol>
-          <li>특징 하나만으로 걷기/뛰기를 얼마나 맞힐 수 있나요? 가장 약한 특징과 강한 특징은?</li>
-          <li>특징을 1개, 3개, 10개로 바꿔 학습해 정확도와 모델 크기를 비교해 보세요.</li>
-          <li>기록을 2개, 10개, 40개로 늘리며 학습곡선을 그려 보세요. 데이터는 얼마나 필요한가요?</li>
-          <li>나 혼자 모은 데이터 vs 학급 전체 데이터로 학습한 모델, 평가용 기록에서 어느 쪽이 높나요?</li>
-          <li>"계단 오르기" 같은 라벨을 추가하면 걷기와 헷갈리나요? 혼동 행렬로 확인해 보세요.</li>
-          <li>일부러 라벨을 틀리게 섞으면 정확도가 얼마나 떨어지나요?</li>
-          <li>같은 구간을 LLM에게 물을 때 입력 형식별 토큰과 정확도를 비교하고, 우리 모델과 비교해 보세요.</li>
+          <li>특징 하나만으로 걷기/뛰기를 얼마나 맞힐 수 있나? 가장 약한 특징과 강한 특징은?</li>
+          <li>특징을 1개, 3개, 10개로 바꿔 학습해 정확도와 모델 크기를 비교해 보기.</li>
+          <li>기록을 2개, 10개, 40개로 늘리며 학습곡선을 그려 보기. 데이터는 얼마나 필요한가?</li>
+          <li>나 혼자 모은 데이터 vs 학급 전체 데이터로 학습한 모델, 평가용 기록에서 어느 쪽이 높나?</li>
+          <li>"계단 오르기" 같은 라벨을 추가하면 걷기와 헷갈리나? 혼동 행렬로 확인해 보기.</li>
+          <li>일부러 라벨을 틀리게 섞으면 정확도가 얼마나 떨어지나?</li>
+          <li>같은 구간을 LLM에게 물을 때 입력 형식별 토큰과 정확도를 비교하고, 우리 모델과 비교해 보기.</li>
         </ol>
       </details>
     </section>
@@ -404,7 +404,7 @@
     <!-- ===== 관리자 ===== -->
     <section class="card" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
       <h2>교사 제공 API 설정 (Gemini)</h2>
-      <p class="muted">여기에 저장한 모델과 API 키는 Firebase에 저장되며, 로그인하지 않은 사람은 읽을 수 없습니다. 학생이 "교사가 제공한 API"를 고르면 이 키를 씁니다.</p>
+      <p class="muted">여기에 저장한 모델과 API 키는 Firebase에 저장되며, 로그인하지 않은 사람은 읽을 수 없음. 학생이 "교사가 제공한 API"를 고르면 이 키를 씀.</p>
       <div class="form-grid">
         <label class="field">Gemini API 키
           <input id="adm-key" type="password" autocomplete="off" placeholder="AIza...">
@@ -434,17 +434,17 @@
       </div>
       <p id="adm-status" class="muted"></p>
       <div class="notice">
-        ⚠ 학생 사용을 허용하면 로그인한 학생의 브라우저로 키가 전달되어 개발자도구로 볼 수 있고, <b>하루 사용 횟수 제한은 앱 화면에서만 적용되는 안내용</b>입니다(강제 불가).
-        실제 상한은 Google AI Studio / Cloud 콘솔에서 이 키에 <b>웹사이트(HTTP 리퍼러) 제한</b>과 <b>사용량(할당량) 한도</b>로 꼭 설정하세요.
+        ⚠ 학생 사용을 허용하면 로그인한 학생의 브라우저로 키가 전달되어 개발자도구로 볼 수 있고, <b>하루 사용 횟수 제한은 앱 화면에서만 적용되는 안내용</b>임(강제 불가).
+        실제 상한은 Google AI Studio / Cloud 콘솔에서 이 키에 <b>웹사이트(HTTP 리퍼러) 제한</b>과 <b>사용량(할당량) 한도</b>로 꼭 설정하기.
       </div>
       <h3>평가용 기록 지정</h3>
-      <p class="muted">🧪 데이터 → 내 데이터에서 학급 데이터를 불러온 뒤, 표의 "평가용" 칸을 눌러 지정합니다. 평가용 기록은 학생 학습에서 빠지고 조별 모델 비교에만 쓰입니다. 교사가 직접 다양한 동작을 기록해 지정하는 것을 권장합니다.</p>
+      <p class="muted">🧪 데이터 → 내 데이터에서 학급 데이터를 불러온 뒤, 표의 "평가용" 칸을 눌러 지정함. 평가용 기록은 학생 학습에서 빠지고 조별 모델 비교에만 쓰임. 교사가 직접 다양한 동작을 기록해 지정하는 것을 권장함.</p>
     </section>
   </main>
 
   <div id="edit-bar" class="edit-bar" hidden>
     <div class="edit-row">
-      <span id="eb-selected" class="eb-selected">바꿀 문구나 블록을 누르세요</span>
+      <span id="eb-selected" class="eb-selected">바꿀 문구나 블록을 누르기</span>
       <span id="eb-count" class="muted"></span>
     </div>
     <div class="edit-row">
@@ -465,12 +465,12 @@
   <dialog id="edit-dialog" class="edit-dialog">
     <h3>문구 수정</h3>
     <textarea id="ed-text" rows="6"></textarea>
-    <p class="muted">굵게 <code>&lt;b&gt;글&lt;/b&gt;</code>, 기울임 <code>&lt;i&gt;글&lt;/i&gt;</code>, 줄바꿈 <code>&lt;br&gt;</code>만 쓸 수 있습니다.</p>
-    <p id="ed-warn" class="notice warn" hidden>이 문구에는 링크 등 지원하지 않는 서식이 있어 저장하면 글자만 남습니다.</p>
+    <p class="muted">굵게 <code>&lt;b&gt;글&lt;/b&gt;</code>, 기울임 <code>&lt;i&gt;글&lt;/i&gt;</code>, 줄바꿈 <code>&lt;br&gt;</code>만 쓸 수 있음.</p>
+    <p id="ed-warn" class="notice warn" hidden>이 문구에는 링크 등 지원하지 않는 서식이 있어 저장하면 글자만 남음.</p>
     <div class="btn-row"><button id="ed-ok" class="primary">적용</button><button id="ed-cancel">취소</button></div>
   </dialog>
 
-  <footer class="muted">센서 데이터는 기기 밖으로 나가지 않습니다(직접 올리기를 선택하거나 AI를 쓸 때만 전송). · HTTPS 주소에서만 센서가 동작합니다.</footer>
+  <footer class="muted">센서 데이터는 기기 밖으로 나가지 않음(직접 올리기를 선택하거나 AI를 쓸 때만 전송). · HTTPS 주소에서만 센서가 동작함.</footer>
 
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>

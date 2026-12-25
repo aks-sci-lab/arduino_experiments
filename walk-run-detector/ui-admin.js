@@ -25,7 +25,7 @@ async function act(btn, task) {
   try {
     await task();
   } catch (e) {
-    setStatus('오류: ' + (e.code === 'permission-denied' ? '권한이 없습니다. Firestore 규칙이 배포되었는지 확인하세요.' : explainError(e)));
+    setStatus('오류: ' + (e.code === 'permission-denied' ? '권한이 없음. Firestore 규칙이 배포되었는지 확인하기.' : explainError(e)));
   } finally {
     btn.disabled = false;
   }
@@ -43,17 +43,17 @@ export function initAdmin() {
 
   $('btn-adm-models').addEventListener('click', () => act($('btn-adm-models'), async () => {
     const apiKey = currentKey();
-    if (!apiKey) return setStatus('API 키를 먼저 입력하세요.');
+    if (!apiKey) return setStatus('API 키를 먼저 입력하기.');
     setStatus('모델 목록을 불러오는 중…');
     const names = await listModels(apiKey);
     $('adm-model-list').replaceChildren(...names.map(n => { const o = document.createElement('option'); o.value = n; return o; }));
-    setStatus(`사용 가능한 모델 ${names.length}개를 불러왔습니다. 모델 칸을 눌러 선택하세요.`);
+    setStatus(`사용 가능한 모델 ${names.length}개를 불러옴. 모델 칸을 눌러 선택하기.`);
   }));
 
   $('btn-adm-test').addEventListener('click', () => act($('btn-adm-test'), async () => {
     const apiKey = currentKey();
     const model = $('adm-model').value.trim();
-    if (!apiKey || !model) return setStatus('API 키와 모델을 모두 입력하세요.');
+    if (!apiKey || !model) return setStatus('API 키와 모델을 모두 입력하기.');
     setStatus('연결 테스트 중…');
     setStatus(`✔ 연결 성공 (응답: ${(await testConnection({ apiKey, model })).slice(0, 40)})`);
   }));
@@ -61,22 +61,22 @@ export function initAdmin() {
   $('btn-adm-save').addEventListener('click', () => act($('btn-adm-save'), async () => {
     const apiKey = currentKey();
     const model = $('adm-model').value.trim();
-    if (!apiKey || !model) return setStatus('API 키와 모델을 모두 입력하세요.');
+    if (!apiKey || !model) return setStatus('API 키와 모델을 모두 입력하기.');
     await saveAIConfig({
       apiKey, model, allowStudents: $('adm-allow').checked, dailyLimit: $('adm-limit').value, updatedBy: state.account.user.email,
     });
     $('adm-key').value = '';
     await reload();
-    setStatus('✔ 저장했습니다.');
+    setStatus('✔ 저장함.');
   }));
 
   $('btn-adm-clear').addEventListener('click', () => act($('btn-adm-clear'), async () => {
-    if (!confirm('저장된 API 키와 모델 설정을 삭제할까요?')) return;
+    if (!confirm('저장된 API 키와 모델 설정을 삭제할까?')) return;
     await deleteAIConfig();
     $('adm-key').value = '';
     state.account.aiState = 'unset';
     state.account.aiConfig = null;
     emit('account');
-    setStatus('삭제했습니다.');
+    setStatus('삭제함.');
   }));
 }

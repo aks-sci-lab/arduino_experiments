@@ -63,7 +63,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         await A.waitForFunction(() => !window.__filmRocket.state().dirty, null, { timeout: 10000 });
         const A2 = await ctx(devices['iPhone 13'], 'A2');   // 폰 기억을 잃음 (다른 브라우저·사생활 보호 창)
         await enter(A2, '별빛가족');
-        await A2.waitForFunction(() => /선생님께 팀 이름을 말해요/.test(document.getElementById('ev-enter-msg').textContent), null, { timeout: 10000 });
+        await A2.waitForFunction(() => /선생님께 팀 이름을 말하기/.test(document.getElementById('ev-enter-msg').textContent), null, { timeout: 10000 });
         assert.equal(await screen(A2), 'enter');
         await shot(A2, 'phone-same-name.png');
         const T = await ctx({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1.5 }, 'T', true);
@@ -73,7 +73,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #rpSum:not([hidden])');
         await T.waitForSelector('#rpCells [data-handjo="1"]', { timeout: 20000 });
         await T.click('#rpCells [data-handjo="1"]');
-        await T.waitForFunction(() => /새 폰을 기다려요/.test(document.getElementById('rpCells').textContent), null, { timeout: 10000 });
+        await T.waitForFunction(() => /새 폰을 기다리기/.test(document.getElementById('rpCells').textContent), null, { timeout: 10000 });
         assert.match(await T.textContent('#rpCare'), /별빛가족[\s\S]*🔁 새 폰 기다림/);
         assert.doesNotMatch(await T.textContent('#rpCare'), /📏/, '측정 시간이 끝나기 전에는 한 번만 잰 값을 띄우지 않음');
         await shot(T, 'teacher-handover-4k150.png');
@@ -94,7 +94,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         await A2.waitForFunction(() => /^t1-/.test(document.getElementById('ev-app').dataset.screen), null, { timeout: 10000 });
         await A2.evaluate(() => window.__filmRocket.show('t1-graph')); await go(A2, 't1-graph');
         assert.equal(await A2.locator('.ev-spread').count(), 0, '한 번 더 재라는 오차 안내 없음');
-        assert.match(await A2.textContent('.ev-pair'), /② 가 더 빨리 열렸어요/);
+        assert.match(await A2.textContent('.ev-pair'), /② 가 더 빨리 열림/);
         await shot(A2, 'phone-pair-graph.png');
         await A2.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = s.t1.trials.filter(t => t.value === 30); });   // ② 를 아직 못 잰 팀
         await lesson('t1', 4, '', []);   // 측정 장이 닫힘
@@ -127,19 +127,19 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
             await B.context().setOffline(true);
             await B.click('.ev-choice[data-k="ok"]');
             await go(B, 'sent');
-            await B.waitForFunction(() => /연결되면 보낼게요/.test(document.querySelector('.ev-wait').textContent), null, { timeout: 15000 });
+            await B.waitForFunction(() => /연결되면 보냄/.test(document.querySelector('.ev-wait').textContent), null, { timeout: 15000 });
             await shot(B, 'phone-offline-sent.png');
             assert.match(await B.textContent('#ev-change-ans'), /방금 고른 답 바꾸기/);
             await B.context().setOffline(false);
             await B.evaluate(() => window.dispatchEvent(new Event('online')));
             await B.evaluate(() => window.__filmRocket.sendNow());
-            await B.waitForFunction(() => /보냈어요/.test(document.querySelector('.ev-wait h2').textContent), null, { timeout: 15000 });
+            await B.waitForFunction(() => /보냄/.test(document.querySelector('.ev-wait h2').textContent), null, { timeout: 15000 });
         }
         // 바꾸기: 마지막에 고른 퀴즈(질량)를 다시 고름 — 점수는 한 번 고른 것으로
         await B.click('#ev-change-ans');
         await B.waitForFunction(() => /^q-(mass|action)$/.test(document.getElementById('ev-app').dataset.screen));
         const ck = (await screen(B)).slice(2);
-        assert.match(await B.textContent('.ev-late'), /다시 골라요/);
+        assert.match(await B.textContent('.ev-late'), /다시 고르기/);
         await shot(B, 'phone-change-answer.png');
         await B.click('.ev-choice[data-k="ok"]');
         await go(B, 'sent');

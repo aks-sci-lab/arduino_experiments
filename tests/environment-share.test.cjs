@@ -167,7 +167,7 @@ for (const sc of [
             assert.equal(await a.page.inputValue('#cs-group'), cls.groups[0].code);
             await a.page.evaluate(() => { document.getElementById('cs-share').open = true; });
             await a.page.click('#cs-send');
-            await a.page.waitForFunction(() => /보냈/.test(document.getElementById('cs-status').textContent));
+            await a.page.waitForFunction(() => /보냄/.test(document.getElementById('cs-status').textContent));
             const lay = await layoutOk(a.page);
             assert.ok(lay.wide, '375px 가로 스크롤');
             assert.deepEqual(lay.small, [], '44px 보다 낮은 단추');
@@ -192,7 +192,7 @@ for (const sc of [
             // 📥 은 내 기록이 아니다: B 가 보내도 A 의 회차를 다시 보내지 않는다
             await b.page.evaluate(() => { document.getElementById('cs-share').open = true; });
             await b.page.click('#cs-send');
-            await b.page.waitForFunction(() => /보낼 측정값이 없습니다/.test(document.getElementById('cs-status').textContent));
+            await b.page.waitForFunction(() => /보낼 측정값이 없음/.test(document.getElementById('cs-status').textContent));
             assert.ok((await layoutOk(b.page)).wide);
             if (SHOTS) await b.page.screenshot({ path: path.join(SHOTS, sc.exp + '-b.png'), fullPage: true });
 

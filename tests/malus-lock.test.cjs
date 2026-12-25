@@ -63,7 +63,7 @@ test('🔒 노출 고정: 색온도가 범위 밖이어도 노출은 고정, 화
             await p.waitForFunction(() => /고정/.test(document.body.innerText) && window.__applied.length > 0, null, { timeout: 10000 });
             await p.waitForTimeout(300);
             const applied = await p.evaluate(() => window.__applied);
-            const msg = await p.evaluate(() => (document.body.innerText.match(/(노출은 고정했어요|고정 적용됨|노출 고정 실패)[^\n]*/) || [''])[0]);
+            const msg = await p.evaluate(() => (document.body.innerText.match(/(노출은 고정함|고정 적용됨|노출 고정 실패)[^\n]*/) || [''])[0]);
             assert.ok(applied.some(a => a.exposureMode === 'manual' && a.exposureTime === 333 && a.iso === 400), mode + ': 노출 고정 ' + JSON.stringify(applied));
             assert.doesNotMatch(msg, /노출 고정 실패/, mode + ': ' + msg);
             if (mode === 'ctOut') {
@@ -71,7 +71,7 @@ test('🔒 노출 고정: 색온도가 범위 밖이어도 노출은 고정, 화
                 assert.ok(applied.some(a => a.whiteBalanceMode === 'manual' && a.colorTemperature === 2850), JSON.stringify(applied));
                 assert.match(msg, /고정 적용됨/);
             } else {
-                assert.match(msg, /노출은 고정했어요.*화이트밸런스/);
+                assert.match(msg, /노출은 고정함.*화이트밸런스/);
             }
             assert.ok(applied.some(a => a.focusMode === 'manual'), '초점도 따로 고정');
             assert.deepEqual(errors, []);

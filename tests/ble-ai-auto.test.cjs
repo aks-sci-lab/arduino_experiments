@@ -83,14 +83,14 @@ test('AI 프롬프트 생성 · JSON 응답 파싱 · 로컬 전수 검증 및 �
     assert.match(prompt.user, /로컬 포장 자동 감지/);
 
     // 코드블록 안 JSON 파싱 + 검증 통과
-    const aiText = '분석했습니다.\n```json\n' + JSON.stringify({
-        summary: '{{…}} 안의 Base64 12바이트 패킷이며 4~7번 바이트가 float32le 온도(°C)입니다.',
+    const aiText = '분석함.\n```json\n' + JSON.stringify({
+        summary: '{{…}} 안의 Base64 12바이트 패킷이며 4~7번 바이트가 float32le 온도(°C)임.',
         confidence: 'high',
         sensorName: 'ScienceCube 온도 센서',
         preprocess: { type: 'base64', prefix: '{{', suffix: '}}', checksum: 'sum8' },
         fields: [{ name: '온도', offset: 4, format: 'float32le', scale: 1, add: 0, unit: '°C', mask: '' }],
         initCommands: [],
-        nextStep: '찬물에서 값이 내려가는지 확인하세요.'
+        nextStep: '찬물에서 값이 내려가는지 확인하기.'
     }) + '\n```';
     const parsed = A.parseAiProposal(aiText);
     assert.ok(parsed.ok);
@@ -114,5 +114,5 @@ test('AI 프롬프트 생성 · JSON 응답 파싱 · 로컬 전수 검증 및 �
     assert.match(badV.feedbackForRetry, /규칙 형식 오류/);
 
     // JSON 이 전혀 없는 텍스트
-    assert.equal(A.parseAiProposal('그냥 일반 글입니다.').ok, false);
+    assert.equal(A.parseAiProposal('그냥 일반 글임.').ok, false);
 });

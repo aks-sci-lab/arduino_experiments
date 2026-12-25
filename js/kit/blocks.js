@@ -17,7 +17,7 @@
 //   lab.block('runs').part.set(회차들);                                    // LabKit.runs 가 돌려주는 것 그대로
 //   lab.block('graph').part.draw({ x: { label: '…' }, y: { label: '…' }, series: [ … ] });   // LabChart.draw 의 spec 그대로
 //   lab.block('means').part.set({ columns: [{ label: '조건', key: 'label', head: true }, { label: '평균 (s)', get: 줄 => 줄.mean, num: true }],
-//                                 rows: 줄들, empty: '회차를 저장하면 같은 조건끼리 묶여요.', flag: 줄 => 줄.mixed ? 'warn' : '' });
+//                                 rows: 줄들, empty: '회차를 저장하면 같은 조건끼리 묶임.', flag: 줄 => 줄.mixed ? 'warn' : '' });
 //   lab.block('control').part.set([{ state: 'ok', text: LabKit.rich('바꿀 것(조작 변인): **물의 온도**') }, { state: 'warn', text: '조건 하나만 쟀어요' }]);
 // 칸 · 줄에 넣는 글은 글자 그대로 들어간다(HTML 로 읽지 않음). 굵게 할 곳은 LabKit.rich('보통 **굵게** 보통').
 (function (root, factory) {
@@ -60,7 +60,7 @@
                 })
             };
         });
-        return { head: cols.map(function (c) { return c.label; }), cols: cols, rows: rows, empty: String(m.empty == null ? '아직 값이 없어요.' : m.empty), label: String(m.label || '') };
+        return { head: cols.map(function (c) { return c.label; }), cols: cols, rows: rows, empty: String(m.empty == null ? '아직 값이 없음.' : m.empty), label: String(m.label || '') };
     }
     // 점검 목록 → [{ state, text, note }]. ['ok', '글'] 처럼 두 칸 배열도 받음
     function checkItems(items) {
@@ -151,7 +151,7 @@
 
     // 그래프 칸 — 그리기는 공통 그래프(LabChart)가 함. 폭이 바뀌면 LabChart 가 스스로 다시 그림
     function graphPart(el, options) {
-        if (!win.LabChart || !win.LabChart.draw) throw new Error('공통 그래프(js/lab-chart.js)를 불러오지 않았어요');
+        if (!win.LabChart || !win.LabChart.draw) throw new Error('공통 그래프(js/lab-chart.js)를 불러오지 않음');
         // 그래프 위아래에 글 · 고르기 칸을 둔 카드는 그래프가 들어갈 자리를 <div data-graph-spot></div> 로 짚어 둠. 없으면 카드 맨 아래
         var box = make('div', 'kit-graph'), cv = make('canvas'), spot = el.querySelector('[data-graph-spot]');
         box.appendChild(cv); (spot || el).appendChild(box);
@@ -173,7 +173,7 @@
         K.block('compare', { kind: 'optional', side: 'wide', label: '예상과 결과 견주기', render: function (el) { el.setAttribute('data-rai-compare', secOf(el.getAttribute('data-sec'), 'design')); } });
         K.block('report', { kind: 'must', side: 'wide', label: '보고서 항목' });
         K.block('runs', { kind: 'must', side: 'wide', label: '회차 목록', render: function (el, ctx) {
-            if (!win.LabKit || !win.LabKit.runs) throw new Error('회차 목록(js/kit/runs.js)을 불러오지 않았어요');
+            if (!win.LabKit || !win.LabKit.runs) throw new Error('회차 목록(js/kit/runs.js)을 불러오지 않음');
             return win.LabKit.runs(el, ctx.options);
         } });
         K.block('graph', { kind: 'extra', side: 'side', label: '그래프 칸', render: function (el, ctx) { return graphPart(el, ctx.options); } });

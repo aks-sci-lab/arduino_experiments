@@ -66,7 +66,7 @@ test('아이폰 + 블루투스 없음: 연결 단추 → Bluefy 안내·주소 �
             await page.waitForSelector('#bleHelpBluefy:not([hidden])', { timeout: 5000 });
             const text = await page.textContent('#bleHelpBluefy');
             assert.match(text, /Bluefy – Web BLE Browser/, url);
-            assert.match(text, /보증하지 않아요/);
+            assert.match(text, /보증하지 않음/);
             assert.equal(await page.inputValue('#bleHelpBluefy .ble-help-url'), await page.evaluate(() => location.href), '지금 주소 그대로');
             const box = await page.$eval('#bleHelpBluefy .ble-help-card', el => { const r = el.getBoundingClientRect(); return { w: r.width, left: r.left }; });
             assert.ok(box.left >= 0 && box.w <= 390, '휴대폰 폭 안');
@@ -96,7 +96,7 @@ test('안드로이드·노트북 + 블루투스 없음: Bluefy 안내 안 뜸', 
             await page.click('#btnScan');
             await page.waitForTimeout(300);
             assert.equal(await page.$('#bleHelpBluefy'), null, '안내 없음');
-            assert.match(await page.textContent('#support'), /크롬·엣지|지원하지 않아요/, '기존 안내 그대로');
+            assert.match(await page.textContent('#support'), /크롬·엣지|지원하지 않음/, '기존 안내 그대로');
             await ctx.close();
         }
     } finally { await browser.close(); }

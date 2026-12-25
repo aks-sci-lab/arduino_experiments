@@ -20,18 +20,18 @@
         <button type="button" id="mode-live" aria-pressed="true"><span class="ic" aria-hidden="true">❤️</span>심박수 재기<small>한 번 재기 · 손목 비교</small></button>
         <button type="button" id="mode-breath" aria-pressed="false"><span class="ic" aria-hidden="true">🫁</span>숨 참기 탐구<small>안정 → 숨 참기 → 회복</small></button>
     </div>
-    <p class="lead">뒤 카메라를 검지로 덮으면 심장이 뛸 때마다 밝기가 아주 조금 오르내립니다. 그 맥파로 심박수를 구해요. <b>수업용 — 의료 진단에 쓰지 마세요.</b> 영상은 저장·전송하지 않습니다.</p>
+    <p class="lead">뒤 카메라를 검지로 덮으면 심장이 뛸 때마다 밝기가 아주 조금 오르내림. 그 맥파로 심박수를 구함. <b>수업용 — 의료 진단에 쓰지 않기.</b> 영상은 저장·전송하지 않음.</p>
     <div class="hr-devline"><span id="dev-switch"></span></div>
     <!-- 💻 노트북·PC: 측정 기능 없이 분석만 (폰 측정 · 노트북 분석 이원화). 태블릿·폰은 그대로 측정 -->
     <section class="br-card hr-laptop-only" id="phone-card-box">
         <h2>📱 폰으로 측정해 보내기</h2>
-        <p class="note">노트북에서는 재지 않고 <b>분석만</b> 해요. 폰으로 QR 을 찍어 폰에서 재고(한 번 재기·숨 참기), 보낼 회차를 골라 📤 보내면 여기 회차 목록에 들어와 이 노트북이 계산해요. 폰이 보낸 원본(밝기 숫자, 영상 아님)은 사이트 저장소를 거쳐 같은 조 기기만 불러와요.</p>
+        <p class="note">노트북에서는 재지 않고 <b>분석만</b> 함. 폰으로 QR 을 찍어 폰에서 재고(한 번 재기·숨 참기), 보낼 회차를 골라 📤 보내면 여기 회차 목록에 들어와 이 노트북이 계산함. 폰이 보낸 원본(밝기 숫자, 영상 아님)은 사이트 저장소를 거쳐 같은 조 기기만 불러옴.</p>
         <div id="phone-card"></div>
     </section>
 
     <!-- 연결·상태 띠 -->
     <div class="dash-bar hr-measure">
-        <span id="status" class="dash-status" role="status" aria-live="polite">📷 카메라를 켜세요</span>
+        <span id="status" class="dash-status" role="status" aria-live="polite">📷 카메라를 켜기</span>
         <div class="seg" id="facing" role="group" aria-label="쓸 카메라">
             <button type="button" data-facing="environment" aria-pressed="true">📷 뒤</button>
             <button type="button" data-facing="user" aria-pressed="false">🤳 앞</button>
@@ -43,7 +43,7 @@
         <label class="chk" id="torch-wrap" hidden><input type="checkbox" id="torch"> 플래시</label>
         <label class="chk" title="잠그면 화면이 어두워지는 폰은 끄고, 자동 노출 + 노출 보정으로 계산"><input type="checkbox" id="nolock"> 노출 잠금 끄기</label>
     </div>
-    <div id="torch-warn" class="warn" hidden>⚠️ 플래시를 켜면 폰과 손가락이 뜨거워질 수 있어요. 한 번에 60초까지만, 뜨거우면 바로 멈추세요.</div>
+    <div id="torch-warn" class="warn" hidden>⚠️ 플래시를 켜면 폰과 손가락이 뜨거워질 수 있음. 한 번에 60초까지만, 뜨거우면 바로 멈추기.</div>
     <p id="msg" class="note" role="status" aria-live="polite"></p>
 
     <div class="dash-grid hr-measure">
@@ -68,13 +68,13 @@
         <div id="br-phone-note" class="ok" hidden></div>
         <div class="br-card hr-measure" id="br-setup">
             <h2>🫁 숨 참기와 심박수</h2>
-            <p class="note">안정 <b>60초</b> → 숨 참기 <b>30초 또는 60초</b> → 회복 <b>60초</b> 를 끊지 않고 이어서 잽니다. 힘들면 언제든 <b>■ 숨 참기 멈춤</b> — 멈춘 것도 정상 자료예요(실패가 아님).</p>
-            <div class="warn">⚠️ <b>천식·심장 질환·어지럼증이 있거나 최근 아팠던 학생은 숨을 참지 않고</b> 관찰·기록 역할을 맡아요. 60초는 선택이고 30초만 해도 돼요.</div>
+            <p class="note">안정 <b>60초</b> → 숨 참기 <b>30초 또는 60초</b> → 회복 <b>60초</b> 를 끊지 않고 이어서 잼. 힘들면 언제든 <b>■ 숨 참기 멈춤</b> — 멈춘 것도 정상 자료임(실패가 아님).</p>
+            <div class="warn">⚠️ <b>천식·심장 질환·어지럼증이 있거나 최근 아팠던 학생은 숨을 참지 않고</b> 관찰·기록 역할을 맡기. 60초는 선택이고 30초만 해도 됨.</div>
             <fieldset class="br-safety">
-                <legend>시작 전 안전 확인 (셋 다 체크해야 시작돼요)</legend>
-                <label class="chk"><input type="checkbox" id="br-sit"><span>의자에 <b>앉아</b> 있어요</span></label>
-                <label class="chk"><input type="checkbox" id="br-watch"><span>옆에서 지켜볼 <b>조원</b>이 있어요</span></label>
-                <label class="chk"><input type="checkbox" id="br-ok"><span>지금 <b>몸 상태가 괜찮아요</b></span></label>
+                <legend>시작 전 안전 확인 (셋 다 체크해야 시작됨)</legend>
+                <label class="chk"><input type="checkbox" id="br-sit"><span>의자에 <b>앉아</b> 있음</span></label>
+                <label class="chk"><input type="checkbox" id="br-watch"><span>옆에서 지켜볼 <b>조원</b>이 있음</span></label>
+                <label class="chk"><input type="checkbox" id="br-ok"><span>지금 <b>몸 상태가 괜찮음</b></span></label>
             </fieldset>
             <div class="row">
                 <span>숨 참기</span>
@@ -88,7 +88,7 @@
 
         <div class="br-card br-run hr-measure" id="br-run" hidden>
             <div class="br-phase"><span id="br-phase">안정</span> <b id="br-count">60</b><small>초</small></div>
-            <p id="br-guide" class="br-guide">편하게 앉아 숨 쉬세요</p>
+            <p id="br-guide" class="br-guide">편하게 앉아 숨 쉬기</p>
             <div class="br-steps" aria-hidden="true"><span data-p="rest">안정</span><span data-p="hold">숨 참기</span><span data-p="rec">회복</span></div>
             <div class="row"><button id="br-stop" class="danger big" hidden>■ 숨 참기 멈춤 (힘들면 바로)</button><button id="br-abort" class="secondary">측정 그만두기</button></div>
         </div>
@@ -97,7 +97,7 @@
             <h2>📈 결과 <small id="br-rtitle" class="note"></small></h2>
             <div class="results" id="br-metrics"></div>
             <canvas id="br-curve" class="chart" aria-label="연속 심박 곡선"></canvas>
-            <p class="note">회색 = 숨 참기 구간, 점선 = 안정 평균. 신뢰도가 낮은 10초 창은 빼고 그렸어요.</p>
+            <p class="note">회색 = 숨 참기 구간, 점선 = 안정 평균. 신뢰도가 낮은 10초 창은 빼고 그림.</p>
         </div>
 
         <details class="br-card" id="br-profile-box">
@@ -107,41 +107,41 @@
                 <label>키(cm) <select id="br-h"><option value="">안 씀</option></select></label>
                 <label>몸무게(kg) <select id="br-w"><option value="">안 씀</option></select></label>
             </div>
-            <label class="chk"><input type="checkbox" id="br-consent"><span>이 자료를 <b>수업 분석에 써도 돼요</b> (체크하지 않으면 선생님께 보내지 않고 이 화면에서만 봐요)</span></label>
-            <p class="note">성별은 받지 않아요. 키·몸무게는 구간으로만 적어요. 작은 반에서는 구간만으로도 누구인지 알 수 있으니, 적기 싫으면 비워 두세요.</p>
+            <label class="chk"><input type="checkbox" id="br-consent"><span>이 자료를 <b>수업 분석에 써도 됨</b> (체크하지 않으면 선생님께 보내지 않고 이 화면에서만 보기)</span></label>
+            <p class="note">성별은 받지 않음. 키·몸무게는 구간으로만 적기. 작은 반에서는 구간만으로도 누구인지 알 수 있으니, 적기 싫으면 비워 두기.</p>
         </details>
 
         <details class="br-card" id="br-runs-box" open>
             <summary>🗂 내 숨 참기 회차 · 비교 · CSV <span id="br-runs-sum" class="note"></span></summary>
             <ul id="br-runs" class="hr-runs"></ul>
-            <p id="br-runs-empty" class="note">아직 잰 회차가 없어요.</p>
+            <p id="br-runs-empty" class="note">아직 잰 회차가 없음.</p>
             <canvas id="br-compare" class="chart" aria-label="회차 비교 그래프"></canvas>
-            <p class="note">숨 참기를 시작한 때를 0초로 맞춰 겹쳐 그려요. 같은 학생의 30초·60초 회차를 비교해 보세요(30초 뒤 충분히 쉬고, 예: 3분 이상).</p>
+            <p class="note">숨 참기를 시작한 때를 0초로 맞춰 겹쳐 그리기. 같은 학생의 30초·60초 회차를 비교해 보기(30초 뒤 충분히 쉬고, 예: 3분 이상).</p>
             <div class="row"><button id="br-send" class="good" disabled>📤 동의한 회차 선생님께 보내기 (0개)</button><button id="br-csv-all" class="info" disabled>⬇ 숨 참기 CSV (모든 회차)</button></div>
             <p id="br-send-st" class="note" role="status"></p>
             <div id="br-share-mount"></div>
-            <p class="note">📤 보내기는 '수업 분석 동의'를 체크한 회차만 보내요. 이름·학번·성별은 보내지 않아요.</p>
-            <p class="note">📱 <b>폰으로 재고 노트북에서 분석</b>: 폰이 보낸 원본(밝기 숫자, 영상 아님)은 사이트 저장소를 거쳐 같은 조 기기만 불러와요. 결과(곡선·지표)는 이 노트북이 계산하고, 동의하지 않은 회차의 결과는 이 노트북에만 남아요.</p>
+            <p class="note">📤 보내기는 '수업 분석 동의'를 체크한 회차만 보냄. 이름·학번·성별은 보내지 않음.</p>
+            <p class="note">📱 <b>폰으로 재고 노트북에서 분석</b>: 폰이 보낸 원본(밝기 숫자, 영상 아님)은 사이트 저장소를 거쳐 같은 조 기기만 불러옴. 결과(곡선·지표)는 이 노트북이 계산하고, 동의하지 않은 회차의 결과는 이 노트북에만 남음.</p>
         </details>
     </section>
 
     <div class="dash-more">
         <details id="runs-box" open>
             <summary>🗂 측정 회차 · 손목 맥박 비교 · CSV <span id="runs-sum" class="note"></span></summary>
-            <p class="note">측정 한 번이 회차 하나로 이 기기에 남습니다. 손목 맥박을 15초 동안 센 수를 넣으면 ×4 해서 비교해요.</p>
+            <p class="note">측정 한 번이 회차 하나로 이 기기에 남음. 손목 맥박을 15초 동안 센 수를 넣으면 ×4 해서 비교하기.</p>
             <ul id="runs" class="hr-runs"></ul>
-            <p id="runs-empty" class="note">아직 잰 회차가 없어요.</p>
+            <p id="runs-empty" class="note">아직 잰 회차가 없음.</p>
             <div class="row">
                 <button id="csv-all" class="info" disabled>⬇ 원본 CSV (모든 회차)</button>
                 <label class="btn secondary file">📂 CSV 불러오기<input type="file" id="csv-in" accept=".csv,.txt,text/csv" multiple hidden></label>
             </div>
-            <p class="note">원본 CSV 열: t_s(초), R, G, Y(화면 밝기 0~255), Y_corr(노출 보정 밝기), exposureTime(노출 시간, 100 µs 단위), iso, locked(노출 고정 1/0), light(밝기 판정 ok·dim·dark). phyphox CSV(Time·Luma·Shutter Speed·ISO)도 불러와 같은 방법으로 계산합니다.</p>
+            <p class="note">원본 CSV 열: t_s(초), R, G, Y(화면 밝기 0~255), Y_corr(노출 보정 밝기), exposureTime(노출 시간, 100 µs 단위), iso, locked(노출 고정 1/0), light(밝기 판정 ok·dim·dark). phyphox CSV(Time·Luma·Shutter Speed·ISO)도 불러와 같은 방법으로 계산함.</p>
         </details>
 
         <details id="detail-box">
             <summary>🔍 회차 자세히 (맥파·봉우리·주파수·노출 보정 전후)</summary>
             <div class="row"><label class="grow">회차 <select id="pick" class="wide"></select></label></div>
-            <div id="detail-empty" class="note">회차를 재면 여기서 볼 수 있어요.</div>
+            <div id="detail-empty" class="note">회차를 재면 여기서 볼 수 있음.</div>
             <div id="detail" hidden>
                 <div class="results" id="res-grid"></div>
                 <div id="res-why"></div>
@@ -166,30 +166,30 @@
                 <label class="chk"><input type="checkbox" id="sim-exp"> 노출이 고정 안 된 폰 (노출이 분당 40회로 출렁임)</label>
             </div>
             <div class="row"><button id="sim" class="secondary">🧪 가짜 측정 만들기</button></div>
-            <p class="note">계산으로 만든 맥파(잡음·고르지 않은 간격·중복맥파 포함)를 지금 고른 길이로 저장합니다. '노출이 고정 안 된 폰'을 고르면 노출 보정이 어떻게 가짜 박동을 없애는지 볼 수 있어요.</p>
+            <p class="note">계산으로 만든 맥파(잡음·고르지 않은 간격·중복맥파 포함)를 지금 고른 길이로 저장함. '노출이 고정 안 된 폰'을 고르면 노출 보정이 어떻게 가짜 박동을 없애는지 볼 수 있음.</p>
         </details>
 
         <details>
             <summary>📖 재는 법 · 원리 · 알아 두기</summary>
             <ol class="text-list">
-                <li>📷 <b>카메라 켜기</b> → 카메라 권한 허용 (https 주소에서만 됩니다).</li>
-                <li><b>검지 끝</b>으로 뒤 카메라를 살짝 눌러 <b>완전히</b> 덮습니다. 너무 세게 누르면 피가 안 통해 맥파가 약해져요. 밝은 곳(창가)이면 플래시 없이도 됩니다.</li>
-                <li>🤳 <b>앞 카메라</b>(화면 위쪽 작은 카메라)도 고를 수 있어요. 앞 카메라에는 플래시가 없어 <b>방 밝기</b>만 쓰므로, 창가나 밝은 곳에서 손가락으로 덮으세요. 고른 카메라는 이 폰에 기억되고 회차·CSV 에 남아요.</li>
-                <li>품질이 🟢 이면 ▶ <b>측정 시작</b>. 처음 3초 동안 노출을 맞추고 <b>잠근 뒤 1.5초 동안 정말 안 바뀌는지 확인</b>합니다.</li>
-                <li>측정하는 동안 말하거나 움직이지 않습니다. 폰을 책상에 놓고 손가락만 올려도 좋아요.</li>
+                <li>📷 <b>카메라 켜기</b> → 카메라 권한 허용 (https 주소에서만 됨).</li>
+                <li><b>검지 끝</b>으로 뒤 카메라를 살짝 눌러 <b>완전히</b> 덮음. 너무 세게 누르면 피가 안 통해 맥파가 약해짐. 밝은 곳(창가)이면 플래시 없이도 됨.</li>
+                <li>🤳 <b>앞 카메라</b>(화면 위쪽 작은 카메라)도 고를 수 있음. 앞 카메라에는 플래시가 없어 <b>방 밝기</b>만 쓰므로, 창가나 밝은 곳에서 손가락으로 덮기. 고른 카메라는 이 폰에 기억되고 회차·CSV 에 남음.</li>
+                <li>품질이 🟢 이면 ▶ <b>측정 시작</b>. 처음 3초 동안 노출을 맞추고 <b>잠근 뒤 1.5초 동안 정말 안 바뀌는지 확인</b>함.</li>
+                <li>측정하는 동안 말하거나 움직이지 않음. 폰을 책상에 놓고 손가락만 올려도 좋음.</li>
             </ol>
-            <p><b>원리 (광용적맥파, PPG)</b>: 심장이 수축하면 손가락 끝 혈관에 피가 많아져 빛을 더 흡수하므로 조금 어두워집니다. 고르지 않은 사진 간격을 1/30초로 맞추고(보간), 느린 변화를 뺀 뒤 분당 36~210회 빠르기만 남겨, <b>주파수 분석(FFT)·자기상관·봉우리 간격</b> 세 방법으로 주기를 찾습니다. 셋이 맞을수록 신뢰도가 높습니다. 심박수(회/분) = 60 ÷ 박동 간격(초).</p>
-            <p><b>노출</b>: 카메라는 어두워지면 셔터를 길게 열고 감도(ISO)를 올려 밝기를 스스로 맞춥니다(자동 노출). 그러면 맥박 때문에 생긴 작은 밝기 변화가 지워지거나, 자동 노출이 스스로 출렁여 가짜 박동을 만듭니다. 그래서 먼저 <b>노출 고정</b>을 시도하고,</p>
+            <p><b>원리 (광용적맥파, PPG)</b>: 심장이 수축하면 손가락 끝 혈관에 피가 많아져 빛을 더 흡수하므로 조금 어두워짐. 고르지 않은 사진 간격을 1/30초로 맞추고(보간), 느린 변화를 뺀 뒤 분당 36~210회 빠르기만 남겨, <b>주파수 분석(FFT)·자기상관·봉우리 간격</b> 세 방법으로 주기를 찾음. 셋이 맞을수록 신뢰도가 높음. 심박수(회/분) = 60 ÷ 박동 간격(초).</p>
+            <p><b>노출</b>: 카메라는 어두워지면 셔터를 길게 열고 감도(ISO)를 올려 밝기를 스스로 맞춤(자동 노출). 그러면 맥박 때문에 생긴 작은 밝기 변화가 지워지거나, 자동 노출이 스스로 출렁여 가짜 박동을 만듦. 그래서 먼저 <b>노출 고정</b>을 시도하고,</p>
             <ul class="text-list">
                 <li>🔒 <b>고정됨</b>: 밝기 그대로 계산</li>
-                <li>⚠ <b>고정 안 됨</b>: 프레임마다 노출 시간·ISO 를 기록해, 화면 밝기를 빛의 세기(선형)로 바꾼 뒤 <b>노출(노출 시간 × ISO)로 나눠 보정</b>하고 계산. 폰이 알려 주는 노출 값은 사진보다 조금 늦게(또는 이르게) 기록될 수 있어, ±0.5초 안에서 어긋남을 찾아 맞춘 뒤 나눕니다</li>
-                <li>잠그는 순간 화면이 <b>어두워지는</b> 폰이 있어(폰이 알려 주는 노출 값이 실제와 다름), 잠근 뒤 밝기를 잠그기 전과 같게 셔터·ISO 를 다시 맞춥니다. 못 맞추면 잠금을 풀고 노출 보정으로 계산합니다. 맨 위 '노출 잠금 끄기'로 처음부터 잠그지 않을 수도 있어요</li>
-                <li>보정할 때는 <b>보정 전·후를 둘 다 계산</b>해, 폰의 노출 값이 엉터리라 보정이 오히려 신호를 흐리면 보정 전 결과를 씁니다(🔍 자세히에 둘 다 보임)</li>
-                <li>⚠ <b>노출 값을 못 읽는 폰</b>(아이폰 등): 원래 밝기로 계산하고 '노출 출렁임 가능성'을 알립니다</li>
+                <li>⚠ <b>고정 안 됨</b>: 프레임마다 노출 시간·ISO 를 기록해, 화면 밝기를 빛의 세기(선형)로 바꾼 뒤 <b>노출(노출 시간 × ISO)로 나눠 보정</b>하고 계산. 폰이 알려 주는 노출 값은 사진보다 조금 늦게(또는 이르게) 기록될 수 있어, ±0.5초 안에서 어긋남을 찾아 맞춘 뒤 나눔</li>
+                <li>잠그는 순간 화면이 <b>어두워지는</b> 폰이 있어(폰이 알려 주는 노출 값이 실제와 다름), 잠근 뒤 밝기를 잠그기 전과 같게 셔터·ISO 를 다시 맞춤. 못 맞추면 잠금을 풀고 노출 보정으로 계산함. 맨 위 '노출 잠금 끄기'로 처음부터 잠그지 않을 수도 있음</li>
+                <li>보정할 때는 <b>보정 전·후를 둘 다 계산</b>해, 폰의 노출 값이 엉터리라 보정이 오히려 신호를 흐리면 보정 전 결과를 씀(🔍 자세히에 둘 다 보임)</li>
+                <li>⚠ <b>노출 값을 못 읽는 폰</b>(아이폰 등): 원래 밝기로 계산하고 '노출 출렁임 가능성'을 알림</li>
             </ul>
-            <p><b>어두울 때</b>: 빛이 약하면 맥파가 작아져 잡음·숨쉬기 같은 느린 변동에 묻히고, 심박수가 <b>절반</b>으로 잡히기 쉽습니다. 그래서 ① 손가락 밝기·맥파 크기(AC/DC)·카메라 노출·손가락 대기 전 방 밝기로 '🌙 어두움'을 알려 주고 ② 처음 찾은 값의 두 배 쪽에 따로 고른 박동이 있으면 두 배로 바꿉니다(🔁). 어두우면 창가로 가거나 플래시를 켜세요.</p>
-            <div class="ok">🔒 <b>개인정보</b>: 이름을 받지 않고, 영상은 저장·전송하지 않습니다. 밝기 숫자와 결과만 이 기기에 남습니다.</div>
-            <p class="note">수업용 측정이에요. 의료 진단에 쓰지 않습니다. 심박수가 걱정되면 보건 선생님께 여쭤 보세요.</p>
+            <p><b>어두울 때</b>: 빛이 약하면 맥파가 작아져 잡음·숨쉬기 같은 느린 변동에 묻히고, 심박수가 <b>절반</b>으로 잡히기 쉬움. 그래서 ① 손가락 밝기·맥파 크기(AC/DC)·카메라 노출·손가락 대기 전 방 밝기로 '🌙 어두움'을 알려 주고 ② 처음 찾은 값의 두 배 쪽에 따로 고른 박동이 있으면 두 배로 바꿈(🔁). 어두우면 창가로 가거나 플래시를 켜기.</p>
+            <div class="ok">🔒 <b>개인정보</b>: 이름을 받지 않고, 영상은 저장·전송하지 않음. 밝기 숫자와 결과만 이 기기에 남음.</div>
+            <p class="note">수업용 측정임. 의료 진단에 쓰지 않음. 심박수가 걱정되면 보건 선생님께 여쭤 보기.</p>
         </details>
     </div>
 </main>

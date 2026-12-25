@@ -17,7 +17,7 @@ test('보낼 내용: 노트북 번호 + id, data 는 JSON 글자, 예전에 보�
     assert.equal(r.payloads[0].action, 'save'); assert.equal(r.payloads[0].exp, 'idealgas');
     assert.match(CS.buildPayloads(base({ group: '' })).error, /조 코드/);
     assert.match(CS.buildPayloads(base({ device: '' })).error, /노트북/);
-    assert.match(CS.buildPayloads(base({ items: [] })).error, /보낼 측정값이 없습니다/);
+    assert.match(CS.buildPayloads(base({ items: [] })).error, /보낼 측정값이 없음/);
     const big = CS.buildPayloads(base({ items: [{ id: 'big123', n: 1, data: 'x'.repeat(300000) }] })).payloads[0];
     assert.equal(big.data, ''); assert.equal(big.tooBig, true);
     assert.equal(CS.rowId('nab12cd', '한글'), 'nab12cd-item');
@@ -76,7 +76,7 @@ test('저장소: 큰 자료(27만 자까지)는 그대로 되돌림', async () =
     const data = JSON.stringify({ s: 'ab'.repeat(100000) });   // 약 20만 자
     assert.equal((await app.post({ action: 'save', exp: 'accel', id: 'nab12cd-run001', group: '2-3-4821', device: 'nab12cd', n: 5000, data })).ok, true);
     assert.equal((await app.get({ action: 'list', exp: 'accel', group: '2-3-4821' })).items[0].data, data);
-    assert.match((await app.post({ action: 'save', exp: 'accel', id: 'nab12cd-run002', group: '2-3-4821', device: 'nab12cd', n: 1, data: 'x'.repeat(270001) })).error, /너무 큽니다/);
+    assert.match((await app.post({ action: 'save', exp: 'accel', id: 'nab12cd-run002', group: '2-3-4821', device: 'nab12cd', n: 1, data: 'x'.repeat(270001) })).error, /너무 큼/);
 });
 
 test('저장소: 값 검사', async () => {
@@ -91,7 +91,7 @@ test('저장소: 값 검사', async () => {
     assert.match(await bad({ n: -1 }), /점 수/);
     assert.match(await bad({ summary: [1, 2] }), /요약/);
     assert.match(await bad({ summary: { 'a|b': 1 } }), /요약 이름/);
-    assert.match(await bad({ summary: Object.fromEntries(Array.from({ length: 21 }, (_, i) => ['k' + i, i])) }), /너무 많습니다/);
+    assert.match(await bad({ summary: Object.fromEntries(Array.from({ length: 21 }, (_, i) => ['k' + i, i])) }), /너무 많음/);
     assert.match((await app.get({ action: 'list', exp: 'nope', group: '2-3-5376' })).error, /알 수 없는 실험/);
     assert.match((await app.get({ action: 'nope' })).error, /알 수 없는 요청/);
     assert.equal((await app.get({ action: 'ping' })).store, 'firestore');

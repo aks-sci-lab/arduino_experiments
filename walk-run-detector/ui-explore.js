@@ -35,12 +35,12 @@ function refresh() {
   const countOf = l => new Set(rows.filter(r => r.y === l).map(r => r.group)).size;
   if (!a || !b || a === b) {
     ranking = [];
-    $('ex-status').textContent = '서로 다른 라벨 두 개를 고르세요.';
+    $('ex-status').textContent = '서로 다른 라벨 두 개를 고르기.';
   } else {
     ranking = rankFeatures(rows, a, b);
     $('ex-status').textContent = ranking.length
-      ? `${labelName(a)} 기록 ${countOf(a)}개 vs ${labelName(b)} 기록 ${countOf(b)}개로 비교합니다.`
-      : `${labelName(a)} 또는 ${labelName(b)} 기록이 없습니다. 🧪 데이터 탭에서 기록하세요. (시뮬레이션 데이터는 🧠 학습 탭에서 포함을 켜야 보입니다)`;
+      ? `${labelName(a)} 기록 ${countOf(a)}개 vs ${labelName(b)} 기록 ${countOf(b)}개로 비교함.`
+      : `${labelName(a)} 또는 ${labelName(b)} 기록이 없음. 🧪 데이터 탭에서 기록하기. (시뮬레이션 데이터는 🧠 학습 탭에서 포함을 켜야 보임)`;
   }
   renderTable();
   renderHist();
@@ -87,10 +87,10 @@ function renderHist() {
   const lower = f.aHigher ? labelName(b) : labelName(a);
   const strong = f.accuracy >= 0.9;
   $('ex-think').hidden = false;
-  $('ex-think').textContent = `💭 "${f.name}"이(가) ${f.threshold.toFixed(2)}${f.unit} 보다 크면 ${higher}, 작으면 ${lower}라고 하면 ${pct(f.accuracy)}를 맞힙니다. `
-    + (strong ? '이 특징 하나만으로도 꽤 잘 구별합니다. 물리적으로 왜 그럴까요?'
-      : f.accuracy < 0.65 ? '두 분포가 많이 겹칩니다. 이 특징만으로는 구별이 어렵습니다. 왜 겹칠까요?'
-        : '어느 정도 구별하지만 겹치는 부분이 있습니다. 다른 특징과 함께 쓰면 어떨까요?');
+  $('ex-think').textContent = `💭 "${f.name}"이(가) ${f.threshold.toFixed(2)}${f.unit} 보다 크면 ${higher}, 작으면 ${lower}라고 하면 ${pct(f.accuracy)}를 맞힘. `
+    + (strong ? '이 특징 하나만으로도 꽤 잘 구별함. 물리적으로 왜 그럴까?'
+      : f.accuracy < 0.65 ? '두 분포가 많이 겹침. 이 특징만으로는 구별이 어려움. 왜 겹칠까?'
+        : '어느 정도 구별하지만 겹치는 부분이 있음. 다른 특징과 함께 쓰면 어떨까?');
 }
 
 function renderScatter() {

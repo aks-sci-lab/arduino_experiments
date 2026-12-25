@@ -14,7 +14,7 @@ const files = () => fs.readdirSync(DIR).filter(f => f !== 'README.md').sort();
 test('docs/HISTORY.md 에는 더 적지 않는다 (새 기록은 docs/history/ 에 파일 하나)', () => {
     const lines = fs.readFileSync(path.join(REPO, 'docs/HISTORY.md'), 'utf8').split('\n').filter(l => l.trim());
     assert.equal(lines[lines.length - 1], END,
-        'docs/HISTORY.md 맨 아래에 새 줄이 더해졌어요. 그 줄을 docs/history/날짜-짧은-이름.md 파일로 옮겨 주세요 (docs/history/README.md)');
+        'docs/HISTORY.md 맨 아래에 새 줄이 더해짐. 그 줄을 docs/history/날짜-짧은-이름.md 파일로 옮기기 (docs/history/README.md)');
     assert.equal(lines.filter(l => l === END).length, 1);
 });
 
@@ -30,7 +30,7 @@ test('docs/history/ 파일 이름은 날짜-짧은-이름.md, 첫 줄은 같은 
         assert.ok(date >= '2026-12-10', f + ': 2026-12-10 전 기록은 docs/HISTORY.md 에 있음');
         const text = fs.readFileSync(path.join(DIR, f), 'utf8'), first = text.split('\n').find(l => l.trim()) || '';
         assert.ok(first.startsWith('- ' + date + ': '), f + ': 첫 줄은 "- ' + date + ': 한 일 …" 로 시작');
-        assert.ok(first.length >= 40, f + ': 한 일과 까닭을 적어 주세요');
+        assert.ok(first.length >= 40, f + ': 한 일과 까닭을 적기');
         assert.ok(!/<<<<<<<|>>>>>>>/.test(text), f + ': 충돌 표시가 남아 있음');
     }
 });
@@ -46,8 +46,8 @@ test('작업 안내가 새 방식을 가리킴', () => {
 test('AGENTS.md 는 짧게 둔다: 진행 기록 · 구조 표 · 같은 제목 두 번 없음', () => {
     const agents = fs.readFileSync(path.join(REPO, 'AGENTS.md'), 'utf8');
     const lines = agents.split('\n'), kb = Buffer.byteLength(agents) / 1000;
-    const how = ' — 긴 설명은 docs/STRUCTURE.md · docs/ui-rules.md 로, 진행 기록은 docs/history/ 로 옮겨 주세요.'
-        + ' 오래된 브랜치에 main 을 합치다 겹쳤으면 main 의 AGENTS.md 를 그대로 받고 자기 줄(파일 목록 한 줄)만 더합니다.';
+    const how = ' — 긴 설명은 docs/STRUCTURE.md · docs/ui-rules.md 로, 진행 기록은 docs/history/ 로 옮기기.'
+        + ' 오래된 브랜치에 main 을 합치다 겹쳤으면 main 의 AGENTS.md 를 그대로 받고 자기 줄(파일 목록 한 줄)만 더함.';
     assert.ok(lines.length <= 200, 'AGENTS.md 가 ' + lines.length + '줄 (200줄 안이어야 함)' + how);
     assert.ok(kb <= 30, 'AGENTS.md 가 ' + kb.toFixed(0) + 'KB (30KB 안이어야 함)' + how);
     const records = lines.filter(l => /^\s*- 20\d\d-\d\d(-\d\d)?[~:]/.test(l));

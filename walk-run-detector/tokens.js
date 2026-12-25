@@ -4,7 +4,7 @@
 
 import { FEATURES, WIN_N, windowsOf, featureVector } from './analysis.js';
 
-export const CLASSIFY_SYSTEM = '스마트폰 가속도 센서 데이터로 사람의 동작을 분류하는 분류기입니다. 후보 라벨 중 정확히 하나만 고릅니다.';
+export const CLASSIFY_SYSTEM = '스마트폰 가속도 센서 데이터로 사람의 동작을 분류하는 분류기임. 후보 라벨 중 정확히 하나만 고름.';
 
 const r1 = v => Math.round(v * 10) / 10;
 
@@ -28,10 +28,10 @@ export const FORMATS = [
 // formatId: FORMATS의 id, x: 50Hz |a| 배열(200개), f: extractFeatures 결과, labelNames: 후보 라벨 이름 배열
 export function buildPrompt(formatId, x, f, labelNames) {
   const fmt = FORMATS.find(v => v.id === formatId);
-  return `스마트폰 가속도 크기 |a|(m/s², 가만히 있으면 약 9.8)의 4초 구간입니다.
+  return `스마트폰 가속도 크기 |a|(m/s², 가만히 있으면 약 9.8)의 4초 구간임.
 후보 라벨: ${labelNames.join(', ')}
 데이터(${fmt.name}): ${fmt.data(x, f)}
-어느 라벨입니까?`;
+어느 라벨인가?`;
 }
 
 // 기록들에서 라벨마다 perLabel개씩 4초 구간을 무작위로 고른다. 반환: [{ label, x(50Hz 배열), f(특징), vec }]

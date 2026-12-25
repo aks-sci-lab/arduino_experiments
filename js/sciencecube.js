@@ -123,7 +123,7 @@
 
     function unsupportedReason() {
         if (!root.isSecureContext || !root.navigator || !root.navigator.bluetooth) {
-            return '이 브라우저에서는 블루투스 센서를 연결할 수 없습니다. PC·크롬북·안드로이드의 크롬·엣지로 https 주소에서 여세요. (아이폰·아이패드 사파리는 지원하지 않습니다)';
+            return '이 브라우저에서는 블루투스 센서를 연결할 수 없음. PC·크롬북·안드로이드의 크롬·엣지로 https 주소에서 열기. (아이폰·아이패드 사파리는 지원하지 않음)';
         }
         return '';
     }
@@ -148,7 +148,7 @@
             lastSampleAt = now;
             arrivals.push(now);
             while (arrivals.length && now - arrivals[0] > 2000) arrivals.shift();
-            const warn = outOfRange(mode, value) ? ' — ⚠ 값이 센서 범위(' + kind.range[0] + '~' + kind.range[1] + ' ' + kind.unit + ')를 벗어났어요. 센서 종류를 확인하세요' : '';
+            const warn = outOfRange(mode, value) ? ' — ⚠ 값이 센서 범위(' + kind.range[0] + '~' + kind.range[1] + ' ' + kind.unit + ')를 벗어남. 센서 종류를 확인하기' : '';
             // 상태 글은 0.5초에 한 번만 바꾼다 (1초에 100번 받을 때 화면이 바빠지지 않게). ⚠ 는 바로
             if (warn || now - lastStatusAt > 500) {
                 lastStatusAt = now;
@@ -232,7 +232,7 @@
         function onGone() {
             const after = connectedAt !== null ? ((performance.now() - connectedAt) / 1000).toFixed(1) + '초 만에 ' : '';
             clean();
-            onStatus('⚠ 끊김: ' + after + '(' + new Date().toLocaleTimeString() + ') — 기록한 값은 그대로 있습니다. "센서 연결"을 다시 누르세요.');
+            onStatus('⚠ 끊김: ' + after + '(' + new Date().toLocaleTimeString() + ') — 기록한 값은 그대로 있음. "센서 연결"을 다시 누르기.');
         }
         function fail(error) {
             clean();
@@ -246,7 +246,7 @@
             connecting = true;
             clean();
             try {
-                onStatus('장치 선택 — 목록에서 SC 로 시작하는 이름을 고르세요. (센서 전원을 켜 두세요)');
+                onStatus('장치 선택 — 목록에서 SC 로 시작하는 이름을 고르기. (센서 전원을 켜 두기)');
                 const d = await root.navigator.bluetooth.requestDevice({
                     filters: [{ namePrefix: 'SC' }, { namePrefix: 'sc' }], optionalServices: [SERVICE]
                 });
@@ -268,18 +268,18 @@
                 if (code && code !== kind.model) {
                     const name = modelLabel(code);
                     clean();
-                    onStatus('⚠ 연결한 센서는 ' + name + '(' + code + ')예요. 이 실험은 ' + kind.label + '(' + kind.model + ')를 써요. 맞는 센서를 골라 다시 연결하세요.');
+                    onStatus('⚠ 연결한 센서는 ' + name + '(' + code + ')임. 이 실험은 ' + kind.label + '(' + kind.model + ')를 쓰기. 맞는 센서를 골라 다시 연결하기.');
                     return;
                 }
                 model = code || kind.model;
                 onModel({ code: code || '', kind: kind.key, name: kind.name, unit: kind.unit });
-                onStatus((d.name || '사이언스큐브 센서') + ' 연결됨' + (code ? ' (' + code + ')' : ' — 모델을 확인하지 못해 ' + kind.label + '로 봅니다') + ', 첫 값을 기다리는 중');
+                onStatus((d.name || '사이언스큐브 센서') + ' 연결됨' + (code ? ' (' + code + ')' : ' — 모델을 확인하지 못해 ' + kind.label + '로 봄') + ', 첫 값을 기다리는 중');
                 lastSampleAt = performance.now();
                 startPolling();
             } catch (error) {
                 if (error && (error.name === 'NotFoundError' || /cancel|No device selected/i.test(error.message || ''))) {
                     clean();
-                    onStatus('장치를 고르지 않았습니다. 다시 "센서 연결"을 누르세요.');
+                    onStatus('장치를 고르지 않음. 다시 "센서 연결"을 누르기.');
                 } else fail(error);
             } finally {
                 connecting = false;
@@ -288,7 +288,7 @@
 
         const timer = setInterval(() => {
             if (device && lastSampleAt !== null && performance.now() - lastSampleAt > SILENCE_MS) {
-                fail(new Error('15초 동안 센서 값이 오지 않았습니다. 센서 전원과 배터리를 확인하세요.'));
+                fail(new Error('15초 동안 센서 값이 오지 않음. 센서 전원과 배터리를 확인하기.'));
             }
         }, 1000);
         const onHide = () => { leaving = true; clean(); };
@@ -300,7 +300,7 @@
             connect,
             setRate(value) { rate = String(value); if (device && model) startPolling(); },
             setMapping() { /* 버니어와 모양을 맞추려고 둠: 사이언스큐브는 센서 하나에 값 하나 */ },
-            disconnect() { if (device) { clean(); onStatus('연결 해제됨 — 기록한 값은 그대로 있습니다.'); } },
+            disconnect() { if (device) { clean(); onStatus('연결 해제됨 — 기록한 값은 그대로 있음.'); } },
             isConnected() { return !!device; },
             model() { return model; },
             destroy() { clearInterval(timer); root.removeEventListener('pagehide', onHide); root.removeEventListener('pageshow', onShow); clean(); }

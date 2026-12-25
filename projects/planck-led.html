@@ -27,24 +27,24 @@
         <button role="tab" data-step="result"><b>6</b><span>결과</span></button>
         <button role="tab" data-step="conclusion"><b>7</b><span>결론·분석</span></button>
     </nav>
-    <div id="store-warn" class="warn" hidden>⚠️ 이 브라우저에서는 측정값을 저장할 수 없습니다(사생활 보호 모드 등). 새로고침하거나 창을 닫으면 사라지므로, 끝나면 <b>6. 실험 결과</b> 탭에서 CSV 로 받아 두세요.</div>
+    <div id="store-warn" class="warn" hidden>⚠️ 이 브라우저에서는 측정값을 저장할 수 없음(사생활 보호 모드 등). 새로고침하거나 창을 닫으면 사라지므로, 끝나면 <b>6. 실험 결과</b> 탭에서 CSV 로 받아 두기.</div>
 
     <!-- 1. 실험 목적 -->
     <section class="panel step-panel" data-step="purpose">
     <div class="card">
         <h2>1. 실험 목적</h2>
         <ol class="big-list" data-lesson-answer="pk-purpose">
-            <li>색(파장)이 다른 LED 의 <b>문턱 전압</b>을 측정하여, 빛의 <b>진동수</b>와 문턱 전압 사이의 관계를 알아본다.</li>
-            <li><b>최소제곱법</b>으로 문턱 전압–진동수 그래프의 기울기를 구하고, 이로부터 <b>플랑크 상수 h</b> 를 구한다.</li>
-            <li>문턱 전압을 정하는 기준(전류가 흐르기 시작하는 시점 / 빛이 나기 시작하는 시점)에 따른 결과를 비교하고, 오차의 원인을 분석한다.</li>
+            <li>색(파장)이 다른 LED 의 <b>문턱 전압</b>을 측정하여, 빛의 <b>진동수</b>와 문턱 전압 사이의 관계를 알아봄.</li>
+            <li><b>최소제곱법</b>으로 문턱 전압–진동수 그래프의 기울기를 구하고, 이로부터 <b>플랑크 상수 h</b> 를 구함.</li>
+            <li>문턱 전압을 정하는 기준(전류가 흐르기 시작하는 시점 / 빛이 나기 시작하는 시점)에 따른 결과를 비교하고, 오차의 원인을 분석함.</li>
         </ol>
         <div class="setbox" data-lesson-answer="pk-purpose">
             <b>이 실험에서 하는 일</b><br>
-            빨강·주황·노랑·초록·파랑 LED 에 거는 전압을 조금씩 올리며, 멀티미터 두 대로 <b>LED 전압</b>과 <b>저항 전압</b>(→ 전류)을 잽니다.
-            LED 마다 문턱 전압을 구한 뒤, 진동수에 대한 그래프를 그려 기울기에서 h 를 계산합니다.
+            빨강·주황·노랑·초록·파랑 LED 에 거는 전압을 조금씩 올리며, 멀티미터 두 대로 <b>LED 전압</b>과 <b>저항 전압</b>(→ 전류)을 잼.
+            LED 마다 문턱 전압을 구한 뒤, 진동수에 대한 그래프를 그려 기울기에서 h 를 계산함.
         </div>
         <p class="note">관련 개념: 빛의 입자성(광자), 고체의 에너지띠와 반도체, p–n 접합 다이오드, 옴의 법칙</p>
-        <p class="note">이 페이지의 탭 순서는 실험 보고서 순서와 같습니다. 각 탭의 내용을 참고해 보고서를 손으로 작성하세요.</p>
+        <p class="note">이 페이지의 탭 순서는 실험 보고서 순서와 같음. 각 탭의 내용을 참고해 7. 결론의 보고서 칸에 쓰기.</p>
         <div class="row next"><button class="good" data-go="theory">다음: 2. 실험 이론 →</button></div>
     </div>
     </section>
@@ -54,19 +54,19 @@
     <div class="card" data-subtabs="이론 나눠 보기">
         <h2>2. 실험 이론</h2>
         <h3 data-subtab="광자·LED">① 광자의 에너지</h3>
-        <p>빛은 <b>광자</b>라는 에너지 알갱이의 흐름으로 볼 수 있습니다. 진동수가 f (파장 λ)인 광자 하나의 에너지는</p>
+        <p>빛은 <b>광자</b>라는 에너지 알갱이의 흐름으로 볼 수 있음. 진동수가 f (파장 λ)인 광자 하나의 에너지는</p>
         <p class="formula">E = hf = hc / λ</p>
-        <p class="note" data-lesson-answer="pk-photon">h: 플랑크 상수 (참값 6.626 × 10⁻³⁴ J·s), c: 빛의 속력 (3.00 × 10⁸ m/s). 예) 빨강 625 nm: E = 3.18 × 10⁻¹⁹ J = 1.98 eV. 파장이 짧을수록(파랑 쪽) 광자 에너지가 큽니다.</p>
+        <p class="note" data-lesson-answer="pk-photon">h: 플랑크 상수 (기준값 6.626 × 10⁻³⁴ J·s), c: 빛의 속력 (3.00 × 10⁸ m/s). 예) 빨강 625 nm: E = 3.18 × 10⁻¹⁹ J = 1.98 eV. 파장이 짧을수록(파랑 쪽) 광자 에너지가 큼.</p>
 
         <h3>② 에너지띠와 LED</h3>
-        <p>반도체에는 전자가 채워진 <b>원자가 띠</b>와 전자가 자유롭게 움직일 수 있는 <b>전도띠</b>가 있고, 그 사이 간격을 <b>띠 간격 E<sub>g</sub></b> 라고 합니다. LED(발광 다이오드)는 p형·n형 반도체를 붙인 <b>p–n 접합</b>입니다. 순방향 전압을 걸면 전도띠의 전자가 원자가 띠의 양공과 만나면서 <b>E<sub>g</sub> 만큼의 에너지를 광자로</b> 내보냅니다. 그래서 LED 의 색은 재료의 띠 간격으로 정해집니다.</p>
+        <p>반도체에는 전자가 채워진 <b>원자가띠</b>와 전자가 자유롭게 움직일 수 있는 <b>전도띠</b>가 있고, 그 사이 간격을 <b>띠 간격 E<sub>g</sub></b> 라고 함. LED(발광 다이오드)는 p형·n형 반도체를 붙인 <b>p–n 접합</b>임. 순방향 전압을 걸면 전도띠의 전자가 원자가띠의 양공과 만나면서 <b>E<sub>g</sub> 만큼의 에너지를 광자로</b> 내보냄. 그래서 LED 의 색은 재료의 띠 간격으로 정해짐.</p>
         <p class="formula">hf ≈ E<sub>g</sub></p>
 
         <h3 data-subtab="문턱 전압">③ 문턱 전압과 플랑크 상수</h3>
-        <p>전자 하나가 전압 V 를 지나며 얻는 에너지는 <b>eV</b> 입니다 (e = 1.602 × 10⁻¹⁹ C). 전자가 띠 간격을 넘어 빛을 내려면 LED 에 적어도 <b>문턱 전압 V₀</b> 를 걸어야 하므로</p>
+        <p>전자 하나가 전압 V 를 지나며 얻는 에너지는 <b>eV</b>임 (e = 1.602 × 10⁻¹⁹ C). 전자가 띠 간격을 넘어 빛을 내려면 LED 에 적어도 <b>문턱 전압 V₀</b> 를 걸어야 하므로</p>
         <div data-lesson-answer="pk-v0">
         <p class="formula">eV₀ ≈ E<sub>g</sub> ≈ hf &nbsp;⟹&nbsp; V₀ = (h / e) · f</p>
-        <p>여러 색 LED 의 (f, V₀) 를 그래프에 찍으면 직선이 되고, <b>기울기 = h / e</b> 이므로 <b>h = e × 기울기</b> 입니다.</p>
+        <p>여러 색 LED 의 (f, V₀) 를 그래프에 찍으면 직선이 되고, <b>기울기 = h / e</b> 이므로 <b>h = e × 기울기</b>임.</p>
         </div>
 
         <h3>④ 문턱 전압을 정하는 두 기준</h3>
@@ -86,20 +86,20 @@
             </g>
         </svg>
         <ul data-lesson-answer="pk-rule">
-            <li><b>전류 기준 (본 실험)</b>: 전압을 올리면 어느 순간부터 전류가 급격히, 거의 직선으로 늘어납니다. 이 <b>직선 부분을 전류 0 까지 연장</b>한 전압을 V₀ 로 정합니다. 멀티미터 숫자 여러 개로 정하므로 사람마다 차이가 적습니다.</li>
-            <li><b>빛 기준 (비교 실험)</b>: 어두운 곳에서 LED 가 <b>희미하게 빛나기 시작하는 순간</b>의 전압을 V₀ 로 정합니다. 간단하지만 사람의 눈으로 판단하므로 사람·색에 따라 차이가 생깁니다.</li>
+            <li><b>전류 기준 (본 실험)</b>: 전압을 올리면 어느 순간부터 전류가 급격히, 거의 직선으로 늘어남. 이 <b>직선 부분을 전류 0 까지 연장</b>한 전압을 V₀ 로 정함. 멀티미터 숫자 여러 개로 정하므로 사람마다 차이가 적음.</li>
+            <li><b>빛 기준 (비교 실험)</b>: 어두운 곳에서 LED 가 <b>희미하게 빛나기 시작하는 순간</b>의 전압을 V₀ 로 정함. 간단하지만 사람의 눈으로 판단하므로 사람·색에 따라 차이가 생김.</li>
         </ul>
 
         <h3 data-subtab="회로·계산">⑤ 회로의 원리</h3>
         <ul>
-            <li><b>분압 회로</b>: 가변저항의 양 끝을 건전지에 연결하면, 가운데 다리의 전압이 손잡이 위치에 따라 0 V ~ 건전지 전압으로 바뀝니다.</li>
-            <li><b>옴의 법칙으로 전류 구하기</b>: LED 와 직렬로 연결한 고정 저항(R)의 양 끝 전압 V<sub>R</sub> 을 재면, LED 에 흐르는 전류는 <b>I = V<sub>R</sub> ÷ R</b> 입니다. 고정 저항은 LED 에 너무 큰 전류가 흐르지 않게 막는 역할도 합니다.</li>
+            <li><b>분압 회로</b>: 가변저항의 양 끝을 건전지에 연결하면, 가운데 다리의 전압이 손잡이 위치에 따라 0 V ~ 건전지 전압으로 바뀜.</li>
+            <li><b>옴의 법칙으로 전류 구하기</b>: LED 와 직렬로 연결한 고정 저항(R)의 양 끝 전압 V<sub>R</sub> 을 재면, LED 에 흐르는 전류는 <b>I = V<sub>R</sub> ÷ R</b>임. 고정 저항은 LED 에 너무 큰 전류가 흐르지 않게 막는 역할도 함.</li>
         </ul>
 
         <h3>⑥ 최소제곱법</h3>
-        <p>측정점들은 정확히 한 직선 위에 있지 않습니다. 각 점과 직선 y = ax + b 사이의 <b>세로 거리 제곱의 합이 가장 작아지는</b> a, b 를 고르는 방법이 최소제곱법입니다. 점이 n 개일 때</p>
+        <p>측정점들은 정확히 한 직선 위에 있지 않음. 각 점과 직선 y = ax + b 사이의 <b>세로 거리 제곱의 합이 가장 작아지는</b> a, b 를 고르는 방법이 최소제곱법임. 점이 n 개일 때</p>
         <p class="formula">a = (nΣxy − ΣxΣy) / (nΣx² − (Σx)²)<br>b = (Σy − aΣx) / n</p>
-        <p class="note">이 실험에서는 x = 진동수 f, y = 문턱 전압 V₀ 이고 h = e × a 입니다. 6. 실험 결과 탭에서 계산 과정을 단계별로 볼 수 있습니다.</p>
+        <p class="note">이 실험에서는 x = 진동수 f, y = 문턱 전압 V₀ 이고 h = e × a 임. 6. 실험 결과 탭에서 계산 과정을 단계별로 볼 수 있음.</p>
         <div class="row next"><button class="good" data-go="materials">다음: 3. 실험 준비물 →</button></div>
     </div>
     </section>
@@ -134,18 +134,18 @@
                 <button class="secondary chip" data-bat="9">9 V</button>
             </span>
         </div>
-        <p class="note" style="margin:2px 0">1.5 V 건전지 n 개를 직렬로 이으면 1.5 × n V 입니다. 새 건전지는 1개에 1.5~1.6 V 이므로 멀티미터로 잰 실제 값을 넣으면 더 정확합니다. 파랑·초록 LED 까지 켜려면 <b>4.5 V 정도</b>가 알맞습니다.</p>
+        <p class="note" style="margin:2px 0">1.5 V 건전지 n 개를 직렬로 이으면 1.5 × n V 임. 새 건전지는 1개에 1.5~1.6 V 이므로 멀티미터로 잰 실제 값을 넣으면 더 정확함. 파랑·초록 LED 까지 켜려면 <b>4.5 V 정도</b>가 알맞음.</p>
         <div class="setbox" id="bat-summary"></div>
         <div id="setup-warn" class="warn" hidden></div>
 
         <h3>사용할 LED 와 파장</h3>
-        <p class="note" style="margin:2px 0">파장은 많이 쓰는 값으로 미리 넣어 두었습니다. LED 제품 설명서(데이터시트)의 <b>피크 파장(λp)</b>을 알면 고치세요. 사용하지 않는 LED 는 체크를 끄세요.</p>
+        <p class="note" style="margin:2px 0">파장은 많이 쓰는 값으로 미리 넣어 둠. LED 제품 설명서(데이터시트)의 <b>피크 파장(λp)</b>을 알면 고치기. 사용하지 않는 LED 는 체크를 끄기.</p>
         <div class="tbl-wrap" style="max-height:none"><table class="led-table">
             <thead><tr><th>사용</th><th>LED 이름</th><th>파장 λ (nm)</th><th></th></tr></thead>
             <tbody id="led-body"></tbody>
         </table></div>
         <div class="row"><button id="btn-add-led" class="secondary">➕ LED 추가</button></div>
-        <p class="note">초록 LED 는 종류에 따라 파장이 다릅니다: 밝은 초록 약 520~530 nm, 연두색 약 565~570 nm.</p>
+        <p class="note">초록 LED 는 종류에 따라 파장이 다름: 밝은 초록 약 520~530 nm, 연두색 약 565~570 nm.</p>
 
         <details>
             <summary>🔧 부품이 다를 때: 건전지·가변저항·고정 저항 설정값 계산 (선생님용)</summary>
@@ -183,11 +183,11 @@
             </div>
             <div class="setbox" id="setup-out"></div>
             <ul>
-                <li class="need-limit">고정 저항이 없거나 작으면 손잡이를 + 쪽 끝까지 돌렸을 때 LED 가 망가질 수 있습니다. 회로에 꽂기 전에 멀티미터 저항(Ω) 모드(<span class="pot-range">20 kΩ</span> 범위)로 가변저항 가운데 다리와 − 쪽 끝 다리 사이가 <b class="r-limit">–</b> 가 되는 위치를 찾아 손잡이에 <b>안전 한계</b>를 표시하고, 그 이상 돌리지 않습니다.</li>
-                <li><b>고정 저항을 넣는 까닭</b>: 끝까지 돌려도 전류가 최대 전류를 넘지 않게 합니다 (<b class="series-r">250 Ω</b> 이상). 전압은 LED 다리에서 바로 재므로 문턱 전압 결과에는 영향이 없습니다.</li>
-                <li><b>10 kΩ 와 1 kΩ</b>: 10 kΩ 는 건전지에서 늘 흐르는 전류가 작고(4.5 V 에서 약 0.45 mA), 문턱 근처가 손잡이의 넓은 범위에 퍼져 있어 조절이 쉽습니다. 1 kΩ 는 늘 흐르는 전류가 10배이고 문턱 근처가 더 예민합니다.</li>
-                <li>손잡이가 너무 예민하면 긴 막대나 큰 노브를 붙여 돌리거나 <b>다회전 가변저항</b>(10회전)을 씁니다.</li>
-                <li>건전지 전압은 위 '건전지 전압 정하기'에서 바꿉니다. 3 V 로는 파랑·초록 LED 에 전류가 충분히 흐르지 않고, 전압이 높을수록 손잡이가 예민해지고 고정 저항을 더 크게 해야 합니다.</li>
+                <li class="need-limit">고정 저항이 없거나 작으면 손잡이를 + 쪽 끝까지 돌렸을 때 LED 가 망가질 수 있음. 회로에 꽂기 전에 멀티미터 저항(Ω) 모드(<span class="pot-range">20 kΩ</span> 범위)로 가변저항 가운데 다리와 − 쪽 끝 다리 사이가 <b class="r-limit">–</b> 가 되는 위치를 찾아 손잡이에 <b>안전 한계</b>를 표시하고, 그 이상 돌리지 않음.</li>
+                <li><b>고정 저항을 넣는 까닭</b>: 끝까지 돌려도 전류가 최대 전류를 넘지 않게 함 (<b class="series-r">250 Ω</b> 이상). 전압은 LED 다리에서 바로 재므로 문턱 전압 결과에는 영향이 없음.</li>
+                <li><b>10 kΩ 와 1 kΩ</b>: 10 kΩ 는 건전지에서 늘 흐르는 전류가 작고(4.5 V 에서 약 0.45 mA), 문턱 근처가 손잡이의 넓은 범위에 퍼져 있어 조절이 쉬움. 1 kΩ 는 늘 흐르는 전류가 10배이고 문턱 근처가 더 예민함.</li>
+                <li>손잡이가 너무 예민하면 긴 막대나 큰 노브를 붙여 돌리거나 <b>다회전 가변저항</b>(10회전)을 씀.</li>
+                <li>건전지 전압은 위 '건전지 전압 정하기'에서 바꿈. 3 V 로는 파랑·초록 LED 에 전류가 충분히 흐르지 않고, 전압이 높을수록 손잡이가 예민해지고 고정 저항을 더 크게 해야 함.</li>
             </ul>
         </details>
         <div class="row next"><button class="good" data-go="procedure">다음: 4. 실험 과정 →</button></div>
@@ -202,12 +202,12 @@
 
         <h3 data-subtab="준비">① 역할 나누기 (2인 1조)</h3>
         <ul>
-            <li><b>학생 A</b>: 가변저항 손잡이를 돌리고, 읽어 주는 값을 이 페이지에 입력합니다.</li>
-            <li><b>학생 B</b>: 멀티미터 두 대의 탐침을 대고 값을 읽어 줍니다. LED 를 바꿀 때마다 역할을 바꿔도 좋습니다.</li>
+            <li><b>학생 A</b>: 가변저항 손잡이를 돌리고, 읽어 주는 값을 이 페이지에 입력함.</li>
+            <li><b>학생 B</b>: 멀티미터 두 대의 탐침을 대고 값을 읽어 줌. LED 를 바꿀 때마다 역할을 바꿔도 좋음.</li>
         </ul>
 
         <h3>② 고정 저항의 실제 값 재기</h3>
-        <p>브레드보드에 꽂기 <b>전에</b> 멀티미터 다이얼을 <b>저항(Ω)</b>에 놓고 고정 저항 양 끝을 잽니다 (예: 327 Ω). 이 값을 <b>5. 데이터 수집</b> 탭의 '고정 저항 실제 값'에 넣습니다. 저항은 표시값과 5 % 정도 다를 수 있습니다.</p>
+        <p>브레드보드에 꽂기 <b>전에</b> 멀티미터 다이얼을 <b>저항(Ω)</b>에 놓고 고정 저항 양 끝을 잼 (예: 327 Ω). 이 값을 <b>5. 데이터 수집</b> 탭의 '고정 저항 실제 값'에 넣음. 저항은 표시값과 5 % 정도 다를 수 있음.</p>
 
         <h3 data-subtab="회로" data-lesson-at="pk-circuit">③ 회로 꾸미기</h3>
         <svg class="circuit" viewBox="0 0 380 230" role="img" aria-label="회로도: 건전지 양 끝에 가변저항의 양 끝 다리를 연결하고, 가운데 다리에서 고정 저항과 LED 를 거쳐 건전지 음극으로 연결. 멀티미터 1은 LED 양 끝, 멀티미터 2는 고정 저항 양 끝에 연결">
@@ -251,7 +251,7 @@
                 <text x="268" y="152" font-size="10" fill="#555">긴 다리</text>
             </g>
         </svg>
-        <p class="note">미니 브레드보드는 <b>같은 번호 세로줄의 a~e 다섯 구멍</b>이 서로 이어져 있습니다 (f~j 도 따로 다섯 구멍씩). 위쪽 a~e 만 쓰고, 색칠한 4개 줄이 회로의 네 연결점입니다.</p>
+        <p class="note">미니 브레드보드는 <b>같은 번호 세로줄의 a~e 다섯 구멍</b>이 서로 이어져 있음 (f~j 도 따로 다섯 구멍씩). 위쪽 a~e 만 쓰고, 색칠한 4개 줄이 회로의 네 연결점임.</p>
                 <svg class="circuit" viewBox="0 0 348 280" role="img" aria-label="미니 브레드보드 배치도: 3번 줄에 건전지 플러스와 가변저항 한쪽 끝, 4번 줄에 가변저항 가운데 다리와 고정 저항, 9번 줄에 고정 저항 다른 쪽과 LED 긴 다리, 10번 줄에 LED 짧은 다리와 가변저항 다른 끝(점퍼선)과 건전지 마이너스">
                 <rect x="14" y="30" width="322" height="206" rx="8" fill="#f5f5f0" stroke="#bbb"/>
                 <rect x="14" y="128" width="322" height="10" fill="#e4e4dc"/>
@@ -470,10 +470,10 @@
             <li><b>9번 줄</b> (주황): 고정 저항 다른 쪽, LED <b>긴 다리(+)</b></li>
             <li><b>10번 줄</b> (회색): LED 짧은 다리, 가변저항 다른 끝 다리(노란 점퍼선으로), 건전지 −</li>
         </ol>
-        <p class="note">가변저항 다리 간격이 넓으면 3·5·7번처럼 띄워 꽂고, 노란 점퍼선은 가운데 다리가 아닌 쪽 끝 다리 줄에서 10번 줄로 연결합니다. 건전지는 <b>맨 마지막에</b> 연결하고, 그 전에 손잡이를 <b>− 쪽 끝까지</b> 돌려 둡니다 (LED 전압 0 V).</p>
+        <p class="note">가변저항 다리 간격이 넓으면 3·5·7번처럼 띄워 꽂고, 노란 점퍼선은 가운데 다리가 아닌 쪽 끝 다리 줄에서 10번 줄로 연결함. 건전지는 <b>맨 마지막에</b> 연결하고, 그 전에 손잡이를 <b>− 쪽 끝까지</b> 돌려 둠 (LED 전압 0 V).</p>
 
         <h3 data-subtab="멀티미터">④ 멀티미터 연결</h3>
-        <p>두 멀티미터 모두 다이얼을 <b>직류 전압(V⎓)</b>에 놓습니다. 빨간 탐침은 <b>V 단자</b>, 검은 탐침은 <b>COM 단자</b>에 꽂습니다.</p>
+        <p>두 멀티미터 모두 다이얼을 <b>직류 전압(V⎓)</b>에 놓음. 빨간 탐침은 <b>V 단자</b>, 검은 탐침은 <b>COM 단자</b>에 꽂음.</p>
         <div class="tbl-wrap" style="max-height:none"><table class="mat-table">
             <thead><tr><th>멀티미터</th><th>재는 것</th><th>빨간 탐침</th><th>검은 탐침</th></tr></thead>
             <tbody>
@@ -482,47 +482,47 @@
             </tbody>
         </table></div>
         <ul>
-            <li>탐침 끝은 브레드보드 구멍에 들어가지 않습니다. 4·9·10번 줄의 <b>빈 구멍에 점퍼선을 꽂아 세워 두고</b>, 점퍼선의 금속 끝에 탐침을 댑니다 (측정용 기둥). 9번 줄에는 두 개를 세웁니다.</li>
-            <li>문턱 근처에서는 V<sub>R</sub> 이 아주 작습니다. 멀티미터 ② 는 <b>200 mV 범위</b>(자동 범위면 그대로)로 보면 더 정확합니다.</li>
+            <li>탐침 끝은 브레드보드 구멍에 들어가지 않음. 4·9·10번 줄의 <b>빈 구멍에 점퍼선을 꽂아 세워 두고</b>, 점퍼선의 금속 끝에 탐침을 댐 (측정용 기둥). 9번 줄에는 두 개를 세움.</li>
+            <li>문턱 근처에서는 V<sub>R</sub> 이 아주 작음. 멀티미터 ② 는 <b>200 mV 범위</b>(자동 범위면 그대로)로 보면 더 정확함.</li>
         </ul>
 
         <details class="sensor-guide" id="sensor-guide">
             <summary>📡 멀티미터 대신 블루투스 센서로 재기 (INA219·INA226 모듈, 선택)</summary>
-            <p>Pico 센서 보드에 전류·전압 모듈을 꽂으면 V<sub>LED</sub> 와 전류 I 를 한 번에 잽니다. 멀티미터가 필요 없고, 두 값을 <b>같은 순간</b>에 읽습니다.</p>
+            <p>Pico 센서 보드에 전류·전압 모듈을 꽂으면 V<sub>LED</sub> 와 전류 I 를 한 번에 잼. 멀티미터가 필요 없고, 두 값을 <b>같은 순간</b>에 읽음.</p>
             <ol>
-                <li><b>모듈 ↔ 센서 보드</b>: VCC → 3.3 V, GND → GND, SDA → GP20, SCL → GP21. 보드에는 펌웨어 2026.11-iv 이상을 올립니다 (선생님이 미리 준비).</li>
-                <li><b>고정 저항을 모듈 앞에</b>: 고정 저항의 9번 줄 쪽 다리를 빼서 <b>빈 줄</b>에 꽂고, 그 줄 → 모듈 <b>VIN+</b>, 모듈 <b>VIN−</b> → 9번 줄(LED 긴 다리)로 잇습니다.</li>
-                <li>모듈의 <b>GND</b> 를 10번 줄(LED 짧은 다리, 건전지 −)에도 잇습니다. 이렇게 해야 모듈이 재는 전압이 곧 LED 전압이 됩니다.</li>
-                <li>INA226 모듈에 VBUS 핀이 따로 있으면 VBUS 를 VIN− 에 잇습니다.</li>
-                <li>5. 데이터 수집 탭의 <b>측정 도구</b>에서 '📡 블루투스 센서'를 고르고 <b>센서 연결</b>을 누릅니다 (PC·안드로이드의 크롬·엣지, 아이폰은 안 됨).</li>
-                <li>손잡이를 돌리고 값이 멈추면 <b>✅ 이 점 기록</b>을 누릅니다. 1초 동안 받은 값의 평균이 기록됩니다.</li>
+                <li><b>모듈 ↔ 센서 보드</b>: VCC → 3.3 V, GND → GND, SDA → GP20, SCL → GP21. 보드에는 펌웨어 2026.11-iv 이상을 올림 (선생님이 미리 준비).</li>
+                <li><b>고정 저항을 모듈 앞에</b>: 고정 저항의 9번 줄 쪽 다리를 빼서 <b>빈 줄</b>에 꽂고, 그 줄 → 모듈 <b>VIN+</b>, 모듈 <b>VIN−</b> → 9번 줄(LED 긴 다리)로 이음.</li>
+                <li>모듈의 <b>GND</b> 를 10번 줄(LED 짧은 다리, 건전지 −)에도 이음. 이렇게 해야 모듈이 재는 전압이 곧 LED 전압이 됨.</li>
+                <li>INA226 모듈에 VBUS 핀이 따로 있으면 VBUS 를 VIN− 에 이음.</li>
+                <li>5. 데이터 수집 탭의 <b>측정 도구</b>에서 '📡 블루투스 센서'를 고르고 <b>센서 연결</b>을 누름 (PC·안드로이드의 크롬·엣지, 아이폰은 안 됨).</li>
+                <li>손잡이를 돌리고 값이 멈추면 <b>✅ 이 점 기록</b>을 누름. 1초 동안 받은 값의 평균이 기록됨.</li>
             </ol>
-            <p class="note">전류가 음수로 나오면 VIN+ 와 VIN− 를 바꿔 꽂습니다. INA219 의 전류 눈금은 약 0.1 mA, INA226 은 약 0.025 mA 라서 문턱 근처의 아주 작은 전류는 거칠게 보일 수 있습니다. 직선 연장(1 mA 이상인 점)에는 충분합니다.</p>
+            <p class="note">전류가 음수로 나오면 VIN+ 와 VIN− 를 바꿔 꽂음. INA219 의 전류 눈금은 약 0.1 mA, INA226 은 약 0.025 mA 라서 문턱 근처의 아주 작은 전류는 거칠게 보일 수 있음. 직선 연장(1 mA 이상인 점)에는 충분함.</p>
         </details>
 
         <h3 data-subtab="측정·주의" data-lesson-at="my-pk-dense">⑤ 측정: 본 실험 (전류 기준)</h3>
         <ol>
-            <li>5. 데이터 수집 탭에서 '⚡ 전류 기준'을 고르고, 측정할 LED 를 고릅니다.</li>
-            <li>손잡이를 − 쪽 끝(0 V)에서 시작해 천천히 돌리면서, V<sub>LED</sub> 가 <b>약 0.1 V</b> 오를 때마다 V<sub>LED</sub> 와 V<sub>R</sub> 을 읽어 기록합니다.</li>
-            <li>V<sub>R</sub> 이 0 에서 늘어나기 시작하면(전류가 흐르기 시작하면) <b>0.02~0.05 V</b> 씩 더 촘촘히 기록합니다.</li>
-            <li>전류가 약 <b>8 mA</b> 가 되거나 손잡이 끝에 닿으면 멈춥니다. 전류가 1 mA 이상인 점이 <b>4개 이상</b> 있어야 직선을 잘 그을 수 있습니다.</li>
-            <li>손잡이를 − 쪽 끝으로 되돌린 뒤 LED 를 바꿔 꽂고(긴 다리는 9번 줄), 다른 색 LED 도 같은 방법으로 측정합니다.</li>
+            <li>5. 데이터 수집 탭에서 '⚡ 전류 기준'을 고르고, 측정할 LED 를 고름.</li>
+            <li>손잡이를 − 쪽 끝(0 V)에서 시작해 천천히 돌리면서, V<sub>LED</sub> 가 <b>약 0.1 V</b> 오를 때마다 V<sub>LED</sub> 와 V<sub>R</sub> 을 읽어 기록함.</li>
+            <li>V<sub>R</sub> 이 0 에서 늘어나기 시작하면(전류가 흐르기 시작하면) <b>0.02~0.05 V</b> 씩 더 촘촘히 기록함.</li>
+            <li>전류가 약 <b>8 mA</b> 가 되거나 손잡이 끝에 닿으면 멈춤. 전류가 1 mA 이상인 점이 <b>4개 이상</b> 있어야 직선을 잘 그을 수 있음.</li>
+            <li>손잡이를 − 쪽 끝으로 되돌린 뒤 LED 를 바꿔 꽂고(긴 다리는 9번 줄), 다른 색 LED 도 같은 방법으로 측정함.</li>
         </ol>
 
         <h3>⑥ 측정: 비교 실험 (빛 기준, 선택)</h3>
         <ol>
-            <li>5. 데이터 수집 탭에서 '💡 빛 기준'을 고릅니다. 멀티미터 ① 만 씁니다.</li>
-            <li>교실을 어둡게 하거나 LED 에 검은 종이 통을 씌우고, LED 윗부분을 바로 내려다봅니다.</li>
-            <li>손잡이를 <b>아주 천천히</b> 돌리다가 처음 희미한 빛이 보이는 순간 멈추고 V<sub>LED</sub> 를 기록합니다.</li>
-            <li>0 V 로 되돌려 <b>3번 이상</b> 반복합니다. 두 사람이 번갈아 관찰하면 사람에 따른 차이도 알 수 있습니다.</li>
+            <li>5. 데이터 수집 탭에서 '💡 빛 기준'을 고름. 멀티미터 ① 만 씀.</li>
+            <li>교실을 어둡게 하거나 LED 에 검은 종이 통을 씌우고, LED 윗부분을 바로 내려다봄.</li>
+            <li>손잡이를 <b>아주 천천히</b> 돌리다가 처음 희미한 빛이 보이는 순간 멈추고 V<sub>LED</sub> 를 기록함.</li>
+            <li>0 V 로 되돌려 <b>3번 이상</b> 반복함. 두 사람이 번갈아 관찰하면 사람에 따른 차이도 알 수 있음.</li>
         </ol>
 
         <h3>⑦ 주의할 점</h3>
         <ul>
-            <li>LED 는 방향이 있습니다. 긴 다리(+)가 9번 줄, 짧은 다리(−)가 10번 줄입니다.</li>
-            <li>멀티미터는 <b>전압(V)</b>과 <b>저항(Ω)</b>만 씁니다. 다이얼을 전류(A·mA)에 놓은 채 탐침을 대면 멀티미터 퓨즈가 끊어질 수 있습니다.</li>
-            <li>LED 가 뜨거워지면 문턱 전압이 바뀝니다. 한 LED 를 오래 켜 두지 말고, 측정이 끝나면 손잡이를 0 V 로 되돌립니다.</li>
-            <li>실험이 끝나면 건전지를 먼저 뺍니다.</li>
+            <li>LED 는 방향이 있음. 긴 다리(+)가 9번 줄, 짧은 다리(−)가 10번 줄임.</li>
+            <li>멀티미터는 <b>전압(V)</b>과 <b>저항(Ω)</b>만 씀. 다이얼을 전류(A·mA)에 놓은 채 탐침을 대면 멀티미터 퓨즈가 끊어질 수 있음.</li>
+            <li>LED 가 뜨거워지면 문턱 전압이 바뀜. 한 LED 를 오래 켜 두지 말고, 측정이 끝나면 손잡이를 0 V 로 되돌림.</li>
+            <li>실험이 끝나면 건전지를 먼저 뺌.</li>
         </ul>
         <div class="row next"><button class="good" data-go="data">다음: 5. 데이터 수집 →</button></div>
     </div>
@@ -530,15 +530,13 @@
 
     <!-- 5. 데이터 수집 -->
     <section class="panel step-panel" data-step="data" hidden>
-    <!-- 👥 조 공유: js/class-share.js 가 채움 -->
-    <div id="share-mount" data-lesson-at="pk-group"></div>
     <div class="card">
         <h2>5. 데이터 수집</h2>
         <!-- 가로 넓은 화면: 입력·표 왼쪽 | I–V 그래프 오른쪽 (css/lab-base.css .lab-split) -->
         <div class="lab-split"><div class="lab-main">
         <div class="methods">
-            <label><input type="radio" name="method" value="current" checked><b>⚡ 본 실험: 전류 기준</b><br><span class="note">V<sub>LED</sub> 와 V<sub>R</sub> 을 함께 기록해 I–V 그래프의 직선 부분을 전류 0 까지 연장합니다.</span></label>
-            <label><input type="radio" name="method" value="glow"><b>💡 비교 실험: 빛 기준</b> <span class="note">(선택)</span><br><span class="note">LED 가 희미하게 빛나기 시작한 V<sub>LED</sub> 를 여러 번 기록해 평균을 냅니다.</span></label>
+            <label><input type="radio" name="method" value="current" checked><b>⚡ 본 실험: 전류 기준</b><br><span class="note">V<sub>LED</sub> 와 V<sub>R</sub> 을 함께 기록해 I–V 그래프의 직선 부분을 전류 0 까지 연장함.</span></label>
+            <label><input type="radio" name="method" value="glow"><b>💡 비교 실험: 빛 기준</b> <span class="note">(선택)</span><br><span class="note">LED 가 희미하게 빛나기 시작한 V<sub>LED</sub> 를 여러 번 기록해 평균을 냄.</span></label>
         </div>
 
         <div class="row">
@@ -558,7 +556,7 @@
             <div id="box-sensor" hidden>
                 <div class="row">
                     <button id="btn-sensor" class="secondary" data-ble-connect>🔗 센서 연결</button>
-                    <span id="sensor-status" class="note">4. 실험 과정의 '📡 블루투스 센서로 재기' 대로 회로를 꾸민 뒤 연결하세요.</span>
+                    <span id="sensor-status" class="note">4. 실험 과정의 '📡 블루투스 센서로 재기' 대로 회로를 꾸민 뒤 연결하기.</span>
                 </div>
                 <div class="row sensor-live" id="sensor-live">
                     <span>V<sub>LED</sub> <b id="live-v">–</b> V</span>
@@ -630,11 +628,13 @@
             </span>
         </div>
         <div id="ivy-msg" class="note"></div>
-        <p class="note" id="iv-note">I–V 그래프: 채운 점은 직선 부분으로 쓴 점, 빈 점은 쓰지 않은 점입니다. 세로 점선이 문턱 전압 V₀ 입니다.</p>
+        <p class="note" id="iv-note">I–V 그래프: 채운 점은 직선 부분으로 쓴 점, 빈 점은 쓰지 않은 점임. 세로 점선이 문턱 전압 V₀ 임.</p>
         </div></div>
         <div class="row"><button id="btn-clear-led" class="danger">이 LED 의 이 기준 기록 지우기</button></div>
         <div class="row next"><button class="good" data-go="result">다음: 6. 실험 결과 →</button></div>
     </div>
+    <!-- 👥 조 공유: js/class-share.js 가 채움. 재는 칸 아래 — 수업에서 조 공유가 첫 화면을 다 차지하지 않게 -->
+    <div id="share-mount" data-lesson-at="pk-group"></div>
     </section>
 
     <!-- 6. 실험 결과 -->
@@ -642,18 +642,18 @@
     <div data-rai-compare="design"></div>
     <div class="card">
         <h2>6. 실험 결과</h2>
-        <p class="note" style="margin:2px 0">LED 마다 구한 문턱 전압 V₀ 와 진동수 f = c / λ 로 직선 <b>V₀ = a·f + b</b> 를 최소제곱법으로 구하고, <b>h = e × a</b> 를 계산합니다.</p>
+        <p class="note" style="margin:2px 0">LED 마다 구한 문턱 전압 V₀ 와 진동수 f = c / λ 로 직선 <b>V₀ = a·f + b</b> 를 최소제곱법으로 구하고, <b>h = e × a</b> 를 계산함.</p>
         <div class="lab-split"><div class="lab-main">
         <h3>표 1. LED 별 문턱 전압</h3>
         <div class="tbl-wrap" style="max-height:none"><table class="sum-table">
             <thead><tr><th>LED</th><th>λ (nm)</th><th>f (10¹⁴ Hz)</th><th>V₀ (V)</th><th id="cmp-head">비교 V₀</th><th>hc/eλ (V)</th><th>사용</th></tr></thead>
             <tbody id="sum-body"></tbody>
         </table></div>
-        <p class="note">hc/eλ: 참값 h 로 계산한 광자 에너지(전압 단위). '비교'는 다른 기준으로 구한 V₀ 입니다. '사용'을 끄면 그 LED 는 직선 계산에서 빠집니다.</p>
+        <p class="note">hc/eλ: 기준값 h 로 계산한 광자 에너지(전압 단위). '비교'는 다른 기준으로 구한 V₀ 임. '사용'을 끄면 그 LED 는 직선 계산에서 빠짐.</p>
         </div><div class="lab-side">
         <h3 data-lesson-at="my-pk-graph">그래프 1. 진동수에 따른 문턱 전압</h3>
         <canvas id="chart-planck" class="chart"></canvas>
-        <p class="note">점: LED 별 문턱 전압, 파란 실선: 최소제곱 직선, 회색 점선: 참값 h 로 그린 V = hf/e.</p>
+        <p class="note">점: LED 별 문턱 전압, 파란 실선: 최소제곱 직선, 회색 점선: 기준값 h 로 그린 V = hf/e.</p>
         </div></div>
         <h3 data-lesson-at="my-pk-h">플랑크 상수</h3>
         <div id="verdict" hidden></div>
@@ -662,7 +662,7 @@
             <summary>🧮 최소제곱법 계산 과정</summary>
             <div id="calc"></div>
         </details>
-        <div class="setbox">📝 <b>보고서에 옮겨 적을 것</b>: 표 1 (LED, λ, f, V₀), 그래프 1 (점과 직선), 최소제곱법으로 구한 기울기 a 와 절편 b, 플랑크 상수 h 와 표준오차, 참값과의 차이(%)</div>
+        <div class="setbox">📝 <b>보고서에 옮겨 적을 것</b>: 표 1 (LED, λ, f, V₀), 그래프 1 (점과 직선), 최소제곱법으로 구한 기울기 a 와 절편 b, 플랑크 상수 h 와 표준오차, 기준값과의 차이(%)</div>
     </div>
 
     <div class="card">
@@ -672,13 +672,13 @@
             <button id="btn-copy" class="secondary">📋 결과 표 복사</button>
             <span id="copy-status" class="note"></span>
         </div>
-        <p class="note cs-show-solo">수업 QR 로 들어오지 않아 선생님께 보내기는 없어요. CSV 로 저장하거나 인쇄(PDF)해서 선생님이 정한 방법으로 내세요.</p>
+        <p class="note cs-show-solo">수업 QR 로 들어오지 않아 선생님께 보내기는 없음. CSV 로 저장하거나 인쇄(PDF)해서 선생님이 정한 방법으로 내기.</p>
         <div class="row cs-hide-solo">
             <button id="btn-send2" class="good">📤 선생님께 보내기</button>
             <span id="send2-status" class="note"></span>
         </div>
         <div class="row"><button id="btn-clear-all" class="danger">모든 측정값 지우기</button></div>
-        <p class="note">측정값은 이 브라우저에 자동 저장되어 페이지를 다시 열어도 남아 있습니다.<span class="cs-hide-solo"> 조 코드를 정하면 사이트 저장소로 보내고 같은 조의 다른 노트북에서 불러올 수 있습니다 (<b>5. 데이터 수집</b> 맨 위 '👥 조 공유').</span></p>
+        <p class="note">측정값은 이 브라우저에 자동 저장되어 페이지를 다시 열어도 남아 있음.<span class="cs-hide-solo"> 조 코드를 정하면 사이트 저장소로 보내고 같은 조의 다른 노트북에서 불러올 수 있음 (<b>5. 데이터 수집</b> 아래쪽 '👥 조 공유').</span></p>
         <div class="row next"><button class="good" data-go="conclusion">다음: 7. 결론 및 분석 →</button></div>
     </div>
     </section>
@@ -688,34 +688,34 @@
     <div data-rai-compare="design"></div>
     <div class="card">
         <h2>7. 결론 및 분석</h2>
-        <h3>우리 모둠 결과 요약</h3>
+        <h3>우리 조 결과 요약</h3>
         <div id="concl-sum" class="concl"></div>
 
-        <h3>분석해 볼 질문</h3>
+        <details data-phone-fold open><summary><h3>분석해 볼 질문</h3></summary>
         <ol class="big-list">
-            <li><b>오차율</b>: 측정한 h 와 참값 6.626 × 10⁻³⁴ J·s 를 비교하여 오차율을 구하시오.<br><span class="note">오차율(%) = |측정값 − 참값| ÷ 참값 × 100</span></li>
-            <li><b>파장과 문턱 전압</b>: 파장이 짧은 LED 일수록 문턱 전압이 높은 까닭을 광자의 에너지와 띠 간격으로 설명하시오.</li>
-            <li><b>절편의 의미</b>: 이론(eV₀ = hf)대로라면 그래프의 절편은 얼마여야 하는가? 실제 절편과 비교하고, 원점을 지나는 직선으로 구한 h (위 요약 참고)와 어느 쪽이 참값에 가까운지 비교하시오.</li>
-            <li><b>두 기준 비교</b>: 전류 기준과 빛 기준으로 구한 h 를 비교하시오. 어느 쪽이 더 정확한지, 그 까닭은 무엇인지 쓰시오. <span class="note">(힌트: 사람 눈은 초록빛에 가장 민감하고 빨강·파랑에 둔하다)</span></li>
-            <li><b>오차의 원인</b>: 아래를 참고해 우리 실험에서 가장 크게 영향을 준 원인을 고르고 까닭을 쓰시오.
+            <li><b>오차율</b>: 측정한 h 와 기준값 6.626 × 10⁻³⁴ J·s 를 비교해 오차율을 구해 보기.<br><span class="note">오차율(%) = |측정값 − 기준값| ÷ 기준값 × 100</span></li>
+            <li><b>파장과 문턱 전압</b>: 파장이 짧은 LED 일수록 문턱 전압이 높은 까닭을 광자의 에너지와 띠 간격으로 설명해 보기.</li>
+            <li><b>절편의 의미</b>: 이론(eV₀ = hf)대로라면 그래프의 절편은 얼마여야 할까? 실제 절편과 비교하고, 원점을 지나는 직선으로 구한 h (위 요약 참고)와 어느 쪽이 기준값에 가까운지 비교해 보기.</li>
+            <li><b>두 기준 비교</b>: 전류 기준과 빛 기준으로 구한 h 를 비교해 보기. 어느 쪽이 더 정확한지, 그 까닭은 무엇인지 써 보기. <span class="note">(힌트: 사람 눈은 초록빛에 가장 민감하고 빨강·파랑에 둔하다)</span></li>
+            <li><b>오차의 원인</b>: 아래를 참고해 우리 실험에서 가장 크게 영향을 준 원인을 고르고 까닭을 써 보기.
                 <ul>
-                    <li>LED 빛은 한 파장이 아니라 20~40 nm 폭으로 퍼져 있다 (대표 파장 λ 의 불확실성).</li>
-                    <li>빨강·주황·노랑 LED 와 초록·파랑 LED 는 반도체 재료가 달라 같은 직선 위에 놓이지 않을 수 있다.</li>
+                    <li>LED 빛은 한 파장이 아니라 20~40 nm 폭으로 퍼져 있음 (대표 파장 λ 의 불확실성).</li>
+                    <li>빨강·주황·노랑 LED 와 초록·파랑 LED 는 반도체 재료가 달라 같은 직선 위에 놓이지 않을 수 있음.</li>
                     <li>LED 의 내부 저항과 온도, 멀티미터의 자릿수(분해능), 문턱 근처의 아주 작은 전압을 읽는 한계</li>
                     <li>손잡이를 돌리는 동안 값이 바뀌어 V<sub>LED</sub> 와 V<sub>R</sub> 을 같은 순간에 읽지 못함</li>
                 </ul>
             </li>
-            <li><b>개선 방법</b>: 더 정확하게 측정하려면 실험을 어떻게 바꾸면 좋을지 제안하시오.</li>
-        </ol>
+            <li><b>개선 방법</b>: 더 정확하게 측정하려면 실험을 어떻게 바꾸면 좋을지 제안해 보기.</li>
+        </ol></details>
 
-        <h3>결론 작성 점검 목록</h3>
+        <details data-phone-fold open><summary><h3>결론 작성 점검 목록</h3></summary>
         <ul class="check-list">
-            <li>구한 플랑크 상수 h 값과 단위, 오차율을 썼다.</li>
-            <li>문턱 전압과 진동수가 비례 관계(직선)인지 그래프로 확인한 결과를 썼다.</li>
-            <li>실험 목적 1~3에 대한 답을 각각 썼다.</li>
-            <li>오차의 주된 원인과 그 근거(데이터)를 썼다.</li>
-            <li>개선 방법을 한 가지 이상 썼다.</li>
-        </ul>
+            <li>구한 플랑크 상수 h 값과 단위, 오차율을 씀.</li>
+            <li>문턱 전압과 진동수가 비례 관계(직선)인지 그래프로 확인한 결과를 씀.</li>
+            <li>실험 목적 1~3에 대한 답을 각각 씀.</li>
+            <li>오차의 주된 원인과 그 근거(데이터)를 씀.</li>
+            <li>개선 방법을 한 가지 이상 씀.</li>
+        </ul></details>
     </div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
         <div id="report-ai" data-lesson-at="pk-report"></div>

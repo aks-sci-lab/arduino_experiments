@@ -83,7 +83,7 @@
     function checkCustom() {
         const res = B.parseUuidList($('customUuids').value);
         const parts = [];
-        if (res.bad.length) parts.push('⚠️ UUID 모양이 아니에요: ' + res.bad.join(', ') + ' (4자리 16진수 또는 8-4-4-4-12 모양)');
+        if (res.bad.length) parts.push('⚠️ UUID 모양이 아님: ' + res.bad.join(', ') + ' (4자리 16진수 또는 8-4-4-4-12 모양)');
         if (res.uuids.length) parts.push('✓ 직접 넣은 서비스 ' + res.uuids.length + '개');
         if (res.skippedSystem.length) parts.push('시스템 기본(' + res.skippedSystem.map(B.shortUuid).join('·') + ') 자동 제외');
         $('uuidMsg').textContent = parts.join(' · ');
@@ -107,14 +107,14 @@
             const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
             el.className = 'box warn';
             el.textContent = ios
-                ? '⚠️ 아이폰·아이패드 사파리는 Web Bluetooth 가 없어요. App Store 의 Bluefy 같은 블루투스 브라우저 앱으로 이 주소를 여세요.'
+                ? '⚠️ 아이폰·아이패드 사파리는 Web Bluetooth 가 없음. App Store 의 Bluefy 같은 블루투스 브라우저 앱으로 이 주소를 열기.'
                 : (location.protocol !== 'https:' && location.hostname !== 'localhost'
-                    ? '⚠️ https 주소에서만 블루투스를 쓸 수 있어요.'
-                    : '⚠️ 이 브라우저는 Web Bluetooth 를 지원하지 않아요. PC 크롬·엣지 또는 안드로이드 크롬을 쓰세요.');
+                    ? '⚠️ https 주소에서만 블루투스를 쓸 수 있음.'
+                    : '⚠️ 이 브라우저는 Web Bluetooth 를 지원하지 않음. PC 크롬·엣지 또는 안드로이드 크롬을 쓰기.');
             return false;
         }
         el.className = 'box ok';
-        el.textContent = '✓ 이 브라우저는 블루투스를 쓸 수 있어요. 센서를 켜고 🔍 를 누르세요. 아래 기록은 ④ 저장에서 파일로 받을 수 있어요.';
+        el.textContent = '✓ 이 브라우저는 블루투스를 쓸 수 있음. 센서를 켜고 🔍 를 누르기. 아래 기록은 ④ 저장에서 파일로 받을 수 있음.';
         return true;
     }
 
@@ -125,10 +125,10 @@
         S.lastServices = services;
         let device;
         try {
-            setStatus('기기 고르는 창을 열었어요…');
+            setStatus('기기 고르는 창을 엶…');
             device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: services });
         } catch (e) {
-            setStatus(e && e.name === 'NotFoundError' ? '기기를 고르지 않았어요.' : '기기 찾기 실패: ' + (e && e.message || e), e && e.name === 'NotFoundError' ? '' : 'error');
+            setStatus(e && e.name === 'NotFoundError' ? '기기를 고르지 않음.' : '기기 찾기 실패: ' + (e && e.message || e), e && e.name === 'NotFoundError' ? '' : 'error');
             return;
         }
         await disconnect(true);
@@ -146,17 +146,17 @@
         box.hidden = false;
         if (got > 0) {
             box.className = 'box ok';
-            box.innerHTML = '<span>✓ 알림 ' + startedCount + '개를 자동으로 켰고 데이터 <b>' + got + '개</b>를 받고 있어요!</span> ' +
+            box.innerHTML = '<span>✓ 알림 ' + startedCount + '개를 자동으로 켰고 데이터 <b>' + got + '개</b>를 받고 있음!</span> ' +
                 '<div class="row"><button type="button" class="btn small primary" id="btnGoAuto">🤖 자동 역추적 하기</button>' +
                 '<button type="button" class="btn small" id="btnGoLog">📊 ② 기록 보기</button></div>';
         } else if (waitedSilent) {
             box.className = 'box warn';
-            box.innerHTML = '<span>⏳ 알림 ' + startedCount + '개를 자동으로 켰지만 3초 동안 들어온 값이 없어요. <b>시작 명령</b>을 보내야 값을 내보내는 센서일 수 있어요.</span> ' +
+            box.innerHTML = '<span>⏳ 알림 ' + startedCount + '개를 자동으로 켰지만 3초 동안 들어온 값이 없음. <b>시작 명령</b>을 보내야 값을 내보내는 센서일 수 있음.</span> ' +
                 '<div class="row"><button type="button" class="btn small primary" id="btnGoWrite">✏️ ② 시작 명령 보내기</button>' +
                 '<button type="button" class="btn small" id="btnGoAuto">🤖 AI 에게 물어보기</button></div>';
         } else {
             box.className = 'box';
-            box.innerHTML = '<span>⚡ 알림 ' + startedCount + '개를 자동으로 켰어요. 센서에서 오는 데이터를 기다리는 중…</span>';
+            box.innerHTML = '<span>⚡ 알림 ' + startedCount + '개를 자동으로 켬. 센서에서 오는 데이터를 기다리는 중…</span>';
         }
     }
 
@@ -222,16 +222,16 @@
             const vendor = B.knownVendor(device.name, tree.map(t => t.uuid));
             $('vendorNote').hidden = !vendor;
             if (vendor && vendor.id === 'vernier') {
-                $('vendorNote').textContent = '✅ 이 센서는 버니어 공개 방식(Go Direct)으로 바로 쓸 수 있어요. 해석하지 않아도 됩니다 — 선생님이 만든 실험의 센서 기능에서 "Vernier Go Direct 센서"를 고르세요.';
+                $('vendorNote').textContent = '✅ 이 센서는 버니어 공개 방식(Go Direct)으로 바로 쓸 수 있음. 해석하지 않아도 됨 — 선생님이 만든 실험의 센서 기능에서 "Vernier Go Direct 센서"를 고르기.';
             } else if (vendor && vendor.id === 'pasco') {
-                $('vendorNote').textContent = 'ℹ️ PASCO 무선 센서가 감지됐어요. 서비스 4a5c0000(장치 제어)·4a5c0001~0004(센서 채널)의 -0002(명령 쓰기)·-0003(알림 받기) 특성을 사용합니다 (PASCO 교육용 공개 프로토콜 참고).';
+                $('vendorNote').textContent = 'ℹ️ PASCO 무선 센서가 감지됨. 서비스 4a5c0000(장치 제어)·4a5c0001~0004(센서 채널)의 -0002(명령 쓰기)·-0003(알림 받기) 특성을 사용함 (PASCO 교육용 공개 프로토콜 참고).';
             }
             S.connectedAt = performance.now();
             logEvent('connect', '연결됨: ' + (device.name || '이름 없는 기기') + ' · 서비스 ' + tree.length + '개');
             $('btnDisconnect').disabled = false;
             $('vernierBox').hidden = !(vendor && vendor.id === 'vernier');
             setStatus('✓ 연결됨: ' + (device.name || '이름 없는 기기') + ' · 서비스 ' + tree.length + '개', 'ok');
-            if (!tree.length) setStatus('연결됐지만 열 수 있는 서비스가 없어요. 서비스 UUID 를 직접 넣고 다시 연결해 보세요.', 'error');
+            if (!tree.length) setStatus('연결됐지만 열 수 있는 서비스가 없음. 서비스 UUID 를 직접 넣고 다시 연결해 보기.', 'error');
             refreshCharSelects();
 
             if (vendor && vendor.id === 'vernier' && $('vernierAuto').checked) await vernierInit();
@@ -272,7 +272,7 @@
             }
         } catch (e) {
             const detail = e && e.message ? e.message : String(e);
-            setStatus('연결 실패: ' + detail + ' (다른 탭·bluetooth-internals 를 닫고 센서 전원을 껐다 켜 보세요)', 'error');
+            setStatus('연결 실패: ' + detail + ' (다른 탭·bluetooth-internals 를 닫고 센서 전원을 껐다 켜 보기)', 'error');
             logEvent('error', '연결 실패: ' + detail);
             $('btnReconnect').hidden = false;
         }
@@ -295,7 +295,7 @@
         const V = B.VERNIER;
         const cmd = S.chars.get(V.COMMAND), resp = S.chars.get(V.RESPONSE);
         const msg = $('vernierMsg');
-        if (!cmd || !resp) { msg.textContent = '⚠ 버니어 명령·응답 특성을 찾지 못했어요. 서비스 고르기에 "Vernier Go Direct" 가 켜져 있는지 보세요.'; return false; }
+        if (!cmd || !resp) { msg.textContent = '⚠ 버니어 명령·응답 특성을 찾지 못함. 서비스 고르기에 "Vernier Go Direct" 가 켜져 있는지 보기.'; return false; }
         try {
             if (!resp.notifying) {
                 const btn = document.querySelector('[data-notify="' + CSS.escape(V.RESPONSE) + '"]');
@@ -310,7 +310,7 @@
                     else await cmd.obj.writeValueWithResponse(part);
                 }
             }
-            msg.textContent = '✓ 버니어 처음 인사(init)·상태 묻기를 보냈어요 (' + new Date().toLocaleTimeString() + ').';
+            msg.textContent = '✓ 버니어 처음 인사(init)·상태 묻기를 보냄 (' + new Date().toLocaleTimeString() + ').';
             logEvent('vernier-init', '버니어 처음 인사·상태 묻기 보냄');
             return true;
         } catch (e) {
@@ -358,7 +358,7 @@
             return '<div class="chr" data-chr="' + esc(c.uuid) + '"><span class="chr-name">' + esc(charLabel(c.uuid)) +
                 '<br><span class="props">' + esc(propText(p)) + ' · ' + esc(c.uuid) + '</span></span>' + btns.join('') +
                 '<span class="val" data-val="' + esc(c.uuid) + '"></span></div>';
-        }).join('') : '<p class="note">특성이 없거나 열 수 없어요.</p>') + '</div>').join('');
+        }).join('') : '<p class="note">특성이 없거나 열 수 없음.</p>') + '</div>').join('');
     }
 
     async function readChar(uuid) {
@@ -426,7 +426,7 @@
         S.connectedAt = null;
         const when = new Date().toLocaleTimeString();
         const how = after !== null ? '끊김: ' + after.toFixed(1) + '초 만에 (' + when + ')' : '끊김 (' + when + ')';
-        setStatus('⚠ ' + how + ' — 기록은 그대로 있어요. 🔄 다시 연결을 누르세요.', 'error');
+        setStatus('⚠ ' + how + ' — 기록은 그대로 있음. 🔄 다시 연결을 누르기.', 'error');
         logEvent('disconnect', how);
         $('btnReconnect').hidden = !S.device;
         stopPollLoop();
@@ -444,7 +444,7 @@
         try { if (d.gatt.connected) d.gatt.disconnect(); } catch (e) { /* 무시 */ }
         S.device = null;
         $('btnDisconnect').disabled = true;
-        if (!quiet) { onDisconnected(); setStatus('연결을 끊었어요. 기록은 그대로 있어요.'); }
+        if (!quiet) { onDisconnected(); setStatus('연결을 끊음. 기록은 그대로 있음.'); }
         refreshCharSelects();
     }
 
@@ -527,7 +527,7 @@
         if (rNote) {
             rNote.hidden = rp.type === 'none';
             if (rp.type !== 'none') {
-                rNote.textContent = '📦 포장 풀기 적용 중: ' + preSummary(rp) + ' — 아래 시작 위치(offset)·참값 맞추기·그래프는 풀린 바이트 기준입니다.';
+                rNote.textContent = '📦 포장 풀기 적용 중: ' + preSummary(rp) + ' — 아래 시작 위치(offset)·참값 맞추기·그래프는 풀린 바이트 기준임.';
             }
         }
     }
@@ -612,14 +612,14 @@
                 const pos = g.changing.map((c, i) => (c ? i : -1)).filter(i => i >= 0);
                 summary.push('<p><b>' + esc(charLabel(u)) + '</b>' + (pre.type !== 'none' ? ' [' + esc(preSummary(pre)) + ']' : '') +
                     ' · ' + g.length + '바이트 × ' + g.count + '개 → ' +
-                    (g.count < 2 ? '패킷이 더 필요해요' : pos.length ? '바뀌는 자리 <mark class="chg">' + pos.join(', ') + '</mark>' : '바뀌는 자리 없음 (값을 바꿔 보세요)') +
+                    (g.count < 2 ? '패킷이 더 필요함' : pos.length ? '바뀌는 자리 <mark class="chg">' + pos.join(', ') + '</mark>' : '바뀌는 자리 없음 (값을 바꿔 보기)') +
                     (txt ? ' <span class="note mono">글자: ' + esc(txt.slice(0, 48)) + '</span>' : '') + '</p>');
             });
             if (!unpacked.length && mine.length) {
-                summary.push('<p><b>' + esc(charLabel(u)) + '</b> · 포장 풀기(' + esc(preSummary(pre)) + ')와 맞는 패킷이 없어요 (' + failed + '개 건너뜀).</p>');
+                summary.push('<p><b>' + esc(charLabel(u)) + '</b> · 포장 풀기(' + esc(preSummary(pre)) + ')와 맞는 패킷이 없음 (' + failed + '개 건너뜀).</p>');
             }
         });
-        $('chgSummary').innerHTML = summary.join('') || '<p class="note">아직 기록이 없어요. ① 연결에서 🔔 알림을 켜세요.</p>';
+        $('chgSummary').innerHTML = summary.join('') || '<p class="note">아직 기록이 없음. ① 연결에서 🔔 알림을 켜기.</p>';
         if ($('prepMsg')) {
             const tPre = getPre(target);
             $('prepMsg').textContent = (tPre.type !== 'none' && targetFail > 0) ? '⚠️ 설정과 맞지 않아 건너뛴 패킷 ' + targetFail + '개' : '';
@@ -660,15 +660,15 @@
     async function writeChar() {
         const msg = $('writeMsg');
         const c = S.chars.get($('writeChar').value);
-        if (!c) { msg.textContent = '쓸 수 있는 특성이 없어요. 먼저 연결하세요.'; return; }
-        if (!$('writeOk').checked) { msg.textContent = '확인 칸에 표시해야 보낼 수 있어요.'; return; }
+        if (!c) { msg.textContent = '쓸 수 있는 특성이 없음. 먼저 연결하기.'; return; }
+        if (!$('writeOk').checked) { msg.textContent = '확인 칸에 표시해야 보낼 수 있음.'; return; }
         const mode = $('writeMode') ? $('writeMode').value : 'hex';
         let bytes;
         try { bytes = B.encodeCommand($('writeHex').value, mode); } catch (e) { msg.textContent = '⚠️ ' + e.message; return; }
-        if (!confirm(charLabel(c.uuid) + ' 에 ' + B.toHex(bytes) + ' 를 보낼까요?\n센서 설정이 바뀔 수 있어요.')) return;
+        if (!confirm(charLabel(c.uuid) + ' 에 ' + B.toHex(bytes) + ' 를 보낼까?\n센서 설정이 바뀔 수 있음.')) return;
         try {
             await sendBytesToChar(c, bytes);
-            msg.textContent = '✓ 보냈어요: ' + B.toHex(bytes) + (mode === 'ascii' ? ' (' + $('writeHex').value + ')' : '');
+            msg.textContent = '✓ 보냄: ' + B.toHex(bytes) + (mode === 'ascii' ? ' (' + $('writeHex').value + ')' : '');
             logEvent('write', B.shortUuid(c.uuid) + ' ← ' + B.toHex(bytes));
         } catch (e) { msg.textContent = '⚠️ 보내기 실패: ' + (e && e.message || e); }
     }
@@ -680,7 +680,7 @@
             '<code class="mono">' + esc(cmd.mode === 'ascii' ? 'ASCII: ' + cmd.payload : cmd.payload) + '</code>' +
             '<span class="note">대기 ' + (cmd.delayMs || 0) + 'ms</span>' +
             '<button type="button" class="btn small" data-delcmd="' + i + '" aria-label="' + (i + 1) + '번 시작 명령 지우기">🗑</button></li>').join('')
-            : '<li class="note">저장된 시작 명령이 없어요. (센서가 연결만으로 값을 보내면 비워 두세요)</li>';
+            : '<li class="note">저장된 시작 명령이 없음. (센서가 연결만으로 값을 보내면 비워 두기)</li>';
         const writable = Array.from(S.chars.values()).some(c => c.props.write || c.props.writeWithoutResponse);
         if ($('btnRunInitCmds')) $('btnRunInitCmds').disabled = !(S.initCommands.length && writable && $('writeOk').checked);
     }
@@ -689,7 +689,7 @@
         const msg = $('writeMsg');
         const charUuid = $('writeChar').value;
         const c = S.chars.get(charUuid);
-        if (!c) { msg.textContent = '먼저 쓸 특성을 고르세요.'; return; }
+        if (!c) { msg.textContent = '먼저 쓸 특성을 고르기.'; return; }
         const mode = $('writeMode') ? $('writeMode').value : 'hex';
         const payload = $('writeHex').value.trim();
         try { B.encodeCommand(payload, mode); } catch (e) { msg.textContent = '⚠️ ' + e.message; return; }
@@ -697,25 +697,25 @@
         S.initCommands.push({ service: c.service || S.charService[charUuid] || '', characteristic: charUuid, mode, payload, delayMs, label: '' });
         saveDraft();
         renderInitCommands();
-        msg.textContent = '✓ 시작 명령 ' + S.initCommands.length + '번으로 추가했어요. ④ 저장 시 프로필에 함께 들어갑니다.';
+        msg.textContent = '✓ 시작 명령 ' + S.initCommands.length + '번으로 추가함. ④ 저장 시 프로필에 함께 들어감.';
     }
 
     async function runInitCommands() {
         const msg = $('initCmdMsg');
-        if (!S.initCommands.length) { msg.textContent = '저장된 시작 명령이 없어요.'; return; }
-        if (!$('writeOk').checked) { msg.textContent = '위 확인 칸에 표시해야 보낼 수 있어요.'; return; }
-        if (!confirm('저장된 시작 명령 ' + S.initCommands.length + '개를 순서대로 보낼까요?')) return;
+        if (!S.initCommands.length) { msg.textContent = '저장된 시작 명령이 없음.'; return; }
+        if (!$('writeOk').checked) { msg.textContent = '위 확인 칸에 표시해야 보낼 수 있음.'; return; }
+        if (!confirm('저장된 시작 명령 ' + S.initCommands.length + '개를 순서대로 보낼까?')) return;
         try {
             for (let i = 0; i < S.initCommands.length; i++) {
                 const cmd = S.initCommands[i];
                 const c = S.chars.get(cmd.characteristic);
-                if (!c) throw new Error((i + 1) + '번 특성(' + B.shortUuid(cmd.characteristic) + ')을 찾지 못했어요.');
+                if (!c) throw new Error((i + 1) + '번 특성(' + B.shortUuid(cmd.characteristic) + ')을 찾지 못함.');
                 const bytes = B.encodeCommand(cmd.payload, cmd.mode);
                 await sendBytesToChar(c, bytes);
                 logEvent('write', '시작명령 ' + (i + 1) + ': ' + B.shortUuid(c.uuid) + ' ← ' + B.toHex(bytes));
                 if (cmd.delayMs > 0) await new Promise(r => setTimeout(r, cmd.delayMs));
             }
-            msg.textContent = '✓ 시작 명령 ' + S.initCommands.length + '개를 순서대로 보냈어요.';
+            msg.textContent = '✓ 시작 명령 ' + S.initCommands.length + '개를 순서대로 보냄.';
         } catch (e) {
             msg.textContent = '⚠️ 실행 실패: ' + (e && e.message || e);
         }
@@ -743,7 +743,7 @@
             '<label>비트 마스크<input type="text" data-k="mask" value="' + esc(f.mask) + '" placeholder="0x0F" spellcheck="false"></label>' +
             '<button type="button" class="btn danger" data-del="' + i + '" aria-label="' + esc(f.name) + ' 필드 지우기">🗑</button>' +
             '<span class="fval" data-fval="' + i + '"></span></div>').join('')
-            : '<p class="note">아직 필드가 없어요. ➕ 로 추가하거나 \'참값 맞추기\'에서 후보를 고르세요.</p>';
+            : '<p class="note">아직 필드가 없음. ➕ 로 추가하거나 \'참값 맞추기\'에서 후보를 고르기.</p>';
         renderTruths();
         S.chartKey = null;
         S.dirty = true;
@@ -777,7 +777,7 @@
         const ub = p ? unpackBytes(p.bytes, u) : null;
         const el = $('latestDecoded');
         if (!p) { el.textContent = ''; }
-        else if (!ub) { el.textContent = '⚠️ 최근 패킷이 포장 풀기(' + preSummary(getPre(u)) + ') 형식과 맞지 않아요: ' + B.toHex(p.bytes); }
+        else if (!ub) { el.textContent = '⚠️ 최근 패킷이 포장 풀기(' + preSummary(getPre(u)) + ') 형식과 맞지 않음: ' + B.toHex(p.bytes); }
         else {
             const vals = fields.map(f => (f.name || '값') + ' = ' + fmtNum(B.readField(ub, f)) + (f.unit ? ' ' + f.unit : ''));
             el.textContent = '최근 패킷' + (getPre(u).type !== 'none' ? ' (풀림)' : '') + ' ' + B.toHex(ub) + (vals.length ? '\n→ ' + vals.join(',  ') : '');
@@ -797,7 +797,7 @@
         const tbl = $('decTable');
         tbl.innerHTML = fields.length ? '<thead><tr><th>시각(s)</th>' + fields.map(f => '<th>' + esc(f.name) + (f.unit ? ' (' + esc(f.unit) + ')' : '') + '</th>').join('') + '</tr></thead><tbody>' +
             recs.slice(-30).reverse().map(r => '<tr><td>' + r.t.toFixed(2) + '</td>' + fields.map(f => '<td>' + fmtNum(B.readField(r.bytes, f)) + '</td>').join('') + '</tr>').join('') + '</tbody>'
-            : '<tbody><tr><td class="note">필드를 만들면 값이 여기에 나와요.</td></tr></tbody>';
+            : '<tbody><tr><td class="note">필드를 만들면 값이 여기에 나옴.</td></tr></tbody>';
         if (!window.Chart) { $('chartNote').hidden = false; return; }
         const colors = ['#1565c0', '#c62828', '#1e7e34', '#7b1fa2', '#ef6c00', '#0e7490', '#5f6b7a', '#ad1457'];
         const key = u + '|' + JSON.stringify(fields) + '|' + JSON.stringify(pre);
@@ -822,21 +822,21 @@
         const list = (u && S.truths[u]) || [];
         $('truthTable').tBodies[0].innerHTML = list.map((t, i) => '<tr><td>' + (i + 1) + '</td><td>' + fmtNum(t.truth) + '</td><td class="hex">' + esc(B.toHex(t.bytes)) +
             '</td><td><button type="button" class="btn small" data-deltruth="' + i + '" aria-label="' + (i + 1) + '번 참값 지우기">✕</button></td></tr>').join('') ||
-            '<tr><td colspan="4" class="note">아직 찍은 참값이 없어요.</td></tr>';
+            '<tr><td colspan="4" class="note">아직 찍은 참값이 없음.</td></tr>';
     }
     function addTruth() {
         const u = curChar();
         const v = Number($('truthVal').value);
         const msg = $('findMsg');
-        if (!u) { msg.textContent = '먼저 특성을 고르세요.'; return; }
-        if ($('truthVal').value === '' || !Number.isFinite(v)) { msg.textContent = '참값을 숫자로 넣어 주세요.'; return; }
+        if (!u) { msg.textContent = '먼저 특성을 고르기.'; return; }
+        if ($('truthVal').value === '' || !Number.isFinite(v)) { msg.textContent = '참값을 숫자로 넣기.'; return; }
         const p = lastPacket(u);
-        if (!p) { msg.textContent = '이 특성의 기록이 아직 없어요. 🔔 알림을 켜거나 📖 읽어 주세요.'; return; }
+        if (!p) { msg.textContent = '이 특성의 기록이 아직 없음. 🔔 알림을 켜거나 📖 읽기.'; return; }
         const ub = unpackBytes(p.bytes, u);
-        if (!ub) { msg.textContent = '최근 패킷이 포장 풀기 형식과 맞지 않아요. ② 기록에서 포장 풀기를 확인하세요.'; return; }
+        if (!ub) { msg.textContent = '최근 패킷이 포장 풀기 형식과 맞지 않음. ② 기록에서 포장 풀기를 확인하기.'; return; }
         (S.truths[u] = S.truths[u] || []).push({ truth: v, bytes: ub, t: p.t });
         const n = S.truths[u].length;
-        msg.textContent = '📌 ' + n + '번째 참값 ' + v + ' 을(를) 찍었어요.' + (n < 3 ? ' (' + (3 - n) + '번 더)' : ' 🔎 를 눌러 보세요.');
+        msg.textContent = '📌 ' + n + '번째 참값 ' + v + ' 을(를) 찍음.' + (n < 3 ? ' (' + (3 - n) + '번 더)' : ' 🔎 를 눌러 보기.');
         $('truthVal').value = '';
         renderTruths();
     }
@@ -846,7 +846,7 @@
         const tbl = $('candTable');
         S.candidates = res.candidates;
         if (!res.ok) { $('findMsg').textContent = '⚠️ ' + res.reason; tbl.hidden = true; return; }
-        $('findMsg').textContent = '자리·형식 조합 ' + res.total + '개를 맞춰 봤어요. r² 가 1 에 가깝고 배율이 깔끔한 수(0.01, 0.1 …)면 맞을 가능성이 커요.';
+        $('findMsg').textContent = '자리·형식 조합 ' + res.total + '개를 맞춰 봄. r² 가 1 에 가깝고 배율이 깔끔한 수(0.01, 0.1 …)면 맞을 가능성이 큼.';
         tbl.hidden = false;
         tbl.tBodies[0].innerHTML = res.candidates.map((c, i) => '<tr' + (i === 0 ? ' class="best"' : '') + '><td>' + (i + 1) + '</td><td>' + c.offset + '</td><td>' + esc(c.format) + '</td><td>' +
             fmtNum(c.scale) + (c.niceScale !== null ? ' ≈ <b>' + c.niceScale + '</b>' : '') + '</td><td>' + fmtNum(Number(c.add.toPrecision(4))) + '</td><td>' + c.r2.toFixed(5) + '</td><td>' + fmtNum(Number(c.rmse.toPrecision(3))) +
@@ -868,10 +868,10 @@
         const msg = $('rateCmdMsg');
         const charUuid = $('writeChar').value;
         const c = S.chars.get(charUuid);
-        if (!c) { msg.textContent = '먼저 위 ‘쓸 특성’을 고르세요.'; return; }
+        if (!c) { msg.textContent = '먼저 위 ‘쓸 특성’을 고르기.'; return; }
         const mode = $('rateCmdMode') ? $('rateCmdMode').value : 'ascii';
         const template = $('rateCmdTpl') ? $('rateCmdTpl').value.trim() : '';
-        if (!template) { msg.textContent = '⚠️ 주기 명령 템플릿을 넣어 주세요 (예: SET_RATE:{{ms}}\\r\\n).'; return; }
+        if (!template) { msg.textContent = '⚠️ 주기 명령 템플릿을 넣기 (예: SET_RATE:{{ms}}\\r\\n).'; return; }
         const rc = { service: c.service || S.charService[charUuid] || '', characteristic: charUuid, mode, template };
         try {
             B.buildRateCommand(rc, Number($('rateCmdTestMs') && $('rateCmdTestMs').value) || 500);
@@ -886,8 +886,8 @@
         const msg = $('rateCmdMsg');
         const charUuid = $('writeChar').value;
         const c = S.chars.get(charUuid);
-        if (!c) { msg.textContent = '쓸 수 있는 특성이 없어요. 먼저 연결하세요.'; return; }
-        if (!$('writeOk').checked) { msg.textContent = '위 확인 칸에 표시해야 보낼 수 있어요.'; return; }
+        if (!c) { msg.textContent = '쓸 수 있는 특성이 없음. 먼저 연결하기.'; return; }
+        if (!$('writeOk').checked) { msg.textContent = '위 확인 칸에 표시해야 보낼 수 있음.'; return; }
         const mode = $('rateCmdMode') ? $('rateCmdMode').value : 'ascii';
         const template = $('rateCmdTpl') ? $('rateCmdTpl').value.trim() : '';
         const testMs = Number($('rateCmdTestMs') && $('rateCmdTestMs').value) || 500;
@@ -897,12 +897,12 @@
         } catch (e) {
             msg.textContent = '⚠️ ' + e.message; return;
         }
-        if (!built) { msg.textContent = '⚠️ 주기 명령 템플릿을 넣어 주세요.'; return; }
-        if (!confirm(charLabel(c.uuid) + ' 에 주기 변경 시험 명령(' + built.payload + ' → ' + B.toHex(built.bytes) + ')을 보낼까요?')) return;
+        if (!built) { msg.textContent = '⚠️ 주기 명령 템플릿을 넣기.'; return; }
+        if (!confirm(charLabel(c.uuid) + ' 에 주기 변경 시험 명령(' + built.payload + ' → ' + B.toHex(built.bytes) + ')을 보낼까?')) return;
         try {
             await sendBytesToChar(c, built.bytes);
             logEvent('write', '주기시험(' + testMs + 'ms): ' + B.shortUuid(c.uuid) + ' ← ' + B.toHex(built.bytes));
-            msg.textContent = '✓ 시험 전송 완료 (' + testMs + 'ms): ' + B.toHex(built.bytes) + ' — 상단 수신 Hz 가 바뀌는지 확인하세요.';
+            msg.textContent = '✓ 시험 전송 완료 (' + testMs + 'ms): ' + B.toHex(built.bytes) + ' — 상단 수신 Hz 가 바뀌는지 확인하기.';
         } catch (e) {
             msg.textContent = '⚠️ 전송 실패: ' + (e && e.message || e);
         }
@@ -935,7 +935,7 @@
             $('btnPollToggle').textContent = '▶ 반복 요청 시작';
             $('btnPollToggle').classList.remove('on');
         }
-        if (wasRunning && $('pollCmdMsg')) $('pollCmdMsg').textContent = '⏹ 반복 요청을 중지했어요.';
+        if (wasRunning && $('pollCmdMsg')) $('pollCmdMsg').textContent = '⏹ 반복 요청을 중지함.';
     }
     function renderPollCommandUi() {
         const pc = S.pollCommand;
@@ -952,8 +952,8 @@
         const msg = $('pollCmdMsg');
         const charUuid = $('writeChar').value;
         const c = S.chars.get(charUuid);
-        if (!c) { msg.textContent = '쓸 수 있는 특성이 없어요. 먼저 연결하세요.'; return; }
-        if (!$('writeOk').checked) { msg.textContent = '위 확인 칸에 표시해야 보낼 수 있어요.'; return; }
+        if (!c) { msg.textContent = '쓸 수 있는 특성이 없음. 먼저 연결하기.'; return; }
+        if (!$('writeOk').checked) { msg.textContent = '위 확인 칸에 표시해야 보낼 수 있음.'; return; }
         const mode = $('pollCmdMode') ? $('pollCmdMode').value : 'ascii';
         const payload = $('pollCmdPayload') ? $('pollCmdPayload').value.trim() : '';
         let bytes;
@@ -990,7 +990,7 @@
         const msg = $('pollCmdMsg');
         const charUuid = $('writeChar').value;
         const c = S.chars.get(charUuid);
-        if (!c) { msg.textContent = '먼저 위 ‘쓸 특성’을 고르세요.'; return; }
+        if (!c) { msg.textContent = '먼저 위 ‘쓸 특성’을 고르기.'; return; }
         const mode = $('pollCmdMode') ? $('pollCmdMode').value : 'ascii';
         const payload = $('pollCmdPayload') ? $('pollCmdPayload').value.trim() : '';
         try { B.encodeCommand(payload, mode); } catch (e) { msg.textContent = '⚠️ ' + e.message; return; }
@@ -1099,7 +1099,7 @@
             '<span class="exp-badges">' + expBadgesHtml(d) + '</span>' +
             expLinksHtml(d) +
             '<button type="button" class="btn small" data-loadrule="' + i + '">불러오기</button><button type="button" class="btn small" data-delrule="' + i + '" aria-label="' + esc(d.name) + ' 지우기">🗑</button></li>').join('')
-            : '<li class="note">아직 저장한 센서 도구가 없어요.</li>';
+            : '<li class="note">아직 저장한 센서 도구가 없음.</li>';
         $('rulePreview').textContent = JSON.stringify(buildDecoder(), null, 2);
         renderCloudList();
     }
@@ -1111,7 +1111,7 @@
             expLinksHtml(item.decoder) +
             '<button type="button" class="btn small" data-loadcloud="' + i + '">불러오기</button>' +
             '<button type="button" class="btn small" data-delcloud="' + esc(item.id) + '" aria-label="' + esc(item.decoder.name) + ' 공용 삭제">🗑</button></li>').join('')
-            : '<li class="note">등록된 수업 공용 센서 도구가 없어요. 교사 구글 로그인 뒤 ☁️ 등록을 누르면 모든 학생 노트북에 자동 표시됩니다.</li>';
+            : '<li class="note">등록된 수업 공용 센서 도구가 없음. 교사 구글 로그인 뒤 ☁️ 등록을 누르면 모든 학생 노트북에 자동 표시됨.</li>';
     }
     async function refreshCloudRules() {
         if (!window.BleSensorRegistry || !window.LabStore) return;
@@ -1121,25 +1121,25 @@
     function saveRule() {
         const check = B.validateDecoder(buildDecoder());
         if (!check.ok) { $('ruleMsg').textContent = '⚠️ ' + check.errors.join(' '); return; }
-        if (!check.decoder.characteristics.length) { $('ruleMsg').textContent = '⚠️ 필드가 있는 특성이 없어요. ③ 해석에서 필드를 만드세요.'; return; }
+        if (!check.decoder.characteristics.length) { $('ruleMsg').textContent = '⚠️ 필드가 있는 특성이 없음. ③ 해석에서 필드를 만들기.'; return; }
         const list = load(KEY_SAVED, []).filter(d => d.name !== check.decoder.name);
         list.unshift(check.decoder);
         const expNote = check.decoder.experiments && check.decoder.experiments.length
             ? ' (체크한 실험: ' + check.decoder.experiments.map(id => (expInfoById(id) || { name: id }).name).join(', ') + ')'
             : '';
         $('ruleMsg').textContent = store(KEY_SAVED, list.slice(0, 30))
-            ? '✓ "' + check.decoder.name + '" 도구를 이 브라우저에 저장했어요' + expNote + '.'
-            : '⚠️ 이 브라우저에 저장할 수 없어요 (사생활 보호 모드?). JSON 파일로 받으세요.';
+            ? '✓ "' + check.decoder.name + '" 도구를 이 브라우저에 저장함' + expNote + '.'
+            : '⚠️ 이 브라우저에 저장할 수 없음 (사생활 보호 모드?). JSON 파일로 받기.';
         renderSaved();
     }
     async function publishRule() {
         const check = B.validateDecoder(buildDecoder());
         if (!check.ok) { $('ruleMsg').textContent = '⚠️ ' + check.errors.join(' '); return; }
-        if (!check.decoder.characteristics.length) { $('ruleMsg').textContent = '⚠️ 필드가 있는 특성이 없어요. ③ 해석에서 필드를 만드세요.'; return; }
+        if (!check.decoder.characteristics.length) { $('ruleMsg').textContent = '⚠️ 필드가 있는 특성이 없음. ③ 해석에서 필드를 만들기.'; return; }
         if (!check.decoder.experiments || !check.decoder.experiments.length) {
-            $('ruleMsg').textContent = '⚠️ 사용할 실험을 하나 이상 체크해 주세요.'; return;
+            $('ruleMsg').textContent = '⚠️ 사용할 실험을 하나 이상 체크하기.'; return;
         }
-        if (!window.LabStore || !window.BleSensorRegistry) { $('ruleMsg').textContent = '⚠️ 공용 저장소를 불러오지 못했어요.'; return; }
+        if (!window.LabStore || !window.BleSensorRegistry) { $('ruleMsg').textContent = '⚠️ 공용 저장소를 불러오지 못함.'; return; }
         const msg = $('ruleMsg');
         msg.textContent = '⏳ 공용 센서 도구로 등록하는 중…';
         let u = window.LabStore.currentUser ? await window.LabStore.currentUser() : null;
@@ -1147,10 +1147,10 @@
             try {
                 u = await window.LabStore.signInGoogle();
             } catch (err) {
-                msg.textContent = '⚠️ 교사 구글 로그인이 필요해요: ' + ((err && err.message) || '취소됨');
+                msg.textContent = '⚠️ 교사 구글 로그인이 필요함: ' + ((err && err.message) || '취소됨');
                 return;
             }
-            if (!(u && u.google)) { msg.textContent = '⚠️ 교사 구글 로그인이 필요해요.'; return; }
+            if (!(u && u.google)) { msg.textContent = '⚠️ 교사 구글 로그인이 필요함.'; return; }
         }
         const id = window.BleSensorRegistry.slugify(check.decoder.name);
         const res = await window.LabStore.call('', {
@@ -1167,7 +1167,7 @@
         store(KEY_SAVED, list.slice(0, 30));
         await refreshCloudRules();
         renderSaved();
-        msg.textContent = '☁️ "' + check.decoder.name + '" 을(를) 수업 공용 도구로 등록했어요! 이제 체크한 실험에서 모든 학생 노트북이 바로 호출할 수 있어요.';
+        msg.textContent = '☁️ "' + check.decoder.name + '" 을(를) 수업 공용 도구로 등록함! 이제 체크한 실험에서 모든 학생 노트북이 바로 호출할 수 있음.';
     }
     function readFile(input, fn) {
         const file = input.files && input.files[0];
@@ -1246,7 +1246,7 @@
         $('aiModel').addEventListener('change', () => { aiStorePut(ls, 'model:' + sel.value, $('aiModel').value.trim()); updateBadge(); });
         $('aiKey').addEventListener('input', saveKey);
         $('aiRemember').addEventListener('change', () => {
-            if ($('aiRemember').checked && !confirm('이 브라우저에 API 키를 기억할까요? 공용 PC 에서는 끄세요.')) {
+            if ($('aiRemember').checked && !confirm('이 브라우저에 API 키를 기억할까? 공용 PC 에서는 끄기.')) {
                 $('aiRemember').checked = false; return;
             }
             saveKey();
@@ -1265,7 +1265,7 @@
             const model = $('aiModel').value.trim();
             const c = await RA.callAI({ provider: p, model, key, system: '한 단어로만 답한다.', user: '준비됐으면 "준비"라고만 답해.', timeoutMs: 30000 });
             if (!c.ok) { msg.textContent = '⚠️ ' + c.error; return; }
-            msg.textContent = '✅ 키가 맞아요 — ' + model + ' 응답 확인 (' + r.models.length + '개 모델 불러옴).';
+            msg.textContent = '✅ 키가 맞음 — ' + model + ' 응답 확인 (' + r.models.length + '개 모델 불러옴).';
             updateBadge();
         });
         loadProvider();
@@ -1331,14 +1331,14 @@
             window.location.href = 'vernier-temp-lab.html?profile=' + encodeURIComponent(name);
             return;
         }
-        $('aiStatus').textContent = '✅ "' + item.verify.decoder.name + '" 규칙을 적용하고 이 브라우저에 저장했어요! 값·그래프 탭에서 실시간 변화를 확인하세요.';
+        $('aiStatus').textContent = '✅ "' + item.verify.decoder.name + '" 규칙을 적용하고 이 브라우저에 저장함! 값·그래프 탭에서 실시간 변화를 확인하기.';
         ruleTabs.show('chart', true);
     }
 
     function runAutoLocal() {
         const A = window.BleAiAuto;
         const st = $('aiStatus');
-        if (!A) { st.textContent = '⚠️ 자동 분석 도구(ble-ai-auto.js)를 불러오지 못했어요.'; return; }
+        if (!A) { st.textContent = '⚠️ 자동 분석 도구(ble-ai-auto.js)를 불러오지 못함.'; return; }
         const u = autoTargetChar();
         const rawList = (u ? S.records.filter(r => r.char === u) : S.records).slice(-100).map(r => r.bytes);
         const approx = $('aiApprox') ? $('aiApprox').value : '';
@@ -1364,19 +1364,19 @@
             truths: (u && S.truths[u]) || []
         });
         S.lastProposal = { char: u, proposal: res.proposal, verify, source: 'local' };
-        st.textContent = verify.valid ? '✓ 로컬 자동 분석과 전체 패킷 검증이 끝났어요.' : '⚠️ 로컬 분석 결과에 주의 사항이 있어요. 아래 내용을 확인하거나 🤖 AI 자동 역추적을 써 보세요.';
+        st.textContent = verify.valid ? '✓ 로컬 자동 분석과 전체 패킷 검증이 끝남.' : '⚠️ 로컬 분석 결과에 주의 사항이 있음. 아래 내용을 확인하거나 🤖 AI 자동 역추적을 써 보기.';
         renderAutoResult();
     }
 
     async function runAutoAi(previousFeedback) {
         const A = window.BleAiAuto, RA = window.ReportAI;
         const st = $('aiStatus');
-        if (!A || !RA) { st.textContent = '⚠️ AI 도구를 불러오지 못했어요.'; return; }
+        if (!A || !RA) { st.textContent = '⚠️ AI 도구를 불러오지 못함.'; return; }
         const provider = $('aiProvider') ? $('aiProvider').value : 'gemini';
         const model = $('aiModel') ? $('aiModel').value.trim() : '';
         const key = $('aiKey') ? $('aiKey').value.trim() : '';
         if (!key) {
-            st.textContent = '🔑 먼저 아래 ‘외부 AI API 설정’에 API 키를 넣어 주세요 (또는 API 키 없이 ⚡ 로컬 자동 분석을 쓰세요).';
+            st.textContent = '🔑 먼저 아래 ‘외부 AI API 설정’에 API 키를 넣기 (또는 API 키 없이 ⚡ 로컬 자동 분석을 쓰기).';
             if ($('aiCfgBox')) $('aiCfgBox').open = true;
             if ($('aiKey')) $('aiKey').focus();
             return;
@@ -1419,8 +1419,8 @@
             });
             S.lastProposal = { char: u, proposal: parsed.proposal, verify, source: 'ai' };
             st.textContent = verify.valid
-                ? '✅ AI 분석 및 로컬 코드 전수 검증을 마쳤어요! 아래 결과를 확인하고 한 번에 저장하세요.'
-                : '⚠️ AI 가 제안을 만들었지만 로컬 검증에서 문제가 발견됐어요. ‘🔁 검증 결과 보내서 AI 다시 분석’을 눌러 보세요.';
+                ? '✅ AI 분석 및 로컬 코드 전수 검증을 마침! 아래 결과를 확인하고 한 번에 저장하기.'
+                : '⚠️ AI 가 제안을 만들었지만 로컬 검증에서 문제가 발견됨. ‘🔁 검증 결과 보내서 AI 다시 분석’을 눌러 보기.';
             renderAutoResult();
         } finally {
             $('btnAutoAi').disabled = false;
@@ -1485,7 +1485,7 @@
                 else if (e.target.closest('#btnAiApplyDash')) applyAutoProposal(true);
                 else if (e.target.closest('#btnAiApplyPrep') && S.lastProposal) {
                     setPreForChar(S.lastProposal.char, S.lastProposal.proposal.preprocess);
-                    $('aiStatus').textContent = '✓ 포장 풀기를 적용했어요. ② 기록 또는 ③ 참값 맞추기에서 확인하세요.';
+                    $('aiStatus').textContent = '✓ 포장 풀기를 적용함. ② 기록 또는 ③ 참값 맞추기에서 확인하기.';
                 } else if (e.target.closest('#btnAiRetry') && S.lastProposal) {
                     runAutoAi(S.lastProposal.verify && S.lastProposal.verify.feedbackForRetry || '');
                 }
@@ -1509,7 +1509,7 @@
         if ($('btnCopyBtInternals')) {
             $('btnCopyBtInternals').addEventListener('click', () => {
                 const url = 'chrome://bluetooth-internals/#devices';
-                const done = () => { $('uuidHelpMsg').textContent = '✓ 주소를 복사했어요. 크롬 새 탭 주소창에 붙여 넣고 Enter 를 누르세요.'; };
+                const done = () => { $('uuidHelpMsg').textContent = '✓ 주소를 복사함. 크롬 새 탭 주소창에 붙여 넣고 Enter 를 누르기.'; };
                 if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => { $('uuidHelpMsg').textContent = url; });
                 else $('uuidHelpMsg').textContent = url;
             });
@@ -1527,7 +1527,7 @@
         $('vernierAuto').addEventListener('change', () => { try { localStorage.setItem('ble-explorer:vernierAuto', $('vernierAuto').checked ? '1' : '0'); } catch (e) { /* 무시 */ } });
         $('btnCopyEvents').addEventListener('click', () => {
             const t = eventText();
-            const done = () => { $('eventMsg').textContent = '✓ 연결 기록을 복사했어요.'; };
+            const done = () => { $('eventMsg').textContent = '✓ 연결 기록을 복사함.'; };
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => { $('eventMsg').textContent = t; });
             else $('eventMsg').textContent = t;
         });
@@ -1552,7 +1552,7 @@
             });
         }
         $('btnClear').addEventListener('click', () => {
-            if (S.records.length && !confirm('기록 ' + S.records.length + '개를 지울까요? (해석 규칙·참값은 남아요)')) return;
+            if (S.records.length && !confirm('기록 ' + S.records.length + '개를 지울까? (해석 규칙·참값은 남음)')) return;
             S.records = []; S.t0 = null; S.lastRecAt = {}; S.arrivalTimes = {};
             refreshCharSelects();
             render();
@@ -1604,7 +1604,7 @@
             const fields = curFields();
             addField(B.candidateToField(c, '값' + (fields.length + 1), ''));
             ruleTabs.show('fields', true);
-            $('findMsg').textContent = '✓ 필드로 만들었어요. 이름·단위를 넣고 \'값·그래프\'에서 확인하세요.';
+            $('findMsg').textContent = '✓ 필드로 만듦. 이름·단위를 넣고 \'값·그래프\'에서 확인하기.';
         });
 
         $('sensorName').addEventListener('input', () => { saveDraft(); $('rulePreview').textContent = JSON.stringify(buildDecoder(), null, 2); });
@@ -1618,11 +1618,11 @@
         });
         $('ruleFileIn').addEventListener('change', e => readFile(e.target, text => {
             let obj;
-            try { obj = JSON.parse(text); } catch (err) { $('ruleMsg').textContent = '⚠️ JSON 파일이 아니에요.'; return; }
+            try { obj = JSON.parse(text); } catch (err) { $('ruleMsg').textContent = '⚠️ JSON 파일이 아님.'; return; }
             const check = B.validateDecoder(obj);
             if (!check.ok) { $('ruleMsg').textContent = '⚠️ ' + check.errors.join(' '); return; }
             applyDecoder(check.decoder);
-            $('ruleMsg').textContent = '✓ "' + check.decoder.name + '" 규칙을 불러왔어요.';
+            $('ruleMsg').textContent = '✓ "' + check.decoder.name + '" 규칙을 불러옴.';
             renderSaved();
         }));
         $('savedRules').addEventListener('click', e => {
@@ -1630,10 +1630,10 @@
             const list = load(KEY_SAVED, []);
             if (l) {
                 const check = B.validateDecoder(list[Number(l.dataset.loadrule)]);
-                if (check.ok) { applyDecoder(check.decoder); $('ruleMsg').textContent = '✓ "' + check.decoder.name + '" 규칙을 불러왔어요.'; }
+                if (check.ok) { applyDecoder(check.decoder); $('ruleMsg').textContent = '✓ "' + check.decoder.name + '" 규칙을 불러옴.'; }
             } else if (d) {
                 const item = list[Number(d.dataset.delrule)];
-                if (!item || !confirm('"' + item.name + '" 규칙을 지울까요?')) return;
+                if (!item || !confirm('"' + item.name + '" 규칙을 지울까?')) return;
                 list.splice(Number(d.dataset.delrule), 1);
                 store(KEY_SAVED, list);
             }
@@ -1644,33 +1644,33 @@
                 const l = e.target.closest('[data-loadcloud]'), d = e.target.closest('[data-delcloud]');
                 if (l) {
                     const item = cloudCache[Number(l.dataset.loadcloud)];
-                    if (item && item.decoder) { applyDecoder(item.decoder); $('ruleMsg').textContent = '✓ 공용 도구 "' + item.decoder.name + '" 을(를) 불러왔어요.'; renderSaved(); }
+                    if (item && item.decoder) { applyDecoder(item.decoder); $('ruleMsg').textContent = '✓ 공용 도구 "' + item.decoder.name + '" 을(를) 불러옴.'; renderSaved(); }
                 } else if (d && window.LabStore) {
                     const id = d.dataset.delcloud;
-                    if (!confirm('수업 공용 센서 도구에서 삭제할까요? (모든 학생 노트북 목록에서도 사라집니다)')) return;
+                    if (!confirm('수업 공용 센서 도구에서 삭제할까? (모든 학생 노트북 목록에서도 사라짐)')) return;
                     const res = await window.LabStore.call('', { action: 'bleSensorDelete', id });
-                    $('ruleMsg').textContent = res && res.ok ? '✓ 공용 센서 도구에서 삭제했어요.' : '⚠️ 삭제 실패: ' + ((res && res.error) || '권한을 확인하세요.');
+                    $('ruleMsg').textContent = res && res.ok ? '✓ 공용 센서 도구에서 삭제함.' : '⚠️ 삭제 실패: ' + ((res && res.error) || '권한을 확인하기.');
                     await refreshCloudRules();
                 }
             });
         }
         $('btnCsv').addEventListener('click', () => {
-            if (!S.records.length) { $('logMsg').textContent = '기록이 없어요.'; return; }
+            if (!S.records.length) { $('logMsg').textContent = '기록이 없음.'; return; }
             download('ble-log-' + stamp() + '.csv', '﻿' + B.recordsToCsv(S.records, S.rules, S.preprocess), 'text/csv;charset=utf-8');
         });
         $('btnLogJson').addEventListener('click', () => {
-            if (!S.records.length) { $('logMsg').textContent = '기록이 없어요.'; return; }
+            if (!S.records.length) { $('logMsg').textContent = '기록이 없음.'; return; }
             download('ble-log-' + stamp() + '.json', B.recordsToJson(S.records, { device: S.meta, services: S.charService, events: S.events }), 'application/json');
         });
         $('logFileIn').addEventListener('change', e => readFile(e.target, text => {
             let got;
             try { got = B.recordsFromJson(text); } catch (err) { $('logMsg').textContent = '⚠️ ' + err.message; return; }
-            if (S.records.length && !confirm('지금 기록 ' + S.records.length + '개를 파일의 기록으로 바꿀까요?')) return;
+            if (S.records.length && !confirm('지금 기록 ' + S.records.length + '개를 파일의 기록으로 바꿀까?')) return;
             S.records = got.records;
             S.t0 = null;
             Object.assign(S.charService, (got.meta && got.meta.services) || {});
             if (!S.device && got.meta && got.meta.device) S.meta = Object.assign(S.meta, got.meta.device);
-            $('logMsg').textContent = '✓ 기록 ' + got.records.length + '개를 불러왔어요. ② 기록·③ 해석에서 보세요.';
+            $('logMsg').textContent = '✓ 기록 ' + got.records.length + '개를 불러옴. ② 기록·③ 해석에서 보기.';
             refreshCharSelects();
             renderFields();
         }));

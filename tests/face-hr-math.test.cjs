@@ -42,7 +42,7 @@ test('영역별 결과·움직임 많은 창 표시', () => {
 test('짧거나 얼굴이 없으면 알려 줌', () => {
     assert.equal(F.analyze([]).ok, false);
     const s = F.simulate({ dur: 8 });
-    assert.match(F.analyze(s.frames).error, /짧아요/);
+    assert.match(F.analyze(s.frames).error, /짧음/);
 });
 
 test('정답: 손가락 영상·손목 세기·블루투스 값', () => {
@@ -109,8 +109,8 @@ test('CSV·JSON 내보내기 → 다시 불러오기 → 같은 결과', () => {
     assert.deepEqual(a1.series.pos.all, a2.series.pos.all);
     const j = F.parseJson(JSON.stringify(sess));
     assert.equal(j.frames.length, s.frames.length);
-    assert.match(F.parseJson('{"a":1}').error, /아니에요/);
-    assert.match(F.parseCsv('a,b\n1,2').error, /찾지 못했어요/);
+    assert.match(F.parseJson('{"a":1}').error, /아님/);
+    assert.match(F.parseCsv('a,b\n1,2').error, /찾지 못함/);
 });
 
 test('노출 정규화: 노출이 계단처럼 바뀌어도 POS 가 버팀', () => {

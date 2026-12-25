@@ -205,7 +205,7 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         await T.click('#boardCard summary');
         await T.fill('#te-targetTime', '20');
         await T.click('#btnSetupSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('setupMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('setupMsg').textContent));
         // CSV 에 팀 이름 열
         const [dl] = await (async () => { await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.click('#ctTabs button[data-tab="dl"]'); return Promise.all([T.waitForEvent('download'), T.click('#btnCsv')]); })();
         const csv = fs.readFileSync(await dl.path(), 'utf8');
@@ -244,13 +244,13 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         await Z.addInitScript(() => { window.LAB_STORE_FAKE_AUTH_ERROR = 'auth/admin-restricted-operation'; });
         await Z.goto(famUrl);
         await go(Z, 'enter');
-        await Z.waitForFunction(() => /익명 로그인이 꺼져 있어요/.test(document.getElementById('ev-enter-msg').textContent), null, { timeout: 15000 });
+        await Z.waitForFunction(() => /익명 로그인이 꺼져 있음/.test(document.getElementById('ev-enter-msg').textContent), null, { timeout: 15000 });
         await Z.fill('#ev-name', '로그인 꺼짐 팀'); await Z.click('#ev-start');
-        await Z.waitForFunction(() => /익명 로그인이 꺼져 있어요/.test(document.getElementById('ev-enter-msg').textContent));
+        await Z.waitForFunction(() => /익명 로그인이 꺼져 있음/.test(document.getElementById('ev-enter-msg').textContent));
         await Z.waitForTimeout(300);
         assert.equal(await screen(Z), 'enter', '입장하지 않은 채 다음으로 가지 않음');
         assert.equal(zDialogs.some(m => /인터넷/.test(m)), false, '인터넷 안내가 아님: ' + zDialogs.join(' / '));
-        assert.equal(zDialogs.some(m => /익명 로그인이 꺼져 있어요/.test(m)), true, '진짜 이유를 알림');
+        assert.equal(zDialogs.some(m => /익명 로그인이 꺼져 있음/.test(m)), true, '진짜 이유를 알림');
 
         // ---- 375px ----
         const N = await ctx({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true }, 'N');
@@ -326,7 +326,7 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         await P.click('#ev-change'); await go('t2-cond'); assert.match(await P.textContent('.ev-pick2-card.on b'), /15 mL/, '② 로 골라져 있음');
         await next(); await go('t2-film'); /* 안전 체크는 한 번 (가상 수업 5차 중 5) */ await P.click('[data-go="t2-hand"]'); await go('t2-hand');
         await P.click('.ev-choice[data-k="low"]'); await go('t2-result');
-        assert.match(await P.textContent('.ev-pair'), /① 10 mL[\s\S]*11[67]%[\s\S]*② 15 mL[\s\S]*70%[\s\S]*① 이 더 높이 올랐어요/);
+        assert.match(await P.textContent('.ev-pair'), /① 10 mL[\s\S]*11[67]%[\s\S]*② 15 mL[\s\S]*70%[\s\S]*① 이 더 높이 오름/);
         await P.click('[data-go="t2-challenge"]'); await go('t2-challenge');
         await P.click('#ev-ch2'); await go('t2-ch-cond'); await next(); await go('t2-film');   // 안전 체크는 한 번 (가상 수업 5차 중 5)
         await P.click('[data-go="t2-hand"]'); await P.click('.ev-choice[data-k="same"]'); await go('t2-ch-result');
@@ -341,7 +341,7 @@ test('필름통 로켓 2차시·정리 (수업 없이 이 폰만): 촬영 → �
         assert.equal(await P.locator('.ev-cmp.spark').count(), 3, '처음 셋 다 흔한 생각 → 지금 맞음 ✨');
         // ✍️ 정리 문장: 값마다 한 발씩이어도 결과·까닭 고르기 (2026-12-06 '아직 말할 수 없어요' 뺌)
         await next(); await go('end-sentence');
-        assert.doesNotMatch(await P.textContent('.ev-concl[data-concl="t2"]'), /아직 말할 수 없어요/);
+        assert.doesNotMatch(await P.textContent('.ev-concl[data-concl="t2"]'), /아직 말할 수 없음/);
         assert.match(await P.textContent('.ev-concl[data-concl="t2"]'), /늘렸더니 로켓이/);
         await P.click('.ev-concl[data-concl="t2"] [data-dir="down"]');
         await P.click('.ev-concl[data-concl="t2"] [data-why] >> nth=0');

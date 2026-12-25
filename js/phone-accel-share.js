@@ -90,7 +90,7 @@
         if (v) {
             const k = keys[Number(v.dataset.view)], it = incoming[k];
             if (!it) return;
-            if (api.isRecording()) { alert('기록을 멈춘 뒤에 보세요.'); return; }
+            if (api.isRecording()) { alert('기록을 멈춘 뒤에 보기.'); return; }
             // 내 회차는 회차 목록에 남아 있으므로 다른 기기 기록을 띄워도 잃지 않음
             view(k);
             renderIncoming();

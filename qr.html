@@ -33,7 +33,7 @@
 <main>
     <p class="back" style="text-align:left;"><a href="index.html">← 메인으로</a></p>
     <h1>📱 휴대폰으로 접속하기</h1>
-    <p class="note">휴대폰 카메라로 QR 코드를 비추면 바로 열립니다.</p>
+    <p class="note">휴대폰 카메라로 QR 코드를 비추면 바로 열림.</p>
 
     <div class="tools">
         <label>열 페이지
@@ -48,7 +48,7 @@
     <p id="title"></p>
     <p id="url"></p>
     <p id="error" hidden></p>
-    <p class="note">센서·카메라 실험은 https 주소에서만 동작합니다. 블루투스 센서는 안드로이드·PC 의 크롬이나 엣지에서 여세요 (아이폰은 블루투스 연결이 안 됩니다).</p>
+    <p class="note">센서·카메라 실험은 https 주소에서만 동작함. 블루투스 센서는 안드로이드·PC 의 크롬이나 엣지에서 열기 (아이폰은 블루투스 연결이 안 됨).</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -98,7 +98,7 @@
         $('url').textContent = url;
         if (typeof window.qrcode !== 'function') {
             $('error').hidden = false;
-            $('error').textContent = 'QR 코드를 만드는 코드를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요. 위의 주소를 직접 알려 주어도 됩니다.';
+            $('error').textContent = 'QR 코드를 만드는 코드를 불러오지 못함. 인터넷 연결을 확인하고 새로고침하기. 위의 주소를 직접 알려 주어도 됨.';
             return;
         }
         const qr = window.qrcode(0, 'M');   // 크기 자동, 오류 정정 M (조금 가려져도 읽힘)
@@ -113,8 +113,8 @@
         draw();
     });
     $('btn-copy').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(currentUrl()); $('btn-copy').textContent = '✅ 복사했습니다'; }
-        catch (e) { prompt('아래 주소를 복사하세요.', currentUrl()); }
+        try { await navigator.clipboard.writeText(currentUrl()); $('btn-copy').textContent = '✅ 복사함'; }
+        catch (e) { prompt('아래 주소를 복사하기.', currentUrl()); }
         setTimeout(() => { $('btn-copy').textContent = '🔗 주소 복사'; }, 1500);
     });
     $('btn-full').addEventListener('click', () => {

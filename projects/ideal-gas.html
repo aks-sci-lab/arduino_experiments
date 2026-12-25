@@ -17,31 +17,31 @@
 <!-- 실험 틀(js/kit/frame.js)이 머리 한 줄 · 단계 탭 · 이전/다음 단추 · 두 칸 배치를 그린다. 여기에는 일곱 단계와 그 안의 블록만 적는다 (docs/kit.md) -->
 <main data-lab="idealgas">
     <h1>🎈 이상기체 상태 방정식 검증 (감압 용기)</h1>
-    <div id="store-warn" class="warn" data-slot="bar" hidden>⚠️ 이 브라우저에서는 측정값과 글을 저장할 수 없습니다(사생활 보호 모드 등). 새로고침하거나 창을 닫으면 사라지므로, 측정이 끝나면 <b>👥 조 공유</b>로 선생님께 보내고 <b>6. 결과</b> 탭에서 CSV 로 받아 두세요.</div>
+    <div id="store-warn" class="warn" data-slot="bar" hidden>⚠️ 이 브라우저에서는 측정값과 글을 저장할 수 없음(사생활 보호 모드 등). 새로고침하거나 창을 닫으면 사라지므로, 측정이 끝나면 <b>👥 조 공유</b>로 선생님께 보내고 <b>6. 결과</b> 탭에서 CSV 로 받아 두기.</div>
 
-    <!-- ===================== 1. 실험 목표 ===================== -->
+    <!-- ===================== 1. 실험 목적 ===================== -->
     <!-- 넓은 가로 화면: 왼쪽 목표 · 오른쪽 실험 전 예상(가설연역이면 그 위에 ① 탐구 문제 칸) -->
     <section data-step="purpose" data-split="even" hidden>
         <div class="card" data-block="text" data-key="goal">
-            <h2>1. 실험 목표</h2>
+            <h2>1. 실험 목적</h2>
             <ol class="big-list" id="goal-list" data-lesson-answer="ig-goal">
-                <li>감압 용기 속에 넣은 주사기 공기의 <b>압력과 부피</b>를 측정하여, 온도가 일정할 때 <b>PV 가 일정</b>한지(보일 법칙) 확인한다.</li>
-                <li>밀폐한 감압 용기 속 공기의 <b>온도와 압력</b>을 측정하여, 부피가 일정할 때 압력이 <b>절대 온도에 비례</b>하는지(샤를·게이뤼삭 법칙) 확인하고 <b>절대 영도</b>를 추정한다.</li>
-                <li>두 결과를 종합하여 <b>PV / T 가 일정</b>한지, 즉 <b>이상기체 상태 방정식 PV = nRT</b> 가 성립하는지 검증하고 오차의 원인을 분석한다.</li>
+                <li>감압 용기 속에 넣은 주사기 공기의 <b>압력과 부피</b>를 측정하여, 온도가 일정할 때 <b>PV 가 일정</b>한지(보일 법칙) 확인함.</li>
+                <li>밀폐한 감압 용기 속 공기의 <b>온도와 압력</b>을 측정하여, 부피가 일정할 때 압력이 <b>절대 온도에 비례</b>하는지(샤를·게이뤼삭 법칙) 확인하고 <b>절대 영도</b>를 추정함.</li>
+                <li>두 결과를 종합하여 <b>PV / T 가 일정</b>한지, 즉 <b>이상기체 상태 방정식 PV = nRT</b> 가 성립하는지 검증하고 오차의 원인을 분석함.</li>
             </ol>
             <div class="setbox" data-lesson-answer="ig-goal">
                 <b>이 실험에서 하는 일</b><br>
-                피코 환경 센서 모듈을 감압 용기 안에 넣으면, 용기 속 공기의 <b>압력과 온도</b>가 블루투스로 이 페이지에 실시간으로 들어옵니다.
-                <b>실험 1</b>에서는 손 펌프로 공기를 빼면서 주사기 속 공기의 부피를 읽고, <b>실험 2</b>에서는 용기를 데우고 식히면서 압력 변화를 자동으로 기록합니다.
+                피코 환경 센서 모듈을 감압 용기 안에 넣으면, 용기 속 공기의 <b>압력과 온도</b>가 블루투스로 이 페이지에 실시간으로 들어옴.
+                <b>실험 1</b>에서는 손 펌프로 공기를 빼면서 주사기 속 공기의 부피를 읽고, <b>실험 2</b>에서는 용기를 데우고 식히면서 압력 변화를 자동으로 기록함.
             </div>
             <p class="note">관련 개념: 기체 분자 운동, 압력, 절대 온도, 보일 법칙, 샤를 법칙, 몰과 아보가드로 수, 최소제곱법</p>
-            <p class="note">이 페이지의 탭 순서는 실험 보고서 순서와 같습니다. 각 탭에 쓴 글과 측정값은 이 브라우저에 자동 저장됩니다. 측정값은 <b>5. 데이터</b> 탭 아래쪽 <b>👥 조 공유</b>로 같은 조 노트북·선생님과 나누고(로그인 없음), 보고서는 <b>7. 결론 및 검토</b> 탭에서 인쇄(PDF 저장)합니다.</p>
+            <p class="note">이 페이지의 탭 순서는 실험 보고서 순서와 같음. 각 탭에 쓴 글과 측정값은 이 브라우저에 자동 저장됨. <span class="cs-hide-solo">측정값은 <b>5. 데이터</b> 탭 아래쪽 <b>👥 조 공유</b>로 같은 조 노트북·선생님과 나눔(로그인 없음). </span>보고서는 <b>7. 결론 및 검토</b> 탭에서 인쇄(PDF 저장)함.</p>
         </div>
         <div data-block="ask" data-key="problem" data-side="side"></div>
         <div class="card" data-block="text" data-key="guess" data-side="side">
             <h3>실험 전 예상해 보기 (가설)</h3>
             <div class="qa">
-                <span class="note">감압 용기의 공기를 빼면 주사기 속 공기의 부피는 어떻게 될까요? 그때 압력 × 부피 값은? 용기를 데우면 압력은 어떻게 될까요? 그렇게 생각한 까닭도 쓰세요.</span>
+                <span class="note">감압 용기의 공기를 빼면 주사기 속 공기의 부피는 어떻게 될까? 그때 압력 × 부피 값은? 용기를 데우면 압력은 어떻게 될까? 그렇게 생각한 까닭도 쓰기.</span>
                 <textarea id="tx-hypo" data-text="hypo" placeholder="예) 공기를 빼면 주사기 속 공기의 부피는 ○○질 것이다. 왜냐하면 ..."></textarea>
             </div>
         </div>
@@ -53,23 +53,23 @@
         <div class="card" data-block="text" data-key="theory" data-subtabs="이론 나눠 보기">
             <h2>2. 실험 이론</h2>
             <h3 data-subtab="보일 법칙">① 기체의 압력과 온도</h3>
-            <p>기체 분자들은 쉬지 않고 제멋대로 움직이며 용기 벽에 부딪힙니다. 이 충돌로 벽의 단위 면적이 받는 힘이 <b>압력</b>입니다.</p>
-            <p data-lesson-answer="ig-press">분자 수가 많을수록, 부피가 작을수록 충돌이 잦아 압력이 커지고, 온도가 높을수록 분자가 빠르게 움직여 압력이 커집니다.</p>
-            <p class="note">압력 단위: 1 kPa = 1000 Pa = 1000 N/m². 지표면의 대기압은 약 101 kPa 입니다.</p>
+            <p>기체 분자들은 쉬지 않고 제멋대로 움직이며 용기 벽에 부딪힘. 이 충돌로 벽의 단위 면적이 받는 힘이 <b>압력</b>임.</p>
+            <p data-lesson-answer="ig-press">분자 수가 많을수록, 부피가 작을수록 충돌이 잦아 압력이 커지고, 온도가 높을수록 분자가 빠르게 움직여 압력이 커짐.</p>
+            <p class="note">압력 단위: 1 kPa = 1000 Pa = 1000 N/m². 지표면의 대기압은 약 101 kPa 임.</p>
 
             <h3>② 보일 법칙 (온도·기체의 양 일정)</h3>
             <div data-lesson-answer="ig-boyle">
-            <p>온도와 기체의 양이 일정하면 압력과 부피는 <b>반비례</b>합니다.</p>
+            <p>온도와 기체의 양이 일정하면 압력과 부피는 <b>반비례</b>함.</p>
             <p class="formula">PV = 일정 &nbsp;⟺&nbsp; P₁V₁ = P₂V₂</p>
             </div>
 
             <h3 data-subtab="샤를 법칙">③ 샤를 법칙과 게이뤼삭 법칙 (절대 온도)</h3>
             <div data-lesson-answer="ig-gay">
-            <p>압력이 일정하면 부피가(샤를 법칙), 부피가 일정하면 압력이(게이뤼삭 법칙) <b>절대 온도 T 에 비례</b>합니다. 절대 온도는 섭씨온도에 273.15 를 더한 값입니다.</p>
+            <p>압력이 일정하면 부피가(샤를 법칙), 부피가 일정하면 압력이(게이뤼삭 법칙) <b>절대 온도 T 에 비례</b>함. 절대 온도는 섭씨온도에 273.15 를 더한 값임.</p>
             <p class="formula">P / T = 일정 &nbsp;&nbsp; (T(K) = t(°C) + 273.15)</p>
             </div>
             <div data-lesson-answer="ig-zero">
-            <p>압력–섭씨온도 그래프는 직선 P = a·t + b 가 됩니다. 이 직선을 압력이 0 인 곳까지 연장하면 <b>t ≈ −273 °C</b> 에서 만나는데, 이 온도가 <b>절대 영도(0 K)</b>입니다.</p>
+            <p>압력–섭씨온도 그래프는 직선 P = a·t + b 가 됨. 이 직선을 압력이 0 인 곳까지 연장하면 <b>t ≈ −273 °C</b> 에서 만나는데, 이 온도가 <b>절대 영도(0 K)</b>임.</p>
             <svg class="circuit" viewBox="0 0 340 170" role="img" aria-label="왼쪽: 압력-부피 그래프는 부피가 커질수록 압력이 작아지는 곡선. 오른쪽: 압력-섭씨온도 그래프는 직선이고, 연장하면 영하 273 도에서 압력이 0">
                 <g stroke="#333" stroke-width="1.5" fill="none">
                     <path d="M24 140 H160 M24 140 V14"/>
@@ -91,33 +91,33 @@
             </div>
 
             <h3 data-subtab="상태 방정식">④ 이상기체 상태 방정식</h3>
-            <p>세 법칙을 합치면 PV / T 는 기체의 양(몰수 n)에만 비례하는 상수가 됩니다. 이것이 <b>이상기체 상태 방정식</b>입니다.</p>
+            <p>세 법칙을 합치면 PV / T 는 기체의 양(몰수 n)에만 비례하는 상수가 됨. 이것이 <b>이상기체 상태 방정식</b>임.</p>
             <p class="formula">PV = nRT &nbsp;&nbsp; (R = 8.314 J/(mol·K))</p>
-            <p>단위를 맞추면 편리합니다: <b>kPa × mL = 10⁻³ J</b>, <b>kPa × L = 1 J</b>. 예) 20 °C, 101.3 kPa 에서 공기 20 mL 의 몰수는</p>
+            <p>단위를 맞추면 편리함: <b>kPa × mL = 10⁻³ J</b>, <b>kPa × L = 1 J</b>. 예) 20 °C, 101.3 kPa 에서 공기 20 mL 의 몰수는</p>
             <p class="formula">n = PV / RT = (101.3 × 20 × 10⁻³ J) ÷ (8.314 × 293.15) ≈ 8.3 × 10⁻⁴ mol</p>
-            <p class="note">이상기체는 분자 자체의 크기와 분자 사이의 힘을 무시한 기체입니다. 실제 공기도 상온·대기압 이하에서는 거의 이상기체처럼 행동합니다.</p>
+            <p class="note">이상기체는 분자 자체의 크기와 분자 사이의 힘을 무시한 기체임. 실제 공기도 상온·대기압 이하에서는 거의 이상기체처럼 행동함.</p>
 
             <h3>⑤ 감압 용기와 압력 센서</h3>
             <ul>
-                <li><b>감압 용기</b>: 손 펌프로 공기를 빼면 용기 속 공기 분자 수가 줄어 압력이 낮아집니다. 밸브를 열면 공기가 들어가 원래 압력으로 돌아옵니다.</li>
-                <li data-lesson-answer="ig-syringe"><b>주사기 속 공기</b>: 끝을 막은 주사기의 피스톤은 안팎의 압력이 같아질 때까지 움직입니다. 그래서 <b>주사기 속 공기 압력 = 용기 속 압력 = 센서 값</b>으로 볼 수 있고, 주사기 속 공기 분자 수는 그대로입니다.</li>
-                <li><b>압력 센서(BME280)</b>: 얇은 막이 압력에 따라 휘는 정도를 전기 신호로 바꿔 압력(kPa)과 온도(°C)를 함께 잽니다. 잴 수 있는 압력은 <b>30~110 kPa</b> 입니다.</li>
-                <li data-lesson-answer="my-ig-wait"><b>펌프질 직후 온도</b>: 공기가 갑자기 팽창하면 온도가 잠깐 내려갔다가 주변 열을 받아 돌아옵니다. 보일 법칙은 온도가 일정할 때의 법칙이므로 <b>온도가 돌아올 때까지 기다린 뒤</b> 기록합니다.</li>
+                <li><b>감압 용기</b>: 손 펌프로 공기를 빼면 용기 속 공기 분자 수가 줄어 압력이 낮아짐. 밸브를 열면 공기가 들어가 원래 압력으로 돌아옴.</li>
+                <li data-lesson-answer="ig-syringe"><b>주사기 속 공기</b>: 끝을 막은 주사기의 피스톤은 안팎의 압력이 같아질 때까지 움직임. 그래서 <b>주사기 속 공기 압력 = 용기 속 압력 = 센서 값</b>으로 볼 수 있고, 주사기 속 공기 분자 수는 그대로임.</li>
+                <li><b>압력 센서(BME280)</b>: 얇은 막이 압력에 따라 휘는 정도를 전기 신호로 바꿔 압력(kPa)과 온도(°C)를 함께 잼. 잴 수 있는 압력은 <b>30~110 kPa</b>임.</li>
+                <li data-lesson-answer="my-ig-wait"><b>펌프질 직후 온도</b>: 공기가 갑자기 팽창하면 온도가 잠깐 내려갔다가 주변 열을 받아 돌아옴. 보일 법칙은 온도가 일정할 때의 법칙이므로 <b>온도가 돌아올 때까지 기다린 뒤</b> 기록함.</li>
             </ul>
 
             <h3 data-subtab="최소제곱법">⑥ 그래프 분석과 최소제곱법</h3>
             <ul>
-                <li data-lesson-answer="ig-vinv"><b>실험 1</b>: P–V 그래프는 곡선이라 비교하기 어렵습니다. 가로축을 <b>1/P</b>, 세로축을 <b>V</b> 로 바꾸면 <b>V = k·(1/P)</b> 인 직선이 되고, 기울기 k 가 PV 값입니다. 절편은 0 이어야 하며, 음수이면 눈금에 나타나지 않는 공기(주사기 끝 부분)가 있다는 뜻입니다.</li>
-                <li><b>실험 2</b>: P–t 그래프를 직선 <b>P = a·t + b</b> 로 나타내고, <b>P = 0 이 되는 온도 t₀ = −b / a</b> 를 절대 영도의 추정값으로 봅니다.</li>
+                <li data-lesson-answer="ig-vinv"><b>실험 1</b>: P–V 그래프는 곡선이라 비교하기 어려움. 가로축을 <b>1/P</b>, 세로축을 <b>V</b> 로 바꾸면 <b>V = k·(1/P)</b> 인 직선이 되고, 기울기 k 가 PV 값임. 절편은 0 이어야 하며, 음수이면 눈금에 나타나지 않는 공기(주사기 끝 부분)가 있다는 뜻임.</li>
+                <li><b>실험 2</b>: P–t 그래프를 직선 <b>P = a·t + b</b> 로 나타내고, <b>P = 0 이 되는 온도 t₀ = −b / a</b> 를 절대 영도의 추정값으로 봄.</li>
             </ul>
-            <p>측정점들과 직선 y = ax + b 사이의 <b>세로 거리 제곱의 합이 가장 작아지는</b> a, b 를 고르는 방법이 최소제곱법입니다. 점이 n 개일 때</p>
+            <p>측정점들과 직선 y = ax + b 사이의 <b>세로 거리 제곱의 합이 가장 작아지는</b> a, b 를 고르는 방법이 최소제곱법임. 점이 n 개일 때</p>
             <p class="formula">a = (nΣxy − ΣxΣy) / (nΣx² − (Σx)²)<br>b = (Σy − aΣx) / n</p>
         </div>
         <div data-block="ask" data-key="hypothesis" data-side="side"></div>
     </section>
 
     <!-- ===================== 3. 실험 준비물 ===================== -->
-    <!-- 넓은 가로 화면: 왼쪽 준비물 표 · 오른쪽 우리 모둠 장치 값과 선생님용 센서 준비(접어 둠) -->
+    <!-- 넓은 가로 화면: 왼쪽 준비물 표 · 오른쪽 우리 조 장치 값과 선생님용 센서 준비(접어 둠) -->
     <section data-step="materials" data-split="even" hidden>
         <div class="card" data-block="text" data-key="things">
             <h2>3. 실험 준비물 <span class="note">(2인 1조 기준)</span></h2>
@@ -127,7 +127,7 @@
                     <tr><td>감압 용기</td><td>투명 플라스틱(아크릴), 손 펌프·공기 밸브 달린 것, 2 L 이상</td><td>1개</td></tr>
                     <tr><td>피코 환경 센서 모듈</td><td>Pico-Environment-Sensor + Bluetooth 지원 제어 보드 (펌웨어 설치)</td><td>1세트</td></tr>
                     <tr><td>휴대용 전원</td><td>용기에 들어가는 작은 USB 보조배터리와 케이블</td><td>1개</td></tr>
-                    <tr><td>주사기</td><td>플라스틱 50~60 mL, 끝을 막는 마개(캡)</td><td>1개</td></tr>
+                    <tr><td>주사기</td><td>플라스틱 50 mL, 끝을 막는 마개(캡)</td><td>1개</td></tr>
                     <tr><td>따뜻한 물과 대야</td><td>40~50 °C, 용기가 절반쯤 잠기는 크기</td><td>1세트</td></tr>
                     <tr><td>얼음물 (선택)</td><td>온도 범위를 더 넓힐 때</td><td>1세트</td></tr>
                     <tr><td>수건</td><td>용기 물기 닦기</td><td>1장</td></tr>
@@ -135,30 +135,30 @@
                     <tr><td>계량컵 (선택)</td><td>감압 용기 부피 재기</td><td>1개</td></tr>
                 </tbody>
             </table></div>
-            <p class="note">금속 용기는 블루투스 전파를 막으므로 쓰지 않습니다. iPhone·iPad 는 블루투스 연결이 되지 않으니 Android 휴대폰이나 PC 를 쓰세요. 연결할 수 없으면 센서 값을 보고 직접 입력해도 됩니다.</p>
+            <p class="note">금속 용기는 블루투스 전파를 막으므로 쓰지 않음. iPhone·iPad 는 블루투스 연결이 되지 않으니 Android 휴대폰이나 PC 를 쓰기. 연결할 수 없으면 센서 값을 보고 직접 입력해도 됨.</p>
         </div>
         <div class="card" data-block="tool" data-key="setup" data-side="side">
-            <h3>우리 모둠 장치 값</h3>
+            <h3>우리 조 장치 값</h3>
             <div class="row"><label>주사기 최대 눈금 <input type="number" id="in-vmax" min="1" step="1" inputmode="decimal"> mL</label></div>
             <div class="row"><label>주사기 처음 부피 <input type="number" id="in-vstart" min="1" step="1" inputmode="decimal"> mL</label></div>
             <div class="row"><label>주사기 끝 숨은 부피 <input type="number" id="in-dead" min="0" step="0.1" inputmode="decimal"> mL</label><span class="note">(모르면 0. 마개를 끼우는 끝 부분 안의 공기)</span></div>
-            <div class="row"><label>감압 용기 부피 <input type="number" id="in-vol" min="0" step="0.01" inputmode="decimal"> L</label><span class="note">(선택. 센서를 넣기 전에 물을 가득 채웠다 계량컵으로 잽니다)</span></div>
+            <div class="row"><label>감압 용기 부피 <input type="number" id="in-vol" min="0" step="0.01" inputmode="decimal"> L</label><span class="note">(선택. 센서를 넣기 전에 물을 가득 채웠다 계량컵으로 잼)</span></div>
             <div class="setbox" id="plan-out"></div>
         </div>
         <div class="card" data-block="text" data-key="firmware" data-side="side">
             <details>
                 <summary>🔧 센서 준비 (Thonny 로 펌웨어 넣기, 선생님용)</summary>
-                <p class="note">다른 센서 실험과 같은 펌웨어를 씁니다. 이미 환경 센서 실험을 해 봤다면 다시 넣을 필요가 없습니다.</p>
+                <p class="note">다른 센서 실험과 같은 펌웨어를 씀. 이미 환경 센서 실험을 해 봤다면 다시 넣을 필요가 없음.</p>
                 <ol>
-                    <li><a href="https://micropython.org/download/RPI_PICO2_W/" target="_blank" rel="noopener">이 장치용 MicroPython UF2</a>를 설치합니다.</li>
-                    <li>Thonny 에서 아래 네 파일을 장치 루트에 같은 이름으로 저장합니다.<br>
+                    <li><a href="https://micropython.org/download/RPI_PICO2_W/" target="_blank" rel="noopener">이 장치용 MicroPython UF2</a>를 설치함.</li>
+                    <li>Thonny 에서 아래 네 파일을 장치 루트에 같은 이름으로 저장함.<br>
                         <a href="../firmware/pico2w-environment/bme280.py" download>bme280.py</a> ·
                         <a href="../firmware/pico2w-environment/main.py?v=env-voc-v2" download="main.py">main.py</a> ·
                         <a href="../firmware/pico2w-environment/imu.py" download>imu.py</a> ·
                         <a href="../firmware/pico2w-environment/extra_sensors.py?v=env-voc-v2" download="extra_sensors.py">extra_sensors.py</a> ·
                         <a href="../firmware/pico2w-environment/README.md">상세 설치 안내</a></li>
-                    <li>USB 보조배터리를 연결하면 <code>main.py</code> 가 자동으로 실행되어 <code>PicoEnv-XXXX</code> 라는 이름으로 블루투스 연결을 기다립니다.</li>
-                    <li>이 페이지는 환경 센서 실험과 달리 VOC 센서(가열 히터가 있음)를 켜지 않고 온도·습도·기압만 읽습니다. 센서 판이 덜 데워져 온도 측정에 유리합니다.</li>
+                    <li>USB 보조배터리를 연결하면 <code>main.py</code> 가 자동으로 실행되어 <code>PicoEnv-XXXX</code> 라는 이름으로 블루투스 연결을 기다림.</li>
+                    <li>이 페이지는 환경 센서 실험과 달리 VOC 센서(가열 히터가 있음)를 켜지 않고 온도·습도·기압만 읽음. 센서 판이 덜 데워져 온도 측정에 유리함.</li>
                 </ol>
             </details>
         </div>
@@ -173,8 +173,8 @@
 
             <h3 data-subtab="역할">① 역할 나누기 (2인 1조)</h3>
             <ul>
-                <li><b>학생 A</b>: 펌프와 밸브를 조작하고, 주사기 눈금을 읽어 줍니다.</li>
-                <li><b>학생 B</b>: 이 페이지에서 센서를 연결하고, 읽어 준 값을 입력해 기록합니다. 실험 2 에서는 역할을 바꿔도 좋습니다.</li>
+                <li><b>학생 A</b>: 펌프와 밸브를 조작하고, 주사기 눈금을 읽어 줌.</li>
+                <li><b>학생 B</b>: 이 페이지에서 센서를 연결하고, 읽어 준 값을 입력해 기록함. 실험 2 에서는 역할을 바꿔도 좋음.</li>
             </ul>
 
             <h3 data-subtab="장치">② 장치 꾸미기</h3>
@@ -215,18 +215,18 @@
                 </g>
             </svg>
             <ol>
-                <li>센서 모듈에 보조배터리를 연결하고, <b>5. 데이터 수집</b> 탭에서 <b>🔵 센서 연결</b>을 눌러 <code>PicoEnv-XXXX</code> 를 고릅니다. 압력이 약 100 kPa, 온도가 실내 온도인지 확인합니다.</li>
-                <li>주사기 피스톤을 몇 번 밀고 당겨 부드럽게 만든 뒤, <b>처음 부피</b>(3. 준비물 탭의 값, 예: 20 mL)에 맞추고 끝을 마개로 막습니다.</li>
-                <li>주사기를 <b>눕혀서</b> 눈금이 밖에서 보이게 넣고, 센서 모듈과 보조배터리도 넣은 다음 뚜껑을 닫습니다. 센서 구멍이 막히지 않게 합니다.</li>
+                <li>센서 모듈에 보조배터리를 연결하고, <b>5. 데이터 수집</b> 탭에서 <b>🔵 센서 연결</b>을 눌러 <code>PicoEnv-XXXX</code> 를 고름. 압력이 약 100 kPa, 온도가 실내 온도인지 확인함.</li>
+                <li>주사기 피스톤을 몇 번 밀고 당겨 부드럽게 만든 뒤, <b>처음 부피</b>(3. 준비물 탭의 값, 예: 20 mL)에 맞추고 끝을 마개로 막음.</li>
+                <li>주사기를 <b>눕혀서</b> 눈금이 밖에서 보이게 넣고, 센서 모듈과 보조배터리도 넣은 다음 뚜껑을 닫음. 센서 구멍이 막히지 않게 함.</li>
             </ol>
 
             <h3 data-subtab="실험 1" data-lesson-at="my-ig-wait">③ 실험 1: 압력과 부피 (보일 법칙)</h3>
             <ol>
-                <li>5. 데이터 수집 탭에서 <b>실험 1</b>을 고릅니다. 1분쯤 기다려 '안정' 표시가 나오면, 주사기 눈금 V 를 읽어 입력하고 <b>✅ 기록</b>을 누릅니다 (펌프질 0회).</li>
-                <li>펌프질을 1~2회 합니다. 피스톤이 밀려 나오고 압력·온도가 다시 <b>안정</b>될 때까지 <b>20~30초</b> 기다린 뒤, 눈금을 읽어 기록합니다.</li>
-                <li>같은 방법으로 압력이 <b class="stop-p">약 45 kPa</b> 가 될 때까지 <b>6~8점</b>을 기록합니다. 피스톤이 끝 눈금에 가까워지면 멈춥니다.</li>
-                <li>(선택) '과정'을 <b>복귀</b>로 바꾸고, 밸브를 조금씩 열어 공기를 넣으면서 같은 방법으로 기록합니다. 감압할 때와 복귀할 때의 차이로 피스톤 마찰의 영향을 알 수 있습니다.</li>
-                <li>밸브를 열어 압력을 원래대로 되돌립니다.</li>
+                <li>5. 데이터 수집 탭에서 <b>실험 1</b>을 고름. 1분쯤 기다려 '안정' 표시가 나오면, 주사기 눈금 V 를 읽어 입력하고 <b>✅ 기록</b>을 누름 (펌프질 0회).</li>
+                <li>펌프질을 1~2회 함. 피스톤이 밀려 나오고 압력·온도가 다시 <b>안정</b>될 때까지 <b>20~30초</b> 기다린 뒤, 눈금을 읽어 기록함.</li>
+                <li>같은 방법으로 압력이 <b class="stop-p">약 45 kPa</b> 가 될 때까지 <b>6~8점</b>을 기록함. 피스톤이 끝 눈금에 가까워지면 멈춤.</li>
+                <li>(선택) '과정'을 <b>복귀</b>로 바꾸고, 밸브를 조금씩 열어 공기를 넣으면서 같은 방법으로 기록함. 감압할 때와 복귀할 때의 차이로 피스톤 마찰의 영향을 알 수 있음.</li>
+                <li>밸브를 열어 압력을 원래대로 되돌림.</li>
             </ol>
 
             <h3 data-subtab="실험 2">④ 실험 2: 온도와 압력 (샤를·게이뤼삭 법칙)</h3>
@@ -249,22 +249,22 @@
                 </g>
             </svg>
             <ol>
-                <li>주사기는 꺼내도 되고 그대로 두어도 됩니다. 뚜껑을 닫고 펌프질하여 압력을 <b>약 70 kPa</b> 로 낮춥니다.
-                    <span class="note">(데워서 압력이 대기압보다 커지면 뚜껑이 열려 공기가 새기 때문입니다.)</span></li>
-                <li>5. 데이터 수집 탭에서 <b>실험 2</b>를 고르고, 1~2분 동안 압력이 거의 변하지 않는지(공기가 새지 않는지) 확인합니다.</li>
-                <li><b>▶ 자동 기록 시작</b>을 누릅니다 (5초마다 압력·온도를 기록).</li>
-                <li>용기를 따뜻한 물 대야에 넣습니다. <b>물 높이는 용기 높이의 절반 이하</b>로 하여 뚜껑 이음새에 물이 닿지 않게 합니다. 온도가 오르는 동안 10분쯤 기록합니다.</li>
-                <li>용기를 꺼내 물기를 닦고, 식는 동안 계속 기록합니다. (선택) 얼음물에 잠깐 담그면 온도 범위가 넓어집니다.</li>
-                <li>온도 범위가 <b>15 °C 이상</b>이 되면 <b>⏹ 정지</b>를 누릅니다. 밸브를 열어 공기를 넣은 뒤 뚜껑을 엽니다.</li>
+                <li>주사기는 꺼내도 되고 그대로 두어도 됨. 뚜껑을 닫고 펌프질하여 압력을 <b>약 70 kPa</b> 로 낮춤.
+                    <span class="note">(데워서 압력이 대기압보다 커지면 뚜껑이 열려 공기가 새기 때문임.)</span></li>
+                <li>5. 데이터 수집 탭에서 <b>실험 2</b>를 고르고, 1~2분 동안 압력이 거의 변하지 않는지(공기가 새지 않는지) 확인함.</li>
+                <li><b>▶ 자동 기록 시작</b>을 누름 (5초마다 압력·온도를 기록).</li>
+                <li>용기를 따뜻한 물 대야에 넣음. <b>물 높이는 용기 높이의 절반 이하</b>로 하여 뚜껑 이음새에 물이 닿지 않게 함. 온도가 오르는 동안 10분쯤 기록함.</li>
+                <li>용기를 꺼내 물기를 닦고, 식는 동안 계속 기록함. (선택) 얼음물에 잠깐 담그면 온도 범위가 넓어짐.</li>
+                <li>온도 범위가 <b>15 °C 이상</b>이 되면 <b>⏹ 정지</b>를 누름. 밸브를 열어 공기를 넣은 뒤 뚜껑을 엶.</li>
             </ol>
 
             <h3 data-subtab="주의">⑤ 주의할 점</h3>
             <ul>
-                <li>압력이 <b>30 kPa 아래</b>로 내려가면 센서가 잴 수 없어 측정이 멈춥니다. 펌프질은 <b>40 kPa</b> 근처에서 멈추세요. 멈췄다면 공기를 조금 넣고 다시 연결합니다.</li>
-                <li>용기에 금이 가거나 깨진 곳이 없는지 먼저 확인합니다. 감압한 채로 뚜껑을 억지로 열지 말고, 밸브를 열어 공기를 넣은 다음 엽니다.</li>
-                <li>뜨거운 물은 <b>50 °C 이하</b>로 하여 화상에 주의하고, 용기 안으로 물이 들어가지 않게 합니다.</li>
-                <li>부풀어 오르거나 손상된 보조배터리는 쓰지 않습니다.</li>
-                <li>센서 모듈을 손으로 오래 잡으면 온도가 올라갑니다. 용기 밖에서는 용기를 손으로 감싸지 않습니다.</li>
+                <li>압력이 <b>30 kPa 아래</b>로 내려가면 센서가 잴 수 없어 측정이 멈춤. 펌프질은 <b class="stop-p">약 45 kPa</b> 에서 멈추기. 멈췄다면 공기를 조금 넣고 다시 연결함.</li>
+                <li>용기에 금이 가거나 깨진 곳이 없는지 먼저 확인함. 감압한 채로 뚜껑을 억지로 열지 말고, 밸브를 열어 공기를 넣은 다음 엶.</li>
+                <li>뜨거운 물은 <b>50 °C 이하</b>로 하여 화상에 주의하고, 용기 안으로 물이 들어가지 않게 함.</li>
+                <li>부풀어 오르거나 손상된 보조배터리는 쓰지 않음.</li>
+                <li>센서 모듈을 손으로 오래 잡으면 온도가 올라감. 용기 밖에서는 용기를 손으로 감싸지 않음.</li>
             </ul>
         </div>
     </section>
@@ -286,12 +286,12 @@
             </div>
             <div class="row" style="margin:4px 0"><span id="live-stable" class="badge">센서 대기</span><span id="live-warn" class="note"></span></div>
             <canvas id="chart-live" class="chart small"></canvas>
-            <p class="note">실시간 그래프: 파란 선 = 압력(왼쪽 눈금), 빨간 선 = 온도(오른쪽 눈금), 최근 5분. 센서를 연결할 수 없으면 기록 칸에 압력·온도를 직접 입력해도 됩니다.</p>
+            <p class="note">실시간 그래프: 파란 선 = 압력(왼쪽 눈금), 빨간 선 = 온도(오른쪽 눈금), 최근 5분. 센서를 연결할 수 없으면 기록 칸에 압력·온도를 직접 입력해도 됨.</p>
         </div>
         <div class="card" data-block="tool" data-key="record" data-side="main" data-must>
             <div class="methods">
-                <label><input type="radio" name="method" value="boyle" data-lesson-at="ig-run1" checked><b>🧪 실험 1: 압력과 부피 (보일 법칙)</b><br><span class="note">펌프질할 때마다 주사기 눈금 V 를 읽어 그때의 압력과 함께 기록합니다.</span></label>
-                <label><input type="radio" name="method" value="gay" data-lesson-at="ig-run2"><b>🔥 실험 2: 온도와 압력 (샤를·게이뤼삭 법칙)</b><br><span class="note">밀폐한 용기를 데우고 식히는 동안 압력과 온도를 자동으로 기록합니다.</span></label>
+                <label><input type="radio" name="method" value="boyle" data-lesson-at="ig-run1" checked><b>🧪 실험 1: 압력과 부피 (보일 법칙)</b><br><span class="note">펌프질할 때마다 주사기 눈금 V 를 읽어 그때의 압력과 함께 기록함.</span></label>
+                <label><input type="radio" name="method" value="gay" data-lesson-at="ig-run2"><b>🔥 실험 2: 온도와 압력 (샤를·게이뤼삭 법칙)</b><br><span class="note">밀폐한 용기를 데우고 식히는 동안 압력과 온도를 자동으로 기록함.</span></label>
             </div>
 
             <div id="box-boyle">
@@ -377,19 +377,19 @@
                     </div>
                     <div class="ig-res-chart vinv">
                         <canvas id="chart-vinv" class="chart small"></canvas>
-                        <p class="note">그래프 2. V–1/P: 점들이 원점을 지나는 직선 위에 있으면 PV 가 일정합니다. 파란 선 = 최소제곱 직선, 회색 점선 = 원점.</p>
+                        <p class="note">그래프 2. V–1/P: 점들이 원점을 지나는 직선 위에 있으면 PV 가 일정함. 파란 선 = 최소제곱 직선, 회색 점선 = 원점.</p>
                     </div>
                     <div class="results" id="res-boyle"></div>
                 </div>
             </div>
-            <div class="card" data-subtab="실험 2 (샤를)" data-lesson-at="my-ig-t0">
+            <div class="card" data-subtab="실험 2 (게이뤼삭)" data-lesson-at="my-ig-t0">
                 <h3>실험 2: 온도와 압력 (샤를·게이뤼삭 법칙)</h3>
                 <div class="ig-res ig-res-gay">
                     <div id="res-gay-table"></div>
                     <div class="ig-res-chart pt">
                         <canvas id="chart-pt2" class="chart"></canvas>
                         <div class="row"><label><input type="checkbox" id="chk-extend"> 압력 0 (절대 영도)까지 직선 연장해 보기</label></div>
-                        <p class="note">그래프 3. P–t: 점 = 측정값, 파란 선 = 최소제곱 직선 P = a·t + b. 연장하면 P = 0 이 되는 온도 t₀ 가 절대 영도의 추정값입니다.</p>
+                        <p class="note">그래프 3. P–t: 점 = 측정값, 파란 선 = 최소제곱 직선 P = a·t + b. 연장하면 P = 0 이 되는 온도 t₀ 가 절대 영도의 추정값임.</p>
                     </div>
                     <div class="results" id="res-gay"></div>
                 </div>
@@ -409,7 +409,7 @@
                         <div data-rai-compare="design"></div>
                         <h3>결과 정리</h3>
                         <div class="qa">
-                            <span class="note">그래프 1~3 과 위 값에서 알 수 있는 것을 정리하세요. (PV 값은 일정했는가? P 와 t 는 직선 관계였는가? 절대 영도 추정값은?)</span>
+                            <span class="note">그래프 1~3 과 위 값에서 알 수 있는 것을 정리하기. (PV 값은 일정했는가? P 와 t 는 직선 관계였는가? 절대 영도 추정값은?)</span>
                             <textarea id="tx-result" data-text="result"></textarea>
                         </div>
                     </div>
@@ -423,7 +423,7 @@
                     <span id="copy-status" class="note"></span>
                 </div>
                 <div class="row"><button id="btn-clear-all" class="danger">모든 측정값 지우기</button></div>
-                <p class="note">측정값과 쓴 글은 이 브라우저에 자동 저장되어 페이지를 다시 열어도 남아 있습니다. <span class="cs-hide-solo">다른 노트북과 나누거나 선생님께 내려면 5. 데이터 탭 아래쪽 <b>👥 조 공유</b>를 쓰세요. 학교 인터넷에서 보내기가 안 되면 이 CSV 파일을 옮기고, 받은 노트북은 조 공유의 📂 CSV 불러오기로 합칩니다.</span><span class="cs-show-solo">다른 노트북의 CSV 는 5. 데이터 탭 아래쪽 📂 CSV 불러오기로 합칩니다.</span></p>
+                <p class="note">측정값과 쓴 글은 이 브라우저에 자동 저장되어 페이지를 다시 열어도 남아 있음. <span class="cs-hide-solo">다른 노트북과 나누거나 선생님께 내려면 5. 데이터 탭 아래쪽 <b>👥 조 공유</b>를 쓰기. 학교 인터넷에서 보내기가 안 되면 이 CSV 파일을 옮기고, 받은 노트북은 조 공유의 📂 CSV 불러오기로 합침.</span><span class="cs-show-solo">다른 노트북의 CSV 는 5. 데이터 탭 아래쪽 📂 CSV 불러오기로 합침.</span></p>
             </div>
         </div>
     </section>
@@ -433,36 +433,36 @@
     <section data-step="conclusion" data-split="main-wide side-first" hidden>
         <div class="card" data-block="text" data-key="write" data-side="side" data-subtabs="결론 나눠 쓰기">
             <h2>7. 결론 및 검토</h2>
-            <h3 data-subtab="요약 · 결론">우리 모둠 결과 요약</h3>
+            <h3 data-subtab="요약 · 결론">우리 조 결과 요약</h3>
             <div id="concl-sum" class="concl"></div>
             <!-- 예상과 결과 견주기(js/report-ai.js 가 채움): 요약한 값을 보고, 결론을 쓰기 바로 앞에 -->
             <div data-rai-compare="design"></div>
 
             <h3>결론</h3>
             <div class="qa">
-                <span class="note">실험 목표 1~3 에 대한 답을 측정값(숫자)을 들어 쓰세요. 이상기체 상태 방정식 PV = nRT 가 성립한다고 할 수 있나요?</span>
+                <span class="note">실험 목적 1~3 에 대한 답을 측정값(숫자)을 들어 쓰기. 이상기체 상태 방정식 PV = nRT 가 성립한다고 할 수 있나?</span>
                 <textarea id="tx-concl" data-text="concl"></textarea>
             </div>
 
             <h3 data-subtab="검토 1~3">검토 (분석 질문)</h3>
             <div class="qa" id="q1">
-                <b>1. PV 는 일정했는가?</b>
-                <span class="note">실험 1 의 PV 값의 변동(%)과 그래프 2 의 직선·절편을 근거로 보일 법칙이 성립하는지 쓰시오.</span>
+                <b>1. PV 는 일정했을까?</b>
+                <span class="note">실험 1 의 PV 값의 변동(%)과 그래프 2 의 직선·절편을 근거로 보일 법칙이 성립하는지 써 보기.</span>
                 <textarea data-text="a1"></textarea>
             </div>
             <div class="qa" id="q2">
                 <b>2. 절대 영도 추정값</b>
-                <span class="note">실험 2 에서 구한 t₀ 와 −273.15 °C 를 비교해 오차율을 구하고, 측정한 온도 범위가 좁을수록 연장한 값의 오차가 커지는 까닭을 쓰시오.</span>
+                <span class="note">실험 2 에서 구한 t₀ 와 −273.15 °C 를 비교해 오차율을 구하고, 측정한 온도 범위가 좁을수록 연장한 값의 오차가 커지는 까닭을 써 보기.</span>
                 <textarea data-text="a2"></textarea>
             </div>
             <div class="qa" id="q3">
                 <b>3. 실제 공기와 이상기체</b>
-                <span class="note">공기는 질소·산소 분자로 된 실제 기체입니다. 이 실험 조건에서 공기를 이상기체로 보아도 되는 까닭을 분자의 크기와 분자 사이의 힘으로 설명하시오.</span>
+                <span class="note">공기는 질소·산소 분자로 된 실제 기체임. 이 실험 조건에서 공기를 이상기체로 보아도 되는 까닭을 분자의 크기와 분자 사이의 힘으로 설명해 보기.</span>
                 <textarea data-text="a3"></textarea>
             </div>
             <div class="qa" id="q4" data-subtab="검토 4·5">
                 <b>4. 오차의 원인</b>
-                <span class="note">아래를 참고해 우리 실험에서 가장 크게 영향을 준 원인을 고르고, 그 근거(데이터)를 쓰시오.</span>
+                <span class="note">아래를 참고해 우리 실험에서 가장 크게 영향을 준 원인을 고르고, 그 근거(데이터)를 써 보기.</span>
                 <ul class="note" style="margin:2px 0 6px; padding-left:20px">
                     <li>피스톤 마찰: 안팎 압력이 조금 달라도 피스톤이 움직이지 않는다 (감압·복귀 값의 차이)</li>
                     <li>눈금에 나타나지 않는 주사기 끝 부분의 공기 (그래프 2 의 절편)</li>
@@ -474,31 +474,31 @@
             </div>
             <div class="qa" id="q5">
                 <b>5. 개선 방법</b>
-                <span class="note">더 정확하게 측정하려면 실험을 어떻게 바꾸면 좋을지 한 가지 이상 제안하시오.</span>
+                <span class="note">더 정확하게 측정하려면 실험을 어떻게 바꾸면 좋을지 한 가지 이상 제안해 보기.</span>
                 <textarea data-text="a5"></textarea>
             </div>
 
             <h3 data-subtab="📤 내기">내기 전 점검</h3>
             <ul class="check-list">
-                <li>가설(1번 탭)과 결과 정리(6번 탭)를 썼다.</li>
-                <li>PV 평균과 변동(%), 절대 영도 추정값과 오차율을 결론에 썼다.</li>
-                <li>실험 목표 1~3 에 대한 답을 각각 썼다.</li>
-                <li>오차의 주된 원인과 근거, 개선 방법을 썼다.</li>
+                <li>가설(1번 탭)과 결과 정리(6번 탭)를 씀.</li>
+                <li>PV 평균과 변동(%), 절대 영도 추정값과 오차율을 결론에 씀.</li>
+                <li>실험 목적 1~3 에 대한 답을 각각 씀.</li>
+                <li>오차의 주된 원인과 근거, 개선 방법을 씀.</li>
             </ul>
             <div id="submit-card" class="ig-submit">
                 <h2 class="cs-hide-solo">📤 선생님께 내기</h2><h2 class="cs-show-solo">🖨️ 보고서 내기</h2>
-                <p class="note cs-show-solo">수업 QR 로 들어오지 않아 선생님께 보내기는 없어요. CSV 로 저장하거나 인쇄(PDF)해서 선생님이 정한 방법으로 내세요.</p>
+                <p class="note cs-show-solo">수업 QR 로 들어오지 않아 선생님께 보내기는 없음. CSV 로 저장하거나 인쇄(PDF)해서 선생님이 정한 방법으로 내기.</p>
                 <div class="row">
                     <button id="btn-send2" class="good">📤 측정값 선생님께 보내기</button>
                     <button id="btn-print" class="secondary">🖨️ 보고서 미리보기·인쇄</button>
                 </div>
                 <div id="send2-status" class="note" role="status" aria-live="polite"></div>
-                <p class="note cs-hide-solo"><b>측정값</b>은 5. 데이터 탭 아래쪽 <b>👥 조 공유</b>의 조 코드로 사이트 저장소에 보내집니다 (구글 로그인 없음, 이름은 보내지 않음). 값을 잰 노트북마다 한 번씩 보내세요.<br>
-                    <b>보고서(쓴 글)</b>는 보내지 않습니다. 미리보기에서 인쇄하거나, 인쇄 창에서 'PDF 로 저장'을 골라 선생님이 정한 방법으로 내세요.</p>
+                <p class="note cs-hide-solo"><b>측정값</b>은 5. 데이터 탭 아래쪽 <b>👥 조 공유</b>의 조 코드로 사이트 저장소에 보내짐 (구글 로그인 없음, 이름은 보내지 않음). 값을 잰 노트북마다 한 번씩 보내기.<br>
+                    <b>보고서(쓴 글)</b>는 보내지 않음. 미리보기에서 인쇄하거나, 인쇄 창에서 'PDF 로 저장'을 골라 선생님이 정한 방법으로 내기.</p>
                 <details class="print-who">
                     <summary>인쇄할 보고서에 넣을 이름 (이 노트북에만 저장)</summary>
                     <div class="row"><label>이름 <input type="text" id="st-name" data-student="name" size="8" placeholder="홍길동"></label></div>
-                    <div class="row"><label>모둠원 <input type="text" id="st-members" data-student="members" size="22" placeholder="함께 실험한 친구 이름"></label></div>
+                    <div class="row"><label>조원 <input type="text" id="st-members" data-student="members" size="22" placeholder="함께 실험한 친구 이름"></label></div>
                 </details>
             </div>
         </div>

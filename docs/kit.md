@@ -25,7 +25,7 @@
 | 예·아니오를 물음 | `LabKit.confirm('3회차를 지울까요?', { text, ok: '지우기', cancel, danger: true })` | `true` / `false` (닫아도 `false`) |
 | 여럿 가운데 고르기 | `LabKit.pick('물의 양', [{ label, detail, value, danger, disabled }], { value: 지금 값, text })` | 고른 `value`, 닫으면 `null` |
 | 글 한 줄 받기 | `LabKit.ask('팀 이름', { value, placeholder, maxLength, required, check: 글 => '고칠 점' 또는 '' })` | 쓴 글, 닫으면 `null` |
-| 꼭 읽어야 하는 것 알리기 | `LabKit.info('센서를 찾지 못했어요', { text })` | 닫으면 끝 |
+| 꼭 읽어야 하는 것 알리기 | `LabKit.info('센서를 찾지 못함', { text })` | 닫으면 끝 |
 | 그 밖 (요소를 넣기) | `LabKit.popup({ title, text, body: 요소, items, actions: [{ label, value, kind }], dismiss })` | 고른 `value`, 닫으면 `null` |
 | 화면을 다 써야 하는 일 (카메라로 찍기 · 점 찍기) | `LabKit.popup({ title, body: 요소, full: true, head: 단추 요소 })` | 닫으면 `null`, 코드에서 닫으면 `close(값)` 의 값 |
 
@@ -40,9 +40,9 @@
 ## 알림 — 결과를 잠깐 보여 줌
 
 ```js
-LabKit.notice('보냈어요');                                            // 3초 보이고 사라짐
-LabKit.notice('3회차를 지웠어요', { undo: () => 되살리기() });          // '↶ 되돌리기' 단추, 6초
-LabKit.notice('인터넷이 끊겼어요', { kind: 'warn', ms: 0 }).close();   // ms: 0 = 닫을 때까지
+LabKit.notice('보냄');                                            // 3초 보이고 사라짐
+LabKit.notice('3회차를 지움', { undo: () => 되살리기() });          // '↶ 되돌리기' 단추, 6초
+LabKit.notice('인터넷이 끊김', { kind: 'warn', ms: 0 }).close();   // ms: 0 = 닫을 때까지
 ```
 
 - **지우기는 묻지 말고 지운 뒤 '↶ 되돌리기'**: 되살릴 수 있는 것은 확인 팝업 대신 `notice(…, { undo })`. 되살릴 수 없는 것(수업 지우기, 최종 제출)만 `confirm(…, { danger: true })`.
@@ -68,7 +68,7 @@ LabKit.drag(판, {
     canDrop: (카드, 칸) => 칸.dataset.kind !== 'main' || 칸.querySelectorAll('.chip').length === 0,
     onDrop: e => {
         저장(e.item, e.to);
-        if (!e.undo) LabKit.notice(이름 + ' 카드를 ' + 칸이름 + ' 칸에 놓았어요', { undo: e.revert });
+        if (!e.undo) LabKit.notice(이름 + ' 카드를 ' + 칸이름 + ' 칸에 놓음', { undo: e.revert });
     },
 });
 ```
@@ -104,7 +104,7 @@ LabKit.drag(판, {
 var list = LabKit.runs(document.getElementById('runs'), {
     title: '저장한 회차',
     noun: '회차',                                  // 한 줄을 부르는 말 (안 주면 '회차'). '시료' 로 주면 단추 · 알림이 '이 시료 지우기', '시료 3개를 모두 지울까요?'
-    empty: '아직 저장한 회차가 없어요. 위에서 시간을 재면 여기에 쌓여요.',
+    empty: '아직 저장한 회차가 없음. 위에서 시간을 재면 여기에 쌓임.',
     name: (r, i) => (i + 1) + '회차',
     card: r => ({ sub: r.temp + ' °C', value: r.t.toFixed(2), unit: 's', flag: r.mixed ? '⚠ 함께 바뀜' : '' }),
     detail: r => [['물의 온도 (조작 변인)', r.temp + ' °C'], ['발사까지 걸린 시간 (종속 변인)', r.t.toFixed(2) + ' s']],
@@ -175,7 +175,7 @@ var lab = LabKit.frame({
   - `kind`: `must` 꼭 있는 블록(옮길 수는 있어도 숨길 수 없음) · `optional` 숨길 수 있는 블록 · `extra` 골라 넣는 블록. 숨길 수 있는 종류라도 그 블록에 `data-must` 를 붙이면 숨길 수 없다(안전 수칙 등).
   - `side`: 넓은 가로 화면의 두 칸에서 설 자리. `main` 왼쪽 · `side` 오른쪽 · `wide` 두 칸 위나 아래에 길게. 블록 하나만 `data-side` 로 바꿀 수 있다. 오른쪽 칸 블록이 하나도 없는 단계는 한 줄로 놓인다.
   - `render(el, ctx)`: 틀이 블록을 놓은 뒤 한 번 부른다. `ctx = { exp, key, step, hidden, lab, options }` (`options` 는 `LabKit.frame({ blocks: { 이름표: { … } } })` 에 적은 것). 돌려준 것은 `lab.block('이름표').part` 로 꺼내 쓴다. 블록 하나가 오류를 내도 나머지 화면은 그대로 그린다. 숨긴 블록은 그리지 않는다 — 종류에 `always: true` 를 주면 숨겨도 그린다(자리만 잡아 두는 블록).
-- **두 칸 모양**(`data-split`, 단계 `section` 에 적음): `main-wide` 왼쪽을 더 넓게 · `even` 같은 폭(`css/lab-base.css` 의 `.lab-split` 규칙 그대로) · `side-first` 좁은 화면(한 칸)에서 오른쪽 칸 블록이 먼저 — 오른쪽이 '먼저 할 일'(QR · 안내)일 때. 예: `<section data-step="data" data-split="main-wide side-first">`. 적지 않으면 왼쪽 먼저 · 기본 폭.
+- **두 칸 모양**(`data-split`, 단계 `section` 에 적음): `main-wide` 왼쪽을 더 넓게 · `side-left` 오른쪽 칸을 왼쪽에(먼저 할 일이 그 칸일 때) · `even` 같은 폭(`css/lab-base.css` 의 `.lab-split` 규칙 그대로) · `side-first` 좁은 화면(한 칸)에서 오른쪽 칸 블록이 먼저 — 오른쪽이 '먼저 할 일'(QR · 안내)일 때. 예: `<section data-step="data" data-split="main-wide side-first">`. 적지 않으면 왼쪽 먼저 · 기본 폭.
   - **오른쪽 칸에 물음 칸 하나만 두면** 그 칸이 지금 진행 방법에 없을 때 오른쪽 칸이 통째로 접히고 왼쪽이 온 폭을 쓴다(`css/kit.css`). 양자점 2 이론: 가설연역에서는 이론 왼쪽 · 가설 쓰기 칸 오른쪽, 7단계에서는 이론만.
   - **작은 탭(`data-subtabs`)을 두 칸 안에서 쓰려면** 탭으로 나눌 카드들을 블록 하나로 감싸고 그 블록에 `data-subtabs` 를 적는다(`<div data-block="text" data-key="order" data-side="side" data-subtabs="과정 나눠 보기"><div class="card" data-subtab="①">…`). 작은 탭은 카드를 바로 품은 곳에 적혀 있어야 하는데(`js/lab-ui.js` `autoSubtabs`), 두 칸으로 놓으면 블록이 칸 안으로 옮겨지기 때문이다. 단계 전체가 작은 탭이고 두 칸이 아니면 예전처럼 `section` 에 적는다 — 이때 가설 쓰기 칸 같은 물음 칸은 블록(`data-block="ask"`)으로 자리를 적어 둔다(적지 않으면 마지막 탭 안으로 들어가 다른 탭에서는 보이지 않음).
   - **단계가 한 화면보다 훨씬 길면 블록 하나를 작은 탭으로 나누고, 탭 안에서 다시 두세 칸으로** 놓는다(이상기체 6 결과: 탭 '실험 1 · 실험 2 · 종합 · 저장', 탭 안은 표 옆에 그래프 — 칸 나누기는 그 실험의 CSS 에, 넓은 가로 화면에서만). 숨어 있던 탭의 그래프는 크기를 몰라 비어 있으므로 탭을 옮길 때 다시 그린다(작은 탭은 옮길 때 `resize` 를 알리지만 0.15초쯤 늦으니, 그 탭 단추를 누를 때 바로 그리는 것이 좋다 — `js/ideal-gas.js`). 제목(`h3`)으로 나뉜 카드 하나는 카드에 `data-subtabs`, 제목에 `data-subtab` 을 적으면 된다(카드가 곧 블록).
@@ -183,10 +183,10 @@ var lab = LabKit.frame({
 - **이웃 단계 합치기**(`data-join`, 단계 `section` 에 적음. 2026-12-22 선생님 '탭으로 나누는 건 공간이 부족할 때만'): 짧은 단계에 `data-join` 을 적으면 **넓은 가로 화면**(폭 1000px 이상 + 가로 ≥ 세로, 두 칸 배치와 같은 조건)에서 바로 앞 단계와 한 화면에 나란히 놓인다 — 앞 단계 블록은 왼쪽 칸, 뒤 단계 블록은 오른쪽 칸. 예: `<section data-step="theory" data-join>`(1 목적 + 2 이론). 좁은 · 세로 화면은 그대로 한 단계씩.
   - 블록 하나를 반대쪽 칸으로 보내려면 `data-join-side="left|right"`(진자: 4 과정의 순서 글을 왼쪽 준비물 아래로, 변인 카드가 오른쪽 칸을 혼자 씀). 칸 폭은 `data-join="right-wide"`(2:3) · `"left-wide"`(3:2), 적지 않으면 같은 폭.
   - 단계 이름 · 번호 일곱 개와 단계 탭은 그대로 남고, 함께 보이는 두 탭이 같이 켜진다. 단추 줄은 하나(뒤 단계의 것): '이전'은 앞 단계의 앞으로, '다음'은 뒤 단계의 다음으로. 어느 탭을 눌러도 같은 화면이 열린다.
-  - **수업에서 선생님이 뒤 단계를 아직 열지 않았으면** 그 칸에 '🔒 다음 단계(2. 이론)는 선생님이 열면 여기에 보여요' 한 줄만 보이고, 열면 그 자리에 바로 나타난다(단계 열기 규칙은 `js/class-share.js` 그대로). 수업 주소(`?c=`)로 연 화면은 수업 정보가 오기 전에는 합치지 않는다 — 잠긴 단계가 잠깐 보였다 사라지지 않게. 변인 카드를 정하기 전 '다음' 잠금(`js/report-ai.js`)도 그대로 — 안내 글은 왼쪽 칸 아래 빈 자리에.
+  - **수업에서 선생님이 뒤 단계를 아직 열지 않았으면** 그 칸에 '🔒 다음 단계(2. 이론)는 선생님이 열면 여기에 보임' 한 줄만 보이고, 열면 그 자리에 바로 나타난다(단계 열기 규칙은 `js/class-share.js` 그대로). 수업 주소(`?c=`)로 연 화면은 수업 정보가 오기 전에는 합치지 않는다 — 잠긴 단계가 잠깐 보였다 사라지지 않게. 변인 카드를 정하기 전 '다음' 잠금(`js/report-ai.js`)도 그대로 — 안내 글은 왼쪽 칸 아래 빈 자리에.
   - 짝은 실험마다 페이지에 미리 적은 것만(화면에서 재서 정하지 않음 — 긴 답을 쓰는 동안 화면이 갑자기 갈라지지 않게). 앞 단계가 이미 다른 단계와 짝이면, 첫 단계이면, 두 단계 가운데 하나가 두 칸 배치(`data-side`)를 쓰면 `lab.problems` 에 쌓이고 합치지 않는다. 가설연역도 같은 짝을 쓴다(① 문제 인식 + ② 가설 설정이 한 화면, ③ 탐구 설계는 준비물과 과정이 나란히). 다른 화면 안(`embed`) · 발표 보기에서는 합치지 않는다.
   - 고를 때의 기준: 두 단계가 노트북(1366×768)에서 합쳐도 스크롤 없이 들어오는가. 진자는 1 + 2, 3 + 4. 5 데이터 · 6 결과 · 7 결론은 이미 화면을 다 써서 합치지 않는다.
-- **머리 · 띠 자리**(`data-slot`): 단계 밖(`main` 바로 아래)에 `data-slot="status"`(머리 한 줄 안) · `"seat"` · `"bar"`(머리 아래 띠, 수업 띠가 그 뒤에 붙음)로 적어 둔 것은 틀이 그 자리로 옮긴다 — 기기 고르기(`<span id="…" data-slot="status">` + `LabUI.deviceSwitch`), '이 화면은 노트북용이에요' 안내 등. 머리에 둔 기기 고르기는 넓은 가로 화면(두 칸)이 아니면 그림 글자 하나(📱 · 📟 · 💻)만 보이는 작은 고르기로 줄어 제목 자리를 남긴다. 모르는 자리 이름은 `lab.problems` 에 쌓인다.
+- **머리 · 띠 자리**(`data-slot`): 단계 밖(`main` 바로 아래)에 `data-slot="status"`(머리 한 줄 안) · `"seat"` · `"bar"`(머리 아래 띠, 수업 띠가 그 뒤에 붙음)로 적어 둔 것은 틀이 그 자리로 옮긴다 — 기기 고르기(`<span id="…" data-slot="status">` + `LabUI.deviceSwitch`), '이 화면은 노트북용임' 안내 등. 머리에 둔 기기 고르기는 넓은 가로 화면(두 칸)이 아니면 그림 글자 하나(📱 · 📟 · 💻)만 보이는 작은 고르기로 줄어 제목 자리를 남긴다. 모르는 자리 이름은 `lab.problems` 에 쌓인다.
 - **순서 바꾸기 · 숨기기**(`layout`): 단계 안에서만 옮긴다(다른 단계로는 옮기지 않음). 목록에 적힌 것이 먼저, 안 적힌 것은 페이지에 적힌 순서로 뒤에 놓인다. 숨긴 블록은 화면에서 빠지지만 문서에는 남는다(`.kit-off`). 지금은 코드의 목록만 읽는다 — 선생님이 화면에서 바꾸는 편집은 5단계에서 붙인다.
 - **약속을 어긴 곳**은 `lab.problems` 에 글로 쌓이고 콘솔에 한 번 찍힌다(화면은 되는 데까지 그림): 단계가 일곱 개가 아님, 이름표가 없거나 겹침, 모르는 블록 종류, 단계 밖에 놓인 것, 꼭 있는 블록을 숨기려 함, 다른 단계의 블록을 옮기려 함. 틀로 옮긴 페이지의 시험은 `lab.problems` 가 비어 있는지 본다.
 - **좁은 화면(640px 보다 좁음)에서도 머리는 한 줄**: 진행 방법(7단계 · 가설연역) 고르기는 지금 고른 것 하나만 알약으로 보이고, 누르면 팝업에서 고른다(`js/kit/popup.js` 를 불러온 페이지). 보내기 상태는 자리가 모자라면 줄인다(…). 넓은 화면에서는 고르기가 머리 오른쪽에 그대로 나란히.
@@ -229,11 +229,11 @@ function 다시_그리기() {
     lab.block('graph').part.draw({ x: { label: '질량 (g)' }, y: { label: '주기² (s²)' }, series: [ … ] });   // LabChart.draw 의 spec 그대로
     lab.block('means').part.set({
         columns: [{ label: '조건', key: 'label', head: true }, { label: '평균 (s)', get: 줄 => 줄.mean.toFixed(2), num: true }],
-        rows: 줄들, empty: '회차를 저장하면 같은 조건끼리 묶여요.', flag: 줄 => 줄.n < 3 ? 'warn' : '',
+        rows: 줄들, empty: '회차를 저장하면 같은 조건끼리 묶임.', flag: 줄 => 줄.n < 3 ? 'warn' : '',
     });
     lab.block('control').part.set([
         { state: 'ok', text: LabKit.rich('바꿀 것(조작 변인): **물의 온도**') },
-        { state: 'warn', text: '📏 조건 하나만 쟀어요', note: '② 조건으로도 재요' },
+        { state: 'warn', text: '📏 조건 하나만 잼', note: '② 조건으로도 재기' },
     ]);
 }
 </script>

@@ -183,7 +183,7 @@ test('말루스 틀: 태블릿 — 카메라 · 지금 값 · 측정 기록이 �
         await go(page, 'result');
         const first = await page.textContent('#tbody tr:nth-child(2)');
         await page.click('#tbody tr:nth-child(2) button.danger');
-        await page.waitForSelector('.kit-notice:has-text("1회차 15° 측정값을 삭제했어요")');
+        await page.waitForSelector('.kit-notice:has-text("1회차 15° 측정값을 삭제함")');
         assert.equal((await stored(page)).n, 38);
         await page.click('.kit-notice button:has-text("되돌리기")');
         await page.waitForFunction(() => document.querySelectorAll('#tbody tr').length === 39);
@@ -210,14 +210,14 @@ test('말루스 틀: 태블릿 — 카메라 · 지금 값 · 측정 기록이 �
         assert.equal((await stored(page)).ex, 0);
         // 모두 지우기: 팝업에서 그만두면 그대로, 지우면 되돌리기 알림
         await page.click('#btn-clear');
-        await page.waitForSelector('.kit-popup:has-text("측정 데이터를 모두 지울까요?")');
+        await page.waitForSelector('.kit-popup:has-text("측정 데이터를 모두 지울까?")');
         assert.match(await page.textContent('.kit-popup'), /39개/);
         await page.click('.kit-popup button:has-text("그만두기")');
         await page.waitForSelector('.kit-popup', { state: 'detached' });
         assert.equal((await stored(page)).n, 39);
         await page.click('#btn-clear');
         await page.click('.kit-popup .kit-btn.danger:has-text("모두 지우기")');
-        await page.waitForSelector('.kit-notice:has-text("측정값 39개를 지웠어요")');
+        await page.waitForSelector('.kit-notice:has-text("측정값 39개를 지움")');
         assert.equal((await stored(page)).n, 0);
         await page.click('.kit-notice button:has-text("되돌리기")');
         await page.waitForFunction(() => document.querySelectorAll('#tbody tr').length === 39);
@@ -249,7 +249,7 @@ test('말루스 틀: 폰 — 가로 스크롤 없음, 예측 없이 시작하면
         await go(page, 'procedure');
         await tab(page, 'procedure', 2);
         await page.click('#btn-plan-start');
-        await page.waitForSelector('.kit-popup:has-text("아직 예측을 하지 않았어요")');
+        await page.waitForSelector('.kit-popup:has-text("아직 예측을 하지 않음")');
         await page.click('.kit-popup button:has-text("예측하러 가기")');
         await page.waitForSelector('.kit-popup', { state: 'detached' });
         assert.equal(await page.getAttribute('nav.steps button[data-step="procedure"]', 'aria-selected'), 'true', '그만두면 4 과정에 그대로');

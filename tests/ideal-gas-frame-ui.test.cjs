@@ -120,7 +120,7 @@ test('이상기체 틀: 노트북 7단계 — 틀 약속 · 머리 한 줄 · �
         // 6 결과: 작은 탭 넷. 실험 1 탭은 표 왼쪽 · 그래프 둘 나란히 오른쪽
         await go(page, 'result');
         const tabs = '[data-key="results"] > nav.subtabs button';
-        assert.deepEqual(await page.evaluate(s => [...document.querySelectorAll(s)].map(b => b.textContent), tabs), ['실험 1 (보일)', '실험 2 (샤를)', '종합 · 정리', '💾 저장']);
+        assert.deepEqual(await page.evaluate(s => [...document.querySelectorAll(s)].map(b => b.textContent), tabs), ['실험 1 (보일)', '실험 2 (게이뤼삭)', '종합 · 정리', '💾 저장']);
         const t1 = await box(page, '#res-boyle-table'), c1 = await box(page, '#chart-pv2'), c2 = await box(page, '#chart-vinv');
         assert.ok(c1.x >= t1.r - 1 && c2.x >= c1.r - 1 && Math.abs(c1.y - c2.y) < 4, '표 · 그래프 1 · 그래프 2 가 나란히');
         assert.ok(await drawn(page, 'chart-pv2') > 30 && await drawn(page, 'chart-vinv') > 30, '실험 1 그래프 둘이 그려짐');
@@ -165,7 +165,7 @@ test('이상기체 틀: 노트북 7단계 — 틀 약속 · 머리 한 줄 · �
         await page.click('#btn-print');
         await page.waitForSelector('#rv-body h2');
         assert.equal(await page.isVisible('main[data-lab]'), false, '미리보기에서는 틀이 숨음');
-        assert.match(await page.textContent('#rv-body'), /실험 목표[\s\S]*준비물/);
+        assert.match(await page.textContent('#rv-body'), /실험 목적[\s\S]*준비물/);
         assert.match(await page.textContent('#rv-body'), /이름 김하늘/);
         assert.doesNotMatch(await page.textContent('#rv-body'), /학번|20105/, '인쇄용 보고서에 학번이 없음');
         await page.click('#rv-back'); await settle(page);
@@ -218,34 +218,34 @@ test('이상기체 틀: 기록 지우기 — 한 줄 삭제는 되돌리기, 모
         // 한 줄 삭제 → 바로 지우고 알림의 ↶ 되돌리기로 제자리에
         const third = await page.evaluate(() => JSON.parse(localStorage.getItem('ideal-gas-v1')).boyle[2].v);
         await page.click('[data-del-b="2"]');
-        await page.waitForSelector('.kit-notice:has-text("실험 1 3번 기록을 지웠어요")');
+        await page.waitForSelector('.kit-notice:has-text("실험 1 3번 기록을 지움")');
         assert.equal((await stored(page)).boyle, 11);
         await page.click('.kit-notice button:has-text("되돌리기")');
         await page.waitForFunction(() => JSON.parse(localStorage.getItem('ideal-gas-v1')).boyle.length === 12);
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('ideal-gas-v1')).boyle[2].v), third, '지운 줄이 제자리로');
         // 실험 1 기록 지우기 → 팝업. 그만두면 그대로, 지우면 되돌리기 알림
         await page.click('#btn-clear-boyle');
-        await page.waitForSelector('.kit-popup:has-text("실험 1 기록을 모두 지울까요?")');
+        await page.waitForSelector('.kit-popup:has-text("실험 1 기록을 모두 지울까?")');
         assert.match(await page.textContent('.kit-popup'), /12점/);
         await page.click('.kit-popup button:has-text("그만두기")');
         await page.waitForSelector('.kit-popup', { state: 'detached' });
         assert.equal((await stored(page)).boyle, 12);
         await page.click('#btn-clear-boyle');
         await page.click('.kit-popup .kit-btn.danger:has-text("지우기")');
-        await page.waitForSelector('.kit-notice:has-text("실험 1 기록을 지웠어요")');
+        await page.waitForSelector('.kit-notice:has-text("실험 1 기록을 지움")');
         assert.deepEqual(await stored(page), { boyle: 0, gay: 24 });
-        assert.match(await page.textContent('#boyle-body'), /아직 기록이 없습니다/);
-        await page.click('.kit-notice:has-text("실험 1 기록을 지웠어요") button:has-text("되돌리기")');
+        assert.match(await page.textContent('#boyle-body'), /아직 기록이 없음/);
+        await page.click('.kit-notice:has-text("실험 1 기록을 지움") button:has-text("되돌리기")');
         await page.waitForFunction(() => JSON.parse(localStorage.getItem('ideal-gas-v1')).boyle.length === 12);
         // 6 결과 → 💾 저장 → 모든 측정값 지우기
         await go(page, 'result');
         await page.click('[data-key="results"] > nav.subtabs button:has-text("저장")');
         await page.click('#btn-clear-all');
-        await page.waitForSelector('.kit-popup:has-text("모든 측정값을 지울까요?")');
+        await page.waitForSelector('.kit-popup:has-text("모든 측정값을 지울까?")');
         await page.click('.kit-popup .kit-btn.danger:has-text("모두 지우기")');
-        await page.waitForSelector('.kit-notice:has-text("모든 측정값을 지웠어요")');
+        await page.waitForSelector('.kit-notice:has-text("모든 측정값을 지움")');
         assert.deepEqual(await stored(page), { boyle: 0, gay: 0 });
-        await page.click('.kit-notice:has-text("모든 측정값을 지웠어요") button:has-text("되돌리기")');
+        await page.click('.kit-notice:has-text("모든 측정값을 지움") button:has-text("되돌리기")');
         await page.waitForFunction(() => { const o = JSON.parse(localStorage.getItem('ideal-gas-v1')); return o.boyle.length === 12 && o.gay.length === 24; });
         assert.deepEqual(L.dialogs, [], '기본 알림 창은 한 번도 뜨지 않음');
         assert.deepEqual(L.errors, []);

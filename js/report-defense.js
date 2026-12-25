@@ -23,11 +23,11 @@
             var d = run.d;
             if (!d) {
                 if (!deskOn()) return '';
-                return '<h3>🎓 AI 디펜스</h3><p class="rai-note">AI 가 <b>내 보고서</b>를 읽고 질문 ' + QN + '개를 해요(앞 답을 듣고 더 묻기도 해요). <b>한 사람씩</b> 내 말로 답해요 — 말하거나 써서. ' +
-                    '정답·힌트는 주지 않아요. 붙여넣기는 막혀 있고 기록돼요.</p><div class="rai-row"><button type="button" class="rai-btn good" data-def="start">🎓 디펜스 시작</button></div>';
+                return '<h3>🎓 AI 디펜스</h3><p class="rai-note">AI 가 <b>내 보고서</b>를 읽고 질문 ' + QN + '개를 하기(앞 답을 듣고 더 묻기도 함). <b>한 사람씩</b> 내 말로 답하기 — 말하거나 써서. ' +
+                    '정답·힌트는 주지 않음. 붙여넣기는 막혀 있고 기록됨.</p><div class="rai-row"><button type="button" class="rai-btn good" data-def="start">🎓 디펜스 시작</button></div>';
             }
             var n = AD().answered(d);
-            var st = d.status === 'done' ? '✅ 디펜스를 마쳤어요 (답 ' + n + '개)' : d.status === 'error' ? '⚠️ ' + esc(d.error || '문제가 생겼어요.') : '진행 중 — 답 ' + n + ' / ' + QN;
+            var st = d.status === 'done' ? '✅ 디펜스를 마침 (답 ' + n + '개)' : d.status === 'error' ? '⚠️ ' + esc(d.error || '문제가 생김.') : '진행 중 — 답 ' + n + ' / ' + QN;
             return '<h3>🎓 AI 디펜스</h3><p class="rai-note">' + st + '</p><div class="rai-row"><button type="button" class="rai-btn' + (d.status === 'done' ? ' secondary' : '') + '" data-def="open">' +
                 (d.status === 'done' ? '📄 내 답 다시 보기' : '🎓 디펜스 이어서 하기') + '</button></div>';
         }
@@ -42,11 +42,11 @@
         dlg.className = 'rai-def-dlg'; dlg.setAttribute('aria-labelledby', 'raiDefTitle');
         dlg.innerHTML = '<div class="rai-def-head"><h2 id="raiDefTitle">🎓 AI 디펜스</h2><span class="rai-def-dots" id="raiDefDots"></span>' +
             '<button type="button" class="rai-def-x" data-def="close" aria-label="닫기">✕</button></div>' +
-            '<p class="rai-def-rule">🙋 내 보고서를 <b>내 말로</b> 설명해요. AI 는 묻기만 하고 정답·점수를 말하지 않아요. 📋 붙여넣기는 막혀 있고 기록돼요.</p>' +
+            '<p class="rai-def-rule">🙋 내 보고서를 <b>내 말로</b> 설명하기. AI 는 묻기만 하고 정답·점수를 말하지 않음. 📋 붙여넣기는 막혀 있고 기록됨.</p>' +
             '<div class="rai-def-q" id="raiDefQ" aria-live="polite"></div>' +
             '<div class="rai-def-ans" id="raiDefAns">' +
             '<label class="rai-label" for="raiDefText">✍️ 내 답 <span class="rai-note" id="raiDefCount"></span></label>' +
-            '<textarea id="raiDefText" class="rai-def-text" rows="5" maxlength="' + A_MAX + '" placeholder="말하거나(🎤) 써서 답해요"></textarea>' +
+            '<textarea id="raiDefText" class="rai-def-text" rows="5" maxlength="' + A_MAX + '" placeholder="말하거나(🎤) 써서 답하기"></textarea>' +
             '<div class="rai-def-btns"><button type="button" class="rai-btn secondary" data-def="mic" id="raiDefMic">🎤 말로 답하기</button>' +
             '<button type="button" class="rai-btn good" data-def="send" id="raiDefSend">📤 답 보내기</button></div></div>' +
             '<p class="rai-def-msg" id="raiDefMsg" role="status" aria-live="polite"></p>' +
@@ -74,13 +74,13 @@
             var asking = d.status === 'ask' && n > 0;
             $d('raiDefAns').hidden = !asking;
             if (d.status === 'done') { $d('raiDefQ').innerHTML = '<p class="rai-def-end">🎉 ' + esc(d.end || AD().END_TEXT) + '</p>'; msg(''); }
-            else if (d.status === 'error') { $d('raiDefQ').innerHTML = ''; msg('⚠️ ' + esc(d.error || '문제가 생겼어요.') + ' 선생님께 말해 주세요.', true); }
+            else if (d.status === 'error') { $d('raiDefQ').innerHTML = ''; msg('⚠️ ' + esc(d.error || '문제가 생김.') + ' 선생님께 말하기.', true); }
             else if (asking) {
                 $d('raiDefQ').innerHTML = '<p class="rai-def-n">🤖 질문 ' + n + '</p><p class="rai-def-qt">' + esc(t[n - 1].q) + '</p>';
                 if (run.lastQ !== n) { run.lastQ = n; ta.value = ''; run.said = false; run.prev = 0; msg(''); setTimeout(function () { try { ta.focus(); } catch (e) { /* 무시 */ } }, 50); }
             } else {
                 $d('raiDefQ').innerHTML = '<p class="rai-def-wait">🤖 ' + (n ? '답을 읽고 다음 질문을 생각하는 중…' : '내 보고서를 읽고 첫 질문을 만드는 중…') + '</p>';
-                msg(deskOn() ? '' : '⏸ 선생님 화면이 꺼져 있는 것 같아요 — 켜지면 저절로 질문이 와요.');
+                msg(deskOn() ? '' : '⏸ 선생님 화면이 꺼져 있는 것 같음 — 켜지면 저절로 질문이 옴.');
             }
             var past = t.filter(function (x) { return x.a; });
             $d('raiDefPast').hidden = !past.length;
@@ -96,7 +96,7 @@
             if (e.type === 'beforeinput' && !PASTE_TYPES.test(e.inputType || '')) return;
             e.preventDefault();
             var n = pasteAdd();
-            msg('📋 붙여넣기는 막혀 있어요. 직접 말하거나 써 주세요. (기록됨 ' + n + '번)', true);
+            msg('📋 붙여넣기는 막혀 있음. 직접 말하거나 쓰기. (기록됨 ' + n + '번)', true);
         }
         ['paste', 'drop', 'beforeinput'].forEach(function (ev) { ta.addEventListener(ev, blockPaste); });
         ta.addEventListener('focus', function () { run.prev = ta.value.length; });
@@ -104,7 +104,7 @@
         ta.addEventListener('input', function (e) {
             var type = e.inputType || '', d = ta.value.length - run.prev;
             if (!e.isComposing && type.indexOf('insertComposition') !== 0 && !/^insert(ReplacementText|FromDictation)$/.test(type) && !PASTE_TYPES.test(type) && d > BIG) {
-                var n = pasteAdd(); msg('📋 한꺼번에 많은 글이 들어왔어요. 직접 쓴 답이 아니면 감점될 수 있어요. (기록됨 ' + n + '번)', true);
+                var n = pasteAdd(); msg('📋 한꺼번에 많은 글이 들어옴. 직접 쓴 답이 아니면 감점될 수 있음. (기록됨 ' + n + '번)', true);
             }
             run.prev = ta.value.length; count();
         });
@@ -114,7 +114,7 @@
         function stopMic() { if (run.rec) { try { run.rec.stop(); } catch (e) { /* 무시 */ } } run.listening = false; micBtn(); }
         function micBtn() { var b = $d('raiDefMic'); b.textContent = run.listening ? '⏹ 그만 듣기' : '🎤 말로 답하기'; b.classList.toggle('on', run.listening); }
         function mic() {
-            var R = SR(); if (!R) { msg('이 브라우저는 말로 답하기를 못 해요. 써서 답해 주세요.', true); return; }
+            var R = SR(); if (!R) { msg('이 브라우저는 말로 답하기를 못 함. 써서 답하기.', true); return; }
             if (run.listening) { stopMic(); return; }
             var rec = new R(), base = ta.value ? ta.value.replace(/\s*$/, ' ') : '';
             rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
@@ -125,10 +125,10 @@
                 if (fin.trim()) run.said = true;
                 count();
             };
-            rec.onerror = function (ev) { msg(ev && ev.error === 'not-allowed' ? '🎤 마이크를 쓸 수 없어요. 주소창의 마이크 허용을 누르거나 써서 답해 주세요.' : '🎤 잘 듣지 못했어요. 다시 누르거나 써서 답해 주세요.', true); };
+            rec.onerror = function (ev) { msg(ev && ev.error === 'not-allowed' ? '🎤 마이크를 쓸 수 없음. 주소창의 마이크 허용을 누르거나 써서 답하기.' : '🎤 잘 듣지 못함. 다시 누르거나 써서 답하기.', true); };
             rec.onend = function () { run.listening = false; run.rec = null; micBtn(); };
-            try { rec.start(); run.rec = rec; run.listening = true; msg('🎤 듣고 있어요 — 다 말하면 ⏹ 그만 듣기를 눌러요. 글을 고쳐도 돼요.'); }
-            catch (e) { msg('🎤 듣기를 시작하지 못했어요. 써서 답해 주세요.', true); }
+            try { rec.start(); run.rec = rec; run.listening = true; msg('🎤 듣고 있음 — 다 말하면 ⏹ 그만 듣기를 누르기. 글을 고쳐도 됨.'); }
+            catch (e) { msg('🎤 듣기를 시작하지 못함. 써서 답하기.', true); }
             micBtn();
         }
 
@@ -136,7 +136,7 @@
         function AD() { return root.AssessDefense; }
         async function start() {
             var c = o.ctx(); if (c.why || run.starting) return;
-            if (!confirm('지금 AI 디펜스를 시작할까요? 한 사람씩, 내 말로 답해요. 시작하면 처음부터 다시 할 수 없어요.')) return;
+            if (!confirm('지금 AI 디펜스를 시작할까? 한 사람씩, 내 말로 답하기. 시작하면 처음부터 다시 할 수 없음.')) return;
             run.starting = true;
             var r = await o.call(c, { action: 'defenseStart', group: c.group });
             run.starting = false;

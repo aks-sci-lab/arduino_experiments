@@ -45,7 +45,18 @@
 .ls-vars { border-collapse: collapse; margin: 0.2em 0 0; width: 100%; }
 .ls-vars th, .ls-vars td { border: 1px solid var(--c-line); padding: 0.3em 0.55em; text-align: left; vertical-align: top; }
 .ls-vars th { width: 34%; white-space: nowrap; background: var(--c-bg, #f5f7fa); }
-.ls-vars small { font-weight: 400; color: var(--c-muted); }
+.ls-vars small { display: block; font-weight: 400; color: var(--c-muted); }
+/* 넘치는 장(js/lesson-slides.js fit): 글자를 줄이기 전에 줄 사이 · 여백부터 */
+.ls-slide.ls-tight { line-height: 1.3; padding-top: calc(1.6vh * min(1, var(--ls-scale))); padding-bottom: calc(1.6vh * min(1, var(--ls-scale))); }
+.ls-tight .ls-title, .ct-wrap .ls-tight h2.ls-title { margin: 0.1em 0 0.25em; }
+.ls-tight .ls-body p, .ls-tight .ls-body ul, .ls-tight .ls-body ol { margin-bottom: 0.2em; }
+.ls-tight .ls-ask, .ls-tight .ls-reveal, .ls-tight .ls-resp { margin-top: 0.3em; }
+.ls-tight .ls-ask, .ls-tight .ls-reveal { padding: 0.25em 0.6em; }
+.ls-tight .ls-reveal p { margin-bottom: 0.1em; }
+.ls-tight .formula { margin: 0.15em 0 0.25em; }
+.ls-tight .ls-choices { gap: 0.15em; }
+.ls-tight .ls-choices li { padding: 0.08em 0.5em; }
+.ls-tight .ls-easy { margin-top: 0.15em; }
 .ls-foot { display: flex; align-items: flex-end; gap: 1em; margin-top: 0.4em; }
 .ls-dots { display: flex; gap: 0.3em; }
 .ls-dots i { width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--c-line); }

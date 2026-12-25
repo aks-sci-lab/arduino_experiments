@@ -43,12 +43,12 @@
             box.setAttribute('aria-labelledby', 'bleHelpTitle');
             box.innerHTML =
                 '<div class="ble-help-card">' +
-                '<h2 id="bleHelpTitle">📱 아이폰에서는 블루투스 앱으로 열어 주세요</h2>' +
-                '<p>아이폰·아이패드의 사파리·크롬은 웹 블루투스를 지원하지 않아 센서를 연결할 수 없어요.</p>' +
+                '<h2 id="bleHelpTitle">📱 아이폰에서는 블루투스 앱으로 열기</h2>' +
+                '<p>아이폰·아이패드의 사파리·크롬은 웹 블루투스를 지원하지 않아 센서를 연결할 수 없음.</p>' +
                 '<ol>' +
-                '<li>App Store 에서 <b>Bluefy</b> 를 검색해 <b>“Bluefy – Web BLE Browser”</b> 앱(무료)을 설치하세요. 다른 회사가 만든 앱이며 우리 사이트가 보증하지 않아요.</li>' +
-                '<li>아래 <b>📋 주소 복사</b>를 누르고, Bluefy 를 열어 주소 칸에 붙여 넣으세요.</li>' +
-                '<li>Bluefy 안에서 이 페이지의 연결 단추를 다시 누르세요.</li>' +
+                '<li>App Store 에서 <b>Bluefy</b> 를 검색해 <b>“Bluefy – Web BLE Browser”</b> 앱(무료)을 설치하기. 다른 회사가 만든 앱이며 우리 사이트가 보증하지 않음.</li>' +
+                '<li>아래 <b>📋 주소 복사</b>를 누르고, Bluefy 를 열어 주소 칸에 붙여 넣기.</li>' +
+                '<li>Bluefy 안에서 이 페이지의 연결 단추를 다시 누르기.</li>' +
                 '</ol>' +
                 '<input type="text" class="ble-help-url" readonly aria-label="이 페이지 주소">' +
                 '<p class="ble-help-msg" role="status" aria-live="polite"></p>' +
@@ -58,8 +58,8 @@
             doc.body.appendChild(box);
             box.querySelector('.ble-help-copy').addEventListener('click', () => {
                 const msg = box.querySelector('.ble-help-msg');
-                copyText(root.location.href).then(() => { msg.textContent = '✓ 주소를 복사했어요. Bluefy 주소 칸에 붙여 넣으세요.'; },
-                    () => { box.querySelector('.ble-help-url').select(); msg.textContent = '복사가 안 되면 위 주소를 길게 눌러 복사하세요.'; });
+                copyText(root.location.href).then(() => { msg.textContent = '✓ 주소를 복사함. Bluefy 주소 칸에 붙여 넣기.'; },
+                    () => { box.querySelector('.ble-help-url').select(); msg.textContent = '복사가 안 되면 위 주소를 길게 눌러 복사하기.'; });
             });
             box.querySelector('.ble-help-close').addEventListener('click', () => { box.hidden = true; });
             box.addEventListener('click', e => { if (e.target === box) box.hidden = true; });
@@ -126,7 +126,7 @@
             note.id = 'bleHelpReconnect';
             note.className = 'ble-help-note';
             note.setAttribute('role', 'status');
-            note.innerHTML = '<span>🔌 페이지를 떠날 때 블루투스 연결을 끊었어요. 센서를 쓰려면 연결 단추를 다시 눌러 주세요.</span><button type="button">닫기</button>';
+            note.innerHTML = '<span>🔌 페이지를 떠날 때 블루투스 연결을 끊음. 센서를 쓰려면 연결 단추를 다시 누르기.</span><button type="button">닫기</button>';
             note.querySelector('button').addEventListener('click', () => { note.hidden = true; });
             doc.body.prepend(note);
         }

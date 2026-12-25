@@ -61,7 +61,7 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
         const TL = await S.teacher({ width: 1366, height: 900 }, 1, 'TL'); await P.route(TL.context());
         const shotL = (pg, l) => S.shot(pg, l);
         rep.prep = await P.prep(S, TL, { exp: 'vrocket', page: 'vitamin-rocket.html', slide: 1, req: '가설 장 본문을 더 짧게, 조작 변인·종속 변인 말을 넣어 줘',
-            lesson: t => ({ summary: '가설 장을 짧게 고쳤어요.', slides: [{ from: 1, title: t[1], body: '<p><b>조작 변인</b>을 ①→② 로 바꾸면 <b>종속 변인</b>이 어떻게 될지 한 문장으로 써요.</p>' }] }),
+            lesson: t => ({ summary: '가설 장을 짧게 고침.', slides: [{ from: 1, title: t[1], body: '<p><b>조작 변인</b>을 ①→② 로 바꾸면 <b>종속 변인</b>이 어떻게 될지 한 문장으로 쓰기.</p>' }] }),
             peClick: 'section[data-step] h2', peText: '1. 문제 인식 — 무엇이 발사 시간을 바꿀까?' }, shotL);
         rep.mk = await P.makeClass(S, TL, { exp: 'vrocket', ban: 3, n: 24, size: 3, aiLimit: 6, aiSeat: 2, flow: 'hd' });
         await S.shot(TL, '수업-만듦');
@@ -171,7 +171,7 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
                 rep.slides.push(row);
                 row.shot = path.basename(await S.shot(TP, 'slide-' + String(rep.slides.length).padStart(2, '0')));
                 const sk = PANEL_OF[L.stage] || '';
-                if (sk && !seen.has(sk)) {
+                if (sk && !seen.has(sk) && L.mode !== 'look') {
                     seen.add(sk);
                     await TP.waitForTimeout(1500);
                     if (sk === 'theory') {   // ② 가설 설정: 각 조가 가설을 씀
@@ -195,7 +195,8 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
                     if (sk === 'data') {   // ① 조건: 1조는 사람처럼 단추로 물 5 mL + 초시계
                         const p1 = G[1].pg;
                         await go(p1, 'data');
-                        for (let i = 0; i < 1; i++) await p1.click('.vr-cond[data-var="water"] [data-dec]');
+                        // 변인 카드의 ① 값(물 5 mL)에서 시작하므로 이미 5 면 누를 것이 없음 (2026-12-25)
+                        while (await p1.evaluate(() => Number(window.__vrocket.state.cond.water)) > 5) await p1.click('.vr-cond[data-var="water"] [data-dec]');
                         await S.shot(p1, '데이터-조건'); tdump('05-데이터-노트북', await S.seen(p1));
                         for (const gr of GROUPS) { await go(G[gr.jo].pg, 'data'); await addRuns(G[gr.jo].pg, gr.m1); }
                         // 3조(화면을 안 읽음): ② 로 가며 물과 비타민을 함께 바꿈 → ⚠
@@ -259,7 +260,7 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
             if (await tapT('#btnRunPopDone')) { await TP.waitForTimeout(3000); rep.doneClicked = true; } }
         await TP.waitForTimeout(6000);
         rep.done = S.app.db.docs.get('labClasses/' + cls.space).done;
-        rep.doneSeen = await G[2].pg.evaluate(() => document.body.innerText.match(/.{0,30}(끝났|마쳤).{0,40}/) ? document.body.innerText.match(/.{0,30}(끝났|마쳤).{0,40}/)[0] : '');
+        rep.doneSeen = await G[2].pg.evaluate(() => document.body.innerText.match(/.{0,30}(끝남|마침).{0,40}/) ? document.body.innerText.match(/.{0,30}(끝남|마침).{0,40}/)[0] : '');
         await S.shot(G[2].pg, '수업끝-태블릿'); await S.shot(TP, '수업끝-전자칠판');
         for (const gr of GROUPS) {
             const g = G[gr.jo];

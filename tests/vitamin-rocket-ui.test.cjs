@@ -14,7 +14,7 @@ const ORIGIN = 'https://lab.test';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const QR = 'window.qrcode=function(){return{addData(){},make(){},createSvgTag(){return "<svg viewBox=\\"0 0 10 10\\"></svg>"}}};';
 const CHART_STUB = 'window.Chart = class Chart { constructor(c, cfg) { this.data = (cfg && cfg.data) || { datasets: [] }; this.options = (cfg && cfg.options) || {}; } update() {} destroy() {} resize() {} };';
-const PLAN = '[바꿀 것] 물의 양\n[바꿀 값] 5 mL → 15 mL\n[예상] ② 에서 더 빨리 발사될 것이다 (t_발사 짧아짐)\n[까닭] 빈 공간이 줄어 압력이 빨리 커져서';
+const PLAN = '[바꿀 것] 물의 양\n[바꿀 값] 5 mL → 15 mL\n[예상] ② 에서 더 빨리 발사될 것이다 (걸린 시간이 짧아짐)\n[까닭] 빈 공간이 줄어 압력이 빨리 커져서';
 
 async function newPage(browser, app, opt, o) {
     o = o || {};
@@ -66,8 +66,7 @@ test('발포 비타민 로켓 ①: 가설연역 기본 · 변인 카드 → 초�
         await go(pg, 'data');
         assert.match(await pg.textContent('#planLine'), /물의 양/);
         assert.equal(await pg.evaluate(() => document.querySelector('.vr-cond.is-change').dataset.var), 'water');
-        // 물 10 → 5 mL (− 한 번)
-        await pg.click('.vr-cond[data-var="water"] [data-dec]');
+        // 물은 변인 카드의 ① 값(5 mL)에서 시작 — 다시 맞추지 않아도 됨
         assert.equal(await pg.textContent('#outWater'), '5 mL');
         // ⏱ 시작 → 발사 → 착지 → 저장
         await pg.click('#btnTap'); await pg.waitForTimeout(250);
@@ -76,11 +75,11 @@ test('발포 비타민 로켓 ①: 가설연역 기본 · 변인 카드 → 초�
         assert.match(await pg.textContent('#hOut'), /m$/);
         await pg.click('#btnSave');
         assert.equal(await pg.evaluate(() => window.__vrocket.state.runs.length), 1);
-        assert.match(await pg.textContent('#planLine'), /①.*5 mL.*1번 쟀어요 \(3번 권장\)/s);
+        assert.match(await pg.textContent('#planLine'), /①.*5 mL.*1번 잼 \(3번 권장\)/s);
         // 바꿀 것 말고 온도를 바꾸면 ⚠ (막지는 않음)
         await pg.click('.vr-cond[data-var="temp"] [data-inc]');
         assert.equal(await pg.isVisible('#condWarn'), true);
-        assert.match(await pg.textContent('#condWarn'), /물의 온도.*견주기에서 빠져요/);
+        assert.match(await pg.textContent('#condWarn'), /물의 온도.*견주기에서 빠짐/);
         await pg.click('.vr-sim summary'); await pg.click('#btnSim');
         await pg.click('.vr-cond[data-var="temp"] [data-dec]');
         assert.equal(await pg.isVisible('#condWarn'), false);
@@ -89,7 +88,7 @@ test('발포 비타민 로켓 ①: 가설연역 기본 · 변인 카드 → 초�
         await pg.locator('[data-key="runs"] .kit-run').first().click();
         await pg.locator('.kit-popup .kit-btn', { hasText: '이 회차 지우기' }).click();
         await pg.waitForFunction(() => window.__vrocket.state.runs.length === 1);
-        assert.match(await pg.textContent('.kit-notice'), /1회차를 지웠어요/);
+        assert.match(await pg.textContent('.kit-notice'), /1회차를 지움/);
         // ↶ 되돌리기로 살아나는지 한 번 보고 다시 지움
         await pg.locator('.kit-notice button', { hasText: '되돌리기' }).click();
         await pg.waitForFunction(() => window.__vrocket.state.runs.length === 2);

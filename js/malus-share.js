@@ -87,7 +87,7 @@
        돌려주는 값: { runs: { 'run1': { title, run, points } }, points: 점 수 } 또는 { error } */
     function parseCsv(text) {
         const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
-        if (lines.length < 2) return { error: '측정값 줄이 없습니다.' };
+        if (lines.length < 2) return { error: '측정값 줄이 없음.' };
         const cells = line => {
             const out = []; let cur = '', q = false;
             for (let i = 0; i < line.length; i++) {
@@ -103,7 +103,7 @@
         const head = cells(lines[0]).map(h => h.trim());
         const col = n => head.indexOf(n);
         const iRun = col('run'), iT = col('theta_deg'), iI = col('intensity');
-        if (iRun < 0 || iT < 0 || iI < 0) return { error: '말루스 실험 CSV 가 아닙니다 (run·theta_deg·intensity 열이 필요).' };
+        if (iRun < 0 || iT < 0 || iI < 0) return { error: '말루스 실험 CSV 가 아님 (run·theta_deg·intensity 열이 필요).' };
         const iEx = col('excluded'), iWhy = col('reason'), iSd = col('std'), iSat = col('saturated_fraction'), iSrc = col('source');
         const runs = {};
         let n = 0;
@@ -118,7 +118,7 @@
             r.points.push({ theta, y, sd: Number(c[iSd]) || 0, sat: Number(c[iSat]) || 0, excluded: iEx >= 0 && c[iEx] === '1', reason: iWhy >= 0 ? String(c[iWhy] || '').slice(0, 80) : '', moved: false });
             n++;
         });
-        if (!n) return { error: '이 기기가 잰 측정값 줄이 없습니다.' };
+        if (!n) return { error: '이 기기가 잰 측정값 줄이 없음.' };
         return { runs, points: n };
     }
 

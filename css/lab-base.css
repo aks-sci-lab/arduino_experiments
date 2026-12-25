@@ -71,6 +71,9 @@ button, select, input, textarea { font-family: inherit; }
 :where(select) :where(option, optgroup) { color: var(--c-text); }
 /* 표 안의 작은 버튼(삭제 등)은 줄 높이를 지키려고 제외 */
 :where(button, select):not(td *, th *) { min-height: var(--tap); }
+/* 숫자 칸 · 접는 줄도 손가락으로 누르는 높이 (표 안의 작은 칸은 빼고) */
+:where(input[type="number"], input[type="text"]):not(td *, th *) { min-height: var(--tap); }
+:where(details) > :where(summary) { min-height: var(--tap); align-content: center; }
 button:disabled { cursor: not-allowed; }
 
 /* 키보드로 움직일 때 지금 어디에 있는지 잘 보이게 */
@@ -364,6 +367,9 @@ html.lab-present body > .wrap, html.lab-present body > main { max-width: none; }
     }
     .lab-side canvas.chart, .lab-side canvas.chart.small { height: clamp(260px, 48vh, 520px); }
     /* .even: 두 칸이 같은 무게(그래프 둘 나란히) — 오른쪽을 붙여 두지 않음 */
+    /* .side-left: .lab-side(먼저 할 일)를 왼쪽에 */
+    .lab-split.side-left { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "side main"; }
+    .lab-split.side-left.main-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
     .lab-split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .lab-split.even > .lab-side { position: static; max-height: none; overflow: visible; }
     .lab-split.even canvas.chart { height: clamp(260px, 42vh, 420px); }

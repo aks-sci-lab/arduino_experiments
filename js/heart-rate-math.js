@@ -167,17 +167,17 @@
         const roomDark = !!sc && (Number(sc.y) < 40 || (Number(sc.exposureTime) >= 330 && Number(sc.iso) >= 1600));
         const why = [];
         let level = 'ok';
-        if (R < 40) { level = 'dark'; why.push(`손가락 밝기가 낮아요 (빨강 ${round(R, 0)})`); }
-        else if (R < 80) { level = 'dim'; why.push(`손가락 밝기가 조금 낮아요 (빨강 ${round(R, 0)})`); }
+        if (R < 40) { level = 'dark'; why.push(`손가락 밝기가 낮음 (빨강 ${round(R, 0)})`); }
+        else if (R < 80) { level = 'dim'; why.push(`손가락 밝기가 조금 낮음 (빨강 ${round(R, 0)})`); }
         if (Number.isFinite(acdc)) {
-            if (acdc < 0.0006) { level = longExp || level !== 'ok' ? 'dark' : 'dim'; why.push(`맥파가 아주 약해요 (AC/DC ${round(acdc * 100, 2)}%)`); }
-            else if (acdc < 0.0012) { if (level === 'ok') level = 'dim'; why.push(`맥파가 약해요 (AC/DC ${round(acdc * 100, 2)}%)`); }
+            if (acdc < 0.0006) { level = longExp || level !== 'ok' ? 'dark' : 'dim'; why.push(`맥파가 아주 약함 (AC/DC ${round(acdc * 100, 2)}%)`); }
+            else if (acdc < 0.0012) { if (level === 'ok') level = 'dim'; why.push(`맥파가 약함 (AC/DC ${round(acdc * 100, 2)}%)`); }
         }
         if (longExp) { if (level === 'ok') level = 'dim'; why.push(`카메라가 노출을 길게 잡음 (${round(et / 10, 1)} ms · ISO ${iso == null ? '?' : round(iso, 0)})`); }
-        if (roomDark) { if (level === 'ok') level = 'dim'; why.push('손가락을 대기 전 방이 어두웠어요'); }
+        if (roomDark) { if (level === 'ok') level = 'dim'; why.push('손가락을 대기 전 방이 어두웠음'); }
         return {
             level, R: round(R, 1), acdc: round(acdc, 5), exposureTime: et, iso, scene: sc, why,
-            text: level === 'ok' ? '밝기 좋아요' : (level === 'dark' ? '🌙 아주 어두워요' : '🌙 어두워요') + ' — 더 밝은 곳(창가)에서 하거나 플래시를 켜세요. ' + why.join(' · ')
+            text: level === 'ok' ? '밝기 좋음' : (level === 'dark' ? '🌙 아주 어두움' : '🌙 어두움') + ' — 더 밝은 곳(창가)에서 하거나 플래시를 켜기. ' + why.join(' · ')
         };
     }
 
@@ -294,12 +294,12 @@
         const covered = R > 1 && rg >= 1.25 && !(Number.isFinite(B) && B > 0.5 && R < 1.1 * B);
         const maybe = !covered && R > 1 && rg >= 1.1;
         const nums = { covered, R: round(R, 1), G: round(G, 1), B: Number.isFinite(B) ? round(B, 1) : null, rg: round(rg, 2), S: round(S, 3), jump: round(jump, 3) };
-        if (R < 8) return Object.assign({ level: covered ? 'fair' : 'bad', text: '너무 어두워요 — 밝은 곳에서 하거나 플래시를 켜세요' }, nums);
-        if (maybe) return Object.assign({ level: 'fair', text: `손가락이 카메라를 다 덮었는지 확인하세요 (빨강/초록 ${round(rg, 2)})` }, nums);
-        if (!covered) return Object.assign({ level: 'bad', text: `손가락으로 카메라를 완전히 덮어 주세요 (빨강/초록 ${round(rg, 2)})` }, nums);
-        if (S > 0.6) return Object.assign({ level: 'fair', text: '너무 밝아 빨강이 꽉 찼어요 — 손가락을 조금 더 세게 누르거나 플래시를 끄세요' }, nums);
-        if (jump > 0.12) return Object.assign({ level: 'fair', text: '움직임이 커요 — 폰과 손가락을 가만히' }, nums);
-        return Object.assign({ level: 'good', text: '좋아요 — 그대로 가만히' }, nums);
+        if (R < 8) return Object.assign({ level: covered ? 'fair' : 'bad', text: '너무 어두움 — 밝은 곳에서 하거나 플래시를 켜기' }, nums);
+        if (maybe) return Object.assign({ level: 'fair', text: `손가락이 카메라를 다 덮었는지 확인하기 (빨강/초록 ${round(rg, 2)})` }, nums);
+        if (!covered) return Object.assign({ level: 'bad', text: `손가락으로 카메라를 완전히 덮기 (빨강/초록 ${round(rg, 2)})` }, nums);
+        if (S > 0.6) return Object.assign({ level: 'fair', text: '너무 밝아 빨강이 꽉 참 — 손가락을 조금 더 세게 누르거나 플래시를 끄기' }, nums);
+        if (jump > 0.12) return Object.assign({ level: 'fair', text: '움직임이 큼 — 폰과 손가락을 가만히' }, nums);
+        return Object.assign({ level: 'good', text: '좋음 — 그대로 가만히' }, nums);
     }
 
     // ---------- 손가락이 떨어진 곳 찾기 ----------
@@ -329,11 +329,11 @@
     // e: 프레임별 노출(exposureTime × iso 등, 없으면 null). fHR: 찾은 심박 주파수(Hz), sig: 거른 맥파(같은 고른 간격)
     function exposureCheck(t, e, fHR, sig, fs) {
         const ok = e.map((v, i) => Number.isFinite(v) && v > 0 ? i : -1).filter(i => i >= 0);
-        if (ok.length < Math.max(10, 0.5 * e.length)) return { available: false, warn: false, text: '노출 값을 읽을 수 없어요 (이 폰·브라우저가 알려 주지 않음)' };
+        if (ok.length < Math.max(10, 0.5 * e.length)) return { available: false, warn: false, text: '노출 값을 읽을 수 없음 (이 폰·브라우저가 알려 주지 않음)' };
         const tt = ok.map(i => t[i]), ee = ok.map(i => Math.log(e[i]));
         const rs = resample(tt, ee, fs);
         const ev = ok.map(i => e[i]), m = mean(ev), varPct = (Math.max(...ev) - Math.min(...ev)) / m * 100;
-        if (varPct < 1) return { available: true, warn: false, varPct: round(varPct, 2), text: '노출이 바뀌지 않았어요 (좋음)' };
+        if (varPct < 1) return { available: true, warn: false, varPct: round(varPct, 2), text: '노출이 바뀌지 않음 (좋음)' };
         const filt = bandpass(detrend(rs.y, 2 * fs), fs);
         const sp = spectrum(filt, fs);
         let corr = NaN;
@@ -349,8 +349,8 @@
         const bpmE = Number.isFinite(fE) ? Math.round(fE * 60) : null;
         return {
             available: true, warn, varPct: round(varPct, 1), bpm: bpmE, corr: round(corr, 2), same,
-            text: warn ? `⚠ 노출이 분당 약 ${bpmE}회로 출렁였어요 (변화 ${round(varPct, 0)}%${Number.isFinite(corr) ? ', 맥파와 상관 ' + round(corr, 2) : ''}). 찾은 심박수가 자동 노출이 만든 가짜일 수 있어요.`
-                : `노출이 ${round(varPct, 0)}% 바뀌었지만 심박과 같은 빠르기로 출렁이지는 않았어요`
+            text: warn ? `⚠ 노출이 분당 약 ${bpmE}회로 출렁였음 (변화 ${round(varPct, 0)}%${Number.isFinite(corr) ? ', 맥파와 상관 ' + round(corr, 2) : ''}). 찾은 심박수가 자동 노출이 만든 가짜일 수 있음.`
+                : `노출이 ${round(varPct, 0)}% 바뀌었지만 심박과 같은 빠르기로 출렁이지는 않음`
         };
     }
 
@@ -442,14 +442,14 @@
         const out = { ok: false, n: fr.length, bpm: null, level: 'bad', reasons: [] };
         // 도중에 손가락이 떨어지면(밝기가 갑자기 2배 넘게 뛰거나 절반 아래로) 그 뒤를 잘라 앞부분으로 계산 (선생님 자료 r5: 16초 뒤)
         const cut = liftCut(fr);
-        if (cut) { fr = fr.filter(f => f.t < cut.at); out.cutAt = round(cut.at - (frames[0] ? frames[0].t : 0), 1); out.reasons.push(`${out.cutAt}초쯤 손가락이 떨어진 것 같아 그 뒤는 빼고 계산했어요`); }
-        if (fr.length < 20) { out.reasons.push('자료가 너무 적어요'); return out; }
+        if (cut) { fr = fr.filter(f => f.t < cut.at); out.cutAt = round(cut.at - (frames[0] ? frames[0].t : 0), 1); out.reasons.push(`${out.cutAt}초쯤 손가락이 떨어진 것 같아 그 뒤는 빼고 계산함`); }
+        if (fr.length < 20) { out.reasons.push('자료가 너무 적음'); return out; }
         const t = fr.map(f => f.t), dur = t[t.length - 1] - t[0];
         out.dur = round(dur, 2);
         out.fpsMean = round((fr.length - 1) / Math.max(1e-6, dur), 1);
         const gaps = []; for (let i = 1; i < t.length; i++) gaps.push(t[i] - t[i - 1]);
         out.gapMax = round(Math.max(...gaps), 3);
-        if (dur < 5) { out.reasons.push('5초보다 짧아요'); return out; }
+        if (dur < 5) { out.reasons.push('5초보다 짧음'); return out; }
         // 채널 고르기: 셋 다 계산해 주파수 최대가 가장 뚜렷한 것 (포화된 채널은 뺌)
         // opts.correct: 노출 보정한 밝기로 계산 (포화·품질은 원래 밝기로 판단)
         const cor = opts.correct ? correctExposure(fr) : null;
@@ -481,7 +481,7 @@
         });
         pick(true);
         if (!best) pick(false);
-        if (!best) { out.reasons.push('쓸 수 있는 색 채널이 없어요 (모두 꽉 참)'); return out; }
+        if (!best) { out.reasons.push('쓸 수 있는 색 채널이 없음 (모두 꽉 참)'); return out; }
         const { filt, sp } = best;
         const ac = autocorr(filt, fs);
         const bpmFFT = sp.peak * 60, bpmAC = ac.period > 0 ? 60 / ac.period : NaN;
@@ -511,7 +511,7 @@
         const fRef = Number.isFinite(fF) && Math.abs(fF - f0) / f0 < 0.08 ? fF : f0;
         if (Number.isFinite(bpmPeaks) && Number.isFinite(fRef) && Math.abs(bpmPeaks - fRef * 60) / (fRef * 60) < 0.03) { bpm = bpmPeaks; method = '봉우리 간격'; }
         else if (Number.isFinite(fRef)) { bpm = fRef * 60; method = fRef === fF ? '주파수 분석' : '자기상관'; }
-        if (!Number.isFinite(bpm)) { out.reasons.push('주기를 찾지 못했어요'); return out; }
+        if (!Number.isFinite(bpm)) { out.reasons.push('주기를 찾지 못함'); return out; }
         // 두 배 후보 검사: 맥파가 약하면(어두울 때) 심박의 절반 빠르기 흔들림이 더 세게 잡혀 X/2 로 나올 수 있다 → 2X 가 그럴듯하면 2X
         //  단, 노출이 바로 그 빠르기로 출렁이면(보정 안 한 계산) 그 값은 카메라가 만든 것이라 두 배로 바꾸지 않고 노출 경고로 둔다
         const expPre = cor ? null : exposureCheck(t, fr.map(f => (f.e == null ? NaN : Number(f.e))), bpm / 60, filt, fs);
@@ -529,7 +529,7 @@
             bpm = Number.isFinite(bpmPeaks) && Math.abs(bpmPeaks - b2) / b2 < 0.03 ? bpmPeaks : b2;
             method += ' → 두 배 후보 검사로 바꿈';
             out.doubled = true;
-            out.reasons.push(`처음 찾은 ${round(dbl.from, 0)}회/분보다 두 배인 ${round(bpm, 0)}회/분이 더 그럴듯해 바꿨어요`);
+            out.reasons.push(`처음 찾은 ${round(dbl.from, 0)}회/분보다 두 배인 ${round(bpm, 0)}회/분이 더 그럴듯해 바꿈`);
         }
         // FFT 가 심박의 2배(중복맥파 때문에 두 번째 배음)를 잡았으면 맞는 것으로 봄
         const fftAgree = Number.isFinite(bpmFFT) && [1, 2, 3].some(k => Math.abs(bpmFFT / k - bpm) / bpm < 0.08);
@@ -554,7 +554,7 @@
         exp.wobble = exp.warn;
         if (cor && exp.available && exp.varPct >= 1) {
             exp.warn = false;
-            exp.text = `노출이 ${round(exp.varPct, 0)}% 바뀌었어요` + (exp.bpm ? ` (분당 약 ${exp.bpm}회로 출렁임)` : '') + ` → 노출 보정으로 계산했어요 (노출 값 어긋남 ${cor.lag} 초)`;
+            exp.text = `노출이 ${round(exp.varPct, 0)}% 바뀜` + (exp.bpm ? ` (분당 약 ${exp.bpm}회로 출렁임)` : '') + ` → 노출 보정으로 계산함 (노출 값 어긋남 ${cor.lag} 초)`;
         }
         if (exp.warn && level === 'good') level = 'fair';
         // AC/DC: 찾은 심박 빠르기 둘레(0.7~1.3 배)만 남긴 맥파의 크기 (다른 흔들림은 빼고)
@@ -565,7 +565,7 @@
         if (light.level === 'dark') level = conf >= 0.7 ? (level === 'bad' ? 'bad' : 'fair') : 'bad';
         else if (light.level === 'dim' && level === 'good') level = 'fair';
         if (light.level !== 'ok') out.reasons.push(light.level === 'dark' ? '아주 어두워서 신뢰도 낮음' : '어두워서 신뢰도 낮음');
-        if (!q.covered) out.reasons.push('손가락이 카메라를 덮지 않은 것 같아요');
+        if (!q.covered) out.reasons.push('손가락이 카메라를 덮지 않은 것 같음');
         if (badShare > 0.1) out.reasons.push(`품질 나쁜 구간 ${Math.round(badShare * 100)}%`);
         if (exp.warn) out.reasons.push('노출이 심박 빠르기로 출렁임');
         if (!fftAgree) out.reasons.push('주파수 분석과 다른 값');
@@ -710,7 +710,7 @@
         const find = (...re) => head.findIndex(h => re.some(r => r.test(h)));
         const iT = find(/^t(_s)?$/, /time/, /시간/), iR = find(/^r$/, /^red/), iG = find(/^g$/, /^green/), iY = find(/^y$/, /^luma/, /luminance/, /밝기/);
         const iE = find(/exposuretime/, /shutter/, /exposure/), iI = find(/^iso/);
-        if (iT < 0 || (iY < 0 && iR < 0)) return { frames: [], meta, error: '시각(t)과 밝기(Y 또는 Luma, R) 열을 찾지 못했어요' };
+        if (iT < 0 || (iY < 0 && iR < 0)) return { frames: [], meta, error: '시각(t)과 밝기(Y 또는 Luma, R) 열을 찾지 못함' };
         const num = s => { const x = Number(String(s == null ? '' : s).replace(',', '.')); return Number.isFinite(x) ? x : null; };
         const phyphox = head.some(h => /luma/.test(h)) && iR < 0;
         const frames = [];

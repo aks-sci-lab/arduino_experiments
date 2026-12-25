@@ -68,7 +68,7 @@
     $('aiModel').addEventListener('change', function () { put(ls, 'model:' + prov(), $('aiModel').value.trim()); renderDesk(); });
     $('aiKey').addEventListener('input', function () { saveKey(); state.pauseUntil = 0; state.lastErr = ''; renderDesk(); });
     $('aiRemember').addEventListener('change', function () {
-        if ($('aiRemember').checked && !confirm('이 브라우저에 키를 기억할까요? 이 컴퓨터를 다른 사람도 쓰면 키를 볼 수 있어요. (교실 공용 컴퓨터라면 끄세요)')) { $('aiRemember').checked = false; return; }
+        if ($('aiRemember').checked && !confirm('이 브라우저에 키를 기억할까? 이 컴퓨터를 다른 사람도 쓰면 키를 볼 수 있음. (교실 공용 컴퓨터라면 끄기)')) { $('aiRemember').checked = false; return; }
         saveKey();
     });
     $('aiKeyShow').addEventListener('click', function () { var t = $('aiKey'); t.type = t.type === 'password' ? 'text' : 'password'; $('aiKeyShow').textContent = t.type === 'password' ? '👁 보기' : '🙈 숨기기'; });
@@ -93,8 +93,8 @@
         if (r.models.length) $('aiModelList').innerHTML = r.models.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
         var model = $('aiModel').value.trim(), has = !r.models.length || r.models.indexOf(model) >= 0;
         var c = await RA.callAI({ provider: p, model: model, key: keyNow(), system: '한 단어로만 답한다.', user: '준비됐으면 "준비"라고만 답해.', timeoutMs: 30000 });
-        if (!c.ok) { m.className = 'note err'; m.textContent = '⚠️ 키는 맞지만 ' + model + ' 로 답을 받지 못했어요: ' + c.error + ' — 모델 이름을 확인하세요' + (has ? '.' : ' (이 키로 쓸 수 있는 모델 목록에 없어요. 모델 칸에 직접 쓰거나 목록에서 고르세요).'); return; }
-        m.className = 'note'; m.textContent = '✅ 키가 맞아요 — ' + model + ' 가 답했어요 ("' + c.text.slice(0, 20) + '"). 쓸 수 있는 모델 ' + r.models.length + '개를 모델 칸 목록에 넣었어요.';
+        if (!c.ok) { m.className = 'note err'; m.textContent = '⚠️ 키는 맞지만 ' + model + ' 로 답을 받지 못함: ' + c.error + ' — 모델 이름을 확인하기' + (has ? '.' : ' (이 키로 쓸 수 있는 모델 목록에 없음. 모델 칸에 직접 쓰거나 목록에서 고르기).'); return; }
+        m.className = 'note'; m.textContent = '✅ 키가 맞음 — ' + model + ' 가 답함 ("' + c.text.slice(0, 20) + '"). 쓸 수 있는 모델 ' + r.models.length + '개를 모델 칸 목록에 넣음.';
     });
 
     // ---------- 내 수업 (class-teacher.js 가 알려 줌) ----------
@@ -107,10 +107,10 @@
     function ready() { return !!(state.user && $('aiOn').checked && keyNow() && $('aiModel').value.trim()); }
     function renderDesk() {
         var el = $('aiDeskNow'), n = workClasses().length, p = prov();
-        var why = !state.user ? '맨 위에서 구글 로그인을 하면 켜져요.' : !keyNow() ? (p === 'bridge' ? '아래에서 내 컴퓨터 AI 와 연결하면 켜져요.' : 'API 키를 넣으면 켜져요.') : !$('aiModel').value.trim() ? '모델을 고르세요.' : !$('aiOn').checked ? '꺼 두었어요 (학생 질문은 기다려요).' : '';
+        var why = !state.user ? '맨 위에서 구글 로그인을 하면 켜짐.' : !keyNow() ? (p === 'bridge' ? '아래에서 내 컴퓨터 AI 와 연결하면 켜짐.' : 'API 키를 넣으면 켜짐.') : !$('aiModel').value.trim() ? '모델을 고르기.' : !$('aiOn').checked ? '꺼 둠 (학생 질문은 기다림).' : '';
         el.className = 'ct-status ' + (why ? 'warn' : 'ok');
         el.innerHTML = why ? '⏸ AI 답하기 멈춤 — ' + esc(why) :
-            '🟢 AI 답하기 켜짐 — ' + esc(RA.PROVIDERS[p].name) + ' · ' + esc($('aiModel').value.trim()) + ' · 내 수업 ' + n + '개의 질문을 받고 있어요. <b>이 화면(탭)을 닫으면 멈춰요.</b>' +
+            '🟢 AI 답하기 켜짐 — ' + esc(RA.PROVIDERS[p].name) + ' · ' + esc($('aiModel').value.trim()) + ' · 내 수업 ' + n + '개의 질문을 받고 있음. <b>이 화면(탭)을 닫으면 멈춤.</b>' +
             (defenseOn() ? '<br>🎓 AI 디펜스 받는 중' + (state.defAsked ? ' — 이번에 만든 디펜스 질문 ' + state.defAsked + '개' : '') : '') +
             (state.answered ? '<br>이번에 답한 질문 ' + state.answered + '개' : '') + (state.lastErr ? '<br><span class="err">마지막 오류: ' + esc(state.lastErr) + '</span>' : '');
     }
@@ -159,15 +159,15 @@
     function guard(x) {
         var q = x.q, limit = x.r.limit, groups = x.r.groups || [], asks = x.r.asks;
         var g = groups.filter(function (k) { return k.code === q.group; })[0];
-        if (!g || (q.jo && Number(g.jo) !== Number(q.jo))) return { status: 'error', used: 0, error: '이 수업에 없는 조예요. 선생님이 준 QR 로 들어와 🏫 수업 참여에서 조·번호를 다시 고르세요.' };
+        if (!g || (q.jo && Number(g.jo) !== Number(q.jo))) return { status: 'error', used: 0, error: '이 수업에 없는 조임. 선생님이 준 QR 로 들어와 🏫 수업 참여에서 조·번호를 다시 고르기.' };
         var done = function (f) { return asks.filter(function (a) { return a.status === 'done' && a.id !== q.id && f(a); }).length; };
         var used = done(function (a) { return a.group === q.group; });
-        if (used >= limit) return { status: 'limit', used: used, error: '이 조는 이 수업에서 AI 질문을 ' + limit + '번까지 쓸 수 있는데 다 썼어요. 이제는 스스로 검토하거나 선생님께 물어보세요.' };
+        if (used >= limit) return { status: 'limit', used: used, error: '이 조는 이 수업에서 AI 질문을 ' + limit + '번까지 쓸 수 있는데 다 씀. 이제는 스스로 검토하거나 선생님께 물어보기.' };
         var all = done(function () { return true; });
-        if (all >= limit * groups.length) return { status: 'limit', used: used, error: '이 수업 전체의 AI 질문 한도(' + limit * groups.length + '번)를 다 썼어요.' };
+        if (all >= limit * groups.length) return { status: 'limit', used: used, error: '이 수업 전체의 AI 질문 한도(' + limit * groups.length + '번)를 다 씀.' };
         var seat = Number(x.r.seat) || 0;
-        if (q.uid && seat > 0 && done(function (a) { return a.uid === q.uid; }) >= seat) return { status: 'limit', used: used, error: '학생 한 명이 쓸 수 있는 AI 질문(' + seat + '번)을 다 썼어요. 이제는 스스로 검토하거나 선생님께 물어보세요.' };
-        if (q.uid && done(function (a) { return a.uid === q.uid; }) >= limit) return { status: 'limit', used: used, error: '이 기기에서 쓸 수 있는 AI 질문(' + limit + '번)을 다 썼어요.' };
+        if (q.uid && seat > 0 && done(function (a) { return a.uid === q.uid; }) >= seat) return { status: 'limit', used: used, error: '학생 한 명이 쓸 수 있는 AI 질문(' + seat + '번)을 다 씀. 이제는 스스로 검토하거나 선생님께 물어보기.' };
+        if (q.uid && done(function (a) { return a.uid === q.uid; }) >= limit) return { status: 'limit', used: used, error: '이 기기에서 쓸 수 있는 AI 질문(' + limit + '번)을 다 씀.' };
         return { ok: true, used: used };
     }
     // AI 에게 알려 줄 실험 이름. 선생님이 만든 실험('custom:<id>')은 공개된 실험 제목을 한 번 읽어 기억 (ClassCloud.checkCustom, 로그인 없이)
@@ -239,7 +239,7 @@
         if (!cl.ok) return;
         if (AD.answered(d) >= qn) { await call(c.space, { action: 'defenseNext', id: d.id, done: true, end: AD.END_TEXT }); return; }
         var rep = reports.filter(function (r) { return r.id === d.id; })[0];
-        if (!rep || !rep.submitted) { await call(c.space, { action: 'defenseNext', id: d.id, status: 'error', error: '최종 제출한 보고서를 찾지 못했어요. 선생님께 말해 주세요.' }); return; }
+        if (!rep || !rep.submitted) { await call(c.space, { action: 'defenseNext', id: d.id, status: 'error', error: '최종 제출한 보고서를 찾지 못함. 선생님께 말하기.' }); return; }
         var pr = AD.buildAsk(rep, d, await expNameFor(d.exp), qn);
         var res = await RA.callAI({ provider: prov(), model: $('aiModel').value.trim(), key: keyNow(), system: pr.system, user: pr.user, maxTokens: pr.maxTokens });
         var pq = res.ok ? AD.parseQuestion(res.text) : null;
@@ -251,7 +251,7 @@
         state.lastErr = res.ok ? pq.error : res.error;
         if (!res.ok && (!res.status || res.status === 401 || res.status === 403 || res.status === 429 || res.status >= 500)) state.pauseUntil = Date.now() + 30000;   // 키·한도·인터넷 → 쉬었다 다시
         else state.defFail[d.id] = (state.defFail[d.id] || 0) + 1;
-        if ((state.defFail[d.id] || 0) >= 3) await call(c.space, { action: 'defenseNext', id: d.id, status: 'error', error: 'AI 가 질문을 만들지 못했어요. 선생님께 말해 주세요.' });
+        if ((state.defFail[d.id] || 0) >= 3) await call(c.space, { action: 'defenseNext', id: d.id, status: 'error', error: 'AI 가 질문을 만들지 못함. 선생님께 말하기.' });
         else await call(c.space, { action: 'defenseNext', id: d.id, status: 'wait' });
     }
 
@@ -269,7 +269,7 @@
     function viewClass() { return state.classes.filter(function (c) { return c.space === state.view; })[0] || null; }
     async function loadView() {
         var c = viewClass(), m = $('aiViewMsg');
-        if (!c) { $('aiGroups').innerHTML = ''; m.textContent = state.user ? '수업이 아직 없어요. ‘✨ 실험 골라 새 수업’ 으로 먼저 만들어 주세요.' : '구글 로그인을 해 주세요.'; return; }
+        if (!c) { $('aiGroups').innerHTML = ''; m.textContent = state.user ? '수업이 아직 없음. ‘✨ 실험 골라 새 수업’ 으로 먼저 만들기.' : '구글 로그인을 하기.'; return; }
         m.className = 'note'; m.textContent = '⏳ 불러오는 중…';
         var a = await call(c.space, { action: 'aiList' }), r = await call(c.space, { action: 'reportList' }), df = await call(c.space, { action: 'defenseList' });
         if (!a.ok || !r.ok) { m.className = 'note err'; m.textContent = '⚠️ ' + (a.error || r.error); return; }
@@ -321,7 +321,7 @@
                         ' <button class="secondary" data-reopen-rep="' + esc(r.id) + '">🔓 다시 열기</button>' : '✏️ 쓰는 중 (마지막 저장 ' + esc(r.updatedAt ? new Date(r.updatedAt).toLocaleTimeString('ko-KR') : '') + ')') + '</h3>' +
                     pasteLine(r) + defenseHtml(r.id) + Object.keys(r.sections).map(function (k) { return '<p><b>' + esc(secName(k)) + '</b><br>' + (esc(r.sections[k]).replace(/\n/g, '<br>') || '<span class="note">(비어 있음)</span>') + '</p>'; }).join('') +
                     (ex.prompt || ex.adopted || ex.verify ? '<p><b>외부 AI 기록</b><br>프롬프트: ' + esc(ex.prompt) + '<br>채택: ' + esc(ex.adopted) + '<br>검증·고친 점: ' + esc(ex.verify) + '</p>' : '') + '</div>';
-            }).join('') : '<p class="note">아직 보고서를 저장한 기기가 없어요.</p>') +
+            }).join('') : '<p class="note">아직 보고서를 저장한 기기가 없음.</p>') +
             '<h3>🤖 AI 기록 (' + asks.length + '개)</h3>' +
             (asks.length ? asks.map(function (q) {
                 return '<div class="ct-ai-ask"><p><b>[' + esc(q.sectionName || q.section) + ']</b> ' + esc(q.prompt) + ' <span class="note">' + esc(new Date(q.createdAt).toLocaleString('ko-KR')) + ' · 함께 보냄: ' +
@@ -330,7 +330,7 @@
                     (q.calc ? '<details><summary>보낸 계산 결과</summary><pre>' + esc(q.calc) + '</pre></details>' : '') +
                     '<p class="ct-ai-ans">' + (q.status === 'done' ? '🤖 ' + esc(q.answer).replace(/\n/g, '<br>') : q.status === 'wait' || q.status === 'busy' ? '⏳ 기다리는 중' : '⚠️ ' + esc(q.error)) + '</p>' +
                     (q.verify ? '<p>✍️ <b>검증·수정 메모</b>: ' + esc(q.verify).replace(/\n/g, '<br>') + '</p>' : '') + '</div>';
-            }).join('') : '<p class="note">아직 AI 질문이 없어요.</p>');
+            }).join('') : '<p class="note">아직 AI 질문이 없음.</p>');
     }
     // 🎓 디펜스 기록 (보고서 하나에 하나). 점수는 📝 채점에서
     function defenseHtml(rid) {
@@ -348,13 +348,13 @@
     $('aiGroupBody').addEventListener('click', async function (e) {
         var rs = e.target.closest('button[data-def-reset]');
         if (rs) {
-            if (!confirm('이 학생의 디펜스 기록을 지우고 처음부터 다시 하게 할까요? (질문·답이 지워져요)')) return;
+            if (!confirm('이 학생의 디펜스 기록을 지우고 처음부터 다시 하게 할까? (질문·답이 지워짐)')) return;
             var x = await call(state.view, { action: 'defenseReset', id: rs.dataset.defReset });
             if (!x.ok) { alert(x.error); return; }
             loadView(); return;
         }
         var b = e.target.closest('button[data-reopen-rep]'); if (!b) return;
-        if (!confirm('이 보고서를 학생이 다시 고칠 수 있게 열까요?')) return;
+        if (!confirm('이 보고서를 학생이 다시 고칠 수 있게 열까?')) return;
         var r = await call(state.view, { action: 'reportReopen', id: b.dataset.reopenRep });
         if (!r.ok) { alert(r.error); return; }
         loadView();
@@ -380,19 +380,19 @@
         x.reports.forEach(function (r) { Object.keys(r.sections).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); }); });
         var out = LS.reportCsv(x.reports, c.groups, keys.map(function (k) { return { key: k, name: secName(k) }; }));
         download(base(c, '보고서') + '.csv', out.csv, 'text/csv;charset=utf-8');
-        $('aiDlMsg').textContent = '✅ 보고서 ' + out.rows + '개를 내려받았어요' + (state.viewGroup ? ' (이 조만)' : '') + '.';
+        $('aiDlMsg').textContent = '✅ 보고서 ' + out.rows + '개를 내려받음' + (state.viewGroup ? ' (이 조만)' : '') + '.';
     });
     $('aiCsvLog').addEventListener('click', async function () {
         var c = await ensure(); if (!c) return;
         var x = picked(), out = LS.aiCsv(x.asks, x.reports, c.groups);
         download(base(c, 'AI기록') + '.csv', out.csv, 'text/csv;charset=utf-8');
-        $('aiDlMsg').textContent = '✅ AI 기록 ' + out.rows + '줄을 내려받았어요 (프롬프트·답·검증 메모 포함).';
+        $('aiDlMsg').textContent = '✅ AI 기록 ' + out.rows + '줄을 내려받음 (프롬프트·답·검증 메모 포함).';
     });
     $('aiJson').addEventListener('click', async function () {
         var c = await ensure(); if (!c) return;
         var x = picked();
         download(base(c, '보고서AI') + '.json', JSON.stringify({ classCode: c.classCode, exp: c.exp, groups: c.groups, aiLimit: state.viewLimit, exportedAt: new Date().toISOString(), reports: x.reports, aiAsks: x.asks }, null, 1), 'application/json');
-        $('aiDlMsg').textContent = '✅ 보고서 ' + x.reports.length + '개 · AI 기록 ' + x.asks.length + '개를 JSON 으로 내려받았어요.';
+        $('aiDlMsg').textContent = '✅ 보고서 ' + x.reports.length + '개 · AI 기록 ' + x.asks.length + '개를 JSON 으로 내려받음.';
     });
 
     // 탭을 열면 보기 불러오기

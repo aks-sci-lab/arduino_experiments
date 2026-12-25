@@ -20,7 +20,7 @@
         process(packet) {
             const { sraw } = packet.data;
             if (!Number.isInteger(sraw) || sraw <= 0 || sraw >= 65000) {
-                throw new Error('VOC Index 계산에 유효하지 않은 SRAW입니다.');
+                throw new Error('VOC Index 계산에 유효하지 않은 SRAW임.');
             }
             // Missing measurements cannot be replaced by repeated or interpolated raw values.
             const interrupted = this.lastTimestamp !== null
@@ -32,7 +32,7 @@
             this.count++;
             const index = this.algorithm.voc_process(sraw);
             if (!Number.isInteger(index) || index < 0 || index > 500) {
-                throw new Error('제조사 알고리즘이 유효하지 않은 VOC Index를 반환했습니다.');
+                throw new Error('제조사 알고리즘이 유효하지 않은 VOC Index를 반환함.');
             }
             return {
                 index: index === 0 || packet.data.warmup > 0 ? null : index,

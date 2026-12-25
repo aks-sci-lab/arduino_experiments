@@ -15,22 +15,22 @@
         }
         readBatch(view) {
             if (!(view instanceof DataView) || view.byteLength < 20 || (view.byteLength - 4) % 16 !== 0) {
-                throw new Error('버퍼 가속도 조각 형식이 올바르지 않습니다. 최신 main.py를 확인하세요.');
+                throw new Error('버퍼 가속도 조각 형식이 올바르지 않음. 최신 main.py를 확인하기.');
             }
             const sequence = view.getUint16(0, true);
             const offset = view.getUint8(2);
             const count = view.getUint8(3);
             const length = (view.byteLength - 4) / 16;
             if (count < 1 || count > 10 || offset + length > count) {
-                throw new Error('버퍼 가속도 묶음 크기가 올바르지 않습니다.');
+                throw new Error('버퍼 가속도 묶음 크기가 올바르지 않음.');
             }
             if (offset === 0) {
                 if (this.batchSequence !== null) {
-                    throw new Error('버퍼 가속도 묶음이 누락되었습니다. 측정을 중지하고 다시 연결하세요.');
+                    throw new Error('버퍼 가속도 묶음이 누락됨. 측정을 중지하고 다시 연결하기.');
                 }
                 if (this.lastBatchSequence !== null) {
                     const difference = (sequence - this.lastBatchSequence) & 0xFFFF;
-                    if (difference === 0 || difference > 32768) throw new Error('버퍼 묶음 순서가 올바르지 않습니다.');
+                    if (difference === 0 || difference > 32768) throw new Error('버퍼 묶음 순서가 올바르지 않음.');
                     this.droppedBatches += difference - 1;
                 }
                 this.batchSequence = sequence;
@@ -38,7 +38,7 @@
                 this.batchOffset = 0;
             }
             if (sequence !== this.batchSequence || count !== this.batchCount || offset !== this.batchOffset) {
-                throw new Error('버퍼 가속도 조각이 누락되거나 순서가 잘못되었습니다.');
+                throw new Error('버퍼 가속도 조각이 누락되거나 순서가 잘못됨.');
             }
             this.batchBytes.set(new Uint8Array(view.buffer, view.byteOffset + 4, view.byteLength - 4), offset * 16);
             this.batchOffset += length;
@@ -51,7 +51,7 @@
         }
         read(view) {
             if (!(view instanceof DataView) || view.byteLength === 0 || view.byteLength % 16 !== 0) {
-                throw new Error('Pico 가속도 패킷은 16바이트의 배수여야 합니다.');
+                throw new Error('Pico 가속도 패킷은 16바이트의 배수여야 함.');
             }
             const samples = [];
             let previous = this.previous;
@@ -62,11 +62,11 @@
                 const y = view.getFloat32(offset + 8, true);
                 const z = view.getFloat32(offset + 12, true);
                 if (![x, y, z].every(value => Number.isFinite(value) && Math.abs(value) <= 16)) {
-                    throw new Error('가속도 값이 유효하지 않습니다. 단위는 g, 축별 범위는 ±16g입니다.');
+                    throw new Error('가속도 값이 유효하지 않음. 단위는 g, 축별 범위는 ±16g임.');
                 }
                 if (previous !== null) {
                     const delta = (timestamp - previous) >>> 0;
-                    if (delta === 0 || delta > 15000) throw new Error('측정 시각이 중복되거나 역순입니다. 다시 연결하세요.');
+                    if (delta === 0 || delta > 15000) throw new Error('측정 시각이 중복되거나 역순임. 다시 연결하기.');
                     elapsedMs += delta;
                 }
                 previous = timestamp;

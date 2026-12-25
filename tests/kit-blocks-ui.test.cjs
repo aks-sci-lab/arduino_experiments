@@ -43,11 +43,11 @@ for (const dev of ['phone', 'tablet', 'laptop', 'board']) {
 
             // 값이 없을 때: 표는 빈 줄 하나, 점검은 한 줄, 회차 목록은 빈 글
             await show(page, 'result');
-            assert.equal(await page.locator('[data-key="means"] td.kit-table-empty').textContent(), '회차를 저장하면 같은 조건끼리 묶여요.');
+            assert.equal(await page.locator('[data-key="means"] td.kit-table-empty').textContent(), '회차를 저장하면 같은 조건끼리 묶임.');
             assert.equal(await page.locator('[data-key="means"] td.kit-table-empty').getAttribute('colspan'), '3');
             assert.equal(await page.locator('[data-key="control"] .kit-check > li').count(), 1);
             // 받은 글은 글자 그대로 — <b> 를 태그로 읽지 않음
-            assert.equal(await page.locator('[data-key="control"] .kit-check > li').textContent(), '<b>아직</b> 잰 회차가 없어요');
+            assert.equal(await page.locator('[data-key="control"] .kit-check > li').textContent(), '<b>아직</b> 잰 회차가 없음');
             assert.equal(await page.locator('[data-key="control"] .kit-check > li b').count(), 0);
             await shot(page, dev, 'result-empty');
 
@@ -93,8 +93,8 @@ for (const dev of ['phone', 'tablet', 'laptop', 'board']) {
             assert.equal(table.label, '조건별 평균 주기');
             const items = await page.evaluate(() => Array.from(document.querySelectorAll('[data-key="control"] .kit-check > li')).map(li => li.getAttribute('data-state') + ':' + li.textContent));
             assert.deepEqual(items, [
-                'ok:바꾼 것(조작 변인): 추의 질량 · 재는 것(종속 변인): 주기', 'ok:✅ 조건 2가지를 쟀어요',
-                'warn:↕ 세 번보다 적게 잰 조건이 있어요세 번씩 재면 오차를 알 수 있어요'
+                'ok:바꾼 것(조작 변인): 추의 질량 · 재는 것(종속 변인): 주기', 'ok:✅ 조건 2가지를 잼',
+                'warn:↕ 세 번보다 적게 잰 조건이 있음세 번씩 재면 오차를 알 수 있음'
             ]);
             const control = await box(page, '[data-key="control"]'), means = await box(page, '[data-key="means"]');
             if (wide) assert.ok(means.x >= control.r - 1, '넓은 가로 화면: 표(오른쪽 칸으로 옮긴 것)는 점검 오른쪽');
@@ -230,7 +230,7 @@ test('공통 그래프를 안 불러온 페이지: 그래프 칸만 알림에 �
     const { ctx, page, errors } = await open('tablet', 'nograph=1');
     try {
         await K.frames(page);
-        assert.deepEqual(await page.evaluate(() => window.lab.problems), ['블록을 그리다 오류: "graph" — 공통 그래프(js/lab-chart.js)를 불러오지 않았어요']);
+        assert.deepEqual(await page.evaluate(() => window.lab.problems), ['블록을 그리다 오류: "graph" — 공통 그래프(js/lab-chart.js)를 불러오지 않음']);
         await addRuns(page);
         await show(page, 'data');
         assert.equal(await page.locator('[data-key="runs"] .kit-run').count(), 5);

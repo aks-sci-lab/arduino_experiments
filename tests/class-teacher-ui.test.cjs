@@ -53,7 +53,7 @@ test('교사 화면: 로그인 → 수업 → 학생·폰 → 진행 보기 → 
         const code = (await T.textContent('#outCode')).trim(), link = await T.getAttribute('#outLink', 'href');
         assert.match(code, /^2-\d{4}$/);
         assert.match(link, /phone-accelerometer\.html\?c=2-\d{4}&s=c[a-z0-9]{23}$/);
-        assert.match(await T.textContent('#outExpire'), /\d{4}년 \d{1,2}월 \d{1,2}일에 저절로 지워져요/);
+        assert.match(await T.textContent('#outExpire'), /\d{4}년 \d{1,2}월 \d{1,2}일에 저절로 지워짐/);
         assert.match(await T.textContent('#classList'), new RegExp(code));
         await layout(T, '교사 수업 만든 뒤');
         // 다른 컴퓨터에서 같은 계정으로 로그인해도 내 수업이 보임
@@ -94,7 +94,7 @@ test('교사 화면: 로그인 → 수업 → 학생·폰 → 진행 보기 → 
         await T.waitForFunction(() => /보냄: 1개/.test(document.getElementById('groups').textContent), null, { timeout: 15000 });
         const groupsText = await T.textContent('#groups');
         assert.match(groupsText, /1조/); assert.match(groupsText, /2회 · 손에 들고/);
-        assert.match(await T.textContent('#watchExpire'), /지워져요/);
+        assert.match(await T.textContent('#watchExpire'), /지워짐/);
         await layout(T, '교사 진행 보기');
         // CSV 내려받기 (전체)
         const [dl] = await (async () => { await T.evaluate(() => { const b = document.getElementById('btnSettings'); if (!b.hidden) b.click(); }); await T.click('#ctTabs button[data-tab="dl"]'); return Promise.all([T.waitForEvent('download'), T.click('#btnCsv')]); })();
@@ -119,7 +119,7 @@ test('교사 화면: 로그인 → 수업 → 학생·폰 → 진행 보기 → 
         await T.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); });
         await T.click('#btnToList');   // 지우기는 수업 목록에서
         await T.click('#classList button.danger');
-        await T.waitForFunction(() => /지웠어요/.test(document.getElementById('listMsg').textContent));
+        await T.waitForFunction(() => /지움/.test(document.getElementById('listMsg').textContent));
         assert.equal(app.items('phoneaccel').length, 0, '학생 자료도 지움');
         assert.equal((await app.post({ action: 'joinInfo', class: code }, { uid: 'z' })).ok, false);
         assert.deepEqual(errors, []);

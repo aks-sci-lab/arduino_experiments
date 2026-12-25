@@ -66,7 +66,7 @@ test('요약: 그 기기에서 안내만 하는 페이지는 해당 없음, 일�
 });
 
 test('기본 알림 창 세기: 부르는 곳만 (주석 · 다른 이름 · 글 속 낱말은 빼고)', () => {
-    assert.equal(SC.countDialogs("if (!confirm('지울까요?')) return;\nalert('끝'); var x = window.prompt('이름');", false), 3);
+    assert.equal(SC.countDialogs("if (!confirm('지울까?')) return;\nalert('끝'); var x = window.prompt('이름');", false), 3);
     assert.equal(SC.countDialogs("// alert('주석')\n/* confirm('주석') */\nobj.confirm('내 것'); showAlert('x'); var s = 'alert(1)';", false), 0);
     assert.equal(SC.countDialogs('<!-- <button onclick="alert(1)"> -->\n<button onclick="alert(2)">', true), 1);
     const p = SC.pageDialogs('projects/planck-led.html');
@@ -81,7 +81,7 @@ test('옵션: 기기·실험 고르기, 잘못 쓰면 알려 줌', () => {
     assert.throws(() => SC.parseArgs(['--device', 'watch']), /모르는 기기/);
     assert.throws(() => SC.parseArgs(['--scale', '9']), /1~3/);
     assert.throws(() => SC.parseArgs(['--write', '--only', 'malus']), /모든 실험/);
-    assert.throws(() => SC.parseArgs(['--shots']), /값이 없어요/);
+    assert.throws(() => SC.parseArgs(['--shots']), /값이 없음/);
     assert.throws(() => SC.parseArgs(['--nope']), /모르는 옵션/);
 });
 
@@ -91,7 +91,7 @@ test('옵션: 그 밖의 화면(--more)은 사진 찍을 때만, 견주기(--com
     assert.throws(() => SC.parseArgs(['--write', '--shots', '/tmp/a', '--more']), /--more 없이/);
     const o = SC.parseArgs(['--compare', '/tmp/a', '/tmp/b', '--out', '/tmp/c']);
     assert.deepEqual(o.compare, ['/tmp/a', '/tmp/b']); assert.equal(o.out, '/tmp/c');
-    assert.throws(() => SC.parseArgs(['--compare', '/tmp/a']), /값이 없어요/);
+    assert.throws(() => SC.parseArgs(['--compare', '/tmp/a']), /값이 없음/);
     assert.throws(() => SC.parseArgs(['--compare', '/tmp/a', '/tmp/b', '--shots', '/tmp/c']), /--out 하고만/);
     assert.throws(() => SC.parseArgs(['--out', '/tmp/c']), /--compare 와 함께/);
 });
@@ -151,8 +151,8 @@ test('사진 견주기 판정: 같음 · 그리기 잡음(색 차이 · 점 수�
     assert.match(t, /그리기 잡음 \(같다고 봄 — 색 차이 3 이하 · 300점 이하, 또는 색 차이 32 이하 · 30점 이하\)/);
     assert.match(t, /p\/y\.png — 사진 크기가 다름 \(10×20 → 10×30\)/);
     assert.match(t, /p\/x\.png — 7점, 색 차이 최대 1, 자리 \(1,2\)~\(3,4\)/);
-    assert.match(t, /앞에만 있는 사진 1장/); assert.match(t, /달라진 화면이 있어요/);
-    assert.match(SC.compareText(Object.assign({}, res, { diff: [], onlyA: [], ok: true })), /화면이 달라지지 않았어요/);
+    assert.match(t, /앞에만 있는 사진 1장/); assert.match(t, /달라진 화면이 있음/);
+    assert.match(SC.compareText(Object.assign({}, res, { diff: [], onlyA: [], ok: true })), /화면이 달라지지 않음/);
 });
 
 test('기록 문서(docs/screen-contract.md)에 모든 실험과 기기가 있음 — 실험을 더했으면 --write 로 다시 씀', () => {

@@ -71,7 +71,8 @@
         var plist = [];
         rows.forEach(function (g) {
             if (!g.predict) return;
-            var label = (g.change ? g.change + ' ↑ → ' : '') + g.predict, p = plist.filter(function (x) { return x.label === label; })[0];
+            // 예상의 앞부분은 그 조가 실제로 바꾼 값 (늘 '↑' 라고 쓰지 않음 — 줄인 조도 있음)
+            var label = (g.change ? g.change + (g.plan ? ' ' + g.plan : '') + ' → ' : '') + g.predict, p = plist.filter(function (x) { return x.label === label; })[0];
             if (!p) plist.push(p = { label: label, predict: g.predict, jos: [] });
             p.jos.push(g.jo);
         });
@@ -110,33 +111,33 @@
         var waitLine = function (n, what) { return n ? '<p class="ctg-wait">아직 ' + n + '개 조가 ' + what + '</p>' : ''; };   // 어느 조인지는 쓰지 않음(교사 노트북 접기에만)
         if (tab === 'think') {
             var t = G.rows.filter(function (g) { return g.think; });
-            return (t.length ? '<ul class="ctg-list">' + t.map(function (g) { return '<li><b>' + esc(g.jo) + '조</b> ' + esc(g.think) + '</li>'; }).join('') + '</ul>' : '<p class="ctg-empty">아직 우리 생각을 쓴 조가 없어요.</p>') + waitLine(G.missing.think.length, '쓰는 중이에요');
+            return (t.length ? '<ul class="ctg-list">' + t.map(function (g) { return '<li><b>' + esc(g.jo) + '조</b> ' + esc(g.think) + '</li>'; }).join('') + '</ul>' : '<p class="ctg-empty">아직 우리 생각을 쓴 조가 없음.</p>') + waitLine(G.missing.think.length, '쓰는 중임');
         }
         if (tab === 'claim') {
             var c = G.rows.filter(function (g) { return g.claim; });
-            return (c.length ? '<ul class="ctg-list">' + c.map(function (g) { return '<li><b>' + esc(g.jo) + '조</b> ' + (g.verdict ? '<span class="ctg-tag">' + esc(g.verdict) + '</span> ' : '') + esc(g.claim) + '</li>'; }).join('') + '</ul>' : '<p class="ctg-empty">아직 결론 주장을 쓴 조가 없어요.</p>') + waitLine(G.missing.claim.length, '쓰는 중이에요');
+            return (c.length ? '<ul class="ctg-list">' + c.map(function (g) { return '<li><b>' + esc(g.jo) + '조</b> ' + (g.verdict ? '<span class="ctg-tag">' + esc(g.verdict) + '</span> ' : '') + esc(g.claim) + '</li>'; }).join('') + '</ul>' : '<p class="ctg-empty">아직 결론 주장을 쓴 조가 없음.</p>') + waitLine(G.missing.claim.length, '쓰는 중임');
         }
         if (tab === 'nums') {
-            if (!G.keys.length) return '<p class="ctg-empty">아직 보낸 측정 요약이 없어요.</p>';
+            if (!G.keys.length) return '<p class="ctg-empty">아직 보낸 측정 요약이 없음.</p>';
             var k = G.keys.indexOf(key) >= 0 ? key : G.keys[0];
             var n = G.rows.filter(function (g) { return g.nums[k] != null; }).length;
-            return '<div class="ctg-keys" role="group" aria-label="볼 숫자">' + G.keys.map(function (x) { return '<button type="button" data-key="' + esc(x) + '" aria-pressed="' + (x === k) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
-                dotSvg(G.rows, k) + waitLine(G.total - n, '보내는 중이에요');
+            return '<div class="ctg-keys" role="group" aria-label="볼 숫자">' + G.keys.map(function (x) { return '<button type="button" data-key="' + esc(x) + '" aria-pressed="' + (x === k) + '">' + esc(x) + '</button>'; }).join('') + '</div><p class="ctg-wait">조마다 마지막으로 보낸 회차의 값임. 가운데 점선은 조 평균임.</p>' +
+                dotSvg(G.rows, k) + waitLine(G.total - n, '보내는 중임');
         }
         // 🔮 예상: 같은 예상끼리 묶음, 결과 방향을 고른 조는 ✅/🤔
-        if (!G.predicts.length) return '<p class="ctg-empty">아직 예상을 고른 조가 없어요.</p>' + waitLine(G.missing.predict.length, '고르는 중이에요');
+        if (!G.predicts.length) return '<p class="ctg-empty">아직 예상을 고른 조가 없음.</p>' + waitLine(G.missing.predict.length, '고르는 중임');
         var byJo = {}; G.rows.forEach(function (g) { byJo[g.jo] = g; });
         return '<div class="ctg-groups">' + G.predicts.map(function (p) {
             return '<section class="ctg-pred"><h3>🔮 ' + esc(p.label) + ' <span class="ctg-n">· ' + p.jos.length + '개 조</span></h3><ul>' + p.jos.map(function (jo) {
                 var g = byJo[jo];
-                return '<li><b>' + esc(jo) + '조</b>' + (g.plan ? ' <span class="ctg-tag">' + esc(g.plan) + '</span>' : '') + (g.match === 'same' ? ' <span class="ctg-ok" title="결과도 같은 방향">✅ 결과 ' + esc(g.observed) + '</span>' : g.match === 'diff' ? ' <span class="ctg-diff" title="결과가 예상과 다름">🤔 결과 ' + esc(g.observed) + '</span>' : '') +
+                return '<li><b>' + esc(jo) + '조</b>' + (g.plan && p.jos.length > 1 && p.label.indexOf(g.plan) < 0 ? ' <span class="ctg-tag">' + esc(g.plan) + '</span>' : '') + (g.match === 'same' ? ' <span class="ctg-ok" title="결과도 같은 방향">✅ 결과 ' + esc(g.observed) + '</span>' : g.match === 'diff' ? ' <span class="ctg-diff" title="결과가 예상과 다름">🤔 결과 ' + esc(g.observed) + '</span>' : '') +
                     (g.reason ? '<br><span class="ctg-why">까닭: ' + esc(g.reason) + '</span>' : '') + '</li>';
             }).join('') + '</ul></section>';
-        }).join('') + '</div>' + waitLine(G.missing.predict.length, '고르는 중이에요');
+        }).join('') + '</div>' + waitLine(G.missing.predict.length, '고르는 중임');
     }
     // 교사 노트북 전용: 어느 조가 아직인지 (프로젝터 화면에는 넣지 않음)
     function teacherHtml(G) {
-        var line = function (label, a) { return '<li>' + label + ': ' + (a.length ? a.map(function (j) { return esc(j) + '조'; }).join(', ') : '모두 했어요') + '</li>'; };
+        var line = function (label, a) { return '<li>' + label + ': ' + (a.length ? a.map(function (j) { return esc(j) + '조'; }).join(', ') : '모두 함') + '</li>'; };
         return '<ul class="ctg-teach">' + line('🔮 예상 안 고른 조', G.missing.predict) + line('💭 우리 생각 안 쓴 조', G.missing.think) + line('✍️ 결론 주장 안 쓴 조', G.missing.claim) + '</ul>';
     }
 
@@ -146,8 +147,8 @@
         var $ = function (id) { return document.getElementById(id); };
         var st = { cls: null, status: null, reports: null, tab: 'predict', key: '', loadedAt: '' };
         card.innerHTML = '<div class="ct-row"><h2 style="margin:0">🧩 모아 보기</h2><button id="btnGather" class="good">🖥 모아 보기 (프로젝터)</button></div>' +
-            '<p class="note">조별 예상·까닭, 우리 생각, 결론 주장, 보낸 숫자를 한 화면에 모아요. 같은 예상끼리 묶여 있어 "예상과 다른 조"를 골라 물어보기 좋아요.</p>' +
-            '<details class="ct-teach" id="gatherTeach"><summary>🔧 선생님용: 아직 못 한 조 (프로젝터에는 수만 나와요)</summary><div id="gatherTeachBody" class="note">모아 보기를 한 번 열면 보여요.</div></details>';
+            '<p class="note">조별 예상·까닭, 우리 생각, 결론 주장, 보낸 숫자를 한 화면에 모으기. 같은 예상끼리 묶여 있어 "예상과 다른 조"를 골라 물어보기 좋음.</p>' +
+            '<details class="ct-teach" id="gatherTeach"><summary>🔧 선생님용: 아직 못 한 조 (프로젝터에는 수만 나옴)</summary><div id="gatherTeachBody" class="note">모아 보기를 한 번 열면 보임.</div></details>';
         big.innerHTML = '<div class="ct-row ctg-head"><h2>🧩 모아 보기</h2><div class="subtabs ctg-tabs" role="tablist">' +
             TABS.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
             '<button id="btnGatherReload" class="secondary">🔄</button><button id="btnGatherClose">닫기</button></div>' +
@@ -163,15 +164,16 @@
             if (!st.cls || !window.LabStore) return;
             $('gatherMsg').textContent = '⏳ 불러오는 중…';
             var r = await window.LabStore.call('lab:' + st.cls.space, { action: 'reportList' });
-            if (!r || !r.ok) { $('gatherMsg').textContent = '⚠️ ' + ((r && r.error) || '불러오지 못했어요'); return; }
+            if (!r || !r.ok) { $('gatherMsg').textContent = '⚠️ ' + ((r && r.error) || '불러오지 못함'); return; }
             st.reports = r.reports || [];
             $('gatherMsg').textContent = '🕘 ' + new Date().toLocaleTimeString('ko-KR') + ' 에 모음 · 🔄 로 다시';
             render();
         }
         $('btnGather').addEventListener('click', function () { big.hidden = false; render(); load(); $('btnGatherClose').focus(); });
-        $('btnGatherClose').addEventListener('click', function () { big.hidden = true; });
+        function close() { big.hidden = true; window.dispatchEvent(new CustomEvent('ct-gather-close')); }   // 발표 보기에서 연 것이면 js/class-teacher.js 가 설명 장으로 되돌림
+        $('btnGatherClose').addEventListener('click', close);
         $('btnGatherReload').addEventListener('click', load);
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !big.hidden) big.hidden = true; });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !big.hidden) close(); });
         big.addEventListener('click', function (e) {
             var t = e.target.closest('.ctg-tabs button[data-tab]'); if (t) { st.tab = t.dataset.tab; render(); return; }
             var k = e.target.closest('.ctg-keys button[data-key]'); if (k) { st.key = k.dataset.key; render(); }

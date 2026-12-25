@@ -29,12 +29,12 @@
     // ---------- 로그인 ----------
     function showLogin(msg) {
         $('loginCard').hidden = false; $('viewPick').hidden = true; $('viewEdit').hidden = true;
-        $('loginNow').textContent = msg || '선생님 구글 로그인이 필요해요.';
+        $('loginNow').textContent = msg || '선생님 구글 로그인이 필요함.';
         $('btnLogin').hidden = false;
     }
     $('btnLogin').addEventListener('click', function () {
         $('loginMsg').textContent = '⏳ 로그인 창을 여는 중…';
-        Store.signInGoogle().then(function () { $('loginMsg').textContent = ''; }, function (e) { $('loginMsg').textContent = '⚠ 로그인하지 못했어요: ' + (e && e.message || e); });
+        Store.signInGoogle().then(function () { $('loginMsg').textContent = ''; }, function (e) { $('loginMsg').textContent = '⚠ 로그인하지 못함: ' + (e && e.message || e); });
     });
     function onUser(u) {
         if (st.user && u && u.google && st.user.uid === u.uid) return;   // 같은 선생님 알림이 두 번 오면 한 번만
@@ -48,17 +48,17 @@
 
     // ---------- 1) 실험 고르기 ----------
     function showPick() {
-        if (st.dirty && !confirm('저장하지 않은 고친 내용이 있어요. 버리고 나갈까요?')) return;
+        if (st.dirty && !confirm('저장하지 않은 고친 내용이 있음. 버리고 나갈까?')) return;
         st.dirty = false; st.exp = '';
         if (location.hash) history.replaceState(null, '', location.pathname + location.search);
         $('viewEdit').hidden = true; $('viewPick').hidden = false;
         drawPick();
-        $('pickTitle').textContent = st.flowNext ? '🔍 어느 실험의 수업 흐름을 점검할까요?' : '어느 실험의 설명 장을 고칠까요?';
+        $('pickTitle').textContent = st.flowNext ? '🔍 어느 실험의 수업 흐름을 점검할까?' : '어느 실험의 설명 장을 고칠까?';
         $('pickMsg').textContent = '⏳ 내가 고친 자료를 확인하는 중…';
         call({ action: 'lessonEditList' }).then(function (r) {
             st.edits = {};
             if (r && r.ok) { r.edits.forEach(function (e) { st.edits[e.exp] = e.updatedAt || true; }); $('pickMsg').textContent = ''; }
-            else $('pickMsg').textContent = '⚠ ' + ((r && r.error) || '확인하지 못했어요');
+            else $('pickMsg').textContent = '⚠ ' + ((r && r.error) || '확인하지 못함');
             drawPick();
         });
     }
@@ -86,8 +86,8 @@
         Promise.all([LS.loadBase(exp), call({ action: 'lessonEditGet', exp: exp })]).then(function (res) {
             if (st.exp !== exp) return;
             var def = res[0], r = res[1];
-            if (!r || !r.ok) { $('saveMsg').textContent = '⚠ 내가 고친 자료를 읽지 못했어요: ' + ((r && r.error) || '') + ' (기본 자료로 보여요. 저장하면 덮어써요)'; }
-            else $('saveMsg').textContent = r.edit ? '✏️ 내가 고친 자료를 불러왔어요' + (r.edit.updatedAt ? ' (' + new Date(r.edit.updatedAt).toLocaleString('ko-KR') + ')' : '') : '기본 자료예요. 고친 뒤 💾 저장하면 내 계정에 남아요.';
+            if (!r || !r.ok) { $('saveMsg').textContent = '⚠ 내가 고친 자료를 읽지 못함: ' + ((r && r.error) || '') + ' (기본 자료로 보임. 저장하면 덮어쓰기)'; }
+            else $('saveMsg').textContent = r.edit ? '✏️ 내가 고친 자료를 불러옴' + (r.edit.updatedAt ? ' (' + new Date(r.edit.updatedAt).toLocaleString('ko-KR') + ')' : '') : '기본 자료임. 고친 뒤 💾 저장하면 내 계정에 남음.';
             if (doneMsg) $('saveMsg').textContent = doneMsg;
             st.def = def;
             var R = LS.resolveEdit(def, r && r.ok ? r.edit : null);
@@ -114,7 +114,7 @@
     $('btnBack').addEventListener('click', showPick);
     function setDirty(on) {
         st.dirty = on;
-        $('dirtyMsg').textContent = on ? '● 저장하지 않은 고친 내용이 있어요' : '';
+        $('dirtyMsg').textContent = on ? '● 저장하지 않은 고친 내용이 있음' : '';
     }
     window.addEventListener('beforeunload', function (e) { if (st.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -147,7 +147,7 @@
     function kindOf(e) { return e.base ? e.base.kind : e.kind; }
     function drawList() {
         var list = st.stages[st.stage];
-        if (!list.length) { $('slideList').innerHTML = '<li class="le-empty">이 단계에는 설명 장이 없어요. <b>➕ 새 장 더하기</b>로 만들어 보세요.</li>'; return; }
+        if (!list.length) { $('slideList').innerHTML = '<li class="le-empty">이 단계에는 설명 장이 없음. <b>➕ 새 장 더하기</b>로 만들어 보기.</li>'; return; }
         $('slideList').innerHTML = list.map(function (e, i) {
             var tags = (e.base ? '' : '<span class="le-tag new">➕ 새 장</span>') + (isEdited(e) ? '<span class="le-tag ed">✏️ 고침</span>' : '') + (e.hide ? '<span class="le-tag hid">숨김</span>' : '') +
                 (e.base && e.base.key ? '<span class="le-tag key" title="학생 화면 답과 묶인 장">🔗</span>' : '') + (!e.base && e.resp ? '<span class="le-tag new">📱 응답</span>' : '');
@@ -182,13 +182,13 @@
         var list = st.stages[st.stage], e = list[i]; if (!e) return;
         if (op === 'up' || op === 'down') { if (move(i, i + (op === 'up' ? -1 : 1))) after('[data-grip="' + st.sel + '"]'); return; }
         if (op === 'top' || op === 'bottom') { if (move(i, op === 'top' ? 0 : list.length - 1)) after('[data-grip="' + st.sel + '"]'); return; }
-        if (op === 'hide') { e.hide = !e.hide; st.sel = i; after('button[data-op="hide"][data-i="' + i + '"]'); notice(e.hide ? '🙈 숨겼어요 — 발표 보기에 안 나와요' : '👁 다시 보여요'); return; }
-        if (op === 'dup') { list.splice(i + 1, 0, dupOf(e)); st.sel = i + 1; after('.le-pickslide[data-i="' + st.sel + '"]'); notice('⧉ 바로 아래에 복제했어요'); return; }
+        if (op === 'hide') { e.hide = !e.hide; st.sel = i; after('button[data-op="hide"][data-i="' + i + '"]'); notice(e.hide ? '🙈 숨김 — 발표 보기에 안 나옴' : '👁 다시 보임'); return; }
+        if (op === 'dup') { list.splice(i + 1, 0, dupOf(e)); st.sel = i + 1; after('.le-pickslide[data-i="' + st.sel + '"]'); notice('⧉ 바로 아래에 복제함'); return; }
         if (op === 'del') {
             if (e.base) { doOp('hide', i); return; }   // 기본 장은 지우지 않고 숨김 (기본 자료로 되돌리면 다시 나옴)
             var stage = st.stage, gone = list.splice(i, 1)[0];
             st.sel = Math.max(0, Math.min(i, list.length - 1)); after('.le-pickslide[data-i="' + st.sel + '"]');
-            notice('🗑 ‘' + (LS.plain(gone.title) || '새 장') + '’ 장을 지웠어요', function () {
+            notice('🗑 ‘' + (LS.plain(gone.title) || '새 장') + '’ 장을 지움', function () {
                 st.stages[stage].splice(Math.min(i, st.stages[stage].length), 0, gone);
                 if (st.stage === stage) st.sel = i; after('.le-pickslide[data-i="' + i + '"]');
             });
@@ -241,7 +241,7 @@
         drag.on = false;
         drag.items.forEach(function (x) { x.style.transform = ''; x.classList.remove('le-dragging'); });
         $('slideList').classList.remove('le-sorting');
-        if (drag.moved && move(drag.from, drag.to)) { after('[data-grip="' + st.sel + '"]'); notice('↕ ' + (drag.from + 1) + '번 장을 ' + (drag.to + 1) + '번 자리로 옮겼어요'); }
+        if (drag.moved && move(drag.from, drag.to)) { after('[data-grip="' + st.sel + '"]'); notice('↕ ' + (drag.from + 1) + '번 장을 ' + (drag.to + 1) + '번 자리로 옮김'); }
         if (drag.moved) setTimeout(function () { drag.moved = false; }, 0);   // 끌기 뒤 따라오는 누르기 한 번은 무시
     }
     $('slideList').addEventListener('pointerup', dragEnd);
@@ -260,7 +260,7 @@
         menu.querySelector('[data-mop="hide"]').textContent = e.hide ? '👁 다시 보이기' : '🙈 숨기기 (발표 보기에 안 나옴)';
         var del = menu.querySelector('[data-mop="del"]');
         del.hidden = !!e.base;
-        $('slideMenuNote').textContent = e.base ? '기본 장은 지우지 않고 숨겨요. ↩ 기본 자료로 되돌리기를 하면 다시 나와요.' : '지운 장은 아래 알림의 ↶ 되돌리기로 살릴 수 있어요.';
+        $('slideMenuNote').textContent = e.base ? '기본 장은 지우지 않고 숨김. ↩ 기본 자료로 되돌리기를 하면 다시 나옴.' : '지운 장은 아래 알림의 ↶ 되돌리기로 살릴 수 있음.';
         if (typeof menu.showModal === 'function') menu.showModal(); else menu.setAttribute('open', '');
         var first = menu.querySelector('[data-mop="dup"]'); if (first) first.focus();
     }
@@ -298,9 +298,9 @@
     // ---------- 장 고치기 칸 ----------
     function drawForm() {
         var e = cur(), box = $('slideForm');
-        if (!e) { box.innerHTML = '<p class="note">고칠 장을 왼쪽 목록에서 골라요.</p>'; return; }
+        if (!e) { box.innerHTML = '<p class="note">고칠 장을 왼쪽 목록에서 고르기.</p>'; return; }
         var k = kindOf(e), h = '';
-        if (e.base) h += '<p class="note">종류: <b>' + esc(KINDS[k]) + '</b>' + (e.base.key ? ' · 🔗 학생 화면의 답과 묶인 장이에요 (풀이를 열면 학생 화면에도 열려요)' : '') + '</p>';
+        if (e.base) h += '<p class="note">종류: <b>' + esc(KINDS[k]) + '</b>' + (e.base.key ? ' · 🔗 학생 화면의 답과 묶인 장임 (풀이를 열면 학생 화면에도 열림)' : '') + '</p>';
         else h += '<label class="le-field">종류 <select data-f="kind">' + Object.keys(KINDS).map(function (x) { return '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + esc(KINDS[x]) + '</option>'; }).join('') + '</select></label>';
         FIELDS.forEach(function (F) {
             var v = val(e, F.f);
@@ -308,7 +308,7 @@
             else h += '<div class="le-field"><span class="le-fname" id="lbl-' + F.f + '">' + F.name + '</span>' +
                 '<span class="le-tools" role="toolbar" aria-label="' + F.name + ' 꾸미기"><button type="button" data-cmd="bold" data-for="' + F.f + '" aria-label="굵게"><b>굵게</b></button><button type="button" data-cmd="insertUnorderedList" data-for="' + F.f + '" aria-label="점 목록">• 목록</button><button type="button" data-cmd="insertOrderedList" data-for="' + F.f + '" aria-label="번호 목록">1. 목록</button></span>' +
                 '<div class="le-rich" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-' + F.f + '" data-f="' + F.f + '"' + (F.needs && !LS.plain(val(e, F.needs)) ? ' data-off="1"' : '') + '>' + LS.sanitize(v) + '</div>' +
-                (F.needs ? '<small class="note">물음이 있어야 풀이가 나와요.</small>' : '') + '</div>';
+                (F.needs ? '<small class="note">물음이 있어야 풀이가 나옴.</small>' : '') + '</div>';
         });
         if (!e.base) h += respField(e);
         h += imgField(e, 'img', '🖼 그림');
@@ -335,7 +335,7 @@
                 '<label class="le-field">정답 <small>(풀이를 연 뒤에만 프로젝터에 ✅)</small><select data-r="answer"><option value="-1">정답 없음 (생각 묻기)</option>' +
                 ch.map(function (c, i) { return '<option value="' + i + '"' + (r.answer === i ? ' selected' : '') + '>' + 'ABCDEF'[i] + '. ' + esc(c) + '</option>'; }).join('') + '</select></label>';
         }
-        if (type) h += '<p class="note">학생에게는 위 <b>❓ 물음</b> 글(없으면 제목)과 고를 답만 가요. 정답은 가지 않아요. 수업 설명 화면에서 이 장을 띄우는 동안만 답할 수 있어요.</p>';
+        if (type) h += '<p class="note">학생에게는 위 <b>❓ 물음</b> 글(없으면 제목)과 고를 답만 감. 정답은 가지 않음. 수업 설명 화면에서 이 장을 띄우는 동안만 답할 수 있음.</p>';
         return h + '</fieldset>';
     }
     function onResp(el) {
@@ -384,7 +384,7 @@
     var IMG_MAX_CHARS = 400000;
     function shrink(file) {
         return new Promise(function (res, rej) {
-            if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { rej(new Error('사진·PNG·JPEG·WebP 그림만 올릴 수 있어요.')); return; }
+            if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { rej(new Error('사진·PNG·JPEG·WebP 그림만 올릴 수 있음.')); return; }
             var url = URL.createObjectURL(file), im = new Image();
             im.onload = function () {
                 URL.revokeObjectURL(url);
@@ -399,9 +399,9 @@
                         if (d.indexOf('data:' + types[t]) === 0 && d.length <= IMG_MAX_CHARS) out = { data: d, w: w, h: h };
                     }
                 }
-                if (out) res(out); else rej(new Error('그림을 300KB 아래로 줄이지 못했어요.'));
+                if (out) res(out); else rej(new Error('그림을 300KB 아래로 줄이지 못함.'));
             };
-            im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('그림을 읽지 못했어요.')); };
+            im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('그림을 읽지 못함.')); };
             im.src = url;
         });
     }
@@ -412,9 +412,9 @@
         msg.textContent = '⏳ 그림을 줄여 올리는 중…';
         shrink(inp.files[0]).then(function (o) {
             return call({ action: 'lessonImgSave', exp: exp, data: o.data, w: o.w, h: o.h }).then(function (r) {
-                if (!r || !r.ok) throw new Error((r && r.error) || '올리지 못했어요');
+                if (!r || !r.ok) throw new Error((r && r.error) || '올리지 못함');
                 st.imgs[r.id] = o.data;
-                if (cur() === e) { setImg(e, f, r.ref); setDirty(true); drawForm(); preview(); var m2 = $('slideForm').querySelector('[data-imgmsg="' + f + '"]'); if (m2) m2.textContent = '✅ 그림을 바꿨어요 (' + o.w + '×' + o.h + ', ' + Math.round(o.data.length * 0.75 / 1024) + 'KB) — 💾 저장해야 남아요'; }
+                if (cur() === e) { setImg(e, f, r.ref); setDirty(true); drawForm(); preview(); var m2 = $('slideForm').querySelector('[data-imgmsg="' + f + '"]'); if (m2) m2.textContent = '✅ 그림을 바꿈 (' + o.w + '×' + o.h + ', ' + Math.round(o.data.length * 0.75 / 1024) + 'KB) — 💾 저장해야 남음'; }
             });
         }).catch(function (err) { if (msg.isConnected) msg.textContent = '⚠ ' + (err && err.message || err); });
     });
@@ -504,7 +504,7 @@
             slide = LS.imgSlide(slide, st.imgs);
             var rev = $('prevReveal').checked && !!slide.reveal;
             deck.innerHTML = LS.render(slide, rev, { i: Math.max(0, visible.indexOf(e)), n: visible.length || 1, stageName: stageName(st.stage) });
-            if (e.hide) deck.firstChild.insertAdjacentHTML('afterbegin', '<p class="ls-wait">🙈 숨긴 장 — 발표 보기에는 나오지 않아요</p>');
+            if (e.hide) deck.firstChild.insertAdjacentHTML('afterbegin', '<p class="ls-wait">🙈 숨긴 장 — 발표 보기에는 나오지 않음</p>');
             // 설명 장 그림 주소(../img/…)는 이 페이지와 같은 폴더 기준이라 그대로 보임
             LS.fit(deck);
         });
@@ -561,7 +561,7 @@
     }
     function aiSetSum() {
         var p = aiProv(), ok = !!aiKey();
-        $('aiSetSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[p].name + ' · ' + $('aiModel').value.trim() : (p === 'bridge' ? '내 컴퓨터 AI 를 연결해 주세요' : '키를 넣어 주세요'));
+        $('aiSetSum').textContent = '🔑 AI 설정 — ' + (ok ? '✅ ' + RA.PROVIDERS[p].name + ' · ' + $('aiModel').value.trim() : (p === 'bridge' ? '내 컴퓨터 AI 를 연결하기' : '키를 넣기'));
         if (!ok) $('aiSet').open = true;
     }
     function aiSaveKey() {
@@ -574,7 +574,7 @@
     $('aiModel').addEventListener('change', function () { kput(lsx, 'model:' + aiProv(), $('aiModel').value.trim()); aiSetSum(); });
     $('aiKey').addEventListener('input', aiSaveKey);
     $('aiRemember').addEventListener('change', function () {
-        if ($('aiRemember').checked && !confirm('이 브라우저에 키를 기억할까요? 이 컴퓨터를 다른 사람도 쓰면 키를 볼 수 있어요.')) { $('aiRemember').checked = false; return; }
+        if ($('aiRemember').checked && !confirm('이 브라우저에 키를 기억할까? 이 컴퓨터를 다른 사람도 쓰면 키를 볼 수 있음.')) { $('aiRemember').checked = false; return; }
         aiSaveKey();
     });
 
@@ -629,19 +629,19 @@
     }
     function aiAsk(request) {
         var req = String(request || $('aiReq').value).trim();
-        if (!req) { $('aiMsg').textContent = '✏️ 무엇을 고칠지 써 주세요 (아래 단추를 눌러도 돼요).'; $('aiReq').focus(); return; }
-        if (!aiKey()) { $('aiMsg').textContent = '🔑 API 키를 넣어 주세요.'; $('aiSet').open = true; $('aiKey').focus(); return; }
+        if (!req) { $('aiMsg').textContent = '✏️ 무엇을 고칠지 쓰기 (아래 단추를 눌러도 됨).'; $('aiReq').focus(); return; }
+        if (!aiKey()) { $('aiMsg').textContent = '🔑 API 키를 넣기.'; $('aiSet').open = true; $('aiKey').focus(); return; }
         var w = aiWindow(), list = st.stages[st.stage], win = list.slice(w.from, w.to), vis = win.filter(function (e) { return !e.hide; });
-        if (!vis.length && ai.scope === 'one') { $('aiMsg').textContent = '숨긴 장은 고칠 수 없어요. 👁 로 보이게 한 뒤 해 주세요.'; return; }
+        if (!vis.length && ai.scope === 'one') { $('aiMsg').textContent = '숨긴 장은 고칠 수 없음. 👁 로 보이게 한 뒤 고치기.'; return; }
         var pr = LA.buildPrompt({ expName: CC.EXPS[st.exp].name, stageName: stageName(st.stage), scope: ai.scope, request: req, slides: vis, others: otherAsks(win) });
         ai.busy = true; $('aiGo').disabled = true; $('aiFix').disabled = true; $('aiApply').disabled = true;
         aiShow('ask'); $('aiMsg').textContent = '⏳ AI 가 고친 안을 쓰는 중… (10~60초)';
         var exp = st.exp, stage = st.stage, sel = st.sel, scope = ai.scope;
         var imgs = (ai.imgs || []).map(function (im) { return { mime: im.mime, data: im.data }; });
-        var user = imgs.length ? pr.user + '\n\n(선생님이 화면 사진 ' + imgs.length + '장을 함께 보냈어요. 사진에 동그라미·화살표 같은 표시가 있으면 그곳이 고칠 곳이에요. 사진 속 글을 장 목록에서 찾아 고쳐요.)' : pr.user;
+        var user = imgs.length ? pr.user + '\n\n(선생님이 화면 사진 ' + imgs.length + '장을 함께 보냄. 사진에 동그라미·화살표 같은 표시가 있으면 그곳이 고칠 곳임. 사진 속 글을 장 목록에서 찾아 고치기.)' : pr.user;
         return RA.callAI({ provider: aiProv(), model: $('aiModel').value.trim(), key: aiKey(), system: pr.system, user: user, images: imgs, maxTokens: pr.maxTokens, timeoutMs: 150000 }).then(function (r) {
             ai.busy = false; $('aiGo').disabled = false; $('aiFix').disabled = false; $('aiApply').disabled = false;
-            if (st.exp !== exp || st.stage !== stage) { $('aiMsg').textContent = '실험·단계를 바꿔서 이 답은 버렸어요.'; return; }
+            if (st.exp !== exp || st.stage !== stage) { $('aiMsg').textContent = '실험·단계를 바꿔서 이 답은 버림.'; return; }
             if (!r.ok) { $('aiMsg').textContent = '⚠ ' + r.error; return; }
             var p = LA.parseReply(r.text);
             if (!p.ok) { $('aiMsg').textContent = '⚠ ' + p.error; return; }
@@ -664,7 +664,7 @@
         ai.imgs.forEach(function (im, i) {
             // 사진 전체가 단추(64px): 누르면 뺌 — 작은 ✕ 단추 대신 (단추 44px 규칙)
             var b = document.createElement('button'), img = document.createElement('img'), x = document.createElement('span');
-            b.type = 'button'; b.className = 'le-thumb'; b.dataset.rm = String(i); b.title = '누르면 이 사진을 빼요'; b.setAttribute('aria-label', '붙인 사진 ' + (i + 1) + ' 빼기');
+            b.type = 'button'; b.className = 'le-thumb'; b.dataset.rm = String(i); b.title = '누르면 이 사진을 뺌'; b.setAttribute('aria-label', '붙인 사진 ' + (i + 1) + ' 빼기');
             img.src = im.url; img.alt = ''; x.textContent = '✕'; x.setAttribute('aria-hidden', 'true');
             b.appendChild(img); b.appendChild(x); box.appendChild(b);
         });
@@ -685,10 +685,10 @@
     }
     function aiAddFiles(files) {
         var list = Array.prototype.slice.call(files || []);
-        if (list.length && ai.imgs.length >= 4) { $('aiMsg').textContent = '사진은 4장까지예요.'; return; }
+        if (list.length && ai.imgs.length >= 4) { $('aiMsg').textContent = '사진은 4장까지임.'; return; }
         list.slice(0, 4 - ai.imgs.length).forEach(function (f) {
-            if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 15e6) { $('aiMsg').textContent = '⚠ PNG·JPEG·WebP 사진만 붙일 수 있어요.'; return; }
-            aiShrink(f).then(function (im) { if (ai.imgs.length < 4) { ai.imgs.push(im); aiThumbs(); } }, function () { $('aiMsg').textContent = '⚠ 사진을 읽지 못했어요.'; });
+            if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 15e6) { $('aiMsg').textContent = '⚠ PNG·JPEG·WebP 사진만 붙일 수 있음.'; return; }
+            aiShrink(f).then(function (im) { if (ai.imgs.length < 4) { ai.imgs.push(im); aiThumbs(); } }, function () { $('aiMsg').textContent = '⚠ 사진을 읽지 못함.'; });
         });
     }
     $('aiPhoto').addEventListener('click', function () { $('aiPhotoIn').click(); });
@@ -711,9 +711,9 @@
     function aiDrawResult() {
         var P = ai.plan;
         aiShow('res');
-        $('aiSummary').textContent = '🤖 ' + (P.summary || '고친 안이에요.');
+        $('aiSummary').textContent = '🤖 ' + (P.summary || '고친 안임.');
         var bad = P.problems, notes = P.notes;
-        $('aiChecks').innerHTML = (bad.length ? '<p class="le-bad">⚠ 규칙 점검: ' + bad.length + '곳이 걸렸어요 (적용은 할 수 있어요)</p><ul>' + bad.map(function (p) { return '<li>' + esc(stageName(P.stage)) + ' ' + p.at + '번 장 — ' + esc(p.msg) + '</li>'; }).join('') + '</ul>'
+        $('aiChecks').innerHTML = (bad.length ? '<p class="le-bad">⚠ 규칙 점검: ' + bad.length + '곳이 걸림 (적용은 할 수 있음)</p><ul>' + bad.map(function (p) { return '<li>' + esc(stageName(P.stage)) + ' ' + p.at + '번 장 — ' + esc(p.msg) + '</li>'; }).join('') + '</ul>'
             : '<p class="le-good">✅ 규칙 점검 통과 — 한 장 80자 안 · 풀이 80자 안 · 같은 물음 없음</p>') +
             (notes.length ? '<ul class="note">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '');
         $('aiFix').hidden = !bad.length;
@@ -724,9 +724,9 @@
                 '<span class="le-tag">' + TYPE[r.type] + '</span> <b>' + no + '</b> ' + esc((r.after || r.before).title) + (r.moved ? ' <small class="note">↕ 자리 옮김</small>' : '') + '</button>';
             if (r.type === 'edit') h += r.fields.map(function (f) { return '<div class="le-dfield"><small>' + esc(LA.NAMES[f] || f) + '</small><div class="le-del">' + fieldShow(f, r.before[f]) + '</div><div class="le-ins">' + fieldShow(f, r.after[f]) + '</div></div>'; }).join('');
             if (r.type === 'new') h += ['body', 'ask', 'reveal', 'note', 'resp'].filter(function (f) { return r.after[f]; }).map(function (f) { return '<div class="le-dfield"><small>' + esc(LA.NAMES[f]) + '</small><div class="le-ins">' + fieldShow(f, r.after[f]) + '</div></div>'; }).join('');
-            if (r.type === 'hide') h += '<p class="note">기본 장이라 지우지 않고 숨겨요 (👁 로 다시 보이게 할 수 있어요).</p>';
+            if (r.type === 'hide') h += '<p class="note">기본 장이라 지우지 않고 숨기기 (👁 로 다시 보이게 할 수 있음).</p>';
             return h + '</li>';
-        }).join('') + (changed ? '' : '<li class="note">바뀐 곳이 없어요. 부탁을 고쳐 다시 해 보세요.</li>');
+        }).join('') + (changed ? '' : '<li class="note">바뀐 곳이 없음. 부탁을 고쳐 다시 해 보기.</li>');
         $('aiApply').disabled = !changed;
         aiPreview();
         $('aiApply').focus();
@@ -746,7 +746,7 @@
             var deck = d.getElementById('deck'), visible = P.list.filter(function (x) { return !x.hide; });
             var e = r && r.after ? visible[P.offset + r.at - 1] : null;
             $('aiPrevNo').textContent = e ? (P.offset + r.at) + '번 장' + (LS.plain(val(e, 'reveal')) ? ' · 풀이까지' : '') : '숨기거나 지운 장';
-            if (!e) { deck.innerHTML = '<p class="ls-wait">🙈 발표 보기에 나오지 않아요</p>'; return; }
+            if (!e) { deck.innerHTML = '<p class="ls-wait">🙈 발표 보기에 나오지 않음</p>'; return; }
             var slide = LS.imgSlide(LS.entrySlide(e), st.imgs);
             deck.innerHTML = LS.render(slide, !!slide.reveal, { i: visible.indexOf(e), n: visible.length, stageName: stageName(P.stage) });
             LS.fit(deck);
@@ -763,7 +763,7 @@
         ai.plan = null;
         setDirty(true); drawStages(); drawList(); drawForm(); preview();
         $('btnAIUndo').hidden = false;
-        $('saveMsg').textContent = '🤖 AI 가 고친 안을 넣었어요. 미리보기로 확인하고 💾 저장해야 남아요.';
+        $('saveMsg').textContent = '🤖 AI 가 고친 안을 넣음. 미리보기로 확인하고 💾 저장해야 남음.';
         aiClose();
     });
     $('btnAIUndo').addEventListener('click', function () {
@@ -771,7 +771,7 @@
         st.stages[U.stage] = U.list; st.stage = U.stage; st.sel = Math.min(U.sel, U.list.length - 1);
         ai.undo = null; $('btnAIUndo').hidden = true;
         setDirty(true); drawStages(); drawList(); drawForm(); preview();
-        $('saveMsg').textContent = '↶ AI 가 고치기 전으로 되돌렸어요.';
+        $('saveMsg').textContent = '↶ AI 가 고치기 전으로 되돌림.';
     });
 
     // ---------- 저장·되돌리기 ----------
@@ -782,16 +782,16 @@
         $('btnSave').disabled = true;
         call({ action: 'lessonEditSave', exp: st.exp, edit: edit }).then(function (r) {
             $('btnSave').disabled = false;
-            if (r && r.ok) { setDirty(false); st.edits[st.exp] = true; $('saveMsg').textContent = '✅ 내 계정에 저장했어요. 이 실험으로 만든 내 수업의 🎬 발표 보기에 바로 쓰여요 (열려 있으면 발표 보기를 다시 열어 주세요).'; }
-            else $('saveMsg').textContent = '⚠ 저장하지 못했어요: ' + ((r && r.error) || '');
+            if (r && r.ok) { setDirty(false); st.edits[st.exp] = true; $('saveMsg').textContent = '✅ 내 계정에 저장함. 이 실험으로 만든 내 수업의 🎬 발표 보기에 바로 쓰임 (열려 있으면 발표 보기를 다시 열기).'; }
+            else $('saveMsg').textContent = '⚠ 저장하지 못함: ' + ((r && r.error) || '');
         });
     });
     $('btnReset').addEventListener('click', function () {
-        if (!st.exp || !confirm('이 실험의 고친 자료를 모두 지우고 기본 자료로 되돌릴까요? (되돌린 뒤에는 다시 살릴 수 없어요)')) return;
+        if (!st.exp || !confirm('이 실험의 고친 자료를 모두 지우고 기본 자료로 되돌릴까? (되돌린 뒤에는 다시 살릴 수 없음)')) return;
         $('saveMsg').textContent = '⏳ 되돌리는 중…';
         call({ action: 'lessonEditReset', exp: st.exp }).then(function (r) {
-            if (r && r.ok) { delete st.edits[st.exp]; st.dirty = false; openExp(st.exp, '↩ 기본 자료로 되돌렸어요.'); }
-            else $('saveMsg').textContent = '⚠ 되돌리지 못했어요: ' + ((r && r.error) || '');
+            if (r && r.ok) { delete st.edits[st.exp]; st.dirty = false; openExp(st.exp, '↩ 기본 자료로 되돌림.'); }
+            else $('saveMsg').textContent = '⚠ 되돌리지 못함: ' + ((r && r.error) || '');
         });
     });
     // ---------- 🔍 수업 흐름 점검 (2026-12-21 선생님 "웹페이지에 봇을 만들어서 확인") ----------
@@ -829,7 +829,7 @@
     window.LessonFlowHost = {
         close: function () { if (flowPop) flowPop.close(null); },
         // 💬 코멘트 저장 · 읽기 · PC 연결: 점검 화면은 개발자 모드라 이 화면(로그인한 선생님)이 대신 부름 (js/lesson-flow-notes.js)
-        notes: function (b) { return /^flow(Note|Pc)[A-Z][a-z]+$/.test(String(b && b.action)) ? call(b) : Promise.resolve({ ok: false, error: '알 수 없는 요청이에요' }); },
+        notes: function (b) { return /^flow(Note|Pc)[A-Z][a-z]+$/.test(String(b && b.action)) ? call(b) : Promise.resolve({ ok: false, error: '알 수 없는 요청임' }); },
         // 이 실험을 선생님이 따로 고쳐 쓰는지 (저장소의 설명 장을 고쳐도 선생님 수업에는 안 보일 수 있음)
         own: function () { return !!(st.edits && st.edits[st.exp]) || !!st.dirty; },
         // 걸린 장 → 그 단계 탭의 그 장을 고르고 팝업을 닫음
@@ -839,7 +839,7 @@
             var i = Number(o.index);
             if (!(st.stages[o.stage][i])) i = 0;
             pickStage(o.stage, i);
-            notice('✏ ' + stageName(o.stage) + ' ' + (st.stages[o.stage].slice(0, i + 1).filter(function (e) { return !e.hide; }).length) + '번 장을 골랐어요');
+            notice('✏ ' + stageName(o.stage) + ' ' + (st.stages[o.stage].slice(0, i + 1).filter(function (e) { return !e.hide; }).length) + '번 장을 고름');
         }
     };
 })();

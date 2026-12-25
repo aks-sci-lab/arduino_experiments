@@ -91,7 +91,7 @@ test('자유낙하 수업 태블릿: 회차 ①·② · 값마다 평균·범위
 
         // ① 기준 길이 안 재고 → 안내 · 결과 맨 위 경고
         await shootOnce(P, null, 10);
-        assert.match(await P.textContent('#status-msg'), /기준 길이를 안 쟀어요/);
+        assert.match(await P.textContent('#status-msg'), /기준 길이를 안 잼/);
         assert.match(await P.$eval('#ff-val option:checked', o => o.textContent), /① 골프공 \(0번 잼\)/);
         await P.click('#btn-strobo');
         await P.click('.steps button[data-step=result]');
@@ -113,7 +113,7 @@ test('자유낙하 수업 태블릿: 회차 ①·② · 값마다 평균·범위
             await P.click('.steps button[data-step=result]');
             await P.waitForFunction(n => document.querySelectorAll('#group-table-body tr').length === n, i + 1);
         }
-        await P.waitForFunction(() => /9\.8 m\/s² 와 \d+ % 달라요.*자를 공이 지나는 면/.test(document.getElementById('ff-warn').textContent), null, { timeout: 8000 });
+        await P.waitForFunction(() => /9\.8 m\/s² 와 \d+ % 다름.*자를 공이 지나는 면/.test(document.getElementById('ff-warn').textContent), null, { timeout: 8000 });
         const tags = await P.$$eval('#group-table-body .ff-val-tag', es => es.map(e => e.textContent));
         assert.deepEqual(tags, ['① 골프공', '② 탁구공', '① 골프공', '② 탁구공']);
         const pair = await P.textContent('#group-pair');

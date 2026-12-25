@@ -57,7 +57,7 @@ for (const exp of ['planck', 'training', 'qdot', 'thermal', 'malus', 'idealgas',
                 await open(p, cls, exp);
                 await p.waitForSelector('#cs-cjo', { state: 'visible', timeout: 15000 });
                 assert.deepEqual(await only(p), ['bar'], dev + ': 고르는 화면 말고 보이는 것 없음');
-                assert.equal(await p.textContent('#cs-cask'), '조와 번호를 골라 주세요');
+                assert.equal(await p.textContent('#cs-cask'), '조와 번호를 고르기');
                 assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, dev + ': 가로 스크롤 없음');
                 if (SHOTS) await p.screenshot({ path: SHOTS + '/' + exp + '-' + dev + '-1-고르기.png' });
                 await p.selectOption('#cs-cjo', '1'); await p.selectOption('#cs-cnum', '2'); await p.click('#cs-cjoin');

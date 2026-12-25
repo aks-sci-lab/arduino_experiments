@@ -12,34 +12,34 @@
 <body>
 <!-- 실험 틀(js/kit/frame.js) 화면 시험이 여는 페이지. 사이트에는 걸지 않는다. 내용은 꾸며 낸 것. -->
 <main data-lab="frame-sample">
-    <h1>🧪 용수철에 매단 추의 주기는 무엇에 따라 달라질까요 (틀 시험용)</h1>
+    <h1>🧪 용수철에 매단 추의 주기는 무엇에 따라 달라질까 (틀 시험용)</h1>
 
     <section data-step="purpose">
         <div class="card" data-block="text" data-key="look">
             <h2>👀 먼저 보기</h2>
-            <p>용수철에 추를 매달고 살짝 당겼다 놓으면 위아래로 움직여요.</p>
+            <p>용수철에 추를 매달고 살짝 당겼다 놓으면 위아래로 움직임.</p>
         </div>
         <div class="card" data-block="text" data-key="ask">
             <h2>🤔 물음</h2>
-            <p>추의 질량을 늘리면 한 번 오르내리는 시간은 어떻게 될까요?</p>
+            <p>추의 질량을 늘리면 한 번 오르내리는 시간은 어떻게 될까?</p>
         </div>
     </section>
 
     <section data-step="theory" data-subtabs="이론 나눠 보기">
         <div class="card" data-block="text" data-key="concept-period" data-subtab="주기">
             <h2>주기</h2>
-            <p>한 번 오르내리는 데 걸리는 시간이에요.</p>
+            <p>한 번 오르내리는 데 걸리는 시간임.</p>
         </div>
         <div class="card" data-block="text" data-key="concept-spring" data-subtab="용수철 상수">
             <h2>용수철 상수</h2>
-            <p>용수철이 얼마나 뻣뻣한지를 나타내요.</p>
+            <p>용수철이 얼마나 뻣뻣한지를 나타냄.</p>
         </div>
     </section>
 
     <section data-step="materials">
         <div class="card" data-block="text" data-key="safety" data-must>
             <h2>⚠ 안전</h2>
-            <p>추가 발등에 떨어지지 않게 낮은 곳에서 해요.</p>
+            <p>추가 발등에 떨어지지 않게 낮은 곳에서 하기.</p>
         </div>
         <div class="card" data-block="text" data-key="things">
             <h2>준비물</h2>
@@ -50,7 +50,7 @@
     <section data-step="procedure">
         <div class="card" data-block="text" data-key="how">
             <h2>하는 순서</h2>
-            <p>추를 매달고 10번 오르내리는 시간을 재요.</p>
+            <p>추를 매달고 10번 오르내리는 시간을 재기.</p>
         </div>
     </section>
 
@@ -66,28 +66,28 @@
         </div>
         <div class="card" data-block="probe" data-key="graph">
             <h2>그래프</h2>
-            <p>질량 – 주기² 그래프가 여기에 그려져요.</p>
+            <p>질량 – 주기² 그래프가 여기에 그려짐.</p>
         </div>
         <div class="card" data-block="text" data-key="runs" data-side="wide">
             <h2>저장한 회차</h2>
-            <p>아직 저장한 회차가 없어요.</p>
+            <p>아직 저장한 회차가 없음.</p>
         </div>
     </section>
 
     <section data-step="result">
         <div class="card" data-block="text" data-key="compare">
             <h2>내 예상과 결과 견주기</h2>
-            <p>질량이 4배가 되면 주기는 2배가 돼요.</p>
+            <p>질량이 4배가 되면 주기는 2배가 됨.</p>
         </div>
         <div class="card" data-block="boom" data-key="broken">
-            <p>이 블록은 그리다가 일부러 오류를 내요 (나머지 화면은 그대로여야 함).</p>
+            <p>이 블록은 그리다가 일부러 오류를 내기 (나머지 화면은 그대로여야 함).</p>
         </div>
     </section>
 
     <section data-step="conclusion">
         <div class="card" data-block="text" data-key="report">
             <h2>보고서</h2>
-            <p>결론을 한두 줄로 적어요.</p>
+            <p>결론을 한두 줄로 적기.</p>
         </div>
     </section>
 </main>
@@ -113,7 +113,7 @@
     // ?slot=1: 단계 밖에 data-slot 으로 적어 둔 것(머리의 기기 고르기 · 머리 아래 안내 · 모르는 자리 하나)
     if (q.get('slot') === '1') {
         var first = document.querySelector('[data-lab] > section');
-        first.insertAdjacentHTML('beforebegin', '<span id="slotDevice" data-slot="status"></span><p id="slotNote" class="card" data-slot="bar">이 화면은 노트북용이에요 (시험용 안내)</p><p id="slotBad" data-slot="nowhere">자리 이름이 틀린 것</p>');
+        first.insertAdjacentHTML('beforebegin', '<span id="slotDevice" data-slot="status"></span><p id="slotNote" class="card" data-slot="bar">이 화면은 노트북용임 (시험용 안내)</p><p id="slotBad" data-slot="nowhere">자리 이름이 틀린 것</p>');
     }
     // ?join=theory,procedure: 넓은 가로 화면에서 앞 단계와 한 화면에 합칠 단계 · ?joinside=things:right: 합친 화면에서 다른 칸으로 옮길 블록 · ?joinshape=procedure:right-wide: 칸 폭
     (q.get('join') || '').split(',').filter(Boolean).forEach(function (st) { document.querySelector('[data-step="' + st + '"]').setAttribute('data-join', ''); });

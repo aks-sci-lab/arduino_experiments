@@ -30,7 +30,7 @@ test('로켓 설명 장 분량: 20장 안팎, 한 장 글 80자 안(쉬운 말·
     const over = all.map(s => [s.title, text(s.body) + text(s.ask), text(s.reveal)]).filter(x => x[1] > 80 || x[2] > 80);
     assert.deepEqual(over, [], '80자 넘는 장');
     assert.equal(all.filter(s => s.summary).length, 0, '80자 예외 장 없음 (2026-12-23 정리 표도 줄임)');
-    assert.ok(!all.some(s => /^이렇게 (찍고 )?재요$/.test(s.title)), "'이렇게 재요' 장은 측정 장 안으로");
+    assert.ok(!all.some(s => /^이렇게 (찍고 )?재기$/.test(s.title)), "'이렇게 재요' 장은 측정 장 안으로");
     for (const k of ['do-t1', 'do-t2', 'build']) {
         const s = all.find(x => x.key === k);
         assert.ok(Array.isArray(s.flow) && s.flow.length >= 1 && s.flow.every(x => /^<svg/.test(x.img)), k + ' 그림 흐름');
@@ -83,10 +83,10 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         for (const P of [A, B]) { await P.click('.ev-choice[data-k="ok"]'); await go(P, 'sent'); }
         // ---- ③ 1차시 '우리 팀 실험 계획 🔮' — 폰은 계획·예측 하나 ----
         await toSlide(T, /우리 팀 실험 계획/);
-        assert.match(await T.textContent('#pSlides .ls-slide'), /발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요\? 왜\?/);
+        assert.match(await T.textContent('#pSlides .ls-slide'), /발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까, 짧아질까\? 왜\?/);
         await go(A, 't1-var');
         const q1 = (await A.textContent('.ev-seqline')).replace(/^.*앞 화면 물음:\s*/, '').trim();
-        assert.match(q1, /^발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요\?/);
+        assert.match(q1, /^발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까, 짧아질까\?/);
         assert.ok((await T.textContent('#pSlides .ls-slide')).includes(q1), '폰의 앞 화면 물음 = 앞 화면 물음과 같은 글');
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-plan-t1-var-line.png') });
         assert.equal(await A.isVisible('.ev-ok'), false, '풀이 전에는 ⭕ 안 보임');
@@ -99,7 +99,7 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '계획 화면 375px');
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-plan-t1.png') });
         await A.click('#ev-plan-send'); await go(A, 'sent');
-        assert.match(await A.textContent('.ev-sentlist'), /✅ 보냈어요: 계획 · 발포비타민 양 .*→.* · 🔮 짧아질 것 같아요/);
+        assert.match(await A.textContent('.ev-sentlist'), /✅ 보냄: 계획 · 발포비타민 양 .*→.* · 🔮 짧아질 것 같음/);
         await go(B, 't1-var');
         await B.waitForSelector('[data-plan-slot="1"]'); await B.waitForSelector('[data-guess]');
         await B.click('[data-guess] [data-dir="up"]'); await B.click('#ev-plan-send'); await go(B, 'sent');
@@ -107,8 +107,8 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         // 프로젝터: 예측 칸마다 팀 수·막대, 팀마다 바꾼 것 ① → ② · 예측 · 까닭 (정답 ✅ 없음)
         await T.waitForFunction(() => /답한 팀 2 \/ 2/.test((document.querySelector('#pSlides .ls-answers') || {}).textContent || ''), null, { timeout: 25000 });
         const ans = await answers(T);
-        assert.match(ans, /별빛가족 발포비타민 양 [^·]+→[^·]+ · 짧아질 것 같아요 · 왜냐하면 따뜻하면 빨리 녹아서/);
-        assert.match(ans, /달님가족 발포비타민 양 [^·]+→[^·]+ · 길어질 것 같아요/);
+        assert.match(ans, /별빛가족 발포비타민 양 [^·]+→[^·]+ · 짧아질 것 같음 · 왜냐하면 따뜻하면 빨리 녹아서/);
+        assert.match(ans, /달님가족 발포비타민 양 [^·]+→[^·]+ · 길어질 것 같음/);
         // 바꿀 것별 묶음: 고른 변인마다 예측 칸 수·막대
         const grp = await T.$$eval('#pSlides .ls-ans-g', els => els.map(g => [g.querySelector('.ls-ans-title').textContent, [...g.querySelectorAll('.ls-bar')].map(b => b.querySelector('.ls-bar-n').textContent).join(',')]));
         assert.deepEqual(grp, [['발포비타민 양 · 2팀', '1,1,0']]);   // (2026-12-11 1차시 바꿀 것은 발포비타민 양 하나)
@@ -116,7 +116,7 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         // (2026-12-11 계획 장은 풀이 없음 — 예측에는 정답이 없고, 변인 통제 풀이는 앞 장에서)
         assert.equal(await T.locator('#pSlides .ls-bar.ok').count(), 0);
         // 측정 장 → 안전 확인 다음은 바로 조건 (계획·예측 다시 안 물음)
-        await toSlide(T, /이제 폰으로 재요/);
+        await toSlide(T, /이제 폰으로 재기/);
         await go(A, 't1-safe');
         for (const k of ['goggle', 'face', 'away', 'wait']) await A.check('[data-safe="' + k + '"]');
         await A.locator('.ev-screen .ev-next[data-go]').last().click();
@@ -128,7 +128,7 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         for (let k = 0; k < 20 && !(await T.isVisible('#pOpenPop')); k++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(150); }
         assert.match(await T.textContent('#pOpenPop'), /2차시/);
         await T.keyboard.press('Enter');
-        await T.waitForFunction(() => /로켓을 만들어요/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
+        await T.waitForFunction(() => /로켓을 만들기/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         assert.equal(app.db.docs.get('labClasses/' + c.space).stage, 3);
         assert.equal(await T.locator('#pSlides .ls-flow .ls-step').count(), 3, '만들기 그림 3칸 (2026-12-11 컵·위 필름통·물)');
         await go(A, 't2-build'); await go(B, 't2-build');
@@ -144,7 +144,7 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
 
         // ---- ④ 쏘는 힘 + 무게: 퀴즈 둘을 차례로, 프로젝터 두 칸 ----
         // 2026-12-11 한 장 한 물음: '로켓은 왜 솟아오를까요?'(작용 반작용) → '위 필름통에 물을 넣으면?'(질량) 두 장
-        await toSlide(T, /로켓은 왜 솟아오를까요/);
+        await toSlide(T, /로켓은 왜 솟아오를까/);
         await go(A, 'q-action'); await A.click('.ev-choice[data-k="ok"]');
         await go(A, 'sent');
         await A.evaluate(() => window.__filmRocket.sendNow());
@@ -164,13 +164,13 @@ test('로켓 계획 🔮·🛠 만들기·쏘는 힘+무게 응답 장: 폰(iPho
         await toSlide(T, /우리 팀 실험 계획/);
         await go(A, 't2-var');
         const q2 = (await A.textContent('.ev-seqline')).replace(/^.*앞 화면 물음:\s*/, '').trim();
-        assert.match(q2, /^위 필름통의 물을 0 → 10 mL로 늘리면 로켓은 더 높이 올라갈까요, 덜 올라갈까요\?/);
+        assert.match(q2, /^위 필름통의 물을 0 → 10 mL로 늘리면 로켓은 더 높이 올라갈까, 덜 올라갈까\?/);
         assert.ok((await T.textContent('#pSlides .ls-slide')).includes(q2), '폰의 앞 화면 물음 = 앞 화면 물음과 같은 글');
         await A.waitForSelector('[data-plan-slot="1"]'); await A.waitForSelector('[data-guess]');
         await A.click('[data-guess] [data-dir="down"]'); await A.click('#ev-plan-send'); await go(A, 'sent');
         await A.evaluate(() => window.__filmRocket.sendNow());
         await T.waitForFunction(() => /답한 팀 1 \/ 2/.test((document.querySelector('#pSlides .ls-answers') || {}).textContent || ''), null, { timeout: 25000 });
-        assert.match(await answers(T), /별빛가족 위 통의 물 [^·]+→[^·]+ · 덜 올라갈 것 같아요/);
+        assert.match(await answers(T), /별빛가족 위 통의 물 [^·]+→[^·]+ · 덜 올라갈 것 같음/);
         assert.deepEqual(errors, []);
     } finally {
         await browser.close(); api.close(); stat.close();

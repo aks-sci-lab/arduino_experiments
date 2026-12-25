@@ -46,7 +46,7 @@ test('그림 바꾸기 → 저장 → 내 수업 학생 화면에만', { skip: !
     try {
         const T = await ctx({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 }, T1, 'T');
         await T.goto(ROOT + 'projects/quantum-dot.html?pedit=1');
-        await T.waitForFunction(() => /고친 것이 없어요/.test(document.getElementById('peMsg').textContent));
+        await T.waitForFunction(() => /고친 것이 없음/.test(document.getElementById('peMsg').textContent));
         // 그림 안 선을 눌러도 그 그림 전체 → 그림 팝업
         await T.click(FIG + ' svg', { position: { x: 30, y: 30 } });
         await T.waitForSelector('.pe-pop[open]');
@@ -82,7 +82,7 @@ test('그림 바꾸기 → 저장 → 내 수업 학생 화면에만', { skip: !
         await T.click('#peUndo');
         await T.waitForFunction(() => document.querySelector('.qd-fig img.pe-swap').naturalWidth === 1280);
         await T.click('#peSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('peMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('peMsg').textContent));
         await shot(T, '2-바꾼-그림.png');
         const doc = app.db.docs.get('pageEdits/teacher-1/pages/quantum-dot');
         assert.equal(doc.ops.length, 1); assert.match(doc.ops[0].img, /^p[a-z0-9]{15}$/);
@@ -118,7 +118,7 @@ test('그림 바꾸기 → 저장 → 내 수업 학생 화면에만', { skip: !
         assert.equal(await T.$$eval('img.pe-swap', l => l.length), 0);
         assert.notEqual(await T.$eval(FIG + ' svg', e => getComputedStyle(e).display), 'none');
         await T.click('#peSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('peMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('peMsg').textContent));
         assert.deepEqual(imgDocs(), []);
         assert.deepEqual(errors, []);
     } finally { await browser.close(); api.close(); stat.close(); }

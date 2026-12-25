@@ -16,7 +16,7 @@ function renderPublish() {
   const box = $('cmp-model-line');
   if (!m) {
     box.className = 'model-line empty';
-    box.textContent = '⚠ 게시할 모델이 없습니다. 🧠 학습 탭에서 먼저 학습하세요.';
+    box.textContent = '⚠ 게시할 모델이 없음. 🧠 학습 탭에서 먼저 학습하기.';
   } else {
     box.className = 'model-line';
     const t = m.metrics?.test;
@@ -26,25 +26,25 @@ function renderPublish() {
 }
 
 async function publish() {
-  if (needLogin()) return setGm('게시하려면 오른쪽 위에서 로그인하세요.');
-  if (!state.model) return setGm('게시할 모델이 없습니다. 먼저 학습하세요.');
+  if (needLogin()) return setGm('게시하려면 오른쪽 위에서 로그인하기.');
+  if (!state.model) return setGm('게시할 모델이 없음. 먼저 학습하기.');
   const group = $('group-name').value.trim();
-  if (!group) return setGm('조 이름을 입력하세요.');
+  if (!group) return setGm('조 이름을 입력하기.');
   state.group = group;
   writeLocal('wr-group', group);
   try {
     await publishGroupModel(group, state.model);
-    setGm(`✔ "${group}" 이름으로 게시했습니다. 🏆 순위 비교에서 확인하세요.`);
+    setGm(`✔ "${group}" 이름으로 게시함. 🏆 순위 비교에서 확인하기.`);
   } catch (e) {
-    setGm('게시 실패: ' + (e.code === 'permission-denied' ? '권한이 없습니다. Firestore 규칙을 배포했는지 확인하세요.' : e.message));
+    setGm('게시 실패: ' + (e.code === 'permission-denied' ? '권한이 없음. Firestore 규칙을 배포했는지 확인하기.' : e.message));
   }
 }
 
 async function unpublish() {
-  if (needLogin()) return setGm('로그인하세요.');
+  if (needLogin()) return setGm('로그인하기.');
   try {
     await deleteGroupModel(currentUid());
-    setGm('게시를 취소했습니다.');
+    setGm('게시를 취소함.');
   } catch (e) {
     setGm('취소 실패: ' + e.message);
   }
@@ -78,9 +78,9 @@ async function evalRows() {
 const recallText = (ev, labels) => labels.map(l => `${labelName(l)} ${pct(ev.perClass[l]?.recall ?? 0)}`).join(' · ');
 
 async function compare() {
-  if (needLogin()) return setCmp('모든 조의 모델을 불러오려면 로그인하세요.');
+  if (needLogin()) return setCmp('모든 조의 모델을 불러오려면 로그인하기.');
   const labels = [...$('cmp-labels').querySelectorAll('input:checked')].map(cb => cb.value);
-  if (labels.length < 2) return setCmp('비교할 라벨을 2개 이상 고르세요.');
+  if (labels.length < 2) return setCmp('비교할 라벨을 2개 이상 고르기.');
   $('btn-compare').disabled = true;
   try {
     const { kind, recs } = await evalRows();
@@ -88,8 +88,8 @@ async function compare() {
     const present = new Set(rows.map(r => r.y));
     if (!rows.length || labels.some(l => !present.has(l))) {
       return setCmp(kind === 'teacher'
-        ? '평가용 기록에 선택한 라벨의 데이터가 부족합니다. 교사가 라벨마다 평가용 기록을 지정해야 합니다. (🧪 데이터 → 내 데이터)'
-        : '평가에 쓸 기록에 선택한 라벨의 데이터가 부족합니다.');
+        ? '평가용 기록에 선택한 라벨의 데이터가 부족함. 교사가 라벨마다 평가용 기록을 지정해야 함. (🧪 데이터 → 내 데이터)'
+        : '평가에 쓸 기록에 선택한 라벨의 데이터가 부족함.');
     }
     setCmp('조별 모델을 불러오는 중…');
     const entries = (await loadGroupModels()).map(g => ({ ...g, mine: g.uid === currentUid() }));
@@ -103,11 +103,11 @@ async function compare() {
     results.sort((a, b) => b.ev.accuracy - a.ev.accuracy || b.ev.macroF1 - a.ev.macroF1);
     renderTable(results, labels);
     const nRec = new Set(rows.map(r => r.group)).size;
-    setCmp(`평가 기록 ${nRec}개(구간 ${rows.length}개)로 모델 ${results.length}개를 채점했습니다.`
-      + (kind === 'cloud' ? ' ⚠ 학습에 쓴 기록이 섞여 있어 점수가 실제보다 높게 나올 수 있습니다.' : '')
-      + (kind === 'local' ? ' ⚠ 내 기록으로 채점한 값이라 다른 사람의 데이터에서는 다를 수 있습니다.' : ''));
+    setCmp(`평가 기록 ${nRec}개(구간 ${rows.length}개)로 모델 ${results.length}개를 채점함.`
+      + (kind === 'cloud' ? ' ⚠ 학습에 쓴 기록이 섞여 있어 점수가 실제보다 높게 나올 수 있음.' : '')
+      + (kind === 'local' ? ' ⚠ 내 기록으로 채점한 값이라 다른 사람의 데이터에서는 다를 수 있음.' : ''));
   } catch (e) {
-    setCmp('비교 실패: ' + (e.code === 'permission-denied' ? '권한이 없습니다. Firestore 규칙을 배포했는지 확인하세요.' : e.message));
+    setCmp('비교 실패: ' + (e.code === 'permission-denied' ? '권한이 없음. Firestore 규칙을 배포했는지 확인하기.' : e.message));
   } finally {
     $('btn-compare').disabled = false;
   }
@@ -129,7 +129,7 @@ function renderTable(results, labels) {
         ['모델 크기', `${(r.cost.bytes / 1024).toFixed(1)}KB`],
         ['추론 1회', `${r.cost.msPerPrediction.toFixed(3)}ms · 토큰 0`],
       ],
-      note: missing.length ? `⚠ ${missing.map(labelName).join(', ')} 라벨이 없는 모델입니다` : `라벨별 재현율: ${recallText(r.ev, labels)}`,
+      note: missing.length ? `⚠ ${missing.map(labelName).join(', ')} 라벨이 없는 모델임` : `라벨별 재현율: ${recallText(r.ev, labels)}`,
     };
   }));
 }

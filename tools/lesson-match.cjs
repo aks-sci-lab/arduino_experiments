@@ -74,12 +74,12 @@ async function open(browser, exp, opts) {
     } catch (e) {
         const why = await page.evaluate(() => (document.getElementById('lfCount') || {}).textContent || '').catch(() => '');
         await ctx.close();
-        throw new Error(exp + ': 점검 화면을 열지 못했어요 — ' + (why || e.message));
+        throw new Error(exp + ': 점검 화면을 열지 못함 — ' + (why || e.message));
     }
     // 화면 맞춤 점검이 들어가기 전의 사이트(예전 수업 흐름 점검)는 걸음마다 읽은 값을 남기지 않아 이 도구로 잴 수 없음
     if (!await page.evaluate(() => !!(LessonFlow.state.log && LessonFlow.fresh && LessonFlow.checkNow))) {
         await ctx.close();
-        throw new Error(exp + ': 이 사이트의 수업 흐름 점검은 예전 판이라 잴 수 없어요 — 화면 맞춤 점검(js/lesson-flow.js)이 배포된 뒤에 쓰세요' + (site ? ' (' + site + ')' : ''));
+        throw new Error(exp + ': 이 사이트의 수업 흐름 점검은 예전 판이라 잴 수 없음 — 화면 맞춤 점검(js/lesson-flow.js)이 배포된 뒤에 쓰기' + (site ? ' (' + site + ')' : ''));
     }
     // 이미 기록해 둔 걸림(opts.known = 기록의 그 실험 줄들)은 기다리지 않고 바로 읽게 알려 줌 — 기록에 없는 걸림은 끝까지(cap) 기다려도 안 맞을 때만 걸림
     await page.evaluate(o => {
@@ -179,7 +179,7 @@ async function runExp(browser, exp, opts) {
         const flags = [];
         out.res.forEach((r, k) => (r || []).forEach(c => { if (RULES[c.id]) flags.push({ exp, n: k + 1, gate: out.slides[k].gate, title: out.slides[k].title, rule: c.id, text: c.text }); }));
         // 새로 연 화면이 달랐던 장 → 걸림 'fresh' (장마다 하나)
-        freshDiffs.forEach(x => { if (!flags.some(f => f.n === x.k + 1 && f.rule === 'fresh')) flags.push({ exp, n: x.k + 1, gate: out.slides[x.k].gate, title: out.slides[x.k].title, rule: 'fresh', text: '지금 새로 들어온(새로 고침한) 학생 화면이 계속 따라온 화면과 달라요: ' + x.diff.map(d => DEV[d.dev] + ' ' + d.diff.join(', ')).join(' · ') + '.' }); });
+        freshDiffs.forEach(x => { if (!flags.some(f => f.n === x.k + 1 && f.rule === 'fresh')) flags.push({ exp, n: x.k + 1, gate: out.slides[x.k].gate, title: out.slides[x.k].title, rule: 'fresh', text: '지금 새로 들어온(새로 고침한) 학생 화면이 계속 따라온 화면과 다름: ' + x.diff.map(d => DEV[d.dev] + ' ' + d.diff.join(', ')).join(' · ') + '.' }); });
         flags.sort((a, b) => a.n - b.n);
         const ms = out.steps.map(l => l.ms).filter(v => v != null).sort((a, b) => a - b);
         // 응답 장에서 답 칸 말고 다른 글도 함께 보이는 걸음 (약속은 아님 — 보여 주기만)
@@ -271,8 +271,8 @@ function writeKnown(results, known, accept) {
     // 사이트 성질: 잰 값이 뚜렷할 때만 고쳐 씀 (실험마다 다르면 그대로 두고 실패로 알림)
     const sn = siteNow(results);
     const site = Object.assign({ lookBlank: false }, (known && known.site) || {}, typeof sn.lookBlank === 'boolean' ? { lookBlank: sn.lookBlank } : {});
-    const 설명 = '화면 맞춤 점검(node tools/lesson-match.cjs)에서 지금 걸리는 장. 여기 없는 장이 걸리거나 여기 있는 장이 이제 안 걸리면 PR 자동 시험이 실패해요. ' +
-        '고쳐서 안 걸리면 --write 로 지우고, 새로 걸린 것을 넣으려면 --write --accept \'까닭\' (사용자가 그대로 두기로 한 것일 때만). site 는 사이트 성질(앞을 볼 때 학생 화면을 비우는지)이에요.';
+    const 설명 = '화면 맞춤 점검(node tools/lesson-match.cjs)에서 지금 걸리는 장. 여기 없는 장이 걸리거나 여기 있는 장이 이제 안 걸리면 PR 자동 시험이 실패함. ' +
+        '고쳐서 안 걸리면 --write 로 지우고, 새로 걸린 것을 넣으려면 --write --accept \'까닭\' (사용자가 그대로 두기로 한 것일 때만). site 는 사이트 성질(앞을 볼 때 학생 화면을 비우는지)임.';
     // 한 줄에 걸림 하나 (PR 에서 바뀐 줄이 바로 보이게)
     let text = '{\n  "설명": ' + JSON.stringify(설명) + ',\n  "site": ' + JSON.stringify(site) + ',\n  "exps": {';
     text += Object.keys(sorted).map(k => '\n    ' + JSON.stringify(k) + ': [\n' + sorted[k].map(x => '      ' + JSON.stringify(x)).join(',\n') + '\n    ]').join(',');
@@ -343,20 +343,20 @@ async function main() {
     bad.forEach(r => console.log('✖ ' + r.exp + (r.errors.length ? ' 페이지 오류: ' + r.errors.join(' | ') : '') + (r.unseen.length ? ' 못 본 장: ' + r.unseen.join(',') : '')));
     const d = diffKnown(res, known, o.fresh === false ? ['fresh'] : []);
     if (o.write) {
-        if (o.fresh === false) { console.log('✖ --write 는 --no-fresh 와 함께 쓸 수 없어요 (새로 들어온 화면 기록이 지워짐)'); process.exitCode = 1; return; }
+        if (o.fresh === false) { console.log('✖ --write 는 --no-fresh 와 함께 쓸 수 없음 (새로 들어온 화면 기록이 지워짐)'); process.exitCode = 1; return; }
         const w = writeKnown(res, known, o.accept);
         fs.writeFileSync(KNOWN, w.text);
-        console.log('\n기록을 다시 썼어요: ' + path.relative(REPO, KNOWN) + ' (지운 것 ' + d.gone.length + ', 새로 넣은 것 ' + (d.added.length - w.refused.length) + ')');
-        if (w.refused.length) { console.log('✖ 새로 걸린 장은 기록에 넣지 않았어요 — 고치거나, 사용자가 정한 것이면 --accept \'까닭\' 을 붙이세요:'); w.refused.forEach(f => console.log('  ' + flagLine(f))); }
-        if (w.mixed) console.log('✖ ' + SITE_WORD.lookBlank + '가 실험마다 달라요 — 기록은 그대로 뒀어요.');
+        console.log('\n기록을 다시 씀: ' + path.relative(REPO, KNOWN) + ' (지운 것 ' + d.gone.length + ', 새로 넣은 것 ' + (d.added.length - w.refused.length) + ')');
+        if (w.refused.length) { console.log('✖ 새로 걸린 장은 기록에 넣지 않음 — 고치거나, 사용자가 정한 것이면 --accept \'까닭\' 을 붙이기:'); w.refused.forEach(f => console.log('  ' + flagLine(f))); }
+        if (w.mixed) console.log('✖ ' + SITE_WORD.lookBlank + '가 실험마다 다름 — 기록은 그대로 뒀음.');
         process.exitCode = w.refused.length || bad.length || w.mixed ? 1 : 0;
         return;
     }
-    if (d.added.length) { console.log('\n✖ 새로 걸린 장 ' + d.added.length + '개 (기록에 없음) — 고쳐야 해요:'); d.added.forEach(f => console.log('  ' + flagLine(f))); }
-    if (d.gone.length) { console.log('\n✖ 기록에는 있는데 이제 안 걸리는 장 ' + d.gone.length + '개 — node tools/lesson-match.cjs --write 로 기록에서 지우세요:'); d.gone.forEach(f => console.log('  ' + flagLine(f))); }
-    if (d.site.length) { console.log('\n✖ 사이트가 기록과 달라졌어요 — 일부러 바꾼 것이면 node tools/lesson-match.cjs --write 로 기록을 고치세요:'); d.site.forEach(x => console.log('  ' + siteLine(x))); }
+    if (d.added.length) { console.log('\n✖ 새로 걸린 장 ' + d.added.length + '개 (기록에 없음) — 고쳐야 함:'); d.added.forEach(f => console.log('  ' + flagLine(f))); }
+    if (d.gone.length) { console.log('\n✖ 기록에는 있는데 이제 안 걸리는 장 ' + d.gone.length + '개 — node tools/lesson-match.cjs --write 로 기록에서 지우기:'); d.gone.forEach(f => console.log('  ' + flagLine(f))); }
+    if (d.site.length) { console.log('\n✖ 사이트가 기록과 달라짐 — 일부러 바꾼 것이면 node tools/lesson-match.cjs --write 로 기록을 고치기:'); d.site.forEach(x => console.log('  ' + siteLine(x))); }
     const kept = res.reduce((a, r) => a + r.flags.length, 0) - d.added.length;
-    if (!d.added.length && !d.gone.length && !d.site.length) console.log('✔ 기록과 같아요' + (kept ? ' (알고 있는 걸림 ' + kept + '개: ' + path.relative(REPO, KNOWN) + ')' : ' — 걸린 장 없음'));
+    if (!d.added.length && !d.gone.length && !d.site.length) console.log('✔ 기록과 같음' + (kept ? ' (알고 있는 걸림 ' + kept + '개: ' + path.relative(REPO, KNOWN) + ')' : ' — 걸린 장 없음'));
     process.exitCode = d.added.length || d.gone.length || d.site.length || bad.length ? 1 : 0;
 }
 

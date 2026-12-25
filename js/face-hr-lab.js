@@ -33,7 +33,7 @@
     try { session = F.parseJson(localStorage.getItem(SKEY) || ''); if (session.error) session = null; } catch (e) { session = null; }
     function saveSession() {
         try { localStorage.setItem(SKEY, JSON.stringify(session)); }
-        catch (e) { ioMsg('⚠ 이 브라우저에 저장하지 못했어요(크기·사생활 보호 모드). 💾 JSON 내보내기로 받아 두세요.', 'warn'); }
+        catch (e) { ioMsg('⚠ 이 브라우저에 저장하지 못함(크기·사생활 보호 모드). 💾 JSON 내보내기로 받아 두기.', 'warn'); }
     }
 
     function msg(el, html, kind) { el = typeof el === 'string' ? $(el) : el; if (!el) return; el.innerHTML = html || ''; el.className = 'note' + (kind ? ' ' + kind : ''); }
@@ -54,7 +54,7 @@
     }
     function camHint(e) {
         const n = e && e.name;
-        if (n === 'NotAllowedError') return '권한이 거절됨 — 주소창의 🔒 에서 카메라를 허용하세요';
+        if (n === 'NotAllowedError') return '권한이 거절됨 — 주소창의 🔒 에서 카메라를 허용하기';
         if (n === 'NotReadableError' || n === 'AbortError') return '카메라를 다른 곳(다른 카메라·앱)이 쓰고 있어 열 수 없음';
         if (n === 'OverconstrainedError') return '그런 카메라가 없음';
         if (n === 'NotFoundError') return '카메라를 찾지 못함';
@@ -101,25 +101,25 @@
         const tEnd = buf[buf.length - 1].t, pts = buf.filter(f => f.t >= tEnd - 6);
         const ys = pts.map(f => -Math.log(Math.max(0.5, f.r)));
         const out = pts.map((f, i) => { let s = 0, k = 0; for (let j = 0; j < pts.length; j++) if (Math.abs(pts[j].t - f.t) <= 0.5) { s += ys[j]; k++; } return { x: f.t - tEnd, y: ys[i] - s / k }; });
-        plot(cv, [{ pts: out, color: '#c62828' }], { xmin: -6, xmax: 0, live: true, empty: '손가락을 올리면 파형이 나와요' });
+        plot(cv, [{ pts: out, color: '#c62828' }], { xmin: -6, xmax: 0, live: true, empty: '손가락을 올리면 파형이 나옴' });
     }
 
     // ---------- 시계 맞추기 (서버 왕복) ----------
     // 이 기기 id 로 n=0 줄 하나를 쓰고(같은 id 라 늘 한 줄), 서버가 적은 시각과 비교 — n=0 줄은 목록·진행 보기에서 빠짐
     async function probeClock(share) {
-        if (!share || !window.PendulumCloud) return { ok: false, error: '조 공유가 준비되지 않았어요' };
+        if (!share || !window.PendulumCloud) return { ok: false, error: '조 공유가 준비되지 않음' };
         const srv = share.server(), st = share.state();
-        if (!srv || !srv.url) return { ok: false, error: '사이트 저장소 주소가 없어요' };
-        if (!PendulumCloud.isGroupCode(st.group)) return { ok: false, error: '조 코드를 먼저 정하세요' };
+        if (!srv || !srv.url) return { ok: false, error: '사이트 저장소 주소가 없음' };
+        if (!PendulumCloud.isGroupCode(st.group)) return { ok: false, error: '조 코드를 먼저 정하기' };
         const id = st.device + '-clock', sendMs = Date.now();
         const r = await PendulumCloud.save(srv.url, { action: 'save', exp: 'heartrate', id, group: st.group, device: st.device, title: '시계 맞추기', n: 0, summary: {}, data: '', sentAt: new Date(sendMs).toISOString() });
         const recvMs = Date.now();
         if (!r || !r.ok) return { ok: false, error: (r && r.error) || '보내기 실패' };
         const l = await PendulumCloud.list(srv.url + (srv.url.indexOf('?') >= 0 ? '&' : '?') + 'exp=heartrate', st.group);
         const row = l && l.ok && (l.items || []).find(x => String(x.id) === id);
-        if (!row || !row.timestamp) return { ok: false, error: '서버 시각을 읽지 못했어요' };
+        if (!row || !row.timestamp) return { ok: false, error: '서버 시각을 읽지 못함' };
         const o = F.clockOffset({ sendMs, recvMs, serverIso: row.timestamp });
-        return o ? Object.assign({ ok: true, at: new Date().toISOString() }, o) : { ok: false, error: '서버 시각 모양이 이상해요' };
+        return o ? Object.assign({ ok: true, at: new Date().toISOString() }, o) : { ok: false, error: '서버 시각 모양이 이상함' };
     }
     const clockLabel = c => c && c.ok ? '시계: 서버보다 ' + (c.offset >= 0 ? '+' : '') + (c.offset / 1000).toFixed(2) + '초 (±' + (c.err / 1000).toFixed(2) + ')' : '시계: ' + (c && c.error ? '⚠ ' + c.error : '아직');
 
@@ -130,14 +130,14 @@
         $('phone-view').hidden = false; $('main-view').hidden = true;
         let runs = [];
         try { runs = JSON.parse(localStorage.getItem(PKEY) || '[]'); if (!Array.isArray(runs)) runs = []; } catch (e) { runs = []; }
-        const saveRuns = () => { try { localStorage.setItem(PKEY, JSON.stringify(runs.slice(-10))); } catch (e) { msg('p-msg', '⚠ 이 폰에 저장하지 못했어요.', 'warn'); } };
+        const saveRuns = () => { try { localStorage.setItem(PKEY, JSON.stringify(runs.slice(-10))); } catch (e) { msg('p-msg', '⚠ 이 폰에 저장하지 못함.', 'warn'); } };
         phoneItems = () => runs.map(r => ({ id: r.id, title: r.title, at: r.at, n: r.data.t.length, summary: { '심박(회/분)': r.bpm, '시간(초)': r.dur }, data: r.data }));
         const video = $('p-video'), sample = fingerSampler(video);
         let stream = null, buf = [], rec = null, clock = null, lastUi = 0;
         async function cam() {
             if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; $('p-cam').textContent = '📷 뒤 카메라 켜기'; $('p-start').disabled = true; return; }
             try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 30 } } }); }
-            catch (e) { msg('p-msg', '카메라를 켜지 못했어요: ' + esc(camError(e)) + ' ' + esc(camHint(e)), 'err'); return; }
+            catch (e) { msg('p-msg', '카메라를 켜지 못함: ' + esc(camError(e)) + ' ' + esc(camHint(e)), 'err'); return; }
             video.srcObject = stream; try { await video.play(); } catch (e) { /* 무시 */ }
             const tr = stream.getVideoTracks()[0];
             try { const cp = tr.getCapabilities ? tr.getCapabilities() : {}; if (cp.torch) await tr.applyConstraints({ advanced: [{ torch: true }] }); } catch (e) { /* 손전등 없음 */ }
@@ -165,7 +165,7 @@
         function stop() {
             const r = rec; rec = null;
             $('p-start').hidden = false; $('p-stop').hidden = true; $('p-cam').disabled = false; $('p-time').hidden = true;
-            if (!r || r.frames.length < 60) { msg('p-msg', '너무 짧아 저장하지 않았어요.', 'warn'); return; }
+            if (!r || r.frames.length < 60) { msg('p-msg', '너무 짧아 저장하지 않음.', 'warn'); return; }
             const fr = r.frames, t0 = fr[0].t, w0 = Math.round(performance.timeOrigin + t0 * 1000);
             let step = 1;
             while (fr.length / step * 22 > 250000) step++;
@@ -176,7 +176,7 @@
             const at = new Date(w0);
             runs.push({ id: 'g' + w0.toString(36), title: '손가락 ' + clockText(at), at: at.toISOString(), bpm, dur: F.round(fr[fr.length - 1].t - t0, 1), data });
             saveRuns();
-            msg('p-msg', '저장했어요 (' + F.round(fr[fr.length - 1].t - t0, 0) + '초, 평균 ' + (bpm || '—') + '회/분). 얼굴 폰으로 보내는 중…', 'okmsg');
+            msg('p-msg', '저장함 (' + F.round(fr[fr.length - 1].t - t0, 0) + '초, 평균 ' + (bpm || '—') + '회/분). 얼굴 폰으로 보내는 중…', 'okmsg');
             share.saved();
         }
         $('p-cam').onclick = cam; $('p-start').onclick = start; $('p-stop').onclick = stop;
@@ -213,20 +213,20 @@
     // ---------- 앞 카메라 ----------
     async function startFront() {
         if (front) return true;
-        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { msg('msg', '이 브라우저에서는 카메라를 쓸 수 없어요 (<b>https</b> 주소인지 확인). 🧪 시뮬레이션·📂 불러오기는 됩니다.', 'err'); return false; }
+        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { msg('msg', '이 브라우저에서는 카메라를 쓸 수 없음 (<b>https</b> 주소인지 확인). 🧪 시뮬레이션·📂 불러오기는 됨.', 'err'); return false; }
         msg('msg', '앞 카메라를 켜는 중…');
         try { front = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'user' }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } }); }
-        catch (e) { front = null; msg('msg', '앞 카메라를 켜지 못했어요: ' + esc(camError(e)) + ' ' + esc(camHint(e)), 'err'); log('앞 카메라 열기 실패: ' + camError(e), false); return false; }
+        catch (e) { front = null; msg('msg', '앞 카메라를 켜지 못함: ' + esc(camError(e)) + ' ' + esc(camHint(e)), 'err'); log('앞 카메라 열기 실패: ' + camError(e), false); return false; }
         video.srcObject = front; try { await video.play(); } catch (e) { /* 무시 */ }
         ftrack = front.getVideoTracks()[0];
         try { fcaps = (ftrack.getCapabilities && ftrack.getCapabilities()) || {}; } catch (e) { fcaps = {}; }
         const canLock = Array.isArray(fcaps.exposureMode) && fcaps.exposureMode.includes('manual');
         lockState = canLock ? 'ready' : 'unsupported';
         pill(BAR.exp, canLock ? '노출: 시작 때 고정' : '노출: 고정 안 됨(지원 안 함)', canLock ? '' : 'fair');
-        ftrack.addEventListener('ended', () => { log('앞 카메라가 꺼졌어요 (다른 카메라가 열리며 꺼졌을 수 있음)', false); stopFront(); });
+        ftrack.addEventListener('ended', () => { log('앞 카메라가 꺼짐 (다른 카메라가 열리며 꺼졌을 수 있음)', false); stopFront(); });
         phase = 'idle';
         $('cam').textContent = '📷 앞 카메라 끄기'; $('start').disabled = false; $('auto').disabled = false;
-        msg('msg', '앞 카메라가 켜졌어요. 얼굴이 화면 가운데 오게 하세요. 정답 경로를 고르고 ② 측정에서 ▶.');
+        msg('msg', '앞 카메라가 켜짐. 얼굴이 화면 가운데 오게 하기. 정답 경로를 고르고 ② 측정에서 ▶.');
         if (!pref.oval) loadLandmarker();
         frameLoop(video, () => !!front, onFaceFrame);
         return true;
@@ -438,7 +438,7 @@
         catch (e) {
             const err = camError(e);
             log('같은 폰 동시 열기 실패: ' + err + (camHint(e) ? ' (' + camHint(e) + ')' : ''), false);
-            msg('dual-st', '❌ 뒤 카메라를 함께 열지 못했어요: <b>' + esc(err) + '</b>', 'err');
+            msg('dual-st', '❌ 뒤 카메라를 함께 열지 못함: <b>' + esc(err) + '</b>', 'err');
             return { ok: false, error: err };
         }
         rear = s; fvideo.srcObject = s; try { await fvideo.play(); } catch (e) { /* 무시 */ }
@@ -458,7 +458,7 @@
         const frontLive = !!(ftrack && ftrack.readyState === 'live');
         if (frontLive && fa >= 5 && ra >= 5) {
             log('같은 폰 동시 열기 성공 (1.5초에 앞 ' + fa + '장 · 뒤 ' + ra + '장)', true);
-            msg('dual-st', '✅ 두 카메라가 함께 돌아요. 검지로 뒤 카메라를 덮으세요.', 'okmsg');
+            msg('dual-st', '✅ 두 카메라가 함께 돎. 검지로 뒤 카메라를 덮기.', 'okmsg');
             return { ok: true };
         }
         const err = !frontLive ? '뒤를 열자 앞 카메라가 꺼짐' : fa < 5 ? '뒤를 열자 앞 카메라 프레임이 멈춤 (1.5초에 ' + fa + '장)' : '뒤 카메라 프레임이 오지 않음 (1.5초에 ' + ra + '장)';
@@ -498,7 +498,7 @@
 
     // ---------- ③ 블루투스 심박계 ----------
     async function connectBle() {
-        if (!cap.bluetooth) { pill($('ble-st'), '이 브라우저는 블루투스를 쓸 수 없어요', 'bad'); log('블루투스(Web Bluetooth) 없음 (이 브라우저)', false); return; }
+        if (!cap.bluetooth) { pill($('ble-st'), '이 브라우저는 블루투스를 쓸 수 없음', 'bad'); log('블루투스(Web Bluetooth) 없음 (이 브라우저)', false); return; }
         try {
             const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
             pill($('ble-st'), '연결 중… ' + (dev.name || ''));
@@ -513,7 +513,7 @@
                 if (phase === 'rec' && rec) rec.points.push({ t: +(t - rec.t0).toFixed(3), bpm: v.bpm, rr: v.rr });
             });
             await ch.startNotifications();
-            dev.addEventListener('gattserverdisconnected', () => { pill($('ble-st'), '⚠ 연결 끊김 — 다시 연결하세요', 'bad'); log('블루투스 심박계 연결 끊김', false); });
+            dev.addEventListener('gattserverdisconnected', () => { pill($('ble-st'), '⚠ 연결 끊김 — 다시 연결하기', 'bad'); log('블루투스 심박계 연결 끊김', false); });
             ble.dev = dev;
             log('블루투스 심박계 연결: ' + (dev.name || '이름 없음'), true);
         } catch (e) {
@@ -535,7 +535,7 @@
             return '<div class="wrist-row"><b>' + (i + 1) + '번</b> <button type="button" class="secondary" data-wst="' + i + '"' + (rec && phase === 'rec' ? '' : ' disabled') + '>⏱ 15초 세기</button>' +
                 '<label>맥박 수 <input type="number" min="0" max="80" inputmode="numeric" data-wc="' + i + '" value="' + (c.count != null ? c.count : '') + '"></label>' +
                 '<span class="note">' + (Number.isFinite(c.t0) ? fmt(c.t0, 0) + '~' + fmt(c.t1, 0) + '초' + (c.count ? ' → ' + Math.round(c.count * 60 / (c.t1 - c.t0)) + '회/분' : '') : '') + '</span></div>';
-        }).join('') + '<p class="note">' + (rec ? '측정 중이에요. ⏱ 를 누르고 15초 동안 손목 맥박을 세세요.' : '▶ 측정을 시작하면 ⏱ 가 켜져요. 측정 뒤에도 수를 고칠 수 있어요.') + '</p>';
+        }).join('') + '<p class="note">' + (rec ? '측정 중임. ⏱ 를 누르고 15초 동안 손목 맥박을 세기.' : '▶ 측정을 시작하면 ⏱ 가 켜짐. 측정 뒤에도 수를 고칠 수 있음.') + '</p>';
     }
     // 15초 세기: ① 준비 탭의 칸 또는 측정 중 띠의 ⏱ (측정 중에는 ② 측정 탭이 보여서 띠에도 둠)
     let wristLast = -1;
@@ -604,11 +604,11 @@
             const ov = Math.min(b, dur) - Math.max(a, 0);
             if (ov > bestOv) { bestOv = ov; best = { x, shift }; }
         });
-        if (!best || bestOv < 10) { if (p2items.length) msg('p2-st', '⚠ 두 번째 폰 자료가 이 얼굴 측정과 10초 넘게 겹치지 않아요 (두 폰 시계가 많이 다르거나 다른 시간에 잰 것).', 'warn'); return false; }
+        if (!best || bestOv < 10) { if (p2items.length) msg('p2-st', '⚠ 두 번째 폰 자료가 이 얼굴 측정과 10초 넘게 겹치지 않음 (두 폰 시계가 많이 다르거나 다른 시간에 잰 것).', 'warn'); return false; }
         const d = best.x.data;
         session.truth.finger = d.t.map((tt, i) => ({ t: +(best.shift + tt / 1000).toFixed(4), r: d.r[i], g: d.g[i], b: null }));
         session.truth.note = best.x.from + ' · ' + best.x.title + ' · 겹침 ' + bestOv.toFixed(0) + '초 · 시계 ' + (Number.isFinite(d.clk) && session.meta.clock && session.meta.clock.ok ? '서버 왕복으로 맞춤' : '기기 시계 그대로(맞추기 안 함)');
-        msg('p2-st', '✅ 두 번째 폰 자료를 붙였어요: ' + esc(session.truth.note), 'okmsg');
+        msg('p2-st', '✅ 두 번째 폰 자료를 붙임: ' + esc(session.truth.note), 'okmsg');
         return true;
     }
 
@@ -666,7 +666,7 @@
         if (!r) return;
         if (pref.path === 'wrist') { renderWrist(); renderWristBar(); }
         const dur = r.frames.length > 1 ? r.frames[r.frames.length - 1].t - r.frames[0].t : 0;
-        if (dur < 12) { msg('msg', '12초보다 짧아 저장하지 않았어요.', 'warn'); return; }
+        if (dur < 12) { msg('msg', '12초보다 짧아 저장하지 않음.', 'warn'); return; }
         const fps = (r.frames.length - 1) / dur;
         const settings = (() => { try { const s = ftrack.getSettings(); return { width: s.width, height: s.height, frameRate: s.frameRate, exposureMode: s.exposureMode || null }; } catch (e) { return {}; } })();
         session = {
@@ -680,7 +680,7 @@
         if (r.lock !== 'locked' && r.frames.some(f => f.et != null)) { pref.expNorm = true; savePref(); }
         saveSession(); renderAnalysis(); tabs && tabs.show('analysis');
         devSend(session);   // 선생님 기기에서만 (개발 데이터 자동 수집, js/dev-collect.js)
-        msg('msg', '측정을 저장했어요 (' + dur.toFixed(0) + '초). ③ 분석·비교에서 보세요.' + (r.path === 'phone2' && !session.truth.finger.length ? ' 두 번째 폰에서 ■ 저장하면 자료가 들어와요.' : ''), 'okmsg');
+        msg('msg', '측정을 저장함 (' + dur.toFixed(0) + '초). ③ 분석·비교에서 보기.' + (r.path === 'phone2' && !session.truth.finger.length ? ' 두 번째 폰에서 ■ 저장하면 자료가 들어옴.' : ''), 'okmsg');
     }
 
     // ---------- 개발 데이터 자동 수집 (docs/dev-data.md) ----------
@@ -726,7 +726,7 @@
         document.querySelectorAll('.roi-pick [data-roi]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.roi === pref.roi)));
         $('lag-fit').checked = !!pref.lagFit; $('exp-norm').checked = !!pref.expNorm;
         const tb = $('a-table').querySelector('tbody');
-        if (!has) { tb.innerHTML = ''; plot($('hr-chart'), [], { empty: '측정이 없어요' }); return; }
+        if (!has) { tb.innerHTML = ''; plot($('hr-chart'), [], { empty: '측정이 없음' }); return; }
         const m = session.meta || {};
         const res = F.analyze(session.frames, { expNorm: pref.expNorm });
         if (!res.ok) { msg('a-src', '⚠ ' + esc(res.error), 'warn'); tb.innerHTML = ''; plot($('hr-chart'), [], { empty: res.error }); return; }
@@ -747,7 +747,7 @@
         const moving = res.motion.filter(w => w.high).length;
         msg('a-sum', truth.length && bestMae
             ? '가장 잘 맞은 방법: <b>' + esc(bestMae.name) + '</b> — 평균 절대 오차 ' + fmt(bestMae.mae, 1) + '회/분 (' + bestMae.n + '창). 움직임 많은 창 ' + moving + '개.'
-            : '정답이 없어 오차는 계산하지 않았어요. 방법별 심박 곡선과 SNR(높을수록 맥파가 뚜렷)만 비교하세요. 움직임 많은 창 ' + moving + '개.');
+            : '정답이 없어 오차는 계산하지 않음. 방법별 심박 곡선과 SNR(높을수록 맥파가 뚜렷)만 비교하기. 움직임 많은 창 ' + moving + '개.');
         const roi = res.series.pos[pref.roi] ? pref.roi : 'all', series = [];
         if (truth.length) series.push({ pts: truth.map(p => ({ x: p.t - lag, y: p.bpm })), color: COL.gt, width: 2.5, dots: session.truth.source === 'wrist' ? 4 : 0, noLine: session.truth.source === 'wrist' });
         F.METHODS.forEach(mm => { const s = res.series[mm][roi]; if (s) series.push({ pts: s.map(w => ({ x: w.t, y: w.bpm })), color: COL[mm], width: mm === 'pos' ? 2 : 1.5 }); });
@@ -773,14 +773,14 @@
         if (s.error) { ioMsg('⚠ ' + esc(s.error), 'err'); return; }
         s.meta = Object.assign({}, s.meta, { file: file.name });
         session = s; saveSession(); renderAnalysis();
-        ioMsg('✅ 불러왔어요: ' + esc(file.name) + ' (얼굴 ' + s.frames.length + '프레임). ③ 분석·비교에서 보세요.', 'okmsg');
+        ioMsg('✅ 불러옴: ' + esc(file.name) + ' (얼굴 ' + s.frames.length + '프레임). ③ 분석·비교에서 보기.', 'okmsg');
         tabs && tabs.show('analysis');
     };
     $('sim').onclick = () => {
         const s = F.simulate({ dur: 60, bpm: Number($('sim-bpm').value) || 72, illum: Number($('sim-illum').value), motion: Number($('sim-move').value), seed: (Date.now() % 100000) + 1 });
         session = { v: 1, kind: 'face-hr', meta: { sim: true, at: new Date().toISOString(), dur: 60, path: 'dual', lock: 'sim', detector: '시뮬레이션', opts: s.opts }, frames: s.frames, truth: { source: 'dual', finger: s.finger, points: [], counts: [] } };
         saveSession(); renderAnalysis(); tabs && tabs.show('analysis');
-        ioMsg('🧪 시뮬레이션 자료를 만들었어요.', 'okmsg');
+        ioMsg('🧪 시뮬레이션 자료를 만듦.', 'okmsg');
     };
 
     // ---------- 연결 ----------
@@ -796,7 +796,7 @@
         $('start').onclick = start; $('stop').onclick = () => finish(true);
         $('oval').checked = !!pref.oval;
         $('oval').onchange = () => { pref.oval = $('oval').checked; savePref(); lastLm = null; if (!pref.oval && front) loadLandmarker(); };
-        document.querySelector('.path-pick').addEventListener('click', ev => { const b = ev.target.closest('[data-path]'); if (b) { setPath(b.dataset.path); log('경로를 직접 골랐어요: ' + F.PATH_NAMES[b.dataset.path]); } });
+        document.querySelector('.path-pick').addEventListener('click', ev => { const b = ev.target.closest('[data-path]'); if (b) { setPath(b.dataset.path); log('경로를 직접 고름: ' + F.PATH_NAMES[b.dataset.path]); } });
         document.querySelector('.roi-pick').addEventListener('click', ev => { const b = ev.target.closest('[data-roi]'); if (b) { pref.roi = b.dataset.roi; savePref(); renderAnalysis(); } });
         $('lag-fit').onchange = () => { pref.lagFit = $('lag-fit').checked; savePref(); renderAnalysis(); };
         $('exp-norm').onchange = () => { pref.expNorm = $('exp-norm').checked; savePref(); renderAnalysis(); };

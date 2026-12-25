@@ -59,7 +59,7 @@ test('도우미: 선생님 계정이 아닌 기기(학생)는 아무것도 보�
 
 test('도우미: 선생님 기기는 보내고, 실패하면 쌓아 두었다가 다시, 권한이 없으면 멈춤', async () => {
     const bodies = []; let fail = true;
-    const post = async b => { bodies.push(b); return fail ? { ok: false, error: '인터넷에 연결하지 못했어요' } : { ok: true }; };
+    const post = async b => { bodies.push(b); return fail ? { ok: false, error: '인터넷에 연결하지 못함' } : { ok: true }; };
     const store = memStore();
     const d = DC.create({ store, post, enabled: true, admin: true });
     assert.equal(d.active(), true);
@@ -74,7 +74,7 @@ test('도우미: 선생님 기기는 보내고, 실패하면 쌓아 두었다가
     const f = await d2.flush();
     assert.equal(f.ok, true); assert.equal(d2.pending(), 0); assert.equal(d2.sent(), 1);
     assert.equal(bodies[bodies.length - 1].summary['심박수'], 71);
-    const d3 = DC.create({ store, post: async () => ({ ok: false, error: '저장소가 요청을 막았어요 (권한 없음).' }), enabled: true, admin: true });
+    const d3 = DC.create({ store, post: async () => ({ ok: false, error: '저장소가 요청을 막음 (권한 없음).' }), enabled: true, admin: true });
     await d3.send('heartrate', { id: 'hr-x-r2' });
     assert.equal(d3.active(), false);
     assert.match(DC.uaSummary('Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'), /Android 14; SM-S918N · Chrome 131/);

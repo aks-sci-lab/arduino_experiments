@@ -82,11 +82,11 @@ test('진자 분석 ① 수업 없이(노트북): 틀의 약속 · 두 칸 자�
             assert.equal(await nextRows(pg), 1, step + ": '다음' 단추 줄은 한 곳");
             assert.ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), step + ': 가로 스크롤 없음');
         }
-        // 5. 데이터: 왼쪽 표(더 넓게) · 오른쪽 QR 카드. 조 코드 칸은 없음(수업 없이)
+        // 5. 데이터: 왼쪽 표(더 넓게) · 왼쪽 QR 카드(먼저 할 일). 조 코드 칸은 없음(수업 없이)
         await show(pg, 'data');
         await pg.waitForSelector('#qrCard:not([hidden])');
         const table = await box(pg, '[data-key="table"]'), qr = await box(pg, '#qrCard');
-        assert.ok(qr.x >= table.r - 1, '넓은 가로 화면: QR 카드는 표의 오른쪽');
+        assert.ok(table.x >= qr.r - 1, '넓은 가로 화면: QR 카드는 표의 왼쪽(먼저 할 일)');
         assert.ok(table.w > qr.w * 1.3, '표 쪽이 더 넓음 (' + table.w + ' : ' + qr.w + ')');
         assert.equal(await pg.isVisible('#groupCard'), false);
         assert.equal(await pg.locator('#mTable tbody tr[data-id]').count(), 5, '이 노트북에 있던 표가 그대로');
@@ -162,16 +162,16 @@ test('진자 분석 ② 수업(노트북): 수업 띠는 머리 아래 · 조 �
         assert.equal(await pg.isVisible('#groupCard'), false);
         // 조 코드 바꾸기: 공통 팝업으로 물음 — 그만두면 그대로, 바꾸기를 누르면 조 코드 만들기 칸이 보임
         await pg.click('#btnLeave'); await K.shown(pg);
-        assert.match(await pg.textContent('.kit-popup'), /조 코드를 바꿀까요\?[\s\S]*같은 조 코드로 다시 연결하면/);
+        assert.match(await pg.textContent('.kit-popup'), /조 코드를 바꿀까\?[\s\S]*같은 조 코드로 다시 연결하면/);
         await pg.keyboard.press('Escape'); await K.gone(pg);
         assert.equal(await pg.isVisible('#qrCard'), true, '그만두면 그대로');
         await pg.click('#btnLeave'); await K.shown(pg);
         await pg.locator('.kit-popup button', { hasText: '바꾸기' }).click(); await K.gone(pg);
         await pg.waitForSelector('#groupCard:not([hidden])');
         assert.equal(await pg.isVisible('#qrCard'), false);
-        // 조 코드 칸도 오른쪽 칸에 섬
+        // 조 코드 칸도 왼쪽 칸에 섬
         const table = await box(pg, '[data-key="table"]'), group = await box(pg, '#groupCard');
-        assert.ok(group.x >= table.r - 1, '조 코드 만들기 칸은 표의 오른쪽');
+        assert.ok(table.x >= group.r - 1, '조 코드 만들기 칸은 표의 왼쪽');
         assert.deepEqual(await lab(pg, l => l.problems), []);
         assert.deepEqual(o.errors, [], '오류 · 기본 알림 창 없음');
     } finally { await o.ctx.close(); }
@@ -218,7 +218,7 @@ test('진자 분석 ④ 태블릿 가로: 두 칸 · 측정값 표가 카드 안
         await show(pg, 'data');
         await pg.waitForSelector('#qrCard:not([hidden])');
         const table = await box(pg, '[data-key="table"]'), qr = await box(pg, '#qrCard');
-        assert.ok(table.r <= qr.x + 1, '두 칸: 표 왼쪽 · QR 오른쪽');
+        assert.ok(qr.r <= table.x + 1, '두 칸: QR 왼쪽 · 표 오른쪽');
         assert.equal(await pg.locator('#mTable tbody tr[data-id]').count(), 5);
         const w = await pg.evaluate(() => { const t = document.getElementById('mTable'), wrap = t.parentElement, del = t.querySelector('button[data-act="del"]').getBoundingClientRect(), wr = wrap.getBoundingClientRect(); return { table: t.scrollWidth, wrap: wrap.clientWidth, delRight: del.right, wrapRight: wr.right }; });
         assert.ok(w.table <= w.wrap, '표가 카드 안에 들어옴: 표 ' + w.table + 'px · 자리 ' + w.wrap + 'px');

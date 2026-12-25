@@ -66,7 +66,7 @@ test('해석 도구 체크 등록 → 열평형 무선 센서 호출 + 중3 기�
         await T.waitForSelector('#ruleExps input[data-exp="thermal"]');
         await T.check('#ruleExps input[data-exp="thermal"]');
         await T.click('#btnPublishRule');
-        await T.waitForFunction(() => /수업 공용 도구로 등록했어요/.test(document.getElementById('ruleMsg').textContent), null, { timeout: 15000 });
+        await T.waitForFunction(() => /수업 공용 도구로 등록함/.test(document.getElementById('ruleMsg').textContent), null, { timeout: 15000 });
         assert.match(await T.textContent('#cloudRules'), /우리학교 무선 온도계[\s\S]*열평형 실험/);
 
         // 다른 센서('대시보드 전용')는 tempdash 만 체크해 공용 등록 → 열평형에서는 안 나와야 함
@@ -110,7 +110,7 @@ test('해석 도구 체크 등록 → 열평형 무선 센서 호출 + 중3 기�
         assert.deepEqual(await S.evaluate(() => window.__thermalLab.lab.problems), []);
         assert.equal(typeof await S.evaluate(() => window.Chart), 'undefined', 'Chart.js 를 불러오지 않음');
         await S.waitForFunction(() => !!LabChart.layout(document.getElementById('liveChart')), null, { timeout: 5000 });
-        assert.deepEqual(await S.evaluate(() => LabChart.layout(document.getElementById('liveChart')).series.map(x => x.label)), ['작은 비커 T₁', '큰 비커 T₂', '이론 열평형 T_이론']);
+        assert.deepEqual(await S.evaluate(() => LabChart.layout(document.getElementById('liveChart')).series.map(x => x.label)), ['작은 비커 T₁', '큰 비커 T₂', '이론 열평형 온도']);
         // 회차 카드: 이름 + 측정한 열평형 온도
         assert.match(await S.textContent('#runsList .kit-run'), /시뮬레이션[\s\S]*\d\d\.\d\s*°C/);
 

@@ -113,7 +113,7 @@ test('수업 참여 → 조 공유 보내기·자동 불러오기 → 교사 진
             // 노트북 화면(터치 없는 창)의 스마트폰 가속도·자유낙하는 조 공유 칸이 접혀 있음 (폰 QR 카드가 먼저) → 펼쳐서 보냄
             await A.page.evaluate(() => { document.getElementById('cs-share').open = true; });
             await A.page.click('#cs-send');
-            await A.page.waitForFunction(() => /✅ 보냈습니다/.test(document.getElementById('cs-status').textContent), null, { timeout: 10000 })
+            await A.page.waitForFunction(() => /✅ 보냄/.test(document.getElementById('cs-status').textContent), null, { timeout: 10000 })
                 .catch(async e => { throw new Error(C.exp + ': 보내기 — ' + await A.page.textContent('#cs-status') + ' / ' + A.errors.join(' | ')); });
 
             // 학생 B: 같은 1조 2번 → 참여하면 바로 불러옴
@@ -124,7 +124,7 @@ test('수업 참여 → 조 공유 보내기·자동 불러오기 → 교사 진
             // 받은 값은 다시 보내지 않음 (B 에는 보낼 측정값이 없음)
             await B.page.evaluate(() => { document.getElementById('cs-share').open = true; });
             await B.page.click('#cs-send');
-            await B.page.waitForFunction(() => /보낼 측정값이 없습니다/.test(document.getElementById('cs-status').textContent));
+            await B.page.waitForFunction(() => /보낼 측정값이 없음/.test(document.getElementById('cs-status').textContent));
 
             // 시트: 조 코드가 날짜로 바뀌지 않고 글자 그대로, 한 줄
             const list = (await app.get({ action: 'list', exp: C.exp, group: cls.groups[0].code }));

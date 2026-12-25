@@ -24,10 +24,10 @@ const CHART_STUB = 'window.Chart = class Chart { constructor(c, cfg) { this.data
 test('LabStore.lessonOut 은 켜진 응답 물음(lesson.q)을 그대로 보존하고, 꺼지면 뺀다', () => {
     const raw = {
         on: true, stage: 't1', i: 2, key: 'my-q1', reveal: false, mode: 'phone',
-        q: { type: 'pick', text: '어느 쪽이 더 빠를까요?', choices: ['따뜻한 물', '찬물'] }
+        q: { type: 'pick', text: '어느 쪽이 더 빠를까?', choices: ['따뜻한 물', '찬물'] }
     };
     const out = LS.lessonOut(raw);
-    assert.deepEqual(out.q, { type: 'pick', text: '어느 쪽이 더 빠를까요?', choices: ['따뜻한 물', '찬물'] });
+    assert.deepEqual(out.q, { type: 'pick', text: '어느 쪽이 더 빠를까?', choices: ['따뜻한 물', '찬물'] });
     const off = LS.lessonOut(Object.assign({}, raw, { on: false }));
     assert.equal(off.q, undefined, '설명이 꺼지면 q 는 빠짐');
 });
@@ -55,7 +55,7 @@ test('watchClassDoc(진짜 Firestore 길): 수업 문서가 바뀌면 lesson.q �
         assert.equal(typeof off, 'function', '구독을 돌려줌');
         const subs = listeners['labClasses/' + space];
         assert.equal(subs && subs.length, 1, '수업 문서 하나만 들음');
-        const q = { type: 'pick', text: '어느 쪽이 더 빠를까요?', choices: ['따뜻한 물', '찬물'] };
+        const q = { type: 'pick', text: '어느 쪽이 더 빠를까?', choices: ['따뜻한 물', '찬물'] };
         subs[0]({ exists: true, data: () => ({ stage: 3, setup: null, lesson: { on: true, stage: 't1', i: 2, key: 'my-q1', reveal: false, mode: 'phone', q }, lessonOpen: ['force'] }) });
         assert.equal(got.length, 1);
         assert.equal(got[0].stage, 3);
@@ -206,7 +206,7 @@ test('수업 마치기 확인창: 팀 수업은 도전 장면이 바로 지워�
         await T.click('#btnRunPopDone');
         for (let i = 0; i < 20 && !E.dialogs.length; i++) await T.waitForTimeout(100);
         assert.equal(E.dialogs.length, 1);
-        assert.match(E.dialogs[0].message, new RegExp(team.classCode + '[\\s\\S]*도전 장면 사진·영상은 지금 바로 지워지며 되돌릴 수 없어요'));
+        assert.match(E.dialogs[0].message, new RegExp(team.classCode + '[\\s\\S]*도전 장면 사진·영상은 지금 바로 지워지며 되돌릴 수 없음'));
         await T.waitForTimeout(500);
         assert.notEqual(E.app.db.docs.get('labClasses/' + team.space).done, true, '취소하면 마치지 않음');
         T.__dialogAnswer = [true];
@@ -220,7 +220,7 @@ test('수업 마치기 확인창: 팀 수업은 도전 장면이 바로 지워�
         await T.click('#btnDone');
         for (let i = 0; i < 20 && E.dialogs.length === n; i++) await T.waitForTimeout(100);
         assert.doesNotMatch(E.dialogs[n].message, /도전 장면/, '조 수업에는 도전 장면 안내 없음');
-        assert.match(E.dialogs[n].message, /다시 눌러 되돌릴 수 있어요/);
+        assert.match(E.dialogs[n].message, /다시 눌러 되돌릴 수 있음/);
         assert.deepEqual(E.errors, []);
     } finally { await E.close(); }
 });

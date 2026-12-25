@@ -351,7 +351,7 @@ test('old SRAW trials remain exportable but are never mislabeled or recalculated
     app.element('trialList').children[0].children[1].click();
     assert.equal(app.chart.data.datasets[0].data[0].y, null);
     assert.equal(app.element('historyTbody').rows[0].cells[1].textContent, '—');
-    assert.match(app.element('status').textContent, /이전 SRAW.*VOC Index가 없습니다/);
+    assert.match(app.element('status').textContent, /이전 SRAW.*VOC Index가 없음/);
     app.click('downloadButton');
     assert.equal(app.blobs[0].split('\r\n')[1].split(',')[1], '');
     assert.match(app.blobs[0], /25000/);

@@ -44,7 +44,7 @@
         if (!o.host || !o.host.notes || !root.LabKit) return null;
         var doc = root.document, $ = function (id) { return doc.getElementById(id); }, st = o.st, esc = o.esc, Kit = root.LabKit;
         var S = { list: [], on: false, open: false, card: null, loaded: false }, layers = {};
-        function call(b) { return o.host.notes(b).then(function (r) { if (!r || !r.ok) throw new Error((r && r.error) || '저장소에 닿지 못했어요'); return r; }); }
+        function call(b) { return o.host.notes(b).then(function (r) { if (!r || !r.ok) throw new Error((r && r.error) || '저장소에 닿지 못함'); return r; }); }
         function warn(t) { Kit.notice('⚠ ' + t, { kind: 'warn' }); }
         function openCount() { return S.list.filter(function (n) { return n.state !== 'fixed'; }).length; }
         function indexOf(n) { return slideOf(n.note, st.slides, o.plain); }
@@ -106,17 +106,17 @@
         function hold() {
             if (!S.card) return false;
             if (!dirty()) { shut(); return false; }
-            S.card.ta.focus(); Kit.notice('쓰던 코멘트를 먼저 저장하거나 닫아 주세요', { kind: 'warn' });
+            S.card.ta.focus(); Kit.notice('쓰던 코멘트를 먼저 저장하거나 닫기', { kind: 'warn' });
             return true;
         }
         function shut() { if (!S.card) return; S.card.el.remove(); S.card = null; pins(); }
         // 닫기(✕ · Esc): 쓰던 글이 있으면 되돌릴 수 있게
         function dismiss() {
             var c = S.card, t = c && c.ta.value, was = dirty(); shut();
-            if (was) Kit.notice('쓰던 코멘트를 닫았어요', { undo: function () { if (S.card) return; card(c.note, c.n, c.pos); S.card.ta.value = t; } });
+            if (was) Kit.notice('쓰던 코멘트를 닫음', { undo: function () { if (S.card) return; card(c.note, c.n, c.pos); S.card.ta.value = t; } });
         }
         function add(dev, e) {
-            if (!st.ready || st.busy || st.cur < 0) { if (st.busy) o.count('⏳ 화면이 넘어간 뒤에 눌러 주세요'); return; }
+            if (!st.ready || st.busy || st.cur < 0) { if (st.busy) o.count('⏳ 화면이 넘어간 뒤에 누르기'); return; }
             if (hold()) return;
             var F = o.frame(FRAME[dev]), q = F && at(dev, e); if (!q) return;
             var wh = o.sizes[FRAME[dev]], x = st.slides[st.cur], d = deep(F.w, q.x, q.y), step = st.steps[st.gates.indexOf(x.gate)];
@@ -135,7 +135,7 @@
             c.innerHTML = '<header><b>' + DEV[note.dev] + '</b><small>' + (note.k + 1) + '장</small><button type="button" class="lf-nx" data-do="shut" aria-label="닫기">✕</button></header>' +
                 (note.at ? '<p class="lf-nat">“' + esc(note.at.length > 46 ? note.at.slice(0, 46) + '…' : note.at) + '”</p>' : '') +
                 (fixed ? '<p class="lf-nfix">✓ 고침 · ' + esc(n.reply || when(n.updatedAt)) + '</p>' : '') +
-                '<textarea maxlength="' + MAX + '" rows="3" aria-label="코멘트 글" placeholder="' + (fixed ? '' : '이 자리를 어떻게 고칠까요?') + '"></textarea>' +
+                '<textarea maxlength="' + MAX + '" rows="3" aria-label="코멘트 글" placeholder="' + (fixed ? '' : '이 자리를 어떻게 고칠까?') + '"></textarea>' +
                 '<div class="lf-nacts">' + (n ? '<button type="button" class="kit-btn" data-do="del">지우기</button>' : '') + '<button type="submit" class="kit-btn primary">' + (fixed ? '↻ 다시 고치기' : '저장') + '</button></div>';
             doc.body.appendChild(c);
             var ta = c.querySelector('textarea'); ta.value = n ? n.note.text : '';
@@ -167,13 +167,13 @@
                 if (c.n) { c.n.note = note; c.n.state = 'open'; c.n.reply = ''; }
                 else S.list.push({ id: r.id, exp: st.exp, note: note, state: 'open', reply: '', createdAt: new Date().toISOString() });
                 if (S.card === c) shut();
-                draw(); Kit.notice('💬 코멘트를 저장했어요');
+                draw(); Kit.notice('💬 코멘트를 저장함');
             }, function (e) { b.disabled = false; warn(e.message); });
         }
         function remove(n) {
             call({ action: 'flowNoteDelete', id: n.id }).then(function () {
                 S.list = S.list.filter(function (x) { return x !== n; }); draw();
-                Kit.notice('코멘트를 지웠어요', { undo: function () {   // 새 코멘트로 다시 저장 (고침 표시는 되살리지 않음)
+                Kit.notice('코멘트를 지움', { undo: function () {   // 새 코멘트로 다시 저장 (고침 표시는 되살리지 않음)
                     call({ action: 'flowNoteSave', exp: st.exp, note: n.note }).then(function (r) { S.list.push({ id: r.id, exp: st.exp, note: n.note, state: 'open', reply: '', createdAt: n.createdAt }); draw(); }, function (e) { warn(e.message); });
                 } });
             }, function (e) { warn(e.message); });
@@ -184,14 +184,14 @@
             var box = $('lfNoteBox'), rows = S.list.slice().sort(function (a, b) { return (a.state === 'fixed') - (b.state === 'fixed') || a.note.k - b.note.k; }), fixed = S.list.length - openCount();
             var html = '<div class="lf-nhead"><h2>💬 코멘트 ' + S.list.length + '개' + (fixed ? ' · 고침 ' + fixed : '') + '</h2>' +
                 (fixed ? '<button type="button" class="kit-btn" data-n="clear">고친 것 지우기</button>' : '') + '<button type="button" class="kit-btn" data-n="reload">↻ 새로 고침</button><button type="button" class="kit-btn primary" data-n="pc">💻 PC 연결</button></div>' +
-                (S.loaded ? '' : '<p class="lf-hint">⏳ 코멘트를 읽는 중이에요</p>') +
+                (S.loaded ? '' : '<p class="lf-hint">⏳ 코멘트를 읽는 중임</p>') +
                 (rows.length ? '<ol class="lf-rows">' + rows.map(function (n) {
                     var k = indexOf(n), a = n.note;
-                    return '<li class="lf-row lf-nrow' + (n.state === 'fixed' ? ' fixed' : '') + '"><span class="lf-n">' + (k >= 0 ? (k + 1) + '장' : '—') + '</span><span class="lf-rt"><b>' + esc(a.text) + '</b><small>' + DEV[a.dev] + ' · ' + esc(a.title) + (k < 0 ? ' · 이 장은 바뀌었거나 없어졌어요' : '') + '</small>' +
+                    return '<li class="lf-row lf-nrow' + (n.state === 'fixed' ? ' fixed' : '') + '"><span class="lf-n">' + (k >= 0 ? (k + 1) + '장' : '—') + '</span><span class="lf-rt"><b>' + esc(a.text) + '</b><small>' + DEV[a.dev] + ' · ' + esc(a.title) + (k < 0 ? ' · 이 장은 바뀌었거나 없어짐' : '') + '</small>' +
                         (n.state === 'fixed' ? '<span class="lf-nfix">✓ 고침 · ' + esc(n.reply || when(n.updatedAt)) + '</span>' : '') + '</span>' +
                         (k >= 0 ? '<button type="button" class="kit-btn" data-ngo="' + esc(n.id) + '">👀 그 자리 보기</button>' : '') + '<button type="button" class="kit-btn" data-ndel="' + esc(n.id) + '">지우기</button></li>';
-                }).join('') + '</ol>' : S.loaded ? '<p class="lf-hint">아직 코멘트가 없어요. ‘💬 코멘트 달기’를 누르고 고치고 싶은 자리를 눌러 주세요.</p>' : '') +
-                '<p class="lf-note-help">PC 의 Claude Code 에 <b>“코멘트 고쳐줘”</b>라고 하면 이 코멘트들을 읽고 고쳐요. 처음 한 번만 💻 PC 연결이 필요해요.</p>';
+                }).join('') + '</ol>' : S.loaded ? '<p class="lf-hint">아직 코멘트가 없음. ‘💬 코멘트 달기’를 누르고 고치고 싶은 자리를 누르기.</p>' : '') +
+                '<p class="lf-note-help">PC 의 Claude Code 에 <b>“코멘트 고쳐줘”</b>라고 하면 이 코멘트들을 읽고 고치기. 처음 한 번만 💻 PC 연결이 필요함.</p>';
             if (box.__html !== html) { box.innerHTML = html; box.__html = html; }
         }
         function show(on) {
@@ -201,27 +201,27 @@
             draw(); if (on) load();
         }
         function load() {
-            return call({ action: 'flowNoteList', exp: st.exp }).then(function (r) { if (S.card) return; S.list = r.notes; S.loaded = true; draw(); }, function (e) { S.loaded = true; draw(); warn('코멘트를 읽지 못했어요: ' + e.message); });
+            return call({ action: 'flowNoteList', exp: st.exp }).then(function (r) { if (S.card) return; S.list = r.notes; S.loaded = true; draw(); }, function (e) { S.loaded = true; draw(); warn('코멘트를 읽지 못함: ' + e.message); });
         }
         function pc() {
             call({ action: 'flowPcList' }).then(function (r) {
-                var items = r.pcs.map(function (p) { return { label: '연결 끊기 — ' + when(p.at) + '에 연결한 PC', detail: when(p.until) + '까지 쓸 수 있어요', value: p.pc, danger: true }; });
+                var items = r.pcs.map(function (p) { return { label: '연결 끊기 — ' + when(p.at) + '에 연결한 PC', detail: when(p.until) + '까지 쓸 수 있음', value: p.pc, danger: true }; });
                 if (!items.length) return ask();
-                items.unshift({ label: '+ 새 PC 연결', detail: 'PC 에 보이는 6자리 번호를 넣어요', value: 'new' });
+                items.unshift({ label: '+ 새 PC 연결', detail: 'PC 에 보이는 6자리 번호를 넣기', value: 'new' });
                 return Kit.pick('💻 PC 연결', items).then(function (v) {
                     if (v === 'new') return ask();
-                    if (v) return call({ action: 'flowPcEnd', pc: v }).then(function () { Kit.notice('그 PC 연결을 끊었어요'); });
+                    if (v) return call({ action: 'flowPcEnd', pc: v }).then(function () { Kit.notice('그 PC 연결을 끊음'); });
                 });
             }).catch(function (e) { warn(e.message); });
         }
         function ask() {
-            return Kit.ask('PC 에 보이는 6자리 번호', { placeholder: '123456', maxLength: 7, required: true, check: function (t) { return /^\d{6}$/.test(t.replace(/\s/g, '')) ? '' : '숫자 6자리를 넣어 주세요'; } }).then(function (t) {
+            return Kit.ask('PC 에 보이는 6자리 번호', { placeholder: '123456', maxLength: 7, required: true, check: function (t) { return /^\d{6}$/.test(t.replace(/\s/g, '')) ? '' : '숫자 6자리를 넣기'; } }).then(function (t) {
                 if (!t) return;
-                return call({ action: 'flowPcLink', code: t.replace(/\s/g, '') }).then(function () { Kit.notice('✅ PC 를 연결했어요. PC 의 Claude Code 에서 이어서 진행해 주세요'); });
+                return call({ action: 'flowPcLink', code: t.replace(/\s/g, '') }).then(function () { Kit.notice('✅ PC 를 연결함. PC 의 Claude Code 에서 이어서 진행하기'); });
             });
         }
 
-        $('lfNote').addEventListener('click', function () { if (hold()) return; if (S.open) show(false); S.on = !S.on; draw(); if (S.on) Kit.notice('고치고 싶은 자리를 눌러 주세요'); });
+        $('lfNote').addEventListener('click', function () { if (hold()) return; if (S.open) show(false); S.on = !S.on; draw(); if (S.on) Kit.notice('고치고 싶은 자리를 누르기'); });
         $('lfNotes').addEventListener('click', function () { show(!S.open); });
         $('lfNoteBox').addEventListener('click', function (e) {
             var b = e.target.closest('[data-n], [data-ngo], [data-ndel]'); if (!b) return;
@@ -229,7 +229,7 @@
             if (b.dataset.ndel) { if (n) remove(n); return; }
             if (b.dataset.ngo) { show(false); S.goal = n; o.goTo(indexOf(n)); return; }
             if (b.dataset.n === 'pc') pc(); else if (b.dataset.n === 'reload') load();
-            else if (b.dataset.n === 'clear') Kit.confirm('고친 코멘트를 모두 지울까요?', { text: '지운 코멘트는 되살릴 수 없어요.', ok: '지우기', danger: true }).then(function (y) {
+            else if (b.dataset.n === 'clear') Kit.confirm('고친 코멘트를 모두 지울까?', { text: '지운 코멘트는 되살릴 수 없음.', ok: '지우기', danger: true }).then(function (y) {
                 if (!y) return;
                 return Promise.all(S.list.filter(function (x) { return x.state === 'fixed'; }).map(function (x) { return call({ action: 'flowNoteDelete', id: x.id }); })).then(load);
             }).catch(function (er) { warn(er.message); load(); });

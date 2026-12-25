@@ -24,13 +24,13 @@ function warn(msg) {
 
 // ---------- 기록하기 ----------
 async function startRecord() {
-  if (state.mode) return warn('이미 측정 중입니다. 먼저 📱 판정 탭에서 정지하세요.');
+  if (state.mode) return warn('이미 측정 중임. 먼저 📱 판정 탭에서 정지하기.');
   $('rec-warning').hidden = true;
   rec.label = $('rec-label').value;
   rec.source = radio('rec-source');
   rec.seconds = Number($('rec-seconds').value);
   if (rec.source === 'sim' && !SIM_LABELS.includes(rec.label)) {
-    return warn('시뮬레이션은 걷기·뛰기만 만들 수 있습니다. 센서로 기록하거나 라벨을 바꾸세요.');
+    return warn('시뮬레이션은 걷기·뛰기만 만들 수 있음. 센서로 기록하거나 라벨을 바꾸기.');
   }
   rec.pts = [];
   rec.result = null;
@@ -43,7 +43,7 @@ async function startRecord() {
   $('btn-rec-cancel').disabled = false;
   $('rec-progress').hidden = false;
   $('rec-bar').style.width = '0%';
-  $('rec-status').textContent = `3초 뒤 시작합니다. 휴대폰을 잡고 ${labelName(rec.label)} 준비!`;
+  $('rec-status').textContent = `3초 뒤 시작함. 휴대폰을 잡고 ${labelName(rec.label)} 준비!`;
 }
 
 function onRecordSample(s) {
@@ -73,7 +73,7 @@ function cancelRecord() {
   state.mode = null;
   rec.phase = 'idle';
   resetRecordUI();
-  $('rec-status').textContent = '취소했습니다.';
+  $('rec-status').textContent = '취소함.';
 }
 
 function finishRecord() {
@@ -84,18 +84,18 @@ function finishRecord() {
   const rate = rec.pts.length / rec.seconds;
   if (rate < MIN_SENSOR_HZ) {
     $('rec-status').textContent = '';
-    return warn(`센서 표본이 너무 적습니다 (${rate.toFixed(0)}Hz). 화면을 켠 채로 다시 기록하세요.`);
+    return warn(`센서 표본이 너무 적음 (${rate.toFixed(0)}Hz). 화면을 켠 채로 다시 기록하기.`);
   }
   const x = resample(rec.pts, HZ, COUNTDOWN_MS, rec.seconds * HZ);
   const f = extractFeatures(x);
   rec.result = { x, f };
   drawRecChart();
   const tooStill = f.std < MIN_RECORD_STD;
-  $('rec-status').textContent = '기록이 끝났습니다.';
+  $('rec-status').textContent = '기록이 끝남.';
   $('rec-result-text').textContent = tooStill
-    ? `움직임이 거의 없습니다 (σ ${f.std.toFixed(2)}). 휴대폰을 들고 ${labelName(rec.label)} 동작을 하면서 다시 기록하세요.`
+    ? `움직임이 거의 없음 (σ ${f.std.toFixed(2)}). 휴대폰을 들고 ${labelName(rec.label)} 동작을 하면서 다시 기록하기.`
     : `${labelName(rec.label)} 기록 · ${rec.seconds}초 · 학습 구간 ${windowsOf(x).length}개 · σ ${f.std.toFixed(2)} · 최소 |a| ${f.min.toFixed(1)} · 케이던스 ${Math.round(f.cadence)}걸음/분`
-      + ' — 동작과 라벨이 맞는지 그래프를 확인하고 저장하세요.';
+      + ' — 동작과 라벨이 맞는지 그래프를 확인하고 저장하기.';
   $('btn-rec-save').disabled = tooStill;
   const canUpload = !!state.account.user && rec.source === 'sensor';
   $('rec-upload').disabled = !canUpload;
@@ -121,23 +121,23 @@ async function saveRecord() {
     try {
       r.cloudId = await uploadRecording(r);
       r.userId = currentUid();
-      note = ' (학급 데이터에도 올렸습니다)';
+      note = ' (학급 데이터에도 올림)';
     } catch (e) {
-      note = ` (클라우드 업로드 실패: ${e.code === 'permission-denied' ? 'Firestore 규칙이 배포되지 않았거나 권한이 없습니다' : e.message})`;
+      note = ` (클라우드 업로드 실패: ${e.code === 'permission-denied' ? 'Firestore 규칙이 배포되지 않았거나 권한이 없음' : e.message})`;
     }
   }
   state.recordings.push(r);
-  if (!persistRecordings()) note += ' ⚠ 이 기기 저장 공간이 부족합니다. 오래된 기록을 삭제하세요.';
+  if (!persistRecordings()) note += ' ⚠ 이 기기 저장 공간이 부족함. 오래된 기록을 삭제하기.';
   rec.result = null;
   $('rec-result').hidden = true;
-  $('rec-status').textContent = `저장했습니다.${note} 다른 기록도 계속 모아 보세요.`;
+  $('rec-status').textContent = `저장함.${note} 다른 기록도 계속 모아 보기.`;
   drawRecChart();
 }
 
 function discardRecord() {
   rec.result = null;
   $('rec-result').hidden = true;
-  $('rec-status').textContent = '기록을 버렸습니다.';
+  $('rec-status').textContent = '기록을 버림.';
   drawRecChart();
 }
 
@@ -151,7 +151,7 @@ function renderMine() {
   const parts = Object.entries(s.byLabel).map(([id, n]) => `${labelName(id)} ${n}`).join(' · ');
   $('data-summary').textContent = all.length
     ? `기록 ${s.total}개 (${parts}) · 학습 구간 ${s.windows}개 · 이 기기 ${state.recordings.length}개 · 불러온 학급 데이터 ${state.cloudRecs.length}개`
-    : '아직 기록이 없습니다. "기록하기"에서 동작마다 여러 번 기록하세요.';
+    : '아직 기록이 없음. "기록하기"에서 동작마다 여러 번 기록하기.';
   $('btn-cloud-load').disabled = !state.account.user;
   $('btn-data-csv').disabled = !all.length;
 
@@ -195,11 +195,11 @@ async function toggleEval(doc, cb) {
   try {
     await setEvalSet(doc.cloudId, cb.checked);
     doc.evalSet = cb.checked;
-    setDataStatus(cb.checked ? '평가용으로 지정했습니다. 이 기록은 학생 학습에서 제외됩니다.' : '평가용 지정을 해제했습니다.');
+    setDataStatus(cb.checked ? '평가용으로 지정함. 이 기록은 학생 학습에서 제외됨.' : '평가용 지정을 해제함.');
     emit('recordings');
   } catch (e) {
     cb.checked = !cb.checked;
-    setDataStatus('지정 실패: ' + (e.code === 'permission-denied' ? '권한이 없습니다. Firestore 규칙을 배포했는지 확인하세요.' : e.message));
+    setDataStatus('지정 실패: ' + (e.code === 'permission-denied' ? '권한이 없음. Firestore 규칙을 배포했는지 확인하기.' : e.message));
   } finally {
     cb.disabled = false;
   }
@@ -208,11 +208,11 @@ async function toggleEval(doc, cb) {
 async function deleteRecord(r) {
   try {
     if (r.cloudId && (r.userId === currentUid() || state.account.isAdmin)
-      && confirm('클라우드에서도 삭제할까요? (다른 학생의 학습·비교에도 영향이 있습니다)')) {
+      && confirm('클라우드에서도 삭제할까? (다른 학생의 학습·비교에도 영향이 있음)')) {
       await deleteCloudRecording(r.cloudId);
     }
   } catch (e) {
-    return setDataStatus('클라우드 삭제 실패: ' + (e.code === 'permission-denied' ? '권한이 없습니다.' : e.message));
+    return setDataStatus('클라우드 삭제 실패: ' + (e.code === 'permission-denied' ? '권한이 없음.' : e.message));
   }
   state.recordings = state.recordings.filter(x => x.id !== r.id);
   setCloudRecordings(state.cloudRecs.filter(x => x.id !== r.id && x.cloudId !== r.cloudId));
@@ -225,9 +225,9 @@ async function loadCloud() {
     const list = await loadCloudRecordings();
     setCloudRecordings(list);
     const ev = list.filter(r => r.evalSet).length;
-    setDataStatus(`학급 데이터 ${list.length}개를 불러왔습니다 (평가용 ${ev}개 포함). 이 기기에는 저장되지 않고 학습·비교에만 사용됩니다.`);
+    setDataStatus(`학급 데이터 ${list.length}개를 불러옴 (평가용 ${ev}개 포함). 이 기기에는 저장되지 않고 학습·비교에만 사용됨.`);
   } catch (e) {
-    setDataStatus('불러오기 실패: ' + (e.code === 'permission-denied' ? '권한이 없습니다. Firestore 규칙을 배포했는지 확인하세요.' : e.message));
+    setDataStatus('불러오기 실패: ' + (e.code === 'permission-denied' ? '권한이 없음. Firestore 규칙을 배포했는지 확인하기.' : e.message));
   }
 }
 
@@ -236,12 +236,12 @@ function generateSim() {
     for (let i = 0; i < 6; i++) state.recordings.push(makeRecording({ label, source: 'sim', m: makeSimSeries(label, 20) }));
   }
   setDataStatus(persistRecordings()
-    ? '시뮬레이션 기록 12개를 만들었습니다. 학습 탭에서 "시뮬레이션 데이터도 학습에 포함"을 체크하세요.'
-    : '⚠ 저장 공간이 부족합니다.');
+    ? '시뮬레이션 기록 12개를 만듦. 학습 탭에서 "시뮬레이션 데이터도 학습에 포함"을 체크하기.'
+    : '⚠ 저장 공간이 부족함.');
 }
 
 function clearLocal() {
-  if (!state.recordings.length || !confirm(`이 기기의 기록 ${state.recordings.length}개를 모두 삭제할까요?`)) return;
+  if (!state.recordings.length || !confirm(`이 기기의 기록 ${state.recordings.length}개를 모두 삭제할까?`)) return;
   state.recordings = [];
   persistRecordings();
 }
@@ -285,7 +285,7 @@ function renderLabels() {
 function onAddLabel() {
   const input = $('label-new');
   const err = validateNewLabel(input.value) || addLabel(input.value);
-  $('label-status').textContent = err || `"${input.value.trim()}" 라벨을 추가했습니다. 이제 기록하기에서 고를 수 있습니다.`;
+  $('label-status').textContent = err || `"${input.value.trim()}" 라벨을 추가함. 이제 기록하기에서 고를 수 있음.`;
   if (!err) { input.value = ''; emit('labels'); }
 }
 

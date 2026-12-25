@@ -64,7 +64,7 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
         // ① 글 고치기: 둘째 장(힘) 제목·본문
         await T.click('#slideList .le-pickslide[data-i="1"]');
         await T.fill('#slideForm input[data-f="title"]', '힘이란 무엇일까? (고침)');
-        await T.evaluate(() => { const ed = document.querySelector('#slideForm .le-rich[data-f="body"]'); ed.innerHTML = '<p>공을 <b>세게</b> 차 봐요</p><img src=x onerror="window.__xss=1"><script>window.__xss=2</script>'; ed.dispatchEvent(new Event('input', { bubbles: true })); });
+        await T.evaluate(() => { const ed = document.querySelector('#slideForm .le-rich[data-f="body"]'); ed.innerHTML = '<p>공을 <b>세게</b> 차 보기</p><img src=x onerror="window.__xss=1"><script>window.__xss=2</script>'; ed.dispatchEvent(new Event('input', { bubbles: true })); });
         await T.waitForFunction(() => /고침/.test(document.querySelector('#prevFrame').contentDocument.querySelector('.ls-title').textContent));
         assert.match(await T.textContent('#dirtyMsg'), /저장하지 않은/);
         assert.match(await T.textContent('#slideList .le-item.on'), /✏️ 고침/);
@@ -94,14 +94,14 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
 
         // 💾 저장 → 내 계정 (lessonEdits/teacher-1/exps/rocket)
         await T.click('#btnSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('saveMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('saveMsg').textContent));
         assert.equal(await T.textContent('#dirtyMsg'), '');
         const doc = app.db.docs.get('lessonEdits/teacher-1/exps/rocket');
         assert.ok(doc, '저장됨');
         assert.equal(doc.stages.think[0].kind, 'how');
         assert.match(doc.stages.think[0].add, /^my-/, '새 장은 새 key');
         assert.equal(doc.stages.think[0].body, '<p>1차시 → 2차시</p>');
-        assert.deepEqual(doc.stages.think[2], { ref: 'k:force', of: '⚽ 축구공을 차면?', set: { title: '힘이란 무엇일까? (고침)', body: '<p>공을 <b>세게</b> 차 봐요</p>' } });
+        assert.deepEqual(doc.stages.think[2], { ref: 'k:force', of: '⚽ 축구공을 차면?', set: { title: '힘이란 무엇일까? (고침)', body: '<p>공을 <b>세게</b> 차 보기</p>' } });
         assert.equal(doc.stages.think[3].hide, true);
 
         // 다시 열어도(다른 컴퓨터라고 보고) 고친 자료 그대로, 고르기 카드에 ✏️
@@ -130,7 +130,7 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
         }
         assert.equal(seen[0], '오늘 순서 (새 장)', '발표 보기 첫 장 = 새 장: ' + seen);
         assert.ok(seen.includes('힘이란 무엇일까? (고침)?'), '고친 장(물음 먼저): ' + seen);
-        assert.ok(!seen.some(s => /‘가속도’는 무엇일까요/.test(s)), '숨긴 장 없음: ' + seen);
+        assert.ok(!seen.some(s => /‘가속도’는 무엇일까/.test(s)), '숨긴 장 없음: ' + seen);
         assert.ok(app.calls.some(c => c.body.action === 'classLesson' && c.body.lesson && c.body.lesson.key === 'force'), '고친 장도 기본 key(force)로 학생 화면에 알림');
         // 다른 선생님 계정의 발표 보기는 기본 자료 (내 고친 자료는 내 계정에만)
         const cls2 = await app.post({ action: 'createClass', ban: 4, mode: 'team', nTeams: 4, exp: 'rocket', stage: 1 }, { uid: 'teacher-2', google: true });
@@ -144,7 +144,7 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
         await T.click('.le-pick[data-exp="rocket"]');
         await T.waitForSelector('#slideList .le-item');
         await T.click('#btnReset');
-        await T.waitForFunction(() => /기본 자료로 되돌렸어요/.test(document.getElementById('saveMsg').textContent));
+        await T.waitForFunction(() => /기본 자료로 되돌림/.test(document.getElementById('saveMsg').textContent));
         assert.deepEqual(await titles(T), base);
         assert.equal(app.db.docs.has('lessonEdits/teacher-1/exps/rocket'), false);
         await P.reload();

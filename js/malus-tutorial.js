@@ -84,14 +84,14 @@
     function renderPreview() {
         const angles = M.planAngles(data.plan);
         const el = $('plan-preview');
-        if (!angles.length) { el.textContent = '⚠️ 각도를 만들 수 없습니다. 시작·끝·간격을 확인하세요.'; return; }
+        if (!angles.length) { el.textContent = '⚠️ 각도를 만들 수 없음. 시작·끝·간격을 확인하기.'; return; }
         const total = angles.length * data.plan.repeats;
         // 한 번 기록에 대기 2초 + 측정 1초 + 편광판 돌리기 약 5초로 어림한다
         const min = Math.ceil(total * 8 / 60);
         const shown = angles.slice(0, 24).join('°, ') + '°' + (angles.length > 24 ? ' …' : '');
         let tip = '';
-        if (angles.length < 5) tip = '<br>💡 모델을 비교하려면 서로 다른 각도가 많을수록 좋습니다.';
-        else if (Math.max(...angles) - Math.min(...angles) < 90) tip = '<br>💡 밝은 곳부터 가장 어두운 곳까지 보려면 90° 이상 돌려 보세요.';
+        if (angles.length < 5) tip = '<br>💡 모델을 비교하려면 서로 다른 각도가 많을수록 좋음.';
+        else if (Math.max(...angles) - Math.min(...angles) < 90) tip = '<br>💡 밝은 곳부터 가장 어두운 곳까지 보려면 90° 이상 돌려 보기.';
         el.innerHTML = '각도 <b>' + angles.length + '개</b> × ' + data.plan.repeats + '번 = 측정 <b>' + total + '번</b> (약 ' + min + '분)<br>' + shown + tip;
     }
 
@@ -134,7 +134,7 @@
         });
         g.stroke();
         const filled = data.sketch.filter(v => v != null).length;
-        $('sketch-status').textContent = filled ? '' : '아직 그리지 않았습니다';
+        $('sketch-status').textContent = filled ? '' : '아직 그리지 않음';
     }
 
     function penAt(ev) {
@@ -164,10 +164,10 @@
     $('btn-plan-start').onclick = async () => {
         readForm();
         const angles = M.planAngles(data.plan);
-        if (angles.length < 3) { $('plan-msg').textContent = '⚠️ 서로 다른 각도가 3개 이상 필요합니다.'; return; }
+        if (angles.length < 3) { $('plan-msg').textContent = '⚠️ 서로 다른 각도가 3개 이상 필요함.'; return; }
         const noPred = !data.hyp && !data.sketch.some(v => v != null);
         // 예측 없이 시작할지는 공통 팝업(js/kit/popup.js)으로 물음
-        if (noPred && !(await window.LabKit.confirm('아직 예측을 하지 않았어요', { text: '예측 없이 측정을 시작할까요?', ok: '예측 없이 시작', cancel: '예측하러 가기' }))) return;
+        if (noPred && !(await window.LabKit.confirm('아직 예측을 하지 않음', { text: '예측 없이 측정을 시작할까?', ok: '예측 없이 시작', cancel: '예측하러 가기' }))) return;
         data.startedAt = new Date().toISOString();
         save();
         $('plan-msg').textContent = '';

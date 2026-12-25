@@ -66,8 +66,8 @@
              summary: { hCurrent, errorPct, r2, hGlow } (×10⁻³⁴ J·s 단위), curMode, iMin, now }
        내가 직접 잰 값이 있는 LED 만 보낸다. 예전에 보냈는데 지금은 비어 있는 LED 는 빈 줄로 보내 시트를 고친다 */
     function buildPayloads(o, isGroupCode) {
-        if (!isGroupCode(o.group)) return { error: '조 코드를 먼저 정하세요 (예: 2-3-4821).' };
-        if (!DEVICE_RE.test(String(o.device || ''))) return { error: '노트북 번호가 없습니다. 페이지를 새로고침하세요.' };
+        if (!isGroupCode(o.group)) return { error: '조 코드를 먼저 정하기 (예: 2-3-4821).' };
+        if (!DEVICE_RE.test(String(o.device || ''))) return { error: '노트북 번호가 없음. 페이지를 새로고침하기.' };
         var sent = o.sent || [], s = o.summary || {}, list = [];
         (o.leds || []).forEach(function (led) {
             var id = rowId(o.device, led.id);
@@ -85,7 +85,7 @@
                 iv: encodeIv(led.iv), glow: encodeGlow(led.glow)
             });
         });
-        if (!list.length) return { error: '이 노트북에서 직접 잰 값이 없습니다. 값을 잰 노트북에서 보내세요.' };
+        if (!list.length) return { error: '이 노트북에서 직접 잰 값이 없음. 값을 잰 노트북에서 보내기.' };
         return { payloads: list };
     }
     function num(v) {
@@ -169,11 +169,11 @@
     /* 돌려주는 값: { entries: [{ name, lambda, iv, glow }], rows } 또는 { error } */
     function parseCsv(text) {
         var lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).filter(function (l) { return l.trim(); });
-        if (!lines.length) return { error: '빈 파일입니다.' };
+        if (!lines.length) return { error: '빈 파일임.' };
         var head = splitCsvLine(lines[0]).map(function (h) { return h.trim(); });
         var col = function (n) { return head.indexOf(n); };
         var cL = col('led'), cW = col('wavelength_nm'), cM = col('method'), cV = col('voltage_V'), cI = col('current_mA');
-        if (cL < 0 || cW < 0 || cM < 0 || cV < 0) return { error: '이 페이지에서 받은 CSV 가 아닙니다 (첫 줄에 led, wavelength_nm, method, voltage_V 가 있어야 합니다).' };
+        if (cL < 0 || cW < 0 || cM < 0 || cV < 0) return { error: '이 페이지에서 받은 CSV 가 아님 (첫 줄에 led, wavelength_nm, method, voltage_V 가 있어야 함).' };
         var cVr = col('resistor_voltage_V'), cR = col('resistor_ohm'), cS = col('source');
         var map = {}, order = [], rows = 0;
         lines.slice(1).forEach(function (line) {
@@ -191,7 +191,7 @@
             if (cS >= 0 && String(f[cS]).trim() === 'sensor') p.src = 'sensor';
             map[k].iv.push(p); rows++;
         });
-        if (!rows) return { error: '불러올 측정값이 없습니다.' };
+        if (!rows) return { error: '불러올 측정값이 없음.' };
         return { entries: order.map(function (k) { return map[k]; }), rows: rows };
     }
 

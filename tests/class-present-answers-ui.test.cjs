@@ -114,7 +114,7 @@ test('발표 보기: 응답 장에 팀 답이 실시간으로 모임·풀이 뒤
         await T.keyboard.press('ArrowRight');   // 2026-11-27 분량 조절: 들어가기 첫 장 다음이 바로 '힘'
         await T.waitForFunction(() => /축구공을 차면/.test(document.querySelector('#pSlides .ls-title').textContent));   // 2026-12-11 장 하나에 물음 하나
         await T.waitForSelector('#pSlides .ls-answers');
-        assert.match(await T.textContent('#pSlides .ls-answers'), /📱 지금 폰으로 답해요 · 답한 팀 0 \/ 2 \(아직 2팀\)/);
+        assert.match(await T.textContent('#pSlides .ls-answers'), /📱 지금 폰으로 답하기 · 답한 팀 0 \/ 2 \(아직 2팀\)/);
         // 두 팀이 폰에서 처음 생각을 고르면 → 프로젝터에 모임 (정답 표시는 아직)
         // 2026-12-11: 폰도 그 장의 물음(힘) 하나만
         for (const [P, k] of [[phones[0], 'alive'], [phones[1], 'ok']]) {
@@ -134,7 +134,7 @@ test('발표 보기: 응답 장에 팀 답이 실시간으로 모임·풀이 뒤
         await T.keyboard.press('ArrowRight');
         await T.waitForSelector('#pSlides .ls-reveal');
         await T.waitForSelector('#pSlides .ls-bar.ok');
-        assert.match(await T.textContent('#pSlides .ls-bar.ok'), /✅ 힘은 공의 모양이나 움직임을 바꿔요/);
+        assert.match(await T.textContent('#pSlides .ls-bar.ok'), /✅ 힘은 공의 모양이나 움직임을 바꿈/);
         assert.ok(await T.evaluate(() => { const s = document.querySelector('#pSlides .ls-slide'); return s.scrollHeight <= s.clientHeight + 1; }), '답 모음이 들어가도 한 화면');
         // ② 🏆 결과판 · 🧩 모아 보기로 바꾸기, → 는 설명으로 돌아감
         assert.equal(await T.isVisible('#btnPBoard'), true);

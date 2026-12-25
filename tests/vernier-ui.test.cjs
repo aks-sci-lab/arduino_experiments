@@ -21,7 +21,7 @@ const FAKE_CHART = 'window.__charts=[];window.Chart=class{constructor(c,o){this.
 const SHOTS = process.env.VERNIER_SHOTS;
 
 const DEF = M.normalizeDefinition({
-    title: '용수철 힘 재기', description: '버니어 힘 센서로 힘을 재요', published: true, layout: 'single',
+    title: '용수철 힘 재기', description: '버니어 힘 센서로 힘을 재기', published: true, layout: 'single',
     columns: [{ name: 'Force', unit: 'N' }, { name: '늘어난 길이', unit: 'cm' }],
     xCol: 1, yCol: 0, fit: 'linear', questions: [], stepTexts: {}, sensor: { mode: 'vernier', fields: ['ch1', 'ch2'] }
 });
@@ -85,7 +85,7 @@ test('해석 도구: 버니어는 처음 인사가 없으면 끊기고(몇 초 �
         await page.click('#btnReconnect');
         await page.waitForFunction(() => /연결됨/.test(document.getElementById('status').textContent));
         await page.click('#btnVernierInit');
-        await page.waitForFunction(() => /보냈어요/.test(document.getElementById('vernierMsg').textContent));
+        await page.waitForFunction(() => /보냄/.test(document.getElementById('vernierMsg').textContent));
         const cmds = await page.evaluate(() => window.__gdx.commands);
         assert.deepEqual(cmds.slice(0, 2), [0x1a, 0x10], '처음 인사 → 상태 묻기');
         await wait(2500);
@@ -97,7 +97,7 @@ test('해석 도구: 버니어는 처음 인사가 없으면 끊기고(몇 초 �
         // ③ 자동 켬: 연결하자마자 보냄 → 유지
         await page.check('#vernierAuto');
         await page.click('#btnScan');
-        await page.waitForFunction(() => /보냈어요/.test(document.getElementById('vernierMsg').textContent));
+        await page.waitForFunction(() => /보냄/.test(document.getElementById('vernierMsg').textContent));
         await wait(2500);
         assert.equal(await page.evaluate(() => window.__gdx.idleDrops), 1);
         assert.match(await page.textContent('#status'), /연결됨/);
@@ -175,7 +175,7 @@ test('선생님이 만든 실험: 버니어 연결 → 채널 → 값·그래프
         await page.selectOption('#cs-cjo', '1'); await page.selectOption('#cs-cnum', '1'); await page.click('#cs-cjoin');
         await page.waitForSelector('#cs-cjoined:not([hidden])');
         await page.click('#btnSubmit');
-        await page.waitForFunction(() => /보냈습니다/.test(document.getElementById('submitStatus').textContent), null, { timeout: 15000 });
+        await page.waitForFunction(() => /보냄/.test(document.getElementById('submitStatus').textContent), null, { timeout: 15000 });
         const items = app.items('custom:gdx01');
         const sensorItem = items.find(i => /sensor/.test(i.id));
         assert.ok(sensorItem, '센서 기록 줄');
@@ -204,6 +204,6 @@ test('공통 도우미: 페이지를 떠나면 블루투스 연결을 끊는다'
         // 뒤로 가기 캐시에서 돌아오면 다시 연결 안내
         await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
         assert.equal(await page.isVisible('#bleHelpReconnect'), true);
-        assert.match(await page.textContent('#bleHelpReconnect'), /다시 눌러/);
+        assert.match(await page.textContent('#bleHelpReconnect'), /다시 누르기/);
     } finally { await browser.close(); }
 });

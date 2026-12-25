@@ -3,7 +3,7 @@
 
     function validateSample(packet) {
         if (!packet || packet.type !== 'env' || !packet.data) {
-            throw new Error('환경 센서 데이터 형식이 올바르지 않습니다.');
+            throw new Error('환경 센서 데이터 형식이 올바르지 않음.');
         }
         const { temp, humidity, pressure } = packet.data;
         if (![temp, humidity, pressure, packet.ts, packet.seq].every(Number.isFinite)
@@ -11,7 +11,7 @@
             || pressure < 30 || pressure > 110
             || !Number.isSafeInteger(packet.ts) || packet.ts < 0
             || !Number.isSafeInteger(packet.seq) || packet.seq < 0) {
-            throw new Error('센서 값 또는 측정 시각이 범위를 벗어났습니다. 기압 단위는 kPa입니다.');
+            throw new Error('센서 값 또는 측정 시각이 범위를 벗어남. 기압 단위는 kPa임.');
         }
         return packet;
     }
@@ -38,7 +38,7 @@
                 while ((newline = this.buffer.indexOf('\n')) !== -1) {
                     const line = this.buffer.slice(0, newline);
                     this.buffer = this.buffer.slice(newline + 1);
-                    if (line.length > 1024) throw new Error('BLE 메시지가 너무 깁니다.');
+                    if (line.length > 1024) throw new Error('BLE 메시지가 너무 긺.');
                     if (!line.trim()) continue;
                     const packet = JSON.parse(line);
                     if (packet && packet.type === 'error' && typeof packet.message === 'string') {
@@ -46,13 +46,13 @@
                     }
                     this.validator(packet);
                     if (packet.seq <= this.lastSequence || packet.ts < this.lastTimestamp) {
-                        throw new Error('중복되거나 순서가 잘못된 측정 데이터입니다. Pico를 다시 연결하세요.');
+                        throw new Error('중복되거나 순서가 잘못된 측정 데이터임. Pico를 다시 연결하기.');
                     }
                     this.lastSequence = packet.seq;
                     this.lastTimestamp = packet.ts;
                     this.onSample(packet);
                 }
-                if (this.buffer.length > 1024) throw new Error('BLE 메시지 종료 문자가 없습니다.');
+                if (this.buffer.length > 1024) throw new Error('BLE 메시지 종료 문자가 없음.');
             } catch (error) {
                 this.buffer = '';
                 this.decoder = new TextDecoder('utf-8', { fatal: true });

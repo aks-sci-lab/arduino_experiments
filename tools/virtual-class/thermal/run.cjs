@@ -113,7 +113,7 @@ const FIX = ['뚜껑을 덮는다', '스티로폼 컵으로 감싼다', '빨리 
                 row.shot = path.basename(await S.shot(TP, 'slide-' + String(rep.slides.length).padStart(2, '0')));
                 // 단계 처음 장: 학생 화면이 그 단계로 왔는지·가림
                 const sk = PANEL_OF[L.stage] || L.stage || '';
-                if (sk && !seen.has('stage:' + sk)) {
+                if (sk && !seen.has('stage:' + sk) && (L.mode !== 'look' || /purpose|theory|materials/.test(sk))) {
                     seen.add('stage:' + sk);
                     await TP.waitForTimeout(1500);
                     if (sk === 'theory') { await go(G[1].pg, 'theory'); rep.gate['1-이론-풀이전'] = await hiddenOn(G[1].pg); await S.shot(G[1].pg, '이론-풀이전'); tdump('02-이론-풀이전-' + G[1].devName, await S.seen(G[1].pg)); }

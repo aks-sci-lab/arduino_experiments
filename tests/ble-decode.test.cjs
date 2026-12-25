@@ -53,7 +53,7 @@ test('16진수·UUID', () => {
     assert.deepEqual(Array.from(B.parseHex('0x01,0xA0')), [1, 0xa0]);
     assert.throws(() => B.parseHex('abc'), /홀수/);
     assert.throws(() => B.parseHex('zz'), /0~9/);
-    assert.throws(() => B.parseHex(''), /넣어/);
+    assert.throws(() => B.parseHex(''), /넣기/);
     assert.equal(B.normUuid('180F'), '0000180f-0000-1000-8000-00805f9b34fb');
     assert.equal(B.normUuid('0x2A19'), '00002a19-0000-1000-8000-00805f9b34fb');
     assert.equal(B.normUuid('6E400001-B5A3-F393-E0A9-E50E24DCCA9E'), '6e400001-b5a3-f393-e0a9-e50e24dcca9e');
@@ -125,7 +125,7 @@ test('참값 도우미: 잡음이 조금 있어도, 더할 값이 있어도 찾�
 test('참값 도우미: 모자란 참값·같은 값은 안내', () => {
     assert.equal(B.findCandidates([{ bytes: packet(1, 2, 3), truth: 1 }]).ok, false);
     const same = [1, 2, 3].map(i => ({ bytes: packet(i, 20 + i, 40), truth: 5 }));
-    assert.match(B.findCandidates(same).reason, /모두 같아요/);
+    assert.match(B.findCandidates(same).reason, /모두 같음/);
 });
 
 test('보기 좋은 수', () => {

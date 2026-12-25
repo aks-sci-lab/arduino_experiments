@@ -117,7 +117,7 @@ test('📱 폰 측정 → 노트북 분석: 데이터 가공 실험실 · 숨 �
         assert.equal(await P.evaluate(() => document.body.classList.contains('hr-phone')), true);
         assert.equal(await P.isVisible('#runs-box'), false, '폰은 회차 결과 숨김');
         await P.click('#cam');
-        await P.waitForFunction(() => /좋아요/.test(document.getElementById('v-qtext').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /좋음/.test(document.getElementById('v-qtext').textContent), null, { timeout: 15000 });
         await P.selectOption('#dur', '15');
         await P.click('#start');
         await P.waitForFunction(() => window.__hrCore.runs().length === 1, null, { timeout: 45000 });
@@ -141,8 +141,8 @@ test('📱 폰 측정 → 노트북 분석: 데이터 가공 실험실 · 숨 �
         await P.locator(`.cs-run input[type=checkbox][data-id="${onceId}"]`).uncheck();
         assert.match(await P.textContent('#cs-rsend'), /1개/);
         await P.click('#cs-rsend');
-        await P.waitForFunction(() => /보냈|못했/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 20000 });
-        assert.match(await P.textContent('#cs-pmsg'), /보냈/);
+        await P.waitForFunction(() => /보냄|못함/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 20000 });
+        assert.match(await P.textContent('#cs-pmsg'), /보냄/);
         const rows = (await app.get({ action: 'list', exp: 'heartrate', group: G })).items;
         console.log('시트:', rows.map(r => r.title + ' ' + JSON.stringify(r.summary) + ' ' + String(typeof r.data === 'string' ? r.data.length : JSON.stringify(r.data).length) + '자'));
         assert.equal(rows.length, 1);

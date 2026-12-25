@@ -187,12 +187,12 @@
     function validateDefinition(def) {
         const d = normalizeDefinition(def);
         const errors = [];
-        if (!d.title) errors.push('실험 제목을 넣으세요.');
-        if (!d.columns.length) errors.push('측정값 표의 열을 하나 이상 만드세요.');
-        d.columns.forEach((c, i) => { if (!c.name) errors.push((i + 1) + '번째 열의 이름이 비어 있습니다.'); });
+        if (!d.title) errors.push('실험 제목을 넣기.');
+        if (!d.columns.length) errors.push('측정값 표의 열을 하나 이상 만들기.');
+        d.columns.forEach((c, i) => { if (!c.name) errors.push((i + 1) + '번째 열의 이름이 비어 있음.'); });
         const names = d.columns.map(c => c.name).filter(Boolean);
-        if (new Set(names).size !== names.length) errors.push('이름이 같은 열이 있습니다. 서로 다른 이름을 쓰세요.');
-        if (d.columns.length >= 2 && d.xCol === d.yCol) errors.push('그래프의 가로축과 세로축에 서로 다른 열을 고르세요.');
+        if (new Set(names).size !== names.length) errors.push('이름이 같은 열이 있음. 서로 다른 이름을 쓰기.');
+        if (d.columns.length >= 2 && d.xCol === d.yCol) errors.push('그래프의 가로축과 세로축에 서로 다른 열을 고르기.');
         return { ok: errors.length === 0, errors, definition: d };
     }
 
@@ -411,14 +411,14 @@
        돌려주는 값: { rows } 또는 { error } */
     function rowsFromCsv(text, columns) {
         const grid = parseCsv(text);
-        if (grid.length < 2) return { error: '값이 들어 있는 CSV 가 아닙니다.' };
+        if (grid.length < 2) return { error: '값이 들어 있는 CSV 가 아님.' };
         const head = grid[0].map(h => h.trim());
         const at = columns.map(c => {
             let i = head.indexOf(columnLabel(c));
             if (i < 0) i = head.indexOf(c.name);
             return i;
         });
-        if (!at.some(i => i >= 0)) return { error: '첫 줄의 열 이름이 이 실험의 표와 맞지 않습니다 (이 페이지에서 저장한 CSV 인지 확인하세요).' };
+        if (!at.some(i => i >= 0)) return { error: '첫 줄의 열 이름이 이 실험의 표와 맞지 않음 (이 페이지에서 저장한 CSV 인지 확인하기).' };
         const rows = grid.slice(1, MAX_ROWS + 1).map(r => at.map(i => (i >= 0 && r[i] != null ? r[i].trim() : ''))).filter(r => r.some(c => c !== ''));
         return { rows };
     }

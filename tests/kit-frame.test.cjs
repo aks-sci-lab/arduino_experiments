@@ -39,8 +39,8 @@ test('약속 점검: 단계 일곱 개 · 이름표 모양 · 겹친 이름표 �
     assert.equal(bad.length, 5);
     assert.match(bad[0], /이름표\(data-key\)가 없거나/);
     assert.match(bad[1], /"Look"/, '대문자는 이름표로 못 씀');
-    assert.match(bad[2], /겹쳐요: "a" \(purpose · data\)/);
-    assert.match(bad[3], /모르는 블록 종류예요: "what"/);
+    assert.match(bad[2], /겹침: "a" \(purpose · data\)/);
+    assert.match(bad[3], /모르는 블록 종류임: "what"/);
     assert.equal(bad[4], '단계 밖: <p>');
     assert.ok(C.KEY_RE.test('concept-1') && !C.KEY_RE.test('1a') && !C.KEY_RE.test('a_b') && !C.KEY_RE.test('a'.repeat(41)));
 });
@@ -73,8 +73,8 @@ test('순서 바꾸기: 목록에 적힌 것 먼저, 안 적힌 것은 원래 �
     assert.deepEqual(r.order.data, ['runs', 'timer']);
     assert.deepEqual(r.steps.data.top, ['runs', 'timer'], '오른쪽 칸 블록이 없으면 순서대로 한 줄');
     assert.equal(r.problems.length, 2);
-    assert.match(r.problems[0], /\[purpose\] 다른 단계\(data\)의 블록은 옮길 수 없어요: "timer"/);
-    assert.match(r.problems[1], /\[purpose\] 순서에 적힌 블록이 없어요: "ghost"/);
+    assert.match(r.problems[0], /\[purpose\] 다른 단계\(data\)의 블록은 옮길 수 없음: "timer"/);
+    assert.match(r.problems[1], /\[purpose\] 순서에 적힌 블록이 없음: "ghost"/);
     // 순서를 바꿔도 이름표는 그대로라 저장 모양이 달라지지 않음
     assert.deepEqual(Object.keys(r.order).sort(), SEVEN.slice().sort());
 });
@@ -86,7 +86,7 @@ test('숨기기: 꼭 있는 블록(종류가 must 이거나 data-must)은 숨기
     assert.deepEqual(r.steps.purpose, { split: false, top: [], main: [], side: [], bottom: [], off: ['look'] });
     assert.deepEqual(r.steps.materials.top, ['safety']);
     assert.deepEqual(r.steps.data, { split: false, top: ['timer', 'runs'], main: [], side: [], bottom: [], off: ['graph'] }, '오른쪽 칸 블록을 숨기면 한 줄로 돌아감');
-    assert.deepEqual(r.problems, ['꼭 있는 블록은 숨길 수 없어요: "safety"', '꼭 있는 블록은 숨길 수 없어요: "timer"', '숨길 블록이 없어요: "ghost"']);
+    assert.deepEqual(r.problems, ['꼭 있는 블록은 숨길 수 없음: "safety"', '꼭 있는 블록은 숨길 수 없음: "timer"', '숨길 블록이 없음: "ghost"']);
     assert.equal(C.kindOf(B('x', 'text', 'data', { must: true }), T), 'must');
     assert.equal(C.kindOf(B('x', 'chart', 'data'), T), 'extra');
     assert.equal(C.kindOf(B('x', 'nothing', 'data'), T), 'optional');
@@ -133,10 +133,10 @@ test('이웃 단계 합치기: 한 화면에는 두 단계까지 · 첫 단계 �
     ]);
     assert.deepEqual(r.pairs, [{ a: 'purpose', b: 'theory' }, { a: 'data', b: 'result' }]);
     assert.equal(r.problems.length, 4);
-    assert.match(r.problems[0], /\[purpose\] 첫 단계는 합칠 앞 단계가 없어요/);
-    assert.match(r.problems[1], /\[materials\] 앞 단계\(theory\)가 이미 다른 단계와 합쳐져 있어요/);
-    assert.match(r.problems[2], /data-join-side 는 left 나 right 예요: "a"/);
-    assert.match(r.problems[3], /\[conclusion\] 합치지 않는 단계의 블록에 data-join-side 가 있어요: "b"/);
+    assert.match(r.problems[0], /\[purpose\] 첫 단계는 합칠 앞 단계가 없음/);
+    assert.match(r.problems[1], /\[materials\] 앞 단계\(theory\)가 이미 다른 단계와 합쳐져 있음/);
+    assert.match(r.problems[2], /data-join-side 는 left 나 right 임: "a"/);
+    assert.match(r.problems[3], /\[conclusion\] 합치지 않는 단계의 블록에 data-join-side 가 있음: "b"/);
     // 단계를 설계도에서 읽는 곳도 같은 규칙
     const own = [{ key: 'ready', no: 1, name: '준비' }, { key: 'measure', no: 2, name: '측정' }, { key: 'wrap', no: 3, name: '정리' }];
     assert.deepEqual(C.joinPlan(own, ['measure'], []).pairs, [{ a: 'ready', b: 'measure' }]);

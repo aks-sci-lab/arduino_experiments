@@ -104,7 +104,7 @@ html.big-view .ct-bigqr { zoom: calc(1 / 1.35); }
 .ct-board td:first-child, .ct-board th:first-child { text-align: left; }
 .ct-board .ok { color: var(--c-ok-text); font-weight: 700; }
 .ct-board-wrap { overflow-x: auto; }
-.ct-boardbig { position: fixed; inset: 0; z-index: 1000; background: var(--c-card); padding: var(--sp-4); overflow: auto; }
+.ct-boardbig { position: fixed; inset: 0; z-index: 1150; background: var(--c-card); padding: var(--sp-4); overflow: auto; }
 .ct-boardbig .ct-board { font-size: clamp(1.2rem, 3.4vh, 8rem); }
 .ct-boardbig h2 { font-size: clamp(1.4rem, 4.6vh, 10rem); margin: 0; }
 .ct-boardbig button { min-height: var(--tap); padding: var(--sp-2) var(--sp-5); border: 0; border-radius: var(--r-ctl); background: var(--c-primary); color: #fff; font-size: max(1rem, 2vh); }
@@ -485,7 +485,7 @@ button.ct-rp-cell { cursor: pointer; }
 
 /* 발표 보기 짧은 알림 (2026-11-27: '마지막 장이에요'·'첫 장이에요' — 학생 화면을 단독으로 띄우지 않으므로 끝에서는 알림만) */
 .ct-pframe { position: relative; }
-.ct-pframe > .ct-ptoast { position: absolute; left: 50%; bottom: 1.2em; transform: translateX(-50%); z-index: 5; padding: .5em 1.1em; border-radius: 999px; background: rgba(0, 0, 0, .78); color: #fff; font-weight: 700; font-size: 1.1rem; pointer-events: none; white-space: nowrap; }
+.ct-pframe > .ct-ptoast { position: absolute; left: 50%; top: .4em; transform: translateX(-50%); z-index: 5; padding: .5em 1.1em; border-radius: 999px; background: rgba(0, 0, 0, .78); color: #fff; font-weight: 700; font-size: 1.1rem; pointer-events: none; white-space: nowrap; }
 .ct-pframe > .ct-ptoast[hidden] { display: none; }
 .ct-pframe > .ct-ptoast.has-act { pointer-events: auto; display: flex; align-items: center; gap: .8em; padding-right: .4em; }
 .ct-pframe > .ct-ptoast.has-act[hidden] { display: none; }
@@ -617,3 +617,9 @@ html.ct-sheet-on { overflow: hidden; }
 html.ct-visiting { overflow: hidden; }
 .ct-visit-miss { margin: .6em 0 0; padding: .35em .7em; border-left: .3em solid var(--c-warn-text); border-radius: .3em; background: var(--c-warn-bg); color: var(--c-warn-text); font-size: .72em; line-height: 1.45; text-align: left; }
 .ct-visit-open { display: block; margin: .6em auto 0; min-height: 2.4em; padding: .3em 1.2em; border: 0; border-radius: .5em; background: var(--c-success); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* 좁은 폰: 수업 목록 한 줄에서 상태 글을 아래 줄로 (수업 이름이 한 글자씩 꺾이지 않게) */
+@media (max-width: 599px) {
+    .ct-wrap button.ct-cls-main { grid-template-columns: auto minmax(0, 1fr); }
+    .ct-cls-st { grid-column: 1 / -1; text-align: left; }
+}

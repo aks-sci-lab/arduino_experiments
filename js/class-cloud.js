@@ -196,16 +196,16 @@
     function checkCustom(id, fetchImpl) {
         var f = fetchImpl || (typeof fetch === 'function' ? fetch : null);
         if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(id || ''))) return Promise.resolve({ state: 'hidden' });
-        if (!f) return Promise.resolve({ state: 'unknown', error: '이 브라우저는 확인할 수 없어요.' });
+        if (!f) return Promise.resolve({ state: 'unknown', error: '이 브라우저는 확인할 수 없음.' });
         return f(FIRESTORE_DOC + encodeURIComponent(id) + '?key=' + FIREBASE_KEY, { method: 'GET' }).then(function (res) {
             if (res.status === 403 || res.status === 404) return { state: 'hidden' };
-            if (!res.ok) return { state: 'unknown', error: '확인하지 못했어요 (' + res.status + ').' };
+            if (!res.ok) return { state: 'unknown', error: '확인하지 못함 (' + res.status + ').' };
             return res.json().then(function (j) {
                 var fl = (j && j.fields) || {};
                 if (!(fl.published && fl.published.booleanValue === true)) return { state: 'hidden' };
                 return { state: 'public', title: fl.title && fl.title.stringValue || '' };
             });
-        }, function (e) { return { state: 'unknown', error: '확인하지 못했어요 (' + (e && e.message || e) + ').' }; });
+        }, function (e) { return { state: 'unknown', error: '확인하지 못함 (' + (e && e.message || e) + ').' }; });
     }
     // 교사 화면: 조 하나의 제출 요약 한 줄 (실험마다 단위가 달라 이름은 실험이 정한 summary 이름 그대로)
     function submissionText(exp, sub) {
@@ -249,10 +249,10 @@
     // ---------- 요청 (fetchImpl 은 시험에서 가짜로 바꿈) ----------
     // 요청은 모두 사이트 저장소(Firestore, js/lab-store.js, 'lab:공간' 주소)로 — js/pendulum-cloud.js 가 불러 줌 (2026-11-20 Apps Script 길 지움)
     function request(url, init, fetchImpl, ms) {
-        if (!/^lab:/.test(String(url || ''))) return Promise.resolve({ ok: false, error: '예전 선생님 시트(Apps Script) 주소는 이제 쓰지 않아요. 선생님께 새 QR 을 받으세요.', legacy: true });
+        if (!/^lab:/.test(String(url || ''))) return Promise.resolve({ ok: false, error: '예전 선생님 시트(Apps Script) 주소는 이제 쓰지 않음. 선생님께 새 QR 을 받기.', legacy: true });
         var PC = typeof self !== 'undefined' && self.PendulumCloud;
         if (PC && PC.labRequest) return PC.labRequest(url, init, ms);
-        try { return require('./pendulum-cloud.js').labRequest(url, init, ms); } catch (e) { return Promise.resolve({ ok: false, error: '저장소 도구가 없습니다.' }); }
+        try { return require('./pendulum-cloud.js').labRequest(url, init, ms); } catch (e) { return Promise.resolve({ ok: false, error: '저장소 도구가 없음.' }); }
     }
     function getQ(url, params, fetchImpl) {
         if (!url) return request('', null, fetchImpl);

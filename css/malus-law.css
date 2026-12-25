@@ -119,16 +119,16 @@ body.malus-phone .phone-solo { display: none !important; }
 html body.malus-phone .card.hide-on-laptop { display: block !important; }
 body.malus-phone .show-on-laptop { display: none !important; }
 /* 🎬 설명 화면 답 가리기: 가린 자리에 '언제 열리는지' (공통 문구는 css/class-share.css, 단계는 data-lesson-stage, 가설연역이면 그 이름 — 양자점과 같은 방식) */
-[data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 1. 목적 설명 뒤에 열려요'; }
-[data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 2. 이론 설명 뒤에 열려요'; }
-[data-lesson-answer][data-lesson-stage="procedure"].cs-ans-hide::after { content: '🔒 4. 과정 설명 뒤에 열려요'; }
-[data-lesson-answer][data-lesson-stage="result"].cs-ans-hide::after { content: '🔒 6. 결과 설명 뒤에 열려요'; }
-[data-lesson-answer][data-lesson-stage="conclusion"].cs-ans-hide::after { content: '🔒 7. 결론 설명 뒤에 열려요'; }
-html.flow-hd [data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 ① 문제 인식 설명 뒤에 열려요'; }
-html.flow-hd [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 ② 가설 설정 설명 뒤에 열려요'; }
-html.flow-hd [data-lesson-answer][data-lesson-stage="procedure"].cs-ans-hide::after { content: '🔒 ③ 탐구 설계 설명 뒤에 열려요'; }
-html.flow-hd [data-lesson-answer][data-lesson-stage="result"].cs-ans-hide::after { content: '🔒 ⑤ 자료 해석 설명 뒤에 열려요'; }
-html.flow-hd [data-lesson-answer][data-lesson-stage="conclusion"].cs-ans-hide::after { content: '🔒 ⑥ 결론 도출 설명 뒤에 열려요'; }
+[data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 1. 목적 설명 뒤에 열림'; }
+[data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 2. 이론 설명 뒤에 열림'; }
+[data-lesson-answer][data-lesson-stage="procedure"].cs-ans-hide::after { content: '🔒 4. 과정 설명 뒤에 열림'; }
+[data-lesson-answer][data-lesson-stage="result"].cs-ans-hide::after { content: '🔒 6. 결과 설명 뒤에 열림'; }
+[data-lesson-answer][data-lesson-stage="conclusion"].cs-ans-hide::after { content: '🔒 7. 결론 설명 뒤에 열림'; }
+html.flow-hd [data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 ① 문제 인식 설명 뒤에 열림'; }
+html.flow-hd [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 ② 가설 설정 설명 뒤에 열림'; }
+html.flow-hd [data-lesson-answer][data-lesson-stage="procedure"].cs-ans-hide::after { content: '🔒 ③ 탐구 설계 설명 뒤에 열림'; }
+html.flow-hd [data-lesson-answer][data-lesson-stage="result"].cs-ans-hide::after { content: '🔒 ⑤ 자료 해석 설명 뒤에 열림'; }
+html.flow-hd [data-lesson-answer][data-lesson-stage="conclusion"].cs-ans-hide::after { content: '🔒 ⑥ 결론 도출 설명 뒤에 열림'; }
 
 /* 태블릿은 이 기기 카메라로 직접 재므로 수업 띠·조 공유 칸의 '📱 폰으로 측정하기' 를 숨김
    (가상 수업: 태블릿 조가 이 단추를 보고 폰이 더 있어야 하는지 헷갈림). 노트북에서는 그대로 */

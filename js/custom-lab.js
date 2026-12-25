@@ -56,14 +56,14 @@
     function safeFileName(s) { return (s || '실험').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40); }
     function errorText(e) {
         const code = e && e.code ? String(e.code) : '';
-        if (code.includes('permission-denied')) return '권한이 없습니다. (선생님 계정으로 로그인했는지, Firestore 보안 규칙이 배포되었는지 확인하세요)';
-        if (code.includes('unavailable') || /offline/i.test(e && e.message || '')) return '인터넷에 연결할 수 없습니다.';
+        if (code.includes('permission-denied')) return '권한이 없음. (선생님 계정으로 로그인했는지, Firestore 보안 규칙이 배포되었는지 확인하기)';
+        if (code.includes('unavailable') || /offline/i.test(e && e.message || '')) return '인터넷에 연결할 수 없음.';
         return (e && e.message) || String(e);
     }
 
     // ---------- 로그인 ----------
     function signIn() {
-        if (!auth) { alert('로그인 기능을 불러오지 못했습니다. 인터넷 연결을 확인하세요.'); return; }
+        if (!auth) { alert('로그인 기능을 불러오지 못함. 인터넷 연결을 확인하기.'); return; }
         auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => alert('로그인 실패: ' + err.message));
     }
     async function checkIsTeacher(u) {
@@ -87,7 +87,7 @@
     function start() {
         $('btnSignIn').addEventListener('click', signIn);
         if (mode === 'none') {
-            showMessage('실험이 지정되지 않았습니다. 메인 페이지의 실험 목록에서 실험을 고르세요.');
+            showMessage('실험이 지정되지 않음. 메인 페이지의 실험 목록에서 실험을 고르기.');
             $('userInfo').textContent = '';
             return;
         }
@@ -101,8 +101,8 @@
         }
         if (!auth) {
             updateUserBar();
-            if (mode === 'view') loadViewOffline('실험 설정을 새로 받지 못해 이 기기에 저장된 설정으로 엽니다. (인터넷 연결을 확인하세요)');
-            else showMessage('인터넷에 연결할 수 없어 화면을 불러오지 못했습니다. 연결을 확인하고 새로고침하세요.', 'error');
+            if (mode === 'view') loadViewOffline('실험 설정을 새로 받지 못해 이 기기에 저장된 설정으로 엶. (인터넷 연결을 확인하기)');
+            else showMessage('인터넷에 연결할 수 없어 화면을 불러오지 못함. 연결을 확인하고 새로고침하기.', 'error');
             return;
         }
         auth.onAuthStateChanged(async u => {
@@ -144,14 +144,14 @@
     }
     function loadViewOffline(note) {
         const cached = readCachedDef();
-        if (!cached) { showMessage('인터넷에 연결할 수 없어 실험을 불러오지 못했습니다. 연결을 확인하고 새로고침하세요.', 'error'); return; }
+        if (!cached) { showMessage('인터넷에 연결할 수 없어 실험을 불러오지 못함. 연결을 확인하고 새로고침하기.', 'error'); return; }
         showMessage(note);
         openView(cached);
     }
     async function loadView() {
         try {
             const doc = await db.collection('customExperiments').doc(expId).get();
-            if (!doc.exists) { showMessage('이 실험을 찾을 수 없습니다. 삭제되었거나 주소가 잘못되었습니다.', 'error'); return; }
+            if (!doc.exists) { showMessage('이 실험을 찾을 수 없음. 삭제되었거나 주소가 잘못됨.', 'error'); return; }
             const def = M.normalizeDefinition(doc.data());
             try { localStorage.setItem(defKey(), JSON.stringify(def)); } catch (e) { /* 설정 캐시는 없어도 됨 */ }
             showMessage('');
@@ -161,10 +161,10 @@
             if (code.includes('permission-denied')) {
                 viewNeedsLogin = !user;
                 showMessage(user
-                    ? '이 실험은 아직 공개되지 않았거나 없는 실험입니다.'
-                    : '이 실험은 아직 공개되지 않았거나 없는 실험입니다. 선생님이라면 위의 "구글 로그인"을 누르세요.');
+                    ? '이 실험은 아직 공개되지 않았거나 없는 실험임.'
+                    : '이 실험은 아직 공개되지 않았거나 없는 실험임. 선생님이라면 위의 "구글 로그인"을 누르기.');
             } else {
-                loadViewOffline('실험 설정을 새로 받지 못해 이 기기에 저장된 설정으로 엽니다. (' + errorText(e) + ')');
+                loadViewOffline('실험 설정을 새로 받지 못해 이 기기에 저장된 설정으로 엶. (' + errorText(e) + ')');
             }
         }
     }
@@ -225,7 +225,7 @@
             }));
             $('saveStatus').textContent = '';
         } catch (e) {
-            $('saveStatus').textContent = '⚠ 이 기기에 저장하지 못했습니다 (사생활 보호 모드이거나 저장 공간 부족). 새로고침하면 값이 사라지니 CSV 저장을 해 두세요.';
+            $('saveStatus').textContent = '⚠ 이 기기에 저장하지 못함 (사생활 보호 모드이거나 저장 공간 부족). 새로고침하면 값이 사라지니 CSV 저장을 해 두기.';
         }
     }
 
@@ -303,7 +303,7 @@
     function initShare() {
         if (!window.ClassShare || !window.PendulumCloud || !window.ClassCloud) {
             $('shareCard').hidden = true;
-            $('submitStatus').textContent = '⚠ 조 공유 기능을 불러오지 못했습니다. CSV 저장·인쇄로 내세요.';
+            $('submitStatus').textContent = '⚠ 조 공유 기능을 불러오지 못함. CSV 저장·인쇄로 내기.';
             $('btnSubmit').disabled = true;
             return null;
         }
@@ -332,7 +332,7 @@
                         let h = 0;
                         for (const ch of f.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
                         view.ext['csv' + h.toString(36)] = { from: ('파일 ' + f.name).slice(0, 40), rows: r.rows, series: null, answers: view.def.questions.map(() => '') };
-                        msgs.push('✅ ' + escHtml(f.name) + ': ' + r.rows.length + '행을 불러왔습니다.');
+                        msgs.push('✅ ' + escHtml(f.name) + ': ' + r.rows.length + '행을 불러옴.');
                     }
                     saveNow(); renderIncoming(); refreshGraph();
                     return { html: msgs.join('<br>'), error: msgs.some(m => m.startsWith('⚠')) };
@@ -407,10 +407,10 @@
             anchor.parentNode.insertBefore(panel, anchor);
             STEP_CARDS[step].forEach(id => panel.appendChild($(id)));
             if (M.STEP_TEXTS.includes(step) && !(view.def.stepTexts[step] || '').trim()) {
-                $(step + 'Text').replaceChildren(el('p', { className: 'step-empty', textContent: '선생님이 이 단계에 따로 적은 내용이 없습니다. 다음 단계로 넘어가세요.' }));
+                $(step + 'Text').replaceChildren(el('p', { className: 'step-empty', textContent: '선생님이 이 단계에 따로 적은 내용이 없음. 다음 단계로 넘어가기.' }));
             }
-            if (step === 'result' && $('graphCard').hidden) panel.appendChild(note('이 실험에는 그래프가 없습니다. 5. 데이터의 표를 보고 7. 결론으로 넘어가세요.'));
-            if (step === 'conclusion' && $('questionCard').hidden) panel.insertBefore(note('측정한 결과로 알게 된 점을 정리한 뒤 제출하세요.'), panel.firstChild);
+            if (step === 'result' && $('graphCard').hidden) panel.appendChild(note('이 실험에는 그래프가 없음. 5. 데이터의 표를 보고 7. 결론으로 넘어가기.'));
+            if (step === 'conclusion' && $('questionCard').hidden) panel.insertBefore(note('측정한 결과로 알게 된 점을 정리한 뒤 제출하기.'), panel.firstChild);
             const nav = el('div', { className: 'step-next no-print' });
             if (i > 0) { const b = el('button', { textContent: '← 이전' }); b.dataset.go = order[i - 1]; nav.appendChild(b); }
             if (i < order.length - 1) { const b = el('button', { className: 'primary', textContent: '다음: ' + STEP_NAMES[order[i + 1]] + ' →' }); b.dataset.go = order[i + 1]; nav.appendChild(b); }
@@ -436,7 +436,7 @@
         $('sensorName').textContent = '— ' + config.label;
         if (sensor.isVernier && !$('vernierCredit')) {
             // 버니어 공개 도구 출처 (BSD 3-Clause, vendor/godirect/LICENSE)
-            $('sensorCharts').before(el('p', { id: 'vernierCredit', className: 'muted credit', textContent: '버니어가 공개한 연결 도구 godirect-js (BSD 3-Clause, © Vernier Software & Technology)로 연결합니다. Vernier·Go Direct 는 버니어의 상표입니다.' }));
+            $('sensorCharts').before(el('p', { id: 'vernierCredit', className: 'muted credit', textContent: '버니어가 공개한 연결 도구 godirect-js (BSD 3-Clause, © Vernier Software & Technology)로 연결함. Vernier·Go Direct 는 버니어의 상표임.' }));
         }
         const readouts = $('sensorReadouts'), charts = $('sensorCharts');
         readouts.textContent = ''; charts.textContent = '';
@@ -463,7 +463,7 @@
                 }));
             }
         });
-        if (typeof Chart === 'undefined') charts.appendChild(el('p', { className: 'muted', textContent: '그래프 도구를 불러오지 못했습니다 (인터넷 연결 확인). 값 표시와 기록·CSV 저장은 그대로 쓸 수 있습니다.' }));
+        if (typeof Chart === 'undefined') charts.appendChild(el('p', { className: 'muted', textContent: '그래프 도구를 불러오지 못함 (인터넷 연결 확인). 값 표시와 기록·CSV 저장은 그대로 쓸 수 있음.' }));
         if (view.readOnly) {
             $('sensorButtons').hidden = true; $('sensorReadouts').hidden = true;
             $('btnRec').hidden = true; $('btnToTable').hidden = true; $('btnSeriesClear').hidden = true;
@@ -480,9 +480,9 @@
             const reason = Conn.unsupportedReason();
             $('btnSensorConnect').disabled = !!reason;
             $('sensorStatus').textContent = reason ? '⚠ ' + reason
-                : sensor.isVernier ? 'Vernier Go Direct 센서의 전원 단추를 눌러 켜고 "센서 연결"을 누르세요.'
-                : sensor.isSciCube ? '사이언스큐브 센서의 전원을 켜고 "센서 연결"을 누른 뒤, 목록에서 SC 로 시작하는 이름을 고르세요.'
-                : '센서 보드의 전원을 켜고 "센서 연결"을 누르세요.';
+                : sensor.isVernier ? 'Vernier Go Direct 센서의 전원 단추를 눌러 켜고 "센서 연결"을 누르기.'
+                : sensor.isSciCube ? '사이언스큐브 센서의 전원을 켜고 "센서 연결"을 누른 뒤, 목록에서 SC 로 시작하는 이름을 고르기.'
+                : '센서 보드의 전원을 켜고 "센서 연결"을 누르기.';
             const pre = {};
             sensor.fields.forEach(f => { if (Number.isInteger(f.ch)) pre[f.key] = f.ch; });
             sensor.conn = Conn.create({
@@ -496,7 +496,7 @@
                     $('btnSensorDisconnect').hidden = !connected;
                     if (!connected) {
                         $('vernierMap').hidden = true;
-                        if (sensor.recording) stopRecording('연결이 끊어져 기록을 멈췄습니다.');
+                        if (sensor.recording) stopRecording('연결이 끊어져 기록을 멈춤.');
                         sensor.latest = null;
                         $('sensorReadouts').querySelectorAll('.v').forEach(v => { v.textContent = '--'; });
                     }
@@ -513,14 +513,14 @@
         const box = $('vernierMap');
         box.textContent = '';
         box.hidden = false;
-        box.appendChild(el('p', { className: 'muted', textContent: '센서가 알려 준 측정 채널 ' + channels.length + '개 — 칸마다 볼 채널을 고르세요.' }));
+        box.appendChild(el('p', { className: 'muted', textContent: '센서가 알려 준 측정 채널 ' + channels.length + '개 — 칸마다 볼 채널을 고르기.' }));
         sensor.fields.forEach(f => {
             const sel = el('select');
             sel.setAttribute('aria-label', f.slotName + '에 쓸 채널');
             channels.forEach(c => sel.appendChild(el('option', { value: String(c.number), textContent: c.name + (c.unit ? ' (' + c.unit + ')' : '') })));
             if (mapping[f.key] !== undefined) sel.value = String(mapping[f.key]);
             sel.addEventListener('change', () => {
-                if (sensor.recording) stopRecording('채널을 바꿔 기록을 멈췄습니다.');
+                if (sensor.recording) stopRecording('채널을 바꿔 기록을 멈춤.');
                 sensor.conn.setMapping({ [f.key]: Number(sel.value) });
             });
             box.appendChild(el('label', { className: 'map-row' }, [el('span', { textContent: f.slotName }), sel]));
@@ -560,8 +560,8 @@
         let info = '';
         if (sensor.recording) info = '기록 중: ' + sensor.series.t.length + '점';
         else if (has) info = '기록한 값: ' + M.seriesSummary(sensor.series, sensor.fields) + (sensor.thinnedNote ? ' ' + sensor.thinnedNote : '');
-        else if (!view.readOnly) info = '연결하면 지금 값이 그래프에 보입니다. "기록 시작"을 누르면 그때부터의 값이 저장되어 제출에 포함됩니다.';
-        else info = '이 제출에는 센서 기록이 없습니다.';
+        else if (!view.readOnly) info = '연결하면 지금 값이 그래프에 보임. "기록 시작"을 누르면 그때부터의 값이 저장되어 제출에 포함됨.';
+        else info = '이 제출에는 센서 기록이 없음.';
         $('sensorInfo').textContent = info;
     }
     function handleSensorSample(sample) {
@@ -579,7 +579,7 @@
             if (!sensor.series.t.length) sensor.recStart = sample.t;
             sensor.series.t.push(Math.round((sample.t - sensor.recStart) * 1000) / 1000);
             sensor.fields.forEach(f => sensor.series.v[f.key].push(sample.values[f.key]));
-            if (sensor.series.t.length >= M.MAX_SERIES) stopRecording('기록할 수 있는 점 수(' + M.MAX_SERIES + '개)를 채워 기록을 멈췄습니다.');
+            if (sensor.series.t.length >= M.MAX_SERIES) stopRecording('기록할 수 있는 점 수(' + M.MAX_SERIES + '개)를 채워 기록을 멈춤.');
         }
         sensorDrawSoon();
     }
@@ -620,14 +620,14 @@
         });
         $('btnRec').addEventListener('click', () => {
             if (sensor.recording) { stopRecording(''); return; }
-            if (sensor.series.t.length && !confirm('앞서 기록한 센서 값을 지우고 새로 기록할까요? (남기려면 먼저 "센서 기록 CSV"로 저장하세요)')) return;
+            if (sensor.series.t.length && !confirm('앞서 기록한 센서 값을 지우고 새로 기록할까? (남기려면 먼저 "센서 기록 CSV"로 저장하기)')) return;
             sensor.series = M.emptySeries(sensor.fields);
             sensor.thinnedNote = '';
             sensor.recording = true;
             drawSensor();
         });
         $('btnSeriesClear').addEventListener('click', () => {
-            if (!confirm('기록한 센서 값을 지울까요?')) return;
+            if (!confirm('기록한 센서 값을 지울까?')) return;
             sensor.series = M.emptySeries(sensor.fields);
             sensor.thinnedNote = '';
             saveNow(); drawSensor();
@@ -642,13 +642,13 @@
             if (!targets.length) return;
             let r = view.rows.findIndex(row => targets.every(x => String(row[x.c]).trim() === ''));
             if (r < 0) {
-                if (view.rows.length >= M.MAX_ROWS) { alert('행은 최대 ' + M.MAX_ROWS + '개까지 넣을 수 있습니다.'); return; }
+                if (view.rows.length >= M.MAX_ROWS) { alert('행은 최대 ' + M.MAX_ROWS + '개까지 넣을 수 있음.'); return; }
                 view.rows.push(emptyRow());
                 r = view.rows.length - 1;
             }
             targets.forEach(x => { view.rows[r][x.c] = M.sensorValueText(sensor.latest.values[x.f.key], x.f.digits); });
             renderTable(); saveSoon(); refreshGraph();
-            $('sensorInfo').textContent = (r + 1) + '행에 지금 값을 넣었습니다: ' + targets.map(x => x.f.name + ' ' + view.rows[r][x.c] + ' ' + x.f.unit).join(', ');
+            $('sensorInfo').textContent = (r + 1) + '행에 지금 값을 넣음: ' + targets.map(x => x.f.name + ' ' + view.rows[r][x.c] + ' ' + x.f.unit).join(', ');
         });
     }
 
@@ -722,16 +722,16 @@
         const { pts, ext, result } = currentFit();
         const all = pts.concat(ext);
         let msg = '';
-        if (view.sel.x === view.sel.y) msg = '가로축과 세로축에 서로 다른 열을 고르세요.';
-        else if (!all.length) msg = '가로축·세로축 열에 숫자를 넣으면 그래프가 그려집니다.';
+        if (view.sel.x === view.sel.y) msg = '가로축과 세로축에 서로 다른 열을 고르기.';
+        else if (!all.length) msg = '가로축·세로축 열에 숫자를 넣으면 그래프가 그려짐.';
         const fitEl = $('fitResult');
         if (view.sel.fit === 'none') fitEl.textContent = '';
         else if (result) fitEl.textContent = '맞춤 결과' + (ext.length ? ' (내 값 + 불러온 값)' : '') + ': ' + M.fitText(result, xc.name, yc.name);
-        else fitEl.textContent = all.length < 2 ? '맞춤을 하려면 점이 2개 이상 필요합니다.' : '가로축 값이 모두 같아 맞춤을 할 수 없습니다.';
+        else fitEl.textContent = all.length < 2 ? '맞춤을 하려면 점이 2개 이상 필요함.' : '가로축 값이 모두 같아 맞춤을 할 수 없음.';
 
         if (typeof Chart === 'undefined') {
             $('chartBox').hidden = true;
-            $('chartMsg').textContent = '그래프 도구를 불러오지 못했습니다 (인터넷 연결 확인). 표와 맞춤 결과는 그대로 쓸 수 있습니다.';
+            $('chartMsg').textContent = '그래프 도구를 불러오지 못함 (인터넷 연결 확인). 표와 맞춤 결과는 그대로 쓸 수 있음.';
             return;
         }
         $('chartMsg').textContent = msg;
@@ -806,17 +806,17 @@
                 line.forEach((val, j) => { if (c0 + j < nCols) view.rows[r][c0 + j] = val; else if (val) cut = true; });
             });
             renderTable(); saveSoon(); refreshGraph();
-            $('saveStatus').textContent = cut ? '⚠ 붙여넣은 표가 커서 일부(표의 열 수, 최대 ' + M.MAX_ROWS + '행을 넘는 부분)는 들어가지 않았습니다.' : '';
+            $('saveStatus').textContent = cut ? '⚠ 붙여넣은 표가 커서 일부(표의 열 수, 최대 ' + M.MAX_ROWS + '행을 넘는 부분)는 들어가지 않음.' : '';
         });
         $('btnAddRow').addEventListener('click', () => {
-            if (view.rows.length >= M.MAX_ROWS) { alert('행은 최대 ' + M.MAX_ROWS + '개까지 넣을 수 있습니다.'); return; }
+            if (view.rows.length >= M.MAX_ROWS) { alert('행은 최대 ' + M.MAX_ROWS + '개까지 넣을 수 있음.'); return; }
             view.rows.push(emptyRow());
             renderTable(); saveSoon(); refreshGraph();
             const inputs = $('dataTable').querySelectorAll('tbody tr:last-child input');
             if (inputs[0]) inputs[0].focus();
         });
         $('btnClear').addEventListener('click', () => {
-            if (!confirm('표의 값을 모두 지울까요? (질문의 답과 학번·이름은 남습니다)')) return;
+            if (!confirm('표의 값을 모두 지울까? (질문의 답과 학번·이름은 남음)')) return;
             view.rows = []; while (view.rows.length < DEFAULT_ROWS) view.rows.push(emptyRow());
             renderTable(); saveSoon(); refreshGraph();
         });
@@ -827,14 +827,14 @@
             const text = tableText();
             try {
                 await navigator.clipboard.writeText(text);
-                $('saveStatus').textContent = '표를 복사했습니다. 스프레드시트에 붙여넣으세요.';
+                $('saveStatus').textContent = '표를 복사함. 스프레드시트에 붙여넣기.';
             } catch (e) {
                 const ta = el('textarea', { value: text });
                 document.body.appendChild(ta); ta.select();
                 let ok = false;
                 try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
                 ta.remove();
-                $('saveStatus').textContent = ok ? '표를 복사했습니다. 스프레드시트에 붙여넣으세요.' : '⚠ 복사하지 못했습니다. CSV 저장을 이용하세요.';
+                $('saveStatus').textContent = ok ? '표를 복사함. 스프레드시트에 붙여넣기.' : '⚠ 복사하지 못함. CSV 저장을 이용하기.';
             }
         });
         ['selX', 'selY', 'selFit'].forEach(id => $(id).addEventListener('change', () => {
@@ -859,14 +859,14 @@
     async function submit() {
         const status = $('submitStatus');
         status.className = '';
-        if (!share) { alert('조 공유 기능을 불러오지 못했습니다. CSV 저장·인쇄로 내세요.'); return; }
-        if (sensor.recording) { alert('센서 기록을 먼저 멈추세요.'); return; }
+        if (!share) { alert('조 공유 기능을 불러오지 못함. CSV 저장·인쇄로 내기.'); return; }
+        if (sensor.recording) { alert('센서 기록을 먼저 멈추기.'); return; }
         if (!M.filledRowCount(view.rows) && !sensor.series.t.length && !view.answers.some(a => (a || '').trim())) {
-            alert(sensor.fields.length ? '표에 측정값을 넣거나 센서 값을 기록한 뒤 보내세요.' : '측정값을 한 행 이상 넣으세요.');
+            alert(sensor.fields.length ? '표에 측정값을 넣거나 센서 값을 기록한 뒤 보내기.' : '측정값을 한 행 이상 넣기.');
             return;
         }
         const emptyAnswers = view.def.questions.filter((_, i) => !(view.answers[i] || '').trim()).length;
-        if (emptyAnswers && !confirm('답을 쓰지 않은 질문이 ' + emptyAnswers + '개 있습니다. 그래도 보낼까요? (나중에 다시 보내면 고쳐 씁니다)')) return;
+        if (emptyAnswers && !confirm('답을 쓰지 않은 질문이 ' + emptyAnswers + '개 있음. 그래도 보낼까? (나중에 다시 보내면 고쳐 씀)')) return;
         if (!share.group()) {
             const card = document.getElementById('cs-share');
             if (card) card.open = true;
@@ -882,14 +882,14 @@
     // 제출 내용 보기
     // =====================================================================
     async function loadRecord() {
-        if (!user) { showMessage('제출 내용을 보려면 위의 "구글 로그인"을 누르세요.'); return; }
+        if (!user) { showMessage('제출 내용을 보려면 위의 "구글 로그인"을 누르기.'); return; }
         try {
             const doc = await db.collection('experiments').doc(recordId).get();
-            if (!doc.exists) { showMessage('제출 기록을 찾을 수 없습니다.', 'error'); return; }
+            if (!doc.exists) { showMessage('제출 기록을 찾을 수 없음.', 'error'); return; }
             const data = doc.data();
             let payload = null;
             try { payload = JSON.parse(data.customJson); } catch (e) { payload = null; }
-            if (!payload || !payload.def) { showMessage('이 기록에는 볼 수 있는 실험 내용이 없습니다.', 'error'); return; }
+            if (!payload || !payload.def) { showMessage('이 기록에는 볼 수 있는 실험 내용이 없음.', 'error'); return; }
             const def = M.normalizeDefinition(Object.assign({}, payload.def, { published: true }));
             view.readOnly = true;
             view.rows = (Array.isArray(payload.rows) ? payload.rows : []).map(r => def.columns.map((_, i) => (Array.isArray(r) && r[i] != null ? String(r[i]) : '')));
@@ -907,12 +907,12 @@
             sensor.thinnedNote = payload.seriesThinned ? '(기록한 ' + payload.seriesThinned + '점을 고르게 줄여 제출함)' : '';
             const when = data.timestamp && data.timestamp.toDate ? data.timestamp.toDate().toLocaleString('ko-KR') : '';
             const info = $('recordInfo');
-            info.textContent = '📄 제출 내용 보기 — ' + (data.userEmail || '') + (when ? ' · ' + when : '') + ' (고칠 수 없습니다)';
+            info.textContent = '📄 제출 내용 보기 — ' + (data.userEmail || '') + (when ? ' · ' + when : '') + ' (고칠 수 없음)';
             info.hidden = false;
             showMessage('');
             openView(def);
         } catch (e) {
-            showMessage('제출 기록을 불러오지 못했습니다: ' + errorText(e), 'error');
+            showMessage('제출 기록을 불러오지 못함: ' + errorText(e), 'error');
         }
     }
 
@@ -942,14 +942,14 @@
             box.appendChild(el('label', {}, [cb, ' ' + f[1] + ' (' + f[2] + ')']));
         });
         if (M.SENSORS[mode].vendor === 'sciencecube') {
-            $('edSensorHelp').textContent = '사이언스큐브 무선 센서는 센서 하나에 값 하나입니다. 학생이 "센서 연결"을 누르고 SC 로 시작하는 이름을 고르면, 센서에게 모델을 물어 다른 종류의 센서이면 알려 줍니다. 표에 같은 이름의 열을 두면 "지금 값을 표에 넣기"를 쓸 수 있습니다. PC·크롬북·안드로이드의 크롬·엣지에서만 됩니다 (아이패드 사파리 안 됨).';
+            $('edSensorHelp').textContent = '사이언스큐브 무선 센서는 센서 하나에 값 하나임. 학생이 "센서 연결"을 누르고 SC 로 시작하는 이름을 고르면, 센서에게 모델을 물어 다른 종류의 센서이면 알려 줌. 표에 같은 이름의 열을 두면 "지금 값을 표에 넣기"를 쓸 수 있음. PC·크롬북·안드로이드의 크롬·엣지에서만 됨 (아이패드 사파리 안 됨).';
             return;
         }
         if (M.SENSORS[mode].vendor === 'vernier') {
-            $('edSensorHelp').textContent = '버니어 센서는 종류마다 채널(힘·온도·전압 등)이 달라, 여기서는 볼 칸 수만 고릅니다. 학생이 센서를 연결하면 센서가 알려 준 채널 목록에서 칸마다 채널을 고르고, 칸 이름은 그 채널 이름으로 바뀝니다. 표의 열 이름을 "채널 1" 그대로 두거나 센서가 쓰는 이름(예: Force)으로 바꾸면 "지금 값을 표에 넣기"를 쓸 수 있습니다. PC·안드로이드의 크롬·엣지에서만 됩니다 (아이폰 안 됨).';
+            $('edSensorHelp').textContent = '버니어 센서는 종류마다 채널(힘·온도·전압 등)이 달라, 여기서는 볼 칸 수만 고름. 학생이 센서를 연결하면 센서가 알려 준 채널 목록에서 칸마다 채널을 고르고, 칸 이름은 그 채널 이름으로 바뀜. 표의 열 이름을 "채널 1" 그대로 두거나 센서가 쓰는 이름(예: Force)으로 바꾸면 "지금 값을 표에 넣기"를 쓸 수 있음. PC·안드로이드의 크롬·엣지에서만 됨 (아이폰 안 됨).';
             return;
         }
-        $('edSensorHelp').textContent = '값을 고르면 같은 이름의 열이 표에 생깁니다. 학생은 "지금 값을 표에 넣기"로 센서 값을 그 열에 넣고, 나머지 열(예: 거리)은 직접 적습니다. 필요 없으면 그 열을 지워도 됩니다. 센서 연결은 PC·안드로이드의 크롬·엣지에서만 됩니다.';
+        $('edSensorHelp').textContent = '값을 고르면 같은 이름의 열이 표에 생김. 학생은 "지금 값을 표에 넣기"로 센서 값을 그 열에 넣고, 나머지 열(예: 거리)은 직접 적음. 필요 없으면 그 열을 지워도 됨. 센서 연결은 PC·안드로이드의 크롬·엣지에서만 됨.';
     }
 
     function renderEdColumns() {
@@ -1078,11 +1078,11 @@
             if (!file) return;
             try {
                 const obj = JSON.parse(await file.text());
-                if (!obj || !Array.isArray(obj.columns)) throw new Error('실험 설정 파일이 아닙니다.');
+                if (!obj || !Array.isArray(obj.columns)) throw new Error('실험 설정 파일이 아님.');
                 fillEditor(M.normalizeDefinition(obj));
-                setEdStatus('설정 파일을 불러왔습니다. 확인한 뒤 "저장"을 눌러야 반영됩니다.', 'ok');
+                setEdStatus('설정 파일을 불러옴. 확인한 뒤 "저장"을 눌러야 반영됨.', 'ok');
             } catch (err) {
-                setEdStatus('설정 파일을 읽지 못했습니다: ' + err.message, 'error');
+                setEdStatus('설정 파일을 읽지 못함: ' + err.message, 'error');
             }
         });
     }
@@ -1094,8 +1094,8 @@
     }
 
     async function loadEdit() {
-        if (!user) { showMessage('실험을 만들거나 고치려면 선생님 계정으로 로그인하세요. 위의 "구글 로그인"을 누르세요.'); return; }
-        if (!isTeacher) { showMessage('선생님 계정만 실험을 만들거나 고칠 수 있습니다.', 'error'); return; }
+        if (!user) { showMessage('실험을 만들거나 고치려면 선생님 계정으로 로그인하기. 위의 "구글 로그인"을 누르기.'); return; }
+        if (!isTeacher) { showMessage('선생님 계정만 실험을 만들거나 고칠 수 있음.', 'error'); return; }
         bindEditor();
         if (editId === 'new') {
             fillEditor(M.normalizeDefinition({
@@ -1104,13 +1104,13 @@
         } else {
             try {
                 const doc = await db.collection('customExperiments').doc(editId).get();
-                if (!doc.exists) { showMessage('고칠 실험을 찾을 수 없습니다. 이미 삭제되었을 수 있습니다.', 'error'); return; }
+                if (!doc.exists) { showMessage('고칠 실험을 찾을 수 없음. 이미 삭제되었을 수 있음.', 'error'); return; }
                 ed.existing = doc.data();
                 fillEditor(M.normalizeDefinition(ed.existing));
                 $('editTitle').textContent = '실험 고치기';
                 $('btnDelete').hidden = false;
             } catch (e) {
-                showMessage('실험을 불러오지 못했습니다: ' + errorText(e), 'error');
+                showMessage('실험을 불러오지 못함: ' + errorText(e), 'error');
                 return;
             }
         }
@@ -1147,7 +1147,7 @@
                 $('btnDelete').hidden = false;
             }
             setEdStatus(
-                '✅ 저장했습니다. ' + (check.definition.published ? '메인 페이지 실험 목록에 보입니다.' : '아직 학생에게는 보이지 않습니다 (공개 꺼짐).'),
+                '✅ 저장함. ' + (check.definition.published ? '메인 페이지 실험 목록에 보임.' : '아직 학생에게는 보이지 않음 (공개 꺼짐).'),
                 'ok',
                 [{ href: 'custom-lab.html?id=' + encodeURIComponent(editId), text: '학생 화면 보기' }, { href: '../index.html', text: '메인 페이지로' }]
             );
@@ -1159,7 +1159,7 @@
     }
     async function deleteDefinition() {
         if (editId === 'new') return;
-        if (!confirm('이 실험을 삭제할까요?\n메인 페이지 목록에서 사라지고 되돌릴 수 없습니다. (학생이 이미 제출한 기록은 남습니다)\n지우기 전에 "설정 파일로 저장"을 해 두면 나중에 다시 만들 수 있습니다.')) return;
+        if (!confirm('이 실험을 삭제할까?\n메인 페이지 목록에서 사라지고 되돌릴 수 없음. (학생이 이미 제출한 기록은 남음)\n지우기 전에 "설정 파일로 저장"을 해 두면 나중에 다시 만들 수 있음.')) return;
         try {
             await db.collection('customExperiments').doc(editId).delete();
             location.href = '../index.html';

@@ -88,7 +88,7 @@ for (const board of [false, true]) test((board ? '로그인 없이 연결한 전
 
 // 실험 등록의 visits 가 바뀌기 전에 만든 연수 수업(2026-12-24 전: 가족 필름통 로켓 + 플랑크)으로 진행하면
 //  '발포 비타민 로켓 수업 체험' 장이 여는 수업이 그 수업 문서에 없음 → 말없이 넘어가지 않고 그 장에 알림, ▶ 는 다음 장으로
-test('예전에 만든 연수 수업: 체험 장에 \'함께 만들어지지 않았어요\' 알림 (2026-12-24)', { skip: !chromium && 'playwright 없음', timeout: 90000 }, async () => {
+test('예전에 만든 연수 수업: 체험 장에 \'함께 만들어지지 않음\' 알림 (2026-12-24)', { skip: !chromium && 'playwright 없음', timeout: 90000 }, async () => {
     const app = loadLabStore(), browser = await chromium.launch(), errors = [];
     const teacher = { uid: 'teacher-1', google: true, teacher: true };
     try {
@@ -118,7 +118,7 @@ test('예전에 만든 연수 수업: 체험 장에 \'함께 만들어지지 않
         const title = async re => p.waitForFunction(s => new RegExp(s).test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), re, { timeout: 20000 });
         await title('발포 비타민 로켓 수업 체험');
         await p.waitForSelector('#pSlides .ct-visit-miss');
-        assert.match(await p.textContent('#pSlides .ct-visit-miss'), /발포 비타민 로켓.*함께 만들어지지 않았어요.*새로 만들면/);
+        assert.match(await p.textContent('#pSlides .ct-visit-miss'), /발포 비타민 로켓.*함께 만들어지지 않음.*새로 만들면/);
         assert.equal(await p.locator('.ct-visit-open').count(), 0, '여는 단추는 없음');
         assert.doesNotMatch(await p.getAttribute('#btnPNext', 'title'), /교사 화면 열기/);
         // 알림이 들어가도 장이 넘치지 않고 아래 줄과 겹치지 않음

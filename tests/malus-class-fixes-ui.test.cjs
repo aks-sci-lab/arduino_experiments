@@ -86,7 +86,7 @@ test('말루스 가상 수업 고침: 포화 ⚠ · 태블릿 폰 단추 숨김 
         assert.equal(await B.page.isVisible('#norm-gate'), true, '학습 모드는 생각해 보기부터');
         {
             await B.page.click('#btn-norm-open');
-            assert.match(await B.page.textContent('#norm-gate-msg'), /모르겠어요/);
+            assert.match(await B.page.textContent('#norm-gate-msg'), /모르겠음/);
             await B.page.fill('#norm-answer', '모르겠음');
             await B.page.click('#btn-norm-open');
             await B.page.waitForSelector('#norm-body:not([hidden])');
@@ -95,7 +95,7 @@ test('말루스 가상 수업 고침: 포화 ⚠ · 태블릿 폰 단추 숨김 
         await B.page.click('nav.steps button[data-step="conclusion"]');
         await openTabOf(B.page, '#btn-send2');
         await B.page.click('#btn-send2');
-        await B.page.waitForFunction(() => /보냈|✅/.test(document.querySelector('#send2-status').textContent), null, { timeout: 15000 });
+        await B.page.waitForFunction(() => /보냄|✅/.test(document.querySelector('#send2-status').textContent), null, { timeout: 15000 });
 
         // 같은 조 노트북: 직접 잰 값 없이 받은 값만 → 오류 대신 '이미 선생님께 갔어요'
         const L = await newPage(browser, app);
@@ -107,8 +107,8 @@ test('말루스 가상 수업 고침: 포화 ⚠ · 태블릿 폰 단추 숨김 
         await openTabOf(L.page, '#btn-send2');
         await L.page.click('#btn-send2');
         const msg = await L.page.textContent('#send2-status');
-        assert.match(msg, /이미 선생님께 갔어요/);
-        assert.doesNotMatch(msg, /보낼 측정값이 없습니다/);
+        assert.match(msg, /이미 선생님께 감/);
+        assert.doesNotMatch(msg, /보낼 측정값이 없음/);
         assert.deepEqual(B.errors, []); assert.deepEqual(L.errors, []);
     } finally {
         await browser.close();

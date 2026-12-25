@@ -37,7 +37,7 @@ const setup = (page, o) => page.evaluate(o => {
     const show = () => window.__list.set(window.__runs);
     window.__add = (temp, t) => { window.__runs = window.__runs.concat([mk(Date.now() + Math.random(), temp, t)]); show(); };
     const opt = {
-        empty: '아직 저장한 회차가 없어요. 위에서 시간을 재면 여기에 쌓여요.',
+        empty: '아직 저장한 회차가 없음. 위에서 시간을 재면 여기에 쌓임.',
         card: r => ({ sub: r.temp + ' °C', value: r.t.toFixed(2), unit: 's', flag: r.mine ? '' : '다른 기기' }),
         detail: r => [['물의 온도 (조작 변인)', r.temp + ' °C'], ['발사까지 걸린 시간 (종속 변인)', r.t.toFixed(2) + ' s'], ['물의 양', '10 mL'], ['발포 비타민', '½알 · 통째로']],
         canDelete: r => r.mine,
@@ -50,7 +50,7 @@ const setup = (page, o) => page.evaluate(o => {
         columns: [{ label: 'no', get: (r, i) => i + 1 }, { label: 'temp_C', key: 'temp' }, { label: 't_s', key: 't' }],
         onImport: (t, name) => {
             window.__calls.push('import ' + name + ' ' + t.head.join('|'));
-            if (t.head.indexOf('t_s') < 0) return '이 실험의 CSV 파일이 아니에요';
+            if (t.head.indexOf('t_s') < 0) return '이 실험의 CSV 파일이 아님';
             const add = t.items.filter(x => x.t_s !== '' && isFinite(Number(x.t_s))).map((x, k) => mk('c' + k, Number(x.temp_C), Number(x.t_s)));
             window.__runs = window.__runs.concat(add); show();
             return add.length;
@@ -100,7 +100,7 @@ const openMore = async page => { await page.locator('.kit-runs-more').click(); a
 // 모두 지우기: 더 보기에서 고르면 한 번 묻는다(빨간 확인, 처음 초점은 '그만두기'). 물음의 제목과 초점이 있는 단추를 돌려줌
 const askClear = async page => {
     await page.locator('.kit-item', { hasText: '회차 모두 지우기' }).click();
-    await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return !!t && /모두 지울까요/.test(t.textContent); });
+    await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return !!t && /모두 지울까/.test(t.textContent); });
     await K.still(page);
     return page.evaluate(() => { const l = document.querySelector('.kit-layer:not(.closing)'); return [l.querySelector('.kit-title').textContent, document.activeElement.textContent, !!l.querySelector('.kit-btn.danger')]; });
 };
@@ -144,7 +144,7 @@ for (const dev of Object.keys(K.DEVICES)) {
             await page.locator('.kit-btn', { hasText: '이 회차 지우기' }).click();
             await K.gone(page);
             assert.deepEqual(await cards(page), ['1회차 · 20 °C 31.20 s', '2회차 · 20 °C 30.50 s', '3회차 · 40 °C 17.90 s', '4회차 · 40 °C 18.60 s'], '뒤 회차 번호가 당겨짐');
-            assert.match(await notice(page), /2회차를 지웠어요\s*↶ 되돌리기/);
+            assert.match(await notice(page), /2회차를 지움\s*↶ 되돌리기/);
             assert.equal((await look(page)).count, '4개 · 누르면 자세히');
             await K.still(page);
             await shot(page, dev, '3-지운-뒤-알림');
@@ -176,7 +176,7 @@ test('빈 목록 → 첫 회차 → 모두 지우기(한 번 물음) → 되돌�
     try {
         let m = await look(page);
         assert.ok(m.emptyShown && !m.stripShown, '빈 목록 안내가 보임');
-        assert.equal(await page.locator('.kit-runs-empty').innerText(), '아직 저장한 회차가 없어요. 위에서 시간을 재면 여기에 쌓여요.');
+        assert.equal(await page.locator('.kit-runs-empty').innerText(), '아직 저장한 회차가 없음. 위에서 시간을 재면 여기에 쌓임.');
         assert.equal(m.count, '');
         await openMore(page);
         assert.deepEqual(await items(page), ['연습 회차 하나 넣기', 'CSV 파일 불러오기', 'CSV 파일로 내려받기 (꺼짐)', '회차 모두 지우기 (꺼짐)'], '없을 때는 내려받기 · 모두 지우기가 꺼짐');
@@ -195,14 +195,14 @@ test('빈 목록 → 첫 회차 → 모두 지우기(한 번 물음) → 되돌�
 
         // 모두 지우기는 한 번 묻는다: 그만두면 그대로
         await openMore(page);
-        assert.deepEqual(await askClear(page), ['회차 4개를 모두 지울까요?', '그만두기', true], "빨간 확인, 처음 초점은 '그만두기'");
+        assert.deepEqual(await askClear(page), ['회차 4개를 모두 지울까?', '그만두기', true], "빨간 확인, 처음 초점은 '그만두기'");
         await answerClear(page, '그만두기');
         assert.deepEqual([await page.evaluate(() => window.__calls), (await cards(page)).length], [[], 4], '그만두면 지우지 않음');
         // 모두 지우기 → 되돌리기
         await openMore(page);
         await askClear(page);
         await answerClear(page, '모두 지우기');
-        assert.match(await notice(page), /회차 4개를 모두 지웠어요\s*↶ 되돌리기/);
+        assert.match(await notice(page), /회차 4개를 모두 지움\s*↶ 되돌리기/);
         assert.ok((await look(page)).emptyShown);
         await page.locator('.kit-notice button').last().click();
         await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 4);
@@ -221,9 +221,9 @@ test('지울 수 없는 회차(같은 조 다른 기기 것)는 지우기 단추
         await page.locator('.kit-btn', { hasText: '닫기' }).click();
         await K.gone(page);
         await openMore(page);
-        assert.equal((await askClear(page))[0], '회차 4개를 모두 지울까요?', '지울 수 있는 것만 셈 (다른 기기 것 하나는 뺌)');
+        assert.equal((await askClear(page))[0], '회차 4개를 모두 지울까?', '지울 수 있는 것만 셈 (다른 기기 것 하나는 뺌)');
         await answerClear(page, '모두 지우기');
-        assert.match(await notice(page), /회차 4개를 모두 지웠어요/, '화면이 지운 만큼만 셈');
+        assert.match(await notice(page), /회차 4개를 모두 지움/, '화면이 지운 만큼만 셈');
         assert.deepEqual(await cards(page), ['1회차 · 40 °C 18.60 s 다른 기기']);
         await openMore(page);
         assert.ok((await items(page)).includes('회차 모두 지우기 (꺼짐)'), '지울 수 있는 것이 없으면 꺼짐');
@@ -276,7 +276,7 @@ test('CSV: 내려받은 파일은 엑셀이 읽는 모양(BOM · 첫 줄 이름)
         assert.equal(f.name, '발포 비타민 로켓.csv');
         assert.deepEqual(f.head, [0xEF, 0xBB, 0xBF], '맨 앞에 BOM (엑셀이 한글을 바로 읽음)');
         assert.equal(f.text, '﻿no,temp_C,t_s\r\n1,20,31.2\r\n2,20,29.8\r\n');
-        assert.match(await notice(page), /CSV 파일로 내려받았어요/);
+        assert.match(await notice(page), /CSV 파일로 내려받음/);
         await noNotes(page);
 
         // 불러오기: 방금 그 모양의 파일 (한 줄은 숫자가 아니라 빠짐)
@@ -288,7 +288,7 @@ test('CSV: 내려받은 파일은 엑셀이 읽는 모양(BOM · 첫 줄 이름)
         };
         await pick('3조.csv', '﻿no,temp_C,t_s\r\n1,40,17.9\r\n2,40,아직\r\n3,40,18.6\r\n');
         await page.waitForFunction(() => document.querySelectorAll('.kit-run').length === 4);
-        assert.match(await notice(page), /CSV 파일에서 회차 2개를 넣었어요/);
+        assert.match(await notice(page), /CSV 파일에서 회차 2개를 넣음/);
         assert.deepEqual((await cards(page)).slice(2), ['3회차 · 40 °C 17.90 s', '4회차 · 40 °C 18.60 s']);
         assert.equal((await look(page)).fresh, 2);
         assert.equal(await page.evaluate(() => document.querySelectorAll('.kit-file').length), 0, '파일 고르기 칸을 남기지 않음');
@@ -297,12 +297,12 @@ test('CSV: 내려받은 파일은 엑셀이 읽는 모양(BOM · 첫 줄 이름)
         // 다른 실험의 파일 → 화면이 돌려준 까닭을 경고 알림으로
         await pick('다른 실험.csv', 'time,value\r\n1,2\r\n');
         await page.waitForSelector('.kit-notice.warn');
-        assert.match(await notice(page), /이 실험의 CSV 파일이 아니에요/);
+        assert.match(await notice(page), /이 실험의 CSV 파일이 아님/);
         await noNotes(page);
         // 맞는 모양이지만 넣을 줄이 없음
         await pick('빈 파일.csv', 'no,temp_C,t_s\r\n');
         await page.waitForSelector('.kit-notice.warn');
-        assert.match(await notice(page), /넣을 회차가 없어요/);
+        assert.match(await notice(page), /넣을 회차가 없음/);
         assert.equal((await cards(page)).length, 4);
         assert.deepEqual(await page.evaluate(() => window.__calls), ['import 3조.csv no|temp_C|t_s', 'import 다른 실험.csv time|value', 'import 빈 파일.csv no|temp_C|t_s']);
         assert.deepEqual(errors, []);
@@ -419,16 +419,16 @@ test('한 줄을 부르는 말(noun)을 바꾸면 제목 · 이름 · 단추 · 
         assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll('.kit-actions .kit-btn')).map(b => b.textContent)), ['이 시료 지우기', '닫기']);
         await page.locator('.kit-actions .kit-btn', { hasText: '이 시료 지우기' }).click();
         await K.gone(page);
-        assert.match(await notice(page), /시료 3을 지웠어요\s*↶ 되돌리기/);
+        assert.match(await notice(page), /시료 3을 지움\s*↶ 되돌리기/);
         // 더 보기: 모두 지우기와 묻는 말
         await openMore(page);
         assert.ok((await items(page)).includes('시료 모두 지우기'));
         await page.locator('.kit-item', { hasText: '시료 모두 지우기' }).click();
-        await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return !!t && /모두 지울까요/.test(t.textContent); });
-        assert.equal(await page.textContent('.kit-layer:not(.closing) .kit-title'), '시료 4개를 모두 지울까요?');
+        await page.waitForFunction(() => { const t = document.querySelector('.kit-layer:not(.closing) .kit-title'); return !!t && /모두 지울까/.test(t.textContent); });
+        assert.equal(await page.textContent('.kit-layer:not(.closing) .kit-title'), '시료 4개를 모두 지울까?');
         await answerClear(page, '모두 지우기');
-        assert.match(await notice(page), /시료 4개를 모두 지웠어요\s*↶ 되돌리기/);
-        assert.equal(await page.textContent('.kit-runs-empty'), '아직 저장한 시료가 없어요.');
+        assert.match(await notice(page), /시료 4개를 모두 지움\s*↶ 되돌리기/);
+        assert.equal(await page.textContent('.kit-runs-empty'), '아직 저장한 시료가 없음.');
         assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
 });

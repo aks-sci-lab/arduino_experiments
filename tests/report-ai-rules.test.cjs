@@ -77,11 +77,11 @@ test('규칙: 보고서 AI — 학생은 답을 못 위조, 다른 기기·다�
         await RUT.assertFails(f('t1').doc(askDoc).update({ status: 'busy', busyAt: ts() }));
         // 주인 교사라도 학생 질문(프롬프트)은 못 바꿈
         await RUT.assertFails(f('t1').doc(askDoc).update({ prompt: '바꿈' }));
-        assert.equal((await T1({ action: 'aiAnswer', space: sp, id: q.id, status: 'done', answer: '데이터의 어느 값이 근거인가요?', provider: 'claude', model: 'claude-sonnet-5-5', used: 1, limit: 2 })).ok, true);
+        assert.equal((await T1({ action: 'aiAnswer', space: sp, id: q.id, status: 'done', answer: '데이터의 어느 값이 근거인가?', provider: 'claude', model: 'claude-sonnet-5-5', used: 1, limit: 2 })).ok, true);
         // 학생 목록은 실시간 듣기라 답이 들어오기까지 아주 잠깐 걸릴 수 있음
         let after = null;
         for (let i = 0; i < 30; i++) { after = (await S1({ action: 'aiMine', space: sp })).asks.find(x => x.id === q.id); if (after.answer) break; await new Promise(r => setTimeout(r, 100)); }
-        assert.equal(after.answer, '데이터의 어느 값이 근거인가요?'); assert.equal(after.verify, '데이터로 확인'); assert.equal(after.used, 1);
+        assert.equal(after.answer, '데이터의 어느 값이 근거인가?'); assert.equal(after.verify, '데이터로 확인'); assert.equal(after.used, 1);
         // 키 문제로 못 답하면 다시 '기다림'
         const q2 = await S1({ action: 'aiAsk', space: sp, group: g1, section: 'theory', prompt: '두 번째' });
         assert.equal((await T1({ action: 'aiClaim', space: sp, id: q2.id })).ok, true);

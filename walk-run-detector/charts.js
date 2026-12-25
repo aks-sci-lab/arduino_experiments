@@ -93,7 +93,7 @@ export function drawScatter(canvas, points, xName, yName, marker) {
   if (!points.length) {
     ctx.fillStyle = css('--muted');
     ctx.font = '13px system-ui, sans-serif';
-    ctx.fillText('학습 데이터가 없습니다', pad.l, h / 2);
+    ctx.fillText('학습 데이터가 없음', pad.l, h / 2);
     return;
   }
   const all = marker ? [...points, marker] : points;

@@ -259,7 +259,7 @@ test('📱 아이폰: 카메라 켜기 → 🔒 노출 고정(짧은 노출) →
         await P.waitForFunction(() => document.querySelectorAll('.cs-run').length === 2);
         await P.click('.steps button[data-step=data]');   // 보내기는 5. 데이터의 ③ 에서
         await P.click('#cs-rsend');
-        await P.waitForFunction(() => /보냈/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
         const group = /group=([\d-]+)/.exec(link)[1];
         const rows = (await app.get({ action: 'list', exp: 'freefall', group })).items;
         assert.equal(rows.length, 2);

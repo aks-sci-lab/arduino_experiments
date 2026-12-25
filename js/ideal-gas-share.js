@@ -110,11 +110,11 @@
        열: experiment,no,process,time_s,scale_volume_mL,air_volume_mL,pressure_kPa,temp_C,PV_kPa_mL,P_over_T_kPa_per_K,source */
     function parseCsv(text) {
         const lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
-        if (!lines.length) return { error: '빈 파일입니다.' };
+        if (!lines.length) return { error: '빈 파일임.' };
         const head = lines[0].split(',').map(s => s.trim());
         const col = name => head.indexOf(name);
         const iE = col('experiment'), iP = col('process'), iS = col('time_s'), iV = col('scale_volume_mL'), iPr = col('pressure_kPa'), iT = col('temp_C'), iSrc = col('source');
-        if (iE < 0 || iPr < 0 || iT < 0) return { error: '이 실험 페이지에서 받은 CSV 가 아닙니다 (첫 줄에 experiment, pressure_kPa, temp_C 가 있어야 함).' };
+        if (iE < 0 || iPr < 0 || iT < 0) return { error: '이 실험 페이지에서 받은 CSV 가 아님 (첫 줄에 experiment, pressure_kPa, temp_C 가 있어야 함).' };
         const boyle = [], gay = [];
         for (const line of lines.slice(1)) {
             const c = line.split(',');
@@ -124,7 +124,7 @@
             else if (c[iE] === 'gay-lussac') gay.push({ s: n(iS), t: n(iT), p: n(iPr) });
         }
         const out = { boyle: cleanBoyle(boyle), gay: cleanGay(gay) };
-        if (!out.boyle.length && !out.gay.length) return { error: '읽을 수 있는 측정값이 없습니다.' };
+        if (!out.boyle.length && !out.gay.length) return { error: '읽을 수 있는 측정값이 없음.' };
         return out;
     }
 

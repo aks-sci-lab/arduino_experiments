@@ -95,7 +95,7 @@
                 var cur = stageOf(st.screen), onLock = app.getAttribute('data-screen') === 'locked';
                 if (st.team && onLock && !stageLocked(cur)) {
                     show(resumeId(st.screen), { back: true });
-                    flash('▶ 선생님이 ‘' + stageName(cur) + '’ 단계를 열었어요');
+                    flash('▶ 선생님이 ‘' + stageName(cur) + '’ 단계를 엶');
                 } else if (st.team && !onLock && stageLocked(cur) && !busy()) show(st.screen, { back: true });
                 else renderTop();
                 beatIfChanged();
@@ -215,19 +215,19 @@
         var i = STAGE_KEYS.indexOf(st.stage), last = stageOpen ? stageOpen[stageOpen.length - 1] : STAGE_KEYS[STAGE_KEYS.length - 1], j = STAGE_KEYS.indexOf(last);
         if (i < 0 || j <= i) return null;
         // 한 단계 넘게 뒤처졌으면 바로 다음 단계(차례로) + 마지막 연 단계로 바로 가기
-        return { text: '▶ 선생님이 ‘' + stageName(last) + '’ 단계' + (j > i + 1 ? '까지' : '를') + ' 열었어요', next: STAGE_KEYS[i + 1], jump: j > i + 1 ? last : null };
+        return { text: '▶ 선생님이 ‘' + stageName(last) + '’ 단계' + (j > i + 1 ? '까지' : '를') + ' 엶', next: STAGE_KEYS[i + 1], jump: j > i + 1 ? last : null };
     }
     var STAGE_START = { think: 'think-intro', t1: 't1-intro', t2: 't2-intro', end: 'end-intro' };
     function syncText() {
-        if (PAST) return { cls: 'solo', t: '📂 지난 기록 · 이 폰에만 있어요' };
+        if (PAST) return { cls: 'solo', t: '📂 지난 기록 · 이 폰에만 있음' };
         if (!CLASS) return { cls: 'solo', t: '📱 이 폰에만 저장' };
         if (!st.team) return { cls: 'wait', t: '' };
         if (st.team.problem) return { cls: 'warn', t: '⚠ 팀 이름 확인' };
         var cf = share && share.classFailed();
-        if (cf && !isNetErr(cf)) return { cls: 'warn', t: '⚠ ' + String(cf.error || '').slice(0, 80) + ' (이 폰에는 저장돼요)' };
-        if (!share || !share.me()) return { cls: 'warn', t: '📶 폰에 저장됨 · 연결되면 보내요' };
-        if (st.dirty && net.lastErr && !net.lastNet) return { cls: 'warn', t: '⚠ ' + net.lastErr.slice(0, 80) + ' (이 폰에는 저장돼요)' };
-        if (st.dirty) return { cls: net.lastErr ? 'warn' : 'wait', t: net.lastErr ? '📶 폰에 저장됨 · 다시 보낼게요' : '⏳ 보내는 중' };
+        if (cf && !isNetErr(cf)) return { cls: 'warn', t: '⚠ ' + String(cf.error || '').slice(0, 80) + ' (이 폰에는 저장됨)' };
+        if (!share || !share.me()) return { cls: 'warn', t: '📶 폰에 저장됨 · 연결되면 보내기' };
+        if (st.dirty && net.lastErr && !net.lastNet) return { cls: 'warn', t: '⚠ ' + net.lastErr.slice(0, 80) + ' (이 폰에는 저장됨)' };
+        if (st.dirty) return { cls: net.lastErr ? 'warn' : 'wait', t: net.lastErr ? '📶 폰에 저장됨 · 다시 보냄' : '⏳ 보내는 중' };
         return { cls: 'ok', t: '✅ 선생님께 보냄' };
     }
     function renderTop() {
@@ -239,7 +239,7 @@
         var s = $('#ev-sync'); s.textContent = sy.t; s.className = 'ev-sync ' + sy.cls; s.hidden = !sy.t;
         $('#ev-stages').innerHTML = STAGES.map(function (x) {
             var lock = stageLocked(x[0]);
-            return '<button type="button" class="ev-stage' + (st.stage === x[0] ? ' on' : '') + (lock ? ' locked' : '') + '" data-stage="' + x[0] + '"' + (st.team ? '' : ' disabled') + (lock ? ' aria-disabled="true" title="선생님이 열면 넘어가요"' : '') + '>' + (lock ? '🔒 ' : '') + x[1] + '</button>';
+            return '<button type="button" class="ev-stage' + (st.stage === x[0] ? ' on' : '') + (lock ? ' locked' : '') + '" data-stage="' + x[0] + '"' + (st.team ? '' : ' disabled') + (lock ? ' aria-disabled="true" title="선생님이 열면 넘어감"' : '') + '>' + (lock ? '🔒 ' : '') + x[1] + '</button>';
         }).join('');
         var nt = $('#ev-notice'), nx = openNotice();
         if (nt) {
@@ -247,14 +247,14 @@
             if (nx) {
                 var b = busy();
                 var op = b ? '' : oneValuePart(nx.next);
-                nt.innerHTML = '<span>' + esc(nx.text) + '</span>' + (op ? '<span class="ev-notice-more">🔧 넘어가기 전에 값을 하나 바꿔 한 번 더 ' + (op === 't1' ? '재' : '쏘아') + ' 볼까요? (지금은 한 가지 값)</span>' : '') + '<button type="button" class="ev-next good ev-notice-go" id="ev-notice-go" data-next="' + nx.next + '"' + (b ? ' disabled' : '') + '>' +
-                    (b ? '⏳ 이 측정을 끝내고 가요' : '‘' + esc(stageName(nx.next)) + '’ 로 가기 →') + '</button>' +
+                nt.innerHTML = '<span>' + esc(nx.text) + '</span>' + (op ? '<span class="ev-notice-more">🔧 넘어가기 전에 값을 하나 바꿔 한 번 더 ' + (op === 't1' ? '재' : '쏘아') + ' 볼까? (지금은 한 가지 값)</span>' : '') + '<button type="button" class="ev-next good ev-notice-go" id="ev-notice-go" data-next="' + nx.next + '"' + (b ? ' disabled' : '') + '>' +
+                    (b ? '⏳ 이 측정을 끝내고 감' : '‘' + esc(stageName(nx.next)) + '’ 로 가기 →') + '</button>' +
                     (nx.jump && !b ? '<button type="button" class="ev-link ev-notice-jump" id="ev-notice-jump" data-next="' + nx.jump + '">‘' + esc(stageName(nx.next)) + '’ 건너뛰고 ‘' + esc(stageName(nx.jump)) + '’ 로 바로 가기</button>' : '');
             }
         }
         $('#ev-top').hidden = st.screen === 'enter';
         offlineCard();
-        if (!saveOk) { s.hidden = false; s.className = 'ev-sync warn'; s.textContent = '⚠ 이 브라우저는 저장이 안 돼요 (사생활 보호 모드?)'; }
+        if (!saveOk) { s.hidden = false; s.className = 'ev-sync warn'; s.textContent = '⚠ 이 브라우저는 저장이 안 됨 (사생활 보호 모드?)'; }
     }
     /* 📶 연결이 끊겼을 때만 큰 안내 (2026-11-23 선생님 '연결이 끊기면 어떻게 다시 접속하는지 안내는 포함'): 이미 있는 다시 보내기 상태로 판단, 다시 연결되면 저절로 사라짐 */
     function isOffline() {
@@ -269,9 +269,9 @@
         var off = isOffline();
         el.hidden = !off;
         if (!off) return;
-        el.innerHTML = '<h2>📶 연결이 끊겼어요</h2><ol><li>📶 <b>와이파이</b>를 확인해요</li><li>🔄 이 화면을 <b>새로고침</b>해요</li><li>📷 그래도 안 되면 선생님 화면의 <b>QR 을 다시 찍어요</b> (팀 이름은 그대로 들어가요)</li></ol>' +
+        el.innerHTML = '<h2>📶 연결이 끊김</h2><ol><li>📶 <b>와이파이</b>를 확인하기</li><li>🔄 이 화면을 <b>새로고침</b>함</li><li>📷 그래도 안 되면 선생님 화면의 <b>QR 을 다시 찍기</b> (팀 이름은 그대로 들어가기)</li></ol>' +
             '<p class="ev-small">QR 이 안 되면 메인 화면 → <b>학생</b> → 수업 코드 <b class="ev-code">' + esc(CLASS) + '</b> 넣기</p>' +
-            '<p class="ev-small">💾 이 폰에 먼저 저장해 둔 답은 다시 연결되면 저절로 보내요.</p>';
+            '<p class="ev-small">💾 이 폰에 먼저 저장해 둔 답은 다시 연결되면 저절로 보냄.</p>';
     }
     window.addEventListener('offline', function () { renderTop(); if (st.screen === 'sent' && st.dirty) show('sent', { back: true, follow: true }); });
     window.addEventListener('online', function () { renderTop(); });
@@ -326,9 +326,9 @@
     function roJosa(w) { var c = String(w).charCodeAt(String(w).length - 1); if (!(c >= 0xac00 && c <= 0xd7a3)) return '(으)로'; var j = (c - 0xac00) % 28; return j && j !== 8 ? '으로' : '로'; }
     function lockScreen(stage) {
         var to = backTarget(), op = oneValuePart(stage);
-        return { html: '<div class="ev-hero"><div class="ev-hero-ic" aria-hidden="true">⏳</div><h2>‘' + esc(stageName(stage)) + '’' + M.josa(stageName(stage), '은는').slice(stageName(stage).length) + ' 아직 잠겨 있어요</h2>' +
-            '<p>선생님이 다음 단계를 열면 <b>저절로 넘어가요</b>. 그동안 앞 단계를 다시 보거나 기다려요.</p></div>' +
-            (op ? '<div class="ev-def ev-more-hint"><p>🔧 기다리는 동안 <b>값을 하나 바꿔</b> 한 번 더 ' + (op === 't1' ? '재' : '쏘아') + ' 볼까요? 지금은 한 가지 값으로만 ' + (op === 't1' ? '쟀어요' : '쐈어요') + '.</p>' +
+        return { html: '<div class="ev-hero"><div class="ev-hero-ic" aria-hidden="true">⏳</div><h2>‘' + esc(stageName(stage)) + '’' + M.josa(stageName(stage), '은는').slice(stageName(stage).length) + ' 아직 잠겨 있음</h2>' +
+            '<p>선생님이 다음 단계를 열면 <b>저절로 넘어감</b>. 그동안 앞 단계를 다시 보거나 기다리기.</p></div>' +
+            (op ? '<div class="ev-def ev-more-hint"><p>🔧 기다리는 동안 <b>값을 하나 바꿔</b> 한 번 더 ' + (op === 't1' ? '재' : '쏘아') + ' 볼까? 지금은 한 가지 값으로만 ' + (op === 't1' ? '잼' : '쏨') + '.</p>' +
                 '<div class="ev-nav col"><button type="button" class="ev-next good" data-go="' + op + '-more">🔧 값 바꿔서 한 번 더</button></div></div>' : '') +
             '<div class="ev-nav col"><button type="button" class="ev-next secondary" data-go="' + to + '">← ‘' + esc(stageName(stageOf(to))) + '’' + roJosa(stageName(stageOf(to))) + ' 돌아가기</button></div>' };
     }
@@ -627,27 +627,27 @@
     // 설명 화면을 쓴 반에서 그 장 풀이가 이미 열렸으면 → 지금 처음 고르면 '늦게 고름'(맞혀도 5점)
     function lateNow(k) { return !!(share && share.lessonUsed && share.lessonUsed() && !held(k)); }
     // 늦게 고른 퀴즈 안내는 답 칸만 보이는 화면(ev-answering)에서도 보이게 ev-keep (5b 중 2)
-    var LATE_TXT = '<p class="ev-small ev-late ev-keep">풀이를 본 뒤 골라서 5점이에요</p>';
+    var LATE_TXT = '<p class="ev-small ev-late ev-keep">풀이를 본 뒤 골라서 5점임</p>';
     function quizHint(k, q) {
         if (q && q.tries) return q.late ? LATE_TXT : '';
-        if (lateNow(k)) return '<p class="ev-small ev-late ev-keep">풀이를 본 뒤 골라서 5점이에요</p>';
+        if (lateNow(k)) return '<p class="ev-small ev-late ev-keep">풀이를 본 뒤 골라서 5점임</p>';
         return '<p class="ev-small">처음에 맞히면 10점, 두 번째에 맞히면 5점!</p>';
     }
-    var HOLD_TXT = '<p class="ev-hold" role="status">골랐어요 ✓ — <b>앞 화면을 봐요</b>. 선생님이 풀이를 보여 주면 맞았는지 나와요.</p>';
+    var HOLD_TXT = '<p class="ev-hold" role="status">고름 ✓ — <b>앞 화면 보기</b>. 선생님이 풀이를 보여 주면 맞았는지 나옴.</p>';
     function heldChoices(opts, picks) {
         return '<div class="ev-choices">' + opts.map(function (o) { return '<button type="button" class="ev-choice' + (picks.indexOf(o.k) >= 0 ? ' on' : '') + '" data-k="' + o.k + '" disabled>' + esc(o.t) + '</button>'; }).join('') + '</div>';
     }
 
     // 🧒 폰은 아이 손에 (2026-12-06 최종 판정 뒤 선생님 고름): 입장 화면·응답 장(답 칸 아래)에 짧게
-    var KID_TXT = '🧒 폰은 아이가 눌러요 — 어른은 옆에서 도와요';
+    var KID_TXT = '🧒 폰은 아이가 누름 — 어른은 옆에서 도움';
     // 🔁 도전은 맞출 때까지 여러 번 (빨리 끝낸 팀의 기다림 채우기)
-    var RETRY_TXT = '<p class="ev-retry">🔁 목표에 맞출 때까지 다시 해도 돼요</p>';
+    var RETRY_TXT = '<p class="ev-retry">🔁 목표에 맞출 때까지 다시 해도 됨</p>';
 
     // 계획 장(🔮)에서 프로젝터 물음과 폰 화면을 잇는 한 줄 (2026-12-07 MCP 가상 학생 시범: 앞 화면은 '①→② 로 바꾸면?' 인데 폰은 변인 통제 퀴즈부터라 헷갈림)
     //  점수·SEQ 순서·흐름은 그대로, 선생님이 계획 장을 띄운 동안만
     var SEQ_LINE = {
-        'plan-t1': { 't1-var': '🔮 앞 화면 물음: 발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까요, 짧아질까요?' },   // 앞 화면 물음과 같은 글 (2026-12-12 점검)
-        'plan-t2': { 't2-var': '🔮 앞 화면 물음: 위 필름통의 물을 0 → 10 mL로 늘리면 로켓은 더 높이 올라갈까요, 덜 올라갈까요?' }
+        'plan-t1': { 't1-var': '🔮 앞 화면 물음: 발포비타민을 ½ 알에서 1 알로 늘리면 ‘펑’까지 걸리는 시간은 길어질까, 짧아질까?' },   // 앞 화면 물음과 같은 글 (2026-12-12 점검)
+        'plan-t2': { 't2-var': '🔮 앞 화면 물음: 위 필름통의 물을 0 → 10 mL로 늘리면 로켓은 더 높이 올라갈까, 덜 올라갈까?' }
     };
     function seqLine(id) {
         if (!following()) return '';
@@ -658,7 +658,7 @@
     var SCREENS = {};
     // 수업 중 팀 폰 대기 화면 (2026-11-23 선생님 '응답한 답과 화면을 보세요만'): 👀 앞 화면을 봐요 · 팀 이름 · 우리가 낸 답(이 차시, 최근 3줄)
     SCREENS['wait'] = function () {
-        return { html: '<div class="ev-hero ev-wait"><div class="ev-hero-ic" aria-hidden="true">👀</div><h2>앞 화면을 봐요</h2>' +
+        return { html: '<div class="ev-hero ev-wait"><div class="ev-hero-ic" aria-hidden="true">👀</div><h2>앞 화면 보기</h2>' +
             '<p class="ev-wait-team">👨‍👩‍👧 <b>' + esc(st.team ? st.team.name : PRESENT ? '팀 이름' : '') + '</b></p></div>' + buildLine() + measureLine() + sentList(), mount: mountBuildLine };
     };
     /* 🛠 만들기를 못 끝낸 팀 (가상 수업 5차 상 1): 만들기 장을 넘긴 뒤에도 대기·보냄 화면에 '마저 만들기' → 만들기 화면 (다 만들면 지금 장으로) */
@@ -704,11 +704,11 @@
     }
     SCREENS['sent'] = function () {
         var L = lessonNow(), def = revealedDef();
-        var sub = L && /^end-(think|force|bubble|pressure)$/.test(L.key || '') && !L.reveal ? '앞 화면에서 풀이를 열면 처음 생각 → 지금 생각 비교가 나와요' : '앞 화면을 봐요';
+        var sub = L && /^end-(think|force|bubble|pressure)$/.test(L.key || '') && !L.reveal ? '앞 화면에서 풀이를 열면 처음 생각 → 지금 생각 비교가 나옴' : '앞 화면 보기';
         // 끊긴 동안은 '보냈어요' 대신 '연결되면 보낼게요' (폰에 저장됨) — 보내지면 ✅ 로 바뀜 (6차 중 1)
         var off = offlineNow();
-        return { html: '<div class="ev-hero ev-wait' + (off ? ' ev-off' : '') + '"><div class="ev-hero-ic" aria-hidden="true">' + (off ? '📶' : '✅') + '</div><h2>' + (off ? '연결되면 보낼게요' : '보냈어요') + '</h2>' +
-            (off ? '<p class="ev-wait-sub">폰에 저장했어요 · 와이파이가 다시 잡히면 저절로 보내요</p>' : '') + '<p class="ev-wait-sub">' + sub + '</p>' +
+        return { html: '<div class="ev-hero ev-wait' + (off ? ' ev-off' : '') + '"><div class="ev-hero-ic" aria-hidden="true">' + (off ? '📶' : '✅') + '</div><h2>' + (off ? '연결되면 보냄' : '보냄') + '</h2>' +
+            (off ? '<p class="ev-wait-sub">폰에 저장함 · 와이파이가 다시 잡히면 저절로 보냄</p>' : '') + '<p class="ev-wait-sub">' + sub + '</p>' +
             '<p class="ev-wait-team">👨‍👩‍👧 <b>' + esc(st.team ? st.team.name : '') + '</b></p></div>' + def + changeLine() + buildLine() + measureLine() + sentList(), mount: function (el) { mountBuildLine(el); mountChange(el); } };
     };
     // ✏️ 풀이 전 답 바꾸기 (6차 중 2): 응답 장에서 고른 답은 앞 화면에서 풀이를 열기 전까지 다시 고를 수 있음 (점수는 한 번 고른 것으로)
@@ -731,7 +731,7 @@
         if (b) b.addEventListener('click', function () { var k = b.dataset.ck; st.changing = k; save(); show(conceptOf(k) ? 'think-all' : 'q-' + k, { back: true, change: true }); });
     }
     function changingNow(k) { return !!(st.changing === k && following() && held(k)); }
-    var CHANGE_TXT = '<p class="ev-small ev-late ev-keep" role="status">✏️ 다시 골라요 — 앞 화면에서 풀이가 나오기 전까지 바꿀 수 있어요</p>';
+    var CHANGE_TXT = '<p class="ev-small ev-late ev-keep" role="status">✏️ 다시 고르기 — 앞 화면에서 풀이가 나오기 전까지 바꿀 수 있음</p>';
     // 우리가 낸 답: 선생님이 띄운 응답 장에서 고른(보낸) 답을 폰에만 적어 둠 (선생님께 보내는 자료는 그대로)
     function logAnswer(word, text) {
         if (!following() || PRESENT) return;
@@ -740,7 +740,7 @@
     function sentList() {
         var stg = lessonNow().stage || st.stage, list = (st.sentLog || []).filter(function (x) { return x.s === stg; }).slice(-3).reverse();
         if (!list.length) return '';
-        return '<ul class="ev-sentlist" aria-label="우리가 낸 답">' + list.map(function (x) { return '<li>✅ 보냈어요: ' + (x.w ? '<b>' + esc(x.w) + '</b> · ' : '') + esc(x.t) + '</li>'; }).join('') + '</ul>';
+        return '<ul class="ev-sentlist" aria-label="우리가 낸 답">' + list.map(function (x) { return '<li>✅ 보냄: ' + (x.w ? '<b>' + esc(x.w) + '</b> · ' : '') + esc(x.t) + '</li>'; }).join('') + '</ul>';
     }
 
     // ===== 🎯 도전 장면 사진·영상 (2026-11-23 선생님 결정: 도전하면 저절로 모음, 얼굴은 캐릭터로 가림, 수업을 마치면 지움) =====
@@ -772,7 +772,7 @@
         var alive = true; cleanup.push(function () { alive = false; });
         pr.then(function (gf) {
             if (!alive) return;
-            if (!gf) { box.innerHTML = '<p class="ev-small">🎞 움직이는 그림을 만들지 못했어요 (영상은 이 폰에 그대로)</p>'; return; }
+            if (!gf) { box.innerHTML = '<p class="ev-small">🎞 움직이는 그림을 만들지 못함 (영상은 이 폰에 그대로)</p>'; return; }
             var what = part === 't1' ? '‘펑’ 앞뒤' : '가장 높은 장면 앞뒤';
             box.innerHTML = '<figure><img id="ev-gif-img-' + part + '" class="ev-gif-img" alt="' + what + ' 장면이 느리게 움직이는 그림" src="' + gf.data + '">' +
                 '<figcaption>🎞 ' + what + ' ' + (Math.round((gf.to - gf.from) * 10) / 10) + '초 · <b>' + gf.fps + 'fps</b>로 찍어 <b>' + gf.slow + '배 느리게</b></figcaption></figure>' +
@@ -792,9 +792,9 @@
         var ch = el.dataset.ch === '1';
         var tick = function () {
             var s = FACE.state();
-            el.textContent = s === 'ok' ? '🙂 얼굴은 캐릭터로 가려져요' + (ch ? ' · 도전 장면은 확인한 뒤 선생님께 보내요' : '')
-                : s === 'fail' ? '📷 얼굴 가리기를 쓸 수 없어요' + (ch ? ' · 도전 장면은 보내지 않아요 (이 폰에만)' : '')
-                : '⏳ 얼굴 가리기 준비 중… (준비되기 전에 찍으면 도전 장면은 보내지 않아요)';
+            el.textContent = s === 'ok' ? '🙂 얼굴은 캐릭터로 가려짐' + (ch ? ' · 도전 장면은 확인한 뒤 선생님께 보내기' : '')
+                : s === 'fail' ? '📷 얼굴 가리기를 쓸 수 없음' + (ch ? ' · 도전 장면은 보내지 않음 (이 폰에만)' : '')
+                : '⏳ 얼굴 가리기 준비 중… (준비되기 전에 찍으면 도전 장면은 보내지 않음)';
             el.className = 'ev-small ev-face ' + (s === 'ok' ? 'on' : s === 'fail' ? 'off' : 'wait');
         };
         tick(); var t = setInterval(tick, 500); cleanup.push(function () { clearInterval(t); });
@@ -811,7 +811,7 @@
         st.media = st.media || {};
         if (!clip.masked) {   // 얼굴을 가리지 못한 녹화 → 사진·영상을 만들지도 보내지도 않음
             st.media[part] = 'x'; changed();
-            mediaSet(part, '📷 얼굴을 가리는 기능을 쓸 수 없어 도전 장면은 보내지 않았어요 (영상은 이 폰에만)');
+            mediaSet(part, '📷 얼굴을 가리는 기능을 쓸 수 없어 도전 장면은 보내지 않음 (영상은 이 폰에만)');
             return;
         }
         if (media.busy[part]) return;
@@ -820,7 +820,7 @@
             try {
                 pend.ph = await V.photo(clip, at, { side: 640, maxChars: 210000 });
                 pend.vd = await makeGif(part);   // 🎞 '펑' 앞뒤 움직이는 그림 (예전: 앞뒤 3초 영상)
-                if (!pend.ph) pend.err = '사진을 만들지 못했어요';
+                if (!pend.ph) pend.err = '사진을 만들지 못함';
             } catch (e) { pend.err = (e && e.message) || String(e); }
             pend.ready = true;
         })();
@@ -829,18 +829,18 @@
     function checkScreen(part) {
         return function () {
             var pend = media.pending[part];
-            if (!pend) return { html: '<p class="ev-kicker">🎯 도전 장면 확인</p><p>확인할 장면이 없어요. 도전 장면은 보내지 않았어요.</p>' + nav(part + '-ch-result', '도전 결과 보기 →') };
-            var html = '<p class="ev-kicker">🎯 도전 장면 확인</p><h2>얼굴이 다 가려졌나요?</h2>' +
-                '<p>선생님께 보낼 장면이에요. 얼굴이 모두 캐릭터로 가려졌는지 함께 봐요.</p>' +
+            if (!pend) return { html: '<p class="ev-kicker">🎯 도전 장면 확인</p><p>확인할 장면이 없음. 도전 장면은 보내지 않음.</p>' + nav(part + '-ch-result', '도전 결과 보기 →') };
+            var html = '<p class="ev-kicker">🎯 도전 장면 확인</p><h2>얼굴이 다 가려졌나?</h2>' +
+                '<p>선생님께 보낼 장면임. 얼굴이 모두 캐릭터로 가려졌는지 함께 보기.</p>' +
                 '<div id="ev-chk" class="ev-chk"><p class="ev-msg" role="status">⏳ 장면을 만드는 중…</p></div>' +
-                '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-chk-send" disabled>✅ 얼굴이 다 가려졌어요 — 선생님께 보내기</button>' +
-                '<button type="button" class="ev-next danger" id="ev-chk-skip">🙈 가려지지 않은 얼굴이 있어요 — 보내지 않기</button></div>';
+                '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-chk-send" disabled>✅ 얼굴이 다 가려짐 — 선생님께 보내기</button>' +
+                '<button type="button" class="ev-next danger" id="ev-chk-skip">🙈 가려지지 않은 얼굴이 있음 — 보내지 않기</button></div>';
             return { html: html, mount: function () {
                 var box = $('#ev-chk'), send = $('#ev-chk-send'), alive = true;
                 cleanup.push(function () { alive = false; });
                 pend.made.then(function () {
                     if (!alive) return;
-                    if (!pend.ph) { box.innerHTML = '<p class="ev-no">⚠ 도전 장면을 만들지 못했어요 (' + esc(pend.err) + '). 보내지 않아요.</p>'; return; }
+                    if (!pend.ph) { box.innerHTML = '<p class="ev-no">⚠ 도전 장면을 만들지 못함 (' + esc(pend.err) + '). 보내지 않음.</p>'; return; }
                     // 사진 | 움직이는 그림 두 칸 (한 화면에 단추까지 보이게). 그림은 저절로 되풀이되어 장면마다 볼 수 있음
                     box.innerHTML = '<figure><img id="ev-chk-img" class="ev-chk-img" alt="보낼 사진 (얼굴은 캐릭터로 가림)"><figcaption>📷 사진</figcaption></figure>' +
                         (pend.vd ? '<figure><img id="ev-chk-gif" class="ev-chk-img" alt="보낼 움직이는 그림 (얼굴은 캐릭터로 가림)"><figcaption>🎞 움직이는 그림 (느리게 되풀이)</figcaption></figure>' : '');
@@ -858,7 +858,7 @@
                 $('#ev-chk-skip').addEventListener('click', function () {
                     delete media.pending[part];
                     st.media[part] = 'n'; changed();
-                    mediaSet(part, '🙈 도전 장면은 보내지 않았어요 (도전 결과 숫자는 보냈어요)');
+                    mediaSet(part, '🙈 도전 장면은 보내지 않음 (도전 결과 숫자는 보냄)');
                     show(part + '-ch-result');
                 });
             } };
@@ -868,7 +868,7 @@
     SCREENS['t2-ch-check'] = checkScreen('t2');
     async function uploadScene(part, ph, vd) {
         var info = share.classInfo(), me = share.me();
-        if (!info || !info.space || !me) { mediaSet(part, '📷 선생님 수업에 연결되지 않아 도전 장면은 보내지 않았어요'); return; }
+        if (!info || !info.space || !me) { mediaSet(part, '📷 선생님 수업에 연결되지 않아 도전 장면은 보내지 않음'); return; }
         media.busy[part] = true;
         mediaSet(part, '📤 도전 장면(얼굴은 캐릭터로 가림)을 선생님께 보내는 중…');
         var url = 'lab:' + info.space, sent = 0, err = '';
@@ -888,7 +888,7 @@
         } catch (e) { err = (e && e.message) || String(e); }
         media.busy[part] = false;
         if (sent) { st.media[part] = sent === 2 ? 'g' : 'p'; changed(); }
-        mediaSet(part, sent ? '✅ 도전 장면(얼굴은 캐릭터로 가림)을 선생님께 보냈어요' + (sent === 1 ? ' · 사진만' : '') : '⚠ 도전 장면을 보내지 못했어요 (' + err + ')');
+        mediaSet(part, sent ? '✅ 도전 장면(얼굴은 캐릭터로 가림)을 선생님께 보냄' + (sent === 1 ? ' · 사진만' : '') : '⚠ 도전 장면을 보내지 못함 (' + err + ')');
     }
 
     // ===== 0 입장 =====
@@ -898,47 +898,47 @@
         var already = st.team && (me || st.team.pending || !CLASS);
         var html = '<div class="ev-hero"><div class="ev-hero-ic" aria-hidden="true">🚀</div><h1>발포비타민 필름통 로켓</h1><p class="ev-lead">가족과 함께하는 과학실험교실</p></div>';
         if (already && !st.team.problem) {
-            html += card('<p>👨‍👩‍👧 우리 팀: <b>' + esc(st.team.name) + '</b></p><p class="ev-small">' + (PAST ? '📂 수업이 끝난 뒤 이 폰에 남은 기록이에요. 선생님께는 보내지 않아요.' : '이 폰에 저장된 곳부터 이어서 해요.') + '</p>') +
+            html += card('<p>👨‍👩‍👧 우리 팀: <b>' + esc(st.team.name) + '</b></p><p class="ev-small">' + (PAST ? '📂 수업이 끝난 뒤 이 폰에 남은 기록임. 선생님께는 보내지 않음.' : '이 폰에 저장된 곳부터 이어서 하기.') + '</p>') +
                 '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-continue">' + (PAST ? '📋 기록 보기 →' : '이어서 하기 →') + '</button>' +
                 (PAST ? '<button type="button" class="ev-next secondary" data-go="end-card">🖼 결과 카드</button><button type="button" class="ev-next secondary" data-go="t1-graph">📊 1차시 결과 비교</button>' : '') + '</div>' + (PAST ? '' : pastBox());
             return { html: html, mount: function () { $('#ev-continue').addEventListener('click', function () { show(st.lastScreen && st.lastScreen !== 'enter' ? st.lastScreen : 'think-intro'); }); } };
         }
-        html += '<h2>팀 이름을 정해요</h2>' + '<p class="ev-kid">' + KID_TXT + '</p>' +
-            '<p>가족이 함께 정한 <b>별명</b>이나 <b>가족 이름</b>으로 해요. <span class="ev-small">(실명·학번은 쓰지 않아요)</span></p>' +
+        html += '<h2>팀 이름을 정하기</h2>' + '<p class="ev-kid">' + KID_TXT + '</p>' +
+            '<p>가족이 함께 정한 <b>별명</b>이나 <b>가족 이름</b>으로 하기. <span class="ev-small">(실명·학번은 쓰지 않음)</span></p>' +
             '<label class="ev-field">팀 이름 (12글자까지)<input type="text" id="ev-name" maxlength="12" autocomplete="off" placeholder="예: 별빛 가족" value="' + esc(st.team ? st.team.name : TEAM_HINT) + '"></label>' +
-            (CLASS ? '<p class="ev-small ev-media-note">📷 도전 장면은 얼굴을 캐릭터로 가리고, 팀이 확인한 뒤에만 선생님께 보내요. 수업이 끝나면 지워져요.</p>' +
-                '<p class="ev-small">💡 크롬·사파리 <b>일반 탭</b>으로 열어야 팀 자리와 기록이 유지돼요 (카카오톡·QR 앱 안 창이나 사생활 보호 모드는 닫으면 기록이 지워질 수 있어요).</p>' : '') +
             '<div class="ev-chips">' + ['별빛 가족', '로켓 탐험대', '무지개 팀', '번개 가족'].map(function (n) { return '<button type="button" class="ev-chip" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
-            '<p id="ev-enter-msg" class="ev-msg" role="status" aria-live="polite">' + (st.team && st.team.problem ? '⚠ ' + esc(st.team.problem) : share && share.classFailed() && !isNetErr(share.classFailed()) ? '⚠ ' + esc(share.classFailed().error) : waiting ? '⏳ 선생님 수업에 연결하는 중…' : !CLASS ? 'ℹ️ 선생님 QR 로 들어오지 않았어요. 결과는 이 폰에만 저장돼요.' : '') + '</p>' +
-            '<div class="ev-nav"><button type="button" class="ev-next good" id="ev-start">시작하기 →</button></div>' + pastBox();
+            '<p id="ev-enter-msg" class="ev-msg" role="status" aria-live="polite">' + (st.team && st.team.problem ? '⚠ ' + esc(st.team.problem) : share && share.classFailed() && !isNetErr(share.classFailed()) ? '⚠ ' + esc(share.classFailed().error) : waiting ? '⏳ 선생님 수업에 연결하는 중…' : !CLASS ? 'ℹ️ 선생님 QR 로 들어오지 않음. 결과는 이 폰에만 저장됨.' : '') + '</p>' +
+            '<div class="ev-nav"><button type="button" class="ev-next good" id="ev-start">시작하기 →</button></div>' +
+            (CLASS ? '<p class="ev-small ev-media-note">📷 도전 장면은 얼굴을 캐릭터로 가리고, 팀이 확인한 뒤에만 선생님께 보냄. 수업이 끝나면 지워짐.</p>' +
+                '<p class="ev-small">💡 크롬·사파리 <b>일반 탭</b>으로 열어야 팀 자리와 기록이 유지됨 (카카오톡·QR 앱 안 창이나 사생활 보호 모드는 닫으면 기록이 지워질 수 있음).</p>' : '') + pastBox();
         return { html: html, mount: function () {
             var inp = $('#ev-name'), msg = $('#ev-enter-msg');
             app.querySelectorAll('[data-name]').forEach(function (b) { b.addEventListener('click', function () { inp.value = b.dataset.name; inp.focus(); }); });
             $('#ev-start').addEventListener('click', async function () {
                 var name = window.LabStore ? window.LabStore.cleanTeamName(inp.value) : String(inp.value || '').trim().slice(0, 12);
-                if (!name) { msg.textContent = '⚠ 팀 이름을 넣어 주세요.'; inp.focus(); return; }
+                if (!name) { msg.textContent = '⚠ 팀 이름을 넣기.'; inp.focus(); return; }
                 var btn = this; btn.disabled = true;
                 if (!CLASS) { st.team = { name: name, local: true }; save(); show('think-intro'); return; }
                 msg.textContent = '⏳ 입장하는 중…';
                 var r = await tryJoin(name, false);
                 btn.disabled = false;
                 if (r.ok) {
-                    if (r.again) alert('이 폰은 이미 ‘' + r.name + '’ 팀이에요. 그 팀으로 이어서 해요.');
-                    else if (r.takeover) alert('🔁 선생님이 넘겨 준 ‘' + r.name + '’ 팀 자리로 이어서 해요.' + (r.prev ? ' 점수·측정도 이어 받았어요.' : ''));
+                    if (r.again) alert('이 폰은 이미 ‘' + r.name + '’ 팀임. 그 팀으로 이어서 하기.');
+                    else if (r.takeover) alert('🔁 선생님이 넘겨 준 ‘' + r.name + '’ 팀 자리로 이어서 하기.' + (r.prev ? ' 점수·측정도 이어 받음.' : ''));
                     // 설명 중에 들어온 팀도 '하던 곳'은 첫 화면으로 기억 (안 그러면 이름 화면이 남아, 선생님이 설명을 닫을 때 이름 화면으로 돌아갔음)
                     st.lastReal = 'think-intro';
                     show('think-intro'); if (following()) followApply(); return;
                 }
                 if (isNetErr(r)) {   // 인터넷이 끊김 → 폰에 저장하고 진행, 연결되면 다시 입장
                     st.team = { name: name, pending: true }; st.dirty = true; save();
-                    alert('인터넷이 연결되지 않았어요. 이 폰에 저장하고 계속해요. 연결되면 저절로 선생님께 보내요.');
+                    alert('인터넷이 연결되지 않음. 이 폰에 저장하고 계속함. 연결되면 저절로 선생님께 보냄.');
                     show('think-intro'); retryLoop(); return;
                 }
                 // 인터넷 문제가 아님 (예: 익명 로그인 꺼짐·권한) → 진짜 이유를 그대로. 선생님이 고친 뒤 다시 누르면 됨
                 // 같은 이름으로 막힘 (폰을 바꿨거나 다른 앱·사생활 보호 창): 선생님이 자리를 넘겨 줄 수 있다고 크게 (6차 상 1)
-                if (r.sameName) { msg.innerHTML = '⚠ <b>같은 이름의 팀이 벌써 있어요.</b><br>🙋 <b>우리 팀이 맞으면 선생님께 팀 이름을 말해요</b> — 선생님이 팀 자리를 이 폰으로 넘겨 줄 수 있어요. 넘겨 주면 <b>[시작하기]</b> 를 다시 눌러요.<br><small>다른 팀이면 다른 이름을 정해 주세요 (예: 이름 뒤에 숫자).</small>'; return; }
+                if (r.sameName) { msg.innerHTML = '⚠ <b>같은 이름의 팀이 벌써 있음.</b><br>🙋 <b>우리 팀이 맞으면 선생님께 팀 이름을 말하기</b> — 선생님이 팀 자리를 이 폰으로 넘겨 줄 수 있음. 넘겨 주면 <b>[시작하기]</b> 를 다시 누르기.<br><small>다른 팀이면 다른 이름을 정하기 (예: 이름 뒤에 숫자).</small>'; return; }
                 msg.textContent = '⚠ ' + r.error;
-                if (!/같은 이름|자리가 다 찼|팀 이름을 넣어/.test(String(r.error || ''))) alert('입장하지 못했어요: ' + r.error + '\n선생님께 이 화면을 보여 주세요.');
+                if (!/같은 이름|자리가 다 참|팀 이름을 넣기/.test(String(r.error || ''))) alert('입장하지 못함: ' + r.error + '\n선생님께 이 화면을 보여 주기.');
             });
         } };
     };
@@ -974,7 +974,7 @@
 
     // ===== 1 들어가기 =====
     SCREENS['think-intro'] = function () {
-        return { html: '<h2>💭 들어가기</h2>' + card('<p>먼저 <b>내 생각</b>을 골라요. 정답이 아니어도 괜찮아요!</p><p>세 가지(<b>힘·기체 발생·압력</b>)를 하나씩 골라요. 선생님이 풀이를 열면 <b>과학에서는 어떻게 말하는지</b> 나와요.</p><p class="ev-small">처음 고른 생각은 저장해 두었다가, 마지막에 다시 풀고 나란히 비교해요.</p>') + nav('think-all', '시작 →') };
+        return { html: '<h2>💭 들어가기</h2>' + card('<p>먼저 <b>내 생각</b>을 고르기. 정답이 아니어도 괜찮음!</p><p>세 가지(<b>힘·기체 발생·압력</b>)를 하나씩 고르기. 선생님이 풀이를 열면 <b>과학에서는 어떻게 말하는지</b> 나옴.</p><p class="ev-small">처음 고른 생각은 저장해 두었다가, 마지막에 다시 풀고 나란히 비교하기.</p>') + nav('think-all', '시작 →') };
     };
     function conceptScreen(c, next) {   // 정리: 다시 풀기 (처음 생각은 think-all 한 화면)
         return function () {
@@ -1002,8 +1002,8 @@
     }
     function quizFeedback(q, k) {
         if (!q || !q.tries) return quizHint(k, q);
-        return q.correct ? '<p class="ev-ok">⭕ 맞았어요! +' + M.quizPoints(q.tries, true, q.late) + '점</p>' + quizHint(k, q) :
-            '<p class="ev-no">❌ 아니에요. 한 번 더 골라 보세요! (맞히면 5점)</p>';
+        return q.correct ? '<p class="ev-ok">⭕ 맞음! +' + M.quizPoints(q.tries, true, q.late) + '점</p>' + quizHint(k, q) :
+            '<p class="ev-no">❌ 아님. 한 번 더 골라 보기! (맞히면 5점)</p>';
     }
     /* 처음 생각 세 가지를 한 화면에서 차례로 (2026-12-09 행사 뒤로 미룬 것: 최종 가상 수업 흥미 '같은 꼴 세 번')
        한 번에 한 물음만 (폰 한 화면, 스크롤 없이) — 고르면 바로 다음 물음, 위에 1 힘 · 2 기체 발생 · 3 압력 진행 칸.
@@ -1017,6 +1017,7 @@
         var picked = function (c) { return PRESENT ? '' : changingNow(c.key) ? '' : st.think.first[c.key]; };
         // 선생님이 띄운 장(힘·기체 발생·압력 따로 장, 2026-12-11)을 따라갈 때는 그 장의 물음 하나만 (발표용 옆 화면도)
         var want = following() ? conceptOf(lessonNow().key || '') : null;
+        var late = want && lessonNow().reveal && !PRESENT && !picked(want);   // 풀이가 열린 뒤에는 '처음 생각'을 고를 수 없음 (답을 보고 고른 것은 처음 생각이 아님)
         var view = want ? (picked(want) ? null : want) : M.CONCEPTS.filter(function (c) { return !picked(c); })[0] || null;
         var steps = '<p class="ev-tsteps">' + M.CONCEPTS.map(function (c, i) {
             return '<span class="ev-tstep' + (picked(c) ? ' done' : '') + (view === c ? ' on' : '') + '">' + (i + 1) + ' ' + esc(c.word) + (picked(c) ? ' ✅' : '') + '</span>';
@@ -1026,8 +1027,8 @@
         if (view) {
             var i = M.CONCEPTS.indexOf(view), prev = st.thinkShow && st.thinkShow !== view.key ? conceptOf(st.thinkShow) : null;
             html += (prev && picked(prev) ? thinkDef(prev, 'prev') : '') +
-                '<div class="ev-think1" data-c="' + view.key + '"><h2>' + esc(view.q) + '</h2>' + (changingNow(view.key) ? CHANGE_TXT : i === 0 ? '<p class="ev-small">정답이 아니어도 괜찮아요. 지금 생각을 골라요.</p>' : '') +
-                choiceList(view.opts, '') + '</div>' + nav('t1-intro', '다음 →', ' disabled');
+                '<div class="ev-think1" data-c="' + view.key + '"><h2>' + esc(view.q) + '</h2>' + (changingNow(view.key) ? CHANGE_TXT : i === 0 ? '<p class="ev-small">정답이 아니어도 괜찮음. 지금 생각을 고르기.</p>' : '') +
+                (late ? '<p class="ev-small" role="status">📘 풀이가 이미 열림. 앞 화면의 풀이를 함께 보기.</p>' + choiceList(view.opts, '').replace(/<button /g, '<button disabled ') : choiceList(view.opts, '')) + '</div>' + nav('t1-intro', '다음 →', ' disabled');
         } else {   // 셋 다 고름: 내 처음 생각과 정의 (혼자 하는 화면 · 수업 없이)
             html += '<h2>내 처음 생각</h2>' + M.CONCEPTS.map(function (c) {
                 return '<div class="ev-think1 sum" data-c="' + c.key + '"><p><b>' + esc(c.word) + '</b> · ' + esc(M.optText(c.opts, st.think.first[c.key])) + '</p>' + thinkDef(c, 'in') + '</div>';
@@ -1036,7 +1037,7 @@
         return { html: html, mount: function (el) {
             var box = view && el.querySelector('.ev-think1[data-c="' + view.key + '"] .ev-choices');
             if (box) box.addEventListener('click', function (e) {
-                var b = e.target.closest('[data-k]'); if (!b || (st.think.first[view.key] && !changingNow(view.key))) return;   // 처음 생각은 한 번만
+                var b = e.target.closest('[data-k]'); if (!b || (following() && lessonNow().reveal && !st.think.first[view.key]) || (st.think.first[view.key] && !changingNow(view.key))) return;   // 처음 생각은 한 번만
                 st.changing = null; st.think.first[view.key] = b.dataset.k; st.thinkShow = view.key;
                 logAnswer(view.word, M.optText(view.opts, b.dataset.k)); changed();
                 if (following() && followApply()) return;   // 그 장의 물음 하나 → ✅ 보냈어요
@@ -1067,7 +1068,7 @@
                     var cls = q.picks.indexOf(o.k) >= 0 ? (o.k === 'ok' ? ' right' : ' wrong') : '';
                     return '<button type="button" class="ev-choice' + cls + '" data-k="' + o.k + '"' + (done ? ' disabled' : '') + '>' + esc(o.t) + '</button>';
                 }).join('') + '</div>' +
-                (q.tries ? (q.correct ? '<p class="ev-ok">⭕ 맞았어요! +' + M.quizPoints(q.tries, true, q.late) + '점</p>' + quizHint(key, q) : last ? '<p class="ev-no">❌ 아니에요. ' + (done ? '정답을 확인해요.' : '한 번 더 골라 보세요! (맞히면 5점)') + '</p>' : '') : quizHint(key, q)) +
+                (q.tries ? (q.correct ? '<p class="ev-ok">⭕ 맞음! +' + M.quizPoints(q.tries, true, q.late) + '점</p>' + quizHint(key, q) : last ? '<p class="ev-no">❌ 아님. ' + (done ? '정답을 확인하기.' : '한 번 더 골라 보기! (맞히면 5점)') + '</p>' : '') : quizHint(key, q)) +
                 (done ? defBox(Q.def, Q.word, key) : '') + nav(next, '다음 →', done ? '' : ' disabled');
             return { html: html, mount: function (el) {
                 el.querySelector('.ev-choices').addEventListener('click', function (e) {
@@ -1087,7 +1088,7 @@
     SCREENS['t1-intro'] = function () {
         var s = setup();
         return { html: '<p class="ev-kicker">1차시' + easySpan('1차시') + '</p><h2>⏱ 필름통이 ‘펑’ 열리는 시간 맞추기</h2>' +
-            card('<p>필름통에 물과 발포비타민을 넣고 뚜껑을 닫으면, 잠시 뒤 <b>‘펑’</b> 하고 뚜껑이 열려요.</p><p>조건을 바꾸면 열리는 시간이 어떻게 달라질까요? 마지막에는 선생님이 낸 <b>목표 시간(' + esc(s.targetTime) + '초)</b>에 맞춰 보는 도전을 해요!</p>') +
+            card('<p>필름통에 물과 발포비타민을 넣고 뚜껑을 닫으면, 잠시 뒤 <b>‘펑’</b> 하고 뚜껑이 열림.</p><p>조건을 바꾸면 열리는 시간이 어떻게 달라질까? 마지막에는 선생님이 낸 <b>목표 시간(' + esc(s.targetTime) + '초)</b>에 맞춰 보는 도전을 하기!</p>') +
             '<details class="ev-more"><summary>🧰 준비물</summary><p>필름통(뚜껑이 안쪽으로 끼워지는 것) · 발포비타민 · 물 · 계량스푼 · 스포이트 · 초시계 · 보안경 · 쟁반 · 걸레</p></details>' +
             nav('q-gas', '다음 →') };
     };
@@ -1095,7 +1096,7 @@
         return function () {
             var done = st[part].safe || {};
             var all = items.every(function (x) { return done[x.k]; });
-            var html = '<h2>🦺 안전 확인</h2><p>모두 체크해야 다음으로 갈 수 있어요.</p><div class="ev-checks">' + items.map(function (x) {
+            var html = '<h2>🦺 안전 확인</h2><p>모두 체크해야 다음으로 갈 수 있음.</p><div class="ev-checks">' + items.map(function (x) {
                 return '<label class="ev-check' + (done[x.k] ? ' on' : '') + '"><input type="checkbox" data-safe="' + x.k + '"' + (done[x.k] ? ' checked' : '') + '><span>' + x.t + '</span></label>';
             }).join('') + '</div>' + nav(next, '다음 →', all ? '' : ' disabled');
             return { html: html, mount: function (el) {
@@ -1114,8 +1115,8 @@
         return function () {
             var p = st[part], defs = ensureBase(part), d = defs[p.changed], n = p.trials.length;
             var t1 = part === 't1';
-            var html = '<p class="ev-kicker">' + (t1 ? '1차시' : '2차시') + ' · 이어서</p><h2>🔁 이어서 해요</h2>' +
-                card('<p>바꾸는 조건: <b>' + esc(d ? d.short || d.name : '–') + '</b> · 지금까지 <b>' + n + '번</b> 쟀어요.</p>') +
+            var html = '<p class="ev-kicker">' + (t1 ? '1차시' : '2차시') + ' · 이어서</p><h2>🔁 이어서 하기</h2>' +
+                card('<p>바꾸는 조건: <b>' + esc(d ? d.short || d.name : '–') + '</b> · 지금까지 <b>' + n + '번</b> 잼.</p>') +
                 '<div class="ev-def"><p class="ev-def-w">🦺 안전 다시 확인</p><p>' + (t1 ? '🥽 보안경 · 🙅 얼굴 멀리 · 🏃 닫고 바로 물러나기 · ✋ 안 열리면 들여다보지 않고 선생님 부르기'
                     : '🥽 보안경 · 🏃 발사대에서 물러나기 · 🙅 로켓 위로 얼굴 내밀지 않기 · ✋ 안 날아가면 선생님 부르기') + '</p></div>' +
                 '<div class="ev-nav col"><button type="button" class="ev-next good" data-go="' + part + '-cond">✅ 안전 확인 · 조건 고르고 ' + (t1 ? '재기' : '발사하기') + ' →</button>' +
@@ -1127,10 +1128,10 @@
     SCREENS['t1-again'] = againScreen('t1');
     SCREENS['t2-again'] = againScreen('t2');
     SCREENS['t1-safe'] = safetyScreen('t1', [
-        { k: 'goggle', t: '🥽 <b>보안경</b>을 썼어요' },
-        { k: 'face', t: '🙅 필름통에서 <b>얼굴을 멀리</b> 해요' },
-        { k: 'away', t: '🏃 뚜껑을 <b>닫고 바로 물러나요</b>' },
-        { k: 'wait', t: '✋ 열리지 않으면 <b>들여다보거나 흔들지 않고</b> 선생님을 불러요' }
+        { k: 'goggle', t: '🥽 <b>보안경</b>을 씀' },
+        { k: 'face', t: '🙅 필름통에서 <b>얼굴을 멀리</b> 하기' },
+        { k: 'away', t: '🏃 뚜껑을 <b>닫고 바로 물러나기</b>' },
+        { k: 'wait', t: '✋ 열리지 않으면 <b>들여다보거나 흔들지 않고</b> 선생님을 부르기' }
     ], 'q-pressure');
     SCREENS['q-pressure'] = quizScreen('pressure', 't1-var', '측정 전');
 
@@ -1181,7 +1182,7 @@
     }
     // ①·② 큰 카드 (조건 화면): 그림 · 값 · 지금 몇 번 쟀는지, 하나만 누름 · '✏️ 계획 바꾸기'
     // 잰 횟수 글: 한 번씩 재는 흐름(2026-12-06)은 '✅ 쟀어요 / 아직', 예전 반복 설정이면 n/반복
-    function cntTxt(cnt, reps) { return reps <= 1 ? (cnt ? '✅ 쟀어요' : '아직') : cnt + '/' + reps + (cnt >= reps ? ' ✅' : ''); }
+    function cntTxt(cnt, reps) { return reps <= 1 ? (cnt ? '✅ 잼' : '아직') : cnt + '/' + reps + (cnt >= reps ? ' ✅' : ''); }
     function pickCards(part, d, plan, challenge) {
         var p = st[part], reps = setup().repeats;
         var card = function (i) {
@@ -1191,7 +1192,7 @@
                 '<b>' + esc(d.label(v)) + '</b>' + (challenge ? '' : '<small>' + cntTxt(cnt, reps) + '</small>') + '</button>';
         };
         return '<div class="ev-pick2" role="group" aria-label="① 또는 ② 고르기">' + card(0) + card(1) + '</div>' +
-            '<p class="ev-small ev-replan-row"><button type="button" class="ev-link" id="ev-replan">✏️ 계획 바꾸기</button> <span>(① → ② 를 다시 정해요)</span></p>';
+            '<p class="ev-small ev-replan-row"><button type="button" class="ev-link" id="ev-replan">✏️ 계획 바꾸기</button> <span>(① → ② 를 다시 정하기)</span></p>';
     }
     function planBar(part, opt) {
         opt = opt || {};
@@ -1228,12 +1229,12 @@
             var single = keys.length === 1;
             if (single && !p.changed && defs[keys[0]]) { p.changed = keys[0]; p.plan = null; var pl0 = ensurePlan(part); p.value = pl0 ? pl0[0] : p.base[p.changed]; p.guess = null; changed(); d = defs[p.changed]; plan = ensurePlan(part); okP = planOk(part); okG = hasGuess(part); }
             var planHtml = d && plan && d.values.length > 1
-                ? '<div class="ev-plan" data-plan="' + part + '"><h3>🎯 어떻게 바꿔서 비교할까요? <small>(① → ②)</small></h3>' +
+                ? '<div class="ev-plan" data-plan="' + part + '"><h3>🎯 어떻게 바꿔서 비교할까? <small>(① → ②)</small></h3>' +
                     // ① · ② 를 그림으로 나란히 (2026-11-29): 무엇이 얼마나 바뀌는지 한눈에
                     '<div class="ev-plan-row ev-pics">' + picSlot(p.changed, d, plan, 0) + '<span class="ev-plan-arr" aria-hidden="true">→</span>' + picSlot(p.changed, d, plan, 1) +
-                    '</div><p class="ev-no" role="alert" id="ev-plan-same"' + (okP ? ' hidden' : '') + '>✋ ①과 ②는 <b>서로 다른 값</b>으로 정해요. + 나 − 를 눌러 바꿔요.</p></div>'
+                    '</div><p class="ev-no" role="alert" id="ev-plan-same"' + (okP ? ' hidden' : '') + '>✋ ①과 ②는 <b>서로 다른 값</b>으로 정하기. + 나 − 를 눌러 바꾸기.</p></div>'
                 : '';
-            var html = '<h2>🔒 ' + esc(single && d ? '바꿀 것: ' + (d.short || d.name) : title) + '</h2>' + (p.changed ? '<p class="ev-small"><b>한 가지만 바꾸기(변인 통제)</b> · 나머지는 같게 🔒</p>' : '<p><b>한 가지만 바꾸기(변인 통제)</b>: 바꿀 조건을 <b>하나</b> 고르고 ① → ② 를 정해요. 나머지는 같게 🔒 잠가요.</p>') +
+            var html = '<h2>🔒 ' + esc(single && d ? '바꿀 것: ' + (d.short || d.name) : title) + '</h2>' + (p.changed ? '<p class="ev-small"><b>한 가지만 바꾸기(변인 통제)</b> · 나머지는 같게 🔒</p>' : '<p><b>한 가지만 바꾸기(변인 통제)</b>: 바꿀 조건을 <b>하나</b> 고르고 ① → ② 를 정하기. 나머지는 같게 🔒 잠그기.</p>') +
                 (single ? '' : '<div class="ev-choices' + (p.changed ? ' ev-var-compact' : '') + '">' + keys.map(function (k) {
                     return '<button type="button" class="ev-choice' + (p.changed === k ? ' on' : '') + '" data-k="' + k + '">' + (p.changed === k ? '🔓 ' : '') + esc(defs[k].short || defs[k].name) + ' 바꾸기</button>';
                 }).join('') + '</div>') +
@@ -1241,10 +1242,10 @@
                 // 🔮 예측은 ① → ② 바로 아래, ①≠② 와 방향을 골라야 [다음 →]
                 (p.changed ? guessBlock(part, d) : '') +
                 (p.changed ? '<h3>같게 할 조건 🔒 <small>(①·② 둘 다 똑같이)</small></h3>' + lockedRows(part, defs, p) : '') +
-                (p.trials.length && p.changed ? '<p class="ev-small">바꿀 조건을 바꾸면 지금까지 잰 값은 그대로 두고, 결과 비교 표는 새 조건으로 보여 줘요.</p>' : '') +
-                (p.changed && !okG ? '<p class="ev-small ev-need-guess">' + (okP ? '🔮 예측을 골라야 다음으로 가요' : '✋ ①과 ②를 서로 다른 값으로 정해야 다음으로 가요') + '</p>' : '') +
+                (p.trials.length && p.changed ? '<p class="ev-small">바꿀 조건을 바꾸면 지금까지 잰 값은 그대로 두고, 결과 비교 표는 새 조건으로 보여 줌.</p>' : '') +
+                (p.changed && !okG ? '<p class="ev-small ev-need-guess">' + (okP ? '🔮 예측을 골라야 다음으로 가기' : '✋ ①과 ②를 서로 다른 값으로 정해야 다음으로 가기') + '</p>' : '') +
                 // 계획 장(plan-t1·plan-t2)을 띄운 동안: 다 정하면 '다음 →' → ✅ 보냈어요 (다음 단추 흐름은 숨김, 2026-11-27)
-                (following() && lessonNow().key === 'plan-' + part ? '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next good" id="ev-plan-send"' + (okG ? '' : ' disabled') + '>✅ 다 정했어요 · 다음 →</button></div>' : '') +
+                (following() && lessonNow().key === 'plan-' + part ? '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next good" id="ev-plan-send"' + (okG ? '' : ' disabled') + '>✅ 다 정함 · 다음 →</button></div>' : '') +
                 nav(next, '다음 →', okG ? '' : ' disabled');
             return { html: html, mount: function (el) {
                 var syncNext = function () {
@@ -1254,7 +1255,7 @@
                     var ps = el.querySelector('#ev-plan-send'); if (ps) ps.disabled = !ok2;
                     var need = el.querySelector('.ev-need-guess');
                     if (ok2 && need) need.remove();
-                    else if (!ok2 && need) need.textContent = ok1 ? '🔮 예측을 골라야 다음으로 가요' : '✋ ①과 ②를 서로 다른 값으로 정해야 다음으로 가요';
+                    else if (!ok2 && need) need.textContent = ok1 ? '🔮 예측을 골라야 다음으로 가기' : '✋ ①과 ②를 서로 다른 값으로 정해야 다음으로 가기';
                 };
                 var vc = el.querySelector('.ev-choices:not(.ev-guess .ev-choices)');
                 if (vc && !vc.closest('.ev-guess')) vc.addEventListener('click', function (e) {
@@ -1293,7 +1294,7 @@
             '<div class="ev-choices">' + ['down', 'up', 'same'].map(function (k) {
                 return '<button type="button" class="ev-choice' + (g.dir === k ? ' on' : '') + '" data-dir="' + k + '">' + esc(G[k]) + '</button>';
             }).join('') + '</div>' +
-            '<label class="ev-field">왜 그렇게 생각해요? <small>(짧게, 안 써도 돼요)</small><input type="text" class="ev-why-in" maxlength="40" autocomplete="off" placeholder="' + esc(M.whyExample(part, st[part].changed)) + '" value="' + esc(g.why || '') + '"></label></div>';
+            '<label class="ev-field">왜 그렇게 생각하나? <small>(짧게, 안 써도 됨)</small><input type="text" class="ev-why-in" maxlength="40" autocomplete="off" placeholder="' + esc(M.whyExample(part, st[part].changed)) + '" value="' + esc(g.why || '') + '"></label></div>';
     }
     function hasGuess(part) { var p = st[part]; return !!(p.changed && planOk(part) && p.guess && p.guess.dir); }
     // 🔮 우리 예측 한 줄 (측정·결과 화면 위, 맞았는지는 그래프·정리에서)
@@ -1312,14 +1313,14 @@
         });
         box.querySelector('.ev-why-in').addEventListener('change', function () { st[part].guess = Object.assign({}, st[part].guess, { why: M.cleanShort(this.value) }); changed(); });
     }
-    SCREENS['t1-var'] = varScreen('t1', '무엇을 바꿔 볼까요?', 'q-control');
+    SCREENS['t1-var'] = varScreen('t1', '무엇을 바꿔 볼까?', 'q-control');
     SCREENS['q-control'] = quizScreen('control', 't1-cond');
 
     // 이번 조건 정하기 (+/− 또는 정해 둔 ①·② 바로 고르기): 바뀌는 것은 하나뿐
     function condScreen(part, next, challenge) {
         return function () {
             var defs = ensureBase(part), p = st[part], d = defs[p.changed];
-            if (!d) return { html: '<p>먼저 바꿀 조건을 골라요.</p>' + nav(part + '-var', '고르러 가기 →') };
+            if (!d) return { html: '<p>먼저 바꿀 조건을 고르기.</p>' + nav(part + '-var', '고르러 가기 →') };
             var plan = d.values.length > 1 ? ensurePlan(part) : null;
             if (part === 't2' && p.ch !== !!challenge) { p.ch = !!challenge; save(); }
             var s = setup();
@@ -1337,13 +1338,13 @@
             }
             var count = countOf();
             var html = '<p class="ev-kicker">' + (challenge ? '🎯 도전' : (part === 't1' ? '1차시' : '2차시') + ' · 이번 조건') + '</p>' +
-                '<h2>' + esc(M.josa(d.short || d.name, '을를')) + ' 얼마로 할까요?</h2>' +
-                (challenge ? '<p class="ev-target">목표: <b>' + (part === 't1' ? esc(s.targetTime) + '초' : '아이 키만큼 (' + esc(s.targetPct) + '%)') + '</b> · 우리 결과 표를 보고 + / − 로 정해요</p>' : '') +
+                '<h2>' + esc(M.josa(d.short || d.name, '을를')) + ' 얼마로 할까?</h2>' +
+                (challenge ? '<p class="ev-target">목표: <b>' + (part === 't1' ? esc(s.targetTime) + '초' : '아이 키만큼 (' + esc(s.targetPct) + '%)') + '</b> · 우리 결과 표를 보고 + / − 로 정하기</p>' : '') +
                 (plan && !challenge ? pickCards(part, d, plan, challenge) : stepper(p.changed, d.short || d.name, d.label(p.value), { pic: varPic(p.changed, p.value, d, true) })) +
                 '<h3>같게 할 조건 🔒</h3>' + lockedRows(part, defs, p) +
-                (!challenge ? '<p class="ev-small">① 한 번, ② 한 번 재서 견줘요. <span id="ev-count" hidden>' + count + '</span></p>' : '') +
+                (!challenge ? '<p class="ev-small">① 한 번, ② 한 번 재서 견주기. <span id="ev-count" hidden>' + count + '</span></p>' : '') +
                 (challenge ? '<div id="ev-mini"></div>' : '') +
-                (!challenge && p.mustChange != null ? '<p class="ev-small" id="ev-must">🔧 지난번(<b>' + esc(d.label(p.mustChange)) + '</b>)과 <b>다른 값</b>으로 비교해요.' + (p.value === p.mustChange ? (plan ? ' 위에서 다른 쪽을 골라요.' : ' + 나 − 를 눌러요.') : ' 지금 <b>' + esc(d.label(p.value)) + '</b>로 준비됐어요!') + '</p>' : '') +
+                (!challenge && p.mustChange != null ? '<p class="ev-small" id="ev-must">🔧 지난번(<b>' + esc(d.label(p.mustChange)) + '</b>)과 <b>다른 값</b>으로 비교하기.' + (p.value === p.mustChange ? (plan ? ' 위에서 다른 쪽을 고르기.' : ' + 나 − 를 누르기.') : ' 지금 <b>' + esc(d.label(p.value)) + '</b>로 준비됨!') + '</p>' : '') +
                 nav(next, '이 조건으로 →');
             return { html: html, mount: function (el) {
                 var syncVal = function () {
@@ -1377,7 +1378,7 @@
                     if (p.mustChange == null) return;
                     if (p.value === p.mustChange) {
                         e.preventDefault(); e.stopPropagation();
-                        var m = $('#ev-must'); if (m) { m.className = 'ev-no'; m.setAttribute('role', 'alert'); m.innerHTML = '✋ <b>값을 하나 바꿔요</b> — 지금은 지난번과 같은 ' + esc(d.label(p.value)) + '이에요. ' + (plan ? '위에서 다른 쪽을 골라요.' : '+ 나 − 를 눌러요.'); }
+                        var m = $('#ev-must'); if (m) { m.className = 'ev-no'; m.setAttribute('role', 'alert'); m.innerHTML = '✋ <b>값을 하나 바꾸기</b> — 지금은 지난번과 같은 ' + esc(d.label(p.value)) + '임. ' + (plan ? '위에서 다른 쪽을 고르기.' : '+ 나 − 를 누르기.'); }
                         return;
                     }
                     p.mustChange = null; save();
@@ -1405,11 +1406,11 @@
         }).join('') + '</tbody></table>' +
             // 차이가 오차보다 큰가요? (예전 자료: 같은 조건 반복이 있을 때만)
             // (2026-12-06 반복을 뺀 흐름: '한 번만 쟀어요 · 한 번 더' 는 띄우지 않음, 예전 자료에 두 값 모두 반복이 있을 때만 판정)
-            (sp.verdict && sp.verdict !== 'more' ? '<div class="ev-def ev-spread" data-spread="' + sp.verdict + '"><p>↕ <b>차이가 오차보다 큰가요?</b></p><p>' +
-                (sp.verdict === 'more' ? '🤔 ' + sp.need.map(function (v) { return esc(d.label(v)); }).join('·') + ' 은(는) 한 번만 쟀어요. 같은 조건으로 한 번 더 ' + (part === 't1' ? '재면' : '쏘면') + ' 차이가 오차보다 큰지 알 수 있어요.'
-                    : sp.verdict === 'clear' ? '✅ ' + pairTxt + '의 범위가 겹치지 않아요. 바꾼 조건 때문에 달라졌다고 말할 수 있어요.'
-                    : '🤔 ' + pairTxt + '의 범위가 겹쳐요. 같은 조건에서도 이만큼 오차가 있어서, 차이가 있다고 말하기 어려워요. 값을 더 크게 바꿔 볼까요?') + '</p></div>' : '')
-            : '<p class="ev-small">아직 잰 값이 없어요.</p>';
+            (sp.verdict && sp.verdict !== 'more' ? '<div class="ev-def ev-spread" data-spread="' + sp.verdict + '"><p>↕ <b>차이가 오차보다 큰가?</b></p><p>' +
+                (sp.verdict === 'more' ? '🤔 ' + sp.need.map(function (v) { return esc(d.label(v)); }).join('·') + ' 은(는) 한 번만 잼. 같은 조건으로 한 번 더 ' + (part === 't1' ? '재면' : '쏘면') + ' 차이가 오차보다 큰지 알 수 있음.'
+                    : sp.verdict === 'clear' ? '✅ ' + pairTxt + '의 범위가 겹치지 않음. 바꾼 조건 때문에 달라졌다고 말할 수 있음.'
+                    : '🤔 ' + pairTxt + '의 범위가 겹침. 같은 조건에서도 이만큼 오차가 있어서, 차이가 있다고 말하기 어려움. 값을 더 크게 바꿔 볼까?') + '</p></div>' : '')
+            : '<p class="ev-small">아직 잰 값이 없음.</p>';
     }
     // 2026-11-23 가상 수업 4차 '필요 없는 기능': '몇 초?' 예측은 빼고 🔮 방향 예측만 (예전 화면 주소 t1-predict 는 show() 가 측정으로 넘김)
     SCREENS['t1-cond'] = condScreen('t1', 't1-measure');
@@ -1421,9 +1422,9 @@
             var p = st.t1, K = challenge ? 'chPredict' : 'predict';   // 도전 예측은 따로 (처음엔 목표 시간)
             if (p[K] == null) p[K] = challenge ? setup().targetTime : 10;
             p.quick = false;
-            var html = '<p class="ev-kicker">예측' + (challenge ? ' · 🎯 도전' : '') + '</p><h2>몇 초 뒤에 ‘펑’ 할까요?</h2><p>가족과 이야기해서 정해요.</p>' +
+            var html = '<p class="ev-kicker">예측' + (challenge ? ' · 🎯 도전' : '') + '</p><h2>몇 초 뒤에 ‘펑’ 할까?</h2><p>가족과 이야기해서 정하기.</p>' +
                 '<div class="ev-big-step"><button type="button" class="ev-pm big" data-pm="-1" aria-label="1초 줄이기">−</button><b id="ev-pv" aria-live="polite">' + p[K] + '초</b><button type="button" class="ev-pm big" data-pm="1" aria-label="1초 늘리기">+</button></div>' +
-                nav(next, '예측했어요! 재러 가기 →');
+                nav(next, '예측함! 재러 가기 →');
             return { html: html, mount: function (el) {
                 el.querySelector('.ev-big-step').addEventListener('click', function (e) {
                     var b = e.target.closest('[data-pm]'); if (!b) return;
@@ -1453,9 +1454,9 @@
                     } };
             }
             var html = '<p class="ev-kicker">측정' + (challenge ? ' · 🎯 도전' : '') + '</p><h2>‘펑’까지 시간 재기</h2>' +
-                '<div class="ev-choices two">' + (canRec ? '<button type="button" class="ev-choice big" id="ev-m-rec">🎥 녹화로 재기<small>큰 시계가 영상에 찍혀요 · 더 정확</small></button>' : '') +
-                '<button type="button" class="ev-choice big" id="ev-m-sw">⏱ 초시계로 재기<small>단추를 눌러 재요</small></button></div>' +
-                (canRec ? '' : '<p class="ev-small">이 폰은 녹화로 재기가 안 돼요. 초시계로 재요.</p>') +
+                '<div class="ev-choices two">' + (canRec ? '<button type="button" class="ev-choice big" id="ev-m-rec">🎥 녹화로 재기<small>큰 시계가 영상에 찍힘 · 더 정확</small></button>' : '') +
+                '<button type="button" class="ev-choice big" id="ev-m-sw">⏱ 초시계로 재기<small>단추를 눌러 재기</small></button></div>' +
+                (canRec ? '' : '<p class="ev-small">이 폰은 녹화로 재기가 안 됨. 초시계로 재기.</p>') +
                 '<div id="ev-m-box"></div><p id="ev-m-msg" class="ev-msg" role="status" aria-live="polite"></p>' + nav(null);
             return { html: html, mount: function (el) {
                 var box = el.querySelector('#ev-m-box');
@@ -1468,13 +1469,13 @@
     var FPS_LINE = '<p class="ev-small ev-fps" id="ev-fps" role="status" hidden></p>';
     function showFps(cam) {
         var el = document.getElementById('ev-fps'), f = cam && cam.fps ? cam.fps() : 0; if (!el || !f) return;
-        el.innerHTML = '📷 <b>초당 ' + f + '장면(' + f + 'fps)</b>으로 찍어요' + (f >= 50 ? ' · 이 폰이 낼 수 있는 가장 빠른 값' : ' · 이 폰은 더 빨리 찍지 못해요');
+        el.innerHTML = '📷 <b>초당 ' + f + '장면(' + f + 'fps)</b>으로 찍기' + (f >= 50 ? ' · 이 폰이 낼 수 있는 가장 빠른 값' : ' · 이 폰은 더 빨리 찍지 못함');
         el.hidden = false;
     }
     function recordTime(box, challenge) {
         var msg = $('#ev-m-msg');
         box.innerHTML = '<canvas id="ev-cam" class="ev-cam" aria-label="카메라 화면"></canvas>' +
-            '<p class="ev-small">필름통과 뚜껑이 화면에 잘 보이게 폰을 세워 두세요.</p>' + FPS_LINE + faceTip(challenge) +
+            '<p class="ev-small">필름통과 뚜껑이 화면에 잘 보이게 폰을 세워 두기.</p>' + FPS_LINE + faceTip(challenge) +
             '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-r1">● 녹화 시작</button>' +
             '<button type="button" class="ev-next warn" id="ev-r2" hidden>▶ 뚜껑 닫는 순간 누르기 (시계 시작)</button>' +
             '<button type="button" class="ev-next danger" id="ev-r3" hidden>■ ‘펑’ 뒤에 녹화 끝</button></div>';
@@ -1482,19 +1483,19 @@
         cleanup.push(function () { cam.close(); }); watchFace();
         msg.textContent = '⏳ 카메라를 켜는 중…';
         cam.open().then(function () { msg.textContent = ''; showFps(cam); }, function (e) {
-            msg.textContent = '⚠ 카메라를 쓸 수 없어요 (' + (e && e.name || e) + '). 초시계로 재요.';
+            msg.textContent = '⚠ 카메라를 쓸 수 없음 (' + (e && e.name || e) + '). 초시계로 재기.';
             cam.close(); stopwatch(box, challenge);
         });
         $('#ev-r1').addEventListener('click', function () {
-            try { cam.record(); } catch (e) { msg.textContent = '⚠ 녹화가 안 돼요. 초시계로 재요.'; cam.close(); stopwatch(box, challenge); return; }
+            try { cam.record(); } catch (e) { msg.textContent = '⚠ 녹화가 안 됨. 초시계로 재기.'; cam.close(); stopwatch(box, challenge); return; }
             this.hidden = true; $('#ev-r2').hidden = false; $('#ev-r3').hidden = false;
-            msg.textContent = '🔴 녹화 중 · 뚜껑을 닫는 순간 노란 단추를 눌러요';
+            msg.textContent = '🔴 녹화 중 · 뚜껑을 닫는 순간 노란 단추를 누르기';
         });
-        $('#ev-r2').addEventListener('click', function () { cam.startClock(); this.hidden = true; msg.textContent = '🔴 시계가 가요 · ‘펑’ 열리면 빨간 단추로 녹화를 끝내요'; });
+        $('#ev-r2').addEventListener('click', function () { cam.startClock(); this.hidden = true; msg.textContent = '🔴 시계가 감 · ‘펑’ 열리면 빨간 단추로 녹화를 끝내기'; });
         $('#ev-r3').addEventListener('click', async function () {
             this.disabled = true;
             var clip = await cam.stop(); cam.close();
-            if (!clip || !clip.blob.size) { msg.textContent = '⚠ 녹화가 비었어요. 초시계로 재요.'; stopwatch(box, challenge); return; }
+            if (!clip || !clip.blob.size) { msg.textContent = '⚠ 녹화가 비었음. 초시계로 재기.'; stopwatch(box, challenge); return; }
             pickScene(box, clip, 'time', function (sec, pl) {
                 var at = pl.time();
                 keepClip('t1', clip, at);
@@ -1518,8 +1519,8 @@
         var vid = $('#ev-vid'), pl = V.player(vid, clip), scrub = $('#ev-scrub'), pick = $('#ev-pick');
         cleanup.push(function () { try { URL.revokeObjectURL(clip.url); } catch (e) { /* 무시 */ } });
         function label() {
-            pick.textContent = mode === 'top' ? '🚀 이 장면이 가장 높아요' : needStart && startAt == null ? '🫙 이 장면에서 뚜껑을 닫았어요' : '💥 이 장면이 ‘펑’!';
-            msg.textContent = mode === 'top' ? '로켓이 가장 높이 오른 장면을 찾아요 (◀ ▶ 로 한 장면씩)' : needStart && startAt == null ? '먼저 뚜껑을 닫은 장면을 찾아요' : '뚜껑이 ‘펑’ 열린 장면을 찾아요 (◀ ▶ 로 한 장면씩)';
+            pick.textContent = mode === 'top' ? '🚀 이 장면이 가장 높음' : needStart && startAt == null ? '🫙 이 장면에서 뚜껑을 닫음' : '💥 이 장면이 ‘펑’!';
+            msg.textContent = mode === 'top' ? '로켓이 가장 높이 오른 장면을 찾음 (◀ ▶ 로 한 장면씩)' : needStart && startAt == null ? '먼저 뚜껑을 닫은 장면을 찾기' : '뚜껑이 ‘펑’ 열린 장면을 찾기 (◀ ▶ 로 한 장면씩)';
         }
         function show2() {
             var t = mode === 'time' ? (needStart ? (startAt == null ? 0 : pl.time() - startAt) : pl.clockAt()) : pl.time();
@@ -1541,7 +1542,7 @@
             if (mode === 'top') { done(pl); return; }
             if (needStart && startAt == null) { startAt = pl.time(); label(); show2(); return; }
             var sec = needStart ? pl.time() - startAt : pl.clockAt();
-            if (!(sec > 0)) { msg.textContent = '⚠ 시간이 0 초예요. ‘펑’ 장면을 더 뒤에서 찾아요.'; return; }
+            if (!(sec > 0)) { msg.textContent = '⚠ 시간이 0 초임. ‘펑’ 장면을 더 뒤에서 찾기.'; return; }
             done(Math.round(sec * 100) / 100, pl);
         });
     }
@@ -1550,7 +1551,7 @@
         box.innerHTML = '<div class="ev-watch" id="ev-watch" aria-live="off">0.0초</div>' +
             '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-sw1">▶ 시작 (뚜껑 닫는 순간)</button>' +
             '<button type="button" class="ev-next danger" id="ev-sw2" hidden>💥 펑! (멈춤)</button></div>' +
-            '<div id="ev-sw-adj" hidden><p class="ev-small">손이 늦었으면 고쳐요</p><div class="ev-big-step"><button type="button" class="ev-pm big" data-pm="-1" aria-label="0.1초 줄이기">−</button><b id="ev-swv"></b><button type="button" class="ev-pm big" data-pm="1" aria-label="0.1초 늘리기">+</button></div>' +
+            '<div id="ev-sw-adj" hidden><p class="ev-small">손이 늦었으면 고치기</p><div class="ev-big-step"><button type="button" class="ev-pm big" data-pm="-1" aria-label="0.1초 줄이기">−</button><b id="ev-swv"></b><button type="button" class="ev-pm big" data-pm="1" aria-label="0.1초 늘리기">+</button></div>' +
             '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-sw3">이 시간으로 기록</button><button type="button" class="ev-next secondary" id="ev-sw4">다시 재기</button></div></div>';
         msg.textContent = '';
         cleanup.push(function () { cancelAnimationFrame(raf); });
@@ -1584,10 +1585,10 @@
         var p = st[part], d = ensureBase(part)[p.changed], o = M.pairOutcome(part, p);
         if (!o || !o.done || !d) return '';
         var fmt = part === 't1' ? fmtS : function (v) { return Math.round(v) + '%'; };
-        var word = part === 't1' ? { down: '② 가 더 빨리 열렸어요', up: '① 이 더 빨리 열렸어요', same: '거의 같았어요' }
-            : { up: '② 가 더 높이 올랐어요', down: '① 이 더 높이 올랐어요', same: '거의 같았어요' };
+        var word = part === 't1' ? { down: '② 가 더 빨리 열림', up: '① 이 더 빨리 열림', same: '거의 같았음' }
+            : { up: '② 가 더 높이 오름', down: '① 이 더 높이 오름', same: '거의 같았음' };
         var g = p.guess, G = M.GUESS[part];
-        var gm = g && G[g.dir] ? (g.dir === o.dir ? '✅ <b>예측과 같았어요</b>' : '🤔 <b>예측과 달랐어요</b>') + ' <small>(🔮 ' + esc(G[g.dir]) + ')</small>' : '';
+        var gm = g && G[g.dir] ? (g.dir === o.dir ? '✅ <b>예측과 같았음</b>' : '🤔 <b>예측과 달랐음</b>') + ' <small>(🔮 ' + esc(G[g.dir]) + ')</small>' : '';
         return '<div class="ev-pair" data-pair="' + part + '" data-dir="' + o.dir + '">' +
             '<div class="ev-pair-row"><span class="ev-pair-it">① <b>' + esc(d.label(o.a)) + '</b><span class="ev-pic" aria-hidden="true">' + varPic(p.changed, o.a, d) + '</span><b class="ev-pair-y">' + fmt(o.ya) + '</b></span>' +
             '<span class="ev-plan-arr" aria-hidden="true">→</span>' +
@@ -1596,7 +1597,7 @@
     }
     SCREENS['t1-result'] = function () {
         var p = st.t1, r = st.last || p.trials[p.trials.length - 1], defs = ensureBase('t1'), d = defs[p.changed];
-        if (!r) return { html: '<p>아직 잰 값이 없어요.</p>' + nav('t1-cond', '재러 가기 →') };
+        if (!r) return { html: '<p>아직 잰 값이 없음.</p>' + nav('t1-cond', '재러 가기 →') };
         var o = M.pairOutcome('t1', p), np = nextPlanned('t1', r.value), both = o && o.done;
         var changeBtn = np && d
             ? '▶ 이제 ' + (np.idx === 0 ? '① ' : '② ') + esc(d.label(np.val)) + ' 로 재러 가기'
@@ -1604,7 +1605,7 @@
         var html = '<p class="ev-kicker">결과 · ' + esc(d ? d.label(r.value) : '') + '</p><h2>💥 ' + fmtS(r.y) + ' 만에 ‘펑’!</h2>' + gifBox('t1', r) +
             (both ? pairBox('t1') +
                 '<div class="ev-nav col"><button type="button" class="ev-next good" data-go="t1-challenge">🎯 목표 시간 도전하러 가기 →</button></div>'
-                : card('<p>' + (np ? '다음은 <b>' + (np.idx === 0 ? '①' : '②') + '</b>! 한 번 재서 견줘 봐요.' : '') + '</p>' + planBar('t1') + (guessLine('t1') ? '<p class="ev-small">' + guessLine('t1').replace(/ · $/, '') + '</p>' : '')) +
+                : card('<p>' + (np ? '다음은 <b>' + (np.idx === 0 ? '①' : '②') + '</b>! 한 번 재서 견줘 보기.' : '') + '</p>' + planBar('t1') + (guessLine('t1') ? '<p class="ev-small">' + guessLine('t1').replace(/ · $/, '') + '</p>' : '')) +
                   '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-change">' + changeBtn + '</button></div>') +
             '<p class="ev-small">잘못 잰 값이면 <button type="button" class="ev-link" id="ev-undo">이 기록 지우기</button></p>';
         return { html: html, mount: function () {
@@ -1612,7 +1613,7 @@
             var chg = $('#ev-change');
             if (chg) chg.addEventListener('click', function () { mustChange('t1', r.value, np ? np.val : null); });
             $('#ev-undo').addEventListener('click', function () {
-                if (!confirm('방금 잰 값을 지울까요?')) return;
+                if (!confirm('방금 잰 값을 지울까?')) return;
                 var i = p.trials.indexOf(r); if (i < 0) i = p.trials.length - 1;
                 p.trials.splice(i, 1); st.last = null; changed(); show('t1-cond');
             });
@@ -1625,19 +1626,19 @@
             return '<div class="ev-def ev-concept-link"><span class="ev-def-w">📘 오늘의 핵심 개념 · 압력</span>' +
                 '<p>' + esc(M.DEF.pressure) + '</p>' +
                 '<p class="ev-easy">🧒 쉬운 말 · ' + esc(M.easyLine(M.KEY_WORDS.pressure)) + '</p>' +
-                '<p class="ev-small">기체가 빨리·많이 쌓일수록 뚜껑 안쪽의 같은 넓이를 더 세게 밀어 <b>압력</b>이 커지고, 뚜껑이 더 빨리 ‘펑’ 열려요.</p></div>';
+                '<p class="ev-small">기체가 빨리·많이 쌓일수록 뚜껑 안쪽의 같은 넓이를 더 세게 밀어 <b>압력</b>이 커지고, 뚜껑이 더 빨리 ‘펑’ 열림.</p></div>';
         }
         // 2026-12-11 가족 로켓에서 '가속도' 장을 뺌 (선생님 '가속도 단계 → 기체 발생') — 질량의 효과 방향은 우리 결과 표로 (사실로 말하지 않음)
         return '<div class="ev-def ev-concept-link"><span class="ev-def-w">📘 오늘의 핵심 개념 · 힘과 반작용</span>' +
             '<p><b>힘</b>: ' + esc(M.DEF.force) + '</p>' +
             '<p class="ev-easy">🧒 쉬운 말 · ' + esc(M.easyLine(['반작용', '질량'])) + '</p>' +
-            '<p class="ev-small">통 안에 생긴 기체가 컵 로켓을 위로 밀어 올리고(<b>힘</b>), 필름통은 아래로 밀려요(<b>반작용</b>). 로켓이 무거울 때 얼마나 올라갔는지는 위 결과 표에서 확인해요.</p></div>';
+            '<p class="ev-small">통 안에 생긴 기체가 컵 로켓을 위로 밀어 올리고(<b>힘</b>), 필름통은 아래로 밀림(<b>반작용</b>). 로켓이 무거울 때 얼마나 올라갔는지는 위 결과 표에서 확인함.</p></div>';
     }
     function compareScreen(part, next, nextLabel) {
         return function () {
             var defs = ensureBase(part), p = st[part], d = defs[p.changed];
             var html = '<h2>📊 ' + (part === 't1' ? '바꾼 조건 → 열리는 시간 비교' : '바꾼 조건 → 오른 높이 비교') + '</h2>' +
-                (d ? '<p>' + esc(M.josa(d.short || d.name, '을를')) + ' 바꾸면 ' + (part === 't1' ? '열리는 시간이' : '높이가') + ' 어떻게 달라졌나요?</p>' : '') +
+                (d ? '<p>' + esc(M.josa(d.short || d.name, '을를')) + ' 바꾸면 ' + (part === 't1' ? '열리는 시간이' : '높이가') + ' 어떻게 달라졌나?</p>' : '') +
                 planBar(part) +
                 (guessLine(part) ? '<p class="ev-small">' + guessLine(part).replace(/ · $/, '') + '</p>' : '') +
                 '<div id="ev-mini"></div>' +
@@ -1657,10 +1658,10 @@
             var btnTxt = np && d
                 ? '▶ 정해 둔 ' + (np.idx === 0 ? '① ' : '② ') + esc(d.label(np.val)) + ' 로 ' + (t1 ? '재러 가기 →' : '발사하러 가기 →')
                 : '🔧 ' + esc(name) + ' 바꿔서 다시 ' + (t1 ? '재기' : '발사하기') + ' →';
-            var html = '<p class="ev-kicker">' + (t1 ? '1차시' : '2차시') + ' · 한 번 더</p><h2>🔧 ' + (np && d ? '정해 둔 ' + (np.idx === 0 ? '① ' : '② ') + esc(d.label(np.val)) + ' 로 재요' : '하나만 바꿔 한 번 더 재요') + '</h2>' +
-                card((n && d ? '<p>지금은 <b>' + esc(name) + '</b>' + M.josa(name, '을를').slice(name.length) + ' <b>' + esc(d.label(one.value)) + '</b> 하나로만 ' + n + '번 쟀어요.</p>' : '<p>아직 잰 값이 없어요.</p>') +
+            var html = '<p class="ev-kicker">' + (t1 ? '1차시' : '2차시') + ' · 한 번 더</p><h2>🔧 ' + (np && d ? '정해 둔 ' + (np.idx === 0 ? '① ' : '② ') + esc(d.label(np.val)) + ' 로 재기' : '하나만 바꿔 한 번 더 재기') + '</h2>' +
+                card((n && d ? '<p>지금은 <b>' + esc(name) + '</b>' + M.josa(name, '을를').slice(name.length) + ' <b>' + esc(d.label(one.value)) + '</b> 하나로만 ' + n + '번 잼.</p>' : '<p>아직 잰 값이 없음.</p>') +
                     planBar(part) +
-                    '<p class="ev-why">💡 값을 바꿔서 한 번 더 재야 무엇 때문에 ' + (t1 ? '열리는 시간이' : '높이가') + ' 달라지는지 결과 표로 비교할 수 있어요.</p>') +
+                    '<p class="ev-why">💡 값을 바꿔서 한 번 더 재야 무엇 때문에 ' + (t1 ? '열리는 시간이' : '높이가') + ' 달라지는지 결과 표로 비교할 수 있음.</p>') +
                 '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-change">' + btnTxt + '</button>' +
                 // 다음 단계가 아직 잠겨 있으면 그리로 가는 단추는 두지 않음
                 (stageLocked(t1 ? 't2' : 'end') ? '' : '<button type="button" class="ev-next secondary" data-go="' + (t1 ? 't2-intro' : 'end-intro') + '">' + (t1 ? '2차시로 가기 →' : '정리로 가기 →') + '</button>') + '</div>';
@@ -1671,10 +1672,10 @@
     function moreHint(part, curVal) {
         var p = st[part], d = ensureBase(part)[p.changed], np = curVal != null ? nextPlanned(part, curVal) : null;
         var lead = np && d
-            ? '🔧 이제 정해 둔 ' + (np.idx === 0 ? '① ' : '② ') + '<b>' + esc(d.short || d.name) + ' ' + esc(d.label(np.val)) + '</b> 로 바꿔 한 번 더 ' + (part === 't1' ? '재요' : '쏘아요') + '!'
-            : '🔧 이제 <b>' + esc(d ? d.short || d.name : '바꿀 조건') + '</b> 값을 하나 바꿔 한 번 더 ' + (part === 't1' ? '재요' : '쏘아요') + '!';
+            ? '🔧 이제 정해 둔 ' + (np.idx === 0 ? '① ' : '② ') + '<b>' + esc(d.short || d.name) + ' ' + esc(d.label(np.val)) + '</b> 로 바꿔 한 번 더 ' + (part === 't1' ? '재기' : '쏘기') + '!'
+            : '🔧 이제 <b>' + esc(d ? d.short || d.name : '바꿀 조건') + '</b> 값을 하나 바꿔 한 번 더 ' + (part === 't1' ? '재기' : '쏘기') + '!';
         return '<div class="ev-def ev-more-hint"><p>' + lead + '</p>' +
-            '<p class="ev-small">값이 두 가지 넘어야 무엇 때문에 ' + (part === 't1' ? '열리는 시간이' : '높이가') + ' 달라지는지 알 수 있어요.</p></div>';
+            '<p class="ev-small">값이 두 가지 넘어야 무엇 때문에 ' + (part === 't1' ? '열리는 시간이' : '높이가') + ' 달라지는지 알 수 있음.</p></div>';
     }
     // '바꿔서 다시' → 조건 화면: 정해 둔 다음 값(toVal)이 있으면 바로 맞춰 주고, 지난 값 그대로는 받지 않음 ('값을 하나 바꿔요')
     function mustChange(part, from, toVal) {
@@ -1687,7 +1688,7 @@
     SCREENS['t2-more'] = moreScreen('t2');
     SCREENS['t1-why'] = function () {
         var p = st.t1, w = M.WHY.filter(function (x) { return x.k === p.why; })[0];
-        var html = '<h2>🤔 예측과 왜 달랐을까?</h2><p>가장 그럴듯한 까닭을 하나 골라요.</p>' + choiceList(M.WHY, p.why) +
+        var html = '<h2>🤔 예측과 왜 달랐을까?</h2><p>가장 그럴듯한 까닭을 하나 고르기.</p>' + choiceList(M.WHY, p.why) +
             (w ? '<div class="ev-def"><p>💡 ' + esc(w.fb) + '</p></div>' + defBox(M.DEF.gas, '기체 발생과 압력', 'gas') : '') + nav('t1-challenge', '다음 →', w ? '' : ' disabled');
         return { html: html, mount: function (el) {
             el.querySelector('.ev-choices').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; p.why = b.dataset.k; changed(); show(st.screen, { back: true }); });
@@ -1697,8 +1698,8 @@
     SCREENS['q-gas'] = quizScreen('gas', 't1-safe', '시작 전');
     SCREENS['t1-challenge'] = function () {
         var s = setup();
-        var html = '<p class="ev-kicker">🎯 도전</p><h2>' + esc(s.targetTime) + '초에 ‘펑’ 하게 만들어요!</h2>' +
-            card('<p>선생님이 낸 목표 시간: <b class="ev-big">' + esc(s.targetTime) + '초</b></p><p>우리 결과 표를 보고 조건을 정한 뒤 재요. 목표와 <b>' + esc(s.tolTime) + '초</b> 안으로 맞으면 성공!</p>') +
+        var html = '<p class="ev-kicker">🎯 도전</p><h2>' + esc(s.targetTime) + '초에 ‘펑’ 하게 만들기!</h2>' +
+            card('<p>선생님이 낸 목표 시간: <b class="ev-big">' + esc(s.targetTime) + '초</b></p><p>우리 결과 표를 보고 조건을 정한 뒤 재기. 목표와 <b>' + esc(s.tolTime) + '초</b> 안으로 맞으면 성공!</p>') +
             '<h3>📊 우리 결과 표</h3><div id="ev-mini-ch"></div>' +   // '결과 표를 보고' 할 표 (가상 수업 5차 중 4)
             RETRY_TXT + challengeList('t1') + '<p class="ev-small" id="ev-ch-msg" role="status"></p>' + nav('t1-ch-cond', '도전하기 →') +
             '<div class="ev-nav col"><button type="button" class="ev-next secondary" data-go="t2-intro">2차시로 가기 →</button></div>';
@@ -1718,8 +1719,8 @@
         }).join('') + '</tbody></table>';
     }
     function diffSentence(part, d) {
-        if (part === 't1') return Math.abs(d) < 0.05 ? '목표와 딱 맞아요' : '목표보다 ' + (Math.round(Math.abs(d) * 10) / 10) + '초 ' + (d > 0 ? '늦게 열렸어요' : '빨리 열렸어요');
-        return Math.abs(d) < 0.5 ? '목표와 딱 맞아요' : '목표보다 ' + Math.round(Math.abs(d)) + '% ' + (d > 0 ? '높이 올라갔어요' : '낮게 올라갔어요');
+        if (part === 't1') return Math.abs(d) < 0.05 ? '목표와 딱 맞음' : '목표보다 ' + (Math.round(Math.abs(d) * 10) / 10) + '초 ' + (d > 0 ? '늦게 열림' : '빨리 열림');
+        return Math.abs(d) < 0.5 ? '목표와 딱 맞음' : '목표보다 ' + Math.round(Math.abs(d)) + '% ' + (d > 0 ? '높이 올라감' : '낮게 올라감');
     }
     function diffText(part, d) { return part === 't1' ? (Math.abs(d) < 0.05 ? '딱 맞음' : (Math.round(Math.abs(d) * 10) / 10) + '초 ' + (d > 0 ? '늦음' : '빠름')) : (Math.abs(d) < 0.5 ? '딱 맞음' : Math.round(Math.abs(d)) + '% ' + (d > 0 ? '높음' : '낮음')); }
     SCREENS['t1-ch-result'] = function () {
@@ -1736,19 +1737,19 @@
     /* 🛠 로켓 만들기 (2026-11-27 선생님 '학생이 로켓을 만드는 과정도 있어야해'): 네 단계를 하나씩 체크 → '다 만들었어요'.
        설명 장 'build' 를 띄운 동안 이 화면(응답 장), 다 만들면 ✅ 보냈어요 → 프로젝터 '다 만든 팀 N / M'. 수업 없이는 2차시 첫 화면 다음 */
     // 2026-12-11 선생님 '일회용 컵 위에 필름통을 한 개 더 놔두고 물의 양으로 무게 조절하게 바꿨어' → 세 단계 (날개·앞코·점토 없음)
-    var BUILD_STEPS = [['body', '🥤 일회용 <b>컵</b>을 뒤집어 로켓 몸체로 써요'], ['top', '🧪 뒤집은 컵 위에 <b>필름통 하나</b>를 테이프로 붙여요'], ['mass', '🔒 위 필름통 <b>뚜껑</b>을 꼭 닫아요 (물은 쏘기 전에 계획대로 넣어요)']];
+    var BUILD_STEPS = [['body', '🥤 일회용 <b>컵</b>을 뒤집어 로켓 몸체로 쓰기'], ['top', '🧪 뒤집은 컵 위에 <b>필름통 하나</b>를 테이프로 붙이기'], ['mass', '🔒 위 필름통 <b>뚜껑</b>을 꼭 닫기 (물은 쏘기 전에 계획대로 넣기)']];
     SCREENS['t2-build'] = function () {
         var b = st.build = st.build || { steps: {} }, all = BUILD_STEPS.every(function (x) { return b.steps[x[0]]; });
-        var html = '<p class="ev-kicker">2차시 · 🛠 만들기</p><h2>로켓을 만들어요</h2>' +
+        var html = '<p class="ev-kicker">2차시 · 🛠 만들기</p><h2>로켓을 만들기</h2>' +
             // 선생님이 다음 장으로 넘어간 뒤에도 만드는 팀 (5b 하 4)
-            (following() && lessonNow().key !== 'build' && !b.done ? '<p class="ev-small ev-late ev-keep" role="status">🛠 다 만들면 지금 문제로 가요</p>' : '') +
+            (following() && lessonNow().key !== 'build' && !b.done ? '<p class="ev-small ev-late ev-keep" role="status">🛠 다 만들면 지금 문제로 가기</p>' : '') +
             '<div class="ev-choices ev-build">' + BUILD_STEPS.map(function (x, i) {
                 return '<button type="button" class="ev-choice' + (b.steps[x[0]] ? ' on' : '') + '" data-build="' + x[0] + '" aria-pressed="' + !!b.steps[x[0]] + '">' + (b.steps[x[0]] ? '✅ ' : (i + 1) + '. ') + x[1] + '</button>';
             }).join('') + '</div>' +
             '<p class="ev-small">🧰 발사용 필름통(뚜껑 위로 · 쟁반 고정) · 일회용 컵 1개 · 위에 붙일 필름통 1개 · 마스킹테이프 · 스포이트</p>' +
-            '<p class="ev-small ev-keep ev-decor">🎨 꾸미기는 집에 가서 해요 — 오늘은 날게 하는 것만!</p>' +
+            '<p class="ev-small ev-keep ev-decor">🎨 꾸미기는 집에 가서 하기 — 오늘은 날게 하는 것만!</p>' +
             // 응답 장을 띄운 동안은 네 단계를 다 체크해야 보냄, 혼자 하는 화면은 언제든 다음으로
-            '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next good" id="ev-build-done"' + (all || !following() ? '' : ' disabled') + '>✅ 다 만들었어요</button></div>';
+            '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next good" id="ev-build-done"' + (all || !following() ? '' : ' disabled') + '>✅ 다 만듦</button></div>';
         return { html: html, mount: function (el) {
             el.querySelector('.ev-build').addEventListener('click', function (e) {
                 var t = e.target.closest('[data-build]'); if (!t) return;
@@ -1756,7 +1757,7 @@
                 show(st.screen, { back: true });
             });
             $('#ev-build-done').addEventListener('click', function () {
-                b.done = true; logAnswer('만들기', '다 만들었어요'); changed();
+                b.done = true; logAnswer('만들기', '다 만듦'); changed();
                 if (following()) { if (!followApply()) show('sent', { follow: true }); }   // 지금 띄운 장으로 (마저 만들었으면 그 장의 답 칸)
                 else show('q-action');
             });
@@ -1764,7 +1765,7 @@
     };
     SCREENS['t2-intro'] = function () {
         return { html: '<p class="ev-kicker">2차시</p><h2>🚀 아이 키만큼 오르는 로켓</h2>' +
-            card('<p>뚜껑이 위로 가게 세운 필름통 위에 <b>뒤집은 컵 로켓</b>(위에 필름통 하나)을 씌워 쏘아 올려요! 목표는 <b>아이 키만큼</b> 올리기!</p><p>천장까지 날아가지 않게, 위 필름통에 넣는 물(로켓 질량)을 조절해서 딱 맞춰 봐요.</p>') +
+            card('<p>뚜껑이 위로 가게 세운 필름통 위에 <b>뒤집은 컵 로켓</b>(위에 필름통 하나)을 씌워 쏘아 올리기! 목표는 <b>아이 키만큼</b> 올리기!</p><p>천장까지 날아가지 않게, 위 필름통에 넣는 물(로켓 질량)을 조절해서 딱 맞춰 보기.</p>') +
             '<details class="ev-more"><summary>🧰 준비물</summary><p>필름통 2개 · 일회용 컵 · 발포비타민 · 물 · 계량스푼 · 스포이트 · 보안경 · 마스킹테이프 · 쟁반 · 걸레</p></details>' +
             nav('t2-build', '다음 →') };
     };
@@ -1773,7 +1774,7 @@
     SCREENS['t2-base'] = function () {
         var defs = ensureBase('t2'), p = st.t2;
         var keys = ['water', 'tablet', 'mass'];   // (흐름에서 뺀 예전 화면)
-        var html = '<h2>✏️ 로켓 설계 기록</h2><p>처음 로켓을 어떻게 만들었는지 적어요 (+/−, 고르기).</p>' +
+        var html = '<h2>✏️ 로켓 설계 기록</h2><p>처음 로켓을 어떻게 만들었는지 적기 (+/−, 고르기).</p>' +
             keys.map(function (k) { return stepper(k, defs[k].short || defs[k].name, defs[k].label(p.base[k]), {}); }).join('') +
             nav('q-mass', '설계 끝 →');
         return { html: html, mount: function (el) {
@@ -1787,19 +1788,19 @@
         } };
     };
     SCREENS['q-mass'] = quizScreen('mass', 't2-var');
-    SCREENS['t2-var'] = varScreen('t2', '무엇을 바꿔서 높이를 맞출까요?', 't2-cond');
+    SCREENS['t2-var'] = varScreen('t2', '무엇을 바꿔서 높이를 맞출까?', 't2-cond');
     SCREENS['t2-cond'] = condScreen('t2', 't2-safe');
     SCREENS['t2-ch-cond'] = condScreen('t2', 't2-safe', true);
     SCREENS['t2-safe'] = safetyScreen('t2', [
-        { k: 'goggle', t: '🥽 모두 <b>보안경</b>을 썼어요' },
-        { k: 'face', t: '🙅 로켓 <b>위로 얼굴을 내밀지 않아요</b>' },
-        { k: 'away', t: '🏃 컵 로켓을 씌우고 <b>바로 물러나요</b>' },
-        { k: 'wait', t: '✋ 안 날아가면 <b>다가가지 말고</b> 선생님을 불러요' }
+        { k: 'goggle', t: '🥽 모두 <b>보안경</b>을 씀' },
+        { k: 'face', t: '🙅 로켓 <b>위로 얼굴을 내밀지 않음</b>' },
+        { k: 'away', t: '🏃 컵 로켓을 씌우고 <b>바로 물러나기</b>' },
+        { k: 'wait', t: '✋ 안 날아가면 <b>다가가지 말고</b> 선생님을 부르기' }
     ], 't2-film');
     SCREENS['t2-film'] = function () {
-        var html = '<p class="ev-kicker">' + (st.t2.ch ? '🎯 도전 · ' : '') + '촬영 안내</p><h2>📹 이렇게 찍어요</h2>' +
-            '<figure class="ev-fig">' + FILM_SVG + '<figcaption>아이는 발사대 바로 옆에 같은 줄로 서요. 부모님은 2~3 m 떨어져 폰을 <b>세로</b>로 들고, <b>아이 발끝~머리끝과 발사대</b>가 한 화면에 들어오게 찍어요.</figcaption></figure>' +
-            '<div class="ev-choices two"><button type="button" class="ev-choice big" data-go="t2-measure">' + (V && V.supported() ? '🎥 영상으로 재기<small>가장 높은 장면에서 세 곳 누르기</small>' : '🎥 영상으로 재기<small>이 폰은 녹화가 안 될 수 있어요</small>') + '</button>' +
+        var html = '<p class="ev-kicker">' + (st.t2.ch ? '🎯 도전 · ' : '') + '촬영 안내</p><h2>📹 이렇게 찍기</h2>' +
+            '<figure class="ev-fig">' + FILM_SVG + '<figcaption>아이는 발사대 바로 옆에 같은 줄로 서기. 부모님은 2~3 m 떨어져 폰을 <b>세로</b>로 들고, <b>아이 발끝~머리끝과 발사대</b>가 한 화면에 들어오게 찍기.</figcaption></figure>' +
+            '<div class="ev-choices two"><button type="button" class="ev-choice big" data-go="t2-measure">' + (V && V.supported() ? '🎥 영상으로 재기<small>가장 높은 장면에서 세 곳 누르기</small>' : '🎥 영상으로 재기<small>이 폰은 녹화가 안 될 수 있음</small>') + '</button>' +
             '<button type="button" class="ev-choice big" data-go="t2-hand">👀 눈으로 보고 고르기<small>아이 키보다 높다/비슷/낮다</small></button></div>' + nav(null);
         return { html: html };
     };
@@ -1817,24 +1818,24 @@
             '<div id="ev-m-box"></div><p id="ev-m-msg" class="ev-msg" role="status" aria-live="polite"></p>' + nav(null);
         return { html: html, mount: function (el) {
             var box = el.querySelector('#ev-m-box'), msg = $('#ev-m-msg');
-            if (!(V && V.supported())) { box.innerHTML = '<p>이 폰은 녹화가 안 돼요.</p><div class="ev-nav col"><button type="button" class="ev-next good" data-go="t2-hand">👀 눈으로 보고 고르기</button></div>'; return; }
+            if (!(V && V.supported())) { box.innerHTML = '<p>이 폰은 녹화가 안 됨.</p><div class="ev-nav col"><button type="button" class="ev-next good" data-go="t2-hand">👀 눈으로 보고 고르기</button></div>'; return; }
             box.innerHTML = '<canvas id="ev-cam" class="ev-cam tall" aria-label="카메라 화면"></canvas><p class="ev-small">아이 발끝~머리끝과 발사대가 다 보이게, 폰을 세로로!</p>' + FPS_LINE + faceTip(st.t2.ch) +
                 '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-r1">● 녹화 시작</button><button type="button" class="ev-next danger" id="ev-r3" hidden>■ 로켓이 떨어지면 녹화 끝</button></div>';
             var cam = V.camera($('#ev-cam'), camOpts());
             cleanup.push(function () { cam.close(); }); watchFace();
             msg.textContent = '⏳ 카메라를 켜는 중…';
             cam.open().then(function () { msg.textContent = ''; showFps(cam); }, function (e) {
-                msg.textContent = '⚠ 카메라를 쓸 수 없어요 (' + (e && e.name || e) + ').';
+                msg.textContent = '⚠ 카메라를 쓸 수 없음 (' + (e && e.name || e) + ').';
                 box.innerHTML = '<div class="ev-nav col"><button type="button" class="ev-next good" data-go="t2-hand">👀 눈으로 보고 고르기</button></div>';
             });
             $('#ev-r1').addEventListener('click', function () {
-                try { cam.record(); cam.startClock(); } catch (e) { msg.textContent = '⚠ 녹화가 안 돼요.'; return; }
-                this.hidden = true; $('#ev-r3').hidden = false; msg.textContent = '🔴 녹화 중 · 로켓을 세우고 물러나요';
+                try { cam.record(); cam.startClock(); } catch (e) { msg.textContent = '⚠ 녹화가 안 됨.'; return; }
+                this.hidden = true; $('#ev-r3').hidden = false; msg.textContent = '🔴 녹화 중 · 로켓을 세우고 물러나기';
             });
             $('#ev-r3').addEventListener('click', async function () {
                 this.disabled = true;
                 var clip = await cam.stop(); cam.close();
-                if (!clip || !clip.blob.size) { msg.textContent = '⚠ 녹화가 비었어요. 다시 찍거나 눈으로 골라요.'; return; }
+                if (!clip || !clip.blob.size) { msg.textContent = '⚠ 녹화가 비었음. 다시 찍거나 눈으로 고르기.'; return; }
                 pickScene(box, clip, 'top', function (pl) { scene2 = { clip: clip, at: pl.time() }; markHeight(box, pl); });
             });
         } };
@@ -1843,8 +1844,8 @@
     // 세 곳 누르기: ① 아이 발끝 ② 아이 정수리 ③ 로켓 꼭대기
     function markHeight(box, pl) {
         var msg = $('#ev-m-msg'), pts = [];
-        var STEPS = ['① 아이 <b>발끝</b>을 눌러요', '② 아이 <b>정수리</b>(머리 꼭대기)를 눌러요', '③ <b>로켓 꼭대기</b>를 눌러요'];
-        box.innerHTML = '<p class="ev-step-tip" id="ev-tip"></p><canvas id="ev-mark" class="ev-cam mark" aria-label="가장 높은 장면. 세 곳을 눌러요"></canvas>' +
+        var STEPS = ['① 아이 <b>발끝</b>을 누르기', '② 아이 <b>정수리</b>(머리 꼭대기)를 누르기', '③ <b>로켓 꼭대기</b>를 누르기'];
+        box.innerHTML = '<p class="ev-step-tip" id="ev-tip"></p><canvas id="ev-mark" class="ev-cam mark" aria-label="가장 높은 장면. 세 곳을 누르기"></canvas>' +
             '<div class="ev-nav"><button type="button" class="ev-back secondary" id="ev-mk-undo">↶ 하나 지우기</button></div><div id="ev-mk-out"></div>';
         var cv = $('#ev-mark'), frame = document.createElement('canvas');
         pl.grab(frame);
@@ -1858,7 +1859,7 @@
                 g.fillStyle = col[i]; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
                 g.font = 'bold ' + (r * 2.4) + 'px system-ui'; g.fillText('①②③'[i], p.x + r * 1.5, p.y - r);
             });
-            $('#ev-tip').innerHTML = pts.length < 3 ? STEPS[pts.length] : '✅ 세 곳을 다 눌렀어요';
+            $('#ev-tip').innerHTML = pts.length < 3 ? STEPS[pts.length] : '✅ 세 곳을 다 누름';
             var out = $('#ev-mk-out');
             if (pts.length < 3) { out.innerHTML = ''; return; }
             var h = M.heightPct(pts[0], pts[1], pts[2]);
@@ -1879,9 +1880,9 @@
         draw();
     }
     SCREENS['t2-hand'] = function () {
-        var html = '<p class="ev-kicker">눈으로 보고 고르기' + (st.t2.ch ? ' · 🎯 도전' : '') + '</p><h2>로켓이 얼마나 올랐나요?</h2>' +
+        var html = '<p class="ev-kicker">눈으로 보고 고르기' + (st.t2.ch ? ' · 🎯 도전' : '') + '</p><h2>로켓이 얼마나 올랐나?</h2>' +
             '<div class="ev-choices">' + Object.keys(M.HAND).map(function (k) { return '<button type="button" class="ev-choice big" data-k="' + k + '">' + ({ high: '⬆️ ', same: '↔️ ', low: '⬇️ ' })[k] + esc(M.HAND[k].label) + '</button>'; }).join('') + '</div>' +
-            '<p class="ev-small">눈으로 본 값은 결과 표에 대략(높다 120%, 비슷 100%, 낮다 70%)으로 적어요.</p>' + nav(null);
+            '<p class="ev-small">눈으로 본 값은 결과 표에 대략(높다 120%, 비슷 100%, 낮다 70%)으로 적기.</p>' + nav(null);
         return { html: html, mount: function (el) {
             el.querySelector('.ev-choices').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) saveHeight({ pct: M.handPct(b.dataset.k), method: 'hand', hand: b.dataset.k }); });
         } };
@@ -1908,10 +1909,10 @@
             : '🔧 바꿔서 다시 발사';
         var html = '<p class="ev-kicker">결과 · ' + esc(d ? d.label(r.value) : '') + '</p><h2>🚀 아이 키의 ' + r.pct + '%' + (r.method === 'hand' ? ' <small>(눈으로)</small>' : '') + '</h2>' + '<p class="ev-small ev-easy">🧒 % = ' + esc(M.EASY['%']) + '</p>' + gifBox('t2', r) +
             (both ? pairBox('t2') :
-                planBar('t2') + card('<p>' + (r.pct >= 90 && r.pct <= 110 ? '🎉 아이 키와 거의 같아요!' : r.pct > 110 ? '아이 키보다 높아요. 천장 조심!' : '아이 키보다 낮아요.') + (np ? ' 다음은 <b>' + (np.idx === 0 ? '①' : '②') + '</b>!' : '') + '</p>' +
+                planBar('t2') + card('<p>' + (r.pct >= 90 && r.pct <= 110 ? '🎉 아이 키와 거의 같음!' : r.pct > 110 ? '아이 키보다 높음. 천장 조심!' : '아이 키보다 낮음.') + (np ? ' 다음은 <b>' + (np.idx === 0 ? '①' : '②') + '</b>!' : '') + '</p>' +
                     (guessLine('t2') ? '<p class="ev-small">' + guessLine('t2').replace(/ · $/, '') + '</p>' : ''))) +
             '<details class="ev-more"><summary>📏 아이 키(cm)로도 보기 (선택, 이 폰에만)</summary>' + stepper('child', '아이 키', st.childCm ? st.childCm + ' cm' : '넣지 않음', {}) +
-            '<p class="ev-small" id="ev-cm">' + (st.childCm ? '로켓 높이 약 ' + M.cmFrom(r.pct, st.childCm) + ' cm' : '+ 를 누르면 넣어요. 선생님께는 %만 보내요.') + '</p></details>' +
+            '<p class="ev-small" id="ev-cm">' + (st.childCm ? '로켓 높이 약 ' + M.cmFrom(r.pct, st.childCm) + ' cm' : '+ 를 누르면 넣음. 선생님께는 %만 보냄.') + '</p></details>' +
             '<div class="ev-nav col">' + (both ? '<button type="button" class="ev-next good" data-go="t2-challenge">🎯 딱 아이 키만큼 도전하러 가기 →</button>'
                 : '<button type="button" class="ev-next good" id="ev-change">' + changeBtn + '</button>') + '</div>' +
             '<p class="ev-small">잘못 잰 값이면 <button type="button" class="ev-link" id="ev-undo">이 기록 지우기</button></p>';
@@ -1926,7 +1927,7 @@
                 $('#ev-cm').textContent = '로켓 높이 약 ' + M.cmFrom(r.pct, st.childCm) + ' cm';
             });
             $('#ev-undo').addEventListener('click', function () {
-                if (!confirm('방금 잰 값을 지울까요?')) return;
+                if (!confirm('방금 잰 값을 지울까?')) return;
                 var i = p.trials.indexOf(r); if (i < 0) i = p.trials.length - 1;
                 p.trials.splice(i, 1); st.last2 = null; changed(); show('t2-cond');
             });
@@ -1935,8 +1936,8 @@
     SCREENS['t2-graph'] = compareScreen('t2', 't2-challenge', '🎯 도전: 딱 아이 키만큼! →');
     SCREENS['t2-challenge'] = function () {
         var s = setup();
-        var html = '<p class="ev-kicker">🎯 도전</p><h2>딱 아이 키만큼 (' + esc(s.targetPct) + '%) 올려요!</h2>' +
-            card('<p>우리 결과 표를 보고 조건을 정한 뒤 발사해요. 목표와 <b>' + esc(s.tolPct) + '%</b> 안으로 맞으면 성공!</p>') +
+        var html = '<p class="ev-kicker">🎯 도전</p><h2>딱 아이 키만큼 (' + esc(s.targetPct) + '%) 올리기!</h2>' +
+            card('<p>우리 결과 표를 보고 조건을 정한 뒤 발사함. 목표와 <b>' + esc(s.tolPct) + '%</b> 안으로 맞으면 성공!</p>') +
             '<h3>📊 우리 결과 표</h3><div id="ev-mini-ch"></div>' + RETRY_TXT + challengeList('t2') +
             '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-ch2">도전하기 →</button><button type="button" class="ev-next secondary" id="ev-end">정리로 가기 →</button></div>';
         return { html: html, mount: function () {
@@ -1957,7 +1958,7 @@
 
     // ===== 4 정리 =====
     SCREENS['end-intro'] = function () {
-        return { html: '<h2>📝 정리</h2>' + card('<p>처음에 풀었던 <b>힘·기체 발생·압력</b> 문제를 다시 풀어요.</p><p>이번에는 <b>점수가 있는 퀴즈</b>라서 맞히면 점수가 올라요! 마지막에 처음 생각과 나란히 비교해요.</p>') + nav('end-force', '다시 풀기 →') };
+        return { html: '<h2>📝 정리</h2>' + card('<p>처음에 풀었던 <b>힘·기체 발생·압력</b> 문제를 다시 풀기.</p><p>이번에는 <b>점수가 있는 퀴즈</b>라서 맞히면 점수가 오름! 마지막에 처음 생각과 나란히 비교하기.</p>') + nav('end-force', '다시 풀기 →') };
     };
     SCREENS['end-force'] = conceptScreen(M.CONCEPTS[0], 'end-bubble');
     SCREENS['end-bubble'] = conceptScreen(M.CONCEPTS[1], 'end-pressure');
@@ -1969,7 +1970,7 @@
         // 다시 풀기에서 또 틀린 말 (2026-12-09 행사 뒤로 미룬 것: 오개념 팀을 짚기) — 정의·쉬운 말을 한 번 더 크게
         var again = !!(c.last && !c.lastOk);
         return '<div class="ev-cmp' + (c.sparkle ? ' spark' : '') + (again ? ' again' : '') + '"><h3>' + esc(c.word) + (c.sparkle ? ' ✨' : '') + '</h3>' +
-            (again ? '<p class="ev-again ev-keep">🔁 <b>한 번 더 봐요</b> — 아직 헷갈리는 말이에요. 아래 뜻을 함께 소리 내어 읽어 봐요</p>' : '') +
+            (again ? '<p class="ev-again ev-keep">🔁 <b>한 번 더 보기</b> — 아직 헷갈리는 말임. 아래 뜻을 함께 소리 내어 읽어 보기</p>' : '') +
             '<p><span class="ev-tag">처음</span> ' + esc(M.optText(opts, c.first) || '–') + '</p><p><span class="ev-tag now">지금</span> ' + esc(M.optText(opts, c.last) || '–') + (c.lastOk ? ' ⭕' : '') + '</p>' +
             '<p class="ev-small ev-keep" data-lesson-answer="' + k + '">📘 <b>' + esc(c.word) + '</b> = ' + esc(String(M.CONCEPTS[i].def).replace(/^[^=]{1,12}=\s*/, '')) + '</p>' +   // 정의 글이 '힘 = …' 으로 시작 → 낱말을 두 번 쓰지 않게 (가상 수업 '힘 = 힘 =')
             (easy && (!oneOnly || again) ? '<p class="ev-easy ev-keep">🧒 쉬운 말 · ' + esc(easy) + '</p>' : '') + '</div>';
@@ -1984,27 +1985,27 @@
         SCREENS['end-cmp-' + cc.key] = function () {
             var c = M.conceptChanges(st.think.first, st.think.last)[i], nx = M.CONCEPTS[i + 1];
             return { html: '<p class="ev-kicker">✨ 처음 생각 → 지금 생각</p><div class="ev-compare one">' + cmpItem(c, i, true) + '</div>' +
-                '<p class="ev-wait-sub ev-keep">👀 앞 화면을 봐요</p>' + nav(nx ? 'end-' + nx.key : 'end-sentence', '다음 →') };
+                '<p class="ev-wait-sub ev-keep">👀 앞 화면 보기</p>' + nav(nx ? 'end-' + nx.key : 'end-sentence', '다음 →') };
         };
     });
     /* 정리 문장 (2026-11-21): '○○을(를) 늘렸더니 □□가 ___. 왜냐하면 ___' — 고르기 먼저, 까닭은 고르거나 짧게 쓰기 */
     // 고른 결과가 숫자와 어긋남: 반대 방향이거나, 두 값이 거의 같은데 '길어짐/짧아짐' 을 고름 (2026-12-06 '비슷' 권고)
     function numClash(pick, dir) { return (pick === 'up' && dir === 'down') || (pick === 'down' && dir === 'up') || (dir === 'same' && (pick === 'up' || pick === 'down')); }
-    function numCheckTxt(G, dir) { return dir === 'same' ? '📏 <b>숫자를 다시 봐요</b> — 두 값이 거의 같아요. <b>‘' + esc(G.sameDone) + '’</b> 일 수도 있어요' : '📏 <b>숫자를 다시 봐요</b> — 우리 숫자는 <b>' + esc(G.word[dir] || '') + '</b> 쪽이에요'; }
+    function numCheckTxt(G, dir) { return dir === 'same' ? '📏 <b>숫자를 다시 보기</b> — 두 값이 거의 같음. <b>‘' + esc(G.sameDone) + '’</b> 일 수도 있음' : '📏 <b>숫자를 다시 보기</b> — 우리 숫자는 <b>' + esc(G.word[dir] || '') + '</b> 쪽임'; }
     // 정리 문장 장 하나 = 그 차시 문장 하나 (2026-12-12 점검: 한 화면에 두 문장 → 장마다 하나). 예전 장 end-cause·혼자 하는 화면은 두 차시 함께
     var CAUSE_PART = { 'end-cause-t1': 't1', 'end-cause-t2': 't2' };
     function causeKey() { var k = following() ? lessonNow().key || '' : ''; return /^end-cause/.test(k) ? k : 'end-cause'; }
     // 왜냐하면 보기 (고른 결과에 맞춘 보기, 결과를 아직 안 골랐으면 안내만)
     function becauseHtml(k, c) {
         var bec = M.becauseFor(k, st[k].changed, c.dir || '');
-        if (!bec.length) return '<p class="ev-small ev-why-wait">결과를 먼저 고르면 까닭 보기가 나와요</p>';
+        if (!bec.length) return '<p class="ev-small ev-why-wait">결과를 먼저 고르면 까닭 보기가 나옴</p>';
         return bec.map(function (t) { return '<button type="button" class="ev-choice' + (c.why === t ? ' on' : '') + '" data-why="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
     }
     SCREENS['end-sentence'] = function () {
         st.concl = st.concl || {};
         var only = CAUSE_PART[causeKey()] || '';
         var parts = ['t1', 't2'].filter(function (k) { return (!only || k === only) && st[k].changed && st[k].trials.length; });
-        var html = '<h2>✍️ ' + (only ? (only === 't1' ? '1차시' : '2차시') + ' 정리 문장' : '우리 팀 정리 문장') + '</h2><p>잰 것을 보고 한 문장으로 말해 봐요. <b>원인(바꾼 것) → 결과(잰 것) → 까닭</b></p>' +
+        var html = '<h2>✍️ ' + (only ? (only === 't1' ? '1차시' : '2차시') + ' 정리 문장' : '우리 팀 정리 문장') + '</h2><p>잰 것을 보고 한 문장으로 말해 보기. <b>원인(바꾼 것) → 결과(잰 것) → 까닭</b></p>' +
             (parts.length ? parts.map(function (k) {
                 var d = ensureBase(k)[st[k].changed], G = M.GUESS[k], c = st.concl[k] || {}, g = st[k].guess;
                 var ev = M.evidence(k, st[k], st.setup), q = M.teamQuestion(k, st[k].changed);
@@ -2013,7 +2014,7 @@
                     // 📏 우리 숫자 (증거, 저절로 — 아이는 고치지 않음)
                     (ev ? '<p class="ev-evidence">📏 <b>우리 숫자</b> · ' + esc(ev.text) + '</p>' : '');
                 // 한 가지 값만 잰 차시: 결과·까닭을 고르지 않음 (결과 없는 결론 막기)
-                if (!ev || ev.one) return head + '<p class="ev-notyet">🤔 <b>아직 말할 수 없어요</b> — 값을 하나 바꿔 재야 알 수 있어요.</p>' +
+                if (!ev || ev.one) return head + '<p class="ev-notyet">🤔 <b>아직 말할 수 없음</b> — 값을 하나 바꿔 재야 알 수 있음.</p>' +
                     (stageLocked(k) ? '' : '<div class="ev-nav col"><button type="button" class="ev-next secondary" data-go="' + k + '-again">🔧 ' + esc(d.short || d.name) + ' 바꿔서 재러 가기</button></div>') + '</div>';
                 // 계획한 ① → ② 차례·방향 그대로 ('줄였더니'·'늘렸더니'·'바꿨더니', 가상 수업 5차 중 1)
                 var pl = M.planOf(st[k]), po = M.pairOutcome(k, st[k]);
@@ -2024,10 +2025,10 @@
                     // 고른 결과가 📏 우리 숫자와 반대면 한 줄 (막지는 않음, 5b 중 3)
                     '<p class="ev-numcheck ev-keep" role="status"' + (numClash(c.dir, ev.dir) ? '' : ' hidden') + '>' + numCheckTxt(G, ev.dir) + '</p>' +
                     '<p>왜냐하면…</p><div class="ev-choices ev-why-list">' + becauseHtml(k, c) + '</div>' +
-                    '<label class="ev-field">직접 쓰기 <small>(짧게, 안 써도 돼요)</small><input type="text" class="ev-why-in" maxlength="40" autocomplete="off" value="' + esc(c.why && M.becauseFor(k, st[k].changed, c.dir || '').indexOf(c.why) < 0 ? c.why : '') + '"></label></div>';
-            }).join('') : card(only ? '<p>' + (only === 't1' ? '1차시' : '2차시') + '에 바꿔서 잰 값이 없어요. 앞 화면을 봐요.</p>' : '<p>아직 바꿔서 잰 조건이 없어요. 결과 카드로 가요.</p>')) +
+                    '<label class="ev-field">직접 쓰기 <small>(짧게, 안 써도 됨)</small><input type="text" class="ev-why-in" maxlength="40" autocomplete="off" value="' + esc(c.why && M.becauseFor(k, st[k].changed, c.dir || '').indexOf(c.why) < 0 ? c.why : '') + '"></label></div>';
+            }).join('') : card(only ? '<p>' + (only === 't1' ? '1차시' : '2차시') + '에 바꿔서 잰 값이 없음. 앞 화면 보기.</p>' : '<p>아직 바꿔서 잰 조건이 없음. 결과 카드로 가기.</p>')) +
             // 응답 장(정리 문장)을 띄운 동안: '다 했어요' → ✅ 보냈어요 (다음 단추 흐름은 숨김)
-            (following() ? '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next good" id="ev-concl-send">✅ 다 했어요 · 보내기</button></div>' : '') +
+            (following() ? '<div class="ev-follow-only ev-nav col"><button type="button" class="ev-next good" id="ev-concl-send">✅ 다 함 · 보내기</button></div>' : '') +
             nav('end-card', '결과 카드 만들기 →');
         return { html: html, mount: function (el) {
             var snd = el.querySelector('#ev-concl-send');
@@ -2062,21 +2063,21 @@
         } };
     };
     SCREENS['end-card'] = function () {
-        var html = (CLASS && !PAST && classDone() ? '<p class="ev-done-band ev-keep" role="status">🏁 <b>수업이 끝났어요</b> · 결과 카드를 저장해 두세요</p>' : '') + '<h2>🏅 우리 팀 결과 카드</h2><canvas id="ev-card" class="ev-cardimg" width="1080" height="1660" aria-label="팀 결과 카드"></canvas>' +
+        var html = (CLASS && !PAST && classDone() ? '<p class="ev-done-band ev-keep" role="status">🏁 <b>수업이 끝남</b> · 결과 카드를 저장해 두기</p>' : '') + '<h2>🏅 우리 팀 결과 카드</h2><canvas id="ev-card" class="ev-cardimg" width="1080" height="1660" aria-label="팀 결과 카드"></canvas>' +
             '<div class="ev-nav col"><button type="button" class="ev-next good" id="ev-save">📥 이미지로 저장</button>' + (navigator.share ? '<button type="button" class="ev-next secondary" id="ev-share">📤 공유하기</button>' : '') + '</div>' +
-            '<p id="ev-card-msg" class="ev-msg" role="status"></p><p class="ev-homework ev-keep">🏠 집에서 해 볼 것: 로켓 꾸미기 🎨 (그림·색칠·스티커)</p><p class="ev-small">수고했어요! 이 카드는 이 폰에서 만들었어요. 선생님 화면에는 팀 점수·시간 차이·높이 %만 가요.</p>';
+            '<p id="ev-card-msg" class="ev-msg" role="status"></p><p class="ev-homework ev-keep">🏠 집에서 해 볼 것: 로켓 꾸미기 🎨 (그림·색칠·스티커)</p><p class="ev-small">수고했음! 이 카드는 이 폰에서 만듦. 선생님 화면에는 팀 점수·시간 차이·높이 %만 감.</p>';
         return { html: html, mount: function () {
             var cv = $('#ev-card'); drawCard(cv);
             $('#ev-save').addEventListener('click', function () {
                 var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = '필름통로켓_' + (st.team ? st.team.name : '팀').replace(/[\\/:*?"<>|\s]/g, '') + '.png';
-                document.body.appendChild(a); a.click(); a.remove(); $('#ev-card-msg').textContent = '✅ 저장했어요 (사진 또는 다운로드 폴더).';
+                document.body.appendChild(a); a.click(); a.remove(); $('#ev-card-msg').textContent = '✅ 저장함 (사진 또는 다운로드 폴더).';
             });
             var sh = $('#ev-share');
             if (sh) sh.addEventListener('click', function () {
                 cv.toBlob(function (b) {
                     var f = new File([b], 'film-rocket.png', { type: 'image/png' });
                     var data = { files: [f], title: '필름통 로켓 결과 카드' };
-                    if (navigator.canShare && !navigator.canShare(data)) { $('#ev-card-msg').textContent = '이 폰은 그림 공유가 안 돼요. 이미지로 저장해 주세요.'; return; }
+                    if (navigator.canShare && !navigator.canShare(data)) { $('#ev-card-msg').textContent = '이 폰은 그림 공유가 안 됨. 이미지로 저장하기.'; return; }
                     navigator.share(data).catch(function () { /* 닫음 */ });
                 });
             });
@@ -2089,7 +2090,7 @@
         var what = name + (pl ? ' ' + d.label(pl[0]) + '→' + d.label(pl[1]) : '');
         if (!ev || ev.one || ev.norep) return what + ' · 아직 말할 수 없음';
         var po = M.pairOutcome(k, p);
-        return what + ' → ' + (c.dir ? M.GUESS[k].word[c.dir] : '?') + ' (' + String(ev.short).split(': ').pop() + ')' + (po && po.done && po.small ? ' · 차이가 작았어요' : '');
+        return what + ' → ' + (c.dir ? M.GUESS[k].word[c.dir] : '?') + ' (' + String(ev.short).split(': ').pop() + ')' + (po && po.done && po.small ? ' · 차이가 작았음' : '');
     }
     function drawCard(cv) {
         var g = cv.getContext('2d'), W = cv.width, s = setup(), sc = M.score(st.quiz), sum = M.summary(st, st.setup);

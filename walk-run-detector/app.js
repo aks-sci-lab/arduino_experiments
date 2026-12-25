@@ -75,7 +75,7 @@ function init() {
   renderModelLine();
   initAccounts(onAccountChange, e => showLoginMessage(authErrorMessage(e)));
   if (IN_APP.test(navigator.userAgent)) {
-    showLoginMessage('앱 안의 브라우저에서는 구글 로그인이 막힙니다. 메뉴(⋮)에서 "다른 브라우저로 열기"로 Chrome 또는 Safari에서 열어 주세요.');
+    showLoginMessage('앱 안의 브라우저에서는 구글 로그인이 막힘. 메뉴(⋮)에서 "다른 브라우저로 열기"로 Chrome 또는 Safari에서 열기.');
   }
   loadSavedLayout();
 }

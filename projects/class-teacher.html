@@ -30,13 +30,13 @@
     <section class="ct-card ct-login" id="loginCard">
         <p id="loginNow" class="ct-status">⏳ 로그인 상태를 확인하는 중…</p>
         <p id="loginNew" class="ct-preview" hidden></p>
-        <p class="note">선생님은 <b>구글 로그인 한 번</b>으로 씁니다. 학생은 로그인하지 않고 QR 로 들어와요. 학생 자료는 만든 날부터 6개월 뒤 저절로 지워져요.</p>
+        <p class="note">선생님은 <b>구글 로그인 한 번</b>으로 씀. 학생은 로그인하지 않고 QR 로 들어옴. 학생 자료는 만든 날부터 6개월 뒤 저절로 지워짐.</p>
         <div class="ct-row"><button id="btnLogin" class="good" hidden>🔐 구글 계정으로 로그인</button></div>
         <p id="loginMsg" class="note" role="status" aria-live="polite"></p>
         <!-- 📺 전자칠판 연결 (js/class-board.js): 로그인하지 않고 연결 번호 → 선생님 폰이 승인 -->
         <div class="cb-entry">
             <button id="btnBoardStart" class="ct-big">📺 전자칠판 — 로그인 없이 열기</button>
-            <span class="note">전자칠판에 연결 번호와 QR 이 뜨면, 로그인한 선생님 폰으로 찍어 수업을 고르세요.</span>
+            <span class="note">전자칠판에 연결 번호와 QR 이 뜨면, 로그인한 선생님 폰으로 찍어 수업을 고르기.</span>
         </div>
         <p class="note"><a id="demoLink" href="?demo=1">🧪 개발자 모드 — 로그인 없이 예시 수업으로 🎬 발표 보기 미리 보기</a></p>
     </section>
@@ -51,8 +51,8 @@
                 <p class="cb-bigcode" id="bpCode">······</p>
                 <p class="note" id="bpLeft"></p>
                 <ol class="cb-steps">
-                    <li>📱 로그인한 <b>선생님 폰</b>으로 QR 을 찍어요<br><span class="note">(또는 폰의 수업 화면 → <b>📺 전자칠판 연결</b> → 번호 넣기)</span></li>
-                    <li>폰에서 <b>수업을 누르면</b> 이 화면이 저절로 열려요</li>
+                    <li>📱 로그인한 <b>선생님 폰</b>으로 QR 을 찍기<br><span class="note">(또는 폰의 수업 화면 → <b>📺 전자칠판 연결</b> → 번호 넣기)</span></li>
+                    <li>폰에서 <b>수업을 누르면</b> 이 화면이 저절로 열림</li>
                 </ol>
                 <p id="bpMsg" class="note" role="status" aria-live="polite"></p>
                 <div class="ct-row"><button id="btnBoardAgain" class="secondary">🔄 새 번호</button><button id="btnBoardBack" class="secondary">← 로그인 화면으로</button></div>
@@ -68,11 +68,11 @@
                 <h2 style="margin:0">📚 내 수업</h2>
                 <button id="btnGoMake" class="good ct-big">✨ 실험 골라 새 수업</button>
             </div>
-            <p id="noClass" class="ct-status" hidden>아직 만든 수업이 없어요. <a href="../index.html?role=teacher">메인 실험 목록</a>에서 실험을 누르면 새 수업을 만들 수 있어요.</p>
+            <p id="noClass" class="ct-status" hidden>아직 만든 수업이 없음. <a href="../index.html?role=teacher">메인 실험 목록</a>에서 실험을 누르면 새 수업을 만들 수 있음.</p>
             <div id="classList" class="ct-classes"></div>
             <details id="doneBox" class="ct-key" hidden><summary id="doneSum">✅ 마친 수업</summary><div id="doneList" class="ct-classes"></div></details>
             <p id="listMsg" class="note" role="status" aria-live="polite"></p>
-            <p class="note">수업을 누르면 학생 연결 QR 이 크게 나오고, <b>다음 → 🎬 발표 보기</b>로 수업을 시작해요(진행 상황·단계 열기·수업 마치기는 발표 화면의 📋 팝업에서). 학생 자료는 만든 날부터 6개월 뒤 저절로 지워져요.</p>
+            <p class="note">수업을 누르면 학생 연결 QR 이 크게 나오고, <b>다음 → 🎬 발표 보기</b>로 수업을 시작하기(진행 상황·단계 열기·수업 마치기는 발표 화면의 📋 팝업에서). 학생 자료는 만든 날부터 6개월 뒤 저절로 지워짐.</p>
         </section>
       </div>
 
@@ -98,7 +98,7 @@
             <!-- 학생과 함께 보는 화면: 왼쪽 QR, 오른쪽 수업 코드·노트북 접속 방법 (넓은 화면, 4K 프로젝터 기준). 교사용 글은 아래 '🔧 선생님용' 접기 -->
             <div class="ct-qrgrid">
                 <div class="ct-qrcol">
-                    <p class="ct-qrlead">📱 폰 카메라로 QR 을 찍어요</p>
+                    <p class="ct-qrlead">📱 폰 카메라로 QR 을 찍기</p>
                     <div id="qr" class="ct-qr ct-qr-xl" aria-label="학생 연결 QR 코드"></div>
                 </div>
                 <div class="ct-joincol">
@@ -130,7 +130,7 @@
                             </div>
                             <p id="blockUrlMsg" class="note" role="status" aria-live="polite"></p>
                         </div>
-                        <p class="note"><b>수업 코드로 찾기는 만든 뒤 2일까지</b>예요(그 뒤에는 QR·주소로, 필요하면 목록의 🔓 코드 다시 열기).</p>
+                        <p class="note"><b>수업 코드로 찾기는 만든 뒤 2일까지</b>임(그 뒤에는 QR·주소로, 필요하면 목록의 🔓 코드 다시 열기).</p>
                         <p class="ct-status warn" id="outExpire"></p>
                     </details>
                 </div>
@@ -160,7 +160,7 @@
             </div>
             <p id="stageMsg" class="note" role="status" aria-live="polite"></p>
             <details class="ct-teach" id="lessonTeach" hidden><summary>🔧 선생님용: 📖 설명 화면의 풀이</summary>
-                <p class="note">수업은 🎬 발표 보기(설명 장)부터 시작하고, 여기서 ‘▶ 다음 단계 열기’를 눌러도 발표 보기로 넘어가 그 단계 설명 첫 장이 떠요. 학생 화면의 답(📘 정의 등)은 발표 보기에서 그 장의 풀이를 열 때까지 가려져요. 설명 없이 진행하려면 한꺼번에 열 수 있어요.</p>
+                <p class="note">수업은 🎬 발표 보기(설명 장)부터 시작하고, 여기서 ‘▶ 다음 단계 열기’를 눌러도 발표 보기로 넘어가 그 단계 설명 첫 장이 뜸. 학생 화면의 답(📘 정의 등)은 발표 보기에서 그 장의 풀이를 열 때까지 가려짐. 설명 없이 진행하려면 한꺼번에 열 수 있음.</p>
                 <button id="btnLessonOpenAll" class="secondary">🔓 모든 풀이 열기</button> <span id="lessonMsg" class="note" role="status"></span>
             </details>
         </section>
@@ -173,7 +173,7 @@
             <div id="board"></div>
             <details class="ct-key ct-teach" id="setupTeach"><summary>🔧 선생님용: 🧪 예비 실험 값·목표 고치기</summary><div id="teamSetupEdit"></div>
                 <div class="ct-row"><button id="btnSetupSave" class="good">💾 설정 저장</button></div><p id="setupMsg" class="note" role="status" aria-live="polite"></p>
-                <p class="note">가족 화면은 도전 화면을 열 때 새 목표를 받아요.</p></details>
+                <p class="note">가족 화면은 도전 화면을 열 때 새 목표를 받음.</p></details>
         </section>
         <!-- 🧩 모아 보기: 조별 예상·우리 생각·결론 주장·보낸 숫자 (js/class-teacher-gather.js) -->
         <section class="ct-card" id="gatherCard" hidden></section>
@@ -200,7 +200,7 @@
                 <span class="ct-pbtns">
                     <button id="btnPPrev" class="secondary" aria-label="이전" title="이전 (←)">◀</button>
                     <button id="btnPNext" class="secondary" aria-label="다음" title="다음 (→)">▶</button>
-                    <span class="ct-pslot ct-pslot-rev"><button id="btnPReveal" class="secondary" title="이 장의 풀이 열기 (→ 와 같아요)" hidden>🔓 풀이</button></span>
+                    <span class="ct-pslot ct-pslot-rev"><button id="btnPReveal" class="secondary" title="이 장의 풀이 열기 (→ 와 같음)" hidden>🔓 풀이</button></span>
                     <span class="ct-psep" aria-hidden="true"></span>
                     <span class="ct-pslot ct-pslot-lay"><button id="btnPLayout" class="secondary" hidden>⇔ 나란히</button><button id="btnPMode" class="secondary" hidden>📖 설명</button></span>
                     <span class="ct-psep" aria-hidden="true"></span>
@@ -212,7 +212,7 @@
                     <button id="btnPFull" class="secondary" aria-label="전체 화면" title="전체 화면">⛶</button>
                     <button id="btnPBoardEnd" class="secondary" title="이 전자칠판 연결 끊기" hidden>🔌 끊기</button>
                     <button id="btnPExit" class="secondary" title="진행 상황을 팝업으로 보기 (단계 목록·팀·조 상태·학생 자세히) — 발표 화면은 그대로" aria-haspopup="dialog">📋 진행 상황</button>
-                    <details class="ct-pmore ct-pkeys"><summary aria-label="넘기는 키 안내" title="넘기는 키 안내">❔</summary><div><p id="pHint" class="note">→ · PageDown · Space = 다음 장(물음이면 풀이), 학생 화면에서는 아래로 한 화면, 끝이면 다음 탭 · ← · PageUp = 반대로 (발표용 리모컨도 돼요). 단계 마지막 장에서는 ▶ 단추가 초록 ‘▶ 다음 단계 열기’로 바뀌고, 한 번 더 넘기면 그 단계가 열려 학생 폰도 함께 넘어가요(잘못 열었으면 바로 뜨는 ‘↩ 되돌리기’). 설명 장이 있는 실험은 단계마다 설명부터 나오고, 학생 화면이 옆에서 함께 따라가요(⇔ 나란히 / ⬜ 설명만, 마지막 장 다음은 다음 단계 첫 장 — 잠긴 단계면 열고 넘어가요, 첫 장에서 ← 는 앞 단계 마지막 장). 물음(❓)은 한 번 더 넘겨야 풀이가 열려요. ‘📱 지금 폰으로 답해요’ 장에는 팀 답이 모여요(정답 표시는 풀이를 연 뒤).</p></div></details>
+                    <details class="ct-pmore ct-pkeys"><summary aria-label="넘기는 키 안내" title="넘기는 키 안내">❔</summary><div><p id="pHint" class="note">→ · PageDown · Space = 다음 장(물음이면 풀이), 학생 화면에서는 아래로 한 화면, 끝이면 다음 탭 · ← · PageUp = 반대로 (발표용 리모컨도 됨). 단계 마지막 장에서는 ▶ 단추가 초록 ‘▶ 다음 단계 열기’로 바뀌고, 한 번 더 넘기면 그 단계가 열려 학생 폰도 함께 넘어감(잘못 열었으면 바로 뜨는 ‘↩ 되돌리기’). 설명 장이 있는 실험은 단계마다 설명부터 나오고, 학생 화면이 옆에서 함께 따라감(⇔ 나란히 / ⬜ 설명만, 마지막 장 다음은 다음 단계 첫 장 — 잠긴 단계면 열고 넘어가기, 첫 장에서 ← 는 앞 단계 마지막 장). 물음(❓)은 한 번 더 넘겨야 풀이가 열림. ‘📱 지금 폰으로 답하기’ 장에는 팀 답이 모임(정답 표시는 풀이를 연 뒤).</p></div></details>
                 </span>
             </div>
         </section>
@@ -240,7 +240,7 @@
             <p class="note" id="dlFor"></p>
         <section class="ct-card" id="dlCard">
             <h2>📥 자료 내려받기</h2>
-            <p class="note">한 줄 = 한 회차(측정). 엑셀에서 바로 열려요(한글 안 깨짐). 열 이름에 단위가 들어 있고, 실험마다 정한 요약 값은 <b>요약: …</b> 열로 나와요. 이름·학번은 없어요.</p>
+            <p class="note">한 줄 = 한 회차(측정). 엑셀에서 바로 열림(한글 안 깨짐). 열 이름에 단위가 들어 있고, 실험마다 정한 요약 값은 <b>요약: …</b> 열로 나옴. 이름·학번은 없음.</p>
             <div class="ct-row">
                 <label class="ct-field ct-inline">조 <select id="dlGroup"><option value="">전체 조</option></select></label>
                 <button id="btnCsv" class="good">📥 CSV 내려받기</button>
@@ -254,18 +254,18 @@
     <div class="tab-panel" data-tab="ai">
         <section class="ct-card">
             <h2>🤖 보고서 AI — 선생님 키로 학생 질문에 답하기</h2>
-            <p class="note">학생이 7단계 보고서에서 <b>🤖 AI에게 묻기</b>를 누르면 질문이 여기로 오고, <b>이 화면이 선생님 키로 AI 를 불러</b> 답을 돌려줘요. 키는 <b>이 브라우저에만</b> 있고 학생·사이트 저장소로 가지 않아요. <b>이 화면(탭)이 열려 있어야</b> 답이 가요 — 수업 중에는 이 탭을 켜 두세요. AI 는 대신 써 주지 않고 피드백·질문만 주도록 정해져 있어요.</p>
+            <p class="note">학생이 7단계 보고서에서 <b>🤖 AI에게 묻기</b>를 누르면 질문이 여기로 오고, <b>이 화면이 선생님 키로 AI 를 불러</b> 답을 돌려줌. 키는 <b>이 브라우저에만</b> 있고 학생·사이트 저장소로 가지 않음. <b>이 화면(탭)이 열려 있어야</b> 답이 감 — 수업 중에는 이 탭을 켜 두기. AI 는 대신 써 주지 않고 피드백·질문만 주도록 정해져 있음.</p>
             <div class="ct-grid3">
                 <label class="ct-field">AI 회사 <select id="aiProvider"></select></label>
                 <label class="ct-field">모델 <input type="text" id="aiModel" list="aiModelList" autocomplete="off" spellcheck="false"><datalist id="aiModelList"></datalist></label>
             </div>
             <div id="aiKeyWrap">
-                <label class="ct-field">API 키 <span class="note">(<a id="aiKeyLink" target="_blank" rel="noopener"></a> · 쓴 만큼 요금이 나가요 — 회사 사이트에서 <b>사용 한도</b>를 걸어 두세요)</span>
+                <label class="ct-field">API 키 <span class="note">(<a id="aiKeyLink" target="_blank" rel="noopener"></a> · 쓴 만큼 요금이 나감 — 회사 사이트에서 <b>사용 한도</b>를 걸어 두기)</span>
                     <input type="password" id="aiKey" autocomplete="off" spellcheck="false">
                 </label>
                 <div class="ct-row">
                     <button id="aiKeyShow" class="secondary">👁 보기</button>
-                    <label class="ct-check"><input type="checkbox" id="aiRemember"> 이 브라우저에 기억 <span class="note">(끄면 이 탭을 닫을 때 잊어요)</span></label>
+                    <label class="ct-check"><input type="checkbox" id="aiRemember"> 이 브라우저에 기억 <span class="note">(끄면 이 탭을 닫을 때 잊음)</span></label>
                     <button id="aiTest" class="good">🔑 키 시험</button>
                 </div>
             </div>
@@ -289,11 +289,11 @@
                 <button id="aiJson" class="secondary">전체(JSON)</button>
             </div>
             <p id="aiDlMsg" class="note" role="status" aria-live="polite"></p>
-            <p class="note">보고서 CSV: 한 줄 = 보고서 하나(학생 기기 하나). AI 기록 CSV: 한 줄 = 질문 하나(프롬프트·함께 보낸 자료·답·검증 메모) + 학생이 적은 외부 AI 기록. 아래에서 조를 고르면 그 조만 내려받아요. 수업과 함께 6개월 뒤 저절로 지워져요.</p>
+            <p class="note">보고서 CSV: 한 줄 = 보고서 하나(학생 기기 하나). AI 기록 CSV: 한 줄 = 질문 하나(프롬프트·함께 보낸 자료·답·검증 메모) + 학생이 적은 외부 AI 기록. 아래에서 조를 고르면 그 조만 내려받기. 수업과 함께 6개월 뒤 저절로 지워짐.</p>
         </section>
         <section class="ct-card" id="grCard">
             <h2>📝 보고서 채점 — AI 초안 → 선생님 확정</h2>
-            <p class="note">제출한 보고서를 <b>📝 평가 계획서의 채점 기준표</b>로 AI 가 먼저 채점하고(평가 요소마다 수준·까닭·학생 글 인용), 선생님이 보고 고친 뒤 <b>✅ 확정</b>해요. 붙여넣기 감점은 AI 가 아니라 웹앱 기록으로 셈해요. 위의 같은 키·모델을 써요. 채점 결과는 학생에게 보이지 않아요.</p>
+            <p class="note">제출한 보고서를 <b>📝 평가 계획서의 채점 기준표</b>로 AI 가 먼저 채점하고(평가 요소마다 수준·까닭·학생 글 인용), 선생님이 보고 고친 뒤 <b>✅ 확정</b>함. 붙여넣기 감점은 AI 가 아니라 웹앱 기록으로 셈함. 위의 같은 키·모델을 씀. 채점 결과는 학생에게 보이지 않음.</p>
             <div class="ct-row"><button id="grOpen" class="good">📝 채점하기 (위에서 고른 수업)</button></div>
         </section>
         <section class="ct-card" id="aiGroupDetail" hidden>
@@ -309,7 +309,7 @@
                 <div class="ct-row"><button id="btnLogout" class="secondary" hidden>로그아웃</button></div>
                 <details class="ct-key" id="devBox" hidden>
                     <summary>🧪 개발 데이터 수집 (선생님 폰)</summary>
-                    <p class="note">심박수를 잴 <b>선생님 폰</b>으로 아래 QR 을 찍어 이 교사 화면을 열고, 같은 구글 계정으로 로그인하면 그 폰에서 잰 측정이 개발 데이터로 모여요(맨 위에 🧪 띠). 사이트 관리 교사 계정만 됩니다. <a href="../docs/dev-data.md">설명</a></p>
+                    <p class="note">심박수를 잴 <b>선생님 폰</b>으로 아래 QR 을 찍어 이 교사 화면을 열고, 같은 구글 계정으로 로그인하면 그 폰에서 잰 측정이 개발 데이터로 모임(맨 위에 🧪 띠). 사이트 관리 교사 계정만 됨. <a href="../docs/dev-data.md">설명</a></p>
                     <div id="devQr" class="ct-qr"></div>
                 </details>
             </section>
@@ -355,14 +355,14 @@
             </div>
             <!-- 진행 방법 (보고서 실험 중 가설연역을 붙인 실험만, ClassCloud.canFlow). 만든 뒤에는 바꿀 수 없음 (docs/inquiry-types-design.md) -->
             <fieldset class="ct-field ct-flow" id="rowFlow" hidden>
-                <legend>진행 방법 <span class="note">(만든 뒤에는 바꿀 수 없어요)</span></legend>
+                <legend>진행 방법 <span class="note">(만든 뒤에는 바꿀 수 없음)</span></legend>
                 <label><input type="radio" name="inFlow" value="report" checked> 📋 7단계 <span class="note">목적 → 이론 → 준비물 → 과정 → 데이터 → 결과 → 결론</span></label>
                 <label><input type="radio" name="inFlow" value="hd"> 🔍 가설연역 6단계 <span class="note">문제 인식 → 가설 설정 → 탐구 설계 → 탐구 수행 → 자료 해석 → 결론 도출</span></label>
             </fieldset>
             <!-- 가족 행사(팀 이름으로 입장): 조를 미리 나누지 않음. 예비 실험으로 정한 값 (js/class-teacher.js 의 teamSetupHtml) -->
             <div id="teamBox" class="ct-team" hidden>
-                <p class="note">👨‍👩‍👧 <b>팀 이름으로 입장</b>: 조를 미리 나누지 않아요. 가족이 QR 로 들어와 팀 이름(별명)을 정하면 빈 자리 하나를 차지해요. 이름·학번은 받지 않아요.</p>
-                <details class="ct-key" id="teamSetupBox"><summary>🧪 예비 실험 값·목표 — 기본값 그대로 써도 돼요 (눌러서 고치기)</summary><div id="teamSetup"></div></details>
+                <p class="note">👨‍👩‍👧 <b>팀 이름으로 입장</b>: 조를 미리 나누지 않음. 가족이 QR 로 들어와 팀 이름(별명)을 정하면 빈 자리 하나를 차지함. 이름·학번은 받지 않음.</p>
+                <details class="ct-key" id="teamSetupBox"><summary>🧪 예비 실험 값·목표 — 기본값 그대로 써도 됨 (눌러서 고치기)</summary><div id="teamSetup"></div></details>
             </div>
             <label class="ct-field" id="rowAi">🤖 AI 질문 한도 (조마다, 이 수업에서 몇 번까지. 0 이면 끔)
                 <input type="number" id="inAiLimit" min="0" max="200" inputmode="numeric" value="20">
@@ -417,7 +417,7 @@
             <p id="grMsg" class="note" role="status" aria-live="polite"></p>
             <div id="grRows"></div>
         </div>
-        <div class="ct-gr-detail" id="grDetail"><p class="note">왼쪽에서 학생을 고르세요.</p></div>
+        <div class="ct-gr-detail" id="grDetail"><p class="note">왼쪽에서 학생을 고르기.</p></div>
     </div>
 </dialog>
 <script src="../js/pendulum-config.js"></script>

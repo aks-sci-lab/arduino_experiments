@@ -44,7 +44,7 @@ test('메인 화면: 역할 고르기 → 학생(코드·수업 없이) / 교사
         assert.equal(await vis('#boardTabs'), false); assert.equal(await vis('#homeTabs'), false, '학생은 작은 탭 없이 실험 목록만'); assert.equal(await vis('#labsList'), true);
         assert.match(await P.textContent('#homeStudent'), /CSV 저장/);
         assert.equal(await P.locator('#pendulumCard.pick-card').count(), 1, '진자도 다른 카드와 같은 모양');
-        assert.match(await P.textContent('#customNotice'), /불러오지 못했어요|공개된 실험이 없어요|불러오는 중/);
+        assert.match(await P.textContent('#customNotice'), /불러오지 못함|공개된 실험이 없음|불러오는 중/);
         assert.equal(await vis('a.pick-card[href="projects/malus-law.html"]'), true);
         await layout('학생');
         await P.reload();

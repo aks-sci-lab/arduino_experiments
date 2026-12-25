@@ -4,7 +4,7 @@
     async function discover(device, serviceId, characteristicIds, onRetry, options = {}) {
         const checkCancelled = () => {
             if (options.isCancelled?.()) {
-                const error = new Error('연결 준비가 취소되었습니다.');
+                const error = new Error('연결 준비가 취소됨.');
                 error.name = 'AbortError';
                 throw error;
             }

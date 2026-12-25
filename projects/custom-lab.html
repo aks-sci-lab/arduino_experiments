@@ -99,7 +99,7 @@
         <!-- 수업 참여 띠 (?c=수업코드 일 때만): js/class-share.js 가 채움 -->
         <div id="class-bar-mount" class="no-print"></div>
         <div id="recordInfo" class="ok" hidden></div>
-        <div id="draftNotice" class="warn" hidden>아직 학생에게 공개하지 않은 실험입니다. (선생님에게만 보입니다)</div>
+        <div id="draftNotice" class="warn" hidden>아직 학생에게 공개하지 않은 실험임. (선생님에게만 보임)</div>
 
         <nav class="steps" id="stepNav" aria-label="실험 단계" hidden>
             <button data-step="purpose"><b>1</b><span>목적</span></button>
@@ -131,7 +131,7 @@
 
         <div class="card" id="studentCard">
             <h2>👤 학번·이름 <span class="muted">(인쇄용, 선택)</span></h2>
-            <p class="muted no-print">인쇄·PDF 보고서에만 들어갑니다. 사이트 저장소로는 보내지 않습니다.</p>
+            <p class="muted no-print">인쇄·PDF 보고서에만 들어감. 사이트 저장소로는 보내지 않음.</p>
             <div class="row">
                 <input type="text" id="stId" placeholder="학번" style="width:8em" autocomplete="off">
                 <input type="text" id="stName" placeholder="이름" style="width:8em" autocomplete="off">
@@ -162,7 +162,7 @@
 
         <div class="card" id="tableCard">
             <h2>📋 측정값</h2>
-            <p class="muted no-print" id="tableHelp">칸을 눌러 값을 넣으세요. 엑셀·한셀·구글 시트에서 복사한 표는 첫 칸을 누르고 붙여넣으면 한 번에 들어갑니다. 입력한 값은 이 기기에 자동으로 저장됩니다.</p>
+            <p class="muted no-print" id="tableHelp">칸을 눌러 값을 넣기. 엑셀·한셀·구글 시트에서 복사한 표는 첫 칸을 누르고 붙여넣으면 한 번에 들어감. 입력한 값은 이 기기에 자동으로 저장됨.</p>
             <div class="table-wrap"><table class="data" id="dataTable"></table></div>
             <div class="row no-print" style="margin-top:10px" id="tableButtons">
                 <button id="btnAddRow">➕ 행 추가</button>
@@ -175,7 +175,7 @@
 
         <div class="card" id="incomingCard" hidden>
             <h2>📥 불러온 값 <span class="muted">(같은 조 다른 기기·CSV)</span></h2>
-            <p class="muted">내가 넣은 표와 따로 보관합니다. 그래프와 맞춤에는 함께 들어갑니다(색이 다른 점).</p>
+            <p class="muted">내가 넣은 표와 따로 보관함. 그래프와 맞춤에는 함께 들어감(색이 다른 점).</p>
             <div id="incomingList"></div>
         </div>
         <div class="card" id="graphCard">
@@ -206,8 +206,8 @@
 
         <div class="card no-print" id="submitCard">
             <h2 class="cs-hide-solo">📤 선생님께 보내기</h2><h2 class="cs-show-solo">🖨 인쇄 · PDF 저장</h2>
-            <p class="muted cs-show-solo">수업 QR 로 들어오지 않아 선생님께 보내기는 없어요. 인쇄하거나 PDF 로 저장해 선생님이 정한 방법으로 내세요.</p>
-            <p class="muted cs-hide-solo">표·센서 기록 요약·질문 답을 사이트 저장소로 보냅니다. 구글 로그인은 필요 없고, 이름·학번은 보내지 않습니다. 다시 보내면 같은 줄을 고쳐 씁니다. 먼저 <b>👥 조 공유</b>에서 조 코드를 정하세요.</p>
+            <p class="muted cs-show-solo">수업 QR 로 들어오지 않아 선생님께 보내기는 없음. 인쇄하거나 PDF 로 저장해 선생님이 정한 방법으로 내기.</p>
+            <p class="muted cs-hide-solo">표·센서 기록 요약·질문 답을 사이트 저장소로 보냄. 구글 로그인은 필요 없고, 이름·학번은 보내지 않음. 다시 보내면 같은 줄을 고쳐 씀. 먼저 <b>👥 조 공유</b>에서 조 코드를 정하기.</p>
             <div class="row">
                 <button id="btnSubmit" class="primary">📤 선생님께 보내기</button>
                 <button id="btnPrint">🖨 인쇄 · PDF 저장</button>
@@ -223,7 +223,7 @@
     <!-- ============ 선생님: 실험 만들기 · 고치기 ============ -->
     <section id="editSection" hidden>
         <h1 id="editTitle">새 실험 만들기</h1>
-        <p class="muted">제목, 안내 글, 측정값 표의 열을 정하면 학생용 실험 페이지가 만들어집니다. 학생은 값을 넣고 그래프를 본 뒤 제출합니다. 센서 보드를 쓰는 실험도 만들 수 있습니다.</p>
+        <p class="muted">제목, 안내 글, 측정값 표의 열을 정하면 학생용 실험 페이지가 만들어짐. 학생은 값을 넣고 그래프를 본 뒤 제출함. 센서 보드를 쓰는 실험도 만들 수 있음.</p>
 
         <div class="card">
             <label class="f" for="edTitle">실험 제목</label>
@@ -236,12 +236,12 @@
         <div class="card">
             <h2>🧭 학생 화면 방식</h2>
             <div class="layout-choice">
-                <label><input type="radio" name="edLayout" value="single" checked> <b>한 화면</b> — 안내·표·그래프·질문을 한 페이지에 차례로 보여 줍니다. 짧은 측정 활동에 알맞습니다.</label>
-                <label><input type="radio" name="edLayout" value="steps"> <b>7단계</b> — 보고서 순서(1 목적 · 2 이론 · 3 준비물 · 4 과정 · 5 데이터 · 6 결과 · 7 결론) 탭으로 나눠 한 단계씩 진행합니다. 플랑크 상수 실험과 같은 모양입니다.</label>
-                <label><input type="radio" name="edLayout" value="hd"> <b>가설연역 6단계</b> — 같은 내용을 ① 문제 인식(목적) · ② 가설 설정(이론) · ③ 탐구 설계(준비물·과정) · ④ 탐구 수행(데이터) · ⑤ 자료 해석(결과) · ⑥ 결론 도출(결론) 순서로 보여 줍니다.</label>
+                <label><input type="radio" name="edLayout" value="single" checked> <b>한 화면</b> — 안내·표·그래프·질문을 한 페이지에 차례로 보여 줌. 짧은 측정 활동에 알맞음.</label>
+                <label><input type="radio" name="edLayout" value="steps"> <b>7단계</b> — 보고서 순서(1 목적 · 2 이론 · 3 준비물 · 4 과정 · 5 데이터 · 6 결과 · 7 결론) 탭으로 나눠 한 단계씩 진행함. 플랑크 상수 실험과 같은 모양임.</label>
+                <label><input type="radio" name="edLayout" value="hd"> <b>가설연역 6단계</b> — 같은 내용을 ① 문제 인식(목적) · ② 가설 설정(이론) · ③ 탐구 설계(준비물·과정) · ④ 탐구 수행(데이터) · ⑤ 자료 해석(결과) · ⑥ 결론 도출(결론) 순서로 보여 줌.</label>
             </div>
             <div id="edStepTexts" hidden>
-                <p class="muted">7단계에서는 위의 '실험 안내' 글이 <b>1. 목적</b>에 보입니다. 5 데이터에는 센서·측정값 표, 6 결과에는 그래프, 7 결론에는 질문·제출이 자동으로 들어갑니다. 아래 칸을 비워 두면 그 단계에는 "따로 적은 내용이 없습니다"로 보입니다.</p>
+                <p class="muted">7단계에서는 위의 '실험 안내' 글이 <b>1. 목적</b>에 보임. 5 데이터에는 센서·측정값 표, 6 결과에는 그래프, 7 결론에는 질문·제출이 자동으로 들어감. 아래 칸을 비워 두면 그 단계에는 "따로 적은 내용이 없음"로 보임.</p>
                 <label class="f" for="edTheory">2. 이론</label>
                 <textarea id="edTheory" maxlength="3000" placeholder="예: 옴의 법칙 V = IR 에서 저항 R 이 일정하면 전압과 전류는 비례한다."></textarea>
                 <label class="f" for="edMaterials">3. 준비물</label>
@@ -253,14 +253,14 @@
 
         <div class="card">
             <h2>📋 측정값 표의 열 <span class="muted">(최대 8개)</span></h2>
-            <p class="muted">학생이 값을 넣을 칸입니다. 이름과 단위를 적으세요. 숫자가 아닌 메모 열을 만들어도 됩니다.</p>
+            <p class="muted">학생이 값을 넣을 칸임. 이름과 단위를 적기. 숫자가 아닌 메모 열을 만들어도 됨.</p>
             <div id="edColumns"></div>
             <button id="btnAddCol">➕ 열 추가</button>
         </div>
 
         <div class="card">
             <h2>🔌 센서 사용 <span class="muted">(선택)</span></h2>
-            <p class="muted">우리 센서 보드(Pico 환경 센서)를 블루투스로 연결해, 고른 측정값을 시간에 따른 그래프로 보여 줍니다. 보드는 한 번에 한 기능만 측정하므로 기능 하나를 고르고, 그 안에서 볼 값을 고르세요.</p>
+            <p class="muted">우리 센서 보드(Pico 환경 센서)를 블루투스로 연결해, 고른 측정값을 시간에 따른 그래프로 보여 줌. 보드는 한 번에 한 기능만 측정하므로 기능 하나를 고르고, 그 안에서 볼 값을 고르기.</p>
             <label>센서 기능 <select id="edSensorMode"></select></label>
             <div id="edSensorFields"></div>
             <p class="muted" id="edSensorHelp"></p>
@@ -268,7 +268,7 @@
 
         <div class="card">
             <h2>📈 그래프 기본 설정</h2>
-            <p class="muted">학생 화면에서 처음 보이는 설정입니다. 학생이 바꿔 볼 수 있습니다.</p>
+            <p class="muted">학생 화면에서 처음 보이는 설정임. 학생이 바꿔 볼 수 있음.</p>
             <div class="row">
                 <label>가로축 <select id="edX"></select></label>
                 <label>세로축 <select id="edY"></select></label>
@@ -284,14 +284,14 @@
 
         <div class="card">
             <h2>✍️ 생각해 볼 질문 <span class="muted">(선택, 최대 5개)</span></h2>
-            <p class="muted">학생이 글로 답을 적어 함께 제출합니다.</p>
+            <p class="muted">학생이 글로 답을 적어 함께 제출함.</p>
             <div id="edQuestions"></div>
             <button id="btnAddQ">➕ 질문 추가</button>
         </div>
 
         <div class="card">
             <label><input type="checkbox" id="edPublished"> 학생에게 공개 (메인 페이지 실험 목록에 보임)</label>
-            <p class="muted">끄면 선생님에게만 보입니다. 먼저 꺼 둔 채 저장하고, 학생 화면을 확인한 뒤 켜도 됩니다.</p>
+            <p class="muted">끄면 선생님에게만 보임. 먼저 꺼 둔 채 저장하고, 학생 화면을 확인한 뒤 켜도 됨.</p>
             <div id="edErrors" class="error" hidden></div>
             <div class="row" style="margin-top:10px">
                 <button id="btnSave" class="primary">💾 저장</button>

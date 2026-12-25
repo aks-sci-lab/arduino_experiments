@@ -50,7 +50,7 @@ test('보드 정보 검사와 쉬운 오류 문구', () => {
         assert.throws(() => BoardSetup.validatePacket({ ...good, ...change }), /최신 main.py/);
     }
     assert.match(BoardSetup.friendlyError(new Error('Pico: Unknown command')), /예전 펌웨어/);
-    assert.equal(BoardSetup.friendlyError(new Error('Pico: 보드의 BOOTSEL 단추를 누르세요')), '보드의 BOOTSEL 단추를 누르세요');
+    assert.equal(BoardSetup.friendlyError(new Error('Pico: 보드의 BOOTSEL 단추를 누르기')), '보드의 BOOTSEL 단추를 누르기');
 });
 
 // ---------- 화면 흐름 (가짜 블루투스 = 펌웨어 흉내) ----------
@@ -91,7 +91,7 @@ function page({ firmware = 'new', board = null, held = true, stored, supported =
             if (firmware === 'old') return notify({ type: 'error', message: 'Unknown command' });
             if (command === 'GET_BOARD') return reply(false);
             if (!state.held) {
-                return notify({ type: 'error', message: '보드의 BOOTSEL 단추를 누르고 있는 동안에만 번호를 바꿀 수 있습니다. 단추를 누른 채로 다시 저장하세요.' });
+                return notify({ type: 'error', message: '보드의 BOOTSEL 단추를 누르고 있는 동안에만 번호를 바꿀 수 있음. 단추를 누른 채로 다시 저장하기.' });
             }
             state.board = command === 'CLEAR_BOARD' ? null : Number(command.split(':')[1]);
             reply(true);
@@ -170,7 +170,7 @@ test('BOOTSEL 단추를 누르지 않으면 보드의 안내를 그대로 보여
     const p = page({ held: false });
     await p.element('connectButton').click();
     await p.element('saveButton').click();
-    assert.match(p.element('status').textContent, /저장하지 못했습니다: 보드의 BOOTSEL 단추를 누르고 있는 동안에만/);
+    assert.match(p.element('status').textContent, /저장하지 못함: 보드의 BOOTSEL 단추를 누르고 있는 동안에만/);
     assert.equal(p.element('currentName').textContent, 'PicoEnv-A3F1');
     assert.deepEqual(p.registry(), []);
     assert.equal(p.element('saveButton').disabled, false);
@@ -205,7 +205,7 @@ test('번호 지우기는 자동 이름으로 되돌리고 목록에서 뺀다',
     await p.element('clearButton').click();
     assert.equal(p.commands.at(-1), 'CLEAR_BOARD');
     assert.equal(p.element('currentName').textContent, 'PicoEnv-A3F1');
-    assert.match(p.element('result').textContent, /번호를 지웠습니다/);
+    assert.match(p.element('result').textContent, /번호를 지움/);
     assert.deepEqual(p.registry(), []);
     assert.equal(p.element('clearButton').disabled, true);
 });
@@ -226,7 +226,7 @@ test('보드가 답하지 않으면 시간 초과를 알린다', async () => {
     await new Promise(resolve => setImmediate(resolve));
     p.timers.filter(Boolean).at(-1)();
     await saving;
-    assert.match(p.element('status').textContent, /보드가 답하지 않습니다/);
+    assert.match(p.element('status').textContent, /보드가 답하지 않음/);
     assert.equal(p.element('saveButton').disabled, false);
 });
 
@@ -247,7 +247,7 @@ test('LED 깜빡이기, 목록 내보내기·비우기, 페이지를 떠날 때 
 
 test('블루투스를 지원하지 않는 브라우저는 처음부터 알려 준다', async () => {
     const p = page({ supported: false });
-    assert.match(p.element('status').textContent, /지원하지 않습니다/);
+    assert.match(p.element('status').textContent, /지원하지 않음/);
     await p.element('connectButton').click();
     assert.match(p.element('status').textContent, /크롬·엣지/);
 });

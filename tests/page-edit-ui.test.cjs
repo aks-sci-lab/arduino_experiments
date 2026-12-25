@@ -28,7 +28,7 @@ test('페이지 글 고치기 → 저장 → 내 수업 학생 화면에만', { 
             aiCalls.push({ headers: r.request().headers(), body });
             const user = body.messages[0].content, at = user.indexOf('[이 페이지 글]'), list = JSON.parse(user.slice(user.indexOf('[{', at)));
             const note = list.find(x => /^관련 개념/.test(x.text)), btn = list.find(x => x.tag === 'button');
-            const j = { summary: '관련 개념 글을 짧게 바꿨어요.', changes: [{ id: note.id, text: '<b>관련 개념</b>: 광자, 에너지띠, 다이오드' }, { id: btn.id, hide: true }, { id: 'p9999', text: '없는 곳' }] };
+            const j = { summary: '관련 개념 글을 짧게 바꿈.', changes: [{ id: note.id, text: '<b>관련 개념</b>: 광자, 에너지띠, 다이오드' }, { id: btn.id, hide: true }, { id: 'p9999', text: '없는 곳' }] };
             r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ content: [{ type: 'text', text: '```json\n' + JSON.stringify(j) + '\n```' }] }) });
         });
         if (user) await c.addInitScript(u => { localStorage.setItem('lab-store:fake-user', JSON.stringify(u)); }, user);
@@ -43,7 +43,7 @@ test('페이지 글 고치기 → 저장 → 내 수업 학생 화면에만', { 
         const T = await ctx({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 }, T1, 'T');
         await T.goto(ROOT + 'projects/planck-led.html?pedit=1');
         await T.waitForSelector('.pe-bar');
-        await T.waitForFunction(() => /고친 것이 없어요/.test(document.getElementById('peMsg').textContent));
+        await T.waitForFunction(() => /고친 것이 없음/.test(document.getElementById('peMsg').textContent));
         // 제목 누르기 → 팝업 → 바꾸기
         await T.click('section[data-step="purpose"] h2');
         await T.waitForSelector('.pe-pop[open]');
@@ -86,7 +86,7 @@ test('페이지 글 고치기 → 저장 → 내 수업 학생 화면에만', { 
         assert.equal(note, '관련 개념: 광자, 에너지띠, 다이오드', '태그 없이 글자만');
         assert.equal(await T.evaluate(() => window.__x), undefined);
         await T.click('#peSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('peMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('peMsg').textContent));
         await shot(T, '3-저장.png');
         const doc = app.db.docs.get('pageEdits/teacher-1/pages/planck-led');
         assert.equal(doc.ops.length, 3);
@@ -124,7 +124,7 @@ test('페이지 글 고치기 → 저장 → 내 수업 학생 화면에만', { 
         await T.click('#peReset');
         assert.equal(await T.textContent('section[data-step="purpose"] h2'), '1. 실험 목적');
         await T.click('#peSave');
-        await T.waitForFunction(() => /저장했어요/.test(document.getElementById('peMsg').textContent));
+        await T.waitForFunction(() => /저장함/.test(document.getElementById('peMsg').textContent));
         assert.equal(app.db.docs.has('pageEdits/teacher-1/pages/planck-led'), false);
         assert.deepEqual(errors, []);
     } finally { await browser.close(); api.close(); stat.close(); }

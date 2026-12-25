@@ -103,7 +103,7 @@ test('메인 화면에 이상기체 실험 링크가 있고 페이지의 로컬 
 });
 
 // 2026-11-16: 학생 제출은 조 공유(구글 로그인 없음)로 바꿈. 예전 보고서는 ?report= 로 읽기만 한다
-test('학생 화면은 Firestore 에 쓰지 않고, 예전 보고서(?report=)만 읽는다', () => {
+test('학생 화면은 Firestore 에 쓰지 않고, 예전 보고서(?report=)만 읽음', () => {
     const js = fs.readFileSync(path.join(__dirname, '..', 'js', 'ideal-gas.js'), 'utf8');
     const html = fs.readFileSync(path.join(__dirname, '..', 'projects', 'ideal-gas.html'), 'utf8');
     assert.doesNotMatch(js, /collection\([^)]*\)\s*\.(add|doc\([^)]*\)\s*\.(set|update|delete))\(/);

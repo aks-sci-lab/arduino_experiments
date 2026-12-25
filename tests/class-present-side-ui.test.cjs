@@ -83,7 +83,7 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
         assert.ok(d.x + d.width <= f.x + 1, '설명 왼쪽 · 학생 화면 오른쪽');
         assert.ok(d.width / T.viewportSize().width > 0.55 && d.width / T.viewportSize().width < 0.8, '설명 장 (65~75 %): ' + Math.round(d.width));
         assert.equal(await T.isVisible('#cornerQr'), false, '오른쪽 위 QR 없음');
-        assert.match(await T.evaluate(() => document.getElementById('presentFrame').contentDocument.querySelector('.ev-screen').textContent), /앞 화면을 봐요/, '학생 화면 = 폰이 보는 👀 대기');
+        assert.match(await T.evaluate(() => document.getElementById('presentFrame').contentDocument.querySelector('.ev-screen').textContent), /앞 화면 보기/, '학생 화면 = 폰이 보는 👀 대기');
         await A.waitForSelector('#ev-app[data-screen="wait"]');
         // → 안내 장 → 응답 장 '힘' → 학생 화면도 답 칸 (폰과 같음)
         await T.keyboard.press('ArrowRight');   // 2026-11-27: 들어가기 첫 장 다음이 바로 '힘'
@@ -150,8 +150,8 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
         await waitFrame(T, 'q-gas');
         assert.equal(app.db.docs.get('labClasses/' + c.space).stage, 2);
         // 측정 장까지 → 학생 화면은 측정 첫 화면(안전 확인)
-        for (let k = 0; k < 14 && !/이제 폰으로 재요/.test(await slideTitle(T)); k++) await T.keyboard.press('ArrowRight');
-        assert.match(await slideTitle(T), /이제 폰으로 재요/);
+        for (let k = 0; k < 14 && !/이제 폰으로 재기/.test(await slideTitle(T)); k++) await T.keyboard.press('ArrowRight');
+        assert.match(await slideTitle(T), /이제 폰으로 재기/);
         await waitFrame(T, 't1-safe');
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'rocket-side-measure-1920.png') });
         // 1차시 마지막 장(🎯 도전) 다음 → 학생 화면을 단독으로 띄우지 않고 '2차시를 열까요?' (2026-11-27 사용자 결정)

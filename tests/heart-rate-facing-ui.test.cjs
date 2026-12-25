@@ -84,8 +84,8 @@ test('심박수 앞 카메라 고르기: 기억·플래시 숨김·facing 기록
         assert.equal(await A.evaluate(() => window.__hrCore.facing()), 'user');
         assert.match(await A.evaluate(() => window.__camAsked.join(' ')), /"exact":"user"/);
         assert.equal(await A.isVisible('#torch-wrap'), false, '앞 카메라는 플래시 없음');
-        assert.match(await A.textContent('#status'), /앞 카메라|좋아요|준비/);
-        await A.waitForFunction(() => /좋아요/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
+        assert.match(await A.textContent('#status'), /앞 카메라|좋음|준비/);
+        await A.waitForFunction(() => /좋음/.test(document.getElementById('v-qtext').textContent), null, { timeout: 10000 });
         await layout(A, 'iPhone 13 앞 카메라');
         await A.selectOption('#dur', '15');
         await A.click('#start');
@@ -109,7 +109,7 @@ test('심박수 앞 카메라 고르기: 기억·플래시 숨김·facing 기록
         await B.click('#facing button[data-facing="user"]');
         await B.click('#cam');
         await B.waitForFunction(() => window.__hrCore.hasCamera());
-        await B.waitForFunction(() => /앞 카메라를 고를 수 없어/.test(document.getElementById('msg').textContent));
+        await B.waitForFunction(() => /앞 카메라를 고를 수 없/.test(document.getElementById('msg').textContent));
         console.log('③', (await B.textContent('#msg')).replace(/\s+/g, ' '));
         assert.equal(await B.evaluate(() => window.__hrCore.facing()), 'environment');
         assert.deepEqual(await pressed(B), ['environment'], '뒤로 돌아감');
@@ -119,7 +119,7 @@ test('심박수 앞 카메라 고르기: 기억·플래시 숨김·facing 기록
         assert.equal(await P.isVisible('#facing'), true);
         await P.click('#facing button[data-facing="user"]');
         await P.click('#cam');
-        await P.waitForFunction(() => /좋아요/.test(document.getElementById('v-qtext').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /좋음/.test(document.getElementById('v-qtext').textContent), null, { timeout: 15000 });
         await P.click('#mode-breath');
         await P.check('#br-sit'); await P.check('#br-watch'); await P.check('#br-ok');
         await P.waitForFunction(() => !document.getElementById('br-start').disabled, null, { timeout: 15000 });

@@ -416,14 +416,14 @@ function markdown(res, summary, when) {
     const all = summary.filter(s => !s.na).length, pass = summary.filter(s => s.pass).length;
     const rows = res.rows.filter(r => r.panelShown), long = rows.filter(r => r.screens > RULES.screensMax).length;
     let md = '# 화면 계약: 지금 값 기록\n\n' +
-        '보고서 실험 ' + res.exps.length + '개를 단계 7개, 기기 ' + res.devices.length + '종류로 열어 잰 값입니다(`node tools/screen-contract.cjs --write` 가 다시 씀, ' + when + ').\n' +
-        '수업 없이 연 화면(자료 없음), 7단계 순서 기준입니다. 글꼴에 따라 px 값은 조금 달라질 수 있습니다.\n\n' +
+        '보고서 실험 ' + res.exps.length + '개를 단계 7개, 기기 ' + res.devices.length + '종류로 열어 잰 값임(`node tools/screen-contract.cjs --write` 가 다시 씀, ' + when + ').\n' +
+        '수업 없이 연 화면(자료 없음), 7단계 순서 기준임. 글꼴에 따라 px 값은 조금 달라질 수 있음.\n\n' +
         '## 기준\n\n' +
         '| 항목 | 기준 |\n|---|---|\n' +
         '| 가로 스크롤 | 없음 |\n| 머리 한 줄 | 단계 탭 위에 놓인 것 전체가 ' + RULES.headMax + 'px 안 |\n| 한 화면 반 | 단계 화면 길이가 화면 높이의 ' + RULES.screensMax + '배 안 |\n' +
         '| 단추 44px | 보이는 단추·고르기 칸 높이 ' + RULES.btnMin + 'px 이상 |\n| \'다음\' 자리 | 1~6단계의 \'다음\' 단추가 모두 있고 같은 자리 (자리 = 오른쪽 여백과 끝에서 거리. 단추 줄이 화면 아래에 붙어 다니는 실험 틀 페이지는 화면 아래에서, 나머지는 페이지 맨 아래에서 잼) |\n' +
         '| 기본 알림 창 | 그 페이지와 페이지가 부르는 스크립트에서 alert·confirm·prompt 0곳 |\n| 쓰지 않는 말 | 보이는 글에 `docs/GLOSSARY.md` 3. 의 말 0곳 |\n\n' +
-        '새 실험 틀로 옮긴 실험(`tools/screen-contract.cjs` 의 `MIGRATED`)은 모두 지켜야 시험을 통과합니다. 지금은 ' + (MIGRATED.length ? MIGRATED.join(', ') : '아직 없음') + '.\n\n' +
+        '새 실험 틀로 옮긴 실험(`tools/screen-contract.cjs` 의 `MIGRATED`)은 모두 지켜야 시험을 통과함. 지금은 ' + (MIGRATED.length ? MIGRATED.join(', ') : '아직 없음') + '.\n\n' +
         '## 한눈에\n\n' +
         '- 실험 × 기기 ' + all + '칸 가운데 모두 지킨 칸: **' + pass + '**\n' +
         '- 잰 단계 화면 ' + rows.length + '개 가운데 한 화면 반을 넘는 것: **' + long + '**\n' +
@@ -441,7 +441,7 @@ function shotsIndex(res, dir) {
         'body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#f4f6f9;color:#1c2733}h1{font-size:22px;margin:0 0 4px}h2{font-size:19px;margin:22px 0 6px;position:sticky;top:0;background:#f4f6f9;padding:6px 0}h3{font-size:15px;margin:14px 0 6px;color:#4a5866}' +
         '.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}figure{margin:0;flex:0 0 auto;background:#fff;border:1px solid #cfd8e3;border-radius:8px;overflow:hidden}' +
         'figcaption{font-size:12px;padding:4px 8px;display:flex;justify-content:space-between;gap:8px}figcaption .bad{color:#c62828}img{display:block;width:var(--w);height:auto;max-height:900px;object-fit:cover;object-position:top}' +
-        'nav a{margin-right:12px}</style><h1>화면 사진 묶음</h1><p>실험 ' + res.exps.length + '개 · 단계 7개 · 기기 ' + res.devices.length + '종류. 사진을 누르면 크게 보입니다. 빨간 글은 화면 길이가 한 화면 반을 넘는 것입니다.</p><nav>' +
+        'nav a{margin-right:12px}</style><h1>화면 사진 묶음</h1><p>실험 ' + res.exps.length + '개 · 단계 7개 · 기기 ' + res.devices.length + '종류. 사진을 누르면 크게 보임. 빨간 글은 화면 길이가 한 화면 반을 넘는 것임.</p><nav>' +
         res.devices.map(d => '<a href="#' + d + '">' + esc(DEVICES[d].label) + '</a>').join('') + '</nav>';
     res.devices.forEach(dev => {
         h += '<h2 id="' + dev + '">' + esc(DEVICES[dev].label) + '</h2>';
@@ -539,7 +539,7 @@ function compareText(res) {
     if (res.noise.length) t += '\n그리기 잡음 (같다고 봄 — ' + NOISE_TEXT + '):\n' + res.noise.map(r => '  ' + diffLine(r)).join('\n') + '\n';
     if (res.onlyA.length) t += '\n앞에만 있는 사진 ' + res.onlyA.length + '장:\n  ' + res.onlyA.join('\n  ') + '\n';
     if (res.onlyB.length) t += '\n뒤에만 있는 사진 ' + res.onlyB.length + '장:\n  ' + res.onlyB.join('\n  ') + '\n';
-    return t + '\n' + (res.ok ? '결과: 화면이 달라지지 않았어요.' : '결과: 달라진 화면이 있어요.');
+    return t + '\n' + (res.ok ? '결과: 화면이 달라지지 않음.' : '결과: 달라진 화면이 있음.');
 }
 // 다른 사진을 앞 · 뒤 · 다른 곳(빨간 점) 세 장으로 나란히 보는 페이지
 function compareIndex(res, out) {
@@ -551,7 +551,7 @@ function compareIndex(res, out) {
         '.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}figure{margin:0;background:#fff;border:1px solid #cfd8e3;border-radius:8px;overflow:hidden}' +
         'figcaption{font-size:12px;padding:4px 8px}img{display:block;width:100%;height:auto}.ok{color:#1b6e3c}.bad{color:#c62828}</style><h1>화면 사진 견주기</h1>' +
         '<p>함께 있는 사진 ' + res.total + '장: 같음 ' + res.same + '장 · 그리기 잡음 ' + res.noise.length + '장 · 다름 ' + res.diff.length + '장</p>' +
-        '<p class="' + (res.ok ? 'ok' : 'bad') + '"><b>' + (res.ok ? '화면이 달라지지 않았어요.' : '달라진 화면이 있어요.') + '</b></p>';
+        '<p class="' + (res.ok ? 'ok' : 'bad') + '"><b>' + (res.ok ? '화면이 달라지지 않음.' : '달라진 화면이 있음.') + '</b></p>';
     const block = (title, list) => { if (!list.length) return; h += '<h2>' + title + ' ' + list.length + '장</h2>'; list.forEach(r => { h += '<p>' + esc(diffLine(r)) + '</p><div class="row"><figure><img loading="lazy" src="' + rel(res.a, r.file) + '" alt=""><figcaption>앞</figcaption></figure><figure><img loading="lazy" src="' + rel(res.b, r.file) + '" alt=""><figcaption>뒤</figcaption></figure>' + (r.mask ? '<figure><img loading="lazy" src="' + esc(r.mask) + '" alt=""><figcaption>다른 곳 (빨간 점)</figcaption></figure>' : '') + '</div>'; }); };
     block('다른 사진', res.diff); block('그리기 잡음 (같다고 봄)', res.noise);
     if (res.onlyA.length) h += '<h2>앞에만 있는 사진 ' + res.onlyA.length + '장</h2><p>' + res.onlyA.map(esc).join('<br>') + '</p>';
@@ -562,7 +562,7 @@ function compareIndex(res, out) {
 function parseArgs(argv) {
     const o = { devices: [] };
     for (let i = 0; i < argv.length; i++) {
-        const a = argv[i], v = () => { if (i + 1 >= argv.length) throw new Error(a + ' 뒤에 값이 없어요'); return argv[++i]; };
+        const a = argv[i], v = () => { if (i + 1 >= argv.length) throw new Error(a + ' 뒤에 값이 없음'); return argv[++i]; };
         if (a === '--only') { o.only = v(); new RegExp(o.only); }
         else if (a === '--device') { o.devices = v().split(',').map(s => s.trim()).filter(Boolean); o.devices.forEach(d => { if (!DEVICES[d]) throw new Error('모르는 기기: ' + d + ' (phone | tablet | laptop | board)'); }); }
         else if (a === '--shots') o.shots = path.resolve(v());
@@ -574,10 +574,10 @@ function parseArgs(argv) {
         else if (a === '--out') o.out = path.resolve(v());
         else throw new Error('모르는 옵션: ' + a);
     }
-    if (o.write && (o.only || o.devices.length)) throw new Error('--write 는 모든 실험·모든 기기를 잴 때만 (--only, --device 와 함께 쓰지 않아요)');
-    if (o.compare && (o.shots || o.write || o.json || o.more || o.only || o.devices.length || o.scale)) throw new Error('--compare 는 --out 하고만 함께 써요 (사진은 먼저 --shots 로 찍어 둠)');
-    if (o.out && !o.compare) throw new Error('--out 은 --compare 와 함께 써요');
-    if (o.more && !o.shots) throw new Error('--more 는 --shots 와 함께 써요 (그 밖의 화면은 사진만 찍음)');
+    if (o.write && (o.only || o.devices.length)) throw new Error('--write 는 모든 실험·모든 기기를 잴 때만 (--only, --device 와 함께 쓰지 않음)');
+    if (o.compare && (o.shots || o.write || o.json || o.more || o.only || o.devices.length || o.scale)) throw new Error('--compare 는 --out 하고만 함께 쓰기 (사진은 먼저 --shots 로 찍어 둠)');
+    if (o.out && !o.compare) throw new Error('--out 은 --compare 와 함께 쓰기');
+    if (o.more && !o.shots) throw new Error('--more 는 --shots 와 함께 쓰기 (그 밖의 화면은 사진만 찍음)');
     if (o.more && o.write) throw new Error('--write 는 --more 없이');
     return o;
 }
@@ -585,7 +585,7 @@ function parseArgs(argv) {
 async function main() {
     let o; try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(2); }
     if (o.compare) {
-        o.compare.forEach(d => { if (!fs.existsSync(d) || !fs.statSync(d).isDirectory()) { console.error('폴더가 없어요: ' + d); process.exit(2); } });
+        o.compare.forEach(d => { if (!fs.existsSync(d) || !fs.statSync(d).isDirectory()) { console.error('폴더가 없음: ' + d); process.exit(2); } });
         const c = await compareShots(o.compare[0], o.compare[1], { out: o.out, log: s => process.stderr.write('  ' + s + '\n') });
         console.log(compareText(c));
         if (o.out) console.log('나란히 보기: ' + path.join(o.out, 'index.html'));

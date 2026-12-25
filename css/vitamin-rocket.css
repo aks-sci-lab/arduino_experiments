@@ -19,6 +19,7 @@ details.vr-purpose > summary, .vr-timer-card details > summary { min-height: var
 .vr-step output { min-width: 72px; text-align: center; font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .vr-seg { flex-wrap: wrap; }
 .vr-seg > button { flex: 0 1 auto; min-width: 64px; }
+.vr-plan .vr-off { display: block; margin-top: var(--sp-1); color: #b3261e; font-weight: 700; }
 .vr-warn { margin: var(--sp-2) 0 0; padding: var(--sp-2) var(--sp-3); border-left: 4px solid var(--c-danger); background: #fdecea; border-radius: var(--r-ctl); line-height: 1.5; }
 
 /* 5-2 초시계 */
@@ -65,10 +66,10 @@ details.vr-purpose > summary, .vr-timer-card details > summary { min-height: var
 .vr-lv.lv-하 { background: var(--c-danger); }
 
 /* 설명 화면 답 가리기: 가린 자리에 '언제 열리는지' */
-[data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 1. 목적 설명 뒤에 열려요'; }
-[data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 2. 이론 설명 뒤에 열려요'; }
-html.flow-hd [data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 ① 문제 인식 설명 뒤에 열려요'; }
-html.flow-hd [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 ② 가설 설정 설명 뒤에 열려요'; }
+[data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 1. 목적 설명 뒤에 열림'; }
+[data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 2. 이론 설명 뒤에 열림'; }
+html.flow-hd [data-lesson-answer][data-lesson-stage="purpose"].cs-ans-hide::after { content: '🔒 ① 문제 인식 설명 뒤에 열림'; }
+html.flow-hd [data-lesson-answer][data-lesson-stage="theory"].cs-ans-hide::after { content: '🔒 ② 가설 설정 설명 뒤에 열림'; }
 @media print {
     .vr-timer-card, .vr-bar { display: none !important; }
     .step-panel { display: block !important; }

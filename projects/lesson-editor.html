@@ -23,15 +23,15 @@
 
     <section class="le-card" id="loginCard">
         <p id="loginNow" class="le-status">⏳ 로그인 상태를 확인하는 중…</p>
-        <p class="note">고친 자료는 <b>선생님 구글 계정</b>에 실험마다 저장돼요. 그 실험으로 만드는 내 수업의 🎬 발표 보기에 모두 쓰이고, 어느 컴퓨터에서나 이어서 고칠 수 있어요. 학생은 이 자료를 읽지 않아요.</p>
+        <p class="note">고친 자료는 <b>선생님 구글 계정</b>에 실험마다 저장됨. 그 실험으로 만드는 내 수업의 🎬 발표 보기에 모두 쓰이고, 어느 컴퓨터에서나 이어서 고칠 수 있음. 학생은 이 자료를 읽지 않음.</p>
         <div class="le-row"><button id="btnLogin" class="le-btn good" hidden>🔐 구글 계정으로 로그인</button></div>
         <p id="loginMsg" class="note" role="status" aria-live="polite"></p>
     </section>
 
     <!-- 1) 실험 고르기 -->
     <section class="le-card" id="viewPick" hidden>
-        <h2 id="pickTitle">어느 실험의 설명 장을 고칠까요?</h2>
-        <p class="note">✏️ 표시는 내가 고친 자료가 있는 실험이에요. 설명 장이 아직 없는 실험은 장을 새로 더해 만들 수 있어요.</p>
+        <h2 id="pickTitle">어느 실험의 설명 장을 고칠까?</h2>
+        <p class="note">✏️ 표시는 내가 고친 자료가 있는 실험임. 설명 장이 아직 없는 실험은 장을 새로 더해 만들 수 있음.</p>
         <div id="pickGrid" class="pick-grid"></div>
         <p id="pickMsg" class="note" role="status" aria-live="polite"></p>
     </section>
@@ -48,8 +48,8 @@
                 <button id="btnSave" class="le-btn good">💾 내 계정에 저장</button>
                 <button id="btnReset" class="le-btn danger">↩ 기본 자료로 되돌리기</button>
                 <button id="btnAI" class="le-btn">🤖 AI 에게 부탁하기</button>
-                <button id="btnFlow" class="le-btn" title="전자칠판 · 학생 노트북 · 학생 폰을 나란히 놓고 장을 하나씩 넘기며 걸리는 곳을 찾아요 (노트북 · 모니터)">🔍 수업 흐름 점검</button>
-                <a id="btnPageEdit" class="le-btn" target="_blank" rel="noopener" title="학생이 보는 실험 페이지의 글·단추 이름을 고치거나 숨겨요 (새 탭)">✏️ 실험 페이지 글 고치기</a>
+                <button id="btnFlow" class="le-btn" title="전자칠판 · 학생 노트북 · 학생 폰을 나란히 놓고 장을 하나씩 넘기며 걸리는 곳을 찾기 (노트북 · 모니터)">🔍 수업 흐름 점검</button>
+                <a id="btnPageEdit" class="le-btn" target="_blank" rel="noopener" title="학생이 보는 실험 페이지의 글·단추 이름을 고치거나 숨기기 (새 탭)">✏️ 실험 페이지 글 고치기</a>
                 <button id="btnAIUndo" class="le-btn secondary" hidden>↶ AI 가 고친 것 되돌리기</button>
             </div>
             <p id="saveMsg" class="note" role="status" aria-live="polite"></p>
@@ -62,7 +62,7 @@
                 <h2 id="listTitle">장 목록</h2>
                 <ol id="slideList" class="le-list"></ol>
                 <div class="le-row"><button id="btnAdd" class="le-btn good">➕ 새 장 더하기</button></div>
-                <p class="note">⠿ 를 잡고 끌어 순서를 바꿔요. 👁 숨기기·보이기, ⋯ 에서 복제·맨 위로·지우기. 숨긴 장은 발표 보기에 나오지 않아요(지우지 않고 남겨 둬요).</p>
+                <p class="note">⠿ 를 잡고 끌어 순서를 바꾸기. 👁 숨기기·보이기, ⋯ 에서 복제·맨 위로·지우기. 숨긴 장은 발표 보기에 나오지 않음(지우지 않고 남겨 둠).</p>
             </section>
 
             <section class="le-card le-formcard" id="formCard" aria-labelledby="formTitle">
@@ -80,7 +80,7 @@
                     <label class="le-check"><input type="checkbox" id="prevReveal"> 풀이까지 보기</label>
                 </div>
                 <div class="le-prevbox" id="prevBox"><iframe id="prevFrame" title="설명 장 미리보기" tabindex="-1"></iframe></div>
-                <p class="note">발표 보기와 같은 모양으로 그려요. 글이 길면 글자를 줄여 한 화면에 맞춰요 — 너무 작아지면 장을 둘로 나눠 주세요.</p>
+                <p class="note">발표 보기와 같은 모양으로 그림. 글이 길면 글자를 줄여 한 화면에 맞춤 — 너무 작아지면 장을 둘로 나누기.</p>
             </section>
         </div>
     </div>
@@ -100,8 +100,8 @@
                 <button type="button" data-scope="stage" aria-pressed="false">이 단계 전체</button>
             </span>
         </div>
-        <label class="le-field">무엇을 고칠까요?
-            <textarea id="aiReq" rows="3" maxlength="1500" placeholder="예: 이 장을 80자 안으로 줄이고, 긴 설명은 선생님용으로 옮겨 줘 (캡처한 화면은 Ctrl+V 로 붙여요)"></textarea></label>
+        <label class="le-field">무엇을 고칠까?
+            <textarea id="aiReq" rows="3" maxlength="1500" placeholder="예: 이 장을 80자 안으로 줄이고, 긴 설명은 선생님용으로 옮겨 줘 (캡처한 화면은 Ctrl+V 로 붙임)"></textarea></label>
         <!-- 📷 화면 사진 (2026-12-16 선생님 "편집기 ai 프롬프트에 사진 캡쳐해서 붙여넣을 수 있어?"): 붙여넣기 · 파일 고르기, 4장까지, AI 에게만 보내고 저장하지 않음 -->
         <div class="le-photos"><button type="button" id="aiPhoto" class="le-btn">📷 화면 사진</button><input type="file" id="aiPhotoIn" accept="image/png,image/jpeg,image/webp" multiple hidden><span class="le-thumbs" id="aiThumbs"></span></div>
         <div class="le-chips" id="aiChips" aria-label="자주 하는 부탁"></div>
@@ -111,8 +111,8 @@
             <label class="le-field">모델 <input type="text" id="aiModel" list="aiModelList" autocomplete="off"><datalist id="aiModelList"></datalist></label>
             <div id="aiKeyWrap">
                 <label class="le-field">API 키 <input type="password" id="aiKey" autocomplete="off"></label>
-                <label class="le-check"><input type="checkbox" id="aiRemember"> 이 브라우저에 키 기억하기 (교실 공용 컴퓨터면 끄세요)</label>
-                <p class="note"><a id="aiKeyLink" target="_blank" rel="noopener"></a> · 키는 이 브라우저에만 있고 서버·학생에게 가지 않아요. 수업 진행 화면 ⚙ 설정의 🤖 보고서 AI 와 같은 키를 써요.</p>
+                <label class="le-check"><input type="checkbox" id="aiRemember"> 이 브라우저에 키 기억하기 (교실 공용 컴퓨터면 끄기)</label>
+                <p class="note"><a id="aiKeyLink" target="_blank" rel="noopener"></a> · 키는 이 브라우저에만 있고 서버·학생에게 가지 않음. 수업 진행 화면 ⚙ 설정의 🤖 보고서 AI 와 같은 키를 씀.</p>
             </div>
             <div id="aiBridgeBox" hidden></div>
         </details>
@@ -132,7 +132,7 @@
             <button type="button" id="aiFix" class="le-btn" hidden>🔁 걸린 것 고쳐 달라고 다시</button>
             <button type="button" id="aiBackAsk" class="le-btn secondary">✏️ 부탁 고치기</button>
         </div>
-        <p class="note">적용해도 아직 저장되지 않아요. 미리보기로 확인한 뒤 <b>💾 내 계정에 저장</b>을 눌러요. 마음에 안 들면 <b>↶ AI 가 고친 것 되돌리기</b>.</p>
+        <p class="note">적용해도 아직 저장되지 않음. 미리보기로 확인한 뒤 <b>💾 내 계정에 저장</b>을 누르기. 마음에 안 들면 <b>↶ AI 가 고친 것 되돌리기</b>.</p>
     </div>
 </dialog>
 

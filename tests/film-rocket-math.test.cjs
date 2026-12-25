@@ -72,11 +72,11 @@ test('운영계획서 문구 그대로 (이산화 탄소·작용 반작용 띄�
     assert.equal(/가속도/.test(JSON.stringify([M.DEF, M.QUIZ, M.CONCEPTS])), false, '가족 로켓에서 가속도 말을 뺌');
     assert.equal(M.DEF.pressure, '압력 = 일정한 넓이에 작용하는 힘');
     assert.match(M.DEF.gas, /이산화 탄소가 닫힌 필름통 안에 쌓여 압력이 커지고/);
-    assert.match(M.DEF.control, /한 가지만 바꾸고 나머지는 같게 한다/);
+    assert.match(M.DEF.control, /한 가지만 바꾸고 나머지는 같게 함/);
     // 2026-12-12 점검: 반작용 짝 바로잡음 — 격파(손이 송판을 밀면 송판도 손을 민다)와 같은 꼴, '필름통이 밀린다'는 짝이 아님
     assert.match(M.DEF.action, /기체가 뚜껑과 컵 로켓을 위로 밀어 올리면\(작용\), 뚜껑과 컵 로켓도 같은 때에 같은 크기의 힘으로 기체를 아래로 민다\(반작용\)/);
     assert.doesNotMatch(JSON.stringify(M.QUIZ.action), /필름통은|바닥 쪽으로 밀려/);
-    assert.equal(M.QUIZ.action.opts.filter(o => o.k === 'ok')[0].t, '컵 로켓도 같은 때에 기체를 아래로 밀어요');
+    assert.equal(M.QUIZ.action.opts.filter(o => o.k === 'ok')[0].t, '컵 로켓도 같은 때에 기체를 아래로 밂');
     assert.match(M.DEF.design, /재어 보고 알아본다/);   // 효과 방향을 사실로 말하지 않음
     const all = JSON.stringify([M.DEF, M.QUIZ, M.CONCEPTS, M.WHY]);
     assert.equal(/이산화탄소|작용반작용/.test(all), false);
@@ -135,7 +135,7 @@ test('팀 이름 수업 (가짜 저장소): 입장·같은 이름 막기·자리
     assert.match((await core.handle({ action: 'teamJoin', space: c.space, name: '별빛가족' }, { uid: 'b' })).error, /같은 이름/);
     assert.equal((await core.handle({ action: 'teamJoin', space: c.space, name: '다른 이름' }, { uid: 'a' })).again, true, '같은 폰은 그 팀으로');
     assert.equal((await core.handle({ action: 'teamJoin', space: c.space, name: '달님' }, { uid: 'b' })).jo, 2);
-    assert.match((await core.handle({ action: 'teamJoin', space: c.space, name: '해님' }, { uid: 'c' })).error, /자리가 다 찼/);
+    assert.match((await core.handle({ action: 'teamJoin', space: c.space, name: '해님' }, { uid: 'c' })).error, /자리가 다 참/);
     // 저장: 그 팀 폰만
     const body = { action: 'save', space: c.space, exp: 'rocket', group: a.group, id: 'nabc123-team', device: 'nabc123', n: 1, summary: { '팀 점수': 10 }, data: '{}' };
     assert.equal((await core.handle(body, { uid: 'b' })).ok, false);
@@ -160,13 +160,13 @@ test('팀 이름 수업 (가짜 저장소): 입장·같은 이름 막기·자리
     assert.match((await core.handle({ action: 'createClass', ban: 2, nStudents: 4, groupSize: 2, exp: 'rocket' }, T)).error, /팀 이름으로 입장/);
     const g = await core.handle({ action: 'createClass', ban: 2, nStudents: 4, groupSize: 2, exp: 'idealgas' }, T);
     assert.equal(g.ok, true); assert.equal(g.mode, '');
-    assert.match((await core.handle({ action: 'teamJoin', space: g.space, name: '팀' }, { uid: 'a' })).error, /팀 이름으로 들어가는 수업이 아니/);
+    assert.match((await core.handle({ action: 'teamJoin', space: g.space, name: '팀' }, { uid: 'a' })).error, /팀 이름으로 들어가는 수업이 아님/);
 });
 
 test('인터넷 문제와 다른 오류 나누기 (js/lab-store.js): 익명 로그인 꺼짐·권한·한도는 network 아님', async () => {
     const E = (code, message) => Object.assign(new Error(message || code), { code });
     assert.equal(LabStore.isNetworkError(E('auth/admin-restricted-operation', 'Firebase: Error (auth/admin-restricted-operation).')), false);
-    assert.match(LabStore.friendlyError(E('auth/admin-restricted-operation')), /익명 로그인이 꺼져 있어요/);
+    assert.match(LabStore.friendlyError(E('auth/admin-restricted-operation')), /익명 로그인이 꺼져 있음/);
     assert.equal(LabStore.isNetworkError(E('auth/operation-not-allowed')), false);
     assert.equal(LabStore.isNetworkError(E('permission-denied', 'Missing or insufficient permissions.')), false);
     assert.equal(LabStore.isNetworkError(E('resource-exhausted', 'Quota exceeded.')), false);
@@ -174,7 +174,7 @@ test('인터넷 문제와 다른 오류 나누기 (js/lab-store.js): 익명 로�
     assert.equal(LabStore.isNetworkError(E('unavailable', 'Failed to get document because the client is offline.')), true);
     assert.equal(LabStore.isNetworkError(new TypeError('Failed to fetch')), true);
     assert.equal(LabStore.isNetworkError(new TypeError('Load failed')), true, '아이폰 사파리');
-    assert.equal(LabStore.isNetworkError(new Error('시간 초과 — 인터넷 연결을 확인하세요')), true);
+    assert.equal(LabStore.isNetworkError(new Error('시간 초과 — 인터넷 연결을 확인하기')), true);
     assert.equal(LabStore.isNetworkError(new Error('불러오지 못함: https://www.gstatic.com/…')), true);
     // core 안에서 난 오프라인 오류도 network 표시
     const db = LabStore.memoryDb();

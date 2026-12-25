@@ -112,7 +112,7 @@ test('명령 줄: 값 읽기와 --list', () => {
     assert.equal(some.stdout.trim(), 'calc\trun-tests.test.cjs');
     const none = run(['calc', '--only', 'no-such-test-file']);
     assert.equal(none.status, 1, '돌린 시험이 없으면 실패');
-    assert.match(none.stdout, /돌릴 시험 파일이 없어요/);
+    assert.match(none.stdout, /돌릴 시험 파일이 없음/);
     const bad = run(['nothing']);
     assert.equal(bad.status, 2);
     assert.match(bad.stderr, /무엇을 돌릴지/);

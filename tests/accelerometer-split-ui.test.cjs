@@ -43,7 +43,7 @@ test('스마트폰 가속도: 노트북은 분석만(QR 카드), 폰은 측정·
         assert.equal(await overflow(P), 0, '폰 가로 스크롤');
         assert.deepEqual(await smallButtons(P), [], '폰 44px');
         await P.click('#cs-rsend');
-        await P.waitForFunction(() => /보냈/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
 
         // 노트북: 🆕 → 그래프가 저절로 그 기록으로 (분석은 노트북에서)
         await L.waitForFunction(() => /📈 보는 중: 📱 폰/.test(document.getElementById('record-status').textContent), null, { timeout: 15000 });
@@ -89,7 +89,7 @@ test('자유낙하: 노트북은 영상·점 찍기 없이 QR 카드, 폰에서 
         assert.equal(await visible(L, '#canvas'), false);
         assert.equal(await visible(L, '#laptop-note'), true);
         assert.equal(await visible(L, '#data-table'), true, '노트북: 측정값 표는 그대로');
-        assert.match(await L.textContent('#data-table-body'), /QR 로 폰에서 측정해 보내세요/);
+        assert.match(await L.textContent('#data-table-body'), /QR 로 폰에서 측정해 보내기/);
         const link = await cardLink(L);
         assert.match(link, /free-fall\.html\?role=phone&group=99-\d+-\d{4}/);
 
@@ -114,7 +114,7 @@ test('자유낙하: 노트북은 영상·점 찍기 없이 QR 카드, 폰에서 
         assert.equal(await overflow(P), 0, '폰 가로 스크롤');
         assert.deepEqual(await smallButtons(P), [], '폰 44px');
         await P.click('#cs-rsend');
-        await P.waitForFunction(() => /보냈/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
+        await P.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
 
         // 노트북: 받은 회차가 저절로 6. 결과(그래프·g)와 5. 데이터 표에
         await L.waitForFunction(() => /📱 폰/.test(document.getElementById('view-who').textContent), null, { timeout: 15000 });

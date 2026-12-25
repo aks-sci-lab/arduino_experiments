@@ -14,7 +14,7 @@ test('설명 화면 내용 파일: 모양·단계 키', () => {
         const box = { LessonContent }; box.window = box; box.self = box;   // 내용 파일은 window.LessonContent 로 넣기도 함
         vm.runInNewContext(fs.readFileSync(path.join(DIR, f), 'utf8'), box, { filename: f });
         const def = LessonContent.get(exp);
-        assert.ok(def, f + ': LessonContent.add(\'' + exp + '\', …) 로 넣어야 해요 (파일 이름 = 실험 키)');
+        assert.ok(def, f + ': LessonContent.add(\'' + exp + '\', …) 로 넣어야 함 (파일 이름 = 실험 키)');
         assert.deepEqual(LessonSlides.check(exp, def), [], f);
         // 단계 키는 그 실험이 여는 단계(7단계 패널 키·가설연역 키 포함)
         const info = CC.EXPS[exp];
@@ -31,7 +31,7 @@ test('로켓 설명 장: 폰 답(data-lesson-answer)과 key 짝, 초3 쉬운 말
     // 장 key + opens(두 장을 합친 장이 풀이와 함께 여는 다른 퀴즈 key, 2026-11-27 분량 조절)
     const keys = new Set([].concat(...Object.values(def.stages)).flatMap(s => [s.key].concat(s.opens || [])).filter(Boolean));
     const page = fs.readFileSync(path.join(__dirname, '..', 'js', 'film-rocket.js'), 'utf8');
-    for (const k of Object.keys(M.KEY_WORDS)) assert.ok(keys.has(k), '폰 📘 정의 ' + k + ' 의 풀이 장이 있어야 해요');
+    for (const k of Object.keys(M.KEY_WORDS)) assert.ok(keys.has(k), '폰 📘 정의 ' + k + ' 의 풀이 장이 있어야 함');
     for (const c of M.CONCEPTS) assert.ok(keys.has(c.key));
     assert.match(page, /data-lesson-answer/);
     const src = fs.readFileSync(path.join(DIR, 'rocket.js'), 'utf8');
@@ -67,12 +67,12 @@ test('LessonSlides: 가설연역은 같은 패널 키 장을 이어 붙임, 물�
 test('LessonSlides: 장마다 바꾸는 글(words) · 화살표 없는 그림 카드 줄(flowArrow) — 기본 글은 그대로, 글만 받음', () => {
     const base = { kind: 'ask', title: 'Q', ask: '왜?', reveal: '<p>풀이</p>', note: '말할 것', key: 'my-x', mode: 'phone', resp: { type: 'pick', choices: ['a', 'b'] } };
     const plain = LessonSlides.render(base, false);
-    assert.match(plain, /📱 노트북·태블릿·폰에서 답해요/); assert.match(plain, /🔧 선생님용/);
-    const s = Object.assign({}, base, { words: { kind: '응답 물음', wait: '→ 의견을 나눈 뒤 넘깁니다', resp: '📱 노트북 · 폰에서 응답합니다', note: '🔧 강사용' } });
+    assert.match(plain, /📱 노트북·태블릿·폰에서 답하기/); assert.match(plain, /🔧 선생님용/);
+    const s = Object.assign({}, base, { words: { kind: '응답 물음', wait: '→ 의견을 나눈 뒤 넘김', resp: '📱 노트북 · 폰에서 응답함', note: '🔧 강사용' } });
     const out = LessonSlides.render(s, false);
-    for (const t of ['응답 물음', '📱 노트북 · 폰에서 응답합니다', '🔧 강사용']) assert.ok(out.includes(t), t);
-    assert.doesNotMatch(out, /답해요|선생님용/);
-    assert.match(LessonSlides.render({ kind: 'ask', title: 'Q', ask: '왜?', reveal: '<p>풀이</p>', words: { wait: '→ 의견을 나눈 뒤 넘깁니다' } }, false), /의견을 나눈 뒤 넘깁니다/);
+    for (const t of ['응답 물음', '📱 노트북 · 폰에서 응답함', '🔧 강사용']) assert.ok(out.includes(t), t);
+    assert.doesNotMatch(out, /답하기|선생님용/);
+    assert.match(LessonSlides.render({ kind: 'ask', title: 'Q', ask: '왜?', reveal: '<p>풀이</p>', words: { wait: '→ 의견을 나눈 뒤 넘김' } }, false), /의견을 나눈 뒤 넘김/);
     // 글만 받음: 태그는 글자로 보임
     assert.doesNotMatch(LessonSlides.render(Object.assign({}, base, { words: { note: 'a&b' } }), false), /a&b[^;]/);
     const ok = { title: 't', stages: { a: [Object.assign({}, s)] } };
@@ -89,13 +89,13 @@ test('LessonSlides: 장마다 바꾸는 글(words) · 화살표 없는 그림 �
 
 // 2026-12-22: 강사가 📖 수업 자료 편집에서 연수에 새 장을 더해도 머리말 · 안내 글이 연수 말투로 (수업 전체의 words)
 test('LessonSlides: 수업 전체의 words — 선생님이 더한 새 장도 같은 글, 저장된 자료의 words 는 쓰지 않음, 없는 수업은 그대로', () => {
-    const W = { kinds: { how: '활동 안내', ask: '함께 생각할 물음' }, kindResp: '응답 물음', wait: '→ 의견을 나눈 뒤 넘깁니다', resp: '📱 응답합니다', note: '🔧 강사용' };
+    const W = { kinds: { how: '활동 안내', ask: '함께 생각할 물음' }, kindResp: '응답 물음', wait: '→ 의견을 나눈 뒤 넘김', resp: '📱 응답함', note: '🔧 강사용' };
     const def = { title: 't', words: W, stages: { a: [{ kind: 'how', title: '기본 장', body: '<p>b</p>', words: { kind: '활동 안내', note: '🔧 강사용' } }] } };
     assert.deepEqual(LessonSlides.check('x', def), []);
     const edit = { v: 1, exp: 'x', stages: { a: [
         { ref: 'i:0', of: '기본 장', set: { body: '<p>고친 글</p>' } },
         { add: 'my-new00001', kind: 'how', title: '새 활동', body: '<p>본문</p>', words: { kind: '남이 넣은 글' } },
-        { add: 'my-new00002', kind: 'ask', title: '새 물음', ask: '무엇일까요?', reveal: '<p>답</p>', resp: { type: 'pick', choices: ['가', '나'] } },
+        { add: 'my-new00002', kind: 'ask', title: '새 물음', ask: '무엇일까?', reveal: '<p>답</p>', resp: { type: 'pick', choices: ['가', '나'] } },
         { add: 'my-new00003', kind: 'concept', title: '머리말이 없는 종류', body: '<p>본문</p>' }] } };
     const out = LessonSlides.applyEdit(def, edit), list = out.stages.a;
     assert.equal(list.length, 4);
@@ -105,14 +105,14 @@ test('LessonSlides: 수업 전체의 words — 선생님이 더한 새 장도 �
     assert.equal(list[2].words.kind, '응답 물음');
     assert.equal(list[3].words.kind, undefined, '그 종류의 머리말이 없으면 기본 머리말');
     const h1 = LessonSlides.render(list[1], false, {}), h2 = LessonSlides.render(list[2], false, {}), h3 = LessonSlides.render(list[3], false, {});
-    assert.match(h1, /class="ls-kicker">활동 안내/); assert.doesNotMatch(h1, /이렇게 해요|남이 넣은 글/);
-    assert.match(h2, /class="ls-kicker">응답 물음/); assert.match(h2, /의견을 나눈 뒤 넘깁니다/); assert.match(h2, /📱 응답합니다/); assert.doesNotMatch(h2, /답해요|나와요/);
+    assert.match(h1, /class="ls-kicker">활동 안내/); assert.doesNotMatch(h1, /이렇게 하기|남이 넣은 글/);
+    assert.match(h2, /class="ls-kicker">응답 물음/); assert.match(h2, /의견을 나눈 뒤 넘김/); assert.match(h2, /📱 응답함/); assert.doesNotMatch(h2, /답하기|나옴/);
     assert.match(h3, /class="ls-kicker">💡 개념 풀이/);
     // words 가 없는 수업은 새 장도 기본 글 그대로
     const plainOut = LessonSlides.applyEdit({ title: 't', stages: { a: [{ kind: 'how', title: '기본 장', body: 'b' }] } }, { v: 1, exp: 'x', stages: { a: [{ add: 'my-new00001', kind: 'how', title: '새 활동', body: '<p>본문</p>', words: { kind: '남이 넣은 글' } }] } });
     assert.equal(plainOut.words, undefined);
     assert.equal(plainOut.stages.a[0].words, undefined);
-    assert.match(LessonSlides.render(plainOut.stages.a[0], false, {}), /class="ls-kicker">🛠 이렇게 해요/);
+    assert.match(LessonSlides.render(plainOut.stages.a[0], false, {}), /class="ls-kicker">🛠 이렇게 하기/);
     // 모양 검사: 모르는 이름 · 모르는 장 종류 · 태그 · 61자
     for (const w of [{ other: 'x' }, { kinds: { nope: 'x' } }, { kinds: { how: '<b>x</b>' } }, { wait: 'x'.repeat(61) }, 'words', ['a']]) {
         assert.equal(LessonSlides.check('x', { title: 't', words: w, stages: { a: [{ kind: 'how', title: 'f', body: 'b' }] } }).length, 1, JSON.stringify(w));

@@ -76,8 +76,8 @@ function setAnalysisMode(mode, save) {
     chartTitle.innerText = mode === 'free-fall' ? '자유낙하 t-y 그래프' : '2차원 운동 궤적 (X-Y 그래프)';
     document.getElementById('data-mode-label').innerText = mode === 'free-fall' ? '(자유낙하)' : '(2차원 운동)';
     document.getElementById('table-note').innerText = mode === 'free-fall'
-        ? 't 는 첫 프레임부터 지난 시간, x·y 는 화면 왼쪽 위를 원점으로 한 위치(아래가 +)입니다.'
-        : 't 는 첫 프레임부터 지난 시간, x·y 는 첫 점을 원점으로 한 위치(오른쪽·위쪽이 +)입니다.';
+        ? 't 는 첫 프레임부터 지난 시간, x·y 는 화면 왼쪽 위를 원점으로 한 위치(아래가 +)임.'
+        : 't 는 첫 프레임부터 지난 시간, x·y 는 첫 점을 원점으로 한 위치(오른쪽·위쪽이 +)임.';
 
     if (save) {
         try { localStorage.setItem(MODE_KEY, mode); } catch (e) { /* 저장 불가: 이 화면에서만 적용 */ }
@@ -120,7 +120,7 @@ function renderDataTable() {
     const v = typeof viewRun !== 'undefined' ? viewRun : null;
     const rows = (v ? v.rows : measuredRows()).slice().sort((a, b) => a.t - b.t);
     if (rows.length === 0) {
-        body.innerHTML = '<tr><td colspan="4" style="text-align:center">' + (isLaptop() ? '아직 들어온 회차가 없습니다. QR 로 폰에서 측정해 보내세요.' : '아직 찍은 점이 없습니다.') + '</td></tr>';
+        body.innerHTML = '<tr><td colspan="4" style="text-align:center">' + (isLaptop() ? '아직 들어온 회차가 없음. QR 로 폰에서 측정해 보내기.' : '아직 찍은 점이 없음.') + '</td></tr>';
         return;
     }
     body.innerHTML = rows.map((r, i) =>
@@ -189,8 +189,8 @@ function showFitWarn(g, noCalib) {
     if (!w) return;
     const err = (typeof g === 'number' && isFinite(g)) ? Math.abs(g - 9.8) / 9.8 * 100 : null;
     let msg = '';
-    if (noCalib) msg = '⚠ 기준 길이를 재지 않아 1 px = 1 mm 로 계산했어요. 5. 데이터에서 📏 기준 길이 재기(자 양 끝 누르기)를 하면 g 가 맞게 나와요.';
-    else if (err !== null && err > 15) msg = `⚠ g 가 9.8 m/s² 와 ${err.toFixed(0)} % 달라요. 확인해요: 📏 자를 공이 지나는 면에 세웠나요? · 자 실제 길이(mm)를 맞게 넣었나요? · 빠뜨리거나 두 번 찍은 점은 없나요?`;
+    if (noCalib) msg = '⚠ 기준 길이를 재지 않아 1 px = 1 mm 로 계산함. 5. 데이터에서 📏 기준 길이 재기(자 양 끝 누르기)를 하면 g 가 맞게 나옴.';
+    else if (err !== null && err > 15) msg = `⚠ g 가 9.8 m/s² 와 ${err.toFixed(0)} % 다름. 확인하기: 📏 자를 공이 지나는 면에 세웠나? · 자 실제 길이(mm)를 맞게 넣었나? · 빠뜨리거나 두 번 찍은 점은 없나?`;
     w.textContent = msg;
     w.hidden = !msg;
 }
@@ -265,7 +265,7 @@ function resumePick() {
     setPhase('pick');
     displayFrame(currentFrameIndex);
     statusMsg.classList.remove('ff-warn-line');
-    statusMsg.innerText = '점을 고칠 수 있어요. ↩️ 취소로 지우거나 이어서 누른 뒤 ✓ 합성 실행.';
+    statusMsg.innerText = '점을 고칠 수 있음. ↩️ 취소로 지우거나 이어서 누른 뒤 ✓ 합성 실행.';
 }
 function closePick() {
     if (!pickPop) return;
@@ -341,9 +341,9 @@ function finishExtraction() {
         const sel = document.getElementById('ff-val'); if (sel) delete sel.dataset.touched;
         if (typeof renderValPick === 'function') renderValPick(true);
         frameTotal.innerText = `/ ${frames.length}`;
-        statusMsg.innerText = `2단계: 📏 기준 길이를 재고 '수동 선택 시작'을 누른 뒤 각 프레임에서 물체 중심을 누르세요. (실제 ${fps ? fps.toFixed(1) : '?'} fps, ${frames.length}장)`;
+        statusMsg.innerText = `2단계: 📏 기준 길이를 재고 '수동 선택 시작'을 누른 뒤 각 프레임에서 물체 중심을 누르기. (실제 ${fps ? fps.toFixed(1) : '?'} fps, ${frames.length}장)`;
     } else {
-        statusMsg.innerText = "찍힌 장면이 없어요. 🔁 다시 찍기를 눌러 주세요.";
+        statusMsg.innerText = "찍힌 장면이 없음. 🔁 다시 찍기를 누르기.";
     }
 }
 
@@ -406,11 +406,11 @@ btnManualTrack.addEventListener('click', () => {
     showPickSet(false);   // 설정을 펼쳐 두었으면 접어 장면을 크게
 
     displayFrame(0);
-    statusMsg.innerText = "3단계: 프레임마다 공 중심을 누르세요. 길게 누르면 확대해서 고를 수 있어요.";
+    statusMsg.innerText = "3단계: 프레임마다 공 중심을 누르기. 길게 누르면 확대해서 고를 수 있음.";
     // 기준 길이를 안 재고 시작하면 알림 (막지 않음, 2026-12-09 자유낙하 가상 수업: 하 수준 조가 건너뛰어 g ≈ 1)
     const noCalib = Math.abs(parseFloat(pixelToMmInput.value) - 1) < 1e-9;
     statusMsg.classList.toggle('ff-warn-line', noCalib);
-    if (noCalib) statusMsg.innerText = '📏 아직 기준 길이를 안 쟀어요 — \'📏 기준 길이 재기\'를 누르고 자 양 끝을 눌러요. 안 재면 g 가 엉뚱하게 나와요. (그다음 공 중심을 누르면 돼요)';
+    if (noCalib) statusMsg.innerText = '📏 아직 기준 길이를 안 잼 — \'📏 기준 길이 재기\'를 누르고 자 양 끝을 누르기. 안 재면 g 가 엉뚱하게 나옴. (그다음 공 중심을 누르면 됨)';
 });
 
 /* ========================================
@@ -607,13 +607,13 @@ function setCalibrating(on) {
     calibLabel(on);
     if (on) showPickSet(false);   // 자 양 끝을 누를 수 있게 장면을 크게
     if (on) {
-        calibInfo.innerText = '화면에서 자의 0 눈금(한쪽 끝)을 누르세요.';
+        calibInfo.innerText = '화면에서 자의 0 눈금(한쪽 끝)을 누르기.';
     }
     if (frames.length > 0) displayFrame(currentFrameIndex);
 }
 
 btnCalibrate.addEventListener('click', () => {
-    if (frames.length === 0) { window.LabKit.notice('먼저 ① 찍기에서 장면을 찍으세요.', { kind: 'warn' }); return; }
+    if (frames.length === 0) { window.LabKit.notice('먼저 ① 찍기에서 장면을 찍기.', { kind: 'warn' }); return; }
     setCalibrating(!calibrating);
 });
 
@@ -624,7 +624,7 @@ function addCalibrationPoint(x, y) {
     ctx.arc(x, y, 5, 0, 2 * Math.PI);
     ctx.fill();
     if (calibPoints.length < 2) {
-        calibInfo.innerText = '이제 자의 다른 쪽 끝(30 cm 자면 30 cm 눈금)을 누르세요. 자가 공과 같은 거리에 있어야 맞아요.';
+        calibInfo.innerText = '이제 자의 다른 쪽 끝(30 cm 자면 30 cm 눈금)을 누르기. 자가 공과 같은 거리에 있어야 맞음.';
         return;
     }
     const [a, b] = calibPoints;
@@ -639,7 +639,7 @@ function addCalibrationPoint(x, y) {
     calibrating = false;
     calibLabel(false);
     if (!(px > 2) || !(mm > 0)) {
-        calibInfo.innerText = '두 점이 너무 가깝거나 자 길이가 비어 있습니다. 다시 재세요.';
+        calibInfo.innerText = '두 점이 너무 가깝거나 자 길이가 비어 있음. 다시 재기.';
         return;
     }
     const ratio = mm / px;
@@ -694,7 +694,7 @@ btnClearPoints.addEventListener('click', () => {
     renderDataTable();
     displayFrame(currentFrameIndex);
     // 묻지 않고 지운 뒤 되돌리기 (docs/kit.md). 그 사이 새 장면을 찍었거나 다시 점을 찍었으면 되돌리지 않음
-    window.LabKit.notice('찍은 점 ' + keep.length + '개를 모두 지웠어요', { undo: () => {
+    window.LabKit.notice('찍은 점 ' + keep.length + '개를 모두 지움', { undo: () => {
         if (videoTag !== tag || dataPoints.length) return;
         dataPoints = keep;
         selectedCount.innerText = dataPoints.length;
@@ -709,7 +709,7 @@ btnClearPoints.addEventListener('click', () => {
 
 btnStrobo.addEventListener('click', () => {
     if (dataPoints.length === 0) {
-        window.LabKit.notice('찍은 점이 없어요. 먼저 장면에서 물체 중심을 눌러 주세요.', { kind: 'warn' });
+        window.LabKit.notice('찍은 점이 없음. 먼저 장면에서 물체 중심을 누르기.', { kind: 'warn' });
         return;
     }
 
@@ -781,8 +781,8 @@ btnStrobo.addEventListener('click', () => {
     trackingInfo.style.display = 'none';
     setPhase('done');
     closePick();   // 팝업을 닫고 ③ 표 · 사진으로 (다시 고치려면 ② 점 찍기의 ✏️ 점 찍기 열기)
-    statusMsg.innerText = PHONE_LINK ? "분석 완료! ③ 사진 · 보내기에서 📤 고른 회차 보내기를 누르면 노트북 6. 결과에 들어가요."
-        : "분석 완료! 합성된 사진은 ③ 표 · 사진에, 그래프와 맞춤 결과는 6. 결과에서 확인하세요.";
+    statusMsg.innerText = PHONE_LINK ? "분석 완료! ③ 사진 · 보내기에서 📤 고른 회차 보내기를 누르면 노트북 6. 결과에 들어가기."
+        : "분석 완료! 합성된 사진은 ③ 표 · 사진에, 그래프와 맞춤 결과는 6. 결과에서 확인하기.";
     analysisDone = true;
     document.getElementById('result-empty').hidden = true;
     renderDataTable();
@@ -806,7 +806,7 @@ function drawGraph(record) {
     const pixelToMm = viewRun ? (Number(viewRun.mmPerPx) || 1) : parseFloat(pixelToMmInput.value);
     const ts = rows.map(r => r.t);
     const calibNote = Math.abs(pixelToMm - 1) < 1e-9
-        ? '기준 길이를 재지 않아 1 px = 1 mm 로 계산했습니다. 5. 데이터에서 기준 길이를 재면 g 값이 맞게 나옵니다.'
+        ? '기준 길이를 재지 않아 1 px = 1 mm 로 계산함. 5. 데이터에서 기준 길이를 재면 g 값이 맞게 나옴.'
         : '';
     const fmt = (v, d) => (v === null || !isFinite(v)) ? '-' : v.toFixed(d);
 
@@ -821,7 +821,7 @@ function drawGraph(record) {
             { label: '9.8 m/s² 와의 오차율', value: `${fmt(Math.abs(g - 9.8) / 9.8 * 100, 1)} %` },
             { label: '처음 속도 b', value: `${fmt(fit.coef[1] / 1000, 3)} m/s` },
             { label: '결정계수 R²', value: fmt(fit.r2, 4) }
-        ] : [], (fit ? '' : '맞춤에는 점이 4개 이상 필요합니다. ') + calibNote);
+        ] : [], (fit ? '' : '맞춤에는 점이 4개 이상 필요함. ') + calibNote);
         showFitWarn(g, Math.abs(pixelToMm - 1) < 1e-9);
         if (record) setRun('free-fall', rows, pixelToMm, { g, r2: fit ? fit.r2 : null, errPct: g === null ? null : Math.abs(g - 9.8) / 9.8 * 100 });
         const scatterData = rows.map(r => ({ x: +r.t.toFixed(4), y: +r.y.toFixed(2) }));
@@ -854,7 +854,7 @@ function drawGraph(record) {
             items.push({ label: '9.8 m/s² 와의 오차율', value: `${fmt(Math.abs(gY - 9.8) / 9.8 * 100, 1)} %` });
             items.push({ label: 'y–t 결정계수 R²', value: fmt(fitY.r2, 4) });
         }
-        showFitResult(items, (fitY ? '' : '맞춤에는 점이 4개 이상 필요합니다. ') + calibNote);
+        showFitResult(items, (fitY ? '' : '맞춤에는 점이 4개 이상 필요함. ') + calibNote);
         showFitWarn(gY, Math.abs(pixelToMm - 1) < 1e-9);
         if (record) setRun('projectile', rows, pixelToMm, { g: gY, r2: fitY ? fitY.r2 : null, errPct: gY === null ? null : Math.abs(gY - 9.8) / 9.8 * 100, vx: fitX ? fitX.coef[1] / 1000 : null });
 
@@ -997,10 +997,10 @@ function sendToTeacher(again) {
         sendState.busy = false;
         if (r && r.busy) { sendState.busy = true; setTimeout(() => sendToTeacher(true), 1500); return r; }
         if (r && r.ok && !r.skipped) { sendState.at = new Date().toISOString(); sendState.sig = runsSig(); }
-        else if (r && !r.ok) sendState.err = r.error ? String(r.error) : '수업 참여(조·번호)를 먼저 고르세요.';
+        else if (r && !r.ok) sendState.err = r.error ? String(r.error) : '수업 참여(조·번호)를 먼저 고르기.';
         renderSent();
         return r;
-    }, () => { sendState.busy = false; sendState.err = '인터넷 연결을 확인하세요.'; renderSent(); });
+    }, () => { sendState.busy = false; sendState.err = '인터넷 연결을 확인하기.'; renderSent(); });
 }
 function renderSent() {
     const el = document.getElementById('ff-sent');
@@ -1014,7 +1014,7 @@ function renderSent() {
         return;
     }
     el.className = 'ff-sent err';
-    el.innerHTML = '⚠ 아직 선생님께 못 보냈어요' + (sendState.err ? ' — ' + escTxt(sendState.err) : '') + ' <button type="button" id="ff-resend">📤 선생님께 다시 보내기</button>';
+    el.innerHTML = '⚠ 아직 선생님께 못 보냄' + (sendState.err ? ' — ' + escTxt(sendState.err) : '') + ' <button type="button" id="ff-resend">📤 선생님께 다시 보내기</button>';
 }
 document.addEventListener('click', e => { if (e.target && e.target.id === 'ff-resend') sendToTeacher(true); });
 function runsChanged() {
@@ -1093,7 +1093,7 @@ function renderGroupResults() {
     if (ps.a.n || ps.b.n) {
         // ① · ② 를 섞어 평균 내지 않음 — 값마다 평균 · ↕ 범위
         const pl = varPlan(), cell = (v, x) => x.n ? `<b>${esc(valLabel(v, ''))}</b> g 평균 <b>${x.mean.toFixed(2)}</b> m/s² · ↕ 범위 ${x.range.toFixed(2)} · ${x.n}번` : `<b>${esc(valLabel(v, ''))}</b> 아직 안 잼`;
-        const V = { big: '✅ ①·② 의 차이가 같은 조건 반복의 오차 범위(↕)보다 커요 — 달라졌다고 말할 수 있어요.', small: '🤏 ①·② 의 차이가 오차 범위(↕) 안이에요 — 거의 같다고 볼 수 있어요.', more: '🔁 같은 조건으로 한 번 더 찍으면, 차이가 오차보다 큰지 견줄 수 있어요 (값마다 2번 이상).' };
+        const V = { big: '✅ ①·② 의 차이가 같은 조건 반복의 오차 범위(↕)보다 큼 — 달라졌다고 말할 수 있음.', small: '🤏 ①·② 의 차이가 오차 범위(↕) 안임 — 거의 같다고 볼 수 있음.', more: '🔁 같은 조건으로 한 번 더 찍으면, 차이가 오차보다 큰지 견줄 수 있음 (값마다 2번 이상).' };
         pairEl.innerHTML = (pl && pl.name ? `<small>바꾼 것: ${esc(pl.name)}</small><br>` : '') + cell(1, ps.a) + '<br>' + cell(2, ps.b) + (ps.verdict ? `<br><span class="ff-verdict ${ps.verdict}">${V[ps.verdict]}</span>` : '');
         pairEl.hidden = false;
         document.getElementById('group-mean').textContent = '';
@@ -1115,7 +1115,7 @@ document.getElementById('group-table-body').addEventListener('click', e => {
         const at = ffRuns.findIndex(x => x.id === r.mine), gone = ffRuns[at];
         if (!gone) return;
         deleteRun(r.mine);
-        window.LabKit.notice("'" + r.title + "' 회차를 지웠어요", { undo: () => restoreRun(gone, at) });
+        window.LabKit.notice("'" + r.title + "' 회차를 지움", { undo: () => restoreRun(gone, at) });
     }
 });
 document.getElementById('btn-view-mine').addEventListener('click', () => {

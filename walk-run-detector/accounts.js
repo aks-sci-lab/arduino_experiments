@@ -54,7 +54,7 @@ async function checkIsAdmin(user) {
 }
 
 export async function signIn() {
-  if (!auth) throw new Error('Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요.');
+  if (!auth) throw new Error('Firebase를 불러오지 못함. 인터넷 연결을 확인하고 새로고침하기.');
   const provider = new firebase.auth.GoogleAuthProvider();
   try {
     await auth.signInWithPopup(provider);
@@ -73,19 +73,19 @@ export function authErrorMessage(e) {
     case 'auth/cancelled-popup-request':
       return null;
     case 'auth/unauthorized-domain':
-      return `이 사이트 주소(${host})가 Firebase의 "승인된 도메인"에 없습니다. 선생님이 Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 "${host}"를 추가해야 로그인할 수 있습니다.`;
+      return `이 사이트 주소(${host})가 Firebase의 "승인된 도메인"에 없음. 선생님이 Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 "${host}"를 추가해야 로그인할 수 있음.`;
     case 'auth/operation-not-allowed':
-      return 'Firebase에서 Google 로그인이 꺼져 있습니다. 선생님이 Firebase 콘솔 → Authentication → 로그인 방법에서 Google을 사용 설정해야 합니다.';
+      return 'Firebase에서 Google 로그인이 꺼져 있음. 선생님이 Firebase 콘솔 → Authentication → 로그인 방법에서 Google을 사용 설정해야 함.';
     case 'auth/network-request-failed':
-      return '네트워크 연결에 실패했습니다. 인터넷 연결을 확인하고 다시 시도하세요.';
+      return '네트워크 연결에 실패함. 인터넷 연결을 확인하고 다시 시도하기.';
     case 'auth/operation-not-supported-in-this-environment':
     case 'auth/web-storage-unsupported':
     case 'auth/internal-error':
-      return '이 브라우저 환경에서는 구글 로그인을 쓸 수 없습니다. 카카오톡·네이버 같은 앱 안의 브라우저나 시크릿 모드라면 Chrome 또는 Safari에서 주소를 직접 열어 보세요.';
+      return '이 브라우저 환경에서는 구글 로그인을 쓸 수 없음. 카카오톡·네이버 같은 앱 안의 브라우저나 시크릿 모드라면 Chrome 또는 Safari에서 주소를 직접 열어 보기.';
     case 'auth/too-many-requests':
-      return '로그인 시도가 너무 많습니다. 잠시 뒤에 다시 시도하세요.';
+      return '로그인 시도가 너무 많음. 잠시 뒤에 다시 시도하기.';
     default:
-      return `로그인에 실패했습니다 (${e?.code || '알 수 없는 오류'}): ${e?.message || e}`;
+      return `로그인에 실패함 (${e?.code || '알 수 없는 오류'}): ${e?.message || e}`;
   }
 }
 
@@ -172,7 +172,7 @@ export function currentUid() {
 // Firestore는 배열 안의 배열을 허용하지 않으므로 모델은 JSON 문자열로 저장한다.
 export async function publishModel(model, updatedBy) {
   const json = JSON.stringify(model);
-  if (json.length > 900000) throw new Error('모델이 너무 큽니다. 로지스틱 회귀를 사용하거나 데이터를 줄이세요.');
+  if (json.length > 900000) throw new Error('모델이 너무 큼. 로지스틱 회귀를 사용하거나 데이터를 줄이기.');
   await db.collection(MODEL_DOC[0]).doc(MODEL_DOC[1]).set({
     json,
     type: model.type,
@@ -199,7 +199,7 @@ const GROUP_COLLECTION = 'walkRunGroupModels';
 
 export async function publishGroupModel(group, model) {
   const json = JSON.stringify(model);
-  if (json.length > 900000) throw new Error('모델이 너무 큽니다. 로지스틱 회귀를 쓰거나 데이터를 줄이세요.');
+  if (json.length > 900000) throw new Error('모델이 너무 큼. 로지스틱 회귀를 쓰거나 데이터를 줄이기.');
   await db.collection(GROUP_COLLECTION).doc(auth.currentUser.uid).set({
     group,
     json,

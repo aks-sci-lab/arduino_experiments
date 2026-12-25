@@ -34,7 +34,7 @@ test('줄인 수업: 장마다 분 · 차시 45분 안 · 합 85분 안 · 평�
     for (const k of ['ch-t1', 'ch-t2']) assert.match(all.find(x => x.key === k).body, /맞출 때까지 여러 번/, k + ' 도전은 여러 번');
     // 최종 2회 판정 뒤: 🎨 꾸미기는 집에서(만들기 10분) · 도전 2 는 7분
     const bd = all.find(x => x.key === 'build');
-    assert.equal(bd.min, 10); assert.match(bd.body, /꾸미기는 집에 가서 해요/); assert.match(bd.note, /위 필름통에 넣는 물이 로켓의 질량/);
+    assert.equal(bd.min, 10); assert.match(bd.body, /꾸미기는 집에 가서 하기/); assert.match(bd.note, /위 필름통에 넣는 물의 양으로 로켓의 질량/);
     assert.equal(all.find(x => x.key === 'ch-t2').min, 9);   // 2026-12-11 날개·앞코·안전 장을 빼고 도전 2 에 더함
     assert.match(all.find(x => x.key === 'card').body, /집에서 해 볼 것: 로켓 꾸미기/);
 });
@@ -89,19 +89,19 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
     const next = pg => pg.locator('.ev-screen .ev-next:not([disabled])[data-go]').last().click();
     const shot = (pg, name) => SHOTS ? pg.screenshot({ path: path.join(SHOTS, name) }) : null;
     const noScroll = pg => pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    const noRepeat = async (pg, where) => assert.doesNotMatch(await pg.textContent('.ev-screen'), /평균|같은 조건으로 한 번 더|아직 말할 수 없어요|흔들림|오차보다/, where + ': 평균·반복 글 없음');
+    const noRepeat = async (pg, where) => assert.doesNotMatch(await pg.textContent('.ev-screen'), /평균|같은 조건으로 한 번 더|아직 말할 수 없음|흔들림|오차보다/, where + ': 평균·반복 글 없음');
     const sw = async pg => { await pg.click('#ev-m-sw'); await pg.click('#ev-sw1'); await pg.waitForTimeout(300); await pg.click('#ev-sw2'); await pg.click('#ev-sw3'); };
     try {
         // ===== 수업 없이 이 폰만: 1차시 ① 한 번 → ② 한 번 → 견주기 → 🎯 도전 =====
         const P = await ctx(devices['iPhone 13'], 'P');
         await P.goto(ROOT + 'projects/film-rocket.html');
         await go(P, 'enter');
-        assert.match(await P.textContent('.ev-screen .ev-kid'), /폰은 아이가 눌러요 — 어른은 옆에서 도와요/);
+        assert.match(await P.textContent('.ev-screen .ev-kid'), /폰은 아이가 누름 — 어른은 옆에서 도움/);
         await shot(P, 'phone-0-enter.png');
         await P.fill('#ev-name', '혼자 가족'); await P.click('#ev-start'); await go(P, 'think-intro');
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.safe = { goggle: true, face: true, away: true, wait: true }; Object.assign(s.t1, { changed: 'water', plan: [10, 15], value: 10, guess: { dir: 'up', why: '' } }); window.__filmRocket.show('t1-cond'); });
         await go(P, 't1-cond');
-        assert.match(await P.textContent('.ev-screen'), /① 한 번, ② 한 번 재서 견줘요/);
+        assert.match(await P.textContent('.ev-screen'), /① 한 번, ② 한 번 재서 견주기/);
         await shot(P, 'phone-1-cond.png');
         await next(P); await go(P, 't1-measure'); await sw(P); await go(P, 't1-result');
         assert.match(await P.textContent('.ev-screen'), /다음은 ②/);
@@ -111,19 +111,19 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
         await shot(P, 'phone-2-first.png');
         await P.click('#ev-change'); await go(P, 't1-cond');
         assert.match(await P.textContent('.ev-pick2-card.on b'), /15 mL/);
-        assert.match(await P.textContent('[data-pick-plan="0"]'), /✅ 쟀어요/);
+        assert.match(await P.textContent('[data-pick-plan="0"]'), /✅ 잼/);
         await next(P); await go(P, 't1-measure'); await sw(P); await go(P, 't1-result');
         // 값을 정해 넣어 견주기 (① 12초 → ② 9초, 예측은 '길어질 것')
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials[0].y = 12; s.t1.trials[1].y = 9; s.last = s.t1.trials[1]; window.__filmRocket.show('t1-result'); });
         await go(P, 't1-result');
         assert.equal(await P.getAttribute('.ev-pair', 'data-dir'), 'down');
-        assert.match(await P.textContent('.ev-pair'), /① 10 mL[\s\S]*12[\s\S]*② 15 mL[\s\S]*9[\s\S]*② 가 더 빨리 열렸어요[\s\S]*🤔 예측과 달랐어요/);
+        assert.match(await P.textContent('.ev-pair'), /① 10 mL[\s\S]*12[\s\S]*② 15 mL[\s\S]*9[\s\S]*② 가 더 빨리 열림[\s\S]*🤔 예측과 달랐음/);
         await noRepeat(P, '② 결과'); assert.equal(await noScroll(P), 0);
         await shot(P, 'phone-3-pair.png');
         assert.equal(await P.locator('.ev-small-diff').count(), 0, '3초 차이는 작지 않음');
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials[1].y = 10.5; window.__filmRocket.show('t1-result'); });
         await go(P, 't1-result');
-        assert.match(await P.textContent('.ev-pair .ev-small-diff'), /차이가 작아요 — 한 번만 쟀으니 다시 재면 달라질 수도 있어요/);
+        assert.match(await P.textContent('.ev-pair .ev-small-diff'), /차이가 작음 — 한 번만 쟀으니 다시 재면 달라질 수도 있음/);
         assert.equal(await P.locator('#ev-again').count(), 0, '반복을 되살리지 않음');
         assert.equal(await P.isVisible('[data-go="t1-challenge"]'), true, '막지 않음');
         await shot(P, 'phone-3b-small.png');
@@ -132,24 +132,24 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
         await P.click('[data-go="t1-challenge"]'); await go(P, 't1-challenge');
         assert.match(await P.textContent('#ev-mini-ch, .ev-screen'), /10 mL[\s\S]*15 mL/);
         await noRepeat(P, '도전');
-        assert.match(await P.textContent('.ev-retry'), /맞출 때까지 다시 해도 돼요/);
+        assert.match(await P.textContent('.ev-retry'), /맞출 때까지 다시 해도 됨/);
         assert.equal(await P.isVisible('.ev-kid-ans'), false, '수업 없이 연 화면에는 아이 손 한 줄 없음(응답 장만)');
         await shot(P, 'phone-4-challenge.png');
         // 예측과 같았으면 ✅
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.guess = { dir: 'down', why: '' }; window.__filmRocket.show('t1-result'); });
-        await go(P, 't1-result'); assert.match(await P.textContent('.ev-pair'), /✅ 예측과 같았어요/);
+        await go(P, 't1-result'); assert.match(await P.textContent('.ev-pair'), /✅ 예측과 같았음/);
         // 2차시도 ① 한 발 → ② 한 발 → 도전
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.gate = { open: null }; Object.assign(s.t2, { changed: 'mass', plan: [0, 10], value: 0, guess: { dir: 'down', why: '' }, ch: false, safe: { goggle: true, face: true, away: true, wait: true } }); window.__filmRocket.show('t2-hand'); });
         await go(P, 't2-hand'); await P.click('.ev-choice[data-k="high"]'); await go(P, 't2-result');
         assert.match(await P.textContent('.ev-screen'), /다음은 ②/); await noRepeat(P, '2차시 ①');
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t2.value = 10; window.__filmRocket.show('t2-hand'); });
         await go(P, 't2-hand'); await P.click('.ev-choice[data-k="low"]'); await go(P, 't2-result');
-        assert.match(await P.textContent('.ev-pair'), /① 이 더 높이 올랐어요[\s\S]*✅ 예측과 같았어요/);
+        assert.match(await P.textContent('.ev-pair'), /① 이 더 높이 오름[\s\S]*✅ 예측과 같았음/);
         assert.equal(await P.isVisible('[data-go="t2-challenge"]'), true);
         await shot(P, 'phone-5-t2-pair.png');
         // 🛠 만들기 화면에 '꾸미기는 집에서', 결과 카드 화면에 '집에서 해 볼 것'
         await P.evaluate(() => window.__filmRocket.show('t2-build')); await go(P, 't2-build');
-        assert.match(await P.textContent('.ev-decor'), /꾸미기는 집에 가서 해요/);
+        assert.match(await P.textContent('.ev-decor'), /꾸미기는 집에 가서 하기/);
         await shot(P, 'phone-9-build.png');
         await P.evaluate(() => window.__filmRocket.show('end-card')); await go(P, 'end-card');
         assert.match(await P.textContent('.ev-homework'), /집에서 해 볼 것: 로켓 꾸미기/);
@@ -157,10 +157,10 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
         await P.evaluate(() => { const s = window.__filmRocket.state(); s.t1.trials = [{ value: 10, y: 12, method: 'stopwatch' }, { value: 15, y: 12.2, method: 'stopwatch' }]; s.concl = {}; window.__filmRocket.show('end-sentence'); });
         await go(P, 'end-sentence');
         await noRepeat(P, '정리 문장');
-        assert.match(await P.textContent('.ev-concl[data-concl="t1"] .ev-small-diff'), /차이가 작아요/);
+        assert.match(await P.textContent('.ev-concl[data-concl="t1"] .ev-small-diff'), /차이가 작음/);
         await P.click('.ev-concl[data-concl="t1"] [data-dir="down"]');
         const nc = P.locator('.ev-concl[data-concl="t1"] .ev-numcheck');
-        assert.equal(await nc.isVisible(), true); assert.match(await nc.textContent(), /거의 같아요[\s\S]*비슷했어요/);
+        assert.equal(await nc.isVisible(), true); assert.match(await nc.textContent(), /거의 같음[\s\S]*비슷했음/);
         await nc.scrollIntoViewIfNeeded(); await shot(P, 'phone-6-same.png');
         await P.click('.ev-concl[data-concl="t1"] [data-dir="same"]');
         assert.equal(await nc.isVisible(), false, '비슷을 고르면 안내 사라짐');
@@ -180,7 +180,7 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
         await lesson('think', 1, 'force');
         await go(A, 'think-all');
         await A.waitForSelector('.ev-kid-ans', { state: 'visible' });
-        assert.match(await A.textContent('.ev-kid-ans'), /폰은 아이가 눌러요/);
+        assert.match(await A.textContent('.ev-kid-ans'), /폰은 아이가 누름/);
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
         await shot(A, 'phone-0-answer-kid.png');
         await lesson('think', 0, '', 'look'); await go(A, 'wait');
@@ -221,7 +221,7 @@ test('줄인 수업 화면: 폰(iPhone 13) ① → ② → 견주기 → 도전 
 
         // ===== 교사 4K 150 %: 측정 장 '① 한 번 → ② 한 번 → 견줘요' =====
         const T = await ctx({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1.5 }, 'T', true);
-        for (const [stage, i, key, file, re] of [['t1', 3, 'do-t1', 'teacher-do-t1-4k150.png', /①[\s\S]*‘펑’까지 재요[\s\S]*②[\s\S]*다시 재요[\s\S]*먼저 ‘펑’/], ['t2', 5, 'do-t2', 'teacher-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/]]) {
+        for (const [stage, i, key, file, re] of [['t1', 3, 'do-t1', 'teacher-do-t1-4k150.png', /①[\s\S]*‘펑’까지 재기[\s\S]*②[\s\S]*다시 재기[\s\S]*먼저 ‘펑’/], ['t2', 5, 'do-t2', 'teacher-do-t2-4k150.png', /① 로 한 발[\s\S]*② 로 한 발[\s\S]*도전/]]) {
             await lesson(stage, i, key);
             await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space + '&view=present'); await T.reload();
             await T.waitForSelector('#pSlides .ls-title');

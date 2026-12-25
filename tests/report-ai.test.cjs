@@ -43,15 +43,15 @@ test('오류를 쉬운 말로 + callAI (가짜 fetch)', async () => {
     assert.match(RA.friendlyHttp('gemini', 400, { error: { message: 'API key not valid', status: 'INVALID_ARGUMENT' } }), /API 키가 틀렸/);
     assert.match(RA.friendlyHttp('claude', 429, { error: { type: 'rate_limit_error' } }), /한도/);
     assert.match(RA.friendlyHttp('gpt', 429, { error: { code: 'insufficient_quota', message: 'You exceeded your current quota' } }), /한도/);
-    assert.match(RA.friendlyHttp('claude', 529, {}), /바빠요/);
+    assert.match(RA.friendlyHttp('claude', 529, {}), /바쁨/);
     const fake = (status, body) => async () => ({ ok: status < 400, status, text: async () => JSON.stringify(body) });
-    const ok = await RA.callAI({ provider: 'claude', model: 'm', key: 'k', system: 's', user: 'u', fetch: fake(200, { content: [{ type: 'text', text: '좋아요' }] }) });
-    assert.deepEqual(ok, { ok: true, text: '좋아요' });
+    const ok = await RA.callAI({ provider: 'claude', model: 'm', key: 'k', system: 's', user: 'u', fetch: fake(200, { content: [{ type: 'text', text: '좋음' }] }) });
+    assert.deepEqual(ok, { ok: true, text: '좋음' });
     const bad = await RA.callAI({ provider: 'gpt', model: 'm', key: 'k', system: 's', user: 'u', fetch: fake(401, { error: { message: 'Incorrect API key' } }) });
     assert.equal(bad.ok, false); assert.equal(bad.status, 401); assert.match(bad.error, /API 키/);
     const net = await RA.callAI({ provider: 'gemini', model: 'm', key: 'k', system: 's', user: 'u', fetch: async () => { throw new TypeError('Failed to fetch'); } });
-    assert.match(net.error, /연결하지 못했어요/); assert.equal(net.status, 0);
-    assert.match((await RA.callAI({ provider: 'gemini', model: 'm', key: '' })).error, /키를 넣어/);
+    assert.match(net.error, /연결하지 못함/); assert.equal(net.status, 0);
+    assert.match((await RA.callAI({ provider: 'gemini', model: 'm', key: '' })).error, /키를 넣기/);
 });
 
 test('저장소: 질문 → 교사 답 → 학생 확인, 다른 기기·다른 교사 막힘, 보고서 제출 뒤 잠김', async () => {
@@ -75,9 +75,9 @@ test('저장소: 질문 → 교사 답 → 학생 확인, 다른 기기·다른 
     assert.equal(L.asks.length, 1); assert.equal(L.asks[0].draft, '내 글'); assert.equal(L.limit, 2);
     assert.equal((await core.handle({ action: 'aiClaim', space: sp, id: q.id }, T)).ok, true);
     assert.equal((await core.handle({ action: 'aiClaim', space: sp, id: q.id }, T)).ok, false, '두 번 잡지 못함');
-    assert.equal((await core.handle({ action: 'aiAnswer', space: sp, id: q.id, status: 'done', answer: '좋은 질문이에요', used: 1, limit: 2, provider: 'claude', model: 'm' }, T)).ok, true);
+    assert.equal((await core.handle({ action: 'aiAnswer', space: sp, id: q.id, status: 'done', answer: '좋은 질문임', used: 1, limit: 2, provider: 'claude', model: 'm' }, T)).ok, true);
     const mine = await core.handle({ action: 'aiMine', space: sp }, S1);
-    assert.equal(mine.asks[0].answer, '좋은 질문이에요'); assert.equal(mine.asks[0].used, 1); assert.equal(mine.asks[0].draft, undefined);
+    assert.equal(mine.asks[0].answer, '좋은 질문임'); assert.equal(mine.asks[0].used, 1); assert.equal(mine.asks[0].draft, undefined);
     assert.equal(mine.desk.fresh, false);
     await core.handle({ action: 'aiDeskBeat', space: sp, on: true, provider: 'claude', model: 'm' }, T);
     assert.equal((await core.handle({ action: 'aiMine', space: sp }, S1)).desk.fresh, true);
@@ -101,12 +101,12 @@ test('저장소: 질문 → 교사 답 → 학생 확인, 다른 기기·다른 
     const all = (await core.handle({ action: 'aiList', space: sp }, T)).asks, reps = (await core.handle({ action: 'reportList', space: sp }, T)).reports;
     const csv = LabStore.aiCsv(all, reps.map(r => Object.assign({}, r, { external: { prompt: '외부 질문', adopted: '채택', verify: '' } })), c.groups);
     assert.equal(csv.csv.charCodeAt(0), 0xFEFF); assert.equal(csv.rows, 2);
-    assert.match(csv.csv, /검토해 줘/); assert.match(csv.csv, /좋은 질문이에요/); assert.match(csv.csv, /교과서로 확인/); assert.match(csv.csv, /외부 AI/);
+    assert.match(csv.csv, /검토해 줘/); assert.match(csv.csv, /좋은 질문임/); assert.match(csv.csv, /교과서로 확인/); assert.match(csv.csv, /외부 AI/);
     const rc = LabStore.reportCsv(reps, c.groups, [{ key: 'theory', name: '이론' }]);
     assert.match(rc.csv, /이론/); assert.match(rc.csv, /고침/);   // 학생 화면은 늘 모든 항목을 함께 보냄
     // 한도 0 수업은 질문을 못 만듦
     const c0 = await core.handle({ action: 'createClass', ban: 3, nStudents: 2, groupSize: 2, exp: 'malus', aiLimit: 0 }, T);
-    assert.match((await core.handle({ action: 'aiAsk', space: c0.space, group: c0.groups[0].code, section: 'theory', prompt: 'x' }, S1)).error, /끄셨어요/);
+    assert.match((await core.handle({ action: 'aiAsk', space: c0.space, group: c0.groups[0].code, section: 'theory', prompt: 'x' }, S1)).error, /끔/);
     // 수업 지우면 질문·보고서도 지움
     await core.handle({ action: 'deleteClass', space: sp }, T);
     assert.equal([...db.docs.keys()].filter(p => p.indexOf(sp) >= 0).length, 0);

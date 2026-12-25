@@ -39,13 +39,13 @@ test('규칙: AI 디펜스 defense (에뮬레이터)', { skip, timeout: 120000 }
         // 교사: 잡기 → 질문
         assert.equal((await T1({ action: 'defenseClaim', space: sp, id })).ok, true);
         assert.equal((await T1({ action: 'defenseClaim', space: sp, id })).ok, false, '두 화면이 같이 잡지 못함');
-        assert.equal((await T1({ action: 'defenseNext', space: sp, id, q: '오차 1.2 % 는 어떻게 구했나요?' })).ok, true);
+        assert.equal((await T1({ action: 'defenseNext', space: sp, id, q: '오차 1.2 % 는 어떻게 구했나?' })).ok, true);
         assert.equal((await T2({ action: 'defenseNext', space: sp, id, q: '남의 질문' })).ok, false, '다른 선생님 못 씀');
         assert.equal((await T2({ action: 'defenseList', space: sp })).ok, false);
         // 실시간 듣기는 처음에 이 기기 캐시를 먼저 줄 수 있어 잠깐 기다림
         const until = async (fn, ok) => { let r; for (let i = 0; i < 40; i++) { r = await fn(); if (ok(r)) return r; await new Promise(z => setTimeout(z, 100)); } return r; };
         const mine = await until(() => S1({ action: 'defenseMine', space: sp, group: g1 }), r => r.defense && r.defense.status === 'ask');
-        assert.equal(mine.defense.status, 'ask'); assert.equal(mine.defense.qs[0], '오차 1.2 % 는 어떻게 구했나요?'); assert.equal(mine.defense.uid, undefined);
+        assert.equal(mine.defense.status, 'ask'); assert.equal(mine.defense.qs[0], '오차 1.2 % 는 어떻게 구했나?'); assert.equal(mine.defense.uid, undefined);
         assert.equal((await S2({ action: 'defenseMine', space: sp, group: g1 })).defense, null, '남의 디펜스 안 보임');
         await RUT.assertFails(f('s2').doc(path1).get(), '다른 학생 못 읽음');
         await RUT.assertFails(f('t2').doc(path1).get(), '다른 선생님 못 읽음');
@@ -55,7 +55,7 @@ test('규칙: AI 디펜스 defense (에뮬레이터)', { skip, timeout: 120000 }
         await RUT.assertFails(f('s1').doc(path1).update({ as: ['답', '더'], how: 't', status: 'wait', updatedAt: ts() }), '답 수 = 질문 수');
         await RUT.assertFails(f('s1').doc(path1).update({ as: ['답'], how: 't', status: 'done', updatedAt: ts() }), '학생은 마침으로 못 바꿈');
         await RUT.assertFails(f('s2').doc(path1).update({ as: ['남의 답'], how: 't', status: 'wait', updatedAt: ts() }), '다른 학생 못 답함');
-        const an = await S1({ action: 'defenseAnswer', space: sp, group: g1, answer: '측정값 평균과 이론값 차이를 이론값으로 나눴어요.', how: 's', paste: 2 });
+        const an = await S1({ action: 'defenseAnswer', space: sp, group: g1, answer: '측정값 평균과 이론값 차이를 이론값으로 나눴음.', how: 's', paste: 2 });
         assert.equal(an.ok, true, an.error);
         assert.equal((await S1({ action: 'defenseAnswer', space: sp, group: g1, answer: '또 답' })).ok, false, '차례가 아니면 못 답함');
         const L = await until(() => T1({ action: 'defenseList', space: sp }), r => r.ok && r.defenses[0] && r.defenses[0].status === 'wait');
@@ -64,7 +64,7 @@ test('규칙: AI 디펜스 defense (에뮬레이터)', { skip, timeout: 120000 }
         await RUT.assertFails(f('t1').doc(path1).update({ as: ['선생님이 바꾼 답'], updatedAt: ts() }), '교사도 답은 못 고침');
         await RUT.assertFails(f('t1').doc(path1).update({ qs: ['1', '2', '3', '4', '5', '6'], status: 'ask', updatedAt: ts() }), '질문은 5개까지');
         assert.equal((await T1({ action: 'defenseClaim', space: sp, id })).ok, true);
-        assert.equal((await T1({ action: 'defenseNext', space: sp, id, done: true, end: '마쳤어요' })).ok, true);
+        assert.equal((await T1({ action: 'defenseNext', space: sp, id, done: true, end: '마침' })).ok, true);
         assert.equal((await until(() => S1({ action: 'defenseMine', space: sp, group: g1 }), r => r.defense.status === 'done')).defense.status, 'done');
         // 학생이 직접 만들기: 질문을 미리 넣거나 남의 이름으로는 막힘
         const ok = { uid: 's2', group: g1, jo: 1, num: 2, exp: 'malus', status: 'wait', qs: [], as: [], how: '', paste: 0, createdAt: ts(), updatedAt: ts(), expireAt: later() };

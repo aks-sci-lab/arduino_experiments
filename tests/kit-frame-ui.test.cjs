@@ -165,8 +165,8 @@ test('순서 바꾸기 · 숨기기: 코드의 목록만 바꿔도 화면이 따
         assert.deepEqual(r.kinds, ['plan:optional:wide:false', 'timer:must:main:false', 'graph:extra:side:false', 'runs:optional:wide:false']);
         assert.equal(r.look, true); assert.equal(r.none, null);
         assert.deepEqual(r.problems, [
-            '꼭 있는 블록은 숨길 수 없어요: "timer"', '꼭 있는 블록은 숨길 수 없어요: "safety"',
-            '[purpose] 다른 단계(data)의 블록은 옮길 수 없어요: "runs"', '[purpose] 순서에 적힌 블록이 없어요: "nothing"', BROKEN]);
+            '꼭 있는 블록은 숨길 수 없음: "timer"', '꼭 있는 블록은 숨길 수 없음: "safety"',
+            '[purpose] 다른 단계(data)의 블록은 옮길 수 없음: "runs"', '[purpose] 순서에 적힌 블록이 없음: "nothing"', BROKEN]);
         // 순서를 바꾼 뒤에도 화면 약속은 그대로
         await show(page, 'data');
         const m = await measure(page);
@@ -245,7 +245,7 @@ test('머리 · 띠 자리(data-slot): 단계 밖에 적은 것이 그 자리로
             assert.equal(r.noteIn, 'kit-bar', dev + ': bar 자리 = 머리 아래 띠');
             assert.ok(r.note.y >= r.head.b - 1 && r.note.b <= r.nav.y + 1, dev + ': 안내는 머리와 단계 탭 사이');
             assert.equal(r.badIn, true, dev + ': 모르는 자리의 것은 옮기지 않음');
-            assert.equal(r.problems.filter(p => /모르는 자리예요: data-slot="nowhere"/.test(p)).length, 1, dev + ': 모르는 자리는 알림 한 번');
+            assert.equal(r.problems.filter(p => /모르는 자리임: data-slot="nowhere"/.test(p)).length, 1, dev + ': 모르는 자리는 알림 한 번');
             assert.equal(r.problems.length, 2, dev + ': 그 밖에는 일부러 낸 오류 하나만 (' + r.problems.join(' | ') + ')');
             assert.ok(r.head.h <= 64, dev + ': 기기 고르기 · 진행 방법이 함께 있어도 머리 한 줄 (' + r.head.h + 'px)');
             assert.ok(r.sel.h >= 44, dev + ': 고르기 높이 44px 이상');
@@ -294,7 +294,7 @@ test('블록 그리기: 종류의 render 가 한 번 불리고, 하나가 실패
         assert.ok(await page.isVisible('[data-key="broken"]'));
         assert.ok(await page.isVisible('[data-key="compare"]'));
         // 틀의 알림 자리: 이전 · 다음 단추 줄 위
-        await page.evaluate(() => { window.LabKit.notice('3회차를 지웠어요', { undo: () => { } }); });
+        await page.evaluate(() => { window.LabKit.notice('3회차를 지움', { undo: () => { } }); });
         await K.frames(page);
         const n = await page.evaluate(() => ({ n: document.querySelector('.kit-notice').getBoundingClientRect().bottom, row: document.querySelector('.step-panel:not([hidden]) > .step-next').getBoundingClientRect().top }));
         assert.ok(n.n <= n.row + 1, '알림이 단추 줄을 가리지 않음 (' + n.n + ' > ' + n.row + ')');
@@ -587,7 +587,7 @@ test('이웃 단계 합치기 — 수업: 선생님이 열지 않은 단계는 �
         assert.deepEqual([s.joined, s.shown, s.cur, s.grid], [null, ['purpose'], 'purpose', true], '1단계만 열림: 2 이론은 함께 보이지 않음(자리는 두 칸 그대로)');
         assert.ok(/^●purpose ○theory /.test(s.tabs), '수업 정보가 오기 전에도 잠긴 2 이론은 한 번도 함께 보이지 않음(본 단계 ✓ 표시가 없음): ' + s.tabs);
         assert.ok(s.wait, '잠긴 칸에 안내');
-        assert.equal(s.wait.text, '🔒 다음 단계(2. 이론)는 선생님이 열면 여기에 보여요');
+        assert.equal(s.wait.text, '🔒 다음 단계(2. 이론)는 선생님이 열면 여기에 보임');
         assert.ok(s.wait.x >= s.vw / 2 - 1 && s.key.look.r <= s.vw / 2, '안내는 오른쪽 칸, 연 단계는 왼쪽 칸');
         assert.deepEqual(s.rows.map(r => r.text), [['다음: 2. 이론 →']]);
         await shot(page, 'laptop', 'join-class-wait');

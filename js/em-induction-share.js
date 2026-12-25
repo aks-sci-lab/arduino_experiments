@@ -116,13 +116,13 @@
     // 이 페이지가 내려받은 CSV (time_s,voltage_mV,current_mA) → 샘플 [{t, v, i}] 또는 { error }
     function parseCsv(text) {
         var lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-        if (!lines.length || !/^time_s\s*,\s*voltage_mV\s*,\s*current_mA/i.test(lines[0])) return { error: '이 페이지의 ⬇ CSV 저장 파일이 아닙니다 (첫 줄 time_s,voltage_mV,current_mA).' };
+        if (!lines.length || !/^time_s\s*,\s*voltage_mV\s*,\s*current_mA/i.test(lines[0])) return { error: '이 페이지의 ⬇ CSV 저장 파일이 아님 (첫 줄 time_s,voltage_mV,current_mA).' };
         var rec = [];
         for (var k = 1; k < lines.length; k++) {
             var p = lines[k].split(',').map(Number);
             if (p.length >= 3 && p.slice(0, 3).every(Number.isFinite)) rec.push({ t: p[0], v: p[1], i: p[2] });
         }
-        if (rec.length < 4) return { error: '측정값이 너무 적습니다.' };
+        if (rec.length < 4) return { error: '측정값이 너무 적음.' };
         return { rec: rec };
     }
 

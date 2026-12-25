@@ -121,7 +121,7 @@
                 this.text = this.text.slice(at + waiter.token.length);
                 this.finish(null, before);
             } else if (this.closed) {
-                this.finish(new FlashError(null, 'USB 연결이 끊겼어요.', 'closed'));
+                this.finish(new FlashError(null, 'USB 연결이 끊김.', 'closed'));
             }
         }
         finish(error, value) {
@@ -131,17 +131,17 @@
             if (error) waiter.reject(error); else waiter.resolve(value);
         }
         waitFor(token, timeout) {
-            if (this.waiter) return Promise.reject(new Error('앞의 기다림이 끝나지 않았습니다.'));
+            if (this.waiter) return Promise.reject(new Error('앞의 기다림이 끝나지 않음.'));
             return new Promise((resolve, reject) => {
                 this.waiter = { token, resolve, reject, timer: this.setTimer(() => {
-                    this.finish(new FlashError(null, '보드가 제때 대답하지 않았어요.', 'timeout'));
+                    this.finish(new FlashError(null, '보드가 제때 대답하지 않음.', 'timeout'));
                 }, timeout) };
                 this.check();
             });
         }
         drop() { this.text = ''; }
         async send(text) {
-            if (this.closed) throw new FlashError(null, 'USB 연결이 끊겼어요.', 'closed');
+            if (this.closed) throw new FlashError(null, 'USB 연결이 끊김.', 'closed');
             const bytes = typeof text === 'string' ? new TextEncoder().encode(text) : text;
             for (let i = 0; i < bytes.length; i += WRITE_PIECE) {
                 await this.io.write(bytes.subarray(i, i + WRITE_PIECE));
@@ -156,7 +156,7 @@
             const out = await this.waitFor('\x04', timeout);
             const err = await this.waitFor('\x04', timeout);
             await this.waitFor('>', timeout);
-            if (err.trim()) throw new FlashError(null, '보드가 오류를 냈어요.', err.trim().split('\n').slice(-1)[0]);
+            if (err.trim()) throw new FlashError(null, '보드가 오류를 냄.', err.trim().split('\n').slice(-1)[0]);
             return out;
         }
     }
@@ -190,7 +190,7 @@
         const fail = (error, message) => {
             if (error instanceof FlashError && error.stage) return error;
             const closed = link.closed || (error && error.detail === 'closed');
-            const wrapped = new FlashError(stage, closed ? 'USB 연결이 끊겼어요.' : (message || (error && error.message) || String(error)),
+            const wrapped = new FlashError(stage, closed ? 'USB 연결이 끊김.' : (message || (error && error.message) || String(error)),
                 closed ? 'closed' : (error && error.detail) || '');
             return wrapped;
         };
@@ -205,7 +205,7 @@
             const info = line(await link.exec('_i()'), 'I') || '';
             const [bluetooth, machine] = info.split(' ');
             if (bluetooth !== '1') {
-                throw new FlashError(stage, '이 보드의 MicroPython 에는 블루투스가 없어요. Pico 2 W 용 MicroPython(RPI_PICO2_W) 을 먼저 올리세요.',
+                throw new FlashError(stage, '이 보드의 MicroPython 에는 블루투스가 없음. Pico 2 W 용 MicroPython(RPI_PICO2_W) 을 먼저 올리기.',
                     machine || '');
             }
             const before = (line(await link.exec('_ls()'), 'L') || '').split('/');
@@ -213,7 +213,7 @@
             const free = Number(line(await link.exec('_fs()'), 'F'));
             const need = files.reduce((sum, file) => sum + file.bytes.length, 0) + 8192;
             if (Number.isFinite(free) && free < need) {
-                throw new FlashError(stage, `보드 저장 공간이 모자라요 (남은 ${Math.floor(free / 1024)} KB, 필요 ${Math.ceil(need / 1024)} KB). 쓰지 않는 파일을 Thonny 로 지운 뒤 다시 하세요.`);
+                throw new FlashError(stage, `보드 저장 공간이 모자람 (남은 ${Math.floor(free / 1024)} KB, 필요 ${Math.ceil(need / 1024)} KB). 쓰지 않는 파일을 Thonny 로 지운 뒤 다시 하기.`);
             }
 
             stage = 'write';
@@ -234,7 +234,7 @@
                 const [size, hash] = (line(await link.exec(`_h(${JSON.stringify(temp)})`, 15000), 'H') || '').split(' ');
                 const want = await sha256Hex(file.bytes);
                 if (Number(size) !== file.bytes.length || (hash && hash !== '-' && want && hash !== want)) {
-                    throw new FlashError(stage, `「${file.name}」 확인이 맞지 않아요 (보드 ${size} 바이트, 사이트 ${file.bytes.length} 바이트). 다시 하기를 누르세요.`,
+                    throw new FlashError(stage, `「${file.name}」 확인이 맞지 않음 (보드 ${size} 바이트, 사이트 ${file.bytes.length} 바이트). 다시 하기를 누르기.`,
                         file.name);
                 }
                 file.checked = hash && hash !== '-' ? 'sha256' : 'size';
@@ -245,7 +245,7 @@
             for (const file of files) await link.exec(`_m(${JSON.stringify(file.name + TEMP)},${JSON.stringify(file.name)})`);
             const after = (line(await link.exec('_ls()'), 'L') || '').split('/');
             const missing = FILES.filter(name => !after.includes(name));
-            if (missing.length) throw new FlashError(stage, `보드에 ${missing.join(', ')} 이(가) 없어요. 다시 하기를 누르세요.`);
+            if (missing.length) throw new FlashError(stage, `보드에 ${missing.join(', ')} 이(가) 없음. 다시 하기를 누르기.`);
             const boardKept = !hadBoard || after.includes(KEEP);
 
             stage = 'reboot';
@@ -273,17 +273,17 @@
         const stage = error && error.stage;
         const name = (STAGES.find(item => item[0] === stage) || [null, '준비'])[1];
         if (error && error.detail === 'closed') {
-            return `「${name}」 단계에서 USB 연결이 끊겼어요. 케이블을 다시 꽂고 [다시 하기] 를 누르세요.`
-                + (stage === 'install' ? ' (파일을 바꾸던 중이라 꼭 다시 해야 해요.)' : ' 보드에 있던 펌웨어는 그대로예요.');
+            return `「${name}」 단계에서 USB 연결이 끊김. 케이블을 다시 꽂고 [다시 하기] 를 누르기.`
+                + (stage === 'install' ? ' (파일을 바꾸던 중이라 꼭 다시 해야 함.)' : ' 보드에 있던 펌웨어는 그대로임.');
         }
         if (stage === 'connect' && (error.detail === 'pick' || error.detail === 'open')) return error.message;
         if (stage === 'connect') {
-            return '보드가 대답하지 않아요. Thonny 같은 다른 프로그램이 보드를 쓰고 있으면 닫고, USB 를 뽑았다 꽂은 뒤 [다시 하기] 를 누르세요. '
-                + 'MicroPython 이 아직 없는 보드라면 아래 「MicroPython 이 없는 보드」 안내를 따르세요.';
+            return '보드가 대답하지 않음. Thonny 같은 다른 프로그램이 보드를 쓰고 있으면 닫고, USB 를 뽑았다 꽂은 뒤 [다시 하기] 를 누르기. '
+                + 'MicroPython 이 아직 없는 보드라면 아래 「MicroPython 이 없는 보드」 안내를 따르기.';
         }
         const extra = error && error.detail && error.detail !== 'timeout' && !/[가-힣]/.test(error.detail) ? ` (보드 메시지: ${error.detail})` : '';
-        return `「${name}」 단계에서 멈췄어요: ${error && error.message || error}${extra}`
-            + (stage === 'install' ? ' 파일을 바꾸던 중이라 꼭 [다시 하기] 를 하세요.' : '');
+        return `「${name}」 단계에서 멈춤: ${error && error.message || error}${extra}`
+            + (stage === 'install' ? ' 파일을 바꾸던 중이라 꼭 [다시 하기] 를 하기.' : '');
     }
 
     // ---------- Web Serial 연결 ----------
@@ -323,7 +323,7 @@
         const files = [];
         for (const name of FILES) {
             const response = await fetcher(base + name, { cache: 'no-store' });
-            if (!response.ok) throw new FlashError('files', `사이트에서 ${name} 을(를) 받지 못했어요 (HTTP ${response.status}). 인터넷 연결을 확인하세요.`);
+            if (!response.ok) throw new FlashError('files', `사이트에서 ${name} 을(를) 받지 못함 (HTTP ${response.status}). 인터넷 연결을 확인하기.`);
             files.push({ name, bytes: new Uint8Array(await response.arrayBuffer()) });
         }
         return files;
@@ -368,7 +368,7 @@
 
         if (!env.navigator.serial) {
             button.disabled = true;
-            status.textContent = '이 브라우저는 USB 연결(Web Serial)을 지원하지 않아요. PC 의 크롬이나 엣지에서 이 화면을 여세요. (아이폰·아이패드·안드로이드·사파리는 안 됩니다.)';
+            status.textContent = '이 브라우저는 USB 연결(Web Serial)을 지원하지 않음. PC 의 크롬이나 엣지에서 이 화면을 열기. (아이폰·아이패드·안드로이드·사파리는 안 됨.)';
             return;
         }
 
@@ -386,14 +386,14 @@
                 const files = await fetchFiles(env.fetch.bind(env));
                 stage = 'connect';
                 mark(stage, 'now');
-                status.textContent = '목록에서 Pico 보드(「Board CDC」 또는 「Pico」 같은 이름)를 고르세요.';
+                status.textContent = '목록에서 Pico 보드(「Board CDC」 또는 「Pico」 같은 이름)를 고르기.';
                 try {
                     io = await openSerial(env.navigator.serial);
                 } catch (error) {
                     if (error && error.name === 'NotFoundError') {
-                        throw new FlashError('connect', '보드를 고르지 않았어요. 목록이 비어 있으면 USB 케이블이 「데이터용」 인지, 보드에 MicroPython 이 깔려 있는지 확인하세요.', 'pick');
+                        throw new FlashError('connect', '보드를 고르지 않음. 목록이 비어 있으면 USB 케이블이 「데이터용」 인지, 보드에 MicroPython 이 깔려 있는지 확인하기.', 'pick');
                     }
-                    throw new FlashError('connect', 'USB 포트를 열지 못했어요. Thonny 같은 다른 프로그램이나 다른 탭이 보드를 쓰고 있으면 닫고 다시 하세요.', 'open');
+                    throw new FlashError('connect', 'USB 포트를 열지 못함. Thonny 같은 다른 프로그램이나 다른 탭이 보드를 쓰고 있으면 닫고 다시 하기.', 'open');
                 }
                 const outcome = await flash(io, files, {
                     onProgress(info) {
@@ -401,7 +401,7 @@
                         if (info.stage === 'write') {
                             mark('write', 'now', `${info.index + 1}/${info.count} ${info.file}`);
                             bar.value = Math.round(100 * info.done / info.total);
-                            status.textContent = `「${info.file}」 쓰는 중… (${info.index + 1}/${info.count}) USB 를 뽑지 마세요.`;
+                            status.textContent = `「${info.file}」 쓰는 중… (${info.index + 1}/${info.count}) USB 를 뽑지 않기.`;
                         } else {
                             mark(info.stage, 'now');
                             if (info.stage === 'install') bar.value = 100;
@@ -412,18 +412,18 @@
                 mark(null, 'done');
                 result.hidden = false;
                 if (outcome.matches) {
-                    result.textContent = `✅ 다 됐어요. 보드가 새 펌웨어(${outcome.running})로 다시 켜졌습니다.`
-                        + (outcome.hadBoard ? ' 보드 번호는 그대로 남아 있어요.' : '')
-                        + ' 이제 USB 를 뽑고 위의 [보드 연결]로 블루투스 연결을 확인해 보세요.';
+                    result.textContent = `✅ 다 됨. 보드가 새 펌웨어(${outcome.running})로 다시 켜짐.`
+                        + (outcome.hadBoard ? ' 보드 번호는 그대로 남아 있음.' : '')
+                        + ' 이제 USB 를 뽑고 위의 [보드 연결]로 블루투스 연결을 확인해 보기.';
                 } else if (outcome.rebooted) {
                     result.className = 'setup-result warn';
-                    result.textContent = `⚠ 파일은 올렸지만 보드가 다른 판(${outcome.running})으로 켜졌어요. USB 를 뽑았다 꽂은 뒤 [다시 하기] 를 해 보세요.`;
+                    result.textContent = `⚠ 파일은 올렸지만 보드가 다른 판(${outcome.running})으로 켜짐. USB 를 뽑았다 꽂은 뒤 [다시 하기] 를 해 보기.`;
                 } else {
                     result.className = 'setup-result warn';
-                    result.textContent = `파일 네 개를 올리고 확인했어요(${outcome.expected}). 다시 켜졌는지는 확인하지 못했어요 — USB 를 뽑았다 꽂으면 새 펌웨어로 시작합니다. 그 뒤 [보드 연결]로 판을 확인하세요.`;
+                    result.textContent = `파일 네 개를 올리고 확인함(${outcome.expected}). 다시 켜졌는지는 확인하지 못함 — USB 를 뽑았다 꽂으면 새 펌웨어로 시작함. 그 뒤 [보드 연결]로 판을 확인하기.`;
                 }
-                if (!outcome.boardKept) result.textContent += ' (보드 번호 파일이 보이지 않아요. 번호를 다시 정하세요.)';
-                status.textContent = '끝났어요.';
+                if (!outcome.boardKept) result.textContent += ' (보드 번호 파일이 보이지 않음. 번호를 다시 정하기.)';
+                status.textContent = '끝남.';
                 button.textContent = '🔌 다른 보드에 올리기';
             } catch (error) {
                 const shown = error instanceof FlashError ? error : new FlashError(stage, error && error.message || String(error));
@@ -432,7 +432,7 @@
                 result.hidden = false;
                 result.className = 'setup-result fail';
                 result.textContent = friendly(shown);
-                status.textContent = '멈췄어요.';
+                status.textContent = '멈춤.';
                 button.textContent = '🔁 다시 하기';
             } finally {
                 if (io) { await io.close(); io = null; }

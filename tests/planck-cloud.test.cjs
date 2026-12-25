@@ -43,7 +43,7 @@ test('보낼 내용: 직접 잰 LED 만, 조 코드·노트북 번호 검사, �
     assert.match(PC.buildPayloads(base({ group: '' }), C.isGroupCode).error, /조 코드/);
     assert.match(PC.buildPayloads(base({ device: '' }), C.isGroupCode).error, /노트북/);
     const none = leds().map(l => Object.assign(l, { iv: [], glow: [] }));
-    assert.match(PC.buildPayloads(base({ leds: none }), C.isGroupCode).error, /직접 잰 값이 없습니다/);
+    assert.match(PC.buildPayloads(base({ leds: none }), C.isGroupCode).error, /직접 잰 값이 없음/);
     const again = PC.buildPayloads(base({ leds: none, sent: ['nab12cd-green'] }), C.isGroupCode);
     assert.deepEqual(again.payloads.map(p => [p.id, p.nIV, p.iv]), [['nab12cd-green', 0, '[]']]);
 });

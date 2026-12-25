@@ -73,9 +73,9 @@ test('전자칠판 연결: 번호·QR → 폰 승인 → 발표 보기, 새로�
         await shot(P, '3-폰-수업고르기');
         await P.click('.cb-cls[data-space="' + q.space + '"]');
         await P.waitForSelector('#boardToast:not([hidden])');
-        assert.match(await P.textContent('#boardToast'), /3반 수업을 열었어요/);
+        assert.match(await P.textContent('#boardToast'), /3반 수업을 엶/);
         assert.equal(await P.locator('.cb-sheet').count(), 0, '창 닫힘');
-        await shot(P, '4-폰-열었어요');
+        await shot(P, '4-폰-엶');
 
         // ③ 전자칠판: 저절로 발표 보기
         await waitShown(B, '#presentPane:not([hidden])');
@@ -115,7 +115,7 @@ test('전자칠판 연결: 번호·QR → 폰 승인 → 발표 보기, 새로�
         await P.click('#btnBoardLink');
         await P.waitForSelector('.cb-board');
         await P.click('.cb-board button:has-text("끊기")');
-        await P.waitForSelector('#boardToast:has-text("끊었어요")');
+        await P.waitForSelector('#boardToast:has-text("끊음")');
         assert.equal((await app.post({ action: 'boardList' })).boards.length, 0);
         await B.reload();
         await B.waitForSelector('#btnBoardStart:visible');
@@ -130,7 +130,7 @@ test('전자칠판 연결: 번호·QR → 폰 승인 → 발표 보기, 새로�
         await P.click('#btnBoardLink');
         await P.waitForSelector('.cb-sheet');
         await P.click('.cb-cls >> nth=0');
-        assert.match(await P.textContent('.cb-sheet'), /6자리 번호를 넣어/, '번호 없이 누르면 안내');
+        assert.match(await P.textContent('.cb-sheet'), /6자리 번호를 넣기/, '번호 없이 누르면 안내');
         await P.fill('#cbCode', code2);
         await P.click('.cb-cls >> nth=0');
         await P.waitForSelector('#boardToast:not([hidden])');
@@ -141,7 +141,7 @@ test('전자칠판 연결: 번호·QR → 폰 승인 → 발표 보기, 새로�
         await shot(B, '8-전자칠판-끊기확인');
         await B.click('.cb-sheet button.danger');
         await B.waitForSelector('#loginCard:not([hidden])');
-        assert.match(await B.textContent('#loginMsg'), /끊었어요/);
+        assert.match(await B.textContent('#loginMsg'), /끊음/);
         assert.equal(await B.isVisible('#presentPane'), false);
         assert.equal((await app.post({ action: 'boardList' })).boards.length, 0);
         assert.equal(other.ok, true);

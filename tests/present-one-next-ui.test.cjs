@@ -58,7 +58,7 @@ test('발표 보기: ▶ 하나로 다음 장 → 다음 단계 열기, 되돌�
         const bar = () => T.evaluate(() => ['btnPPrev', 'btnPNext', 'btnPBack', 'btnPQr', 'btnPExit'].map(id => { const b = document.getElementById(id).getBoundingClientRect(); return [id, Math.round(b.x), Math.round(b.width)].join(' '); }));
         const pop = T.locator('#pOpenPop'), bar0 = await bar();
         for (let i = 0; i < 30 && !(await pop.count()); i++) await T.keyboard.press('ArrowRight');
-        assert.match(await pop.textContent(), /다음 단계를 열까요\?.*1차시.*열기/);
+        assert.match(await pop.textContent(), /다음 단계를 열까\?.*1차시.*열기/);
         assert.equal(await T.textContent('#btnPNext'), '▶', '띠의 ▶ 는 글이 바뀌지 않음');
         assert.deepEqual(await bar(), bar0, '띠 단추의 자리와 폭이 그대로');
         assert.equal(stage(r.space), 1, '묻기만 하고 아직 열지 않음');
@@ -79,11 +79,11 @@ test('발표 보기: ▶ 하나로 다음 장 → 다음 단계 열기, 되돌�
         assert.equal(stage(r.space), 2, '▶ 열기 → 1차시 열림');
         assert.match(await title(), /펑/, '그 단계 첫 장');
         await T.waitForSelector('#pToast:not([hidden]) #btnPUndo');
-        assert.match(await T.textContent('#pToast'), /열었어요/);
+        assert.match(await T.textContent('#pToast'), /엶/);
         if (SHOTS) await T.screenshot({ path: SHOTS + '/3-열고-되돌리기알림.png' });
         // ↩ 되돌리기 → 다시 잠그고 들어가기 마지막 장
         await T.click('#btnPUndo');
-        await T.waitForFunction(() => /되돌렸어요/.test(document.getElementById('pToast').textContent), null, { timeout: 10000 });
+        await T.waitForFunction(() => /되돌림/.test(document.getElementById('pToast').textContent), null, { timeout: 10000 });
         assert.equal(stage(r.space), 1, '되돌리면 다시 잠김');
         assert.equal(await title(), last, '앞 단계 마지막 장으로');
         // 키(→)로도 같게: → 팝업, 한 번 더 → 열기

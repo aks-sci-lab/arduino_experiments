@@ -66,7 +66,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         const A = await join('A', '별빛가족'), B = await join('B', '달님 탐험대');
         // A: 생각 열기를 끝냄 → '1차시는 잠겨 있어요' (기다림), B: 하는 중
         await thinkAll(A); await go(A, 'locked');
-        assert.match(await A.textContent('.ev-screen'), /‘1차시’는 아직 잠겨 있어요/);
+        assert.match(await A.textContent('.ev-screen'), /‘1차시’는 아직 잠겨 있음/);
         await next(B); await go(B, 'think-all');
         // ⑤ 교사: 기다리는 팀 1 / 2, 결과판 '들어가기 ✓ 기다림'
         await T.waitForFunction(() => /기다리는 팀\s*1\s*\/\s*들어온 팀\s*2/.test(document.getElementById('stageWait').textContent), null, { timeout: 20000 });
@@ -81,11 +81,11 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         // B 도 끝내면 '모든 팀이 기다려요'
         await B.click('.ev-think1[data-c="force"] .ev-choice[data-k="alive"]'); await B.click('.ev-think1[data-c="bubble"] .ev-choice[data-k="air"]');
         await B.click('.ev-think1[data-c="pressure"] .ev-choice[data-k="ok"]'); await next(B); await go(B, 'locked');
-        await T.waitForFunction(() => /모든 팀이 기다려요/.test(document.getElementById('stageWait').textContent), null, { timeout: 20000 });
+        await T.waitForFunction(() => /모든 팀이 기다림/.test(document.getElementById('stageWait').textContent), null, { timeout: 20000 });
         assert.equal(await T.evaluate(() => document.getElementById('stageWait').classList.contains('all')), true);
         // 결과판 크게 보기에도 같은 줄 (4K 프로젝터: 글자가 결과판과 함께 커짐)
         await T.click('#btnBoardBig');
-        assert.match(await T.textContent('#boardBigWait'), /모든 팀이 기다려요/);
+        assert.match(await T.textContent('#boardBigWait'), /모든 팀이 기다림/);
         assert.match(await T.textContent('#boardBigBody'), /✓ 기다림/);
         const fs1 = await T.evaluate(() => parseFloat(getComputedStyle(document.getElementById('boardBigWait')).fontSize));
         assert.ok(fs1 >= 30, '크게 보기 기다림 줄 글자 ' + fs1 + 'px (1920 폭)');
@@ -109,10 +109,10 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         // ① 2차시 열기 → A(초시계 도는 중)·B(1차시 첫 화면) 그대로, 위에 띠
         await T.click('#btnStageNext'); await toRun();
         await A.waitForFunction(() => { const n = document.getElementById('ev-notice'); return n && !n.hidden; }, null, { timeout: 15000 });
-        assert.match(await notice(A), /선생님이 ‘2차시’ 단계를 열었어요/);
+        assert.match(await notice(A), /선생님이 ‘2차시’ 단계를 엶/);
         // ① 측정 중에는 띠 단추를 누를 수 없음
         assert.equal(await A.isDisabled('#ev-notice-go'), true, '측정 중에는 못 누름');
-        assert.match(await A.textContent('#ev-notice-go'), /이 측정을 끝내고 가요/);
+        assert.match(await A.textContent('#ev-notice-go'), /이 측정을 끝내고 감/);
         await B.waitForFunction(() => { const n = document.getElementById('ev-notice'); return n && !n.hidden; }, null, { timeout: 15000 });
         assert.equal(await B.isDisabled('#ev-notice-go'), false);
         assert.match(await B.textContent('#ev-notice-go'), /‘2차시’ 로 가기/);
@@ -138,8 +138,8 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         // ④ ◀ 하나 되돌리기 → A 는 잠김 화면, B 의 띠는 사라짐
         await T.click('#btnStagePrev');
         await go(A, 'locked');
-        assert.match(await A.textContent('.ev-screen'), /‘2차시’는 아직 잠겨 있어요/);
-        assert.equal(await A.isVisible('#ev-flash'), false, '열었어요 알림이 남지 않음');
+        assert.match(await A.textContent('.ev-screen'), /‘2차시’는 아직 잠겨 있음/);
+        assert.equal(await A.isVisible('#ev-flash'), false, '엶 알림이 남지 않음');
         assert.equal(await notice(A), '');
         await B.waitForFunction(() => document.getElementById('ev-notice').hidden, null, { timeout: 15000 });
         // 새로고침해도 잠김 화면, '돌아가기' 는 마지막으로 하던 1차시 화면
@@ -153,7 +153,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
 
         // 한 단계 넘게 뒤처진 팀: '모두 열기' 뒤에도 B 는 1차시 그대로 이어 감, 띠는 '정리 단계까지'
         await T.click('#btnStageAll');
-        await B.waitForFunction(() => /‘정리’ 단계까지 열었어요/.test(document.getElementById('ev-notice').textContent), null, { timeout: 15000 });
+        await B.waitForFunction(() => /‘정리’ 단계까지 엶/.test(document.getElementById('ev-notice').textContent), null, { timeout: 15000 });
         assert.equal(await screen(B), 't1-intro', '건너뛰지 않음');
         // ⑤ 🔌 끊김: 팀 폰은 1분마다 신호 → 2분 넘게 없으면 🔌 (B 의 마지막 신호를 2분 30초 전으로)
         assert.equal(await B.evaluate(() => window.__filmRocket.share() && true), true);
@@ -168,7 +168,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         await go(A, 't2-hand');
         await A.waitForFunction(() => { const n = document.getElementById('ev-notice'); return n && !n.hidden; }, null, { timeout: 15000 });
         assert.equal(await A.isDisabled('#ev-notice-go'), true, '고르기 전에는 못 누름');
-        assert.match(await A.textContent('#ev-notice-go'), /이 측정을 끝내고 가요/);
+        assert.match(await A.textContent('#ev-notice-go'), /이 측정을 끝내고 감/);
         assert.equal(await A.locator('#ev-notice-jump').count(), 0, '한 단계 차이면 바로 가기 없음');
         await A.click('.ev-choice[data-k="same"]');
         await go(A, 't2-result');

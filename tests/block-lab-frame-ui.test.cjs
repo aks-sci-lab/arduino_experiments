@@ -73,7 +73,7 @@ test('블록 실험 뼈대: 머리 한 줄 · 단추 줄 한 곳 · 이론 작�
         assert.match(r[0].text, /이전: 1\. 목적.*다음: 3\. 준비물/s);
         // 이론 카드 두 장은 작은 탭으로 나눠 봄 (한 번에 한 장)
         const tabs = await pg.$$eval('[data-step="theory"] nav.subtabs button', a => a.map(b => b.textContent.trim()));
-        assert.deepEqual(tabs, ['기체가 생겨요', '높이 구하기']);
+        assert.deepEqual(tabs, ['기체가 생김', '높이 구하기']);
         const shown = () => pg.$$eval('[data-step="theory"] .card h2', a => a.filter(e => e.offsetParent).map(e => e.textContent.trim()));
         assert.deepEqual(await shown(), ['2-1. 발포 비타민 속 반응']);
         await pg.click('[data-step="theory"] nav.subtabs button:nth-child(2)');
@@ -113,7 +113,7 @@ test('블록 실험 뼈대: 메뉴를 줄이거나 이름을 바꾼 설계도 ·
     some.menus.forEach(m => { m.enabled = ['purpose', 'data', 'result'].indexOf(m.key) >= 0; });
     some.menus.push({ key: '우리 반 정리!', no: '끝', label: '우리 반 정리', enabled: true, blocks: [
         { k: 'VR Note_1', type: 'list', heading: '정리할 것', items: ['한 줄 정리'] },
-        { k: 'vr-sw', type: 'list', heading: '번호가 겹친 블록', items: ['겹쳐도 그려져요'] }
+        { k: 'vr-sw', type: 'list', heading: '번호가 겹친 블록', items: ['겹쳐도 그려짐'] }
     ] });
     const one = JSON.parse(JSON.stringify(SPEC));
     one.id = 'one-menu'; one.layout = 'dash';

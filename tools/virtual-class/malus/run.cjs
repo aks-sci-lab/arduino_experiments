@@ -236,7 +236,7 @@ function scene(jo, run, theta, r) {
                 }
                 // 단계 처음: 가림 확인 + 조 활동
                 const sk = L.stage || '';
-                if (sk && !seen.has('stage:' + sk)) {
+                if (sk && !seen.has('stage:' + sk) && (L.mode !== 'look' || /purpose|theory|materials/.test(sk))) {
                     seen.add('stage:' + sk);
                     rep.gate['시작-' + sk] = await hiddenOn(G[1].pg);
                     if (sk === 'procedure') for (let jo = 1; jo <= NG; jo++) await predictAndPlan(jo);

@@ -104,23 +104,23 @@ test('로켓 도전 장면: 얼굴을 캐릭터로 가려 보냄·못 가리면 
         // ---- 팀 A: 얼굴 찾기 됨 ----
         const A = await ctx(devices['iPhone 13'], 'A', { face: true });
         await A.goto(famUrl); await go(A, 'enter');
-        assert.match(await A.textContent('.ev-screen'), /도전 장면은 얼굴을 캐릭터로 가리고, 팀이 확인한 뒤에만 선생님께 보내요\. 수업이 끝나면 지워져요\./, '입장 화면 안내');
+        assert.match(await A.textContent('.ev-screen'), /도전 장면은 얼굴을 캐릭터로 가리고, 팀이 확인한 뒤에만 선생님께 보냄\. 수업이 끝나면 지워짐\./, '입장 화면 안내');
         await A.fill('#ev-name', '별빛가족'); await A.click('#ev-start'); await go(A, 'think-intro');
         await A.evaluate(() => window.__filmRocket.show('t1-challenge'));
         await A.waitForFunction(() => window.FilmRocketFace.state() === 'ok', null, { timeout: 15000 });
         assert.match(await A.evaluate(() => window.__faceModel), /vendor\/mediapipe\/blaze_face_short_range\.tflite$/, '모델은 사이트에 둔 파일');
-        assert.match(await challengeT1(A), /얼굴은 캐릭터로 가려져요 · 도전 장면은 확인한 뒤 선생님께 보내요/, '카메라 아래 한 줄');
+        assert.match(await challengeT1(A), /얼굴은 캐릭터로 가려짐 · 도전 장면은 확인한 뒤 선생님께 보내기/, '카메라 아래 한 줄');
         // 확인 화면: 가린 사진·영상을 크게, 누르기 전에는 아무것도 안 보냄
         await go(A, 't1-ch-check');
         await A.waitForSelector('#ev-chk-img', { timeout: 40000 });
         await A.waitForSelector('#ev-chk-send:not([disabled])');
-        assert.match(A.__fps, /초당 \d+장면\(\d+fps\)으로 찍어요/, '카메라 장면 수 표시: ' + A.__fps);
+        assert.match(A.__fps, /초당 \d+장면\(\d+fps\)으로 찍기/, '카메라 장면 수 표시: ' + A.__fps);
         assert.ok(Number(/(\d+)fps/.exec(A.__fps)[1]) >= 50, '가짜 카메라 60fps 를 그대로 청함: ' + A.__fps);
         assert.equal(await A.locator('#ev-chk-gif').count(), 1, '움직이는 그림도 확인');
         assert.equal(await A.locator('#ev-chk-vid').count(), 0, '3초 영상은 이제 안 만듦');
         assert.match(await A.getAttribute('#ev-chk-gif', 'src'), /^data:image\/gif;base64,R0lGOD/);
         assert.equal(mediaDocs().length, 0, '확인 전에는 서버에 없음');
-        assert.match(await A.textContent('.ev-screen'), /얼굴이 다 가려졌나요/);
+        assert.match(await A.textContent('.ev-screen'), /얼굴이 다 가려졌나/);
         const ib = await A.evaluate(() => { const r = document.getElementById('ev-chk-img').getBoundingClientRect(); return r.width / innerWidth; });
         assert.ok(ib > 0.4, '사진을 크게: ' + ib);
         assert.ok(await A.evaluate(() => document.getElementById('ev-chk-skip').getBoundingClientRect().bottom <= innerHeight), '두 단추가 한 화면에');
@@ -136,7 +136,7 @@ test('로켓 도전 장면: 얼굴을 캐릭터로 가려 보냄·못 가리면 
         assert.ok(gi.w > 50 && gi.h > 30, '그림이 풀림: ' + JSON.stringify(gi));
         assert.ok(gi.fps >= 40, '녹화도 빠른 장면 수 그대로: ' + JSON.stringify(gi));
         assert.match(await A.getAttribute('#ev-gif-t1 .ev-gif-save', 'download'), /rocket-t1\.gif/);
-        await A.waitForFunction(() => /보냈어요/.test((document.getElementById('ev-media-t1') || {}).textContent || ''), null, { timeout: 40000 });
+        await A.waitForFunction(() => /보냄/.test((document.getElementById('ev-media-t1') || {}).textContent || ''), null, { timeout: 40000 });
         assert.ok(await A.evaluate(() => window.__faceCalls) > 5, '녹화 동안 얼굴 찾기를 여러 번');
         assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '375px 가로 스크롤 없음');
         if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'phone-media-sent.png') });
@@ -176,9 +176,9 @@ test('로켓 도전 장면: 얼굴을 캐릭터로 가려 보냄·못 가리면 
         await B.fill('#ev-name', '달님가족'); await B.click('#ev-start'); await go(B, 'think-intro');
         await B.evaluate(() => window.__filmRocket.show('t1-challenge'));
         await B.waitForFunction(() => window.FilmRocketFace.state() === 'fail', null, { timeout: 30000 });
-        assert.match(await challengeT1(B), /얼굴 가리기를 쓸 수 없어요 · 도전 장면은 보내지 않아요/, '못 쓰면 미리 알림');
+        assert.match(await challengeT1(B), /얼굴 가리기를 쓸 수 없음 · 도전 장면은 보내지 않음/, '못 쓰면 미리 알림');
         await go(B, 't1-ch-result');   // 못 가린 녹화는 확인 화면도 없이 결과로
-        await B.waitForFunction(() => /보내지 않았어요/.test((document.getElementById('ev-media-t1') || {}).textContent || ''), null, { timeout: 15000 });
+        await B.waitForFunction(() => /보내지 않음/.test((document.getElementById('ev-media-t1') || {}).textContent || ''), null, { timeout: 15000 });
         assert.equal(mediaDocs().filter(d => d.jo === 2).length, 0, '얼굴을 못 가린 팀은 서버에 아무것도 없음');
         assert.equal(await B.evaluate(() => window.__filmRocket.state().media.t1), 'x');
 
@@ -193,7 +193,7 @@ test('로켓 도전 장면: 얼굴을 캐릭터로 가려 보냄·못 가리면 
         await C2.waitForSelector('#ev-chk-img', { timeout: 40000 });
         await C2.click('#ev-chk-skip');
         await go(C2, 't1-ch-result');
-        assert.match(await C2.textContent('#ev-media-t1'), /보내지 않았어요/);
+        assert.match(await C2.textContent('#ev-media-t1'), /보내지 않음/);
         assert.equal(await C2.evaluate(() => window.__filmRocket.state().media.t1), 'n');
         await C2.waitForTimeout(1500);
         assert.equal(mediaDocs().filter(d => d.jo === 3).length, 0, '보내지 않기 → 서버에 없음');

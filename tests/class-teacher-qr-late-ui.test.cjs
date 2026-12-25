@@ -47,7 +47,7 @@ test('QR 도구가 늦게 와도 QR 이 그려짐, 끝내 못 받으면 안내',
         await T.goto(ROOT + 'projects/class-teacher.html#class=' + c.space, { waitUntil: 'commit' });
         await T.waitForSelector('#classOut:not([hidden])');
         assert.equal(await T.locator('#qr svg').count(), 0, '도구가 오기 전');
-        assert.doesNotMatch(await T.textContent('#qr'), /불러오지 못했어요/, '기다리는 동안은 실패 안내가 아님');
+        assert.doesNotMatch(await T.textContent('#qr'), /불러오지 못함/, '기다리는 동안은 실패 안내가 아님');
         T.releaseQr();   // 이제 QR 도구가 옴
         await T.waitForSelector('#qr svg', { timeout: 15000 });
         const h = await T.evaluate(() => document.getElementById('qr').getBoundingClientRect().height / innerHeight);
@@ -61,7 +61,7 @@ test('QR 도구가 늦게 와도 QR 이 그려짐, 끝내 못 받으면 안내',
         const N = await ctx('none');
         await N.goto(ROOT + 'projects/class-teacher.html#class=' + c.space);
         await N.waitForSelector('#classOut:not([hidden])');
-        await N.waitForFunction(() => /불러오지 못했어요/.test(document.getElementById('qr').textContent), null, { timeout: 20000 });
+        await N.waitForFunction(() => /불러오지 못함/.test(document.getElementById('qr').textContent), null, { timeout: 20000 });
         assert.deepEqual(errors, []);
     } finally { await browser.close(); api.close(); stat.close(); }
 });

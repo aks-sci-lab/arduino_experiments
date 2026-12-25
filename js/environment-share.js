@@ -105,13 +105,13 @@
        headers: { 'CSV 머리글': 'key' } (time 은 꼭 있어야 함) */
     function parseCsv(text, headers) {
         var lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).filter(function (l) { return l.trim(); });
-        if (lines.length < 2) return { error: '측정값이 없는 파일입니다.' };
+        if (lines.length < 2) return { error: '측정값이 없는 파일임.' };
         var head = splitLine(lines[0]);
         var map = head.map(function (h) { return Object.prototype.hasOwnProperty.call(headers, h) ? headers[h] : null; });
-        if (map.indexOf('time') < 0) return { error: '이 센서 화면에서 저장한 CSV 가 아닙니다 (시간 열이 없음).' };
+        if (map.indexOf('time') < 0) return { error: '이 센서 화면에서 저장한 CSV 가 아님 (시간 열이 없음).' };
         var keys = Object.keys(headers).map(function (h) { return headers[h]; });
         var need = keys.filter(function (k) { return k !== 'time'; });
-        if (!need.some(function (k) { return map.indexOf(k) >= 0; })) return { error: '이 센서 화면에서 저장한 CSV 가 아닙니다 (측정값 열이 없음).' };
+        if (!need.some(function (k) { return map.indexOf(k) >= 0; })) return { error: '이 센서 화면에서 저장한 CSV 가 아님 (측정값 열이 없음).' };
         var points = [];
         for (var i = 1; i < lines.length; i++) {
             var cells = splitLine(lines[i]), o = {};
@@ -123,7 +123,7 @@
             });
             if (o.time !== null && o.time !== undefined) points.push(o);
         }
-        if (!points.length) return { error: '읽을 수 있는 측정값이 없습니다.' };
+        if (!points.length) return { error: '읽을 수 있는 측정값이 없음.' };
         return { points: points };
     }
 
@@ -165,7 +165,7 @@
                     var p = pack(r.points, opts.cols, function (o, c) { return o[c]; }, opts.digits);
                     store['f:' + f.name] = { from: '파일', title: f.name, n: r.points.length, sentAt: new Date().toISOString(), cols: p.cols, rows: p.rows };
                     any = true;
-                    msgs.push('✅ ' + esc(f.name) + ': 측정값 ' + r.points.length + '개를 📥 불러온 값으로 넣었습니다.');
+                    msgs.push('✅ ' + esc(f.name) + ': 측정값 ' + r.points.length + '개를 📥 불러온 값으로 넣음.');
                 }
                 if (any) changed();
                 return { html: msgs.join('<br>'), error: msgs.some(function (m) { return m.indexOf('⚠') === 0; }) };
