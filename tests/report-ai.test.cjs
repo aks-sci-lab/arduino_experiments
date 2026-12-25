@@ -40,7 +40,7 @@ test('요청 모양: Gemini ?key=, Claude 브라우저 헤더, GPT Bearer', () =
 });
 
 test('오류를 쉬운 말로 + callAI (가짜 fetch)', async () => {
-    assert.match(RA.friendlyHttp('gemini', 400, { error: { message: 'API key not valid', status: 'INVALID_ARGUMENT' } }), /API 키가 틀렸음/);
+    assert.match(RA.friendlyHttp('gemini', 400, { error: { message: 'API key not valid', status: 'INVALID_ARGUMENT' } }), /API 키가 틀렸/);
     assert.match(RA.friendlyHttp('claude', 429, { error: { type: 'rate_limit_error' } }), /한도/);
     assert.match(RA.friendlyHttp('gpt', 429, { error: { code: 'insufficient_quota', message: 'You exceeded your current quota' } }), /한도/);
     assert.match(RA.friendlyHttp('claude', 529, {}), /바쁨/);

@@ -189,7 +189,7 @@ test('⑧ 옆 학생 화면: 이웃 단계를 합친 노트북 · 화면을 스�
 test('⑨ 말하는 자리: 장의 key 와 짝인 자리가 노트북 · 옆 학생 화면의 첫 화면에 없으면 걸림 (2026-12-24 실제 화면 점검)', () => {
     const at = (a, more) => by(LF.judge(base(Object.assign({ on: true, mode: 'phone', students: [stud('laptop', 'procedure', { at: a }), stud('phone', 'procedure', { at: { shown: false, inView: false } })] }, more))), 'place');
     assert.equal(at({ shown: true, inView: true }).ok, true, '폰은 답만 하므로 보지 않음');
-    assert.match(at({ shown: true, inView: false }).text, /노트북에서 화면 아래에 있음/);
+    assert.match(at({ shown: true, inView: false }).text, /노트북에서 화면 아래에 있어/);
     assert.match(at({ shown: false, inView: false }).text, /잠긴 단계이거나 다른 작은 탭/);
     assert.equal(at(null).ok, true, '자리를 정하지 않은 장');
     assert.equal(at({ shown: false, inView: false }, { mode: 'look' }).ok, true, '앞을 보는 장은 화면을 비움');

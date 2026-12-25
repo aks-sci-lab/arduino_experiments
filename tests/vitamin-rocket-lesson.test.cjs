@@ -118,7 +118,7 @@ test('발포 비타민 로켓 설명 장: 4K(3840×2160 배율 100·150·200%) �
                 })));
                 return { n, min, bad };
             });
-            assert.equal(r.n, 26 + 17, '26장 + 풀이 17장');
+            assert.equal(r.n, 26 + 18, '26장 + 풀이 18장');
             assert.deepEqual(r.bad, [], w + '×' + h + ' (가장 작은 배율 ' + r.min + ')');
         }
         assert.deepEqual(errors, []);
