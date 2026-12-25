@@ -134,7 +134,7 @@
             lockTitle: '🔒 선생님이 열면 넘어가요', opened: '▶ 선생님이 다음 단계를 열었어요', locked: '🔒 아직 잠겨 있어요 — 선생님이 열면 저절로 넘어가요',
             ansHide: '🔒 선생님 설명 뒤에 열려요',
             bandPhone: '✍️ <b>내 화면에서 해요</b> — 다 하면 앞 화면을 봐요', bandLook: '👀 <b>앞 화면을 봐요</b> — 선생님이 설명 중이에요', bandBlank: '👀 <b>앞 화면을 봐요</b>',
-            respLabel: '내 답 (100자까지)', respSent: '✅ 보냈어요 — 바꾸고 싶으면 다시 골라도 돼요', respHint: '답을 고르면 바로 선생님 화면에 모여요 (이름은 나오지 않아요)',
+            respLabel: '내 답 (100자까지)', respSent: '✅ 보냈어요 — 바꾸고 싶으면 다시 골라도 돼요', respHint: '답을 고르면 바로 선생님 화면에 모여요 (이름은 나오지 않아요)', respHintText: '보내면 바로 선생님 화면에 모여요 (이름은 나오지 않아요)',
             respEmpty: '답을 적어 주세요', respFail: '보내지 못했어요. 다시 눌러 주세요'
         };
         function word(k) { var w = opts.words; return w && typeof w[k] === 'string' && w[k] ? w[k] : WORDS[k]; }
@@ -598,11 +598,17 @@
             if (!seenOn()) return;
             try { LS.setItem(SEEN_KEY, JSON.stringify({ c: CLASS, n: CC.stageInfo(exp, cls.info.stage, flowNow()).n })); } catch (e) { /* 저장 불가: 무시 */ }
         }
+        /* 새로 열린 단계 가운데 갈 곳: 선생님이 지금 띄운 설명 장의 단계 → (하나씩 여는 수업) 가장 뒤에 연 단계 → ('모두 열림'이면) 새로 열린 첫 단계.
+           꺼 두거나 놓친 사이 단계가 둘 넘게 열렸을 때 앞 단계에 남지 않게 (2026-12-25 수업 조사) */
+        function openedTo(si, wasN, L) {
+            if (L && L.on && si.keys.indexOf(L.stage) >= wasN && si.keys.indexOf(L.stage) < si.n) return L.stage;
+            return si.all ? si.keys[wasN] : si.cur;
+        }
         function catchUp() {
             if (!seenOn() || cls.info.done || /^#step-\d$/.test(location.hash)) return null;
             var was = null; try { was = JSON.parse(LS.getItem(SEEN_KEY) || 'null'); } catch (e) { was = null; }
             var si = CC.stageInfo(exp, cls.info.stage, flowNow());
-            if (was && was.c === CLASS && was.n > 0) return si.n > was.n ? { to: si.keys[was.n], from: si.keys[was.n - 1] } : null;
+            if (was && was.c === CLASS && was.n > 0) return si.n > was.n ? { to: openedTo(si, was.n, cls.info.lesson), from: si.keys[was.n - 1] } : null;
             var L = cls.info.lesson, to = !si.all ? si.cur : L && si.keys.indexOf(L.stage) >= 0 ? L.stage : '';
             return to && to !== currentStep() ? { to: to, from: currentStep(), quiet: true } : null;
         }
@@ -754,6 +760,7 @@
                 if (el.matches('input[type="radio"]') && !el.checked) el.click();
             });
             place.done = true;
+            try { document.dispatchEvent(new CustomEvent('lesson-place', { detail: { key: place.key } })); } catch (e) { /* 무시 */ }   // 칸이 스스로 더 맞출 것(보고서의 결론 탭 — js/report-ai.js)
             placeScroll(els);
         }
         // 그 자리의 윗부분(300 ~ 400px)이 이미 보이면 그대로, 아니면 붙어 있는 것들 바로 아래로
@@ -767,7 +774,10 @@
             // 작은 탭 바로 아래면 탭 줄부터 보이게 (어느 탭인지 알 수 있게)
             var panel = el.closest('.tab-panel[data-tab]'), tabs = panel && panel.parentElement.querySelector(':scope > nav'), tt = tabs && tabs.getClientRects().length ? tabs.getBoundingClientRect().top : NaN;
             if (top - tt < 140) { h += top - tt; top = tt; }
-            if (top >= cover && top + Math.max(300, Math.min(h, 400)) <= window.innerHeight) return;   // 제목만 짝인 자리는 그 아래 그래프까지 300px
+            // 화면 아래 붙어 있는 이전 · 다음 줄만큼 빼고, 칸이 다 들어가는 크기면 끝까지 보이게 (QR 아래가 가려지지 않게)
+            var foot = Array.prototype.reduce.call(document.querySelectorAll('.step-next'), function (a, x) { var r = x.getBoundingClientRect(), cs = getComputedStyle(x); return r.height && /sticky|fixed/.test(cs.position) ? Math.max(a, r.height) : a; }, 0);
+            var room = window.innerHeight - cover - 8 - foot, need = h <= room ? h : 400;
+            if (top >= cover && top + Math.max(300, Math.min(h, need)) <= window.innerHeight - foot) return;   // 제목만 짝인 자리는 그 아래 그래프까지 300px
             window.scrollBy(0, top - cover - 8);
         }
         /* 📱 선생님이 만든 응답 물음 (③ 2026-11-23): 교사가 띄운 물음(수업 문서 lesson.q)의 답 칸 — 고르기(2~6개) 또는 짧은 글(100자).
@@ -815,7 +825,7 @@
                 h += '<label class="cs-resp-tl">' + esc(word('respLabel')) + '<textarea maxlength="100" rows="2"' + (PRESENT ? ' disabled' : '') + '>' + esc(val) + '</textarea></label>' +
                     '<button type="button" class="cs-btn" data-send="1"' + (rsp.busy || PRESENT ? ' disabled' : '') + '>' + (m ? '✏️ 고쳐 보내기' : '📤 보내기') + '</button>';
             }
-            h += '<p class="cs-note" role="status">' + esc(rsp.msg || word(m ? 'respSent' : 'respHint')) + '</p>';
+            h += '<p class="cs-note" role="status">' + esc(rsp.msg || word(m ? 'respSent' : q.type === 'text' ? 'respHintText' : 'respHint')) + '</p>';
             var focus = document.activeElement && rsp.el.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA';
             rsp.el.innerHTML = h;
             if (focus) { var ta = rsp.el.querySelector('textarea'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
@@ -849,7 +859,7 @@
             var moved = null;
             if (before !== undefined && GATE) {
                 var a = CC.stageInfo(exp, before, flowNow()), b = CC.stageInfo(exp, stage, flowNow());
-                if (a && b && b.n > a.n) moved = { to: b.keys[a.n], from: a.cur };   // 새로 열린 첫 단계로
+                if (a && b && b.n > a.n) moved = { to: openedTo(b, a.n, doc && doc.lesson || cls.info.lesson), from: a.cur };
             }
             applyGate(moved);
         }

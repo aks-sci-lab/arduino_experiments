@@ -102,8 +102,8 @@
     </section>
 
     <!-- 5 데이터 -->
-    <!-- 넓은 가로 화면: 왼쪽 측정값 표(더 넓게) · 오른쪽 조 코드와 QR. 좁은 화면에서는 QR 이 먼저(data-split 의 side-first) -->
-    <section data-step="data" data-split="main-wide side-first" hidden>
+    <!-- 넓은 가로 화면: 왼쪽 ① 조 코드 · ② QR → 오른쪽 ③ 측정값 표(더 넓게) — 하는 순서대로(side-left). 좁은 화면에서는 QR 이 먼저(data-split 의 side-first) -->
+    <section data-step="data" data-split="main-wide side-first side-left" hidden>
         <p id="serverInfo" class="note pd-server" data-block="text" data-key="server" data-side="wide" hidden></p>
 
         <section class="card" id="groupCard" data-block="tool" data-key="group" data-side="side">

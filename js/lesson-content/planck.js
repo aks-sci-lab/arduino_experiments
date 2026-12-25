@@ -110,7 +110,7 @@
                     note: '초록 LED 는 종류에 따라 파장이 다릅니다(밝은 초록 520~530 nm, 연두 565~570 nm). 데이터시트 값이 있으면 3. 준비물 표의 파장을 고치게 하세요.' }
             ],
             procedure: [
-                { kind: 'vars', min: 4, title: '⚖️ 한 가지만 바꾸기', mode: 'phone',
+                { kind: 'vars', min: 4, title: '⚖️ 한 가지만 바꾸기', mode: 'phone', key: 'vars-card',
                     vars: {
                         change: 'LED 색 (빛의 진동수 f)',
                         keep: ['건전지 · 가변저항 · 고정 저항', 'V₀ 정하는 방법 (전류 기준)', 'LED 를 켜 둔 시간 (온도)'],

@@ -107,11 +107,24 @@
         var h = (cfg && cfg.planHint && cfg.planHint[key]) || PLAN_HINTS[key];
         return Array.isArray(h) && h.length >= 2 ? h : ['예: 처음 값', '예: 바꿀 값'];
     }
-    // 받침에 맞는 조사: josa('가열 시간', '을', '를') → '가열 시간을'. 괄호·기호 뒤는 그 앞 한글로 판단
+    // 받침에 맞는 조사: josa('가열 시간', '을', '를') → '가열 시간을'. 괄호 · 기호 뒤는 그 앞 글자로 판단
     function josa(w, a, b) {
-        var t = String(w || '').replace(/\s*\([^)]*\)\s*$/, ''), c = t.charCodeAt(t.length - 1);
-        if (!(c >= 0xac00 && c <= 0xd7a3)) return w + a + '(' + b + ')';
-        return w + ((c - 0xac00) % 28 ? a : b);
+        var t = String(w || ''), c, prev;
+        do { prev = t; t = t.replace(/\s*\([^()]*\)\s*$/, '').replace(/[^가-힣A-Za-z0-9]+$/, ''); } while (t !== prev);
+        c = t.charCodeAt(t.length - 1);
+        if (c >= 0xac00 && c <= 0xd7a3) return w + ((c - 0xac00) % 28 ? a : b);
+        return w + (/[lmnrLMNR013678]$/.test(t) ? a : b);   // 영어 글자 · 숫자는 읽는 소리로 (V 는 '브이', L 은 '엘')
+    }
+    // '📊 결과' 고르기의 말: 예상('더 빨리 도달할 것이다')을 이미 잰 결과로('더 빨리 도달함'). done 을 적은 예상은 그 말로
+    function resultLabel(p) {
+        if (!p) return '';
+        if (p.key === 'unknown') return '판단 보류';
+        if (p.done) return p.done;
+        return String(p.label || '').replace(/([가-힣]) 것이다/, function (all, ch) {
+            var c = ch.charCodeAt(0) - 0xac00;
+            if (c % 28 !== 8) return all;                       // ㄹ 받침(할 · 될 · 질)이 아니면 그대로
+            return ch === '들' ? '듦' : String.fromCharCode(ch.charCodeAt(0) + 8);   // ㄹ → ㅁ
+        });
     }
     function varName(cfg, key) { var v = (cfg.vars || []).filter(function (x) { return x.key === key; })[0]; return v ? v.name : ''; }
     // 재는 것: 글 하나 또는 바꿀 것마다 { key: '…', '': 고르기 전 } (실험이 둘인 페이지 — 이상기체 실험 1 부피 V · 실험 2 압력 P)
@@ -128,7 +141,7 @@
     // 저장된 예상 글 → key. 괄호 안 설명이나 띄어쓰기만 바뀐 예전 글도 알아봄
     function predictKey(cfg, label) {
         var bare = function (s) { return String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ''); }, hit = '';
-        (cfg.predict || []).forEach(function (p) { if (p.label === label) hit = p.key; });
+        (cfg.predict || []).forEach(function (p) { if (p.label === label || resultLabel(p) === label) hit = p.key; });
         if (!hit && label) (cfg.predict || []).forEach(function (p) { if (!hit && bare(p.label) && bare(p.label) === bare(label)) hit = p.key; });
         return hit;
     }
@@ -163,7 +176,7 @@
         var pl = ((cfg.predict || []).filter(function (p) { return p.key === o.predict; })[0] || {}).label || o.predictLabel || '';
         if (pl) lines.push('[' + VAR_TAGS.predict + '] ' + pl);
         if (o.reason) lines.push('[' + VAR_TAGS.reason + '] ' + o.reason);
-        var ol = ((cfg.predict || []).filter(function (p) { return p.key === o.observed; })[0] || {}).label || o.observedLabel || '';
+        var ol = resultLabel((cfg.predict || []).filter(function (p) { return p.key === o.observed; })[0]) || o.observedLabel || '';
         if (ol) lines.push('[' + VAR_TAGS.observed + '] ' + ol);
         if (o.rest) lines.push(o.rest);
         return lines.join('\n');
@@ -501,11 +514,11 @@
         mount.classList.add('rai');
         mount.innerHTML =
             '<div class="rai-card"><h2>📝 보고서 쓰기 · AI 피드백</h2>' +
-            '<ul class="rai-rules"><li>📊 <b>AI 사용 기록은 평가에 반영됩니다.</b> 프롬프트·AI 답·검증 메모가 선생님께 저장돼요.</li>' +
+            '<details class="rai-help"' + (document.documentElement.classList.contains('device-phone') ? '' : ' open') + '><summary>📌 보고서 쓰기 약속</summary><ul class="rai-rules"><li>📊 <b>AI 사용 기록은 평가에 반영됩니다.</b> 프롬프트·AI 답·검증 메모가 선생님께 저장돼요.</li>' +
             '<li>🔒 이름·학번·연락처 같은 <b>개인정보는 넣지 마세요.</b></li>' +
             '<li class="rai-class-only">📋 수업에서는 <b>붙여넣기가 막혀 있어요.</b> 붙여넣으려 하면 선생님께 기록되고 <b>감점</b>될 수 있어요. 직접 쓰세요.</li>' +
             '<li class="rai-class-only">🙋 <b>프롬프트(AI 에게 쓴 질문)도 평가돼요.</b> 무엇을 모르는지 밝히고, 내 초안·데이터를 근거로, 답 대신 확인·반례를 묻고, 받은 답을 검증 메모로 확인하면 좋아요.</li>' +
-            '<li>🤖 AI 는 대신 써 주지 않고 <b>피드백과 질문</b>만 줘요. 먼저 내가 쓰고, 묻고 싶은 것을 프롬프트 칸에 쓰세요. <b>계산은 이 페이지가 한 값</b>을 쓰세요(AI 에게 계산을 맡기지 않아요).</li></ul>' +
+            '<li>🤖 AI 는 대신 써 주지 않고 <b>피드백과 질문</b>만 줘요. 먼저 내가 쓰고, 묻고 싶은 것을 프롬프트 칸에 쓰세요. <b>계산은 이 페이지가 한 값</b>을 쓰세요(AI 에게 계산을 맡기지 않아요).</li></ul></details>' +
             '<p class="rai-status" id="rai-status" role="status" aria-live="polite"></p></div>' +
             '<nav class="subtabs wrap rai-tabs" id="rai-tabs" aria-label="보고서 항목">' +
             all.map(function (s) { return '<button data-tab="' + esc(s.key) + '">' + esc(s.name) + '</button>'; }).join('') +
@@ -641,6 +654,7 @@
             var c = ctx(), el = $m('#rai-status'), html, cls = 'warn';
             if (c.why === 'solo') html = 'ℹ️ 수업으로 들어온 화면이 아니라 AI 에게 물을 수 없어요 (선생님 QR·링크로 들어오면 돼요). 글쓰기·이 기기 저장·인쇄는 그대로 돼요.';
             else if (c.why === 'noshare' || c.why === 'nospace') html = 'ℹ️ 수업 정보를 불러오는 중이에요… (계속 이러면 선생님이 준 QR 로 다시 들어오세요)';
+            else if (c.why === 'nojoin' && window.LabUI && window.LabUI.present) html = 'ℹ️ 전자칠판 옆 학생 화면이에요.';   // 조를 고를 일이 없는 화면
             else if (c.why === 'nojoin') html = '👆 위 <b>🏫 수업 참여</b>에서 조·번호를 먼저 고르세요. 그래야 AI 에게 묻고 보고서를 선생님께 낼 수 있어요.';
             else {
                 var ul = usedLimit(), lim = run.limit;
@@ -815,7 +829,7 @@
         function varCardHtml(s, k) {
             var cfg = s.vars, nm = 'rai-vc-' + esc(exp) + '-' + k;
             return '<fieldset class="rai-vc-f"><legend>🔀 바꿀 것 (조작 변인) <span class="rai-note">하나만 골라요</span></legend><div class="rai-row">' +
-                (cfg.choose || []).map(function (key) { return '<label class="rai-pill"><input type="radio" name="' + nm + '-c" value="' + esc(key) + '" data-vc="change"> ' + esc(varName(cfg, key)) + '</label>'; }).join('') + '</div></fieldset>' +
+                (cfg.choose || []).map(function (key) { return '<label class="rai-pill"><input type="radio" name="' + nm + '-c" value="' + esc(key) + '" data-vc="change"> ' + esc(varName(cfg, key)) + '</label>'; }).join('') + '</div>' + (cfg.chooseNote ? '<p class="rai-note">' + esc(cfg.chooseNote) + '</p>' : '') + '</fieldset>' +
                 '<div class="rai-vc-plan" data-vc-plan><p class="rai-vc-plan-h"><b>🎯 어떻게 바꿔서 비교할까요?</b> <span class="rai-note">①과 ②에 서로 다른 값을 적어요</span></p>' +
                 '<div class="rai-vc-plan-row">' +
                 '<label class="rai-vc-plan-box"><span>① 처음 값</span><input type="text" class="rai-vc-in" data-vc="val1" maxlength="40" autocomplete="off" placeholder="예: 처음 값" aria-label="바꿀 값 ① 처음 값"></label>' +
@@ -840,6 +854,7 @@
                 if (!slot && !panel) return;
                 var k = esc(key), box = document.createElement('div'), vs = s.vars || (infoIn(key, 'hd') || {}).vars || (infoIn(key, 'report') || {}).vars;
                 box.className = 'card rai-inline' + (vs ? ' rai-vc' : ''); box.dataset.for = exp; box.dataset.sec = key; box.hidden = true;
+                if (vs) box.setAttribute('data-lesson-at', 'vars-card qd-make1 qd-make2');   // '한 가지만 바꾸기' 설명 장(key vars-card)이 가리키는 자리
                 box.innerHTML = '<div class="rai-label rai-ilabel">' + boxLabel(s) + '</div>' +
                     (key === 'verdict' ? '<div class="rai-row rai-verdict" role="radiogroup" aria-label="가설 판정">' + VERDICTS.map(function (v) {
                         return '<label class="rai-check"><input type="radio" name="rai-vd-' + esc(exp) + '" value="' + esc(v) + '"> ' + esc(v) + '</label>'; }).join('') + '</div>' : '') +
@@ -935,8 +950,8 @@
                 var ae = document.activeElement, refocus = el.contains(ae) && ae.hasAttribute && ae.hasAttribute('data-obs') ? ae.value : null;   // 키보드로 고르는 중이면 다시 그린 뒤 같은 칸에
                 el.classList.add('card', 'rai-cmp');
                 var res = pick
-                    ? '<p class="rai-note">' + esc(cfg.observeQ || '6. 결과의 그래프·표를 보고 골라요 — ' + josa(o.changeName || '바꾼 것', '을', '를') + (o.val1 && o.val2 ? ' ' + o.val1 + ' → ' + o.val2 + ' 로 바꿨을 때 ' : ' 늘렸을 때 ') + (measureOf(cfg, o.change) || '잰 값') + '은(는)?') + '</p><div class="rai-row">' +
-                        (cfg.predict || []).map(function (p) { return '<label class="rai-pill"><input type="radio" name="' + nm + '-' + i + '" value="' + esc(p.key) + '" data-obs' + (o.observed === p.key ? ' checked' : '') + (st.submitted ? ' disabled' : '') + '> ' + esc(p.key === 'unknown' ? '아직 판단하기 어려워요' : p.label) + '</label>'; }).join('') + '</div>'
+                    ? '<p class="rai-note">' + esc(cfg.observeQ || '6. 결과의 그래프·표를 보고 골라요 — ' + josa(o.changeName || '바꾼 것', '을', '를') + (o.val1 && o.val2 ? ' ' + o.val1 + ' → ' + o.val2 + ' 로 바꿨을 때 ' : ' 늘렸을 때 ') + josa(measureOf(cfg, o.change) || '잰 값', '은', '는') + '?') + '</p><div class="rai-row">' +
+                        (cfg.predict || []).map(function (p) { return '<label class="rai-pill"><input type="radio" name="' + nm + '-' + i + '" value="' + esc(p.key) + '" data-obs' + (o.observed === p.key ? ' checked' : '') + (st.submitted ? ' disabled' : '') + '> ' + esc(resultLabel(p)) + '</label>'; }).join('') + '</div>'
                     : '<p>' + (r && r.text ? r.text : '<span class="rai-note">아직 결과가 없어요</span>') + '</p>';
                 el.innerHTML = '<h3>🔮 내 예상 ↔ 📊 결과</h3><div class="rai-cmp-grid">' +
                     '<div><b>🔮 내 예상</b><p>' + predLead + (pl ? '<b>' + esc(pl) + '</b>' : '<span class="rai-note">아직 안 골랐어요 (' + esc(cardStepName()) + '의 변인 카드)</span>') + (o.reason ? '<br><span class="rai-note">까닭: ' + esc(o.reason) + '</span>' : '') + '</p></div>' +
@@ -1030,6 +1045,7 @@
         }
         function afterCard(g, k) { var sp = stepsApi(), st2 = sp && sp.stepOf ? sp.stepOf(k) : k; return g && g.idx >= 0 && g.ord.indexOf(st2) > g.idx; }
         function gateToast(msg) {
+            if (document.documentElement.classList.contains('rai-no-toast')) return;   // 교사 연수 체험 화면: 강사가 단계를 옮기는 동안 (js/training.js goHold)
             var t = document.getElementById('rai-gate-toast');
             if (!t) { t = document.createElement('div'); t.id = 'rai-gate-toast'; t.className = 'rai-gate-toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
             t.textContent = msg; t.hidden = false;
@@ -1119,6 +1135,14 @@
             else if (tabs && cur) tabs.show(cur);
             renderButtons(); renderCompare(); renderGate();
         }
+        // '✍️ 보고서 쓰기' 장(key 끝이 -report)이면 결론 항목이, '최종 제출' 장(-submit)이면 제출 항목이 열리게
+        document.addEventListener('lesson-place', function (e) {
+            var k = e.detail && e.detail.key || '', here = mount.closest('[data-lesson-at]');
+            if (!tabs || !here || (' ' + here.getAttribute('data-lesson-at') + ' ').indexOf(' ' + k + ' ') < 0) return;
+            var keys = secs.map(function (s) { return s.key; });
+            if (/-submit$/.test(k)) tabs.show('submit');
+            else if (/-report$/.test(k)) tabs.show(keys.indexOf('conclusion') >= 0 ? 'conclusion' : keys.indexOf('verdict') >= 0 ? 'verdict' : keys[keys.length - 1]);
+        });
         document.addEventListener('lab-flow', applyFlow);
         applyFlow();
         setTimeout(applyFlow, 0);   // 단계 부품이 이 뒤에 만들어지는 페이지

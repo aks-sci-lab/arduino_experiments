@@ -277,7 +277,7 @@
             $('thr-out').innerHTML = '<b>' + esc(led.name) + '</b> 문턱 전압 V₀ = <b>' + t.v0.toFixed(3) + ' V</b>' + '<span class="note">' + extra + '</span>';
         }
 
-        // 불러온 값은 📥 표시, 삭제 단추 대신 출처 (지우려면 5. 데이터 위 '조 공유'의 '불러온 값 지우기')
+        // 불러온 값은 📥 표시, 삭제 단추 대신 출처 (지우려면 5. 데이터 아래쪽 '조 공유'의 '불러온 값 지우기')
         const extRows = (key) => Object.keys(led.ext || {}).flatMap(k => (led.ext[k][key] || []).map(p => ({ p, from: led.ext[k].label || k })));
         const fromCell = from => '<td class="note" title="' + esc(from) + '에서 불러옴">📥</td>';
         if (glow) {
@@ -514,7 +514,7 @@
         $('results').innerHTML =
             '<div>플랑크 상수 h<b>' + sci(res.h, 3) + ' J·s</b></div>' +
             '<div>표준오차<b>' + (res.sH != null ? '± ' + sci(res.sH, 2) + ' J·s' : '– (점 3개 이상 필요)') + '</b></div>' +
-            '<div>참값과 차이<b>' + (res.errorPct >= 0 ? '+' : '') + res.errorPct.toFixed(1) + ' %</b></div>' +
+            '<div>기준값과 차이<b>' + (res.errorPct >= 0 ? '+' : '') + res.errorPct.toFixed(1) + ' %</b></div>' +
             '<div>기울기 h/e<b>' + sci(f.slope, 3) + ' V·s</b></div>' +
             (state.origin ? '' : '<div>절편<b>' + f.intercept.toFixed(3) + ' V</b></div>') +
             '<div>결정계수 R²<b>' + fx(f.r2, 4) + '</b></div>' +
@@ -522,8 +522,8 @@
         const err = Math.abs(res.errorPct);
         verdict.hidden = false;
         verdict.className = err <= 10 ? 'ok' : 'warn';
-        verdict.innerHTML = '기준: <b>' + methodName(state.method) + '</b>. 참값 h = 6.626 × 10<sup>−34</sup> J·s 와 ' +
-            (err <= 10 ? '잘 맞습니다 (차이 ' + err.toFixed(1) + ' %).' : err <= 25 ? '조금 차이가 납니다 (차이 ' + err.toFixed(1) + ' %). 아래 \'결과가 참값과 다른 까닭\'을 살펴보세요.' : '차이가 큽니다 (차이 ' + err.toFixed(1) + ' %). 파장 값, LED 극성, 전압계 연결 위치(LED 다리에 바로), 단위(mA)를 확인하세요.');
+        verdict.innerHTML = '기준: <b>' + methodName(state.method) + '</b>. 기준값 h = 6.626 × 10<sup>−34</sup> J·s 와 ' +
+            (err <= 10 ? '잘 맞습니다 (차이 ' + err.toFixed(1) + ' %).' : err <= 25 ? '조금 차이가 납니다 (차이 ' + err.toFixed(1) + ' %). 아래 \'결과가 기준값과 다른 까닭\'을 살펴보세요.' : '차이가 큽니다 (차이 ' + err.toFixed(1) + ' %). 파장 값, LED 극성, 전압계 연결 위치(LED 다리에 바로), 단위(mA)를 확인하세요.');
         const miss = rows.filter(r => r.t.error && view(r.led).iv.length && state.method !== 'glow').map(r => r.led.name);
         if (miss.length) verdict.innerHTML += '<br>⚠ V₀ 를 못 구한 LED(' + esc(miss.join(', ')) + ')는 빠지고 ' + f.n + '개로 계산했어요 — 위 표의 까닭을 보고 다시 재요.';
         $('calc').innerHTML = calcHtml(res);
@@ -687,7 +687,7 @@
             lines.push('');
             lines.push(['플랑크 상수 h (J·s)', res.h.toExponential(4)].join('\t'));
             if (res.sH != null) lines.push(['표준오차 (J·s)', res.sH.toExponential(2)].join('\t'));
-            lines.push(['참값과 차이 (%)', res.errorPct.toFixed(2)].join('\t'));
+            lines.push(['기준값과 차이 (%)', res.errorPct.toFixed(2)].join('\t'));
             lines.push(['적합', state.origin ? '원점 통과' : '절편 있음'].join('\t'));
         }
         try {
@@ -741,9 +741,9 @@
         const notes = [];
         if (cur.res && glow.res) {
             const better = Math.abs(cur.res.errorPct) <= Math.abs(glow.res.errorPct) ? '전류 기준' : '빛 기준';
-            notes.push('두 기준 중 참값에 더 가까운 것: <b>' + better + '</b>. 표 1 의 V₀ 와 \'비교\' 칸을 색깔별로 비교해 보세요. 어느 색에서 차이가 큰가요?');
+            notes.push('두 기준 중 기준값에 더 가까운 것: <b>' + better + '</b>. 표 1 의 V₀ 와 \'비교\' 칸을 색깔별로 비교해 보세요. 어느 색에서 차이가 큰가요?');
         }
-        if (cur.res) notes.push('참값 h = 6.626 × 10⁻³⁴ J·s. 이론대로라면 절편은 0 V 입니다. 우리 결과의 절편은 ' + cur.res.fit.intercept.toFixed(2) + ' V 입니다.');
+        if (cur.res) notes.push('기준값 h = 6.626 × 10⁻³⁴ J·s. 이론대로라면 절편은 0 V 입니다. 우리 결과의 절편은 ' + cur.res.fit.intercept.toFixed(2) + ' V 입니다.');
         else notes.push('5. 데이터 수집에서 LED 2개 이상(3개 이상 추천)을 측정하면 결과가 여기에 요약됩니다.');
         html += '<p class="note">' + notes.join('<br>') + '</p>';
         $('concl-sum').innerHTML = html;
@@ -821,7 +821,7 @@
     }
     $('btn-send2').addEventListener('click', () => {
         if (!share) return;
-        if (!PCF.isGroupCode(share.group())) { $('send2-status').textContent = '먼저 5. 데이터 수집 맨 위 \'👥 조 공유\'에서 조 코드를 정하세요.'; return; }
+        if (!PCF.isGroupCode(share.group())) { $('send2-status').textContent = '먼저 5. 데이터 수집 아래쪽 \'👥 조 공유\'에서 조 코드를 정하세요.'; return; }
         share.send('#send2-status');
     });
 

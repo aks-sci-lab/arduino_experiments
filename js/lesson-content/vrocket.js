@@ -413,7 +413,7 @@
                     resp: { type: 'text' },
                     reveal: '<p>비타민 양 · 조각 크기 · 물 온도 · 통 · 점토 질량 — 화면 🔒 칸에 있어요.</p>',
                     note: '전자칠판 답 모음에서 "누르는 사람", "통 헹구기"처럼 화면에 없는 통제 변인을 쓴 답을 칭찬한다(방법의 통제).' },
-                { kind: 'vars', title: '⚖️ 우리 조 변인 통제 (① → ②)', mode: 'phone', min: 4,
+                { kind: 'vars', title: '⚖️ 우리 조 변인 통제 (① → ②)', mode: 'phone', key: 'vars-card', min: 4,
                     img: FIG.card,
                     vars: {
                         change: '변인 카드에서 하나만',

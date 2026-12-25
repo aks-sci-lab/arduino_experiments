@@ -86,7 +86,7 @@
 @media (min-width: 640px) { .pd-qr-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }   /* QR 과 안내가 반반 — 오른쪽 칸(좁은 카드)에서도 조 코드 · 단추가 줄바꿈되지 않게 */
 .pd-qr { background: #fff; border-radius: var(--r-card); padding: var(--sp-2); max-width: 300px; width: 100%; justify-self: center; }
 .pd-qr svg { width: 100%; height: auto; display: block; }
-.pd-code { font-size: var(--fs-reading); font-weight: 700; color: var(--c-primary); letter-spacing: .04em; white-space: nowrap; }
+.pd-code { font-size: min(var(--fs-reading), 1.9rem); font-weight: 700; color: var(--c-primary); letter-spacing: .04em; white-space: nowrap; }
 .pd-url { word-break: break-all; }
 .pd-conn { margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-card); background: var(--c-fill); font-weight: 600; font-size: var(--fs-sm); }
 .pd-conn.ok { background: var(--c-ok-bg); color: var(--c-ok-text); }

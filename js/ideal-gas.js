@@ -15,7 +15,7 @@
         tab: 'purpose',
         method: 'boyle',         // 'boyle' (실험 1) | 'gay' (실험 2)
         dir: 'down',             // 실험 1 과정: 'down' (감압) | 'up' (복귀)
-        setup: { vMax: '60', vStart: '20', dead: '0', vol: '' },
+        setup: { vMax: '50', vStart: '20', dead: '0', vol: '' },
         boyle: [],               // [{ v (mL), p (kPa), t (°C), dir, src: 'sensor' | 'hand' }]
         gay: [],                 // [{ at (ms), t (°C), p (kPa), src }]
         gInt: '5',               // 실험 2 자동 기록 간격 (초)
@@ -218,7 +218,7 @@
         }
         if (ga.t0 != null) {
             out.push(box('절대 영도 추정 t₀ = −b/a', fx(ga.t0, 0) + ' °C', ga.sT0 != null ? '표준오차 ± ' + fx(ga.sT0, 0) + ' °C' : ''));
-            out.push(box('참값(−273.15 °C)과 차이', (ga.errK >= 0 ? '+' : '') + fx(ga.errK, 0) + ' °C', '오차율 ' + fx(ga.errPct, 1) + ' %'));
+            out.push(box('기준값(−273.15 °C)과 차이', (ga.errK >= 0 ? '+' : '') + fx(ga.errK, 0) + ' °C', '오차율 ' + fx(ga.errPct, 1) + ' %'));
         } else if (ga.fit) {
             out.push(box('절대 영도 추정', '계산 불가', '온도가 오를 때 압력이 오르지 않았습니다. 공기가 새는지 확인하세요'));
         }
@@ -627,9 +627,9 @@
         return '<div class="card">' +
             '<h1>이상기체 상태 방정식 검증 실험 보고서</h1>' +
             // 학번은 예전에 제출된 보고서(?report=)에 들어 있을 때만 그대로 보여 준다 — 새로 받지는 않음
-            '<div class="meta">' + (st.id ? '학번 <b>' + esc(st.id) + '</b> · ' : '') + '이름 <b>' + esc(st.name || '–') + '</b>' + (st.members ? ' · 모둠원 ' + esc(st.members) : '') +
+            '<div class="meta">' + (st.id ? '학번 <b>' + esc(st.id) + '</b> · ' : '') + '이름 <b>' + esc(st.name || '–') + '</b>' + (st.members ? ' · 조원 ' + esc(st.members) : '') +
             (meta.email ? '<br>계정 ' + esc(meta.email) : '') + '<br>' + esc(meta.when) + '</div>' +
-            '<h2>1. 실험 목표</h2><ol class="big-list">' + goals + '</ol><h3>가설</h3>' + answer(tx.hypo) +
+            '<h2>1. 실험 목적</h2><ol class="big-list">' + goals + '</ol><h3>가설</h3>' + answer(tx.hypo) +
             '<h2>2. 실험 이론</h2><ul>' +
             '<li>보일 법칙 (n, T 일정): <b>PV = 일정</b></li>' +
             '<li>샤를·게이뤼삭 법칙 (n, V 일정): <b>P / T = 일정</b>, T(K) = t(°C) + 273.15 → P–t 직선을 연장하면 −273.15 °C (절대 영도) 에서 P = 0</li>' +

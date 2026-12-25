@@ -36,6 +36,8 @@
         if (/^img$/i.test(el.tagName)) { var s = el.getAttribute('src') || ''; return !s || /^data:/i.test(s) ? '' : ('img ' + s.split(/[?#]/)[0].split('/').pop()).slice(0, 120); }
         var v = el.getAttribute('viewBox'); return v ? ('svg ' + v.replace(/\s+/g, ' ').trim()).slice(0, 120) : '';
     }
+    // 가설연역 화면은 단계 이름이 바뀌어 있으므로(js/lab-ui.js flowText) 고친 목록의 원래 글도 같은 이름으로 바꿔 견줌
+    function flowSame(a, b) { if (a === b) return true; var F = window.LabUI && LabUI.flowText; return !!F && F(a) === F(b); }
     function textOf(el) { return el.dataset && el.dataset.peOf != null ? el.dataset.peOf : isMedia(el) ? mediaKey(el) : norm(origText(el)); }
     // 글만 바꿀 수 있는 요소: 안에 입력 칸·단추·그림 없이 글과 굵게 같은 꾸밈만
     function textOk(el) {
@@ -50,7 +52,7 @@
         doc = doc || document;
         var root = near ? doc.getElementById(near) : doc.body;
         if (!root) return [];
-        return Array.prototype.filter.call(root.querySelectorAll(tag), function (e) { return !inUi(e) && textOf(e) === of; });
+        return Array.prototype.filter.call(root.querySelectorAll(tag), function (e) { return !inUi(e) && flowSame(textOf(e), of); });
     }
     function sigOf(el) {
         var tag = el.tagName.toLowerCase(), near = nearOf(el), of = textOf(el);

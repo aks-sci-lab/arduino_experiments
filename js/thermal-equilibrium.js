@@ -249,7 +249,7 @@
         if (pts.length) {
             const a = M.analyzeRun(pts, readMeta());
             const tMax = Math.max(10, pts[pts.length - 1].t);
-            if (a.tTheory != null) series.push({ label: '이론 열평형 T_이론', color: '#2e7d32', width: 1.8, dash: [6, 5], tip: false, pts: [{ x: 0, y: a.tTheory }, { x: tMax, y: a.tTheory }] });
+            if (a.tTheory != null) series.push({ label: '이론 열평형 온도', color: '#2e7d32', width: 1.8, dash: [6, 5], tip: false, pts: [{ x: 0, y: a.tTheory }, { x: tMax, y: a.tTheory }] });
         }
         g.draw({
             x: { label: '시간 (s)', zero: true }, y: { label: '온도 (°C)' }, series, legend: true,
@@ -389,7 +389,7 @@
         state.comparePicked['m:' + no] = true;
         saveState();
         $('inRunTitle').value = '';
-        $('liveMsg').textContent = '✅ "' + title + '" 회차를 저장했어요! 조건을 ②로 바꿔 한 번 더 재거나 6. 결과에서 분석하세요.';
+        $('liveMsg').textContent = '✅ "' + title + '" 회차를 저장했어요! ①·② 조건 모두 같은 조건으로 두 번씩 재요. 다 쟀으면 6. 결과로 가요.';
         renderRuns();
         renderResults();
         sendToTeacher();
@@ -796,7 +796,7 @@
                 { key: 'method', hint: '큰 비커·작은 비커 배치, 무선 센서 2대 측정 순서와 통제 변인을 적으세요.' },
                 { key: 'analysis', asks: [
                     '[중3 기본] 두 온도 곡선은 어떻게 변했고, 몇 °C에서 열평형에 도달했나요? (① vs ② 비교)',
-                    '[중3 기본] 측정한 열평형 온도와 이론 열평형 온도(T_이론)는 얼마나 차이 났나요? Q_잃과 Q_얻을 숫자로 비교해 보세요.',
+                    '[중3 기본] 측정한 열평형 온도와 이론 열평형 온도는 얼마나 차이 났나요? 잃은 열량과 얻은 열량을 숫자로 비교해 보세요.',
                     '[고2 심화·선택] 초기 온도 변화율(dT/dt)이나 시상수 τ·반감기는 조건에 따라 어떻게 달라졌나요?'
                 ] },
                 { key: 'conclusion', asks: [
@@ -808,10 +808,10 @@
             hdSections: [
                 { key: 'problem', hint: '관찰·궁금증에서 실험으로 답할 수 있는 탐구 문제 한 줄을 쓰세요.' },
                 'hypothesis',
-                { key: 'design', vars: VARS, hint: '독립·종속·통제 변인과 ① → ② 조건, 예상을 정하세요.' },
-                { key: 'analysis', name: '자료 해석', hint: '회차별 열평형 온도, Q_잃 vs Q_얻, 곡선 모양(심화: τ·dT/dt)을 숫자로 해석하세요.', asks: [
+                { key: 'design', vars: VARS, hint: '조작·종속·통제 변인과 ① → ② 조건, 예상을 정하세요.' },
+                { key: 'analysis', name: '자료 해석', hint: '회차별 열평형 온도, 잃은 열량과 얻은 열량, 곡선 모양(심화: τ·dT/dt)을 숫자로 해석하세요.', asks: [
                     '[중3 기본] 조건 ①과 ②의 열평형 온도·도달 시간·열손실률 차이를 표에서 읽어 쓰세요.',
-                    '[중3 기본] 측정값과 이론값(T_이론) 차이는 어떤 경향을 보였나요?',
+                    '[중3 기본] 측정값과 이론 열평형 온도 차이는 어떤 경향을 보였나요?',
                     '[고2 심화·선택] 시상수 τ와 초기 기울기 dT/dt가 가설과 어떻게 연결되나요?'
                 ] },
                 { key: 'verdict', asks: [

@@ -10,14 +10,14 @@
     <title>가속도계 데이터 분석</title>
     
     <link rel="stylesheet" href="../css/style.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.css" rel="stylesheet">
     
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/regression/2.0.1/regression.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/regression@2.0.1/dist/regression.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.js"></script>
     
     <style>
         /* 한 화면형 배치(.dash·.dash-bar·.dash-grid·.dash-card·.dash-chart·.dash-more)는 css/lab-base.css 가 맡는다.
@@ -28,7 +28,7 @@
 
         .ble-button { padding: 10px 15px; border: none; border-radius: 5px; color: white; background-color: var(--c-primary); cursor: pointer; }
         button { padding: 8px 12px; border: 1px solid #ccc; border-radius: 5px; background-color: #f0f0f0; cursor: pointer; }
-        button:disabled { background-color: #e9ecef; cursor: not-allowed; }
+        button:disabled { background-color: #e9ecef; color: var(--c-muted); cursor: not-allowed; }
         select { padding: 8px; border-radius: 5px; max-width: 100%; }
 
         /* 측정 품질 글은 숫자 카드 아래에 한 줄 전체로 */
@@ -55,7 +55,7 @@
 
         /* 가독성 향상 버튼 색 */
         .btn-action-primary { background-color: var(--c-primary); color: white; border-color: var(--c-primary); }
-        .btn-action-primary:disabled { background-color: #a0cfff; border-color: #a0cfff; color: #f0f0f0; }
+        .btn-action-primary:disabled { background-color: #dbeafe; border-color: #93c5fd; color: #1e3a5f; }
         .btn-action-danger { background-color: var(--c-danger); color: white; border-color: var(--c-danger); }
         .btn-action-secondary { background-color: var(--c-secondary); color: white; border-color: var(--c-secondary); }
     </style>
@@ -88,7 +88,7 @@
                 <div class="dash-card"><span class="label">X</span><span class="value num" id="latestX">--</span><span class="unit">g</span></div>
                 <div class="dash-card"><span class="label">Y</span><span class="value num" id="latestY">--</span><span class="unit">g</span></div>
                 <div class="dash-card"><span class="label">Z</span><span class="value num" id="latestZ">--</span><span class="unit">g</span></div>
-                <div class="dash-card"><span class="label">전체 |a| (Total)</span><span class="value num" id="latestTotal">--</span><span class="unit">g</span></div>
+                <div class="dash-card"><span class="label">합성 가속도 |a|</span><span class="value num" id="latestTotal">--</span><span class="unit">g</span></div>
                 <p id="acquisitionQuality" class="quality" role="status">측정 품질: 측정 대기</p>
             </div>
 
@@ -103,24 +103,24 @@
                         <label><input type="checkbox" name="yAxis" value="X" checked> X</label>
                         <label><input type="checkbox" name="yAxis" value="Y" checked> Y</label>
                         <label><input type="checkbox" name="yAxis" value="Z"> Z</label>
-                        <label><input type="checkbox" name="yAxis" value="Total"> Total</label>
+                        <label><input type="checkbox" name="yAxis" value="Total"> 합성</label>
                     </div>
                     <label><input type="checkbox" id="showLineCheckbox"> 선 연결</label>
-                    <button id="resetZoomButton">줌 리셋</button>
+                    <button id="resetZoomButton">확대 되돌리기</button>
                 </div>
                 <div class="graph-controls fit-controls">
-                    <span><b>* 분석/편집할 영역을 그래프에서 드래그하세요.</b></span>
+                    <span><b>👆 그래프를 손가락(마우스)으로 끌어 볼 구간을 골라요.</b></span>
                     <button id="cropButton" class="btn-action-primary" disabled>선택 영역만 남기기</button>
-                    <select id="fitTargetSelect" aria-label="피팅 기준 축">
-                        <option value="X">X 기준</option> <option value="Y">Y 기준</option> <option value="Z">Z 기준</option> <option value="Total">Total 기준</option>
+                    <select id="fitTargetSelect" aria-label="추세선을 그릴 축">
+                        <option value="X">X 기준</option> <option value="Y">Y 기준</option> <option value="Z">Z 기준</option> <option value="Total">합성 기준</option>
                     </select>
                     <select id="polynomialOrderSelect" aria-label="다항식 차수">
                         <option value="1">1차</option><option value="2">2차</option><option value="3" selected>3차</option>
                     </select>
-                    <button id="fitButton" disabled>함수 피팅</button>
+                    <button id="fitButton" disabled>추세선 그리기</button>
                 </div>
                 <div class="fit-result">
-                    <p>피팅 방정식: <span id="equation"></span></p>
+                    <p>추세선 식: <span id="equation"></span></p>
                     <p><b>결정계수 (R²): <span id="r2_value"></span></b></p>
                 </div>
             </div>
@@ -135,7 +135,7 @@
                 <p class="quality">최근 500줄만 보입니다. 전체 값은 엑셀(CSV) 저장으로 받으세요.</p>
                 <div class="table-container">
                     <table id="historyTable">
-                        <thead><tr><th>Time (s)</th><th>X (g)</th><th>Y (g)</th><th>Z (g)</th><th>Total (g)</th></tr></thead>
+                        <thead><tr><th>시간 (s)</th><th>X (g)</th><th>Y (g)</th><th>Z (g)</th><th>합성 (g)</th></tr></thead>
                         <tbody id="historyTbody"></tbody>
                     </table>
                 </div>
@@ -285,8 +285,8 @@
                 responsive: true, 
                 maintainAspectRatio: false, 
                 scales: { 
-                    x: { type: 'linear', title: { display: true, text: 'Time (s)' } }, 
-                    y: { title: { display: true, text: 'Acceleration (g)' } } 
+                    x: { type: 'linear', title: { display: true, text: '시간 (s)' } }, 
+                    y: { title: { display: true, text: '가속도 (g)' } } 
                 }, 
                 plugins: { 
                     zoom: { 

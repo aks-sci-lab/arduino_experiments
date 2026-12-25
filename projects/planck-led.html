@@ -44,7 +44,7 @@
             LED 마다 문턱 전압을 구한 뒤, 진동수에 대한 그래프를 그려 기울기에서 h 를 계산합니다.
         </div>
         <p class="note">관련 개념: 빛의 입자성(광자), 고체의 에너지띠와 반도체, p–n 접합 다이오드, 옴의 법칙</p>
-        <p class="note">이 페이지의 탭 순서는 실험 보고서 순서와 같습니다. 각 탭의 내용을 참고해 보고서를 손으로 작성하세요.</p>
+        <p class="note">이 페이지의 탭 순서는 실험 보고서 순서와 같습니다. 각 탭의 내용을 참고해 7. 결론의 보고서 칸에 쓰세요.</p>
         <div class="row next"><button class="good" data-go="theory">다음: 2. 실험 이론 →</button></div>
     </div>
     </section>
@@ -56,10 +56,10 @@
         <h3 data-subtab="광자·LED">① 광자의 에너지</h3>
         <p>빛은 <b>광자</b>라는 에너지 알갱이의 흐름으로 볼 수 있습니다. 진동수가 f (파장 λ)인 광자 하나의 에너지는</p>
         <p class="formula">E = hf = hc / λ</p>
-        <p class="note" data-lesson-answer="pk-photon">h: 플랑크 상수 (참값 6.626 × 10⁻³⁴ J·s), c: 빛의 속력 (3.00 × 10⁸ m/s). 예) 빨강 625 nm: E = 3.18 × 10⁻¹⁹ J = 1.98 eV. 파장이 짧을수록(파랑 쪽) 광자 에너지가 큽니다.</p>
+        <p class="note" data-lesson-answer="pk-photon">h: 플랑크 상수 (기준값 6.626 × 10⁻³⁴ J·s), c: 빛의 속력 (3.00 × 10⁸ m/s). 예) 빨강 625 nm: E = 3.18 × 10⁻¹⁹ J = 1.98 eV. 파장이 짧을수록(파랑 쪽) 광자 에너지가 큽니다.</p>
 
         <h3>② 에너지띠와 LED</h3>
-        <p>반도체에는 전자가 채워진 <b>원자가 띠</b>와 전자가 자유롭게 움직일 수 있는 <b>전도띠</b>가 있고, 그 사이 간격을 <b>띠 간격 E<sub>g</sub></b> 라고 합니다. LED(발광 다이오드)는 p형·n형 반도체를 붙인 <b>p–n 접합</b>입니다. 순방향 전압을 걸면 전도띠의 전자가 원자가 띠의 양공과 만나면서 <b>E<sub>g</sub> 만큼의 에너지를 광자로</b> 내보냅니다. 그래서 LED 의 색은 재료의 띠 간격으로 정해집니다.</p>
+        <p>반도체에는 전자가 채워진 <b>원자가띠</b>와 전자가 자유롭게 움직일 수 있는 <b>전도띠</b>가 있고, 그 사이 간격을 <b>띠 간격 E<sub>g</sub></b> 라고 합니다. LED(발광 다이오드)는 p형·n형 반도체를 붙인 <b>p–n 접합</b>입니다. 순방향 전압을 걸면 전도띠의 전자가 원자가띠의 양공과 만나면서 <b>E<sub>g</sub> 만큼의 에너지를 광자로</b> 내보냅니다. 그래서 LED 의 색은 재료의 띠 간격으로 정해집니다.</p>
         <p class="formula">hf ≈ E<sub>g</sub></p>
 
         <h3 data-subtab="문턱 전압">③ 문턱 전압과 플랑크 상수</h3>
@@ -530,8 +530,6 @@
 
     <!-- 5. 데이터 수집 -->
     <section class="panel step-panel" data-step="data" hidden>
-    <!-- 👥 조 공유: js/class-share.js 가 채움 -->
-    <div id="share-mount" data-lesson-at="pk-group"></div>
     <div class="card">
         <h2>5. 데이터 수집</h2>
         <!-- 가로 넓은 화면: 입력·표 왼쪽 | I–V 그래프 오른쪽 (css/lab-base.css .lab-split) -->
@@ -635,6 +633,8 @@
         <div class="row"><button id="btn-clear-led" class="danger">이 LED 의 이 기준 기록 지우기</button></div>
         <div class="row next"><button class="good" data-go="result">다음: 6. 실험 결과 →</button></div>
     </div>
+    <!-- 👥 조 공유: js/class-share.js 가 채움. 재는 칸 아래 — 수업에서 조 공유가 첫 화면을 다 차지하지 않게 -->
+    <div id="share-mount" data-lesson-at="pk-group"></div>
     </section>
 
     <!-- 6. 실험 결과 -->
@@ -649,11 +649,11 @@
             <thead><tr><th>LED</th><th>λ (nm)</th><th>f (10¹⁴ Hz)</th><th>V₀ (V)</th><th id="cmp-head">비교 V₀</th><th>hc/eλ (V)</th><th>사용</th></tr></thead>
             <tbody id="sum-body"></tbody>
         </table></div>
-        <p class="note">hc/eλ: 참값 h 로 계산한 광자 에너지(전압 단위). '비교'는 다른 기준으로 구한 V₀ 입니다. '사용'을 끄면 그 LED 는 직선 계산에서 빠집니다.</p>
+        <p class="note">hc/eλ: 기준값 h 로 계산한 광자 에너지(전압 단위). '비교'는 다른 기준으로 구한 V₀ 입니다. '사용'을 끄면 그 LED 는 직선 계산에서 빠집니다.</p>
         </div><div class="lab-side">
         <h3 data-lesson-at="my-pk-graph">그래프 1. 진동수에 따른 문턱 전압</h3>
         <canvas id="chart-planck" class="chart"></canvas>
-        <p class="note">점: LED 별 문턱 전압, 파란 실선: 최소제곱 직선, 회색 점선: 참값 h 로 그린 V = hf/e.</p>
+        <p class="note">점: LED 별 문턱 전압, 파란 실선: 최소제곱 직선, 회색 점선: 기준값 h 로 그린 V = hf/e.</p>
         </div></div>
         <h3 data-lesson-at="my-pk-h">플랑크 상수</h3>
         <div id="verdict" hidden></div>
@@ -662,7 +662,7 @@
             <summary>🧮 최소제곱법 계산 과정</summary>
             <div id="calc"></div>
         </details>
-        <div class="setbox">📝 <b>보고서에 옮겨 적을 것</b>: 표 1 (LED, λ, f, V₀), 그래프 1 (점과 직선), 최소제곱법으로 구한 기울기 a 와 절편 b, 플랑크 상수 h 와 표준오차, 참값과의 차이(%)</div>
+        <div class="setbox">📝 <b>보고서에 옮겨 적을 것</b>: 표 1 (LED, λ, f, V₀), 그래프 1 (점과 직선), 최소제곱법으로 구한 기울기 a 와 절편 b, 플랑크 상수 h 와 표준오차, 기준값과의 차이(%)</div>
     </div>
 
     <div class="card">
@@ -678,7 +678,7 @@
             <span id="send2-status" class="note"></span>
         </div>
         <div class="row"><button id="btn-clear-all" class="danger">모든 측정값 지우기</button></div>
-        <p class="note">측정값은 이 브라우저에 자동 저장되어 페이지를 다시 열어도 남아 있습니다.<span class="cs-hide-solo"> 조 코드를 정하면 사이트 저장소로 보내고 같은 조의 다른 노트북에서 불러올 수 있습니다 (<b>5. 데이터 수집</b> 맨 위 '👥 조 공유').</span></p>
+        <p class="note">측정값은 이 브라우저에 자동 저장되어 페이지를 다시 열어도 남아 있습니다.<span class="cs-hide-solo"> 조 코드를 정하면 사이트 저장소로 보내고 같은 조의 다른 노트북에서 불러올 수 있습니다 (<b>5. 데이터 수집</b> 아래쪽 '👥 조 공유').</span></p>
         <div class="row next"><button class="good" data-go="conclusion">다음: 7. 결론 및 분석 →</button></div>
     </div>
     </section>
@@ -688,16 +688,16 @@
     <div data-rai-compare="design"></div>
     <div class="card">
         <h2>7. 결론 및 분석</h2>
-        <h3>우리 모둠 결과 요약</h3>
+        <h3>우리 조 결과 요약</h3>
         <div id="concl-sum" class="concl"></div>
 
-        <h3>분석해 볼 질문</h3>
+        <details data-phone-fold open><summary><h3>분석해 볼 질문</h3></summary>
         <ol class="big-list">
-            <li><b>오차율</b>: 측정한 h 와 참값 6.626 × 10⁻³⁴ J·s 를 비교하여 오차율을 구하시오.<br><span class="note">오차율(%) = |측정값 − 참값| ÷ 참값 × 100</span></li>
-            <li><b>파장과 문턱 전압</b>: 파장이 짧은 LED 일수록 문턱 전압이 높은 까닭을 광자의 에너지와 띠 간격으로 설명하시오.</li>
-            <li><b>절편의 의미</b>: 이론(eV₀ = hf)대로라면 그래프의 절편은 얼마여야 하는가? 실제 절편과 비교하고, 원점을 지나는 직선으로 구한 h (위 요약 참고)와 어느 쪽이 참값에 가까운지 비교하시오.</li>
-            <li><b>두 기준 비교</b>: 전류 기준과 빛 기준으로 구한 h 를 비교하시오. 어느 쪽이 더 정확한지, 그 까닭은 무엇인지 쓰시오. <span class="note">(힌트: 사람 눈은 초록빛에 가장 민감하고 빨강·파랑에 둔하다)</span></li>
-            <li><b>오차의 원인</b>: 아래를 참고해 우리 실험에서 가장 크게 영향을 준 원인을 고르고 까닭을 쓰시오.
+            <li><b>오차율</b>: 측정한 h 와 기준값 6.626 × 10⁻³⁴ J·s 를 비교해 오차율을 구해 보세요.<br><span class="note">오차율(%) = |측정값 − 기준값| ÷ 기준값 × 100</span></li>
+            <li><b>파장과 문턱 전압</b>: 파장이 짧은 LED 일수록 문턱 전압이 높은 까닭을 광자의 에너지와 띠 간격으로 설명해 보세요.</li>
+            <li><b>절편의 의미</b>: 이론(eV₀ = hf)대로라면 그래프의 절편은 얼마여야 할까요? 실제 절편과 비교하고, 원점을 지나는 직선으로 구한 h (위 요약 참고)와 어느 쪽이 기준값에 가까운지 비교해 보세요.</li>
+            <li><b>두 기준 비교</b>: 전류 기준과 빛 기준으로 구한 h 를 비교해 보세요. 어느 쪽이 더 정확한지, 그 까닭은 무엇인지 써 보세요. <span class="note">(힌트: 사람 눈은 초록빛에 가장 민감하고 빨강·파랑에 둔하다)</span></li>
+            <li><b>오차의 원인</b>: 아래를 참고해 우리 실험에서 가장 크게 영향을 준 원인을 고르고 까닭을 써 보세요.
                 <ul>
                     <li>LED 빛은 한 파장이 아니라 20~40 nm 폭으로 퍼져 있다 (대표 파장 λ 의 불확실성).</li>
                     <li>빨강·주황·노랑 LED 와 초록·파랑 LED 는 반도체 재료가 달라 같은 직선 위에 놓이지 않을 수 있다.</li>
@@ -705,17 +705,17 @@
                     <li>손잡이를 돌리는 동안 값이 바뀌어 V<sub>LED</sub> 와 V<sub>R</sub> 을 같은 순간에 읽지 못함</li>
                 </ul>
             </li>
-            <li><b>개선 방법</b>: 더 정확하게 측정하려면 실험을 어떻게 바꾸면 좋을지 제안하시오.</li>
-        </ol>
+            <li><b>개선 방법</b>: 더 정확하게 측정하려면 실험을 어떻게 바꾸면 좋을지 제안해 보세요.</li>
+        </ol></details>
 
-        <h3>결론 작성 점검 목록</h3>
+        <details data-phone-fold open><summary><h3>결론 작성 점검 목록</h3></summary>
         <ul class="check-list">
             <li>구한 플랑크 상수 h 값과 단위, 오차율을 썼다.</li>
             <li>문턱 전압과 진동수가 비례 관계(직선)인지 그래프로 확인한 결과를 썼다.</li>
             <li>실험 목적 1~3에 대한 답을 각각 썼다.</li>
             <li>오차의 주된 원인과 그 근거(데이터)를 썼다.</li>
             <li>개선 방법을 한 가지 이상 썼다.</li>
-        </ul>
+        </ul></details>
     </div>
         <!-- 📝 보고서 쓰기 · AI 피드백 (js/report-ai.js) -->
         <div id="report-ai" data-lesson-at="pk-report"></div>

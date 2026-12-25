@@ -121,7 +121,7 @@
         if (step) goStep(f, step);
     }
     // '변인을 정해야' 장(4. 과정으로 바로 여는 장)에서만 변인 카드를 골라야 다음 단계로 (js/report-ai.js holdVars)
-    function goHold(f, step) { try { f.contentDocument.documentElement.classList.toggle('rai-hold-vars', step === 'procedure'); } catch (e) { /* 여는 중 */ } }
+    function goHold(f, step) { try { var h = f.contentDocument.documentElement; h.classList.toggle('rai-hold-vars', step === 'procedure'); h.classList.toggle('rai-no-toast', step !== 'procedure'); } catch (e) { /* 여는 중 */ } }
     // 그 수업의 단계로 옮김 (강사가 아직 열지 않은 단계면 열릴 때까지 1분 기다림)
     function goStep(f, step) {
         var t0 = Date.now();
@@ -471,7 +471,7 @@
                 lockTitle: '🔒 강사가 열면 넘어갑니다', opened: '▶ 강사가 다음 단계를 열었습니다', locked: '🔒 아직 잠겨 있습니다 — 강사가 열면 자동으로 넘어갑니다',
                 ansHide: '🔒 강사의 설명 뒤에 열립니다',
                 bandPhone: '✍️ <b>이 화면에서 활동합니다</b> — 마치면 전자칠판을 봐 주세요', bandLook: '👀 <b>전자칠판을 봐 주세요</b> — 강사가 설명하고 있습니다', bandBlank: '👀 <b>전자칠판을 봐 주세요</b>',
-                respLabel: '내 응답 (100자까지)', respSent: '✅ 전송했습니다 — 응답은 다시 바꿀 수 있습니다', respHint: '응답은 바로 강사 화면에 집계됩니다(이름은 표시되지 않습니다).',
+                respLabel: '내 응답 (100자까지)', respSent: '✅ 전송했습니다 — 응답은 다시 바꿀 수 있습니다', respHint: '응답은 바로 강사 화면에 집계됩니다(이름은 표시되지 않습니다).', respHintText: '보내면 바로 강사 화면에 집계됩니다(이름은 표시되지 않습니다).',
                 respEmpty: '응답을 입력해 주세요', respFail: '전송하지 못했습니다. 다시 눌러 주세요'
             },
             // 📋 진행 상황에 4교시 결과 한 줄 (2026-12-09 가상 수업: 만들어 보기 활동 결과가 교사 화면에 안 보임)

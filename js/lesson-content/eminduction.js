@@ -107,7 +107,7 @@
                     note: '풀이를 열면 학생 노트북 4. 과정 ① 회로의 \'전류 센서\' 줄이 열립니다. 전류가 너무 작게 보이면 1 Ω 으로 바꾸고 R 값도 같이 바꿉니다.' }
             ],
             procedure: [
-                { kind: 'vars', min: 4, title: '⚖️ 한 가지만 바꾸기', mode: 'phone',
+                { kind: 'vars', min: 4, title: '⚖️ 한 가지만 바꾸기', mode: 'phone', key: 'vars-card',
                     vars: {
                         change: '자석이 지나가는 빠르기 (떨어뜨리는 높이)',
                         keep: ['같은 자석 · 같은 극이 아래', '코일 감은 수 N', '자석이 지나는 길 (코일 가운데)'],

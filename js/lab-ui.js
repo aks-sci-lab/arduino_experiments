@@ -76,6 +76,85 @@
             { key: 'conclude', no: '⑥', label: '결론 도출', panels: ['conclusion'] }
         ] }
     };
+    /* 가설연역 수업에서는 글 속의 7단계 번호도 그 방법의 단계 이름으로 (2026-12-25 수업 조사 '가설연역 수업인데 글은 7단계 번호')
+       '5. 데이터' → '④ 탐구 수행', '6-3' → '⑤-3' (준비물 · 과정은 둘 다 ③ 이라 과정 번호는 준비물 뒤로 이어 셈: 4-1 → ③-3).
+       번호와 이름이 짝이 맞을 때만 바꾸므로 순서 목록('1. 데이터 점검')은 그대로. 이름이 바뀌면 뒤의 조사도 받침에 맞춤 */
+    var HD_NAME = { 1: '① 문제 인식', 2: '② 가설 설정', 3: '③ 탐구 설계', 4: '③ 탐구 설계', 5: '④ 탐구 수행', 6: '⑤ 자료 해석', 7: '⑥ 결론 도출' };
+    var HD_RE = /(^|[^\d.\-])(?:(1)\. ?(?:실험 )?(?:목적|목표)|(2)\. ?(?:실험 )?이론|(3)\. ?(?:실험 )?준비물|(4)\. ?(?:실험 )?과정|(5)\. ?데이터(?: 수집)?|(6)\. ?(?:실험 )?결과|(7)\. ?결론(?: 및 (?:분석|검토))?)/g;
+    var HD_SUB = /(^|[^\d\-.~–−/:])([2-6])-([1-6])(?![\d\-~–−/:])/g;
+    var JOSA = [['은', '는'], ['이', '가'], ['을', '를'], ['으로', '로'], ['과', '와']];   // [받침 있음, 없음]
+    var JOSA_RE = /^((?:<\/[a-z]+>)*)(은|는|이|가|을|를|으로|로|과|와)(?![가-힣])/;
+    function hasEnd(word) { var c = word.charCodeAt(word.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 > 0; }
+    function fixJosa(word, rest) {
+        return rest.replace(JOSA_RE, function (all, tags, j) {
+            var p = JOSA.filter(function (x) { return x.indexOf(j) >= 0; })[0];
+            return tags + p[hasEnd(word) ? 0 : 1];
+        });
+    }
+    // 글(HTML 도 됨) → { text, end } — end: 바꾼 이름이 글의 맨 끝이면 그 이름(다음 글자 조각의 조사를 맞추려고)
+    function flowConvert(t) {
+        var out = '', last = 0, m, end = '';
+        t = String(t);
+        HD_RE.lastIndex = 0;
+        while ((m = HD_RE.exec(t))) {
+            var n = m[2] || m[3] || m[4] || m[5] || m[6] || m[7] || m[8], name = HD_NAME[n];
+            out += t.slice(last, m.index) + m[1] + name;
+            last = HD_RE.lastIndex;
+            t = t.slice(0, last) + fixJosa(name, t.slice(last));
+            end = last === t.length ? name : '';
+        }
+        out += t.slice(last);
+        out = out.replace(HD_SUB, function (all, pre, a, b) { return pre + { 2: '②', 3: '③', 4: '③', 5: '④', 6: '⑤' }[a] + '-' + (a === '4' ? Number(b) + 2 : b); });
+        return { text: out, end: end };
+    }
+    function flowText(t) { return t == null || t === '' ? t : flowConvert(t).text; }
+    // 화면에 이미 있는 글(글자 조각)을 바꾸고, 뒤에 새로 생기는 글도 따라 바꿈. 7단계로 돌아가면 원래 글로. 입력 칸 · 편집 화면은 그대로
+    var flowDom = { on: false, nodes: [], obs: null };
+    var FLOW_SKIP = /^(SCRIPT|STYLE|TEXTAREA|OPTION|CODE|PRE)$/;
+    function flowNode(n) {
+        var p = n.parentElement, t = n.nodeValue;
+        if (!p || !/[1-7]/.test(t) || FLOW_SKIP.test(p.tagName) || p.isContentEditable || (p.closest && p.closest('nav.steps, .pe-ui'))) return;
+        // 패널 제목: 앞에 이미 단계 이름이 붙으므로 '1. ' 번호만 뺌
+        var tagged = p.tagName === 'H2' && p.firstElementChild && p.firstElementChild.classList.contains('flow-tag') && n.previousSibling === p.firstElementChild;
+        var c = tagged && /^\s*[1-7]\. ?(?=[가-힣])/.test(t) ? { text: t.replace(/^\s*[1-7]\. ?/, ''), end: '' } : flowConvert(t);
+        if (c.text === t) return;
+        flowDom.nodes.push({ n: n, was: t, now: c.text });
+        n.__flowOrig = t;
+        n.nodeValue = c.text;
+        if (!c.end) return;
+        // '<b>5. 데이터</b>로' 처럼 조사가 다음 조각에 있으면 거기도
+        var nx = n.nextSibling || p.nextSibling;
+        if (!nx || nx.nodeType !== 3) return;
+        var f = fixJosa(c.end, nx.nodeValue);
+        if (f !== nx.nodeValue) { flowDom.nodes.push({ n: nx, was: nx.nodeValue, now: f }); nx.nodeValue = f; }
+    }
+    function flowWalk(root) {
+        if (!root) return;
+        if (root.nodeType === 3) { flowNode(root); return; }
+        if (root.nodeType !== 1 || FLOW_SKIP.test(root.tagName)) return;
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [];
+        while (w.nextNode()) list.push(w.currentNode);
+        list.forEach(flowNode);
+    }
+    function flowPage(on) {
+        if (/[?&]pedit=1\b/.test(location.search)) on = false;   // ✏️ 편집 화면은 원래 글을 보고 고침
+        if (!on) {
+            if (flowDom.obs) { flowDom.obs.disconnect(); flowDom.obs = null; }
+            flowDom.nodes.reverse().forEach(function (x) { if (x.n.nodeValue === x.now) x.n.nodeValue = x.was; });
+            flowDom.nodes = []; flowDom.on = false;
+            return;
+        }
+        flowWalk(document.body);
+        if (flowDom.on) return;
+        flowDom.on = true;
+        if (!window.MutationObserver) return;
+        flowDom.obs = new MutationObserver(function (list) {
+            list.forEach(function (m) { if (m.type === 'characterData') flowNode(m.target); else Array.prototype.forEach.call(m.addedNodes, flowWalk); });
+            flowDom.nodes = flowDom.nodes.length > 400 ? flowDom.nodes.filter(function (x) { return x.n.isConnected; }) : flowDom.nodes;
+            flowDom.obs.takeRecords();   // 내가 바꾼 것은 다시 보지 않음
+        });
+        flowDom.obs.observe(document.body, { subtree: true, childList: true, characterData: true });
+    }
     var FLOW_KEY = 'lab-flow';
     // def: 이 브라우저에 고른 적이 없을 때 쓸 방법 (initSteps 의 defaultFlow, 예: 발포 비타민 로켓은 가설연역)
     function flowPref(def) { var d = FLOWS[def] ? def : 'report'; try { var f = localStorage.getItem(FLOW_KEY); return FLOWS[f] ? f : d; } catch (e) { return d; } }
@@ -165,6 +244,7 @@
                 nx.innerHTML = (pv ? '<button type="button" class="secondary" data-go="' + pv.key + '">← 이전: ' + pv.no + ' ' + pv.label + '</button>' : '') +
                     (nt ? '<button type="button" data-go="' + nt.key + '">다음: ' + nt.no + ' ' + nt.label + ' →</button>' : '');
             });
+            flowPage(flow === 'hd');
             load();
         }
         function show(step, scroll) {
@@ -569,7 +649,10 @@
     function deviceSwitchTidy(mount) { var r = deviceSwitch(mount); tidyHead(); return r; }
     applyDevice();
 
-    window.LabUI = { toggleBigView: toggle, initSteps: initSteps, FLOWS: FLOWS, setFlow: setFlow, flowPref: flowPref, steps: function () { return activeSteps; }, initTabs: initTabs, autoSubtabs: autoSubtabs,
+    // 폰에서는 접어 두는 설명(details[data-phone-fold]) — 쓰는 칸이 한참 아래로 밀리지 않게
+    function phoneFold() { if (device().kind === 'phone') Array.prototype.forEach.call(document.querySelectorAll('details[data-phone-fold][open]'), function (d) { d.open = false; }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', phoneFold); else phoneFold();
+    window.LabUI = { toggleBigView: toggle, initSteps: initSteps, FLOWS: FLOWS, flowText: flowText, setFlow: setFlow, flowPref: flowPref, steps: function () { return activeSteps; }, initTabs: initTabs, autoSubtabs: autoSubtabs,
         device: device, setDevice: setDevice, deviceSwitch: deviceSwitchTidy, tidyHead: tidyHead, DEVICE_NAME: DEV_NAME, present: PRESENT };
 })();
 

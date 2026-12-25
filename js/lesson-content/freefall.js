@@ -118,7 +118,7 @@
                     note: '화면 속 길이를 실제 길이로 바꾸는 값이 mm/px 입니다. 원근 때문에 가까운 물체는 같은 길이도 더 많은 픽셀을 차지합니다.' }
             ],
             procedure: [
-                { kind: 'vars', min: 4, title: '⚖️ 한 가지만 바꾸기', mode: 'phone',
+                { kind: 'vars', min: 4, title: '⚖️ 한 가지만 바꾸기', mode: 'phone', key: 'vars-card',
                     vars: {
                         change: '공의 질량 또는 떨어뜨리는 높이 (조마다 하나)',
                         keep: ['카메라 거리 · 각도', '자 위치 (공이 지나는 면)', '공을 놓는 방법 (가만히)'],

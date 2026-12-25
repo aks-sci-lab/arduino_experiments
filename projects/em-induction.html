@@ -156,7 +156,7 @@
             <p data-lesson-answer="em-shunt">코일과 저항 R(션트)을 직렬로 이은 닫힌 회로에서 전류는 I = V<sub>션트</sub> ÷ R 로 구합니다.</p>
             <p>회로가 닫혀 있으면 코일 양 끝에서 재는 전압은 기전력 그대로가 아니라 <b>단자 전압</b>입니다.
                 코일 자체의 저항을 r 라 하면 V<sub>코일</sub> = ε − r·I 이고, 이 값은 션트 양 끝 전압(= R·I)과 같습니다.
-                따라서 진짜 기전력은 ε = (R + r)·I 입니다. 화면의 '코일 전압 ε' 은 코일 저항이 R 보다 충분히 작을 때 기전력에 가깝습니다.</p>
+                따라서 진짜 기전력은 ε = (R + r)·I 입니다. 화면의 '코일 단자 전압 V' 는 코일 저항이 R 보다 충분히 작을 때 기전력에 가깝습니다.</p>
             </div>
             </div>
         </div>
@@ -220,7 +220,7 @@
             <h3 data-subtab="검증">③ 센서 검증하기 (처음 한 번)</h3>
             <ol>
                 <li>자석을 코일에서 멀리 둔 상태에서 <b>영점 보정</b>을 누릅니다. 값이 0 근처에서 조금씩 변하면(잡음) 정상입니다.</li>
-                <li>전압 센서 검증: 1.5 V 건전지를 A0/A1에 직접 대고 이득을 ±2.048 V로 하면 약 1500 mV가 표시되어야 합니다 (멀티미터와 비교).</li>
+                <li>전압 센서 검증: 1.5 V 건전지의 <b>−극을 A0</b>, <b>+극을 A1</b>에 대고 재는 범위를 ±2.048 V로 하면 약 <b>−1500 mV</b>가 표시되어야 합니다 (멀티미터와 비교). A0 는 GND 에 이어져 있어, 거꾸로 대면 A1 이 GND 보다 낮아져 센서가 상할 수 있어요.</li>
                 <li>전류 센서 검증: 코일 대신 100 Ω 저항을 션트(10 Ω)와 직렬로 건전지(1.5 V)에 연결하면 1.5 ÷ 110 ≈ 13.6 mA가 표시되어야 합니다.</li>
                 <li>자석을 코일에 넣었다 빼 보며 부호가 반대로 나오는지(렌츠 법칙) 확인합니다.</li>
             </ol>
@@ -228,7 +228,7 @@
             <h3 data-subtab="측정" data-lesson-at="my-em-speed">④ 측정하기 (5. 데이터 단계에서)</h3>
             <ol>
                 <li>PC 크롬·엣지에서 <b>아두이노 연결 (USB)</b> 을 누르고 포트를 고릅니다. 센서가 없으면 <b>시뮬레이션</b>을 누릅니다.</li>
-                <li>코일 감은 수 N, 션트 저항 R, 전압 이득, 측정 시간을 실제 값에 맞게 넣습니다.</li>
+                <li>코일 감은 수 N, 션트 저항 R, 재는 범위, 측정 시간을 실제 값에 맞게 넣습니다.</li>
                 <li>자석을 코일에서 멀리 두고 <b>영점 보정</b>을 먼저 누릅니다.</li>
                 <li><b>측정 시작</b>을 누른 뒤, 자석을 코일 속으로 떨어뜨리거나 밀어 넣었다 뺍니다. 측정 시간이 지나면 자동으로 멈춥니다.</li>
                 <li>그래프를 확인하고 <b>이 측정 저장</b>으로 이름을 붙여 저장합니다. 필요하면 CSV 로 내려받습니다.</li>
@@ -262,7 +262,7 @@
             <div class="row em-set">
                 <label class="f">코일 감은 수 N (회)<input type="number" id="turns" value="200" min="1"></label>
                 <label class="f">션트 저항 R (Ω)<input type="number" id="shunt" value="10" min="0.01" step="0.01"></label>
-                <label class="f">전압 이득(PGA)
+                <label class="f">재는 범위(PGA)
                     <select id="pga">
                         <option value="5" selected>±256 mV</option>
                         <option value="4">±512 mV</option>
@@ -373,8 +373,8 @@
             <h3 data-subtab="점검 · 오차">점검 목록</h3>
             <ul class="check-list">
                 <li>측정 전에 자석을 멀리 두고 영점 보정을 했다.</li>
-                <li>N, R, 전압 이득이 실제 회로와 같게 입력되었다.</li>
-                <li>봉우리가 그래프 위·아래 끝에서 잘리지 않았다 (잘리면 전압 이득을 넓힌다).</li>
+                <li>N, R, 재는 범위가 실제 회로와 같게 입력되었다.</li>
+                <li>봉우리가 그래프 위·아래 끝에서 잘리지 않았다 (잘리면 재는 범위를 넓힌다).</li>
                 <li>들어갈 때와 나올 때 봉우리 부호가 반대로 나왔다.</li>
                 <li>속도·높이·N 을 바꾼 측정을 각각 저장해 6. 결과 표에서 비교했다.</li>
                 <li>∫ε dt 와 ΔΦ 의 단위(mV·s, µWb)를 확인했다.</li>
@@ -523,7 +523,7 @@
     }
 
     // ---------- 시뮬레이션: 고른 높이에서 자석 하나를 떨어뜨림 (2026-12-09 가상 수업: 태블릿 조도 높이를 바꿔 재게) ----------
-    // ● 측정 시작을 누르면 1초 뒤 '시뮬레이션 높이' 에서 떨어짐. 빠르기 v = √(2gh), 봉우리 폭 ∝ 1/v, 넓이(∫ε dt)는 높이와 상관없이 같음.
+    // ● 측정 시작을 누르면 1초 뒤 '시뮬레이션 높이' 에서 떨어짐. 빠르기 v = √(2gh), 봉우리 폭 ∝ 1/v, 넓이(∫ε dt)는 높이와 상관없이 같고 감은 수 N 에 비례.
     // 코일 저항 r 5 Ω · 닫힌 회로라 단자 전압 V = ε × R/(R + r), 센서 0점 어긋남 1.2 mV, 전압 이득(PGA) 범위 밖은 잘림.
     let demoDrops = [];
     function demoDrop(hCm) {
@@ -536,18 +536,18 @@
         $('demoHBox').hidden = false;
         demoDrops = [];
         const start = performance.now();
-        const rCoil = 5, AREA = 5;    // 기전력 넓이 5 mV·s (N = 200 이면 |ΔΦ| 25 µWb)
+        const rCoil = 5, AREA = 5;    // 기전력 넓이 5 mV·s (N = 200, |ΔΦ| 25 µWb). 감은 수에 비례 — |ΔΦ| 는 자석 · 코일 크기가 같으면 그대로
         const gauss = (x, s) => Math.exp(-(x * x) / (2 * s * s)), k = 1 / Math.sqrt(2 * Math.PI);
         let lastT = -1;
         demoTimer = setInterval(() => {
             const t = (performance.now() - start) / 1000;
-            const R = shuntOhm(), lim = PGA_MV[$('pga').value] || 256;
+            const R = shuntOhm(), area = AREA * turns() / 200, lim = PGA_MV[$('pga').value] || 256;
             while (lastT + 0.005 <= t) {           // 약 200 Hz (펌웨어와 비슷)
                 lastT += 0.005;
                 let eps = 0;
                 for (const d of demoDrops) {
                     const s1 = 0.012 / d.v1, s2 = 0.012 / d.v2;
-                    eps += AREA * k / s1 * gauss(lastT - d.t1, s1) - AREA * k / s2 * gauss(lastT - d.t2, s2);
+                    eps += area * k / s1 * gauss(lastT - d.t1, s1) - area * k / s2 * gauss(lastT - d.t2, s2);
                 }
                 const iClean = eps / (R + rCoil);      // mA
                 const clip = x => Math.max(-lim, Math.min(lim, x));
@@ -661,7 +661,7 @@
     }
     function checkHtml(r) {
         const w = [];
-        if (r.clip) w.push('⚠ 봉우리 꼭대기가 잘렸어요 — 5. 데이터의 <b>전압 이득</b>을 넓혀(예: ±256 mV → ±512 mV) 다시 재요. 잘린 측정은 넓이가 작게 나와요.');
+        if (r.clip) w.push('⚠ 봉우리 꼭대기가 잘렸어요 — 5. 데이터의 <b>재는 범위(PGA)</b>를 넓혀(예: ±256 mV → ±512 mV) 다시 재요. 잘린 측정은 넓이가 작게 나와요.');
         if (r.offset != null) w.push('⚖ 자석이 없을 때도 전압이 ' + (+r.offset).toFixed(2) + ' mV 예요 — 자석을 멀리 두고 <b>영점 보정</b>을 먼저 누른 뒤 다시 재요. 이 어긋남이 넓이에 계속 쌓여요.');
         return w.length ? '<div class="warn" style="grid-column:1/-1" id="emCheck">' + w.join('<br>') + '</div>' : '';
     }
@@ -929,7 +929,7 @@
         // 📝 보고서 쓰기 · AI 피드백 + 4. 과정의 변인 카드
         report: {
             vars: { vars: [{ key: 'speed', name: '자석을 움직이는 빠르기' }, { key: 'turns', name: '코일 감은 수' }, { key: 'magnet', name: '자석 (같은 자석·같은 극)' }, { key: 'path', name: '자석이 지나는 길 (코일 가운데)' }],
-                choose: ['speed', 'turns'], measure: '코일 전압 봉우리 크기', predictQ: '— {var}을(를) 늘리면 코일 전압 봉우리는?',
+                choose: ['speed', 'turns'], chooseNote: '코일 감은 수는 감은 수가 다른 코일이 두 개 있는 조만', measure: '코일 전압 봉우리 크기', predictQ: '— {var}을(를) 늘리면 코일 전압 봉우리는?',
                 predict: [{ key: 'up', label: '커진다' }, { key: 'down', label: '작아진다' }, { key: 'same', label: '거의 같다' }, { key: 'unknown', label: '잘 모르겠다' }] },
             contextFrom: '#results, #trials'
         }

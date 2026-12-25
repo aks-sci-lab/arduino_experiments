@@ -45,7 +45,7 @@
 .ls-vars { border-collapse: collapse; margin: 0.2em 0 0; width: 100%; }
 .ls-vars th, .ls-vars td { border: 1px solid var(--c-line); padding: 0.3em 0.55em; text-align: left; vertical-align: top; }
 .ls-vars th { width: 34%; white-space: nowrap; background: var(--c-bg, #f5f7fa); }
-.ls-vars small { font-weight: 400; color: var(--c-muted); }
+.ls-vars small { display: block; font-weight: 400; color: var(--c-muted); }
 .ls-foot { display: flex; align-items: flex-end; gap: 1em; margin-top: 0.4em; }
 .ls-dots { display: flex; gap: 0.3em; }
 .ls-dots i { width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--c-line); }

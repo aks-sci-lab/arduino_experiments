@@ -104,7 +104,7 @@
                     note: '스탠드가 낮으면 L 1.1 m 가 안 나옵니다. 책상 모서리·문틀에 막대를 걸쳐도 됩니다(L 0.5~1.1 m 를 쓸 수 있게).' }
             ],
             procedure: [
-                { kind: 'vars', min: 4, title: '⚖️ 한 가지만 바꾸기', mode: 'phone',
+                { kind: 'vars', min: 4, title: '⚖️ 한 가지만 바꾸기', mode: 'phone', key: 'vars-card',
                     vars: {
                         change: '줄 길이 L',
                         keep: ['진폭 (10° 아래로 늘 비슷하게)', '같은 폰 · 같은 케이스', '매다는 법 · L 재는 곳'],

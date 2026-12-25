@@ -88,6 +88,7 @@
     function init() {
         if (starting) return starting;
         if (typeof window === 'undefined') return Promise.resolve(null);
+        var board = /[?&]present=1\b/.test(location.search);   // 전자칠판 · 옆 학생 화면에는 띠를 붙이지 않음 (수집은 그대로)
         var CFG = window.PENDULUM_CONFIG || {}, LS = null;
         try { LS = window.localStorage; } catch (e) { LS = null; }
         if (/[?&]devcollect=on\b/.test(location.search)) { try { LS.removeItem(OFF_KEY); } catch (e) { /* 무시 */ } }
@@ -95,7 +96,7 @@
             var admin = false, L = window.LabStore;
             if (CFG.devCollect === true && L) { try { admin = await L.isTeacher(); } catch (e) { admin = false; } }
             inst = create({ store: LS, post: function (body) { return L.call('lab:', body); }, enabled: CFG.devCollect === true, admin: admin });
-            if (inst.available()) mountBar();
+            if (inst.available() && !board) mountBar();
             if (inst.active() && inst.pending()) inst.flush().then(renderBar);
             if (!init.timer) init.timer = setInterval(function () { if (inst.active() && inst.pending() && !document.hidden) inst.flush().then(renderBar); }, 60000);
             return inst;

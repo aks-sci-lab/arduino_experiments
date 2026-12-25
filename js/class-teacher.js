@@ -1095,7 +1095,12 @@
         }
     }
     $('btnPBoard').addEventListener('click', function () { setPanel(pres.panel === 'board' ? '' : 'board'); });
-    $('btnPGather').addEventListener('click', function () { setPanel(pres.panel === 'gather' ? '' : 'gather'); });
+    $('btnPGather').addEventListener('click', function () {
+        setPanel(pres.panel === 'gather' ? '' : 'gather');
+        // 조 수업: 단추를 한 번 누르면 바로 큰 화면 (예전에는 거의 빈 카드가 먼저 나와 한 번 더 눌러야 했음)
+        var b = $('btnGather'); if (pres.panel === 'gather' && watched() && watched().mode !== 'team' && b) b.click();
+    });
+    window.addEventListener('ct-gather-close', function () { if (pres.panel === 'gather') setPanel(''); });
     // 진행 자료가 새로 오면: 띄운 결과판·모아 보기·응답 장 다시 그리기
     function presentLive() {
         if (state.sub !== 'present' || !pres.space) return;
@@ -1279,7 +1284,7 @@
         // 설명을 닫을 때도 마지막 단계·장 번호는 남김 → 발표 보기를 다시 열면 그 자리에서 (5b 하 5, 정리 첫 장으로 되돌아가지 않게)
         var last = lesson.list && lesson.list[lesson.i];
         var L = { on: !!lesson.on, stage: lesson.gate || '', i: lesson.i || 0, key: s && s.key ? s.key : (!lesson.on && last && last.key ? last.key : ''), reveal: !!(lesson.on && (lesson.rev || visit.box)),
-            mode: s && s.mode === 'phone' && !(lesson.rev && s.reveal) ? 'phone' : 'look' };
+            mode: s && s.mode === 'phone' && (s.stay || !(lesson.rev && s.reveal)) ? 'phone' : 'look' };
         // 📱 선생님이 만든 응답 물음 (③): 물음 글·고를 답을 함께 (정답은 빼고) → 학생 화면(js/class-share.js)이 답 칸을 띄움
         var q = LSx.respQ ? LSx.respQ(s) : null; if (q) L.q = q;
         var open = s && s.key && lesson.rev ? revealKeys(s) : [];
@@ -1309,7 +1314,7 @@
         // 설명을 닫을 때도 마지막 단계·장 번호는 남김 → 발표 보기를 다시 열면 그 자리에서 (5b 하 5, 정리 첫 장으로 되돌아가지 않게)
         var last = lesson.list && lesson.list[lesson.i];
         var L = { on: !!lesson.on, stage: lesson.gate || '', i: lesson.i || 0, key: s && s.key ? s.key : (!lesson.on && last && last.key ? last.key : ''), reveal: !!(lesson.on && (lesson.rev || visit.box)),
-            mode: s && s.mode === 'phone' && !(lesson.rev && s.reveal) ? 'phone' : 'look' };
+            mode: s && s.mode === 'phone' && (s.stay || !(lesson.rev && s.reveal)) ? 'phone' : 'look' };
         // 📱 응답 물음도 함께 → 옆 학생 화면에 학생과 같은 답 칸 (2026-12-23 선생님 '여전히 안맞아')
         var q = LSx && LSx.respQ ? LSx.respQ(s) : null; if (q) L.q = q;
         var open = (pres.open || []).slice();

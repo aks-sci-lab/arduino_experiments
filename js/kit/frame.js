@@ -31,7 +31,7 @@
 //   - kind: must = 꼭 있는 블록(옮길 수는 있어도 숨길 수 없음) · optional = 숨길 수 있는 블록 · extra = 골라 넣는 블록
 //   - side: 넓은 가로 화면의 두 칸 가운데 설 자리. main 왼쪽 · side 오른쪽 · wide 두 칸 위나 아래에 길게. 블록 하나만 data-side 로 바꿀 수 있음
 //   - 숨길 수 있는 종류의 블록이라도 그 블록에 data-must 를 붙이면 숨길 수 없음 (안전 수칙 등)
-//   - 단계(section)에 data-split="main-wide side-first": 두 칸에서 왼쪽을 더 넓게(main-wide) · 같은 폭(even) · 좁은 화면에서는 오른쪽 칸 블록이 먼저(side-first)
+//   - 단계(section)에 data-split="main-wide side-first": 두 칸에서 왼쪽을 더 넓게(main-wide) · 같은 폭(even) · 좁은 화면에서는 오른쪽 칸 블록이 먼저(side-first) · 넓은 화면에서도 그 칸을 왼쪽에(side-left)
 //   - 단계(section)에 data-join: 넓은 가로 화면에서는 앞 단계와 한 화면에(왼쪽 앞 단계 · 오른쪽 이 단계). 내용이 짧은 이웃 단계를 탭으로 나누지 않으려고
 //       (2026-12-22 사용자 '탭으로 나누는 건 공간이 부족할 때만'). 좁은 · 세로 화면은 그대로 한 단계씩. 단계 탭 일곱 개와 수업의 단계 열기는 그대로:
 //       짝 단계가 아직 잠겨 있으면 그 칸은 비워 두고 한 줄로 알림. 블록에 data-join-side="left | right" 를 적으면 합친 화면에서 그 칸으로 옮김.
@@ -69,7 +69,7 @@
         return out.length ? out : STEPS;
     }
     var KINDS = ['must', 'optional', 'extra'], SIDES = ['main', 'side', 'wide'];
-    var SPLITS = ['main-wide', 'even'];   // 단계의 data-split 에 적을 수 있는 두 칸 모양 (+ side-first)
+    var SPLITS = ['main-wide', 'even', 'side-left'];   // 단계의 data-split 에 적을 수 있는 두 칸 모양 (+ side-first)
     var JOIN_WIDE = '(min-width: 1000px) and (min-aspect-ratio: 1/1)';   // 이웃 단계를 합치는 넓은 가로 화면 — 두 칸 배치(css/lab-base.css 의 .lab-split)와 같은 기준
     var KEY_RE = /^[a-z][a-z0-9-]{0,39}$/;
 

@@ -71,7 +71,8 @@
         var plist = [];
         rows.forEach(function (g) {
             if (!g.predict) return;
-            var label = (g.change ? g.change + ' ↑ → ' : '') + g.predict, p = plist.filter(function (x) { return x.label === label; })[0];
+            // 예상의 앞부분은 그 조가 실제로 바꾼 값 (늘 '↑' 라고 쓰지 않음 — 줄인 조도 있음)
+            var label = (g.change ? g.change + (g.plan ? ' ' + g.plan : '') + ' → ' : '') + g.predict, p = plist.filter(function (x) { return x.label === label; })[0];
             if (!p) plist.push(p = { label: label, predict: g.predict, jos: [] });
             p.jos.push(g.jo);
         });
@@ -120,7 +121,7 @@
             if (!G.keys.length) return '<p class="ctg-empty">아직 보낸 측정 요약이 없어요.</p>';
             var k = G.keys.indexOf(key) >= 0 ? key : G.keys[0];
             var n = G.rows.filter(function (g) { return g.nums[k] != null; }).length;
-            return '<div class="ctg-keys" role="group" aria-label="볼 숫자">' + G.keys.map(function (x) { return '<button type="button" data-key="' + esc(x) + '" aria-pressed="' + (x === k) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+            return '<div class="ctg-keys" role="group" aria-label="볼 숫자">' + G.keys.map(function (x) { return '<button type="button" data-key="' + esc(x) + '" aria-pressed="' + (x === k) + '">' + esc(x) + '</button>'; }).join('') + '</div><p class="ctg-wait">조마다 마지막으로 보낸 회차의 값이에요. 가운데 점선은 조 평균이에요.</p>' +
                 dotSvg(G.rows, k) + waitLine(G.total - n, '보내는 중이에요');
         }
         // 🔮 예상: 같은 예상끼리 묶음, 결과 방향을 고른 조는 ✅/🤔
@@ -129,7 +130,7 @@
         return '<div class="ctg-groups">' + G.predicts.map(function (p) {
             return '<section class="ctg-pred"><h3>🔮 ' + esc(p.label) + ' <span class="ctg-n">· ' + p.jos.length + '개 조</span></h3><ul>' + p.jos.map(function (jo) {
                 var g = byJo[jo];
-                return '<li><b>' + esc(jo) + '조</b>' + (g.plan ? ' <span class="ctg-tag">' + esc(g.plan) + '</span>' : '') + (g.match === 'same' ? ' <span class="ctg-ok" title="결과도 같은 방향">✅ 결과 ' + esc(g.observed) + '</span>' : g.match === 'diff' ? ' <span class="ctg-diff" title="결과가 예상과 다름">🤔 결과 ' + esc(g.observed) + '</span>' : '') +
+                return '<li><b>' + esc(jo) + '조</b>' + (g.plan && p.jos.length > 1 && p.label.indexOf(g.plan) < 0 ? ' <span class="ctg-tag">' + esc(g.plan) + '</span>' : '') + (g.match === 'same' ? ' <span class="ctg-ok" title="결과도 같은 방향">✅ 결과 ' + esc(g.observed) + '</span>' : g.match === 'diff' ? ' <span class="ctg-diff" title="결과가 예상과 다름">🤔 결과 ' + esc(g.observed) + '</span>' : '') +
                     (g.reason ? '<br><span class="ctg-why">까닭: ' + esc(g.reason) + '</span>' : '') + '</li>';
             }).join('') + '</ul></section>';
         }).join('') + '</div>' + waitLine(G.missing.predict.length, '고르는 중이에요');
@@ -169,9 +170,10 @@
             render();
         }
         $('btnGather').addEventListener('click', function () { big.hidden = false; render(); load(); $('btnGatherClose').focus(); });
-        $('btnGatherClose').addEventListener('click', function () { big.hidden = true; });
+        function close() { big.hidden = true; window.dispatchEvent(new CustomEvent('ct-gather-close')); }   // 발표 보기에서 연 것이면 js/class-teacher.js 가 설명 장으로 되돌림
+        $('btnGatherClose').addEventListener('click', close);
         $('btnGatherReload').addEventListener('click', load);
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !big.hidden) big.hidden = true; });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !big.hidden) close(); });
         big.addEventListener('click', function (e) {
             var t = e.target.closest('.ctg-tabs button[data-tab]'); if (t) { st.tab = t.dataset.tab; render(); return; }
             var k = e.target.closest('.ctg-keys button[data-key]'); if (k) { st.key = k.dataset.key; render(); }

@@ -906,11 +906,11 @@
         html += '<h2>팀 이름을 정해요</h2>' + '<p class="ev-kid">' + KID_TXT + '</p>' +
             '<p>가족이 함께 정한 <b>별명</b>이나 <b>가족 이름</b>으로 해요. <span class="ev-small">(실명·학번은 쓰지 않아요)</span></p>' +
             '<label class="ev-field">팀 이름 (12글자까지)<input type="text" id="ev-name" maxlength="12" autocomplete="off" placeholder="예: 별빛 가족" value="' + esc(st.team ? st.team.name : TEAM_HINT) + '"></label>' +
-            (CLASS ? '<p class="ev-small ev-media-note">📷 도전 장면은 얼굴을 캐릭터로 가리고, 팀이 확인한 뒤에만 선생님께 보내요. 수업이 끝나면 지워져요.</p>' +
-                '<p class="ev-small">💡 크롬·사파리 <b>일반 탭</b>으로 열어야 팀 자리와 기록이 유지돼요 (카카오톡·QR 앱 안 창이나 사생활 보호 모드는 닫으면 기록이 지워질 수 있어요).</p>' : '') +
             '<div class="ev-chips">' + ['별빛 가족', '로켓 탐험대', '무지개 팀', '번개 가족'].map(function (n) { return '<button type="button" class="ev-chip" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
             '<p id="ev-enter-msg" class="ev-msg" role="status" aria-live="polite">' + (st.team && st.team.problem ? '⚠ ' + esc(st.team.problem) : share && share.classFailed() && !isNetErr(share.classFailed()) ? '⚠ ' + esc(share.classFailed().error) : waiting ? '⏳ 선생님 수업에 연결하는 중…' : !CLASS ? 'ℹ️ 선생님 QR 로 들어오지 않았어요. 결과는 이 폰에만 저장돼요.' : '') + '</p>' +
-            '<div class="ev-nav"><button type="button" class="ev-next good" id="ev-start">시작하기 →</button></div>' + pastBox();
+            '<div class="ev-nav"><button type="button" class="ev-next good" id="ev-start">시작하기 →</button></div>' +
+            (CLASS ? '<p class="ev-small ev-media-note">📷 도전 장면은 얼굴을 캐릭터로 가리고, 팀이 확인한 뒤에만 선생님께 보내요. 수업이 끝나면 지워져요.</p>' +
+                '<p class="ev-small">💡 크롬·사파리 <b>일반 탭</b>으로 열어야 팀 자리와 기록이 유지돼요 (카카오톡·QR 앱 안 창이나 사생활 보호 모드는 닫으면 기록이 지워질 수 있어요).</p>' : '') + pastBox();
         return { html: html, mount: function () {
             var inp = $('#ev-name'), msg = $('#ev-enter-msg');
             app.querySelectorAll('[data-name]').forEach(function (b) { b.addEventListener('click', function () { inp.value = b.dataset.name; inp.focus(); }); });
@@ -1017,6 +1017,7 @@
         var picked = function (c) { return PRESENT ? '' : changingNow(c.key) ? '' : st.think.first[c.key]; };
         // 선생님이 띄운 장(힘·기체 발생·압력 따로 장, 2026-12-11)을 따라갈 때는 그 장의 물음 하나만 (발표용 옆 화면도)
         var want = following() ? conceptOf(lessonNow().key || '') : null;
+        var late = want && lessonNow().reveal && !PRESENT && !picked(want);   // 풀이가 열린 뒤에는 '처음 생각'을 고를 수 없음 (답을 보고 고른 것은 처음 생각이 아님)
         var view = want ? (picked(want) ? null : want) : M.CONCEPTS.filter(function (c) { return !picked(c); })[0] || null;
         var steps = '<p class="ev-tsteps">' + M.CONCEPTS.map(function (c, i) {
             return '<span class="ev-tstep' + (picked(c) ? ' done' : '') + (view === c ? ' on' : '') + '">' + (i + 1) + ' ' + esc(c.word) + (picked(c) ? ' ✅' : '') + '</span>';
@@ -1027,7 +1028,7 @@
             var i = M.CONCEPTS.indexOf(view), prev = st.thinkShow && st.thinkShow !== view.key ? conceptOf(st.thinkShow) : null;
             html += (prev && picked(prev) ? thinkDef(prev, 'prev') : '') +
                 '<div class="ev-think1" data-c="' + view.key + '"><h2>' + esc(view.q) + '</h2>' + (changingNow(view.key) ? CHANGE_TXT : i === 0 ? '<p class="ev-small">정답이 아니어도 괜찮아요. 지금 생각을 골라요.</p>' : '') +
-                choiceList(view.opts, '') + '</div>' + nav('t1-intro', '다음 →', ' disabled');
+                (late ? '<p class="ev-small" role="status">📘 풀이가 이미 열렸어요. 앞 화면의 풀이를 함께 봐요.</p>' + choiceList(view.opts, '').replace(/<button /g, '<button disabled ') : choiceList(view.opts, '')) + '</div>' + nav('t1-intro', '다음 →', ' disabled');
         } else {   // 셋 다 고름: 내 처음 생각과 정의 (혼자 하는 화면 · 수업 없이)
             html += '<h2>내 처음 생각</h2>' + M.CONCEPTS.map(function (c) {
                 return '<div class="ev-think1 sum" data-c="' + c.key + '"><p><b>' + esc(c.word) + '</b> · ' + esc(M.optText(c.opts, st.think.first[c.key])) + '</p>' + thinkDef(c, 'in') + '</div>';
@@ -1036,7 +1037,7 @@
         return { html: html, mount: function (el) {
             var box = view && el.querySelector('.ev-think1[data-c="' + view.key + '"] .ev-choices');
             if (box) box.addEventListener('click', function (e) {
-                var b = e.target.closest('[data-k]'); if (!b || (st.think.first[view.key] && !changingNow(view.key))) return;   // 처음 생각은 한 번만
+                var b = e.target.closest('[data-k]'); if (!b || (following() && lessonNow().reveal && !st.think.first[view.key]) || (st.think.first[view.key] && !changingNow(view.key))) return;   // 처음 생각은 한 번만
                 st.changing = null; st.think.first[view.key] = b.dataset.k; st.thinkShow = view.key;
                 logAnswer(view.word, M.optText(view.opts, b.dataset.k)); changed();
                 if (following() && followApply()) return;   // 그 장의 물음 하나 → ✅ 보냈어요

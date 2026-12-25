@@ -4,6 +4,7 @@
      · ask(물음)를 먼저 보이고, 다음 키를 눌러야 reveal(풀이)이 열림 (답이 먼저 보이지 않게)
      · note(선생님 말할 거리)는 '🔧 선생님용' 접기
      · kind 'vars' 는 vars: { change, keep: [], measure, predict } 를 표로
+     · stay: true(선택): 풀이를 연 뒤에도 학생 화면을 켜 둠 — 풀이가 '학생 화면의 칸에 쓰기 · 표 보기'로 이어지는 ✍️ 장에만 (없으면 풀이를 여는 순간 학생 화면은 '👀 앞을 봐요')
      · words(선택): 그 장의 머리말 · 안내 글을 바꿈 { kind: 머리말, wait: 풀이 전 안내, resp: 응답 안내, note: '🔧 선생님용' 자리 } — 교사 연수처럼 듣는 사람이 학생이 아닐 때. 없으면 아래 기본 글
      · flowArrow: false(선택): flow 칸 사이에 ➜ 를 넣지 않음 (순서가 아니라 나란한 묶음일 때)
      · grow(선택, 1 보다 크고 2 까지인 수): 글 · 그림이 화면보다 작으면 넘치지 않는 데까지 이 배수 안에서 키워 화면을 채움 (fit).
@@ -44,9 +45,19 @@
         if (flow === 'hd') {
             var out = [];
             PANELS.forEach(function (p) { if (HD_OF[p] === gateKey && st[p]) out = out.concat(st[p]); });
-            return out;
+            return out.map(hdSlide);
         }
         return [];
+    }
+    // 가설연역 수업에서 띄울 장: 글 속의 '5. 데이터' 같은 7단계 번호를 그 방법의 단계 이름으로 (js/lab-ui.js flowText). 저장된 장은 그대로 두고 베낀 것만 바꿈
+    function hdSlide(s) {
+        var F = root && root.LabUI && root.LabUI.flowText;
+        if (!F || !s) return s;
+        var o = {}; Object.keys(s).forEach(function (k) { o[k] = s[k]; });
+        ['title', 'body', 'ask', 'reveal', 'note'].forEach(function (f) { if (typeof o[f] === 'string') o[f] = F(o[f]); });
+        if (o.vars) { var v = {}; Object.keys(o.vars).forEach(function (k) { v[k] = Array.isArray(o.vars[k]) ? o.vars[k].map(F) : F(o.vars[k]); }); o.vars = v; }
+        if (o.resp && Array.isArray(o.resp.choices)) { var r = {}; Object.keys(o.resp).forEach(function (k) { r[k] = o.resp[k]; }); r.choices = o.resp.choices.map(F); o.resp = r; }
+        return o;
     }
     // 7단계 패널 키 → 교사가 여는 단계 키 (가설연역이면 묶인 단계)
     function gateOf(panel, flow) { return flow === 'hd' && HD_OF[panel] ? HD_OF[panel] : panel; }
@@ -76,9 +87,9 @@
         if (!v) return '';
         var row = function (ic, k, val) { return '<tr><th scope="row">' + ic + ' ' + k + '</th><td>' + val + '</td></tr>'; };
         return '<table class="ls-vars"><tbody>' +
-            (v.change ? row('🔧', '바꿀 것 <small>(하나만)</small>', v.change) : '') +
-            (v.keep && v.keep.length ? row('🔒', '같게 둘 것', v.keep.join(' · ')) : '') +
-            (v.measure ? row('📏', '잴 것', v.measure) : '') +
+            (v.change ? row('🔧', '바꿀 것 <small>(조작 변인 · 하나만)</small>', v.change) : '') +
+            (v.keep && v.keep.length ? row('🔒', '같게 둘 것 <small>(통제 변인)</small>', v.keep.join(' · ')) : '') +
+            (v.measure ? row('📏', '잴 것 <small>(종속 변인)</small>', v.measure) : '') +
             '</tbody></table>' +
             (v.predict ? '<p class="ls-ask">🔮 ' + v.predict + '</p>' : '');
     }
@@ -163,11 +174,11 @@
         if (box.style.removeProperty) box.style.removeProperty('--ls-title-k');
         set(1);
         if (!el) return 1;
-        var cap = Number(el.getAttribute('data-grow')), grow = growOk(cap), main = grow ? el.querySelector('.ls-main') : null;
-        // 키우는 장은 본문 칸(.ls-main)과 가로까지 봄 — 장 전체로만 보면 본문이 아래 줄(점 · 선생님용)에 겹쳐도 모름. 그 밖의 장은 예전 그대로
+        var cap = Number(el.getAttribute('data-grow')), grow = growOk(cap), main = el.querySelector('.ls-main');
+        // 모든 장: 본문 칸(.ls-main)이 넘치는지 봄 — 장 전체로만 보면 풀이가 아래 줄(점 · 선생님용)에 겹쳐도 모름 (2026-12-25). 키우는 장은 가로까지
         var over = function () {
-            return el.scrollHeight > el.clientHeight + 1 || (grow && (el.scrollWidth > el.clientWidth + 1 ||
-                (!!main && (main.scrollHeight > main.clientHeight + 1 || main.scrollWidth > main.clientWidth + 1))));
+            return el.scrollHeight > el.clientHeight + 1 || (!!main && main.scrollHeight > main.clientHeight + 1) ||
+                (grow && (el.scrollWidth > el.clientWidth + 1 || (!!main && main.scrollWidth > main.clientWidth + 1)));
         };
         for (k = 0; k < 14 && over(); k++) { s = Math.round(s * 0.92 * 1000) / 1000; set(s); }
         if (grow && s === 1) {
@@ -235,6 +246,8 @@
                                 if (s && s.revealImg && !s.reveal) bad.push(at + ': revealImg 는 reveal 과 함께');
                 // mode: 이 장을 띄울 때 학생 화면 ('look' 👀 앞 화면을 봐요 — 화면을 비움 · 'phone' ✍️ 내 화면에서 해요 — 자기 화면을 써야 하는 장은 꼭 이것)
                 if (s && s.mode != null && s.mode !== 'look' && s.mode !== 'phone') bad.push(at + ": mode 는 'look' 또는 'phone'");
+                // stay: 풀이를 연 뒤에도 학생 화면을 비우지 않음 (풀이가 '학생 화면에 쓰기 · 보기'로 이어지는 ✍️ 장)
+                if (s && s.stay != null && !(s.stay === true && s.mode === 'phone' && s.reveal)) bad.push(at + ": stay 는 true, mode 'phone' 이고 풀이가 있는 장에만");
                 // words: 그 장만의 머리말 · 안내 글 (글만, 60자까지) · flowArrow: 참 · 거짓
                 if (s && s.words != null && !(typeof s.words === 'object' && !Array.isArray(s.words) && Object.keys(s.words).every(function (k) { return /^(kind|wait|resp|note)$/.test(k) && wordOk(s.words[k]); }))) bad.push(at + ': words 는 { kind · wait · resp · note: 글(60자까지, 태그 없이) }');
                 if (s && s.flowArrow != null && typeof s.flowArrow !== 'boolean') bad.push(at + ': flowArrow 는 true · false');
