@@ -66,6 +66,14 @@
 
     // 학생이 쓴 생각(정규화 질문 답, 결론)
     const notes = { normAnswer: '', normOpen: false, claim: '', evidence: '', reasoning: '' };
+    // 결론은 📝 보고서 한 곳에만 씀 (2026-12-28 선생님 '합치기'). 예전 '결론 쓰기' 칸(주장 · 증거 · 추론)의 글은 보고서에 한 번 옮김 — 원래 글은 이 기기에 그대로 남음
+    const oldConclusion = () => [['conclusion', '주장', notes.claim], ['conclusion', '증거', notes.evidence], ['conclusion', '추론과 한계', notes.reasoning]].filter(x => String(x[2] || '').trim());
+    const conclusionText = () => (lab && lab.report && lab.report.conclusion ? lab.report.conclusion() : '');
+    function moveOldConclusion() {
+        const old = oldConclusion();
+        if (!old.length || notes.moved || !lab.report || !lab.report.adopt(old)) return;
+        notes.moved = true; saveNotes();
+    }
     function saveNotes() { try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) { /* 무시 */ } }
     try { Object.assign(notes, JSON.parse(localStorage.getItem(NOTES_KEY) || '{}')); } catch (e) { /* 무시 */ }
 
@@ -870,7 +878,7 @@
                 ', 정규화 잔차 RMS ' + (an.rms != null ? an.rms.toFixed(4) : '–') + ', 정규화 전 R² ' + (an.raw ? an.raw.r2.toFixed(4) : '–') + ', 정규화 후 R² ' + (an.r2 != null ? an.r2.toFixed(4) : '–'));
         });
         lines.push('', '■ 정규화에 대한 내 생각', notes.normAnswer || '');
-        lines.push('', '■ 결론', '주장: ' + notes.claim, '증거: ' + notes.evidence, '추론과 한계: ' + notes.reasoning);
+        lines.push('', '■ 결론', conclusionText() || oldConclusion().map(x => x[1] + ': ' + x[2]).join('\n'));
         return lines.join('\n');
     }
 
@@ -1000,10 +1008,6 @@
         if (!notes.normAnswer.trim()) { $('norm-gate-msg').textContent = '한 줄이라도 적기. 잘 모르겠으면 "모르겠음" 라고 적어도 열림.'; return; }
         notes.normOpen = true; saveNotes(); renderAnalysis();
     };
-    [['cer-claim', 'claim'], ['cer-evidence', 'evidence'], ['cer-reasoning', 'reasoning']].forEach(([id, key]) => {
-        $(id).value = notes[key] || '';
-        $(id).oninput = e => { notes[key] = e.target.value; saveNotes(); };
-    });
     // 블루투스 키보드·리모컨의 Enter/Space 로도 기록한다 (5. 데이터 단계에서만). 각도 칸에서는 Enter 로 기록한다.
     // 버튼·링크·다른 입력칸에 포커스가 있으면 그 요소의 원래 동작(삭제, 결측 등)을 그대로 둔다.
     document.addEventListener('keydown', e => {
@@ -1092,9 +1096,13 @@
             }
         } : null,
         // 📝 보고서 쓰기 · AI 피드백(7. 결론의 보고서 블록) + 단계 안 쓰기 칸(우리 생각 · 가설 · 탐구 설계 · 가설 판정은 물음 칸 블록에)
-        report: { contextFrom: '#crit-summary, #model-table-wrap, #norm-results' }
+        report: {
+            contextFrom: '#crit-summary, #model-table-wrap, #norm-results',
+            asks: { conclusion: ['주장 — 편광판 각도와 밝기는 어떤 관계인가?', '증거 — 어떤 그래프와 값이 그 주장을 뒷받침하나?', '추론과 한계 — 왜 그 증거가 주장을 지지하나? 예측과 달랐던 점, 오차의 원인, 결측 처리한 값은?'] }
+        }
     });
     share = lab.share || null;
+    moveOldConclusion();
     // 6. 결과의 작은 탭(점검 · 모델 비교 · 정규화): 숨겨져 있던 탭의 그래프는 폭이 0 이라, 탭을 열 때 다시 그린다
     document.addEventListener('click', e => {
         const b = e.target.closest && e.target.closest('.step-panel[data-step="result"] nav.subtabs button, .step-panel[data-step="result"] .subtab-next button');

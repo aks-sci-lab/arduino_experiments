@@ -478,6 +478,10 @@
         if (!opts.sections && document.querySelector('.step-panel[data-step="purpose"]')) defSecs.unshift(THINK_SECTION);
         var repSecs = (opts.vars ? withVars(opts.sections || defSecs, opts.vars, false) : (opts.sections || defSecs)).map(sectionInfo).filter(Boolean);
         var hdSecs = (opts.vars ? withVars(opts.hdSections || HD_SECTIONS, opts.vars, true) : (opts.hdSections || HD_SECTIONS)).map(sectionInfo).filter(Boolean);
+        // opts.asks: { conclusion: [물음…], … } — 기본 항목은 그대로 두고 '💭 생각해 볼 물음'만 더함. 7단계의 '결론' 물음은 가설연역의 '가설 판정'에도 (따로 주면 그것)
+        if (opts.asks) [repSecs, hdSecs].forEach(function (list) {
+            list.forEach(function (s) { var a = opts.asks[s.key] || (s.key === 'verdict' ? opts.asks.conclusion : null); if (a) s.asks = (s.asks || []).concat(a); });
+        });
         var all = repSecs.slice();
         hdSecs.forEach(function (s) { if (!all.some(function (x) { return x.key === s.key; })) all.push(s); });
         var flow = 'report', secs = repSecs;
@@ -1160,7 +1164,18 @@
             // 변인 카드: 지금 고른 것 { change, changeName, predict, predictLabel, reason, keep, extra } · 예상 ↔ 결과 다시 그리기
             vars: vars, renderCompare: renderCompare, renderAsks: renderAsks, varsReady: function () { return varsReady(vars()); }, gate: function () { return !!gateNow(); },
             // 글을 밖에서 넣기(예전 칸에서 옮기기 등). 이미 낸 보고서는 고치지 않음
-            setSection: function (key, text) { if (st.submitted) return false; setText(key, String(text == null ? '' : text)); return true; } };
+            setSection: function (key, text) { if (st.submitted) return false; setText(key, String(text == null ? '' : text)); return true; },
+            // 결론 글: 지금 진행 방법의 항목(7단계 '결론' · 가설연역 '가설 판정')에 쓴 것
+            conclusion: function () { return String(st.sections[flow === 'hd' ? 'verdict' : 'conclusion'] || ''); },
+            // 페이지에 따로 있던 쓰기 칸의 글을 보고서 항목 뒤에 이어 붙임: [[항목 키, 이름표, 글], …]. 이미 들어 있는 글은 건너뜀. 낸 보고서면 옮기지 않고 false
+            adopt: function (items) {
+                if (st.submitted) return false;
+                items.forEach(function (it) {
+                    var key = it[0] === 'conclusion' && flow === 'hd' ? 'verdict' : it[0], text = String(it[2] || '').trim(), cur = String(st.sections[key] || '').trim();
+                    if (text && cur.indexOf(text) < 0) setText(key, (cur ? cur + '\n\n' : '') + (it[1] ? '(' + it[1] + ') ' : '') + text);
+                });
+                return true;
+            } };
         window.ReportAI.current = api;
         return api;
     }
