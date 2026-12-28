@@ -37,6 +37,8 @@
     }
 
     // ---------- 저장 ----------
+    // 넣은 값이 맞지 않을 때 (아래에 잠깐 보이는 알림 — 넣던 칸을 가리지 않음)
+    function warnBox(text) { LabKit.notice(text, { kind: 'warn' }); }
     // 사생활 보호 모드 등으로 저장할 수 없으면 알림을 띄운다 (측정은 계속 할 수 있음)
     // 🎬 발표용(?present=1: 전자칠판의 교사 화면 · 그 옆 학생 화면 · 연수 화면 안 틀)은 단계를 그 화면이 정함 → 이 브라우저의 기록을 읽기만 함.
     //   쓰면 같은 브라우저의 다른 창이 그 '하던 단계'까지 따라감 (2026-12-28: 옆 학생 화면이 6. 결과로 가며 전자칠판의 교사 화면도 6. 결과가 되던 것)
@@ -93,7 +95,7 @@
         const iv = view(led).iv;
         if (!iv.length) return '아직 안 잼';
         const imax = Math.max.apply(null, iv.map(p => p.i));
-        if (imax < 0.1) return '⚠ 전류가 아주 작음 — V_R 단위(mV · V)를 확인하기';
+        if (imax < 0.1) return '⚠ 전류가 아주 작음 — 저항 전압 단위(mV · V)를 확인하기';
         if (state.curMode === 'extrapolate') return state.iMin + ' mA 넘는 점이 ' + iv.filter(p => p.i >= state.iMin).length + '개 — 전압을 더 올려 재기';
         return '전류가 ' + state.iRef + ' mA 까지 안 올라감 — 전압을 더 올려 재기';
     };
@@ -186,7 +188,7 @@
     function renderLeds() {
         $('led-body').innerHTML = state.leds.map(l =>
             '<tr data-id="' + esc(l.id) + '">' +
-            '<td><input type="checkbox" data-k="on"' + (l.on ? ' checked' : '') + '></td>' +
+            '<td><label class="led-on"><input type="checkbox" data-k="on" aria-label="사용"' + (l.on ? ' checked' : '') + '></label></td>' +
             '<td><span class="dot" style="background:' + color(l) + '"></span><input type="text" data-k="name" value="' + esc(l.name) + '"></td>' +
             '<td><input type="number" data-k="lambda" min="200" max="1100" step="1" inputmode="numeric" value="' + l.lambda + '"></td>' +
             '<td><button class="secondary" data-del="1" title="이 LED 와 측정값 삭제">삭제</button></td></tr>').join('');
@@ -213,12 +215,14 @@
         }
         save(); renderAll();
     });
-    $('led-body').addEventListener('click', e => {
+    $('led-body').addEventListener('click', async e => {
         if (!e.target.dataset.del) return;
         const tr = e.target.closest('tr');
         const led = state.leds.find(l => l.id === tr.dataset.id); if (!led) return;
         const n = led.iv.length + led.glow.length + PCL.extCount(led);
-        if (n && !confirm(led.name + ' LED 의 측정값 ' + n + '개도 함께 지워짐. 삭제할까?')) return;
+        if (n && !await LabKit.confirm(led.name + ' LED 를 삭제할까?', { text: '측정값 ' + n + '개도 함께 지워짐.', ok: '삭제', danger: true })) return;
+        // 이미 보낸 LED 면 이름을 기억해 두었다가 선생님 · 조원 화면의 그 줄도 비움
+        if (((state.share || {}).sent || []).includes(PCL.rowId(state.share.device, led.id))) state.gone = (state.gone || []).concat({ id: led.id, key: led.key, name: led.name, lambda: led.lambda });
         state.leds = state.leds.filter(l => l !== led);
         save(); renderAll();
     });
@@ -324,7 +328,7 @@
         if (state.iMode !== 'resistor') { out.textContent = ''; return; }
         const r = rUsed(), vr = vrInput();
         if (!r) out.innerHTML = '⚠️ 고정 저항 값을 넣기. 회로 탭에서 고정 저항을 "없음"으로 골랐다면 저항을 넣거나 "전류계로 직접"을 고르기.';
-        else if (vr == null) out.textContent = 'I = V_R ÷ ' + r + ' Ω 로 계산함.';
+        else if (vr == null) out.innerHTML = 'I = V<sub>R</sub> ÷ ' + r + ' Ω 로 계산함.';
         else out.innerHTML = '→ 전류 I = ' + vr.toFixed(4) + ' V ÷ ' + r + ' Ω = <b>' + (vr / r * 1000).toFixed(4) + ' mA</b>';
     }
 
@@ -334,13 +338,13 @@
         let i, rec;
         if (state.iMode === 'resistor') {
             const r = rUsed(), vr = vrInput();
-            if (!r) { alert('고정 저항 값(Ω)을 넣기.'); return; }
-            if (v == null || vr == null || v < 0 || vr < 0) { alert('LED 전압과 저항 전압을 모두 0 이상의 숫자로 넣기.'); return; }
+            if (!r) { warnBox('고정 저항 값(Ω)을 넣기'); return; }
+            if (v == null || vr == null || v < 0 || vr < 0) { warnBox('LED 전압과 저항 전압을 모두 0 이상의 숫자로 넣기'); return; }
             i = vr / r * 1000;
             rec = { v, i, vr, r };
         } else {
             i = num($('in-i').value);
-            if (v == null || i == null || v < 0 || i < 0) { alert('전압(V)과 전류(mA)를 모두 0 이상의 숫자로 넣기.'); return; }
+            if (v == null || i == null || v < 0 || i < 0) { warnBox('전압(V)과 전류(mA)를 모두 0 이상의 숫자로 넣기'); return; }
             rec = { v, i };
         }
         led.iv.push(rec);
@@ -356,7 +360,7 @@
     function addGlow() {
         const led = current(); if (!led) return;
         const v = num($('in-gv').value);
-        if (v == null || v <= 0) { alert('빛이 보인 전압(V)을 숫자로 넣기.'); return; }
+        if (v == null || v <= 0) { warnBox('빛이 보인 전압(V)을 숫자로 넣기'); return; }
         led.glow.push(v);
         $('in-gv').value = '';
         saveDraft();
@@ -414,7 +418,7 @@
             $('btn-add-sensor').textContent = '✅ 이 점 기록 (1초 평균)';
             renderSensorButtons();
             const r = P.averageSensor(samples);
-            if (r.error) { alert(r.error); return; }
+            if (r.error) { warnBox(r.error); return; }
             const target = state.leds.find(l => l.id === led.id);
             if (!target) return;
             target.iv.push({ v: Math.round(r.v * 10000) / 10000, i: Math.round(r.i * 10000) / 10000, src: 'sensor', n: r.n });
@@ -463,10 +467,10 @@
         else return;
         save(); renderAll();
     });
-    $('btn-clear-led').addEventListener('click', () => {
+    $('btn-clear-led').addEventListener('click', async () => {
         const led = current(); if (!led) return;
         const glow = state.method === 'glow';
-        if (!confirm(led.name + ' LED 의 ' + (glow ? '빛 기준' : '전류 기준(I–V)') + ' 기록을 지울까?' + (PCL.extCount(led) ? ' (다른 노트북에서 불러온 값도 지움. 자동 불러오기가 켜져 있으면 다시 들어옴)' : ''))) return;
+        if (!await LabKit.confirm(led.name + ' LED 의 ' + (glow ? '빛 기준' : '전류 기준(I–V)') + ' 기록을 지울까?', { text: PCL.extCount(led) ? '다른 노트북에서 불러온 값도 지움. 자동 불러오기가 켜져 있으면 다시 들어옴.' : '', ok: '지우기', danger: true })) return;
         if (glow) led.glow = []; else led.iv = [];
         Object.keys(led.ext || {}).forEach(k => {
             led.ext[k][glow ? 'glow' : 'iv'] = [];
@@ -502,7 +506,7 @@
             '<td>' + led.lambda + '</td><td>' + (P.freqOf(led.lambda) / 1e14).toFixed(3) + '</td>' +
             '<td><b>' + (t.error ? '–' : t.v0.toFixed(3)) + '</b>' + (t.error && whyNo(led, t) ? '<br><small class="pk-why">' + esc(whyNo(led, t)) + '</small>' : '') + '</td><td>' + (other.error ? '–' : other.v0.toFixed(3)) + '</td>' +
             '<td>' + P.photonVolt(led.lambda).toFixed(3) + '</td>' +
-            '<td><input type="checkbox" data-fit="1"' + (led.fit ? ' checked' : '') + (t.error ? ' disabled' : '') + '></td></tr>').join('')
+            '<td><label class="led-on"><input type="checkbox" data-fit="1" aria-label="직선에 넣기"' + (led.fit ? ' checked' : '') + (t.error ? ' disabled' : '') + '></label></td></tr>').join('')
             : '<tr><td colspan="7" class="note">사용할 LED 가 없음.</td></tr>';
 
         const verdict = $('verdict');
@@ -701,8 +705,8 @@
             $('copy-status').textContent = '복사하지 못함. CSV 다운로드를 이용하기.';
         }
     });
-    $('btn-clear-all').addEventListener('click', () => {
-        if (!confirm('모든 LED 의 측정값을 지울까? (LED 목록과 파장은 남음)')) return;
+    $('btn-clear-all').addEventListener('click', async () => {
+        if (!await LabKit.confirm('모든 LED 의 측정값을 지울까?', { text: 'LED 목록과 파장은 남음.', ok: '모두 지우기', danger: true })) return;
         state.leds.forEach(l => { l.iv = []; l.glow = []; l.ext = {}; });
         save(); renderAll();
     });
@@ -771,25 +775,36 @@
             store: { load: () => state.share, save: o => { state.share = o; save(); } },
             getStep: () => state.tab,
             getPoints: myPoints,
+            // 수업: 재거나 지우면 조금 뒤 바뀐 LED 만 저절로 선생님께. V₀ · h 는 계산 기준과 '사용' 표시에도 달려 있어 함께 봄
+            autoSend: {
+                delay: 3000,
+                items: () => state.leds.filter(l => l.iv.length + l.glow.length).map(l => ({ id: l.id, sig: JSON.stringify([l.name, l.lambda, l.on, l.fit, l.iv, l.glow, state.curMode, state.iMin, state.iRef]) })),
+                what: () => '측정 ' + myPoints() + '점'
+            },
             pollWhen: () => ['data', 'result', 'conclusion'].includes(state.tab),
             async send(ctx) {
                 const cur = fitFor('current', false).res, gl = fitFor('glow', false).res;
                 const b = PCL.buildPayloads({
-                    group: ctx.group, device: ctx.device, leds: state.leds, sent: ctx.sent,
+                    group: ctx.group, device: ctx.device, leds: state.leds.concat((state.gone || []).map(g => Object.assign({ iv: [], glow: [] }, g))), sent: ctx.sent,
                     v0: (led, m) => { const t = thr(led, m); return t.error ? null : t.v0; },
                     summary: { hCurrent: cur ? cur.h / 1e-34 : null, errorPct: cur ? cur.errorPct : null, r2: cur ? cur.fit.r2 : null, hGlow: gl ? gl.h / 1e-34 : null },
                     curMode: state.curMode, iMin: state.iMin
                 }, PCF.isGroupCode);
                 if (b.error) return { ok: false, error: b.error };
+                if (ctx.only) {   // 저절로 보낼 때: 바뀐 LED 와 지운 LED 만
+                    const keep = ctx.only.map(id => PCL.rowId(ctx.device, id)), all = state.leds.filter(l => l.iv.length + l.glow.length).map(l => PCL.rowId(ctx.device, l.id));
+                    b.payloads = b.payloads.filter(p => keep.includes(p.id) || !all.includes(p.id));
+                }
                 let done = 0;
-                const ids = [];
+                const ids = [], cleared = [];   // cleared: 빈 줄로 비운 것 (한 번이면 끝)
                 for (const pl of b.payloads) {
                     ctx.progress(done + 1, b.payloads.length);
                     const r = await PCF.save(ctx.url, pl);
-                    if (!r.ok) return { ok: false, error: r.error, done, ids };
-                    done++; ids.push(pl.id);
+                    if (!r.ok) return { ok: false, error: r.error, done, ids, cleared };
+                    done++; (pl.nIV + pl.nGlow ? ids : cleared).push(pl.id);
                 }
-                return { ok: true, done, ids, label: 'LED ' + done + '개의 측정값' };
+                state.gone = (state.gone || []).filter(g => !cleared.includes(PCL.rowId(ctx.device, g.id)));
+                return { ok: true, done, ids, cleared, label: 'LED ' + done + '개의 측정값' };
             },
             async pull(ctx) {
                 const r = await PCF.list(ctx.url + (ctx.url.indexOf('?') >= 0 ? '&' : '?') + 'exp=' + PCL.EXP, ctx.group);
@@ -835,7 +850,7 @@
         renderMeasure();
         renderResults();
         renderConclusion();
-        if (share) share.render();
+        if (share) { share.render(); share.changed(); }
     }
 
     // ---------- 입력 중인 값 ----------

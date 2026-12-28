@@ -77,6 +77,8 @@
             g.runs.push(r);
         });
         gs.forEach(function (g) {
+            var one = valLabel('temp', g.cond.temp), t = tempLabel(g.runs, one);
+            if (t !== one) g.label = KEYS.map(function (k) { return k === 'temp' ? t : valLabel(k, g.cond[k]); }).join(' · ');
             g.wait = stat(g.runs.map(function (r) { return metricOf(r, 'wait'); }));
             g.h = stat(g.runs.map(function (r) { return metricOf(r, 'h'); }));
         });
@@ -115,6 +117,11 @@
     }
     // 변인 값의 차례 (숫자는 그대로, 조각 크기는 통째로 → 반 → 4조각)
     function levelRank(key, v) { return VARS[key].kind === 'cat' ? PIECE_ORDER.indexOf(v) : num(v); }
+    // ±3 °C 안이라 한 조건으로 묶은 회차의 온도가 서로 다르면 그 범위를 적음 ('19~21 °C') — 한 값만 보이면 다르게 잰 줄 모름
+    function tempLabel(runs, same) {
+        var ts = runs.map(function (r) { return cleanCond(r.cond).temp; }).filter(isFinite), lo = Math.min.apply(null, ts), hi = Math.max.apply(null, ts);
+        return ts.length && lo !== hi ? fmt(lo, 1) + '~' + fmt(hi, 1) + ' ' + VARS.temp.unit : same;
+    }
     // 변인 통제 점검: 바꿀 것(change) 말고 다른 것이 바뀐 회차를 찾는다. 기준 = refCond
     //  → { change, ref, mixed: [{ run, keys, names }], levels: [{ value, label, runs(통제된 것만) }], others }
     function control(runs, change) {
@@ -135,6 +142,7 @@
             if (!lv) { lv = { value: v, label: valLabel(change, v), runs: [], first: out.levels.length }; out.levels.push(lv); }
             lv.runs.push(r);
         });
+        if (change === 'temp') out.levels.forEach(function (l) { l.label = tempLabel(l.runs, l.label); });
         // 표 · 그래프는 작은 값부터 (먼저 잰 순서는 first 에 — 판정의 ① 고르기에 씀)
         if (change) out.levels.sort(function (a, b) { return levelRank(change, a.value) - levelRank(change, b.value); });
         out.others = Object.keys(others).map(function (k) { return VARS[k].name; });
@@ -220,7 +228,7 @@
             { key: 'ctrl', name: '변인 통제', weight: 25, auto: true, from: ['design', 'data'],
                 desc: { 상: '바꿀 것은 하나, 같게 둘 것을 적고 실제 측정에서도 같게 지킴 (⚠ 함께 바뀐 회차 없음).', 중: '바꿀 것은 하나지만 함께 바뀐 회차가 있음 (견주기에서 뺄 수 있음).', 하: '두 가지 이상이 함께 바뀌어 원인을 가릴 수 없거나 바꿀 것을 정하지 않음.' } },
             { key: 'data', name: '반복 측정', weight: 20, auto: true, from: ['data'],
-                desc: { 상: '두 조건 이상을 조건마다 3번 넘게 잼.', 중: '두 조건을 쟀으나 2번만 잰 조건이 있음.', 하: '한 조건만 쟀거나 한 번씩만 잼.' } },
+                desc: { 상: '두 조건 이상을 조건마다 3번 이상 잼.', 중: '두 조건을 쟀으나 2번만 잰 조건이 있음.', 하: '한 조건만 쟀거나 한 번씩만 잼.' } },
             { key: 'verify', name: '가설 검증 (판정)', weight: 25, auto: true, from: ['analysis', 'verdict', 'conclusion'],
                 desc: { 상: '①·② 차이와 오차(범위)를 숫자로 견주어 지지·기각·판단 보류를 정했고, 자료와 맞음.', 중: '판정은 자료와 맞지만 숫자 근거나 오차 비교가 빠짐.', 하: '판정이 없거나 자료와 맞지 않음 (오차 안의 차이로 "지지" 등).' } },
             { key: 'limit', name: '한계와 개선', weight: 10, from: ['verdict', 'conclusion'],

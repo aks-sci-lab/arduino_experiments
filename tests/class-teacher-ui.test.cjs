@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
+const { yes } = require('./kit-yes.cjs');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
 let chromium = null, devices = null; try { ({ chromium, devices } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
 const REPO = path.join(__dirname, '..');
@@ -118,7 +119,7 @@ test('교사 화면: 로그인 → 수업 → 학생·폰 → 진행 보기 → 
         // ---- 지우기 ----
         await T.evaluate(() => { const b = document.getElementById('btnMain'); if (!b.hidden) b.click(); });
         await T.click('#btnToList');   // 지우기는 수업 목록에서
-        await T.click('#classList button.danger');
+        await T.click('#classList button.danger'); await yes(T, /모두 지울까/);
         await T.waitForFunction(() => /지움/.test(document.getElementById('listMsg').textContent));
         assert.equal(app.items('phoneaccel').length, 0, '학생 자료도 지움');
         assert.equal((await app.post({ action: 'joinInfo', class: code }, { uid: 'z' })).ok, false);

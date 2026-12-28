@@ -136,11 +136,12 @@
         function AD() { return root.AssessDefense; }
         async function start() {
             var c = o.ctx(); if (c.why || run.starting) return;
-            if (!confirm('지금 AI 디펜스를 시작할까? 한 사람씩, 내 말로 답하기. 시작하면 처음부터 다시 할 수 없음.')) return;
+            var kit = root.LabKit && root.LabKit.confirm ? root.LabKit : null, note = '한 사람씩, 내 말로 답하기. 시작하면 처음부터 다시 할 수 없음.';
+            if (!(kit ? await kit.confirm('지금 AI 디펜스를 시작할까?', { text: note, ok: '시작' }) : confirm('지금 AI 디펜스를 시작할까?\n' + note)) || run.starting) return;
             run.starting = true;
             var r = await o.call(c, { action: 'defenseStart', group: c.group });
             run.starting = false;
-            if (!r.ok) { alert(r.error); return; }
+            if (!r.ok) { if (kit) kit.info('디펜스를 시작하지 못함', { text: r.error }); else alert(r.error); return; }
             run.d = r.defense; openDlg();
         }
         async function send() {

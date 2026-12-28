@@ -605,7 +605,7 @@
         $('xy-fit').innerHTML = (series.length ? '점 색 = 그 시료의 형광 색, 테두리 색: ' + series.map(s => '<span style="color:' + s.color + '">●</span> ' + esc(s.label)).join(' · ') + '<br>' : '') +
             (gc && gc.key !== xk ? '<span class="qd-xhint">ⓘ 우리 조가 바꾼 것은 <b>' + esc(VARS.vars.find(x => x.key === gc.key).name) + '</b>' + (gc.from === 'data' ? '(시료 값으로 짐작)' : '') + '임. 지금 가로축은 바꾸지 않은 것이라 직선이 뜻을 잃을 수 있음. <button type="button" class="secondary" data-xfix="' + gc.key + '">가로축 되돌리기</button></span><br>' : '') +
             (f ? '최소제곱 직선: ' + Y_INFO[yk][0] + ' = ' + fmt(f.a, Y_INFO[yk][1]) + ' + (' + f.b.toPrecision(3) + ') × ' + xl.replace(/ \(.*\)/, '') + ' · 점 ' + f.n + '개, ' +
-                (f.n === 2 ? '<b>점이 2개라 직선이 늘 꼭 맞음</b>(R² 는 뜻이 없음) — 더 재기' : 'R² = ' + fmt(f.r2, 3))
+                (f.n === 2 ? '<b>점이 2개라 직선이 늘 꼭 맞음</b>(R² 는 뜻이 없음) — 더 재기' : 'R² = ' + fmt(f.r2, 3) + ' (1 에 가까울수록 점들이 직선에 잘 맞음)')
                 : '직선을 그리려면 가로값이 다른 시료가 2개 이상 필요함.') +
             (f && yk === 'lambda' ? '<br>' + spreadLine(Q.spreadCheck(all.filter(Q.inFit).map(s => { const m = Q.metrics(s); return { x: xk === 'heat' ? m.heat : m.ratio, y: m.lambda, from: m.lambdaFrom }; }))) : '') +
             (mixOut ? '<br>⚠ 시료 ' + mixOut + '개는 두 가지가 바뀌어 직선에서 뺌 (속 빈 점).' : '') + (mixIn ? '<br>⚠ 시료 ' + mixIn + '개는 두 가지가 바뀌었지만 직선에 넣음.' : '') +
@@ -850,6 +850,7 @@
         steps: { key: PHONE ? 'quantum-dot-phone' : 'quantum-dot', start: PHONE ? 'data' : undefined, onShow: onStep, flows: true },
         // 조 공유 (수업 참여 띠 · 📤 · 📥 · 📱 폰 연결) — docs/class-share.md
         share: window.ClassShare ? {
+            itemNoun: '시료',
             autoSendOnSave: IN_CLASS && !PHONE,   // 수업 태블릿·노트북: 저장·지울 때 저절로 (폰은 회차 골라 보내기 그대로)
             shareMount: '#share-mount',
             csvHint: '6. 결과 → CSV 다운로드',

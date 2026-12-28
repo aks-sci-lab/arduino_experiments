@@ -141,7 +141,7 @@
                 const state = env.PicoFirmware ? env.PicoFirmware.compare(fw) : 'unknown';
                 fwBox.textContent = (fw || '판 정보 없음')
                     + (state === 'latest' ? ' (최신)' : state === 'old' || state === 'none'
-                        ? ` — 예전 판임. 아래 🔌 USB 로 ${env.PicoFirmware.LATEST} 을(를) 올리기.` : '');
+                        ? ` — 예전 판임. 아래 🔌 USB 로 새 판(${env.PicoFirmware.LATEST})을 올리기.` : '');
             }
             if (suggest) {
                 const known = registry.find(entry => entry.id === board.id);

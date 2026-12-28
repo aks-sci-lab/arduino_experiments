@@ -859,7 +859,7 @@
     $('btn-disconnect').addEventListener('click', disconnect);
     if (!window.isSecureContext || !navigator.bluetooth) {
         $('btn-connect').disabled = true;
-        setStatus('이 브라우저는 블루투스 연결을 지원하지 않음 (Android·PC 의 Chrome·Edge, https 필요). 센서 값을 보고 직접 입력하기.');
+        setStatus('이 브라우저는 블루투스 연결을 지원하지 않음 (PC 나 안드로이드의 크롬·엣지에서 됨). 센서 값을 보고 직접 입력하기.');
     }
     window.addEventListener('pagehide', () => { pageLeaving = true; disconnect(); });
     window.addEventListener('pageshow', () => { pageLeaving = false; });

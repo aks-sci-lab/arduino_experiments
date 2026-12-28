@@ -87,7 +87,7 @@
 .ls-ctext { flex: 1 1 auto; position: relative; z-index: 1; }
 .ls-rbar { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w, 0%); background: var(--c-primary-soft); z-index: 0; }
 .ls-cnt { position: relative; z-index: 1; min-width: 1.6em; text-align: right; }
-.ls-texts { margin: 0; padding-left: 1.2em; columns: 2; font-size: 0.85em; }
+.ls-texts { margin: 0; padding-left: 1.2em; columns: 2; column-gap: 2.2em; font-size: 0.85em; }
 .ls-rnote { margin: 0.35em 0 0; font-size: 0.7em; color: var(--c-muted); }
 .ls-who { font-size: 0.55em; }
 /* 그림 카드 흐름 (로켓 '이렇게 재요' 2026-11-27, 초3 가족이 프로젝터로 한눈에): 카드마다 번호·큰 그림·두세 낱말, 사이에 ➜ */
@@ -99,7 +99,7 @@
 .ls-step-n { font-size: 0.95em; font-weight: 800; color: var(--c-primary); line-height: 1; }
 .ls-step-ic { display: flex; justify-content: center; width: 100%; }
 .ls-step-ic svg { width: 100%; height: auto; max-height: calc(36vh * var(--ls-scale)); }
-.ls-step-t { font-size: 1.05em; line-height: 1.2; color: var(--c-text); }
+.ls-step-t { font-size: calc(1.05em * var(--ls-card-k, 1)); line-height: 1.2; color: var(--c-text); }
 .ls-arr { align-self: center; flex: 0 0 auto; font-size: 1.4em; color: var(--c-primary); }
 .ls-aside { margin: 0.2em 0 0; font-size: 0.72em; color: var(--c-muted); }
 /* 채워 갈 결과 표 (안 B) */

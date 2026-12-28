@@ -313,8 +313,8 @@
         if (built.error) { linkMsg('⚠️ ' + esc(built.error), 'warn'); if (/줄 길이/.test(built.error)) $('cL').focus(); return; }
         // L 과 T 가 서로 맞는지: 크게 어긋나면 L 을 잘못 적었을 수 있으니 한 번 확인
         var chk = PM.lengthCheck(Number(conditions().L), state.result.T);
-        if (!chk.ok && !confirm('줄 길이 L = ' + conditions().L + ' m 인데, 잰 주기 T = ' + fmt(state.result.T, 3) + ' s 는 길이 약 ' +
-            fmt(chk.impliedL, 2) + ' m 진자의 주기임.\nL 을 잘못 적지 않았는지 확인하기.\n\n그래도 이대로 보낼까?')) {
+        if (!chk.ok && !await LabKit.confirm('줄 길이 L 을 잘못 적지 않았을까?', { text: '줄 길이 L = ' + conditions().L + ' m 인데, 잰 주기 T = ' + fmt(state.result.T, 3) + ' s 는 길이 약 ' +
+            fmt(chk.impliedL, 2) + ' m 진자의 주기임.', cancel: 'L 고치기', ok: '이대로 보내기' })) {
             linkMsg('보내지 않음. 실험 조건의 줄 길이 L 을 확인하고 다시 누르기.', 'warn'); $('cL').focus(); return;
         }
         state.sending = true; updateSendState();

@@ -9,6 +9,7 @@
 //     그림 틀(svg) 안의 빈 곳과 '🔧 선생님용' · 장 표시 점(아래 줄)은 세지 않는다.
 //   · 채움(fill) = 찬 칸과 그 둘레 한 칸까지 센 비율 — 글 줄 사이 · 상자 둘레의 여백은 빈 곳으로 치지 않는다. 엄격(strict) = 찬 칸만 센 비율.
 //   · 옆 학생 화면 · 아래 단추 줄은 재지 않는다(설명 칸만).
+//   · 낱말 끊김(cut) = 그림 카드의 글에서 낱말 가운데가 끊겨 두 줄이 된 곳('프롬프/트').
 //   · 넘침(over) = 본문이 제 칸을 넘음(설명 칸 밖으로 나가거나 아래 줄 쪽으로 내려옴). 겹침(hit) = 그 가운데 본문의 글 줄 · 상자가
 //     아래 줄의 장 표시 점이나 '🔧 선생님용' 글자에 4px 넘게 겹쳐 눈에 보이는 것. 화면 채움(grow)을 쓰는 수업은 넘침이 0 이어야 한다.
 // 쓰는 법
@@ -138,6 +139,21 @@ function footHitInPage(el, minDepth) {
     return targets.filter(t => t[1].width > 0 && t[1].height > 0 && rects.some(c => c.width > 1 && c.height > 1 && depth(c, t[1]) >= (minDepth || 4))).map(t => t[0]);
 }
 
+/* 브라우저 안에서 도는 함수: 그림 카드 글(.ls-step-t)에서 낱말 가운데가 끊긴 곳 — '프롬프/트' 처럼 끊긴 자리를 / 로 적어 돌려줌(없으면 []) */
+function cutWordsInPage(el) {
+    const out = [], letter = /[\p{L}\p{N}]/u;
+    el.querySelectorAll('.ls-step-t').forEach(card => {
+        const tw = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+        for (let t; (t = tw.nextNode());) for (let i = 0, top = null; i < t.data.length; i++) {
+            const rg = document.createRange(); rg.setStart(t, i); rg.setEnd(t, i + 1);
+            const r = rg.getClientRects()[0]; if (!r || !r.width) { top = null; continue; }
+            if (top != null && r.top - top > r.height / 2 && letter.test(t.data[i - 1]) && letter.test(t.data[i])) out.push(t.data.slice(0, i).split(/\s/).pop() + '/' + t.data.slice(i).split(/\s/)[0]);
+            top = r.top;
+        }
+    });
+    return out;
+}
+
 async function context(browser, size, scale) {
     const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale || 1, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.route('**/*', route => {
@@ -147,7 +163,7 @@ async function context(browser, size, scale) {
         if (!file.startsWith(REPO) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
         return route.fulfill({ contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
     });
-    await ctx.addInitScript({ content: 'window.__screenFill = ' + fillInPage.toString() + ';window.__footHit = ' + footHitInPage.toString() + ';' });
+    await ctx.addInitScript({ content: 'window.__screenFill = ' + fillInPage.toString() + ';window.__footHit = ' + footHitInPage.toString() + ';window.__cutWords = ' + cutWordsInPage.toString() + ';' });
     return ctx;
 }
 
@@ -176,11 +192,11 @@ function drawAndMeasure(page, o) {
         const lines = n => { const cs = getComputedStyle(n), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2; return Math.round(n.offsetHeight / lh); };
         return Object.assign(f, {
             scale, over: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1 || (!!main && (main.scrollHeight > main.clientHeight + 1 || main.scrollWidth > main.clientWidth + 1)),
-            hit: window.__footHit(el), titleLines: lines(el.querySelector('.ls-title')), labelLines: [...el.querySelectorAll('.ls-step-t')].map(lines)
+            hit: window.__footHit(el), cut: window.__cutWords(el), titleLines: lines(el.querySelector('.ls-title')), labelLines: [...el.querySelectorAll('.ls-step-t')].map(lines)
         });
     }, o);
 }
-/* 한 수업의 모든 화면(장마다 풀이 앞 · 뒤)을 잰다 → [{ stage, i, rev, title, fill, strict, ink, scale, over, hit, minText, lay }] */
+/* 한 수업의 모든 화면(장마다 풀이 앞 · 뒤)을 잰다 → [{ stage, i, rev, title, fill, strict, ink, scale, over, hit, cut, minText, lay }] */
 async function measure(browser, exp, opts) {
     opts = opts || {};
     const { ctx, page, errors } = await open(browser, exp, opts), rows = [];
@@ -190,7 +206,7 @@ async function measure(browser, exp, opts) {
             await layout(page, lay);
             for (const s of list) for (const rev of (s.rev ? [false, true] : [false])) {
                 const r = await drawAndMeasure(page, { exp, stage: s.stage, i: s.i, n: s.n, rev, rows: ROWS, show: !!(opts.shots && opts.grid) });
-                rows.push({ exp, lay, stage: s.stage, i: s.i + 1, rev, title: s.title, fill: r.fill, strict: r.strict, ink: r.ink, scale: r.scale, over: r.over, hit: r.hit, minText: r.minText });
+                rows.push({ exp, lay, stage: s.stage, i: s.i + 1, rev, title: s.title, fill: r.fill, strict: r.strict, ink: r.ink, scale: r.scale, over: r.over, hit: r.hit, cut: r.cut, minText: r.minText });
                 if (opts.shots) { fs.mkdirSync(opts.shots, { recursive: true }); await page.screenshot({ path: path.join(opts.shots, [exp, lay, s.stage + (s.i + 1) + (rev ? 'r' : '')].join('-') + '.jpg'), type: 'jpeg', quality: 70 }); }
             }
         }
@@ -198,13 +214,14 @@ async function measure(browser, exp, opts) {
     } finally { await ctx.close(); }
     return rows;
 }
-/* 요약: 화면 수 · 평균 · 가장 낮은 값 · min 보다 낮은 화면 · 넘친 화면 · 그 가운데 아래 줄과 겹쳐 보이는 화면 */
+/* 요약: 화면 수 · 평균 · 가장 낮은 값 · min 보다 낮은 화면 · 넘친 화면 · 그 가운데 아래 줄과 겹쳐 보이는 화면 · 카드 글의 낱말이 끊긴 화면 */
 function summary(rows, min) {
     const avg = k => Math.round(10 * rows.reduce((a, r) => a + r[k], 0) / Math.max(1, rows.length)) / 10;
     const name = r => r.stage + r.i + (r.rev ? ' 풀이' : '') + ' ' + r.title;
     return { n: rows.length, fill: avg('fill'), strict: avg('strict'), lowest: rows.length ? Math.min(...rows.map(r => r.fill)) : 0,
         low: rows.filter(r => r.fill < (min == null ? 70 : min)).map(r => name(r) + ' ' + r.fill + ' %'), over: rows.filter(r => r.over).map(name),
-        hit: rows.filter(r => r.hit && r.hit.length).map(r => name(r) + ' — ' + r.hit.join(' · ') + '과 겹침') };
+        hit: rows.filter(r => r.hit && r.hit.length).map(r => name(r) + ' — ' + r.hit.join(' · ') + '과 겹침'),
+        cut: rows.filter(r => r.cut && r.cut.length).map(r => name(r) + ' — ' + r.cut.join(' · ')) };
 }
 
 async function main() {
@@ -222,7 +239,7 @@ async function main() {
             for (const l of lays) {
                 const s = summary(rows.filter(r => r.lay === l), min == null ? 70 : min);
                 console.log(exp + ' · ' + LAYS[l] + ' · ' + size.join('×') + ': 화면 ' + s.n + '개 · 채움 평균 ' + s.fill + ' % (엄격 ' + s.strict + ' %) · 가장 낮은 화면 ' + s.lowest + ' % · ' + (min == null ? 70 : min) + ' % 아래 ' + s.low.length + '개 · 넘침 ' + s.over.length + '개' + (s.over.length ? '(그 가운데 아래 줄과 겹쳐 보임 ' + s.hit.length + '개)' : ''));
-                s.low.forEach(t => console.log('    ▽ ' + t)); s.over.forEach(t => console.log('    ✖ 넘침: ' + t)); s.hit.forEach(t => console.log('    ✖ 겹침: ' + t));
+                s.low.forEach(t => console.log('    ▽ ' + t)); s.over.forEach(t => console.log('    ✖ 넘침: ' + t)); s.hit.forEach(t => console.log('    ✖ 겹침: ' + t)); s.cut.forEach(t => console.log('    ✖ 낱말 끊김: ' + t));
                 if (min != null && (s.low.length || s.over.length)) bad++;
             }
         }
@@ -232,4 +249,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { ROWS, LAYS, growLessons, fillInPage, footHitInPage, open, layout, drawAndMeasure, measure, summary };
+module.exports = { ROWS, LAYS, growLessons, fillInPage, footHitInPage, cutWordsInPage, open, layout, drawAndMeasure, measure, summary };

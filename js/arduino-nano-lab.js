@@ -150,9 +150,9 @@
         updateButtons();
     }
 
-    function deleteRun(run) {
+    async function deleteRun(run) {
         if (recording) return;
-        if (!window.confirm(N.runTitle(run.mode, run.no) + ' (' + run.samples.length.toLocaleString('ko-KR') + '점) 을 지울까? 조 공유로 이미 보냈다면 다음에 보낼 때 사이트 저장소에서도 지워짐.')) return;
+        if (!await LabKit.confirm(N.runTitle(run.mode, run.no) + ' (' + run.samples.length.toLocaleString('ko-KR') + '점) 지울까?', { text: '조 공유로 이미 보냈다면 다음에 보낼 때 사이트 저장소에서도 지워짐.', ok: '지우기', danger: true })) return;
         myRuns = myRuns.filter(r => r !== run);
         viewKey[mode] = null;
         saveRuns();

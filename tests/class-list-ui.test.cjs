@@ -1,6 +1,7 @@
 // 교사 화면 수업 목록·QR (2026-11-20 선생님 의견): 첫 화면 = 내 수업 목록(날짜·주제·상태) → 누르면 큰 QR → 다음 → 진행 보기(오른쪽 위 QR)
 // 주소 #class=… 로 새로고침해도 그 수업, 뒤로 가기로 앞 화면, ✅ 수업 마치기·되돌리기. 375px·1280 가로 스크롤 없음·단추 44px
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -92,7 +93,7 @@ test('교사 수업 목록 → 큰 QR → 진행 보기(오른쪽 위 QR) → �
         // 수업 마치기 (팝업에서 바로) → 목록에 ✅ (아래 '마친 수업') → 되돌리기
         await T.click('#classList button[data-open="' + a.space + '"]'); await T.click('#btnToRun'); await T.waitForSelector('#presentPane:not([hidden])');
         await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden])');
-        await T.click('#btnRunPopDone');
+        await T.click('#btnRunPopDone'); await yes(T, /마친 수업/);
         await T.waitForFunction(() => /마친 수업으로 표시/.test(document.getElementById('runPopMsg').textContent));
         assert.match(await T.textContent('#btnRunPopDone'), /다시 진행 중/);
         await T.click('#btnRunPopList');

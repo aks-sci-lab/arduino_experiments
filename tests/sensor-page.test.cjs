@@ -1,4 +1,5 @@
 const test = require('node:test');
+const tick = () => new Promise(r => setImmediate(r));   // 물음 팝업(LabKit)의 답을 기다리는 코드가 끝나게
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -90,7 +91,7 @@ function page(mode, { supported = true, failure = false, stored, transientStage,
         },
         console: { error() {} }, performance: { now: () => clock },
         setInterval: fn => { watchdog = fn; },
-        alert: message => alerts.push(message), prompt: () => '<trial>', confirm: () => true,
+        LabKit: { info: (title, o) => alerts.push(title + ' ' + ((o && o.text) || '')), notice: message => alerts.push(message), ask: async () => '<trial>', confirm: async () => true },
         localStorage: {
             getItem: key => storage.get(key) || null,
             setItem: (key, value) => storage.set(key, value)
@@ -172,7 +173,7 @@ for (const mode of Object.keys(data)) {
         app.click('downloadButton');
         assert.match(app.blobs[0], new RegExp(SensorDefinitions.definitions[mode].unit));
         if (mode === 'voc') assert.match(app.blobs[0], /안정화/);
-        app.click('saveTrialButton');
+        app.click('saveTrialButton'); await tick();
         const trial = JSON.parse(app.storage.get(`${mode}_sensor_trials`))[0];
         assert.equal(trial.data.length, 2);
         assert.equal(trial.data[1].time, 5);
@@ -187,7 +188,7 @@ for (const mode of Object.keys(data)) {
         app.element('trialList').children[0].children[1].click();
         assert.equal(app.chart.data.datasets[0].data.length, 2);
         assert.equal(app.element('historyTbody').rows[0].cells.length, 2);
-        app.element('trialList').children[0].children[2].click();
+        app.element('trialList').children[0].children[2].click(); await tick();
         assert.deepEqual(JSON.parse(app.storage.get(`${mode}_sensor_trials`)), []);
         app.click('disconnectButton');
         assert.equal(app.element('recordButton').disabled, true);
@@ -221,14 +222,14 @@ test('new connection preserves current data and unsupported browser reports limi
     app.emit(sample('uv', 2000, 1));
     await app.click('connectButton');
     assert.equal(app.element('saveTrialButton').disabled, false);
-    app.click('saveTrialButton');
+    app.click('saveTrialButton'); await tick();
     assert.equal(JSON.parse(app.storage.get('uv_sensor_trials'))[0].data.length, 1);
     assert.equal(page('uv', { supported: false }).element('connectButton').disabled, true);
 });
 
 test('GATT command failure and corrupt local data are explicit', async () => {
     const app = page('light', { failure: true, stored: '{"bad":true}' });
-    assert.match(app.alerts[0], /불러오기 실패/);
+    assert.match(app.alerts[0], /불러오지 못함/);
     await app.click('connectButton');
     assert.match(app.element('status').textContent, /GATT write failed/);
     assert.equal(app.element('recordButton').disabled, true);
@@ -305,7 +306,7 @@ test('VOC learns before recording and stores the official Index with raw data an
     assert.equal(app.chart.data.datasets[0].data[0].y, expected[61]);
     assert.equal(app.element('historyTbody').rows[0].cells[1].textContent, String(expected[61]));
     app.click('recordButton');
-    app.click('saveTrialButton');
+    app.click('saveTrialButton'); await tick();
     const saved = JSON.parse(app.storage.get('voc_sensor_trials'))[0].data[0];
     assert.equal(saved.data.vocIndex, expected[61]);
     assert.equal(saved.data.sraw, 25000);

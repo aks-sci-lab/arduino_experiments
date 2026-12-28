@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const M = require('../js/custom-lab-math.js');
 const { loadLabStore } = require('./fake-lab-store.cjs');
+const { yes } = require('./kit-yes.cjs');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
@@ -156,7 +157,7 @@ test('화면: 교사 수업 만들기 → 학생 2명 같은 조 보내기·자�
         await a.page.click('#stepNav button[data-step="conclusion"]');
         await a.page.fill('#questions textarea[data-q="0"]', '저항의 역수');
         a.page.on('dialog', d => d.accept());
-        await a.page.click('#btnSubmit');
+        await a.page.click('#btnSubmit'); await yes(a.page, /답을 쓰지 않은 질문/);
         await a.page.waitForFunction(() => /보냄/.test(document.getElementById('submitStatus').textContent));
         assert.ok(await noSideScroll(a.page), '학생 A 가로 스크롤');
         // 시트에는 이름·학번이 없고 조 코드가 글자로 남는다
@@ -191,7 +192,7 @@ test('화면: 교사 수업 만들기 → 학생 2명 같은 조 보내기·자�
         assert.notEqual(clear[0], clear[1], '불러온 값 지우기 단추 글자색');
         b.page.on('dialog', d => d.accept());
         await b.page.click('#stepNav button[data-step="conclusion"]');
-        await b.page.click('#btnSubmit');
+        await b.page.click('#btnSubmit'); await yes(b.page, /답을 쓰지 않은 질문/);
         await b.page.waitForFunction(() => /보냄/.test(document.getElementById('submitStatus').textContent));
         // 새로고침해도 불러온 값이 남음
         await b.page.reload();

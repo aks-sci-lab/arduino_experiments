@@ -333,9 +333,11 @@ html.kit-framed .cs-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)
     padding: 0 var(--sp-4, 16px); border: 1px solid transparent; border-radius: var(--r-ctl, 6px);
     background: var(--c-primary, #1565c0); color: #fff; font-size: var(--fs-base, 1rem); font-weight: 600; cursor: pointer;
 }
-:where(.kit-lab) button:hover:not(:disabled) { background: var(--c-primary-dark, #0d47a1); }
-:where(.kit-lab) button.secondary { background: var(--c-card, #fff); border-color: var(--c-line, #e3e7ec); color: var(--c-text, #1f2933); }
-:where(.kit-lab) button.secondary:hover:not(:disabled) { background: var(--c-fill, #f1f3f5); }
+/* 마우스를 올린 모양은 바탕색을 따로 정한 단추(단계 탭 · 진행 방법 · 작은 탭의 '다음' · ⋯)를 이기지 않게 :where 로 — 짙은 파랑이 어두운 글자 뒤에 깔려 안 읽히던 것 (2026-12-28) */
+:where(.kit-lab) button:where(:hover:not(:disabled)) { background: var(--c-primary-dark, #0d47a1); }
+/* 수업 연결(.cs-btn) · 보고서 AI(.rai-btn) 단추는 뺌: 바탕은 그쪽의 짙은 회색, 글자는 여기의 짙은 색이 되어 글이 안 읽혔음 (2026-12-28) */
+:where(.kit-lab) button.secondary:where(:not(.cs-btn, .rai-btn)) { background: var(--c-card, #fff); border-color: var(--c-line, #e3e7ec); color: var(--c-text, #1f2933); }
+:where(.kit-lab) button.secondary:where(:not(.cs-btn, .rai-btn)):hover:not(:disabled) { background: var(--c-fill, #f1f3f5); }
 :where(.kit-lab) button:disabled { opacity: .5; }
 /* 이전 · 다음 단추 줄: 내용이 짧아도 길어도 화면 아래 같은 자리 (주 단추는 오른쪽) */
 .kit-lab > .step-panel > .step-next {

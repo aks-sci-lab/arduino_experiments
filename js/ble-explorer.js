@@ -665,7 +665,7 @@
         const mode = $('writeMode') ? $('writeMode').value : 'hex';
         let bytes;
         try { bytes = B.encodeCommand($('writeHex').value, mode); } catch (e) { msg.textContent = '⚠️ ' + e.message; return; }
-        if (!confirm(charLabel(c.uuid) + ' 에 ' + B.toHex(bytes) + ' 를 보낼까?\n센서 설정이 바뀔 수 있음.')) return;
+        if (!await LabKit.confirm(charLabel(c.uuid) + ' 에 ' + B.toHex(bytes) + ' 를 보낼까?', { text: '센서 설정이 바뀔 수 있음.', ok: '보내기' })) return;
         try {
             await sendBytesToChar(c, bytes);
             msg.textContent = '✓ 보냄: ' + B.toHex(bytes) + (mode === 'ascii' ? ' (' + $('writeHex').value + ')' : '');
@@ -704,7 +704,7 @@
         const msg = $('initCmdMsg');
         if (!S.initCommands.length) { msg.textContent = '저장된 시작 명령이 없음.'; return; }
         if (!$('writeOk').checked) { msg.textContent = '위 확인 칸에 표시해야 보낼 수 있음.'; return; }
-        if (!confirm('저장된 시작 명령 ' + S.initCommands.length + '개를 순서대로 보낼까?')) return;
+        if (!await LabKit.confirm('저장된 시작 명령 ' + S.initCommands.length + '개를 순서대로 보낼까?', { ok: '보내기' })) return;
         try {
             for (let i = 0; i < S.initCommands.length; i++) {
                 const cmd = S.initCommands[i];
@@ -836,7 +836,7 @@
         if (!ub) { msg.textContent = '최근 패킷이 포장 풀기 형식과 맞지 않음. ② 기록에서 포장 풀기를 확인하기.'; return; }
         (S.truths[u] = S.truths[u] || []).push({ truth: v, bytes: ub, t: p.t });
         const n = S.truths[u].length;
-        msg.textContent = '📌 ' + n + '번째 참값 ' + v + ' 을(를) 찍음.' + (n < 3 ? ' (' + (3 - n) + '번 더)' : ' 🔎 를 눌러 보기.');
+        msg.textContent = '📌 ' + n + '번째 참값을 찍음: ' + v + '.' + (n < 3 ? ' (' + (3 - n) + '번 더)' : ' 🔎 를 눌러 보기.');
         $('truthVal').value = '';
         renderTruths();
     }
@@ -898,7 +898,7 @@
             msg.textContent = '⚠️ ' + e.message; return;
         }
         if (!built) { msg.textContent = '⚠️ 주기 명령 템플릿을 넣기.'; return; }
-        if (!confirm(charLabel(c.uuid) + ' 에 주기 변경 시험 명령(' + built.payload + ' → ' + B.toHex(built.bytes) + ')을 보낼까?')) return;
+        if (!await LabKit.confirm('주기 변경 시험 명령을 보낼까?', { text: charLabel(c.uuid) + ' 에 ' + built.payload + ' → ' + B.toHex(built.bytes), ok: '보내기' })) return;
         try {
             await sendBytesToChar(c, built.bytes);
             logEvent('write', '주기시험(' + testMs + 'ms): ' + B.shortUuid(c.uuid) + ' ← ' + B.toHex(built.bytes));
@@ -1167,7 +1167,7 @@
         store(KEY_SAVED, list.slice(0, 30));
         await refreshCloudRules();
         renderSaved();
-        msg.textContent = '☁️ "' + check.decoder.name + '" 을(를) 수업 공용 도구로 등록함! 이제 체크한 실험에서 모든 학생 노트북이 바로 호출할 수 있음.';
+        msg.textContent = '☁️ 수업 공용 도구로 등록함: "' + check.decoder.name + '". 이제 체크한 실험에서 모든 학생 노트북이 바로 호출할 수 있음.';
     }
     function readFile(input, fn) {
         const file = input.files && input.files[0];
@@ -1245,8 +1245,8 @@
         sel.addEventListener('change', () => { aiStorePut(ls, 'provider', sel.value); loadProvider(); });
         $('aiModel').addEventListener('change', () => { aiStorePut(ls, 'model:' + sel.value, $('aiModel').value.trim()); updateBadge(); });
         $('aiKey').addEventListener('input', saveKey);
-        $('aiRemember').addEventListener('change', () => {
-            if ($('aiRemember').checked && !confirm('이 브라우저에 API 키를 기억할까? 공용 PC 에서는 끄기.')) {
+        $('aiRemember').addEventListener('change', async () => {
+            if ($('aiRemember').checked && !await LabKit.confirm('이 브라우저에 API 키를 기억할까?', { text: '공용 PC 에서는 끄기.', ok: '기억하기' })) {
                 $('aiRemember').checked = false; return;
             }
             saveKey();
@@ -1551,8 +1551,8 @@
                 S.lastRecAt = {};
             });
         }
-        $('btnClear').addEventListener('click', () => {
-            if (S.records.length && !confirm('기록 ' + S.records.length + '개를 지울까? (해석 규칙·참값은 남음)')) return;
+        $('btnClear').addEventListener('click', async () => {
+            if (S.records.length && !await LabKit.confirm('기록 ' + S.records.length + '개를 지울까?', { text: '해석 규칙·참값은 남음.', ok: '지우기', danger: true })) return;
             S.records = []; S.t0 = null; S.lastRecAt = {}; S.arrivalTimes = {};
             refreshCharSelects();
             render();
@@ -1625,7 +1625,7 @@
             $('ruleMsg').textContent = '✓ "' + check.decoder.name + '" 규칙을 불러옴.';
             renderSaved();
         }));
-        $('savedRules').addEventListener('click', e => {
+        $('savedRules').addEventListener('click', async e => {
             const l = e.target.closest('[data-loadrule]'), d = e.target.closest('[data-delrule]');
             const list = load(KEY_SAVED, []);
             if (l) {
@@ -1633,7 +1633,7 @@
                 if (check.ok) { applyDecoder(check.decoder); $('ruleMsg').textContent = '✓ "' + check.decoder.name + '" 규칙을 불러옴.'; }
             } else if (d) {
                 const item = list[Number(d.dataset.delrule)];
-                if (!item || !confirm('"' + item.name + '" 규칙을 지울까?')) return;
+                if (!item || !await LabKit.confirm('"' + item.name + '" 규칙을 지울까?', { ok: '지우기', danger: true })) return;
                 list.splice(Number(d.dataset.delrule), 1);
                 store(KEY_SAVED, list);
             }
@@ -1644,10 +1644,10 @@
                 const l = e.target.closest('[data-loadcloud]'), d = e.target.closest('[data-delcloud]');
                 if (l) {
                     const item = cloudCache[Number(l.dataset.loadcloud)];
-                    if (item && item.decoder) { applyDecoder(item.decoder); $('ruleMsg').textContent = '✓ 공용 도구 "' + item.decoder.name + '" 을(를) 불러옴.'; renderSaved(); }
+                    if (item && item.decoder) { applyDecoder(item.decoder); $('ruleMsg').textContent = '✓ 공용 도구를 불러옴: "' + item.decoder.name + '"'; renderSaved(); }
                 } else if (d && window.LabStore) {
                     const id = d.dataset.delcloud;
-                    if (!confirm('수업 공용 센서 도구에서 삭제할까? (모든 학생 노트북 목록에서도 사라짐)')) return;
+                    if (!await LabKit.confirm('수업 공용 센서 도구에서 삭제할까?', { text: '모든 학생 노트북 목록에서도 사라짐.', ok: '삭제', danger: true })) return;
                     const res = await window.LabStore.call('', { action: 'bleSensorDelete', id });
                     $('ruleMsg').textContent = res && res.ok ? '✓ 공용 센서 도구에서 삭제함.' : '⚠️ 삭제 실패: ' + ((res && res.error) || '권한을 확인하기.');
                     await refreshCloudRules();
@@ -1662,10 +1662,10 @@
             if (!S.records.length) { $('logMsg').textContent = '기록이 없음.'; return; }
             download('ble-log-' + stamp() + '.json', B.recordsToJson(S.records, { device: S.meta, services: S.charService, events: S.events }), 'application/json');
         });
-        $('logFileIn').addEventListener('change', e => readFile(e.target, text => {
+        $('logFileIn').addEventListener('change', e => readFile(e.target, async text => {
             let got;
             try { got = B.recordsFromJson(text); } catch (err) { $('logMsg').textContent = '⚠️ ' + err.message; return; }
-            if (S.records.length && !confirm('지금 기록 ' + S.records.length + '개를 파일의 기록으로 바꿀까?')) return;
+            if (S.records.length && !await LabKit.confirm('지금 기록 ' + S.records.length + '개를 파일의 기록으로 바꿀까?', { ok: '바꾸기', danger: true })) return;
             S.records = got.records;
             S.t0 = null;
             Object.assign(S.charService, (got.meta && got.meta.services) || {});

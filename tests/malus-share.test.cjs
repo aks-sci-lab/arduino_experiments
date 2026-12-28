@@ -2,6 +2,7 @@
 // 가짜 서버: tests/fake-lab-store.cjs (js/lab-store.js 를 메모리 DB 로)
 // Playwright 가 없는 컴퓨터에서는 화면 시험을 건너뛴다.
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const fs = require('node:fs');
@@ -285,7 +286,7 @@ test('📱 폰 측정 · 노트북 분석: 노트북(1280) 폰 카드 QR → 폰
         assert.match(await P.textContent('#cs-rsend'), /1개/);
         await P.click('#cs-rsend');
         await P.waitForFunction(() => /보냄/.test(document.getElementById('cs-pmsg').textContent), null, { timeout: 15000 });
-        assert.deepEqual(await P.locator('.cs-rst').allTextContents(), ['보내기 전', '✅ 보냄']);
+        assert.deepEqual(await P.locator('.cs-rst').allTextContents(), ['📤 보내기 전', '✅ 보냄']);
         const rows = (await app.get({ action: 'list', exp: 'malus', group: G })).items;
         assert.deepEqual(rows.map(r => r.title), ['2회차']);
         assert.match(rows[0].device, /^p/, '폰 기기 번호');
@@ -304,7 +305,7 @@ test('📱 폰 측정 · 노트북 분석: 노트북(1280) 폰 카드 QR → 폰
         await P.click('#cs-rsend');
         await L.waitForFunction(() => /불러온 값 5개/.test(document.getElementById('cnt').textContent), null, { timeout: 20000 });
         // 폰에서 보낸 회차를 🗑 로 지우면 시트·노트북에서도 빠짐
-        await P.click('[data-del=run2]');
+        await P.click('[data-del=run2]'); await yes(P, /이 회차를 지울까/);
         await P.waitForFunction(() => document.querySelectorAll('.cs-run').length === 1);
         await L.waitForFunction(() => /불러온 값 3개/.test(document.getElementById('cnt').textContent), null, { timeout: 20000 });
         assert.equal(await P.evaluate(() => JSON.parse(localStorage.getItem('malus-law-v1:phone')).points.length), 3, '폰 기록에서도 지움');

@@ -242,7 +242,7 @@ const TXT = { 'my-tr-goal': ['학생 8조 모두 측정값을 선생님 화면�
         await L[5].click('nav.steps button[data-step="wrap"]').catch(() => {}); await L[5].waitForTimeout(600);
         rep.wrapMine = (await L[5].textContent('#tr-mine').catch(() => '')).replace(/\s+/g, ' ').slice(0, 500);
         await S.shot(L[5], '마무리-내것');
-        if (await tapT('#btnPExit')) { await TP.waitForTimeout(2000); await S.shot(TP, '끝-진행상황'); if (await tapT('#btnRunPopDone')) { await TP.waitForTimeout(3000); rep.done = true; } }
+        if (await tapT('#btnPExit')) { await TP.waitForTimeout(2000); await S.shot(TP, '끝-진행상황'); if (await tapT('#btnRunPopDone')) { await TP.click('.kit-popup .kit-btn.primary, .kit-popup .kit-btn.danger').catch(() => {}); await TP.waitForTimeout(3000); rep.done = true; } }
         await TP.waitForTimeout(5000);
         rep.doneDoc = (S.app.db.docs.get('labClasses/' + rep.mk.space) || {}).done;
         rep.doneSeen = await L[1].evaluate(() => (document.body.innerText.match(/.{0,30}(끝남|마침).{0,40}/) || [''])[0]);

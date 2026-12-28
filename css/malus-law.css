@@ -10,7 +10,7 @@
 .kit-lab button.danger { background: var(--c-danger); }
 input[type=number], select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 1em; }
 input[type=number] { width: 90px; }
-input[type=range] { flex: 1; min-width: 140px; }
+input[type=range] { flex: 1; min-width: 140px; min-height: var(--tap); }
 .stage { position: relative; background: #000; border-radius: 8px; overflow: hidden; min-height: 120px; }
 #view { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
 #video { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
@@ -58,6 +58,13 @@ textarea, input[type=text] { width: 100%; padding: 8px; border: 1px solid #ccc; 
 .choice-list label { display: flex; align-items: flex-start; gap: 8px; }
 .choice-list label > input { flex: none; margin-top: 3px; }
 .choice-list.row-list { flex-direction: row; flex-wrap: wrap; gap: 6px 14px; }
+/* 손가락으로 누르는 기기(폰 · 태블릿): 고르는 줄을 44px 로. 노트북은 줄 높이 그대로 */
+@media (pointer: coarse) {
+    .choice-list { gap: 0; }
+    .choice-list.row-list { gap: 0 14px; }
+    .choice-list label { box-sizing: border-box; min-height: var(--tap); padding: 10px 0; }
+    .row-inline { min-height: var(--tap); }
+}
 .small { font-size: .9em; }
 .row-inline { display: flex; align-items: center; gap: 6px; font-size: .9em; margin-top: 8px; }
 .kit-lab button.big { min-height: 52px; padding: 0 20px; font-size: 1.05em; }

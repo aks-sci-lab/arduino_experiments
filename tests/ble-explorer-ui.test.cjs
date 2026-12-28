@@ -2,6 +2,7 @@
 // 탐색(기기 정보 자동 읽기) → 알림 구독 → 기록·바뀌는 바이트 강조 → 참값 5번 → 후보 1위가 (자리 2, int16le, 0.01) → 필드 → 저장
 // Playwright 가 없으면 건너뛴다.
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const fs = require('node:fs');
@@ -140,7 +141,7 @@ test('블루투스 해석 도구: 탐색 → 기록 → 참값 도우미 → 규
         assert.equal(await page.isDisabled('#btnWrite'), true);
         await page.fill('#writeHex', '01 0A');
         await page.check('#writeOk');
-        await page.click('#btnWrite');
+        await page.click('#btnWrite'); await yes(page, /보낼까/);
         await page.waitForFunction(() => window.__fake.writes.length === 1);
         assert.deepEqual(await page.evaluate(() => window.__fake.writes[0]), [1, 10]);
 

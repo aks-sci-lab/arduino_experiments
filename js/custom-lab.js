@@ -63,8 +63,12 @@
 
     // ---------- 로그인 ----------
     function signIn() {
-        if (!auth) { alert('로그인 기능을 불러오지 못함. 인터넷 연결을 확인하기.'); return; }
-        auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => alert('로그인 실패: ' + err.message));
+        if (!auth) { LabKit.info('로그인 기능을 불러오지 못함', { text: '인터넷 연결을 확인하기.' }); return; }
+        auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => {
+                const code = String(err && err.code);
+                if (/popup-closed|cancelled/.test(code)) return;   // 스스로 닫은 것은 알리지 않음
+                LabKit.info('로그인하지 못함', { text: /popup-blocked/.test(code) ? '팝업이 막혀 로그인 창을 열지 못함. 주소창 오른쪽에서 팝업을 허용하기.' : /network/.test(code) ? '인터넷 연결을 확인하고 다시 로그인하기.' : '잠시 뒤 다시 누르기. (' + code.replace('auth/', '') + ')' });
+            });
     }
     async function checkIsTeacher(u) {
         if (!u) return false;
@@ -618,16 +622,16 @@
             if (sensor.conn) sensor.conn.setRate(sensor.rate);
             saveSoon();
         });
-        $('btnRec').addEventListener('click', () => {
+        $('btnRec').addEventListener('click', async () => {
             if (sensor.recording) { stopRecording(''); return; }
-            if (sensor.series.t.length && !confirm('앞서 기록한 센서 값을 지우고 새로 기록할까? (남기려면 먼저 "센서 기록 CSV"로 저장하기)')) return;
+            if (sensor.series.t.length && !await LabKit.confirm('앞서 기록한 센서 값을 지우고 새로 기록할까?', { text: '남기려면 먼저 "센서 기록 CSV"로 저장하기.', ok: '지우고 새로 기록', danger: true })) return;
             sensor.series = M.emptySeries(sensor.fields);
             sensor.thinnedNote = '';
             sensor.recording = true;
             drawSensor();
         });
-        $('btnSeriesClear').addEventListener('click', () => {
-            if (!confirm('기록한 센서 값을 지울까?')) return;
+        $('btnSeriesClear').addEventListener('click', async () => {
+            if (!await LabKit.confirm('기록한 센서 값을 지울까?', { ok: '지우기', danger: true })) return;
             sensor.series = M.emptySeries(sensor.fields);
             sensor.thinnedNote = '';
             saveNow(); drawSensor();
@@ -642,7 +646,7 @@
             if (!targets.length) return;
             let r = view.rows.findIndex(row => targets.every(x => String(row[x.c]).trim() === ''));
             if (r < 0) {
-                if (view.rows.length >= M.MAX_ROWS) { alert('행은 최대 ' + M.MAX_ROWS + '개까지 넣을 수 있음.'); return; }
+                if (view.rows.length >= M.MAX_ROWS) { LabKit.notice('행은 최대 ' + M.MAX_ROWS + '개까지 넣을 수 있음', { kind: 'warn' }); return; }
                 view.rows.push(emptyRow());
                 r = view.rows.length - 1;
             }
@@ -809,14 +813,14 @@
             $('saveStatus').textContent = cut ? '⚠ 붙여넣은 표가 커서 일부(표의 열 수, 최대 ' + M.MAX_ROWS + '행을 넘는 부분)는 들어가지 않음.' : '';
         });
         $('btnAddRow').addEventListener('click', () => {
-            if (view.rows.length >= M.MAX_ROWS) { alert('행은 최대 ' + M.MAX_ROWS + '개까지 넣을 수 있음.'); return; }
+            if (view.rows.length >= M.MAX_ROWS) { LabKit.notice('행은 최대 ' + M.MAX_ROWS + '개까지 넣을 수 있음', { kind: 'warn' }); return; }
             view.rows.push(emptyRow());
             renderTable(); saveSoon(); refreshGraph();
             const inputs = $('dataTable').querySelectorAll('tbody tr:last-child input');
             if (inputs[0]) inputs[0].focus();
         });
-        $('btnClear').addEventListener('click', () => {
-            if (!confirm('표의 값을 모두 지울까? (질문의 답과 학번·이름은 남음)')) return;
+        $('btnClear').addEventListener('click', async () => {
+            if (!await LabKit.confirm('표의 값을 모두 지울까?', { text: '질문의 답과 학번·이름은 남음.', ok: '모두 지우기', danger: true })) return;
             view.rows = []; while (view.rows.length < DEFAULT_ROWS) view.rows.push(emptyRow());
             renderTable(); saveSoon(); refreshGraph();
         });
@@ -859,14 +863,14 @@
     async function submit() {
         const status = $('submitStatus');
         status.className = '';
-        if (!share) { alert('조 공유 기능을 불러오지 못함. CSV 저장·인쇄로 내기.'); return; }
-        if (sensor.recording) { alert('센서 기록을 먼저 멈추기.'); return; }
+        if (!share) { LabKit.info('조 공유 기능을 불러오지 못함', { text: 'CSV 저장·인쇄로 내기.' }); return; }
+        if (sensor.recording) { LabKit.notice('센서 기록을 먼저 멈추기', { kind: 'warn' }); return; }
         if (!M.filledRowCount(view.rows) && !sensor.series.t.length && !view.answers.some(a => (a || '').trim())) {
-            alert(sensor.fields.length ? '표에 측정값을 넣거나 센서 값을 기록한 뒤 보내기.' : '측정값을 한 행 이상 넣기.');
+            LabKit.notice(sensor.fields.length ? '표에 측정값을 넣거나 센서 값을 기록한 뒤 보내기' : '측정값을 한 행 이상 넣기', { kind: 'warn' });
             return;
         }
         const emptyAnswers = view.def.questions.filter((_, i) => !(view.answers[i] || '').trim()).length;
-        if (emptyAnswers && !confirm('답을 쓰지 않은 질문이 ' + emptyAnswers + '개 있음. 그래도 보낼까? (나중에 다시 보내면 고쳐 씀)')) return;
+        if (emptyAnswers && !await LabKit.confirm('답을 쓰지 않은 질문이 ' + emptyAnswers + '개 있음. 그래도 보낼까?', { text: '나중에 다시 보내면 고쳐 씀.', ok: '보내기' })) return;
         if (!share.group()) {
             const card = document.getElementById('cs-share');
             if (card) card.open = true;
@@ -1159,7 +1163,7 @@
     }
     async function deleteDefinition() {
         if (editId === 'new') return;
-        if (!confirm('이 실험을 삭제할까?\n메인 페이지 목록에서 사라지고 되돌릴 수 없음. (학생이 이미 제출한 기록은 남음)\n지우기 전에 "설정 파일로 저장"을 해 두면 나중에 다시 만들 수 있음.')) return;
+        if (!await LabKit.confirm('이 실험을 삭제할까?', { text: '메인 페이지 목록에서 사라지고 되돌릴 수 없음. (학생이 이미 제출한 기록은 남음)\n지우기 전에 "설정 파일로 저장"을 해 두면 나중에 다시 만들 수 있음.', ok: '삭제', danger: true })) return;
         try {
             await db.collection('customExperiments').doc(editId).delete();
             location.href = '../index.html';

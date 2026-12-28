@@ -160,20 +160,35 @@
     /* 넘치면 글자를 조금씩 줄여 한 화면에 (4K·작은 노트북 모두). box 의 --ls-scale 을 바꿈.
        장에 grow 가 있고 줄일 일이 없으면, 본문(글 · 그림)이 넘치지 않는 데까지 그 배수 안에서 키움 — 글 몇 줄만 있는 장이 전자칠판 한쪽에 몰려 있지 않게.
        키울 때 지키는 것: ① 본문 칸 · 가로로 넘치지 않음 ② 그림 카드의 글이 처음보다 여러 줄로 끊기지 않음('프롬프트' → '프롬 / 프트')
-       ③ 제목도 처음 줄 수 그대로 — 제목이 먼저 차면 제목만 덜 키움(--ls-title-k, 처음 크기보다 작아지지는 않음) */
+       ③ 제목도 처음 줄 수 그대로 — 제목이 먼저 차면 제목만 덜 키움(--ls-title-k, 처음 크기보다 작아지지는 않음)
+       그림 카드가 여럿이라 칸이 좁으면 카드 글의 긴 낱말이 처음 크기에서도 가운데가 끊김('프롬프/트') → 그런 장에서만 카드 글을 낱말이 들어가는 데까지 줄임(--ls-card-k, 2026-12-28) */
     function growOk(v) { return typeof v === 'number' && v > 1 && v <= 2; }
     function lineCount(n) {
         var cs = (typeof getComputedStyle === 'function') ? getComputedStyle(n) : null;
         var lh = cs ? (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2) : 0;
         return lh > 0 ? Math.round(n.offsetHeight / lh) : 0;
     }
+    /* 그림 카드 글이 놓일 칸의 폭 ÷ 가장 긴 낱말의 폭 (카드 가운데 가장 작은 값). 1 보다 작으면 낱말 가운데가 끊김 */
+    function cardRoom(cards) {
+        var widths = function (css) { cards.forEach(function (n) { n.style.cssText = css; }); return cards.map(function (n) { return n.getBoundingClientRect().width; }); };
+        var room = widths('width:100%'), word = widths('width:min-content;overflow-wrap:normal');
+        cards.forEach(function (n) { n.style.cssText = ''; });
+        return cards.reduce(function (r, n, i) { return room[i] > 0 && word[i] > 0 ? Math.min(r, room[i] / word[i]) : r; }, 1);
+    }
     function fit(box) {
         if (!box || !box.style) return 1;
         var s = 1, k, el = box.querySelector('.ls-slide');
-        var set = function (v) { box.style.setProperty('--ls-scale', String(v)); };
-        if (box.style.removeProperty) box.style.removeProperty('--ls-title-k');
+        var cards = el && el.querySelectorAll ? [].slice.call(el.querySelectorAll('.ls-step-t')) : [], narrow = false;
+        var set = function (v) {
+            box.style.setProperty('--ls-scale', String(v));
+            if (!narrow) return;
+            box.style.setProperty('--ls-card-k', '1');
+            box.style.setProperty('--ls-card-k', String(Math.max(0.6, Math.floor(cardRoom(cards) * 990) / 1000)));   // 1 % 는 소수점 아래 폭의 여유
+        };
+        if (box.style.removeProperty) { box.style.removeProperty('--ls-title-k'); box.style.removeProperty('--ls-card-k'); }
         set(1);
         if (!el) return 1;
+        if (cards.length && cardRoom(cards) < 1) { narrow = true; set(1); }
         if (el.classList) el.classList.remove('ls-tight');
         var cap = Number(el.getAttribute('data-grow')), grow = growOk(cap), main = el.querySelector('.ls-main');
         // 모든 장: 본문 칸(.ls-main)이 넘치는지 봄 — 장 전체로만 보면 풀이가 아래 줄(점 · 선생님용)에 겹쳐도 모름 (2026-12-25). 키우는 장은 가로까지
@@ -185,7 +200,7 @@
         for (k = 0; k < 14 && over(); k++) { s = Math.round(s * 0.92 * 1000) / 1000; set(s); }
         if (grow && s === 1) {
             var title = el.querySelector('.ls-title'), titleLines = title ? lineCount(title) : 0;
-            var labels = [].slice.call(el.querySelectorAll('.ls-step-t')).map(function (n) { return [n, lineCount(n)]; });
+            var labels = cards.map(function (n) { return [n, lineCount(n)]; });
             // 배수 v 로 그려 봄: 제목이 처음보다 여러 줄이 되면 제목만 처음 줄 수에 맞는 데까지 덜 키움
             var draw = function (v) {
                 var a, b, m, i;
@@ -195,7 +210,8 @@
                 box.style.setProperty('--ls-title-k', String(Math.floor(a * 1000) / 1000));
             };
             var bad = function () {
-                return over() || (!!title && lineCount(title) > titleLines) || labels.some(function (p) { return lineCount(p[0]) > p[1]; });
+                return over() || (!!title && lineCount(title) > titleLines) || labels.some(function (p) { return lineCount(p[0]) > p[1]; }) ||
+                    (!narrow && cards.length > 0 && cardRoom(cards) < 1);   // 줄 수는 같아도 낱말 가운데가 끊기면 덜 키움
             };
             var lo = 1, hi = cap, mid;
             draw(hi);
