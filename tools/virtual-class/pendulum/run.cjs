@@ -51,7 +51,7 @@ const VC_CHANGE = { 7: 'amp' };   // 변인 카드 바꿀 것 (나머지 len)
             await pg.goto(url);
             await pg.waitForSelector('#cs-cpick:not([hidden])', { timeout: 20000 });
             await pg.selectOption('#cs-cjo', String(jo)); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
-            await pg.waitForSelector('#cs-cjoined:not([hidden])', { timeout: 15000 });
+            await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible', { timeout: 15000 });
             G[jo] = { pg, tab, dev: tab ? 'Galaxy Tab S4' : (jo % 2 ? '노트북 1366' : '노트북 1280'), sent: [] };
         }
         await S.shot(G[1].pg, '입장-노트북'); await S.shot(G[6].pg, '입장-태블릿');

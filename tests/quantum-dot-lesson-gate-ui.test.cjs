@@ -65,8 +65,8 @@ test('양자점 설명 화면: key 8개 가림 → 교사 풀이 열기 → 열�
         await L.page.goto(ORIGIN + '/projects/quantum-dot.html?c=' + cls.classCode + '&s=' + cls.space);
         await L.page.waitForSelector('#cs-cpick:not([hidden])');
         await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '1'); await L.page.click('#cs-cjoin');
-        await L.page.waitForSelector('#cs-cjoined:not([hidden])');
-        expectHidden(await hiddenMap(L.page), [], '설명 전 노트북');
+        await L.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
+        expectHidden(await hiddenMap(L.page), KEYS.slice(1), '설명 전 노트북: 지나온 1 목적의 답만 보임');
         assert.equal(await L.page.evaluate(() => document.documentElement.classList.contains('cs-look')), false);
 
         // 📱 폰: 교사 수업 QR 로 같은 수업에 참여 (iPhone 13)
@@ -74,8 +74,8 @@ test('양자점 설명 화면: key 8개 가림 → 교사 풀이 열기 → 열�
         await F.page.goto(ORIGIN + '/projects/quantum-dot.html?c=' + cls.classCode + '&s=' + cls.space);
         await F.page.waitForSelector('#cs-cpick:not([hidden])');
         await F.page.selectOption('#cs-cjo', '1'); await F.page.selectOption('#cs-cnum', '2'); await F.page.click('#cs-cjoin');
-        await F.page.waitForSelector('#cs-cjoined:not([hidden])');
-        expectHidden(await hiddenMap(F.page), [], '설명 전 폰');
+        await F.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
+        expectHidden(await hiddenMap(F.page), KEYS.slice(1), '설명 전 폰');
 
         // 교사: 🎬 발표 보기 → 2 이론 설명 첫 장(상자) → 노트북·폰에 👀 띠, 7개 모두 가림
         const T = await newPage(browser, app, { viewport: { width: 1920, height: 1080 } }, true);
@@ -154,7 +154,7 @@ test('양자점: 설명 화면을 안 쓴 수업·수업 없이 연 화면은 �
         await L.page.goto(ORIGIN + '/projects/quantum-dot.html?c=' + cls.classCode + '&s=' + cls.space);
         await L.page.waitForSelector('#cs-cpick:not([hidden])');
         await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '2'); await L.page.click('#cs-cjoin');
-        await L.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await L.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await L.page.waitForTimeout(3500);
         expectHidden(await hiddenMap(L.page), [], '설명 안 쓴 수업');
         // 가설연역 수업: 가린 자리 글이 그 방법의 단계 이름
@@ -164,7 +164,7 @@ test('양자점: 설명 화면을 안 쓴 수업·수업 없이 연 화면은 �
         await H.page.goto(ORIGIN + '/projects/quantum-dot.html?c=' + hd.classCode + '&s=' + hd.space);
         await H.page.waitForSelector('#cs-cpick:not([hidden])');
         await H.page.selectOption('#cs-cjo', '1'); await H.page.selectOption('#cs-cnum', '1'); await H.page.click('#cs-cjoin');
-        await H.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await H.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         assert.equal((await app.post({ action: 'classLesson', space: hd.space, lesson: { on: true, stage: 'theory', i: 0, key: 'qd-box' }, open: [] })).ok, true);
         await waitMap(H.page, KEYS);
         const hdWhen = await H.page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-lesson-answer]')].map(e => [e.dataset.lessonAnswer, getComputedStyle(e, '::after').content])));
@@ -193,7 +193,7 @@ test('양자점 설명 화면: 학생이 고르거나 쓰는 장(mode phone)은 
         await L.page.goto(ORIGIN + '/projects/quantum-dot.html?c=' + cls.classCode + '&s=' + cls.space);
         await L.page.waitForSelector('#cs-cpick:not([hidden])');
         await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '1'); await L.page.click('#cs-cjoin');
-        await L.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await L.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         const T = await newPage(browser, app, { viewport: { width: 1920, height: 1080 } }, true);
         await T.page.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
         await T.page.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 20000 });

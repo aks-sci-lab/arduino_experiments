@@ -52,7 +52,7 @@ async function join(P, cls, num) {
     await P.page.goto(ORIGIN + '/projects/thermal-equilibrium.html?c=' + cls.classCode + '&s=' + cls.space);
     await P.page.waitForSelector('#cs-cpick:not([hidden])');
     await P.page.selectOption('#cs-cjo', '1'); await P.page.selectOption('#cs-cnum', String(num)); await P.page.click('#cs-cjoin');
-    await P.page.waitForSelector('#cs-cjoined:not([hidden])');
+    await P.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
 }
 // 패널에서 가린 칸을 뺀 글 (학생 눈에 보이는 글)
 const shownText = (pg, step) => pg.evaluate(st => {

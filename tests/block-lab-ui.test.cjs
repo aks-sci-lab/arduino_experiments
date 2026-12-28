@@ -315,7 +315,7 @@ test('블록 실험 수업: 회차 저장 → 저절로 보냄 → 같은 조 �
         await pg.selectOption('#cs-cjo', '1');
         await pg.selectOption('#cs-cnum', String(num));
         await pg.click('#cs-cjoin');
-        await pg.waitForSelector('#cs-cjoined:not([hidden])');
+        await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
     };
     try {
         // 수업 없이 연 화면: 조 공유 칸·'불러온 값 지우기' 없음

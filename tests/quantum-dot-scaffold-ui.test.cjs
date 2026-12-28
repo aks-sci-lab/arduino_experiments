@@ -211,7 +211,7 @@ test('양자점 수업: 우리 생각·변인 카드 → 선생님께 저장 · 
         await L.page.goto(ORIGIN + '/projects/quantum-dot.html?c=' + cls.classCode + '&s=' + cls.space);
         await L.page.waitForSelector('#cs-cpick:not([hidden])');
         await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '1'); await L.page.click('#cs-cjoin');
-        await L.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await L.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await L.page.click('nav.steps button[data-step="purpose"]');
         await L.page.fill('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea', '탄 정도가 달라서 색이 섞였다?');
         await L.page.click('nav.steps button[data-step="procedure"]');

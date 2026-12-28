@@ -74,7 +74,7 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
             await pg.goto(url);
             await pg.waitForSelector('#cs-cpick:not([hidden])', { timeout: 20000 });
             await pg.selectOption('#cs-cjo', String(gr.jo)); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
-            await pg.waitForSelector('#cs-cjoined:not([hidden])', { timeout: 15000 });
+            await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible', { timeout: 15000 });
             G[gr.jo] = Object.assign({ pg, devName: gr.dev === 'tab' ? '태블릿' : '노트북' }, gr);
         }
         const tctx = await S.browser.newContext({ viewport: { width: 2560, height: 1440 }, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });

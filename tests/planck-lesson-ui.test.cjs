@@ -89,11 +89,11 @@ test('플랑크 수업: 발표 보기 설명 장 → 폰 응답 모음 → 풀�
             await P.page.goto(url);
             await P.page.waitForSelector('#cs-cpick:not([hidden])');
             await P.page.selectOption('#cs-cjo', String(jo)); await P.page.selectOption('#cs-cnum', String(num)); await P.page.click('#cs-cjoin');
-            await P.page.waitForSelector('#cs-cjoined:not([hidden])');
+            await P.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         };
         const L = await newPage(browser, app);
         await join(L, 1, 1);
-        assert.deepEqual(Object.values(await hiddenMap(L.page)), KEYS.map(() => false), '설명 전에는 다 보임');
+        assert.deepEqual(Object.values(await hiddenMap(L.page)), KEYS.map(() => true), '발표 보기를 시작하기 전에도 가림 (2026-12-28)');
         const F = await newPage(browser, app, devices['iPhone 13']);
         await join(F, 2, 1);
 
@@ -169,7 +169,7 @@ test('플랑크 가상 수업 뒤: 태블릿 첫 화면 넣는 줄 · V₀ 못 �
         await p.goto(ORIGIN + '/projects/planck-led.html?c=' + cls.classCode + '&s=' + cls.space);
         await p.waitForSelector('#cs-cpick:not([hidden])');
         await p.selectOption('#cs-cjo', '1'); await p.selectOption('#cs-cnum', '1'); await p.click('#cs-cjoin');
-        await p.waitForSelector('#cs-cjoined:not([hidden])');
+        await p.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await p.click('nav.steps button[data-step="procedure"]');
         const vc = p.locator('.rai-inline.rai-vc:not([hidden])').first();
         await vc.locator('input[data-vc="change"]').first().check();

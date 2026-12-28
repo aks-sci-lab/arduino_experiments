@@ -173,8 +173,8 @@ test('연수 말투 · 숫자: 전자칠판 장과 참여 화면에 아이에게
     const whole = JSON.stringify(lesson) + html + js;
     assert.doesNotMatch(whole, /450줄|459줄|23만 자|189줄|1~5단계/, '틀렸던 숫자');
     assert.match(whole, /458줄/); assert.match(whole, /약 13만 자/);
-    // 실제 화면과 다른 이름: 지금 단추는 '✨ 실험 골라 새 수업', 사전 낱말은 '붙여넣기' · '말뤼스'
-    assert.doesNotMatch(whole, /➕ 새 수업|➕ 내 수업을|붙여 넣기|말루스|교사 화면 ③|설정 ③/);
+    // 실제 화면과 다른 이름: 지금 단추는 '✨ 실험 골라 새 수업', 사전 낱말은 '붙여넣기' · '말루스'
+    assert.doesNotMatch(whole, /➕ 새 수업|➕ 내 수업을|붙여 넣기|말뤼스|교사 화면 ③|설정 ③/);
     // 이 사이트는 학생 이름을 받음(그 수업 주인 교사만 읽음) → '이름을 받지 않는다'는 예시는 틀림
     assert.doesNotMatch(js, /이름[·\s]*학번은 받지/);
     // 확인할 것 목록에서 작은따옴표로 옮긴 단추 · 띠 이름은 실제 화면(연수 화면이 아닌 다른 페이지 · 스크립트)에 있는 글 그대로
@@ -195,7 +195,7 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
         await L.page.goto(ORIGIN + '/projects/training.html?c=' + cls.classCode + '&s=' + cls.space);
         await L.page.waitForSelector('#cs-cpick:not([hidden])');
         await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '2'); await L.page.click('#cs-cjoin');
-        await L.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await L.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         // 열린 단계는 '시작' 하나 — 1부는 🔒
         assert.equal(await L.page.locator('nav.steps button[data-step="p1"].locked, nav.steps button[data-step="p1"][aria-disabled="true"]').count() > 0 || await L.page.evaluate(() => /🔒/.test(document.querySelector('nav.steps button[data-step="p1"]').textContent)), true, '1부 잠김');
 

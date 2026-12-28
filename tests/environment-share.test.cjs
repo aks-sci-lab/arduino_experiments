@@ -133,7 +133,7 @@ async function join(page, jo, num) {
     await page.selectOption('#cs-cjo', String(jo));
     await page.selectOption('#cs-cnum', String(num));
     await page.click('#cs-cjoin');
-    await page.waitForSelector('#cs-cjoined:not([hidden])');
+    await page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
 }
 async function layoutOk(page) {
     return page.evaluate(() => {

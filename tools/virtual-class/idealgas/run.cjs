@@ -71,7 +71,7 @@ const KEYS = ['ig-goal', 'ig-press', 'ig-boyle', 'ig-gay', 'ig-zero', 'ig-syring
             await pg.goto(url);
             await pg.waitForSelector('#cs-cpick:not([hidden])', { timeout: 20000 });
             await pg.selectOption('#cs-cjo', String(jo)); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
-            await pg.waitForSelector('#cs-cjoined:not([hidden])', { timeout: 15000 });
+            await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible', { timeout: 15000 });
             G[jo] = { pg, tab, dev: tab ? 'Galaxy Tab S4' : (jo % 2 ? '노트북 1366' : '노트북 1280') };
         }
         let PH = null;
@@ -113,7 +113,7 @@ const KEYS = ['ig-goal', 'ig-press', 'ig-boyle', 'ig-gay', 'ig-zero', 'ig-syring
         //  실험 2: 70 kPa 만들기·새는지 확인 5분 + 데우고 식히기 15분 (점 12개는 그동안 넣음)
         async function measure1(jo, budgetMin, label) {
             const g = G[jo], pg = g.pg, data = g.b1 || (g.b1 = boyleData(jo));
-            await pg.click('nav.steps button[data-step="data"]').catch(() => {}); await pg.waitForTimeout(400);
+            await pg.click('nav.steps button[data-step="data"]', { timeout: 1500 }).catch(() => {}); await pg.waitForTimeout(400);
             await pg.click('label:has(input[name=method][value=boyle])').catch(() => {});
             let used = g.used1 || 8; const per = (g.tab ? 65 : 50) * (LOW.includes(jo) ? 1.4 : 1) / 60;
             g.n1 = g.n1 || 0;
@@ -127,10 +127,10 @@ const KEYS = ['ig-goal', 'ig-press', 'ig-boyle', 'ig-gay', 'ig-zero', 'ig-syring
         }
         async function measure2(jo, budgetMin, label) {
             const g = G[jo], pg = g.pg;
-            await pg.click('nav.steps button[data-step="data"]').catch(() => {}); await pg.waitForTimeout(300);
+            await pg.click('nav.steps button[data-step="data"]', { timeout: 1500 }).catch(() => {}); await pg.waitForTimeout(300);
             // 실험 1 이 덜 끝난 조는 먼저 마저 (그만큼 실험 2 시간이 줄어듦)
             let left = budgetMin;
-            if ((g.n1 || 0) < (g.b1 || boyleData(jo)).length && jo !== 4) { const before = g.used1; await measure1(jo, g.used1 + 6, label); left -= (g.used1 - before); await pg.click('nav.steps button[data-step="data"]').catch(() => {}); }
+            if ((g.n1 || 0) < (g.b1 || boyleData(jo)).length && jo !== 4) { const before = g.used1; await measure1(jo, g.used1 + 6, label); left -= (g.used1 - before); await pg.click('nav.steps button[data-step="data"]', { timeout: 1500 }).catch(() => {}); }
             await pg.click('label:has(input[name=method][value=gay])').catch(() => {}); await pg.waitForTimeout(300);
             const data = gayData(jo), avail = left - 5, frac = Math.max(0, Math.min(1, avail / 15));
             const use = data.slice(0, Math.max(0, Math.round(data.length * frac)));
@@ -189,7 +189,7 @@ const KEYS = ['ig-goal', 'ig-press', 'ig-boyle', 'ig-gay', 'ig-zero', 'ig-syring
                     if (sk === 'procedure') {   // 변인 카드 (조 노트북·태블릿)
                         for (let jo = 1; jo <= NG; jo++) {
                             const pg = G[jo].pg;
-                            await pg.click('nav.steps button[data-step="procedure"]').catch(() => {});
+                            await pg.click('nav.steps button[data-step="procedure"]', { timeout: 1500 }).catch(() => {});
                             const vc = pg.locator('.rai-inline.rai-vc:not([hidden])').first();
                             if (!(await vc.isVisible().catch(() => false))) { G[jo].vc = 'none'; continue; }
                             await vc.locator('input[data-vc="change"]').first().check().catch(() => {});
@@ -222,21 +222,21 @@ const KEYS = ['ig-goal', 'ig-press', 'ig-boyle', 'ig-gay', 'ig-zero', 'ig-syring
             // 3차시 측정은 5 데이터 마지막 장을 띄운 채 (6 결과를 열기 전 — 열면 학생 화면이 결과 탭으로 넘어감)
             if (sk2 === 'data' && /같은 조끼리/.test(info.title) && !seenKeys.has('m2a')) { seenKeys.add('m2a'); for (let jo = 1; jo <= NG; jo++) await measure2(jo, 25, '3차시'); await teacherGot('3차시 실험 2 뒤'); }
             if (sk2 === 'result' && !seenKeys.has('m2')) { seenKeys.add('m2');
-                for (let jo = 1; jo <= NG; jo++) { const pg = G[jo].pg; await pg.click('nav.steps button[data-step="result"]').catch(() => {}); await pg.waitForTimeout(500);
+                for (let jo = 1; jo <= NG; jo++) { const pg = G[jo].pg; await pg.click('nav.steps button[data-step="result"]', { timeout: 1500 }).catch(() => {}); await pg.waitForTimeout(500);
                     const b = await pg.$('#btn-send2');
-                    if (b) { await pg.click('nav.steps button[data-step="conclusion"]').catch(() => {}); await pg.waitForTimeout(300);
+                    if (b) { await pg.click('nav.steps button[data-step="conclusion"]', { timeout: 1500 }).catch(() => {}); await pg.waitForTimeout(300);
                         await pg.click('[data-key="write"] nav.subtabs button:has-text("내기")', { timeout: 1000 }).catch(() => {});   // 틀로 옮긴 뒤: 보내기 단추는 작은 탭 '📤 내기' 안 (예전 화면에는 탭이 없어 그냥 넘어감)
-                        if (await b.isVisible()) { await b.click(); await pg.waitForTimeout(1500); } G[jo].send = (await pg.textContent('#send2-status').catch(() => '')).trim(); await pg.click('nav.steps button[data-step="result"]').catch(() => {}); }
+                        if (await b.isVisible()) { await b.click(); await pg.waitForTimeout(1500); } G[jo].send = (await pg.textContent('#send2-status').catch(() => '')).trim(); await pg.click('nav.steps button[data-step="result"]', { timeout: 1500 }).catch(() => {}); }
                     G[jo].resBoyle = (await pg.textContent('#res-boyle').catch(() => '')).replace(/\s+/g, ' ').slice(0, 500);
                     G[jo].resGay = (await pg.textContent('#res-gay').catch(() => '')).replace(/\s+/g, ' ').slice(0, 500);
                     G[jo].resComb = (await pg.textContent('#res-comb').catch(() => '')).replace(/\s+/g, ' ').slice(0, 400);
                 }
-                for (const jo of [1, 3, 6, 2]) { await G[jo].pg.click('nav.steps button[data-step="result"]').catch(() => {}); await S.shot(G[jo].pg, '결과-' + jo + '조'); tdump('06-결과-' + jo + '조-' + G[jo].dev, await S.seen(G[jo].pg)); }
+                for (const jo of [1, 3, 6, 2]) { await G[jo].pg.click('nav.steps button[data-step="result"]', { timeout: 1500 }).catch(() => {}); await S.shot(G[jo].pg, '결과-' + jo + '조'); tdump('06-결과-' + jo + '조-' + G[jo].dev, await S.seen(G[jo].pg)); }
             }
             if ((lessonDoc().lesson || {}).stage === 'conclusion' && !seenKeys.has('gate-final')) {
                 seenKeys.add('gate-final');
                 for (const jo of [1, TABLET[0]]) rep.gate[jo + '조-결론때'] = await hiddenOn(G[jo].pg);
-                await G[1].pg.click('nav.steps button[data-step="conclusion"]').catch(() => {}); await S.shot(G[1].pg, '결론'); tdump('07-결론-' + G[1].dev, await S.seen(G[1].pg));
+                await G[1].pg.click('nav.steps button[data-step="conclusion"]', { timeout: 1500 }).catch(() => {}); await S.shot(G[1].pg, '결론'); tdump('07-결론-' + G[1].dev, await S.seen(G[1].pg));
             }
             // 넘기기: 손가락으로 왼쪽 밀기. 단계 끝 '열까요?' 는 손가락으로 누름
             const before = JSON.stringify([lessonDoc().lesson, info.title]);

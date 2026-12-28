@@ -50,7 +50,7 @@ test('✍️ 띠: 넘어간 줄을 덮지 않음 · 내려 읽으면 얇게 · �
             await p.goto(url);
             await p.waitForSelector('#cs-cpick:not([hidden])');
             await p.selectOption('#cs-cjo', '1'); await p.selectOption('#cs-cnum', '1'); await p.click('#cs-cjoin');
-            await p.waitForSelector('#cs-cjoined:not([hidden])');
+            await p.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
             await app.post({ action: 'classLesson', space: cls.space, classCode: cls.classCode, lesson: { on: true, stage: 'result', i: 0, key: 'em-x', mode: 'phone' } });
             await p.waitForSelector('.cs-look-band.phone:not([hidden])', { timeout: 15000 });
             await p.click('nav.steps button[data-step="procedure"]');
@@ -67,7 +67,7 @@ test('✍️ 띠: 넘어간 줄을 덮지 않음 · 내려 읽으면 얇게 · �
             const full = await cover();
             assert.equal(full.slim, false, '맨 위에서는 크게');
             // 안내 줄로 넘어가면(scrollIntoView) 띠·단계 탭 아래에서 멈춤
-            await p.evaluate(() => { document.documentElement.style.minHeight = '4000px'; document.getElementById('viewTitle').scrollIntoView(); });
+            await p.evaluate(() => { document.documentElement.style.minHeight = '4000px'; document.getElementById('viewTitle').closest('.step-panel').style.paddingTop = '240px'; document.getElementById('viewTitle').scrollIntoView(); });
             await p.waitForTimeout(300);
             const c = await cover();
             const top = await p.evaluate(() => document.getElementById('viewTitle').getBoundingClientRect().top);
@@ -85,7 +85,7 @@ test('✍️ 띠: 넘어간 줄을 덮지 않음 · 내려 읽으면 얇게 · �
             assert.equal((await cover()).band, await p.evaluate(() => innerHeight), '앞을 보는 장은 화면을 모두 덮음 (2026-12-23)');
             await app.post({ action: 'classLesson', space: cls.space, classCode: cls.classCode, lesson: { on: true, stage: 'result', i: 0, key: 'em-x', mode: 'phone' } });
             await p.waitForFunction(() => !document.documentElement.classList.contains('cs-blank'), null, { timeout: 15000 });
-            await p.evaluate(() => window.scrollTo(0, 900)); await p.waitForTimeout(300);
+            await p.evaluate(() => window.scrollTo(0, 500)); await p.waitForTimeout(300);   // 수업 띠가 단추로 줄어 화면이 짧아짐(2026-12-28) → 본문 안에서 재게
             // 좁은 화면으로 돌려 띠가 두 줄이 되어도 단계 탭은 띠 바로 아래 (높이를 다시 잼)
             await p.setViewportSize({ width: 360, height: 740 }); await p.waitForTimeout(400);
             const r = await cover();

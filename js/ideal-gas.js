@@ -29,7 +29,11 @@
 
     // ---------- 저장 ----------
     // 사생활 보호 모드 등으로 저장할 수 없으면 알림을 띄운다 (실험은 계속 할 수 있음)
+    // 🎬 발표용(?present=1: 전자칠판의 교사 화면 · 그 옆 학생 화면 · 연수 화면 안 틀)은 단계를 그 화면이 정함 → 이 브라우저의 기록을 읽기만 함.
+    //   쓰면 같은 브라우저의 다른 창이 그 '하던 단계'까지 따라감 (2026-12-28: 옆 학생 화면이 6. 결과로 가며 전자칠판의 교사 화면도 6. 결과가 되던 것)
+    const PRESENT = !!(window.LabUI && window.LabUI.present);
     function save() {
+        if (PRESENT) return;
         try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); $('store-warn').hidden = true; }
         catch (e) { $('store-warn').hidden = false; }
     }
@@ -613,11 +617,34 @@
             setup: Object.assign({}, state.setup),
             boyle: c.boyle,
             gay: c.gay.map(q => Object.assign({}, q, { s: +q.s.toFixed(1) })),
-            text: Object.assign({}, state.text)
+            text: textNow()
         };
     }
     const answer = s => '<div class="answer' + (String(s || '').trim() ? '' : ' empty') + '">' + (String(s || '').trim() ? esc(s) : '(쓰지 않음)') + '</div>';
-    const qText = id => { const b = document.querySelector('#' + id + ' > b'), n = document.querySelector('#' + id + ' > .note'); return (b ? b.textContent : '') + (n ? ' ' + n.textContent : ''); };
+    // 결론과 분석 질문의 답은 📝 보고서 한 곳에만 씀 (2026-12-28 선생님 '합치기'). 예전 칸(결론 · 검토 1~5)의 글은 보고서에 한 번 옮김 — 원래 글은 이 기기에 그대로 남음
+    // [옮길 항목, 이름표, 예전 칸, 물음]
+    const REVIEW = [
+        ['analysis', 'PV 는 일정했을까?', 'a1', '실험 1 의 PV 값의 변동(%)과 그래프 2 의 직선·절편을 근거로 보일 법칙이 성립하는지?'],
+        ['analysis', '절대 영도 추정값', 'a2', '실험 2 에서 구한 t₀ 와 −273.15 °C 를 비교한 오차율은? 측정한 온도 범위가 좁을수록 연장한 값의 오차가 커지는 까닭은?'],
+        ['analysis', '실제 공기와 이상기체', 'a3', '이 실험 조건에서 공기를 이상기체로 보아도 되는 까닭을 분자의 크기와 분자 사이의 힘으로 설명하면?'],
+        ['conclusion', '오차의 원인', 'a4', '우리 실험에서 가장 크게 영향을 준 원인과 그 근거(데이터)는? (원인 후보는 요약 칸 아래)'],
+        ['conclusion', '개선 방법', 'a5', '더 정확하게 측정하려면 실험을 어떻게 바꾸면 좋을까?']
+    ];
+    const asksOf = sec => REVIEW.filter(q => q[0] === sec).map(q => q[1].replace(/\?$/, '') + ' — ' + q[3]);
+    function moveOldText() {
+        const old = [['conclusion', '', state.text.concl]].concat(REVIEW.map(q => [q[0], q[1], state.text[q[2]]])).filter(x => String(x[2] || '').trim());
+        if (!old.length || state.text.moved || !lab.report || !lab.report.adopt(old)) return;
+        state.text.moved = '1'; save();
+    }
+    // 인쇄할 글: 가설 · 결과 정리는 이 페이지 칸, 데이터 분석 · 결론은 보고서 칸 (낸 보고서라 옮기지 못했으면 예전 글도 함께)
+    function textNow() {
+        const t = Object.assign({}, state.text), rep = lab && lab.report;
+        if (!rep) return t;
+        t.analysis = String(rep.state().sections.analysis || '');
+        if (rep.conclusion().trim() || t.moved) t.concl = rep.conclusion();
+        if (t.moved) REVIEW.forEach(q => { t[q[2]] = ''; });
+        return t;
+    }
     function reportHtml(r, meta) {
         const d = { setup: r.setup || {}, boyle: r.boyle || [], gayPts: r.gay || [] };
         const { su, ba, ga } = analyses(d);
@@ -651,8 +678,9 @@
             '<div class="results">' + gayResults(ga) + '</div>' +
             '<h3>종합</h3>' + combHtml(ba, ga, su) +
             '<h3>결과 정리</h3>' + answer(tx.result) +
-            '<h2>7. 결론 및 검토</h2><h3>결론</h3>' + answer(tx.concl) +
-            [1, 2, 3, 4, 5].map(k => '<h3>' + esc(qText('q' + k)) + '</h3>' + answer(tx['a' + k])).join('') +
+            '<h2>7. 결론 및 검토</h2>' + (tx.analysis != null ? '<h3>데이터 분석</h3>' + answer(tx.analysis) : '') + '<h3>결론</h3>' + answer(tx.concl) +
+            // 예전에 제출된 보고서(?report=)에는 검토 1~5 가 따로 있음
+            REVIEW.map((q, i) => tx.analysis == null || String(tx[q[2]] || '').trim() ? '<h3>' + (i + 1) + '. ' + esc(q[1] + ' ' + q[3]) + '</h3>' + answer(tx[q[2]]) : '').join('') +
             '</div>';
     }
     function showReport(r, meta) {
@@ -915,10 +943,15 @@
                     predictQ: { '': '— {var}을(를) 바꾸면 잴 값은?', pres: '— {var}을(를) 낮추면(감압) 주사기 부피(V)는?', temp: '— {var}을(를) 높이면 용기 압력(P)은?' },
                     predict: [{ key: 'up', label: '커진다' }, { key: 'down', label: '작아진다' }, { key: 'same', label: '거의 같다' }, { key: 'unknown', label: '잘 모르겠다' }]
                 },
+                asks: {
+                    analysis: asksOf('analysis'),
+                    conclusion: ['실험 목적 1~3 에 대한 답을 측정값(숫자)을 들어 쓰면? 이상기체 상태 방정식 PV = nRT 가 성립한다고 할 수 있나?'].concat(asksOf('conclusion'))
+                },
                 contextFrom: '#concl-sum, #res-boyle, #res-gay, #res-comb'
             }
         });
         share = lab.share || null;
+        moveOldText();
         // 보낸 표시를 머리 한 줄에도 (수업으로 들어온 화면에서만 글이 생김)
         const sentLine = document.createElement('span');
         sentLine.id = 'sentLine'; sentLine.className = 'ig-sent'; sentLine.hidden = true; sentLine.setAttribute('role', 'status'); sentLine.setAttribute('aria-live', 'polite');
@@ -928,7 +961,7 @@
     }
     // 같은 브라우저의 다른 창(탭)에서 바꾼 내용을 따라간다. 그렇지 않으면 이 창이 저장할 때 다른 창의 기록을 덮어쓴다.
     window.addEventListener('storage', e => {
-        if (e.key !== STORE_KEY || reportId) return;
+        if (PRESENT || e.key !== STORE_KEY || reportId) return;
         load();
         applyControls();
         showTab(state.tab);

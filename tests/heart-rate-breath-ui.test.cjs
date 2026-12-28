@@ -66,7 +66,7 @@ test('숨 참기 탐구: 안전 확인 · 멈춤 · 지표 · 동의해야 보�
         await P.goto(ROOT + 'projects/heart-rate.html?c=' + cls.classCode + '&s=' + cls.space + '#breath-scale=0.2');
         await P.waitForSelector('#cs-cpick:not([hidden])');
         await P.selectOption('#cs-cjo', '2'); await P.selectOption('#cs-cnum', '1'); await P.click('#cs-cjoin');
-        await P.waitForSelector('#cs-cjoined:not([hidden])');
+        await P.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await P.click('#mode-breath');
         assert.equal(await P.isVisible('#breath'), true);
         assert.equal(await P.isVisible('#start'), false, '한 번 재기 단추는 숨김');

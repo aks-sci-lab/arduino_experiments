@@ -37,7 +37,7 @@ test('모든 실험: 수업 QR → 조·번호 고르기 → 수업 공간에 �
             await pg.goto(url);
             await pg.waitForSelector('#cs-cpick:not([hidden])', { timeout: 15000 });
             await pg.selectOption('#cs-cjo', '2'); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
-            await pg.waitForSelector('#cs-cjoined:not([hidden])');
+            await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
             for (let i = 0; i < 40 && !app.progress().some(p => p.group === c.groups[1].code); i++) await pg.waitForTimeout(150);
             assert.ok(app.progress().some(p => p.group === c.groups[1].code && p.jo === 2 && p.num === 1), exp + ': 진행 신호');
             assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, exp + ': 375px 가로 스크롤');

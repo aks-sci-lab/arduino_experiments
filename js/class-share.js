@@ -134,7 +134,7 @@
             lockTitle: '🔒 선생님이 열면 넘어감', opened: '▶ 선생님이 다음 단계를 엶', locked: '🔒 아직 잠겨 있음 — 선생님이 열면 저절로 넘어감',
             ansHide: '🔒 선생님 설명 뒤에 열림',
             bandPhone: '✍️ <b>내 화면에서 하기</b> — 다 하면 앞 화면 보기', bandLook: '👀 <b>앞 화면 보기</b> — 선생님이 설명 중임', bandBlank: '👀 <b>앞 화면 보기</b>',
-            respLabel: '내 답 (100자까지)', respSent: '✅ 보냄 — 바꾸고 싶으면 다시 골라도 됨', respHint: '답을 고르면 바로 선생님 화면에 모임 (이름은 나오지 않음)', respHintText: '보내면 바로 선생님 화면에 모임 (이름은 나오지 않음)',
+            respLabel: '내 답 (100자까지)', respLock: '🔒 풀이가 열려 답을 더 바꿀 수 없음', respSent: '✅ 보냄 — 바꾸고 싶으면 다시 골라도 됨', respHint: '답을 고르면 바로 선생님 화면에 모임 (이름은 나오지 않음)', respHintText: '보내면 바로 선생님 화면에 모임 (이름은 나오지 않음)',
             respEmpty: '답을 적기', respFail: '보내지 못함. 다시 누르기'
         };
         function word(k) { var w = opts.words; return w && typeof w[k] === 'string' && w[k] ? w[k] : WORDS[k]; }
@@ -508,7 +508,7 @@
                 // opts.getNote: 교사 📋 진행 상황 학생 칸에 보일 한 줄(40자) — 측정 점 수로 나타낼 수 없는 활동(연수 3부 부탁 글·규칙 카드)
                 note: typeof opts.getNote === 'function' ? String(opts.getNote() || '') : undefined,
                 rep: cls.rep || undefined })   // 📝 보고서 1 쓰는 중 · 2 최종 제출 (js/report-ai.js 가 setReport)
-                .then(function (r) { els.cmsg.innerHTML = r.ok ? '' : '⚠ 선생님께 진행 상황을 보내지 못함: ' + esc(r.error); });
+                .then(function (r) { barMsg(r.ok ? '' : '⚠ 선생님께 진행 상황을 보내지 못함: ' + esc(r.error)); });
         }
         // 🪑 조·번호를 고르기 전에는 고르는 화면만 (2026-12-24 선생님 '시작할때는 조 선택 화면만 보이게')
         //  참여 띠가 화면 전체를 덮고 나머지는 보이지도 눌리지도 않게(css html.cs-choose). 고르면 원래 자리의 띠로 돌아감. 페이지는 그대로 있어 잰 값은 남음.
@@ -520,7 +520,43 @@
             try { document.documentElement.classList.toggle('cs-choose', on); } catch (e) { /* 무시 */ }
             if (els.cask) { els.cask.hidden = !(on && i); els.cask.textContent = i && i.mode === 'team' ? '팀 이름을 적기' : '조와 번호를 고르기'; }
         }
-        function renderBar() {
+        /* 🏫 들어온 뒤에는 수업 띠를 작은 단추 하나로 (2026-12-28 선생님 '줄이기'): '🏫 2반 · 1조 1번 ▾' → 누르면 팝업에 띠 내용 그대로(조·번호 바꾸기 · 📱 폰으로 측정하기 · 조 코드).
+           자리: 실험 틀(js/kit/frame.js)은 제목 줄, 그 밖의 페이지는 띠가 있던 자리 한 줄. 알릴 말(⚠)이 있으면 단추에 ⚠ 표시.
+           띠 그대로인 때: 자리를 고르기 전 · 다른 실험의 수업 · 수업을 못 찾음 · 팀 이름 수업 · 팝업 부품(js/kit/popup.js)이 없는 페이지 */
+        var chip = { el: null, home: null, pop: null };
+        function chipDraw() {
+            if (!bar) return;
+            var i = cls.info, me = cls.me;
+            var on = !!(i && me && !PRESENT && i.exp === exp && i.mode !== 'team' && window.LabKit && window.LabKit.popup);
+            if (!on && chip.pop) chipClose();
+            bar.classList.toggle('cs-off', on);
+            if (on && !chip.el) {
+                chip.el = document.createElement('button'); chip.el.type = 'button'; chip.el.className = 'cs-chip'; chip.el.setAttribute('aria-haspopup', 'dialog');
+                chip.el.addEventListener('click', chipOpen);
+                var seat = bar.closest('.kit-lab') && document.querySelector('.kit-head-seat');
+                if (seat) seat.appendChild(chip.el); else bar.insertAdjacentElement('beforebegin', chip.el);
+            }
+            if (!chip.el) return;
+            chip.el.hidden = !on;
+            if (!on) return;
+            var warn = /⚠/.test(els.cmsg.textContent), who = me.jo + '조 ' + me.num + '번';
+            chip.el.classList.toggle('warn', warn);
+            chip.el.innerHTML = (warn ? '⚠' : '🏫') + ' <span class="cs-chip-ban">' + esc(i.ban) + '반 ·</span> <b>' + esc(who) + '</b>';
+            chip.el.setAttribute('aria-label', '수업 참여: ' + i.ban + '반 ' + who + (warn ? ' — 확인할 것 있음' : '') + ' (누르면 자세히)');
+        }
+        function chipOpen() {
+            if (chip.pop) return;
+            chip.home = document.createComment('cs-bar'); bar.parentNode.insertBefore(chip.home, bar);
+            var box = document.createElement('div'); box.className = 'cs-bar-pop'; box.appendChild(bar);
+            chip.pop = window.LabKit.popup({ title: '🏫 수업 참여', body: box, actions: [{ label: '닫기', value: null }] });
+            chip.pop.then(chipHome);
+        }
+        // 띠를 제자리로 (팝업이 닫히는 순간 · 고르는 화면을 띄우기 전)
+        function chipHome() { if (chip.home) { chip.home.replaceWith(bar); chip.home = null; } chip.pop = null; }
+        function chipClose() { var p = chip.pop; if (!p) return; chipHome(); p.close(null); }
+        function barMsg(html) { els.cmsg.innerHTML = html; chipDraw(); }
+        function renderBar() { barFill(); chipDraw(); }
+        function barFill() {
             chooseOnly();
             if (cardEl) renderCard();
             if (!bar) return;
@@ -700,6 +736,8 @@
             if (moved && moved.to) { goStep(moved.to); if (!moved.quiet) gateToast(word('opened')); }
             else if (cur && isLocked(cur) && open) goStep(open[open.length - 1]);   // 잠긴 단계에 있으면(주소 #step-5 등) 열린 마지막 단계로
             seenSave();
+            hideAnswers();   // 발표 보기 시작 전: 뒤 단계를 열면 앞 단계 답이 보임
+            followGo();
             placeGo();   // 기다리던 설명 장의 자리가 이제 열린 단계면
         }
         // 잠긴 단계로 가는 누름·화살표를 막음 (페이지의 단추 처리보다 먼저)
@@ -719,12 +757,30 @@
         // ----- 👀 선생님 설명 화면 (교사 🎬 발표 보기의 설명 장, 2026-11-21 선생님 "👀 앞을 봐요 + 답 가리기") -----
         // 수업 문서 lesson.on 이면 위에 '👀 앞 화면을 봐요' 띠 + <html class="cs-look">. 앞 화면을 보는 장이면 화면을 비움(cs-blank, 아래 bandDraw).
         // 이 수업이 설명 화면을 한 번이라도 썼으면(lesson 칸이 있으면) 학생 화면의 [data-lesson-answer="key"] 는 key 가 lessonOpen 에 들어올 때까지 가림.
-        // 설명 화면을 안 쓴 수업·수업 없이 연 화면·발표용(iframe) 은 그대로 다 보임
+        // 🎬 발표 보기를 아직 시작하지 않은 수업도 가림 (2026-12-28 선생님 '가림' — 먼저 들어온 학생이 답을 미리 봄): 그 답이 있는 단계보다 뒤 단계를 열면(설명 없이 진행하는 수업) 저절로 보임.
+        // '모두 열림' 수업 · 마친 수업 · 수업 없이 연 화면 · 발표용(iframe) 은 그대로 다 보임
         var look = { used: false, on: false, open: [], band: null, obs: null, raf: 0, key: '', reveal: false, stage: '' };
+        // 발표 보기 시작 전에 가릴지: 열린 단계 수(n). 0 이면 가리지 않음
+        function preLesson() {
+            if (look.used || PRESENT || !CLASS || !GATE || !cls.info || cls.info.exp !== exp || cls.info.done) return 0;
+            var si = CC.stageInfo(exp, cls.info.stage, flowNow());
+            return si && !si.all ? si.n : 0;
+        }
+        function answerHidden(el, pre) {
+            if (look.used) return look.open.indexOf(el.getAttribute('data-lesson-answer')) < 0;
+            // 단계 칸이 없는 화면(행사형)의 답은 첫 단계 것으로 봄
+            return pre > 0 && Math.max(0, GATE.indexOf(placeStep(el))) >= pre - 1;
+        }
         function hideAnswers() {
             look.raf = 0;
+            var pre = preLesson();
+            // 화면을 새로 그려도(행사형은 화면마다 다시 그림) 답 가리기가 이어지게
+            if ((look.used || pre) && !look.obs && window.MutationObserver) {
+                look.obs = new MutationObserver(function () { if (!look.raf) look.raf = (window.requestAnimationFrame || setTimeout)(hideAnswers); });
+                look.obs.observe(document.body, { childList: true, subtree: true });
+            }
             Array.prototype.forEach.call(document.querySelectorAll('[data-lesson-answer]'), function (el) {
-                var hide = look.used && look.open.indexOf(el.getAttribute('data-lesson-answer')) < 0;
+                var hide = answerHidden(el, pre);
                 if (el.classList.contains('cs-ans-hide') !== hide) el.classList.toggle('cs-ans-hide', hide);
                 if (hide) el.setAttribute('aria-label', word('ansHide')); else if (el.getAttribute('aria-label') === word('ansHide')) el.removeAttribute('aria-label');
             });
@@ -792,14 +848,10 @@
             hideAnswers();
             respCard(d.lesson);
             if (look.stage !== look.told) { look.told = look.stage; if (look.stage) stageTell(); }
+            followSet();
             placeSet(); bandFit();
             // 실험 페이지가 스스로 가리는 것(행사형 점수 퀴즈의 ⭕·점수)은 opts.onLesson 으로 알림
             if (before !== JSON.stringify([look.used, look.open, look.on, look.mode, look.key, look.reveal, look.stage]) && typeof opts.onLesson === 'function') { try { opts.onLesson({ used: look.used, on: look.on, mode: look.mode, open: look.open.slice(), key: look.key, reveal: look.reveal, stage: look.stage }); } catch (e) { /* 실험 쪽 오류 */ } }
-            // 화면을 새로 그려도(행사형은 화면마다 다시 그림) 답 가리기가 이어지게
-            if (look.used && !look.obs && window.MutationObserver) {
-                look.obs = new MutationObserver(function () { if (!look.raf) look.raf = (window.requestAnimationFrame || setTimeout)(hideAnswers); });
-                look.obs.observe(document.body, { childList: true, subtree: true });
-            }
         }
         /* 설명 장이 말하는 자리로 (2026-12-24 실제 화면 점검 '작은 탭이 달라요 · 말하는 그래프가 화면 아래에 있어요'):
            ✍️ 내 화면에서 하는 장(mode 'phone')의 key 와 짝인 자리 [data-lesson-at~="key"] 가 페이지에 있으면, 장이 바뀔 때 한 번만
@@ -822,6 +874,25 @@
         function stageTell() {
             var go = function () { try { document.dispatchEvent(new CustomEvent('lesson-place', { detail: { key: 'stage-' + look.stage } })); } catch (e) { /* 무시 */ } };
             if (document.readyState === 'complete') go(); else window.addEventListener('load', function () { setTimeout(go, 0); }, { once: true });
+        }
+        /* 선생님이 설명 장을 다른 단계로 넘기면 학생 화면도 그 단계로 (2026-12-28 선생님 '따라감' — 앞 단계로 되돌아가도, 2026-12-11 '늘 같은 흐름').
+           단계가 바뀔 때 한 번만 → 그 뒤로는 학생이 자유롭게 움직임. 화면을 처음 연 때는 catchUp 이 맡음. 잠긴 단계면 열릴 때(applyGate) · 글을 쓰는 중이면 손을 멈춘 뒤에 */
+        var follow = { stage: null, go: '', timer: null };
+        function followSet() {
+            if (!look.stage || PRESENT || PHONE || opts.gateDom === false || !GATE || !cls.me) return;   // 발표용은 교사 화면이 직접 옮김
+            if (follow.stage === look.stage) return;
+            var first = follow.stage === null;
+            follow.stage = look.stage;
+            if (first) return;
+            follow.go = look.stage; followGo();
+        }
+        function followGo() {
+            clearTimeout(follow.timer);
+            if (!follow.go || GATE.indexOf(follow.go) < 0 || isLocked(follow.go)) return;
+            var wait = place.typed + 3000 - Date.now();
+            if (wait > 0) { follow.timer = setTimeout(followGo, wait); return; }
+            var to = follow.go; follow.go = '';
+            if (currentStep() !== to) goStep(to);
         }
         function placeLater(ms) { clearTimeout(place.timer); place.timer = setTimeout(placeGo, ms); }
         function placeGo() {
@@ -864,8 +935,9 @@
         /* 📱 선생님이 만든 응답 물음 (③ 2026-11-23): 교사가 띄운 물음(수업 문서 lesson.q)의 답 칸 — 고르기(2~6개) 또는 짧은 글(100자).
            기기마다 답 하나(labClasses/{수업}/answers/{key~조-번호[-p]}), 다시 고르면 고쳐 씀. 자리를 안 고른 화면은 띄우지 않음. 물음·답 글은 esc
            · 발표용(교사 발표 보기 옆 화면): 학생과 같은 답 칸을 보이되 누를 수 없고 저장소도 부르지 않음 (2026-12-23 선생님 '여전히 안맞아' — 칠판은 물음인데 옆 화면은 답 칸 없이 본문만 보였음)
+           · 풀이를 연 물음은 잠금: 답을 더 고르거나 고칠 수 없음 (2026-12-28 선생님 '잠금'). 선생님이 장을 되돌려도 한 번 연 풀이는 잠긴 채
            · opts.respOnly: 답 칸이 뜬 동안 <html class="cs-resp-only"> → 그 페이지가 물음과 상관없는 본문을 숨김 (교사 연수) */
-        var rsp = { el: null, key: '', mine: null, busy: false, msg: '' };
+        var rsp = { el: null, key: '', mine: null, busy: false, msg: '', lock: false };
         function respCard(L) {
             var q = L && L.on && !(cls.info && cls.info.done) && L.q && /^my-/.test(String(L.key || '')) ? L.q : null;
             var show = !!q && (PRESENT || !!cls.me);
@@ -890,29 +962,33 @@
             }
             rsp.el.hidden = false;
             rsp.q = q;
+            var lock = !!L.reveal || look.open.indexOf(String(L.key)) >= 0, relock = rsp.lock !== lock;
+            rsp.lock = lock;
+            if (relock) rsp.msg = '';
             // 같은 물음이면 다시 그리지 않음: 20초 확인·수업 문서 소식마다 새로 그리면 쓰던 한글이 깨지고 커서가 끝으로 감 (2026-12-22 연수 가상 수업)
-            if (first) respDraw(q, true);
+            if (first || relock) respDraw(q, first);
         }
         function respDraw(q, fresh) {
+            var off = rsp.busy || PRESENT || rsp.lock ? ' disabled' : '';
             var m = rsp.mine, h = '<h2 class="cs-resp-q">📱 ' + esc(q.text) + '</h2>';
             if (q.type === 'pick') {
                 h += '<div class="cs-resp-choices">' + q.choices.map(function (c, i) {
                     var on = m && m.choice === i;
-                    return '<button type="button" data-ch="' + i + '" aria-pressed="' + !!on + '"' + (rsp.busy || PRESENT ? ' disabled' : '') + '><b>' + 'ABCDEF'[i] + '</b> ' + esc(c) + (on ? ' ✔' : '') + '</button>';
+                    return '<button type="button" data-ch="' + i + '" aria-pressed="' + !!on + '"' + off + '><b>' + 'ABCDEF'[i] + '</b> ' + esc(c) + (on ? ' ✔' : '') + '</button>';
                 }).join('') + '</div>';
             } else {
                 var keep = rsp.el.querySelector('textarea');
                 var val = keep && !fresh ? keep.value : (m && m.text) || '';
-                h += '<label class="cs-resp-tl">' + esc(word('respLabel')) + '<textarea maxlength="100" rows="2"' + (PRESENT ? ' disabled' : '') + '>' + esc(val) + '</textarea></label>' +
-                    '<button type="button" class="cs-btn" data-send="1"' + (rsp.busy || PRESENT ? ' disabled' : '') + '>' + (m ? '✏️ 고쳐 보내기' : '📤 보내기') + '</button>';
+                h += '<label class="cs-resp-tl">' + esc(word('respLabel')) + '<textarea maxlength="100" rows="2"' + (PRESENT || rsp.lock ? ' disabled' : '') + '>' + esc(val) + '</textarea></label>' +
+                    '<button type="button" class="cs-btn" data-send="1"' + off + '>' + (m ? '✏️ 고쳐 보내기' : '📤 보내기') + '</button>';
             }
-            h += '<p class="cs-note" role="status">' + esc(rsp.msg || word(m ? 'respSent' : q.type === 'text' ? 'respHintText' : 'respHint')) + '</p>';
+            h += '<p class="cs-note" role="status">' + esc(rsp.msg || word(rsp.lock ? 'respLock' : m ? 'respSent' : q.type === 'text' ? 'respHintText' : 'respHint')) + '</p>';
             var focus = document.activeElement && rsp.el.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA';
             rsp.el.innerHTML = h;
             if (focus) { var ta = rsp.el.querySelector('textarea'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
         }
         function respSend(a) {
-            if (!rsp.key || !cls.me) return;
+            if (!rsp.key || !cls.me || rsp.lock) return;
             if (a.text != null && !String(a.text).trim()) { rsp.msg = word('respEmpty'); respDraw(rsp.q); return; }
             var key = rsp.key;
             rsp.busy = true; rsp.msg = '⏳ 보내는 중…'; respDraw(rsp.q);
@@ -1030,7 +1106,7 @@
                 els.tjoin.disabled = false;
                 if (!r.ok) els.cmsg.innerHTML = '⚠ ' + esc(r.error);
             });
-            if (els.cphone) els.cphone.addEventListener('click', function () { openPhone(); });
+            if (els.cphone) els.cphone.addEventListener('click', function () { chipClose(); openPhone(); });
             els.cjo.addEventListener('change', fillNums);
             els.cjoin.addEventListener('click', function () {
                 var jo = Number(els.cjo.value), num = Number(els.cnum.value);
@@ -1044,6 +1120,7 @@
                 if (!await sure('조·번호를 다시 고를까?', '이 기기에서 잰 값은 그대로 남음.', '다시 고르기')) return;
                 // 옛 자리 진행 신호를 지워 선생님 화면 '들어온 학생'에 남지 않게 (이 기기가 쓴 것만 — 다른 기기가 그 자리를 쓰면 그대로)
                 if (cls.me && cls.info) CC.leaveSeat(srv().url, { classCode: CLASS, jo: cls.me.jo, num: cls.me.num, phone: !!PHONE }).catch(function () { /* 다음 3분 신호가 없으면 '쉬는 중'으로 */ });
+                chipClose();
                 cls.me = null; clearInterval(cls.timer); clearTimeout(cls.pending); cls.pending = null; saveMe(); renderBar();
             });
             chooseOnly();
