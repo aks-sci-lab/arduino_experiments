@@ -44,6 +44,7 @@ input[type=text] { padding: 8px; border: 1px solid #ccc; border-radius: 6px; fon
     .led-table input[type=text], .led-table input[type=number], td button { min-height: var(--tap); }
     .led-on { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); }
     .led-on input { width: 22px; height: 22px; }
+    .sum-table .led-on { min-width: 30px; }   /* 6. 결과 표는 칸이 일곱 개라 너비는 좁게, 높이만 */
 }
 .methods { display: grid; gap: 8px; margin: 8px 0; }
 .methods label { display: block; border: 2px solid #dee2e6; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: .92em; line-height: 1.5; }
