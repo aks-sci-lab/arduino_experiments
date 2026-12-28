@@ -51,7 +51,12 @@
         var c = h.space ? byId(h.space) : null;
         if (h.space && !c) { state.sub = 'list'; $('listMsg').className = 'note err'; $('listMsg').textContent = '⚠️ 그 수업을 찾지 못함 (지웠거나 다른 계정의 수업).'; }
         else state.sub = h.sub;
-        if (c && state.watching !== c.space) { state.watching = c.space; state.last = null; state.detail = null; $('detail').hidden = true; }
+        if (c && state.watching !== c.space) {
+            // 발표 보기를 띄운 채 주소로 다른 수업에 감(즐겨찾기 · 붙여 넣은 링크 · 뒤로 가기): 앞 수업의 발표 보기를 먼저 닫음.
+            // 보는 수업을 먼저 바꾸면 닫을 때의 장 기록(lesson.on = false · 앞 수업의 단계 · 장)이 새 수업 문서에 적히고, 앞 수업 학생 화면에는 👀 띠가 남았음 (2026-12-28 연수 가상 수업)
+            if (pres && pres.space && pres.space !== c.space) closePresent();
+            state.watching = c.space; state.last = null; state.detail = null; $('detail').hidden = true;
+        }
         setView(state.view);
     }
     window.addEventListener('hashchange', route);
@@ -1277,7 +1282,9 @@
     // 학생 화면에 알림(수업 문서 lesson·lessonOpen): 장을 넘길 때마다 한 번 (빠르게 여러 장을 넘기면 마지막 것만)
     var lsync = { t: 0, last: '' };
     function lessonSync(now) {
-        var c = watched(); if (!c || !c.space) return;
+        var c = watched();
+        if (pres.space && (!c || c.space !== pres.space)) c = byId(pres.space);   // 장 기록은 발표 보기를 띄운 그 수업에만 적음 (보는 수업이 그 사이 바뀌었어도)
+        if (!c || !c.space) return;
         framePush();
         var s = lesson.on ? lesson.list[lesson.i] : null;
         // 'phone' 장은 풀이를 열기 전까지 학생 띠가 '✍️ 내 화면에서 해요' (풀이를 열면 '👀 앞 화면을 봐요')
@@ -1372,6 +1379,7 @@
          참가자는 그 장에 도착할 때 이미 그 단계에 있으므로 크게 보기는 시범을 보일 때만 — 장의 '🔍 학생 화면 크게 보기' 단추로. 그동안 전자칠판에는 할 일을 적은 장이 그대로 남음
        · 닫을 때는 안쪽 발표 보기를 먼저 닫음 → 참가자 실험 화면의 '앞 화면을 봐요' 도 내려감 */
     var VISIT = (function () { var q = new URLSearchParams(location.search), ok = function (v) { return /^[a-z0-9]{1,20}$/.test(v || '') ? v : ''; }; return { exp: ok(q.get('visit')), step: ok(q.get('step')) }; })();
+    var VISIT_BACK = '✕ 연수 전자칠판';   // 띄운 수업을 닫는 단추의 글 (안쪽 화면의 마지막 장 알림도 이 이름을 씀)
     var visit = { box: null, frame: null, seen: '', opened: '' };
     function visitNow() {
         var c = watched(), s = lesson.on && lesson.list[lesson.i], m = CC.visitKey(s && s.key);
@@ -1394,7 +1402,7 @@
         var box = visit.box = document.createElement('div'), bar = document.createElement('div'), b = document.createElement('b'), x = document.createElement('button'), f = document.createElement('iframe');
         box.id = 'ctVisit'; box.className = 'ct-visit'; bar.className = 'ct-visit-bar';
         b.textContent = visitName(v) + ' · ' + v.title;
-        x.type = 'button'; x.id = 'btnVisitClose'; x.className = 'secondary'; x.textContent = '✕ 연수 전자칠판';
+        x.type = 'button'; x.id = 'btnVisitClose'; x.className = 'secondary'; x.textContent = VISIT_BACK;
         x.addEventListener('click', visitClose);
         f.title = visitName(v) + (v.step ? ' 학생 화면' : ' 교사 화면'); f.allow = 'fullscreen';
         bar.append(b, x); box.append(bar, f); document.body.appendChild(box);
@@ -1563,7 +1571,8 @@
             return;
         }
         var nx = si.gate[k + 1];
-        if (!nx) { presentToast('마지막 장임 · 수업을 마치려면 📋 진행 상황 → ✅ 수업 마치기'); return; }
+        // 연수 전자칠판 안에 띄운 수업(VISIT)은 여기서 마치지 않음: 그 수업은 뒤 교시에 다시 열리므로 위의 '✕ 연수 전자칠판' 으로 돌아감 (2026-12-28 연수 예행연습: '수업 마치기' 안내가 헷갈림)
+        if (!nx) { presentToast(VISIT.exp ? '이 수업의 마지막 장임 · 위의 ‘' + VISIT_BACK + '’ 으로 돌아가기' : '마지막 장임 · 수업을 마치려면 📋 진행 상황 → ✅ 수업 마치기'); return; }
         if (k + 1 < si.n) {   // 열려 있는 다음 단계
             if (lessonStart(nx, 0)) return;
             lessonOff(); frameToGate(nx);   // 설명 장이 없는 단계: 그 단계 학생 화면

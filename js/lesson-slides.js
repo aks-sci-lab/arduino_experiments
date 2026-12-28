@@ -158,7 +158,7 @@
             // revealImg: 답을 보여 주는 그림은 풀이를 연 뒤에만 (없으면 img)
             '<div class="ls-main"><div class="ls-text">' + text + '</div>' + imgHtml(revealed && slide.revealImg ? slide.revealImg : slide.img) + '</div>' +
             '<footer class="ls-foot"><span class="ls-dots" aria-label="' + ((pos.i || 0) + 1) + ' / ' + (pos.n || 1) + '">' + dots + '</span>' +
-            (slide.note ? '<details class="ct-teach ls-note"><summary>' + wordOf(slide, 'note', '🔧 선생님용') + '</summary><div>' + noteHtml(slide.note) + '</div></details>' : '') + '</footer>' +
+            (slide.note ? '<details class="ct-teach ls-note"><summary>' + wordOf(slide, 'note', '🔧 선생님용') + '</summary><div><button type="button" class="ls-note-x" aria-label="닫기" title="닫기">✕</button>' + noteHtml(slide.note) + '</div></details>' : '') + '</footer>' +
             '</article>';
     }
     /* 넘치면 글자를 조금씩 줄여 한 화면에 (4K·작은 노트북 모두). box 의 --ls-scale 을 바꿈.
@@ -528,7 +528,8 @@
     var LessonSlides = { KINDS: KINDS, slidesFor: slidesFor, gateOf: gateOf, firstPanel: firstPanel, render: render, fit: fit, check: check, load: load, loadBase: loadBase,
         sanitize: sanitize, plain: plain, applyEdit: applyEdit, resolveEdit: resolveEdit, entrySlide: entrySlide, toEdit: toEdit, refOf: refOf, imgIds: imgIds, cleanResp: cleanResp, respQ: respQ, respHtml: respHtml, imgSlide: imgSlide, resolveImgs: resolveImgs, IMG_REF_RE: IMG_REF_RE, IMG_DATA_RE: IMG_DATA_RE, EDIT_FIELDS: EDIT_FIELDS, NEW_KEY_RE: NEW_KEY_RE };
     /* 🔧 선생님용 · 강사용 카드(css/lesson-slides.css '.ls-note[open] > div'): 펼 때 그 장에 남은 자리(장 위쪽 ~ 아래 줄)만큼만 높이를 주고,
-       바깥을 누르거나 장을 넘기는 키를 누르면 접음 — 편 채로 실험 화면에 다녀와도 장을 가리고 남지 않게 (2026-12-28 연수 가상 수업) */
+       카드의 ✕ · 바깥을 누르거나 장을 넘기는 키를 누르면 접음 — 편 채로 실험 화면에 다녀와도 장을 가리고 남지 않게 (2026-12-28 연수 가상 수업).
+       ✕ 는 카드가 장의 단추를 덮었을 때 손가락으로 바로 닫는 자리(고친 판 예행연습: 덮인 단추를 누르려다 한 번씩 헛누름) */
     if (typeof document !== 'undefined' && document.addEventListener && root && !root.__lsNoteHooks) {
         root.__lsNoteHooks = true;
         var noteBox = function (d) { for (var c = d.firstElementChild; c; c = c.nextElementSibling) if (c.tagName !== 'SUMMARY') return c; return null; };
@@ -542,7 +543,10 @@
             for (var i = 0; i < open.length; i++) if (open[i] !== keep) open[i].open = false;
         };
         document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('ls-note') && d.open) sizeNote(d); }, true);
-        document.addEventListener('click', function (e) { closeNotes(e.target && e.target.closest ? e.target.closest('.ls-note') : null); }, true);
+        document.addEventListener('click', function (e) {
+            var t = e.target && e.target.closest ? e.target : null;
+            closeNotes(t && !t.closest('.ls-note-x') ? t.closest('.ls-note') : null);
+        }, true);
         document.addEventListener('keydown', function (e) {
             var inNote = e.target && e.target.closest && e.target.closest('.ls-note');
             if (/^(ArrowRight|ArrowLeft|PageDown|PageUp|Escape)$/.test(e.key) || (!inNote && (e.key === ' ' || e.key === 'Enter'))) closeNotes(null);

@@ -109,6 +109,11 @@ for (const board of [false, true]) test((board ? '로그인 없이 연결한 전
         await S.locator('nav.steps button[data-step="conclusion"][aria-selected="true"]').waitFor({ timeout: 20000 });
         assert.equal((await planck()).lesson.on, false, '참가자 화면을 비우지 않음');
         assert.equal(await p.evaluate(() => document.documentElement.classList.contains('ct-visiting')), true);
+        // 크게 본 화면은 조를 고르지 않은 화면이라 🤖 AI에게 묻기 · 📤 최종 제출이 꺼져 있음 → 그 까닭이 화면 글로 보임
+        //  (고친 판 예행연습: 까닭이 단추의 마우스 설명에만 있어, 전자칠판에서 시범을 보이려던 강사가 알 수 없었음)
+        await S.locator('#rai-status').waitFor({ timeout: 20000 });
+        assert.match(await S.locator('#rai-status').textContent(), /전자칠판 옆 학생 화면임.*AI에게 묻기.*최종 제출.*조·번호를 고른 학생 화면에서만 됨/);
+        assert.equal(await S.locator('#rai-submit').isDisabled(), true, '크게 본 화면에서는 제출이 꺼져 있음');
         if (SHOTS) await p.screenshot({ path: SHOTS + '/' + (board ? '연결한-' : '') + '플랑크-결론.png' });
         await p.click('#btnVisitClose');
         assert.equal(await p.evaluate(() => document.documentElement.classList.contains('ct-visiting')), false);
@@ -174,6 +179,56 @@ test('예전에 만든 연수 수업: 체험 장에 \'함께 만들어지지 않
         await p.reload(); await title('플랑크 실험 ① 예상과 설계');
         await p.waitForSelector('.ct-visit-open');
         assert.equal(await p.locator('#pSlides .ct-visit-miss').count(), 0);
+        assert.deepEqual(errors, []);
+    } finally { await browser.close(); }
+});
+
+// 연수 전자칠판 안에 띄운 수업의 마지막 장에서 ▶ (2026-12-28 고친 판 예행연습)
+//  그 수업은 뒤 교시에 다시 열리므로 여기서 마치면 안 됨 → 알림이 '수업 마치기' 가 아니라 위의 '✕ 연수 전자칠판' 을 가리킴
+test('연수 안에 띄운 수업의 마지막 장: ▶ 알림이 \'✕ 연수 전자칠판\' 으로 돌아가라고 알림', { skip: !chromium && 'playwright 없음', timeout: 90000 }, async () => {
+    const app = loadLabStore(), browser = await chromium.launch(), errors = [];
+    const teacher = { uid: 'teacher-1', google: true, teacher: true };
+    try {
+        const cls = await app.post({ action: 'createClass', ban: 1, nStudents: 4, groupSize: 2, exp: 'training', stage: 1 });
+        const pk = cls.also.filter(x => x.exp === 'planck')[0];
+        await app.post({ action: 'classStage', space: cls.space, stage: 99 });
+        await app.post({ action: 'classStage', space: pk.space, stage: 99 });
+        // 플랑크 수업은 3교시 끝(7 결론의 마지막 장 '보고서 쓰기')에 멈춰 있음 → 다시 열면 그 장에서 이어짐
+        const LC = require(path.join(ROOT, 'js/lesson-content/planck.js')).lesson, lastI = LC.stages.conclusion.length - 1;
+        await app.post({ action: 'classLesson', space: pk.space, lesson: { on: false, stage: 'conclusion', i: lastI, key: LC.stages.conclusion[lastI].key || '', mode: 'look' }, open: [] });
+        await app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage: 'p2', i: 0, key: 'tr-go-planck-2', mode: 'phone' }, open: [] });
+        const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+        await ctx.route('**/*', async route => {
+            const u = new URL(route.request().url());
+            if (u.hostname === 'script.google.com') {
+                const req = route.request(), auth = req.headers()['x-lab-auth'];
+                const body = req.method() === 'POST' ? await app.post(req.postData() || '{}', auth ? JSON.parse(auth) : undefined) : await app.get(Object.fromEntries(u.searchParams));
+                return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body), headers: { 'access-control-allow-origin': '*' } });
+            }
+            if (/cdn\.jsdelivr|cdnjs/.test(u.hostname)) return route.fulfill({ contentType: 'application/javascript', body: /qrcode/.test(u.pathname) ? QR : '' });
+            if (u.origin !== ORIGIN) return route.abort();
+            const file = path.join(ROOT, decodeURIComponent(u.pathname));
+            if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
+            return route.fulfill({ contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
+        });
+        await ctx.addInitScript(t => { window.LAB_STORE_FAKE_URL = 'https://script.google.com/macros/s/FAKE_LAB_STORE/exec'; localStorage.setItem('lab-store:fake-user', JSON.stringify(t)); }, teacher);
+        const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => d.accept());
+        await p.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
+        await p.waitForFunction(() => /플랑크 실험 ②/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
+        await p.waitForTimeout(400); await p.keyboard.press('ArrowRight');
+        const F = p.frameLocator('#ctVisit iframe');
+        await F.locator('#pSlides .ls-title').first().waitFor({ timeout: 20000 });
+        assert.match(await F.locator('#pSlides .ls-title').first().textContent(), /보고서 쓰기/, '멈춘 장(마지막 장)에서 이어짐');
+        const back = await p.textContent('#btnVisitClose');
+        await p.waitForTimeout(400); await p.keyboard.press('ArrowRight');
+        await F.locator('#pToast:not([hidden])').waitFor({ timeout: 10000 });
+        const toast = await F.locator('#pToast').textContent();
+        assert.ok(toast.includes('이 수업의 마지막 장임') && toast.includes(back), '알림이 닫는 단추의 이름(' + back + ')을 그대로 가리킴: ' + toast);
+        assert.doesNotMatch(toast, /수업 마치기/, '연수 안에서는 수업 마치기를 권하지 않음');
+        assert.equal(app.db.docs.get('labClasses/' + pk.space).done || false, false, '플랑크 수업은 마치지 않은 채');
+        await p.click('#btnVisitClose');
+        await p.waitForTimeout(300); await p.keyboard.press('ArrowRight');
+        await p.waitForFunction(() => /보고서 AI 시험/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         assert.deepEqual(errors, []);
     } finally { await browser.close(); }
 });

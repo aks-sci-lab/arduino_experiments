@@ -79,6 +79,21 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
             assert.equal(await T.isVisible('.ls-note div'), true);
             await T.keyboard.press('Escape');
             assert.equal(await T.isVisible('.ls-note div'), false, 'Esc 로도 접힘');
+            // 카드의 ✕ (고친 판 예행연습: 편 카드가 장의 단추를 덮어, 그 단추를 누르려다 한 번씩 헛누름 → 카드 안에 닫는 자리)
+            //  손가락으로 누를 크기(44px 이상 · 둥근 꼴) · 카드 안 맨 위 · 긴 글을 끝까지 내려도 카드 위쪽에 남음 · 누르면 접힘
+            await T.click('#pSlides .ls-note > summary');
+            await T.waitForFunction(() => { const b = document.querySelector('#pSlides .ls-note[open] > div'); return !!(b && b.style.maxHeight); });
+            const xAt = () => T.evaluate(() => { const b = document.querySelector('#pSlides .ls-note > div'), x = b.querySelector('.ls-note-x'), r = x.getBoundingClientRect(), br = b.getBoundingClientRect();
+                const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return { w: r.width, h: r.height, onTop: top === x, inCard: r.top >= br.top - 1 && r.bottom <= br.bottom + 1 && r.right <= br.right + 1, fromTop: Math.round(r.top - br.top), scroll: b.scrollTop, name: x.getAttribute('aria-label') }; });
+            const x1 = await xAt();
+            assert.ok(x1.w >= 44 && x1.h >= 44 && Math.abs(x1.w - x1.h) <= 1, '✕ 는 44px 이상 · 둥근 꼴 ' + JSON.stringify(x1));
+            assert.ok(x1.onTop && x1.inCard && x1.name === '닫기', '✕ 는 카드 안에서 맨 위에 보임 ' + JSON.stringify(x1));
+            await T.evaluate(() => { const b = document.querySelector('#pSlides .ls-note > div'); b.insertAdjacentHTML('beforeend', '<p data-test-long style="height:900px;margin:0">긴 글</p>'); b.style.maxHeight = '240px'; b.scrollTop = b.scrollHeight; });
+            const x2 = await xAt();
+            assert.ok(x2.scroll > 0 && x2.onTop && x2.inCard && x2.fromTop >= 0 && x2.fromTop <= x1.fromTop + 1, '긴 글을 끝까지 내려도 ✕ 는 카드 위쪽 제자리에 남음 ' + JSON.stringify(x2));
+            await T.click('#pSlides .ls-note .ls-note-x');
+            assert.equal(await T.isVisible('.ls-note div'), false, '✕ 를 누르면 접힘');
         }
         await T.keyboard.press('ArrowRight');   // 2026-11-27 분량 조절: '폰에서 이렇게 해요'는 첫 장에 합침
         s = await slide(T);

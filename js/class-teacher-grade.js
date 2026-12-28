@@ -83,7 +83,7 @@
             st.seats.map(function (s) {
                 var g = gOf(s), t = g ? AG.totals(st.plan, g.grade, s.paste, g.cancel) : null, pn = s.paste.n + s.paste.big;
                 return '<tr class="' + (s.id === st.sel ? 'on' : '') + '"><td><button type="button" class="secondary ct-gr-pick" data-gr="' + esc(s.id) + '">' + esc(s.jo) + '조 ' + (s.num ? esc(s.num) + '번' : '(번호 없음)') + '</button></td>' +
-                    '<td>' + (s.submitted ? '✅ 제출' : '✏️ 쓰는 중') + (s.def ? ' · 🎓' + (s.def.status === 'done' ? '✅' : '…') : '') + (pn ? ' · ⚠️📋' + pn : '') + '</td><td>' + (rowState(s) || '–') + '</td>' +
+                    '<td>' + (s.submitted ? '✅ 제출' : '✏️ 쓰는 중') + (s.def ? ' · 🎓' + (s.def.status === 'done' ? '✅' : ' 진행 중') : '') + (pn ? ' · ⚠️📋' + pn : '') + '</td><td>' + (rowState(s) || '–') + '</td>' +
                     '<td>' + (t ? t.total + ' / ' + t.max + (t.open ? ' (' + t.open + ' 남음)' : '') : '–') + '</td></tr>';
             }).join('') + '</tbody></table>' : '';
     }

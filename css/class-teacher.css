@@ -599,6 +599,9 @@ html.ct-sheet-on { overflow: hidden; }
 .ct-gr-paste { margin: var(--sp-2) 0; }
 .ct-gr-paste input { width: 5em; min-height: 44px; }
 .ct-gr-text p, .ct-gr-marks li { overflow-wrap: anywhere; }
+/* 접힌 줄(📄 보고서 글 보기 · 🎓 AI 디펜스)에 펴기 표시: 이 페이지의 summary 는 flex 라 기본 세모가 없어, 눌러서 펴는 줄인지 알기 어려웠음 (2026-12-28 연수 예행연습) */
+.ct-gr-text > summary::before { content: '▸'; flex: none; width: 1.1em; color: var(--c-muted); }
+.ct-gr-text[open] > summary::before { content: '▾'; }
 .ct-gr-btns button { min-height: 44px; }
 @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
     .ct-gr-body { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }

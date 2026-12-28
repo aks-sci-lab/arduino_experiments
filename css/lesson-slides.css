@@ -71,6 +71,9 @@
     max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; padding: 0.7em 1em;
     background: var(--c-card); color: var(--c-text); border: 2px solid var(--c-primary); border-radius: 0.5em; box-shadow: 0 0.4em 1.4em rgba(15, 23, 42, .28);
     font-size: max(15px, 2.3vh); font-weight: 400; line-height: 1.55; text-align: left; }
+/* 카드를 닫는 ✕: 글이 길어 스크롤해도 오른쪽 위에 남고, 글은 그 옆으로 흐름(손가락으로 누를 44px) */
+.ls-slide .ls-note > div > .ls-note-x { position: sticky; top: 0; float: right; aspect-ratio: 1; width: auto; min-width: 44px; height: auto; min-height: 44px; margin: -0.25em -0.45em 0.2em 0.6em; padding: 0;
+    display: flex; align-items: center; justify-content: center; border: 1px solid var(--c-line); border-radius: 50%; background: var(--c-card); color: var(--c-text); font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; }
 /* 내용 파일 본문의 표(측정값 예·비교)와 식 강조 */
 .ls-body table, .ls-reveal table { border-collapse: collapse; margin: 0.3em 0 0.5em; font-size: 0.9em; }
 .ls-body th, .ls-body td, .ls-reveal th, .ls-reveal td { border: 1px solid var(--c-line); padding: 0.25em 0.7em; text-align: center; vertical-align: middle; }

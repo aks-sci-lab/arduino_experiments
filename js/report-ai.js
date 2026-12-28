@@ -654,7 +654,7 @@
             var c = ctx(), el = $m('#rai-status'), html, cls = 'warn';
             if (c.why === 'solo') html = 'ℹ️ 수업으로 들어온 화면이 아니라 AI 에게 물을 수 없음 (선생님 QR·링크로 들어오면 됨). 글쓰기·이 기기 저장·인쇄는 그대로 됨.';
             else if (c.why === 'noshare' || c.why === 'nospace') html = 'ℹ️ 수업 정보를 불러오는 중임… (계속 이러면 선생님이 준 QR 로 다시 들어오기)';
-            else if (c.why === 'nojoin' && window.LabUI && window.LabUI.present) html = 'ℹ️ 전자칠판 옆 학생 화면임.';   // 조를 고를 일이 없는 화면
+            else if (c.why === 'nojoin' && window.LabUI && window.LabUI.present) html = 'ℹ️ 전자칠판 옆 학생 화면임 · <b>🤖 AI에게 묻기 · 📤 최종 제출</b>은 조·번호를 고른 학생 화면에서만 됨.';   // 조를 고를 일이 없는 화면 — 두 단추가 꺼져 있는 까닭을 화면에 적음(2026-12-28 연수 예행연습: 까닭이 마우스 설명에만 있어 전자칠판에서는 알 수 없었음)
             else if (c.why === 'nojoin') html = '👆 위 <b>🏫 수업 참여</b>에서 조·번호를 먼저 고르기. 그래야 AI 에게 묻고 보고서를 선생님께 낼 수 있음.';
             else {
                 var ul = usedLimit(), lim = run.limit;
