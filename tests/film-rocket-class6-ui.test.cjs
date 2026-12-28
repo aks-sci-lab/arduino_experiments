@@ -79,7 +79,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         assert.doesNotMatch(await T.textContent('#rpCare'), /📏/, '측정 시간이 끝나기 전에는 한 번만 잰 값을 띄우지 않음');
         await shot(T, 'teacher-handover-4k150.png');
         await T.keyboard.press('Escape');
-        await A2.click('#ev-start'); await joined(A2);
+        await A2.click('#ev-start'); await joined(A2); await yes(A2, /팀 자리로 이어서 하기/);
         // 교사 📋: 다시 잡힌 자리는 '🔁 새 폰으로 이어 함'
         await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #rpSum:not([hidden])');
         await T.waitForFunction(() => /새 폰으로 이어 함/.test(document.getElementById('rpCells').textContent), null, { timeout: 20000 });

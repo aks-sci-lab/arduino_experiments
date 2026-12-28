@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const M = require('../js/custom-lab-math.js');
 const { loadLabStore } = require('./fake-lab-store.cjs');
+const { yes } = require('./kit-yes.cjs');
 let chromium = null, devices = null; try { ({ chromium, devices } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
 
 const ROOT = path.join(__dirname, '..');
@@ -97,7 +98,7 @@ test('선생님이 만든 실험 보고서 AI: 가설연역 수업 글·질문·
         await S.page.check('.rai-inline[data-sec="verdict"] input[value="지지"]');
         await S.page.click('#rai-tabs button[data-tab="submit"]');
         await S.page.waitForFunction(() => /선생님께 저장됨/.test(document.getElementById('rai-save').textContent), null, { timeout: 15000 });
-        await S.page.click('#rai-submit');
+        await S.page.click('#rai-submit'); await yes(S.page, /최종 제출할까/);
         await S.page.waitForFunction(() => /최종 제출함/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
         const RL = await app.post({ action: 'reportList', space: cls.space });
         assert.equal(RL.reports.length, 1);

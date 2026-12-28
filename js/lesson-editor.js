@@ -47,8 +47,11 @@
     Store.onUser(onUser);
 
     // ---------- 1) 실험 고르기 ----------
-    function showPick() {
-        if (st.dirty && !confirm('저장하지 않은 고친 내용이 있음. 버리고 나갈까?')) return;
+    async function showPick() {
+        if (st.dirty) {
+            if (!await LabKit.confirm('저장하지 않은 고친 내용이 있음. 버리고 나갈까?', { ok: '버리고 나가기', danger: true })) return;
+            await LabKit.settled();   // 바로 아래에서 주소를 바꿈
+        }
         st.dirty = false; st.exp = '';
         if (location.hash) history.replaceState(null, '', location.pathname + location.search);
         $('viewEdit').hidden = true; $('viewPick').hidden = false;
@@ -573,8 +576,8 @@
     $('aiProvider').addEventListener('change', function () { kput(lsx, 'provider', aiProv()); aiLoadProv(); });
     $('aiModel').addEventListener('change', function () { kput(lsx, 'model:' + aiProv(), $('aiModel').value.trim()); aiSetSum(); });
     $('aiKey').addEventListener('input', aiSaveKey);
-    $('aiRemember').addEventListener('change', function () {
-        if ($('aiRemember').checked && !confirm('이 브라우저에 키를 기억할까? 이 컴퓨터를 다른 사람도 쓰면 키를 볼 수 있음.')) { $('aiRemember').checked = false; return; }
+    $('aiRemember').addEventListener('change', async function () {
+        if ($('aiRemember').checked && !await LabKit.confirm('이 브라우저에 키를 기억할까?', { text: '이 컴퓨터를 다른 사람도 쓰면 키를 볼 수 있음.', ok: '기억하기' })) { $('aiRemember').checked = false; return; }
         aiSaveKey();
     });
 
@@ -786,8 +789,8 @@
             else $('saveMsg').textContent = '⚠ 저장하지 못함: ' + ((r && r.error) || '');
         });
     });
-    $('btnReset').addEventListener('click', function () {
-        if (!st.exp || !confirm('이 실험의 고친 자료를 모두 지우고 기본 자료로 되돌릴까? (되돌린 뒤에는 다시 살릴 수 없음)')) return;
+    $('btnReset').addEventListener('click', async function () {
+        if (!st.exp || !await LabKit.confirm('이 실험의 고친 자료를 모두 지우고 기본 자료로 되돌릴까?', { text: '되돌린 뒤에는 다시 살릴 수 없음.', ok: '기본 자료로 되돌리기', danger: true })) return;
         $('saveMsg').textContent = '⏳ 되돌리는 중…';
         call({ action: 'lessonEditReset', exp: st.exp }).then(function (r) {
             if (r && r.ok) { delete st.edits[st.exp]; st.dirty = false; openExp(st.exp, '↩ 기본 자료로 되돌림.'); }

@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     } catch (error) {
         console.error('Load sensor trials failed:', error);
-        alert('로컬 회차 불러오기 실패: ' + error.message);
+        LabKit.info('저장해 둔 회차를 불러오지 못함', { text: error.message });
     }
     renderTrials();
     function updateButtons() {
@@ -309,16 +309,17 @@ document.addEventListener('DOMContentLoaded', () => {
             shareStep();
         } catch (error) {
             console.error('Save sensor trials failed:', error);
-            alert('로컬 회차 저장 실패: ' + error.message);
+            LabKit.info('회차를 저장하지 못함', { text: error.message });
         }
     }
 
-    saveButton.addEventListener('click', () => {
-        const name = prompt('회차 이름', `${config.title} ${new Date().toLocaleString()}`);
-        if (name) persist([...trials, { id: `t${Date.now().toString(36)}`, name, data: JSON.parse(JSON.stringify(samples)) }]);
+    saveButton.addEventListener('click', async () => {
+        const data = JSON.parse(JSON.stringify(samples));   // 이름을 쓰는 사이 값이 더 들어와도 누른 때의 것으로
+        const name = await LabKit.ask('저장할 회차의 이름', { value: `${config.title} ${new Date().toLocaleString()}`, ok: '저장' });
+        if (name) persist([...trials, { id: `t${Date.now().toString(36)}`, name, data }]);
     });
-    element('clearTrialsButton').addEventListener('click', () => {
-        if (confirm('저장된 회차를 모두 삭제할까?')) persist([]);
+    element('clearTrialsButton').addEventListener('click', async () => {
+        if (await LabKit.confirm('저장된 회차를 모두 삭제할까?', { text: '되돌릴 수 없음.', ok: '모두 삭제', danger: true })) persist([]);
     });
     function renderTrials() {
         trialsList.innerHTML = '';
@@ -329,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const view = document.createElement('button');
             view.textContent = '불러오기';
             view.addEventListener('click', () => {
-                if (recording) return alert('측정을 먼저 중지하기.');
+                if (recording) return void LabKit.notice('측정을 먼저 중지하기', { kind: 'warn' });
                 samples = JSON.parse(JSON.stringify(trial.data));
                 tbody.innerHTML = '';
                 samples.slice(-500).forEach(appendRow);
@@ -342,8 +343,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const remove = document.createElement('button');
             remove.textContent = '삭제';
-            remove.addEventListener('click', () => {
-                if (confirm(`'${trial.name}' 회차를 삭제할까?`)) persist(trials.filter((_, i) => i !== index));
+            remove.addEventListener('click', async () => {
+                if (await LabKit.confirm(`'${trial.name}' 회차를 삭제할까?`, { ok: '삭제', danger: true })) persist(trials.filter(t => t !== trial));
             });
             li.append(label, view, remove);
             trialsList.appendChild(li);

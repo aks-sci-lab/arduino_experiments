@@ -1,6 +1,7 @@
 // 📖 수업 자료 편집 화면 (projects/lesson-editor.html): 교사 로그인 → 실험 고르기 → 글 고치기·숨기기·새 장·순서 → 💾 저장(내 계정)
 // → 🎬 발표 보기가 고친 자료로 그림 → ↩ 기본 자료로 되돌리기. 미리보기 1280×720·4K, 375px·1280·4K 가로 스크롤 없음·단추 44px, 넣은 글의 스크립트는 거름
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -143,7 +144,7 @@ test('수업 자료 편집 → 발표 보기에 반영 → 기본 자료로 되�
         // ↩ 기본 자료로 되돌리기 → 발표 보기도 기본
         await T.click('.le-pick[data-exp="rocket"]');
         await T.waitForSelector('#slideList .le-item');
-        await T.click('#btnReset');
+        await T.click('#btnReset'); await yes(T, /기본 자료로 되돌릴까/);
         await T.waitForFunction(() => /기본 자료로 되돌림/.test(document.getElementById('saveMsg').textContent));
         assert.deepEqual(await titles(T), base);
         assert.equal(app.db.docs.has('lessonEdits/teacher-1/exps/rocket'), false);

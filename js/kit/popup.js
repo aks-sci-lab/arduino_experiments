@@ -58,7 +58,7 @@
     // ---- 뒤로 가기: 팝업이 떠 있으면 페이지를 떠나지 않고 맨 위 팝업만 닫음 ----
     // 첫 팝업이 뜰 때 방문 기록에 같은 주소로 한 칸을 더해 두고(막이), 뒤로 가기(popstate)가 오면 팝업을 닫는다.
     // 단추 · Esc · 바깥 누르기로 모두 닫히면 더해 둔 칸을 history.back() 으로 되물린다(그때 오는 popstate 는 세어 두었다 넘김).
-    // 팝업이 떠 있는 동안 페이지가 주소(#…)를 바꾸면 칸이 어긋나므로, 그런 화면은 먼저 LabKit.closeAll() 을 부른다.
+    // 팝업이 떠 있는 동안 페이지가 주소(#…)를 바꾸면 칸이 어긋나므로, 그런 화면은 먼저 LabKit.closeAll() 을 부른다. 닫은 바로 뒤에 바꿀 때는 await LabKit.settled().
     function backOn() {
         if (!win || !win.history || typeof win.history.pushState !== 'function') return false;
         return !(win.LabKit && win.LabKit.backCloses === false);
@@ -87,6 +87,15 @@
             if (!guard.bound) { guard.bound = true; win.addEventListener('popstate', onPop); }
             guard.skip++; win.history.back();
         } catch (e) { /* 무시 */ }
+    }
+
+    // 팝업을 닫은 뒤 더해 둔 방문 기록 칸이 다 되물렸을 때 끝나는 약속. 팝업에서 고른 뒤 주소(#…)를 바꾸거나 다른 페이지로 옮길 때 먼저 기다림
+    // (안 기다리면 바꾼 주소가 되물리는 칸과 함께 사라짐)
+    function settled() {
+        return new Promise(function (resolve) {
+            var t0 = Date.now();
+            (function look() { if (!guard.skip || Date.now() - t0 > 500) resolve(); else setTimeout(look, 10); })();
+        });
     }
 
     // 놓을 곳: 보통은 body. 브라우저의 <dialog> 를 showModal() 로 띄운 화면(보고서 채점)에서는 그 안 — body 에 두면 dialog 뒤에 가려 누를 수 없음
@@ -302,7 +311,7 @@
 
     if (win && doc) tidyBack();
 
-    return { popup: popup, confirm: confirmBox, info: infoBox, pick: pickBox, ask: askBox, notice: noticeBar, closeAll: closeAll,
+    return { popup: popup, confirm: confirmBox, info: infoBox, pick: pickBox, ask: askBox, notice: noticeBar, closeAll: closeAll, settled: settled,
         isOpen: function () { return stack.length > 0; },
         _calc: { normItems: normItems, noticeMs: noticeMs, dragCloses: dragCloses } };
 });
