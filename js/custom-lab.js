@@ -64,7 +64,11 @@
     // ---------- 로그인 ----------
     function signIn() {
         if (!auth) { alert('로그인 기능을 불러오지 못함. 인터넷 연결을 확인하기.'); return; }
-        auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => alert('로그인 실패: ' + err.message));
+        auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => {
+                const code = String(err && err.code);
+                if (/popup-closed|cancelled/.test(code)) return;   // 스스로 닫은 것은 알리지 않음
+                alert(/popup-blocked/.test(code) ? '팝업이 막혀 로그인 창을 열지 못함. 주소창 오른쪽에서 팝업을 허용하기.' : /network/.test(code) ? '인터넷 연결을 확인하고 다시 로그인하기.' : '로그인하지 못함. 잠시 뒤 다시 누르기. (' + code.replace('auth/', '') + ')');
+            });
     }
     async function checkIsTeacher(u) {
         if (!u) return false;

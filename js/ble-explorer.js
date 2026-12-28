@@ -836,7 +836,7 @@
         if (!ub) { msg.textContent = '최근 패킷이 포장 풀기 형식과 맞지 않음. ② 기록에서 포장 풀기를 확인하기.'; return; }
         (S.truths[u] = S.truths[u] || []).push({ truth: v, bytes: ub, t: p.t });
         const n = S.truths[u].length;
-        msg.textContent = '📌 ' + n + '번째 참값 ' + v + ' 을(를) 찍음.' + (n < 3 ? ' (' + (3 - n) + '번 더)' : ' 🔎 를 눌러 보기.');
+        msg.textContent = '📌 ' + n + '번째 참값을 찍음: ' + v + '.' + (n < 3 ? ' (' + (3 - n) + '번 더)' : ' 🔎 를 눌러 보기.');
         $('truthVal').value = '';
         renderTruths();
     }
@@ -1167,7 +1167,7 @@
         store(KEY_SAVED, list.slice(0, 30));
         await refreshCloudRules();
         renderSaved();
-        msg.textContent = '☁️ "' + check.decoder.name + '" 을(를) 수업 공용 도구로 등록함! 이제 체크한 실험에서 모든 학생 노트북이 바로 호출할 수 있음.';
+        msg.textContent = '☁️ 수업 공용 도구로 등록함: "' + check.decoder.name + '". 이제 체크한 실험에서 모든 학생 노트북이 바로 호출할 수 있음.';
     }
     function readFile(input, fn) {
         const file = input.files && input.files[0];
@@ -1644,7 +1644,7 @@
                 const l = e.target.closest('[data-loadcloud]'), d = e.target.closest('[data-delcloud]');
                 if (l) {
                     const item = cloudCache[Number(l.dataset.loadcloud)];
-                    if (item && item.decoder) { applyDecoder(item.decoder); $('ruleMsg').textContent = '✓ 공용 도구 "' + item.decoder.name + '" 을(를) 불러옴.'; renderSaved(); }
+                    if (item && item.decoder) { applyDecoder(item.decoder); $('ruleMsg').textContent = '✓ 공용 도구를 불러옴: "' + item.decoder.name + '"'; renderSaved(); }
                 } else if (d && window.LabStore) {
                     const id = d.dataset.delcloud;
                     if (!confirm('수업 공용 센서 도구에서 삭제할까? (모든 학생 노트북 목록에서도 사라짐)')) return;
