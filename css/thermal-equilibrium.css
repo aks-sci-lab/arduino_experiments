@@ -9,6 +9,7 @@
 
 .th-form-grid { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: var(--sp-2) 0; }
 .th-form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); font-weight: 600; }
+.th-form-grid label sub { line-height: 0; }   /* 아래 글자 때문에 이 칸만 낮아지지 않게 */
 .th-form-grid input, .th-form-grid select { min-height: var(--tap); padding: 6px 10px; border: 1px solid var(--c-line); border-radius: var(--r-ctl); font: inherit; background: var(--c-card); color: var(--c-text); }
 
 /* 무선 센서 2대 카드 */

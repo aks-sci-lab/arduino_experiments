@@ -949,7 +949,10 @@
             document.querySelectorAll('[data-rai-compare="' + v.key + '"]').forEach(function (el, i) {
                 var ae = document.activeElement, refocus = el.contains(ae) && ae.hasAttribute && ae.hasAttribute('data-obs') ? ae.value : null;   // 키보드로 고르는 중이면 다시 그린 뒤 같은 칸에
                 el.classList.add('card', 'rai-cmp');
-                var res = pick
+                // 바꿀 것을 아직 안 고름(전자칠판의 연습 화면 등): 물음이 '바꾼 것을 늘렸을 때 …'처럼 뜻 없이 나오지 않게 할 일만
+                var res = pick && !cfg.observeQ && !o.changeName && !o.observed
+                    ? '<p class="rai-note">' + esc(cardStepName()) + '의 변인 카드에서 바꿀 것을 먼저 고르기.</p>'
+                    : pick
                     ? '<p class="rai-note">' + esc(cfg.observeQ || '그래프·표를 보고 고르기 — ' + (o.val1 && o.val2 ? o.val1 + ' → ' + o.val2 + ' 일 때 ' : josa(o.changeName || '바꾼 것', '을', '를') + ' 늘렸을 때 ') + josa(measureOf(cfg, o.change) || '잰 값', '은', '는') + '?') + '</p><div class="rai-row">' +
                         (cfg.predict || []).map(function (p) { return '<label class="rai-pill"><input type="radio" name="' + nm + '-' + i + '" value="' + esc(p.key) + '" data-obs' + (o.observed === p.key ? ' checked' : '') + (st.submitted ? ' disabled' : '') + '> ' + esc(resultLabel(p)) + '</label>'; }).join('') + '</div>'
                     : '<p>' + (r && r.text ? r.text : '<span class="rai-note">아직 결과가 없음</span>') + '</p>';

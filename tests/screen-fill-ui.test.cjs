@@ -28,14 +28,18 @@ test('화면 채움(grow)을 쓰는 수업은 어느 화면 배치에서도 넘�
             for (const lay of ['side', 'solo']) {
                 const s = SF.summary(rows.filter(r => r.lay === lay), 70);
                 assert.deepEqual(s.over, [], exp + ' ' + lay + ' 넘친 화면');
+                assert.deepEqual(s.cut, [], exp + ' ' + lay + ' 카드 글의 낱말 가운데가 끊긴 화면');
                 // 약속(70 %)은 기준 화면 ⇔ 나란히. ⬜ 설명만은 칸이 넓어 값이 낮음 → 장을 다시 그린 두 수업은 70, 글만 키운 보고서 실험(2026-12-25)은 65 아래로 내려가지 않게
                 const min = lay === 'side' || exp === 'vrocket' || exp === 'training' ? 70 : 65;
                 assert.ok(s.fill >= min, exp + ' ' + lay + ' 평균 ' + s.fill + ' %');
             }
         }
-        // 노트북 크기(1366×768)로 띄워도 넘치지 않음
-        const small = await SF.measure(browser, 'vrocket', { lays: ['side'], size: [1366, 768] });
-        assert.deepEqual(SF.summary(small, 0).over, [], '1366×768 넘친 화면');
+        // 노트북 크기(1366×768)로 띄워도 넘치지 않고, 카드 글의 낱말이 끊기지 않음
+        for (const exp of ['vrocket', 'training']) {
+            const small = SF.summary(await SF.measure(browser, exp, { lays: ['side'], size: [1366, 768] }), 0);
+            assert.deepEqual(small.over, [], exp + ' 1366×768 넘친 화면');
+            assert.deepEqual(small.cut, [], exp + ' 1366×768 카드 글의 낱말 가운데가 끊긴 화면');
+        }
     } finally { await browser.close(); }
 });
 
@@ -62,6 +66,8 @@ test('키우는 규칙 · 겹침 재기: grow 가 없으면 그대로, 있으면
         assert.ok(d.scale >= 1, String(d.scale));
         assert.equal(d.over, false);
         assert.deepEqual(d.labelLines, c.labelLines, '카드 글 줄 수');
+        assert.deepEqual([c.cut, d.cut], [[], []], "칸보다 긴 낱말('프롬프트')은 가운데를 끊지 않고 카드 글을 줄임 (2026-12-28)");
+        assert.equal(d.labelLines[1], 1, "'프롬프트' 는 한 줄");
         assert.equal(d.titleLines, c.titleLines, '제목 줄 수');
         assert.ok(d.minText >= c.minText - 0.5, '카드 그림 글자 ' + c.minText + ' → ' + d.minText);
         // 긴 제목: 제목은 처음 줄 수를 지키고 본문은 커짐
