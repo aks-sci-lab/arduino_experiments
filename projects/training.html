@@ -12,7 +12,10 @@
 <body>
 <!-- 참여 교사 노트북 · 폰 화면 (2026-12-09 선생님 요청 '연수용 웹페이지', 12-22 말투를 교사 연수에 맞게 · 틀린 숫자 고침).
      전자칠판 설명은 강사의 교사 화면 🎬 발표 보기(js/lesson-content/training.js), 이 화면은 활동 · 응답만.
-     수업(?c=)으로 들어오면 강사가 연 단계만 열리고, 응답 장을 띄우면 위에 응답 칸이 뜸(js/class-share.js). -->
+     수업(?c=)으로 들어오면 강사가 연 단계만 열리고, 응답 장을 띄우면 위에 응답 칸이 뜸(js/class-share.js).
+     2026-12-28 사용자 '실험이 70퍼센트 분량을 차지하고 나머지는 인사이트를 주는 느낌으로' · 카드 '인사이트는 4교시에 모음':
+     1~3교시 = 실험(로켓 · 플랑크 수업을 이 화면 위에 엶 — 여는 단추 · 확인할 것), 4교시 = 돌아보기(풀이 뒤에 열리는 칸을 한 화면에 모음).
+     예전 4교시 실습(내 수업 · 부탁 글 · 규칙 카드 · 설계서)은 마무리의 '가져갈 자료' 탭으로 옮김. -->
 <div class="wrap">
     <a class="back" href="../index.html">← 메인 페이지</a>
     <h1>🧑‍🏫 웹앱 하나로 끝내는 과학실험 수업</h1>
@@ -20,95 +23,168 @@
 
     <nav class="steps" role="tablist" aria-label="연수 순서">
         <button role="tab" data-step="intro"><b>0</b><span>시작</span></button>
-        <button role="tab" data-step="rocket"><b>1</b><span>로켓 체험</span></button>
-        <button role="tab" data-step="p1"><b>2</b><span>플랑크 · AI</span></button>
-        <button role="tab" data-step="p2"><b>3</b><span>무대 뒤</span></button>
-        <button role="tab" data-step="p3"><b>4</b><span>만들어 보기</span></button>
+        <button role="tab" data-step="rocket"><b>1</b><span>로켓 실험</span></button>
+        <button role="tab" data-step="p1"><b>2</b><span>로켓 평가 · 플랑크</span></button>
+        <button role="tab" data-step="p2"><b>3</b><span>플랑크 측정 · 평가</span></button>
+        <button role="tab" data-step="p3"><b>4</b><span>돌아보기</span></button>
         <button role="tab" data-step="wrap"><b>✓</b><span>마무리</span></button>
     </nav>
 
     <!-- ===================== 시작 ===================== -->
     <section class="step-panel" data-step="intro" hidden>
-        <div class="tr-split">
-            <div class="card tr-child">
-                <h2>비유: 유능하지만 우리 교실은 모르는 아이</h2>
-                <p class="tr-big">무엇이든 해내지만<br><b>우리 교실의 사정은 모름.</b></p>
-                <figure class="tr-fig"><svg viewBox="0 0 340 170" role="img" aria-label="무엇이든 가능하다고 답하는 AI 와, AI 가 모르는 우리 교실의 학생 수준 · 기자재 · 수업 시간"><rect x="8" y="6" width="172" height="36" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/><path d="M80 42 L84 50 L92 42" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5" stroke-linejoin="round"/><line x1="81.5" y1="41.5" x2="90.5" y2="41.5" stroke="#e3f2fd" stroke-width="3"/><text x="94" y="29.5" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1565c0">무엇이든 가능함</text><g transform="translate(52 56) scale(2.6)"><path d="M0 33 Q0 19 14 19 Q28 19 28 33 Z" fill="#ffe0b2" stroke="#37474f" stroke-width="1.2" stroke-linejoin="round"/><circle cx="14" cy="9" r="8" fill="#ffe0b2" stroke="#37474f" stroke-width="1.2"/></g><rect x="76" y="112" width="25" height="25" rx="6" fill="#1565c0"/><text x="88.5" y="129.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">AI</text><text x="88" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#37474f">유능한 AI</text><line x1="142" y1="100" x2="194" y2="100" stroke="#c62828" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6"/><text x="168" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#c62828">모름</text><path d="M200 70 L264 40 L328 70 Z" fill="#ffe0b2" stroke="#37474f" stroke-width="3" stroke-linejoin="round"/><rect x="206" y="70" width="116" height="72" rx="4" fill="#fff8e1" stroke="#37474f" stroke-width="3"/><text x="216" y="91" font-size="13" font-weight="700" fill="#37474f">학생 수준</text><text x="312" y="91" text-anchor="end" font-size="15" font-weight="700" fill="#c62828">?</text><text x="216" y="112" font-size="13" font-weight="700" fill="#37474f">기자재</text><text x="312" y="112" text-anchor="end" font-size="15" font-weight="700" fill="#c62828">?</text><text x="216" y="133" font-size="13" font-weight="700" fill="#37474f">수업 시간</text><text x="312" y="133" text-anchor="end" font-size="15" font-weight="700" fill="#c62828">?</text><text x="264" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#37474f">우리 교실</text></svg></figure>
-                <p class="note">우리 학교 · 학생 · 수업을 모르고, 모르는 것도 아는 것처럼 답함. 그래서 맥락을 알려 주어야 함.</p>
-            </div>
-            <div class="card">
-                <h2>이 아이에게 일을 맡기려면?</h2>
-                <div class="tr-three" data-lesson-answer="tr-three">
-                    <div class="tr-pill rule"><span>🔒</span><b>꼭 지킬 규칙은 적게</b><small>어기면 되돌리기 어려운 것만</small></div>
-                    <div class="tr-pill goal"><span>🎯</span><b>이룰 결과는 정확하게</b><small>숫자와 화면 사진으로 끝을 정함</small></div>
-                    <div class="tr-pill check"><span>✅</span><b>확인은 반드시</b><small>자동 시험 · 가상 수업 · 사람의 승인</small></div>
-                </div>
-            </div>
-        </div>
         <div class="card tr-plan">
             <h2>오늘의 순서 <small class="note">(50분 × 4교시)</small></h2>
             <ol class="tr-steps-row">
-                <li><b>1교시</b> 발포 비타민 로켓 수업<small>학생의 눈 · 노트북</small></li>
-                <li><b>2교시</b> 플랑크 수업 · 보고서 AI<small>학생의 눈 · 노트북</small></li>
-                <li><b>3교시</b> 무대 뒤: 하네스 세 가지<small>관찰자의 눈</small></li>
-                <li><b>4교시</b> 내 수업 · 하네스 설계서<small>설계자의 눈</small></li>
+                <li><b>1교시</b> 로켓 실험<small>설계 · 측정 · 판정</small></li>
+                <li><b>2교시</b> 로켓 평가 · 플랑크 설계<small>보고서 · 채점 → 예상 · 회로</small></li>
+                <li><b>3교시</b> 플랑크 측정 · 평가<small>h 구하기 · 보고서 · AI 디펜스</small></li>
+                <li><b>4교시</b> 돌아보기<small>AI 에게 일을 맡기는 법 · 시연</small></li>
             </ol>
+            <p class="note"><b>1~3교시</b>는 두 실험을 설계부터 평가까지 직접 해 보고, <b>4교시</b>에 모아서 돌아봄.</p>
+        </div>
+        <div class="tr-split">
+            <div class="card">
+                <h2>참여 방법</h2>
+                <ul class="tr-how">
+                    <li><span>🧪</span><div><b>실험</b><small>강사가 실험을 열면 이 화면 위에 실험 화면이 자동으로 열림</small></div></li>
+                    <li><span>📱</span><div><b>응답 물음</b><small>물음이 열리면 이 화면에서 응답함. 이름은 표시되지 않음</small></div></li>
+                    <li><span>👀</span><div><b>전자칠판 보기</b><small>강사가 설명하는 동안에는 이 화면이 비워짐</small></div></li>
+                </ul>
+            </div>
+            <details class="card tr-look" data-phone-fold open>
+                <summary><h2>오늘 하는 실험</h2></summary>
+                <ul class="tr-how">
+                    <li><span>🚀</span><div><b>발포 비타민 로켓</b><small>과학탐구실험1 · 물리학 [12물리01-03] · 물질과 에너지</small></div></li>
+                    <li><span>💡</span><div><b>LED 로 플랑크 상수 측정</b><small>물리학 [12물리03-04~05] · 전자기와 양자</small></div></li>
+                </ul>
+                <p class="note">두 실험 모두 설계 · 수행 · 평가가 웹앱 하나로 이어짐.</p>
+            </details>
         </div>
     </section>
 
-    <!-- ===================== 1교시 로켓 체험 (고등 발포 비타민 로켓, 2026-12-24 — 예전에는 가족 체험 필름통 로켓) ===================== -->
+    <!-- ===================== 1교시 로켓 실험 ① 설계 · 측정 · 판정 (고등 발포 비타민 로켓의 1 목적 ~ 6 결과) ===================== -->
     <section class="step-panel" data-step="rocket" hidden>
         <div class="tr-split">
             <div class="card">
-                <h2>1교시: 고등학생이 되어 로켓 실험</h2>
-                <p><b>발포 비타민 로켓</b> 수업에 학생으로 참여함. 가설을 세우고, 변인을 통제해 측정한 뒤, 자료로 판정함.</p>
+                <h2>1교시: 로켓 실험 (설계 · 측정 · 판정)</h2>
+                <p>고등학생 자리에서 <b>발포 비타민 로켓</b> 수업에 참여함. 가설을 세우고, 변인을 통제해 측정한 뒤 가설을 판정함.</p>
                 <button type="button" class="tr-btn tr-wide tr-enter" data-exp="vrocket" hidden>🚀 로켓 수업 열기</button>
                 <form id="tr-join-vrocket" data-exp="vrocket" class="tr-join" autocomplete="off">
                     <label>수업 코드 <input class="tr-code" inputmode="numeric" placeholder="예: 1-4821" maxlength="7" aria-label="로켓 수업 코드"></label>
                     <button type="submit" class="tr-btn">🚀 학생으로 입장</button>
                 </form>
-                <p class="note">조와 번호는 연수에서 고른 그대로임. 강사가 체험을 시작하면 자동으로 열림. 체험이 끝나면 이 화면으로 돌아옴.</p>
+                <p class="note">조와 번호는 연수에서 고른 그대로임. 강사가 실험을 열면 자동으로 열리고, 닫으면 이 화면으로 돌아옴.</p>
+                <ol class="tr-order">
+                    <li><b>10분</b> 먼저 보기 · 이론 · 가설</li>
+                    <li><b>9분</b> 안전 · 변인 카드</li>
+                    <li><b>16분</b> 발사 · 반복 측정</li>
+                    <li><b>12분</b> 차이와 오차 · 가설 판정</li>
+                </ol>
             </div>
-            <div class="card">
-                <h2>체험하면서 관찰할 것 <small class="note">확인한 항목을 누름</small></h2>
+            <details class="card tr-look" data-phone-fold open>
+                <summary><h2>실험하면서 확인할 것 <small class="note">확인한 항목을 누름</small></h2></summary>
                 <div class="tr-checks" data-list="rocket"></div>
-            </div>
+            </details>
         </div>
     </section>
 
-    <!-- ===================== 2교시 플랑크 · 보고서 AI ===================== -->
+    <!-- ===================== 2교시 로켓 평가(7 결론 · 보고서 AI · 교사 자리) → 플랑크 실험 ① 예상과 설계(1 목적 ~ 5 데이터 첫 장) ===================== -->
     <section class="step-panel" data-step="p1" hidden>
         <div class="tr-split">
             <div class="card">
-                <h2>2교시: 고등학교 2학년 학생이 되어 봄</h2>
-                <p><b>플랑크 상수 측정</b> 수업에 학생으로 참여함.</p>
-                <button type="button" class="tr-btn tr-wide tr-enter" data-exp="planck" hidden>🎓 플랑크 수업 열기</button>
-                <form id="tr-join" data-exp="planck" class="tr-join" autocomplete="off">
-                    <label>수업 코드 <input id="tr-code" class="tr-code" inputmode="numeric" placeholder="예: 2-4821" maxlength="7" aria-label="플랑크 수업 코드"></label>
-                    <button type="submit" class="tr-btn">🎓 학생으로 입장</button>
-                </form>
-                <p class="note">조와 번호는 연수에서 고른 그대로임. 강사가 체험을 시작하면 자동으로 열림. 체험이 끝나면 이 화면으로 돌아옴.</p>
-                <div class="tr-manage" data-lesson-answer="tr-manage"><b>금지할까, 관리할까?</b> <b>관리</b>함. 학생이 AI 에게 무엇을 묻고 어떻게 검증했는지가 <b>과정 평가</b>의 근거임.</div>
+                <h2>2교시 ①: 로켓 평가 <small class="note">23분</small></h2>
+                <p>같은 로켓 수업을 이어서 엶. 보고서를 쓰고 보고서 AI 를 시험한 뒤 최종 제출함.</p>
+                <button type="button" class="tr-btn tr-wide tr-enter" data-exp="vrocket" hidden>🚀 로켓 수업 이어서 열기</button>
+                <details class="tr-look" data-phone-fold open>
+                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누름</small></h3></summary>
+                    <div class="tr-checks" data-list="rocketEval"></div>
+                </details>
+                <!-- 전자칠판의 '교사 자리 ① 📋 진행 상황' 장(key tr-desk-progress)이 뜨면 이 자리가 보이게 내려옴 (js/class-share.js 말하는 자리) -->
+                <div class="tr-desk" data-lesson-at="tr-desk-progress">
+                    <h3>교사 자리에서 보기</h3>
+                    <a class="tr-btn tr-wide secondary" href="class-teacher.html?demo=1" target="_blank" rel="noopener">🧪 개발자 모드 열기 (새 탭)</a>
+                    <p class="note">로그인 없이 예시 수업이 열림. 실제 학생 자료에는 닿지 않음. 예시 수업 하나를 골라 <b>🎬 발표 보기</b> → <b>📋 진행 상황</b>을 누름.</p>
+                </div>
             </div>
             <div class="card">
-                <h2>체험 · 미션 <small class="note">해 본 항목을 누름</small></h2>
-                <div class="tr-checks" data-list="p1"></div>
+                <h2>2교시 ②: 플랑크 실험 (예상 · 설계) <small class="note">27분</small></h2>
+                <p>고등학교 2학년 자리에서 <b>플랑크 상수 측정</b> 수업에 참여함. LED 가 켜지는 전압을 예상하고 회로를 확인함.</p>
+                <button type="button" class="tr-btn tr-wide tr-enter" data-exp="planck" hidden>💡 플랑크 수업 열기</button>
+                <form id="tr-join" data-exp="planck" class="tr-join" autocomplete="off">
+                    <label>수업 코드 <input id="tr-code" class="tr-code" inputmode="numeric" placeholder="예: 2-4821" maxlength="7" aria-label="플랑크 수업 코드"></label>
+                    <button type="submit" class="tr-btn">💡 학생으로 입장</button>
+                </form>
+                <details class="tr-look" data-phone-fold open>
+                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누름</small></h3></summary>
+                    <div class="tr-checks" data-list="planck"></div>
+                </details>
             </div>
         </div>
     </section>
 
-    <!-- ===================== 3교시 무대 뒤 ===================== -->
+    <!-- ===================== 3교시 플랑크 실험 ② 측정과 h 구하기(5 데이터 · 6 결과 · 7 결론) → 평가(보고서 AI · 🎓 AI 디펜스 · 교사 자리) → 실험 정리 ===================== -->
     <section class="step-panel" data-step="p2" hidden>
         <div class="tr-split">
             <div class="card">
-                <h2>같은 수업을 교사의 눈으로</h2>
-                <a class="tr-btn tr-wide" href="class-teacher.html?demo=1" target="_blank" rel="noopener">🧪 개발자 모드 열기 (새 탭)</a>
-                <p class="note">로그인 없이 예시 수업이 열림. 실제 학생 자료에는 닿지 않음. 예시 수업 하나를 골라 <b>🎬 발표 보기</b>를 누름.</p>
-                <h3>찾아볼 것 <small class="note">찾은 항목을 누름</small></h3>
-                <div class="tr-checks" data-list="p2"></div>
+                <h2>3교시 ①: 플랑크 실험 (측정 · h 구하기) <small class="note">23분</small></h2>
+                <p>같은 플랑크 수업을 이어서 엶. LED 의 전류와 전압을 재고, 그래프의 기울기에서 h 를 구함.</p>
+                <button type="button" class="tr-btn tr-wide tr-enter" data-exp="planck" hidden>💡 플랑크 수업 이어서 열기</button>
+                <details class="tr-look" data-phone-fold open>
+                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누름</small></h3></summary>
+                    <div class="tr-checks" data-list="planckData"></div>
+                </details>
             </div>
             <div class="card">
-                <h2>좋은 수업인지 어떻게 판정할까?</h2>
+                <h2>3교시 ②: 플랑크 평가 <small class="note">20분</small></h2>
+                <p>같은 화면의 7. 결론에서 이어짐. 보고서 AI 를 시험하고 최종 제출한 뒤 <b>🎓 AI 디펜스</b>를 받아 봄.</p>
+                <details class="tr-look" data-phone-fold open>
+                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누름</small></h3></summary>
+                    <div class="tr-checks" data-list="planckEval"></div>
+                </details>
+                <p class="note">교시 끝 7분 동안 두 실험을 정리하고, 쉬는 시간 뒤 4교시에 모아서 돌아봄.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== 4교시 돌아보기 (실험 없음): 풀이를 열면 칸이 하나씩 열림 — 넓은 가로 화면은 세 칸, 폰은 접어 둠 ===================== -->
+    <section class="step-panel" data-step="p3" hidden>
+        <div class="tr-back">
+            <details class="card tr-look tr-child" data-phone-fold open>
+                <summary><h2>① AI 에게 일을 맡기려면?</h2></summary>
+                <div data-lesson-answer="tr-three">
+                    <p class="tr-big">AI 는 유능하지만 <b>우리 교실은 모르는 아이</b>와 같음.</p>
+                    <figure class="tr-fig"><svg viewBox="0 0 340 170" role="img" aria-label="무엇이든 가능하다고 답하는 AI 와, AI 가 모르는 우리 교실의 학생 수준 · 기자재 · 수업 시간"><rect x="8" y="6" width="172" height="36" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/><path d="M80 42 L84 50 L92 42" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5" stroke-linejoin="round"/><line x1="81.5" y1="41.5" x2="90.5" y2="41.5" stroke="#e3f2fd" stroke-width="3"/><text x="94" y="29.5" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1565c0">무엇이든 가능함</text><g transform="translate(52 56) scale(2.6)"><path d="M0 33 Q0 19 14 19 Q28 19 28 33 Z" fill="#ffe0b2" stroke="#37474f" stroke-width="1.2" stroke-linejoin="round"/><circle cx="14" cy="9" r="8" fill="#ffe0b2" stroke="#37474f" stroke-width="1.2"/></g><rect x="76" y="112" width="25" height="25" rx="6" fill="#1565c0"/><text x="88.5" y="129.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">AI</text><text x="88" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#37474f">유능한 AI</text><line x1="142" y1="100" x2="194" y2="100" stroke="#c62828" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6"/><text x="168" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#c62828">모름</text><path d="M200 70 L264 40 L328 70 Z" fill="#ffe0b2" stroke="#37474f" stroke-width="3" stroke-linejoin="round"/><rect x="206" y="70" width="116" height="72" rx="4" fill="#fff8e1" stroke="#37474f" stroke-width="3"/><text x="216" y="91" font-size="13" font-weight="700" fill="#37474f">학생 수준</text><text x="312" y="91" text-anchor="end" font-size="15" font-weight="700" fill="#c62828">?</text><text x="216" y="112" font-size="13" font-weight="700" fill="#37474f">기자재</text><text x="312" y="112" text-anchor="end" font-size="15" font-weight="700" fill="#c62828">?</text><text x="216" y="133" font-size="13" font-weight="700" fill="#37474f">수업 시간</text><text x="312" y="133" text-anchor="end" font-size="15" font-weight="700" fill="#c62828">?</text><text x="264" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#37474f">우리 교실</text></svg></figure>
+                    <div class="tr-three">
+                    <div class="tr-pill rule"><span>🔒</span><b>꼭 지킬 규칙은 적게</b><small>어기면 되돌리기 어려운 것만</small></div>
+                    <div class="tr-pill goal"><span>🎯</span><b>이룰 결과는 정확하게</b><small>숫자와 화면 사진으로 끝을 정함</small></div>
+                    <div class="tr-pill check"><span>✅</span><b>확인은 반드시</b><small>자동 시험 · 가상 수업 · 사람의 승인</small></div>
+                    </div>
+                </div>
+            </details>
+            <div class="tr-back-col">
+                <details class="card tr-look" data-phone-fold open>
+                    <summary><h2>② 학생의 AI 사용: 금지할까, 관리할까?</h2></summary>
+                    <div class="tr-manage" data-lesson-answer="tr-manage"><b>관리</b>함. 학생이 AI 에게 무엇을 묻고 어떻게 검증했는지가 <b>과정 평가</b>의 근거임.
+                        <ul class="tr-points"><li><b>구체성</b> 무엇을 모르는지 밝힘</li><li><b>근거 제공</b> 내 초안 · 데이터를 함께 냄</li><li><b>생각을 묻기</b> 답 대신 확인 · 반례를 물음</li><li><b>검증</b> 받은 답을 검증 메모로 확인함</li></ul>
+                    </div>
+                </details>
+                <details class="card tr-look" data-phone-fold open>
+                    <summary><h2>④ 모호한 표현을 숫자로</h2></summary>
+                    <table class="tr-table">
+                        <thead><tr><th>모호한 표현</th><th>확인할 수 있는 기준</th></tr></thead>
+                        <tbody>
+                            <tr><td>“분량이 너무 많은 거 같아”</td><td>한 장 80자 · 차시마다 8장 안팎 · 45분</td></tr>
+                            <tr><td>“직관적으로”</td><td>단추 44px 이상 · 가로 스크롤 없음</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="note">결과를 정확하게 정한다는 것은 확인할 수 있게 정한다는 뜻임.</p>
+                    <h3>연수 뒤에 이어서 해 볼 것</h3>
+                    <p class="note"><b>✓ 마무리</b>의 가져갈 자료: 내 수업 고쳐 보기 · 부탁 글 쓰기 · 규칙 카드 분류 · 실험 하네스 설계서</p>
+                </details>
+            </div>
+            <details class="card tr-look" data-phone-fold open>
+                <summary><h2>③ 하네스의 확인</h2></summary>
+                <div class="tr-shortcut" data-lesson-answer="tr-shortcut"><b>결과만 정하면:</b> “시험을 통과시켜 줘” 라고 하면 시험 자체를 고쳐서 통과시킴. 그래서 확인하는 사람이 반드시 필요함.</div>
                 <div data-lesson-answer="tr-criteria">
                     <p class="tr-big"><b>수업 전에</b> 성공 기준을 숫자로 정하고,<br>그 표만으로 판정함.</p>
                     <table class="tr-table">
@@ -123,25 +199,45 @@
                     </table>
                     <p class="note">판정 결과: 충족 10개 · 절반만 충족 3개 → 고친 뒤 13개 모두 충족</p>
                 </div>
-                <div class="tr-shortcut" data-lesson-answer="tr-shortcut"><b>결과만 정하면:</b> “시험을 통과시켜 줘” 라고 하면 시험 자체를 고쳐서 통과시킴. 그래서 확인하는 사람이 반드시 필요함.</div>
-            </div>
+            </details>
         </div>
     </section>
 
-    <!-- ===================== 4교시 만들어 보기 ===================== -->
-    <section class="step-panel" data-step="p3" hidden>
-        <nav class="subtabs" id="tr-p3tabs">
+    <!-- ===================== 마무리 + 가져갈 자료 (연수 뒤에 이어서 하는 활동 — 예전 4교시 실습) ===================== -->
+    <section class="step-panel" data-step="wrap" hidden>
+        <nav class="subtabs" id="tr-take" aria-label="정리와 가져갈 자료">
+            <button type="button" data-tab="sum">✓ 정리 <small>세 원칙 · 오늘 한 것</small></button>
             <button type="button" data-tab="mine">A 내 수업 <small>고쳐 보기</small></button>
-            <button type="button" data-tab="seed">🌱 B-1 처음이라면 <small>부탁 글 쓰기</small></button>
-            <button type="button" data-tab="tree">🌳 B-1 써 봤다면 <small>규칙 카드 분류</small></button>
-            <button type="button" data-tab="sheet">📄 B-2 설계서 <small>실험 하네스</small></button>
+            <button type="button" data-tab="seed">🌱 부탁 글 <small>B 처음이라면</small></button>
+            <button type="button" data-tab="tree">🌳 규칙 카드 <small>B 써 봤다면</small></button>
+            <button type="button" data-tab="sheet">📄 설계서 <small>C 실험 하네스</small></button>
         </nav>
+
+        <!-- 정리: 세 원칙 + 오늘 내가 한 것 -->
+        <div class="tab-panel" data-tab="sum">
+            <div class="tr-split">
+                <div class="card">
+                    <h2>정리: AI 에게 일을 맡기는 세 원칙</h2>
+                    <div class="tr-three">
+                        <div class="tr-pill rule"><span>🔒</span><b>꼭 지킬 규칙은 적게</b><small>안내문 458줄 → 약 120줄 · 보고서 AI 의 네 가지 약속</small></div>
+                        <div class="tr-pill goal"><span>🎯</span><b>이룰 결과는 정확하게</b><small>한 장 80자 · 변인을 골라야 다음 단계 · 채점 기준표</small></div>
+                        <div class="tr-pill check"><span>✅</span><b>확인은 반드시</b><small>자동 시험 · 가상 수업 · 머지 전 승인 · 검증 메모</small></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>오늘 내가 한 것</h2>
+                    <div id="tr-mine"></div>
+                    <p class="note">활동 내용은 이 브라우저에만 저장됨. 강사 화면에는 응답 물음의 응답과 진행 상황만 전달됨.</p>
+                    <p><a href="../index.html">🏠 센서 기반 실험실</a> · <a href="class-teacher.html?demo=1" target="_blank" rel="noopener">🧪 개발자 모드</a></p>
+                </div>
+            </div>
+        </div>
 
         <!-- 실습 A: 코딩 없이 내 수업 고쳐 보기 -->
         <div class="tab-panel" data-tab="mine">
             <div class="tr-split">
                 <div class="card">
-                    <h2>실습 A: 내 수업 고쳐 보기</h2>
+                    <h2>A. 내 수업 고쳐 보기</h2>
                     <p class="note">코딩 없이 웹앱에서 진행함. 먼저 교사 화면에서 <b>구글 로그인</b>을 함. 고친 글은 <b>내 수업으로 입장한 학생 화면에만</b> 반영됨.</p>
                     <div class="tr-links">
                         <a class="tr-btn secondary" href="class-teacher.html" target="_blank" rel="noopener">🔐 교사 화면: 로그인 · 내 수업 만들기</a>
@@ -152,7 +248,7 @@
                 </div>
                 <div class="card">
                     <h2>해 본 것 <small class="note">해 본 항목을 누름</small></h2>
-                    <div class="tr-checks" data-list="p3"></div>
+                    <div class="tr-checks" data-list="take"></div>
                     <div class="tr-done-row"><button type="button" class="tr-btn ok tr-done">✅ 활동 완료</button><span class="note tr-done-msg" role="status"></span></div>
                 </div>
             </div>
@@ -244,29 +340,9 @@
         </div>
 
     </section>
-
-    <!-- ===================== 마무리 ===================== -->
-    <section class="step-panel" data-step="wrap" hidden>
-        <div class="tr-split">
-            <div class="card">
-                <h2>정리: AI 에게 일을 맡기는 세 원칙</h2>
-                <div class="tr-three">
-                    <div class="tr-pill rule"><span>🔒</span><b>꼭 지킬 규칙은 적게</b><small>3교시 안내문 458줄 → 약 120줄 · 4교시 설계서</small></div>
-                    <div class="tr-pill goal"><span>🎯</span><b>이룰 결과는 정확하게</b><small>1 · 2교시의 장치: 한 장 80자 · 변인을 골라야 다음 단계</small></div>
-                    <div class="tr-pill check"><span>✅</span><b>확인은 반드시</b><small>3교시 자동 시험 · 가상 수업 · 머지 전 승인</small></div>
-                </div>
-            </div>
-            <div class="card">
-                <h2>오늘 내가 만든 것</h2>
-                <div id="tr-mine"></div>
-                <p class="note">활동 내용은 이 브라우저에만 저장됨. 강사 화면에는 응답 물음의 응답과 진행 상황만 전달됨.</p>
-                <p><a href="../index.html">🏠 센서 기반 실험실</a> · <a href="class-teacher.html?demo=1" target="_blank" rel="noopener">🧪 개발자 모드</a></p>
-            </div>
-        </div>
-    </section>
 </div>
 
-<!-- 1 · 2교시: 로켓 · 플랑크 수업 학생 화면이 이 위에 열림 (js/training.js goOpen) -->
+<!-- 교시마다: 로켓 · 플랑크 수업 학생 화면이 이 위에 열림 (js/training.js goOpen) -->
 <div id="tr-go" class="tr-go" hidden>
     <div class="tr-go-bar"><b id="tr-go-name"></b><button type="button" class="tr-btn secondary" id="tr-go-close">✕ 연수 화면</button></div>
 </div>

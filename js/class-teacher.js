@@ -1364,24 +1364,24 @@
         lessonSync();
     }
     /* ---------- 🎬 함께 만든 수업의 교사 화면을 이 전자칠판 안에서 (2026-12-24 선생님 '교사용 전자칠판 화면은 안가져온거같아', 교사 연수) ----------
-       설명 장 key 'tr-go-<실험>[-<단계>]' (js/training.js 가 참가자 화면에 그 실험을 여는 것과 같은 key) → ▶ 한 번 더(또는 장의 단추)로
+       설명 장 key 'tr-go-<실험>[-<단계>][-<숫자>]' (ClassCloud.visitKey — js/training.js 가 참가자 화면에 그 실험을 여는 것과 같은 key) → ▶ 한 번 더(또는 장의 단추)로
        그 수업(수업 문서 setup.visits)의 🎬 발표 보기를 화면 가득 띄움 → 참가자의 그 실험 화면이 여기서 넘기는 장을 따라옴. '✕ 연수 전자칠판'으로 돌아와 이어서.
        · 안쪽은 같은 교사 화면 페이지(?visit=<실험>). 단계가 적힌 장(보고서 AI 미션)은 설명 장을 띄우지 않고 그 단계의 학생 화면만 — 참가자 화면을 비우지 않게. 이때 그 수업의 단계는 장에 도착하면 모두 열어 줌(예전에는 강사가 따로 '모두 열기'를 눌러야 했음)
        · 닫을 때는 안쪽 발표 보기를 먼저 닫음 → 참가자 실험 화면의 '앞 화면을 봐요' 도 내려감 */
     var VISIT = (function () { var q = new URLSearchParams(location.search), ok = function (v) { return /^[a-z0-9]{1,20}$/.test(v || '') ? v : ''; }; return { exp: ok(q.get('visit')), step: ok(q.get('step')) }; })();
     var visit = { box: null, frame: null, seen: '', opened: '' };
     function visitNow() {
-        var c = watched(), s = lesson.on && lesson.list[lesson.i], m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec((s && s.key) || '');
-        var v = m && c && c.setup && c.setup.visits && c.setup.visits[m[1]];
-        return v && v.s && !VISIT.exp ? { exp: m[1], step: m[2] || '', space: String(v.s), id: s.key, title: String(s.title || '').replace(/<[^>]*>/g, '') } : null;
+        var c = watched(), s = lesson.on && lesson.list[lesson.i], m = CC.visitKey(s && s.key);
+        var v = m && c && c.setup && c.setup.visits && c.setup.visits[m.exp];
+        return v && v.s && !VISIT.exp ? { exp: m.exp, step: m.step, space: String(v.s), id: s.key, title: String(s.title || '').replace(/<[^>]*>/g, '') } : null;
     }
     function visitName(v) { var e = CC.expInfo(v.exp); return e ? e.icon + ' ' + e.name : v.exp; }
     // 이 장(key 'tr-go-<실험>')이 여는 수업이 실험 등록(visits)에는 있는데 이 수업 문서에는 없으면 그 수업 이름, 아니면 ''
     function visitMissing() {
-        var c = watched(), s = lesson.on && lesson.list[lesson.i], m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec((s && s.key) || '');
-        if (!m || !c || VISIT.exp || ((CC.EXPS[c.exp] || {}).visits || []).indexOf(m[1]) < 0) return '';
-        if (c.setup && c.setup.visits && c.setup.visits[m[1]]) return '';
-        return visitName({ exp: m[1] });
+        var c = watched(), s = lesson.on && lesson.list[lesson.i], m = CC.visitKey(s && s.key);
+        if (!m || !c || VISIT.exp || ((CC.EXPS[c.exp] || {}).visits || []).indexOf(m.exp) < 0) return '';
+        if (c.setup && c.setup.visits && c.setup.visits[m.exp]) return '';
+        return visitName({ exp: m.exp });
     }
     // 할 일 단계가 적힌 장에서 그 수업을 어디까지 열지: 그 단계 다음까지 — 결론까지 모두 열면 변인 카드의 '골라야 다음'이 풀림(js/report-ai.js '처음 쓰는 기기') → 결론을 쓰는 장에서만 모두
     function visitStage(v) { var g = CC.gateSteps(v.exp) || [], i = g.indexOf(v.step); return i < 0 || i + 2 >= g.length ? CC.STAGE_ALL : i + 2; }

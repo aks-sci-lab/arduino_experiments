@@ -189,7 +189,9 @@
     /* key 'tr-go-<실험>' = ▶ 를 한 번 더 누르면 전자칠판(교사 화면)과 학생 화면에 함께 열림, 'tr-go-<실험>-<단계>' = 학생 화면만 그 단계로 바로 열리고 전자칠판에는 할 일이 남음(▶ 로 크게 볼 수 있음).
        st.visits = { 실험: { name, team(팀으로 들어가는 수업 = 폰만 열림) } }, board.visit = 전자칠판에 열린 수업 { exp } 또는 null, board.visitBtn = 여는 단추가 있는지,
        학생 · 옆 학생 화면의 visit = 위에 열린 수업 { exp, step, blank } 또는 null */
-    function visitKey(key) { var m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec(key || ''); return m ? { exp: m[1], step: m[2] || '' } : null; }
+    // 풀이는 실험 등록(js/class-cloud.js visitKey) 한 곳 — 전자칠판 · 참가자 화면과 같은 규칙으로 (끝의 '-2' 같은 숫자는 같은 수업을 여는 또 다른 장)
+    var CCK = (root && root.ClassCloud) || (typeof require === 'function' ? require('./class-cloud.js') : null);
+    function visitKey(key) { return CCK.visitKey(key); }
     function judgeVisit(st, S) {
         var want = visitKey((st.slide || {}).key), b = st.board || {}, bv = b.visit || null, bad = [];
         var nm = function (e) { return e ? '‘' + ((st.visits[e] || {}).name || e) + '’ 수업' : '원래 수업 화면'; };

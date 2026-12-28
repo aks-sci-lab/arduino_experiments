@@ -988,6 +988,9 @@
         }
         // 교사 연수의 '변인을 정해야 다음 단계가 열립니다' 장에서 연 화면: 막는 것을 체험하는 장이라 풀지 않음 (js/training.js goStep 이 붙이고 뗌)
         function holdVars() { return document.documentElement.classList.contains('rai-hold-vars'); }
+        // 교사 연수의 '7. 결론을 여는 장'처럼 카드 뒤 단계로 바로 여는 장에서 연 화면: 강사가 그 단계로 이끈 것이므로 막지 않음 (js/training.js goHold 가 붙임, 2026-12-28).
+        //     예전에는 '처음 쓰는 기기'(lateFresh)로만 풀려서, 화면을 연 지 2초쯤(선생님께 저장된 보고서를 읽기 전)까지는 결론 대신 변인 카드로 되돌아갔음
+        function passVars() { return document.documentElement.classList.contains('rai-pass-vars'); }
         // 수업에서 결론 단계까지 열린 뒤 처음 쓰는 기기(선생님께 저장된 이 기기 보고서도 없음): 변인 카드로 막지 않고 카드 위에 안내만
         //     (측정은 이미 끝났고, 앞 기기의 카드는 선생님 표에 같은 번호로 묶여 있음)
         function lateFresh() {
@@ -1004,6 +1007,7 @@
             if (ledFor === c) return true;
             var was = ''; try { was = localStorage.getItem(LED_KEY) || ''; } catch (e) { was = ''; }
             if (was === c) { ledFor = c; return true; }
+            if (passVars()) { ledFor = c; try { localStorage.setItem(LED_KEY, c); } catch (e) { /* 저장 불가: 이 화면에서만 */ } return true; }
             var box = gateBox(), panel = box && box.closest('.step-panel'), sp = stepsApi(); if (!panel || !sp) return false;
             var ord = stepOrder(), at = ord.indexOf(sp.stepOf ? sp.stepOf(panel.dataset.step) : panel.dataset.step); if (at < 0) return false;
             var locked = function (k) { var b = document.querySelector('nav.steps button[data-step="' + k + '"]'); return !!b && b.classList.contains('cs-locked'); };

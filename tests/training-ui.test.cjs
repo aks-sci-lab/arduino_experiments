@@ -52,23 +52,60 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
     all.forEach(s => assert.ok(s.min > 0, s.title + ' 분'));
     const min = all.reduce((a, s) => a + s.min, 0);
     assert.ok(min >= 190 && min <= 210, '약 4시간(200분): ' + min + '분');
-    // 교시마다 약 50분 (1교시 = 시작 + 로켓, 4교시 = 만들어 보기 + 마무리) — 안티그래비티 기획안 docs/teacher-training-4h-plan.md
-    const m = k => lesson.stages[k].reduce((a, s) => a + s.min, 0);
-    for (const [name, v] of [['1교시', m('intro') + m('rocket')], ['2교시', m('p1')], ['3교시', m('p2')], ['4교시', m('p3') + m('wrap')]]) assert.ok(v >= 45 && v <= 55, name + ' ' + v + '분');
+    // 교시마다 약 50분 (1교시 = 시작 + 로켓 실험, 4교시 = 돌아보기 + 마무리)
+    const PERIODS = [['1교시', ['intro', 'rocket']], ['2교시', ['p1']], ['3교시', ['p2']], ['4교시', ['p3', 'wrap']]];
+    const sum = l => l.reduce((a, s) => a + s.min, 0), of = ks => ks.flatMap(k => lesson.stages[k]);
+    for (const [name, ks] of PERIODS) assert.ok(sum(of(ks)) >= 45 && sum(of(ks)) <= 55, name + ' ' + sum(of(ks)) + '분');
+    // 2026-12-28 사용자 '실험이 70퍼센트 분량을 차지하고 나머지는 인사이트를 주는 느낌으로' · 같은 날 카드 '인사이트는 4교시에 모음':
+    //  실험 장 = 로켓 · 플랑크 수업을 여는 장(key tr-go-…) · 그 실험의 응답 물음(my-tr-ai) · 교사 자리 장(key tr-desk-…). 전체의 68~72 % = 로켓 70분 + 플랑크 70분
+    const lab = s => /^tr-(go|desk)-/.test(s.key || '') || s.key === 'my-tr-ai';
+    const labMin = sum(all.filter(lab));
+    assert.ok(labMin / min >= 0.68 && labMin / min <= 0.72, '실험 ' + labMin + ' / ' + min + '분 = ' + Math.round(labMin / min * 100) + ' %');
+    const firstPk = all.findIndex(s => /^tr-go-planck/.test(s.key || ''));
+    assert.deepEqual([sum(all.slice(0, firstPk).filter(lab)), sum(all.slice(firstPk).filter(lab))], [70, 70], '로켓 · 플랑크 실험 분');
+    //  1~3교시는 실험만: 실험이 아닌 시간은 시작 3분 + 3교시 끝의 실험 정리뿐(10분 안), 단계마다 실험 장이 맨 앞에 이어짐
+    const P13 = of(['intro', 'rocket', 'p1', 'p2']), P4 = of(['p3', 'wrap']);
+    assert.ok(sum(P13) - sum(P13.filter(lab)) <= 10, '1~3교시의 실험 아닌 시간 ' + (sum(P13) - sum(P13.filter(lab))) + '분');
+    for (const k of ['rocket', 'p1', 'p2']) { const l = lesson.stages[k], n = l.filter(lab).length; assert.ok(n > 0 && l.slice(0, n).every(lab), k + ': 실험 장이 먼저'); }
+    assert.deepEqual([lesson.stages.rocket.every(lab), lesson.stages.p1.every(lab)], [true, true], '1 · 2교시는 모두 실험 장');
+    //  4교시 50분이 돌아보기(인사이트): 실험 장이 없고, 하네스 이야기가 한 교시에 이어짐(세 원칙 → 학생의 AI → 하네스의 확인), 라이브 시연 13분
+    assert.equal(P4.filter(lab).length, 0, '4교시에는 실험 장이 없음');
+    assert.deepEqual(P4.filter(s => s.key).map(s => s.key), ['tr-three', 'tr-manage', 'tr-shortcut', 'tr-criteria', 'my-tr-next', 'tr-tab-mine']);
+    assert.equal(P4.find(s => /라이브 시연/.test(s.title)).min, 13, '라이브 시연 13분');
+    // 로켓 · 플랑크를 설계 → 측정 → 판정 → 평가까지: 여는 장의 순서와 수업 (같은 수업 · 같은 단계를 다시 여는 장은 key 끝에 -숫자, js/class-cloud.js visitKey)
+    assert.deepEqual(all.filter(s => /^tr-go-/.test(s.key || '')).map(s => [s.key, JSON.stringify(CC.visitKey(s.key))]), [
+        ['tr-go-vrocket', '{"exp":"vrocket","step":""}'], ['tr-go-vrocket-conclusion', '{"exp":"vrocket","step":"conclusion"}'], ['tr-go-vrocket-conclusion-2', '{"exp":"vrocket","step":"conclusion"}'],
+        ['tr-go-planck', '{"exp":"planck","step":""}'], ['tr-go-planck-2', '{"exp":"planck","step":""}'], ['tr-go-planck-conclusion', '{"exp":"planck","step":"conclusion"}'], ['tr-go-planck-conclusion-2', '{"exp":"planck","step":"conclusion"}']]);
+    all.filter(s => /^tr-go-/.test(s.key || '')).forEach(s => assert.equal(s.mode, 'phone', s.key + ': 참여 화면에서 하는 장'));
     const resp = all.filter(s => s.resp);
     assert.ok(resp.length >= 4);
     resp.forEach(s => { assert.match(s.key, /^my-tr-/); const q = LS.respQ(s); assert.ok(q && !('answer' in q), s.title); assert.equal(s.mode, 'phone'); });
     const page = fs.readFileSync(path.join(ROOT, 'projects', 'training.html'), 'utf8');
+    const panelOf = st => { const x = page.slice(page.indexOf('<section class="step-panel" data-step="' + st + '"')); return x.slice(0, x.indexOf('</section>')); };
     for (const k of ['tr-three', 'tr-manage', 'tr-criteria', 'tr-shortcut']) {
         assert.ok(all.some(s => s.key === k && s.reveal), k + ' 물음 장');
-        assert.match(page, new RegExp('data-lesson-answer="' + k + '"'));
+        // 풀이 뒤에 열리는 칸은 그 장이 있는 단계(4교시 돌아보기)의 화면에 — 다른 단계에 있으면 풀이를 열어도 참여 화면에 안 보임
+        const st = Object.keys(lesson.stages).find(x => lesson.stages[x].some(s => s.key === k));
+        assert.equal(st, 'p3', k + ' 장은 4교시에');
+        assert.match(panelOf(st), new RegExp('data-lesson-answer="' + k + '"'), k + ' 칸');
     }
-    // 4교시 작은 탭을 칠판 장이 끌고 감 (2026-12-21 4교시 연수 가상 수업): 'tr-tab-<탭>' 의 탭이 노트북에 있어야 · B-1·B-2 장에 붙어 있어야
-    const tabKeys = lesson.stages.p3.filter(s => /^tr-tab-/.test(s.key || '')).map(s => s.key.slice(7));
-    tabKeys.filter(t => t !== 'pick').forEach(t => assert.match(page, new RegExp('id="tr-p3tabs"[\\s\\S]*?data-tab="' + t + '"'), t + ' 탭'));
-    for (const [re, t] of [[/실습 A/, 'mine'], [/실습 B-1/, 'pick'], [/실습 B-2/, 'sheet']]) assert.equal((lesson.stages.p3.find(s => re.test(s.title)) || {}).key, 'tr-tab-' + t, String(re));
-    // 2교시 미션: 플랑크 수업 단계를 다 열어야 변인 카드·7 결론에 감 — 강사 안내에 '모두 열기'
-    assert.ok(lesson.stages.p1.filter(s => /플랑크 수업 체험|미션/.test(s.title)).every(s => /모두 열기/.test(s.note)), '플랑크 단계 모두 열기 안내');
+    // 마무리의 작은 탭을 전자칠판 장이 끌고 감 (2026-12-21 4교시 연수 가상 수업): 'tr-tab-<탭>' 의 탭이 참여 화면에 있어야 · '가져갈 자료' 장에 붙어 있어야
+    const tabKeys = all.filter(s => /^tr-tab-/.test(s.key || '')).map(s => s.key.slice(7));
+    assert.deepEqual(tabKeys, ['mine']);
+    assert.equal((lesson.stages.wrap.find(s => /가져갈 자료/.test(s.title)) || {}).key, 'tr-tab-mine');
+    const take = page.slice(page.indexOf('id="tr-take"'));
+    assert.match(page, /<section class="step-panel" data-step="wrap"[^>]*>\s*<nav class="subtabs" id="tr-take"/, '가져갈 자료 탭은 마무리 단계에');
+    for (const t of ['sum', 'mine', 'seed', 'tree', 'sheet']) assert.match(take, new RegExp('<button type="button" data-tab="' + t + '"[\\s\\S]*<div class="tab-panel" data-tab="' + t + '"'), t + ' 탭 · 칸');
+    // 한 수업을 두 교시에 걸쳐 여는 장: 단계를 한꺼번에 열면 뒤 교시 내용이 먼저 열림 — 강사 안내에 '모두 열기 는 누르지 않음', 이어 여는 장에는 '멈춘 장에서 이어서'
+    for (const k of ['tr-go-vrocket', 'tr-go-planck']) assert.match(all.find(s => s.key === k).note, /모두 열기 는 누르지 않음/, k);
+    assert.match(all.find(s => s.key === 'tr-go-planck-2').note, /멈춘 장[^.]*에서 이어서 열림/);
+    // 참여 화면: 교시마다 그 실험을 여는 단추 · 확인할 것 목록(2교시는 로켓 평가 → 플랑크 설계 순서), 교사 자리로 가는 개발자 모드 단추는 2교시에, 4교시는 돌아보기 칸뿐
+    for (const [st, exps, lists] of [['rocket', ['vrocket'], ['rocket']], ['p1', ['vrocket', 'planck'], ['rocketEval', 'planck']], ['p2', ['planck'], ['planckData', 'planckEval']], ['p3', [], []]]) {
+        const html = panelOf(st);
+        assert.deepEqual([...html.matchAll(/class="tr-btn tr-wide tr-enter" data-exp="([a-z]+)"/g)].map(m => m[1]), exps, st + ' 여는 단추');
+        assert.deepEqual([...html.matchAll(/class="tr-checks" data-list="([A-Za-z]+)"/g)].map(m => m[1]), lists, st + ' 확인할 것');
+        assert.equal(/class-teacher\.html\?demo=1/.test(html), st === 'p1', st + ' 개발자 모드 단추');
+    }
     // 세 원칙 문장이 전자칠판(시작·마무리)과 노트북에 같게
     for (const t of ['꼭 지킬 규칙은', '이룰 결과는', '확인은']) assert.ok(page.includes(t) && JSON.stringify(lesson).includes(t), t);
 });
@@ -99,8 +136,9 @@ test('연수 말투 · 숫자: 전자칠판 장과 참여 화면에 아이에게
     // 강사용 글(words)은 연수 말투 · 받아 주는 글만
     all.forEach(s => assert.deepEqual(Object.keys(s.words).sort(), ['kind', 'note', 'resp', 'wait'], s.title));
     assert.match(LS.render(all[1], false, { i: 1, n: 5, stageName: '시작' }), /응답 물음[\s\S]*노트북 · 폰에서 응답함/);
-    assert.match(LS.render(all[3], false, { i: 3, n: 5, stageName: '시작' }), /의견을 나눈 뒤 다음으로 넘기면 풀이가 열림/);
-    assert.doesNotMatch(LS.render(all[3], false, { i: 3, n: 5, stageName: '시작' }), /선생님용|넘기면 풀이가 나옴/);
+    const three = all.find(s => s.key === 'tr-three');
+    assert.match(LS.render(three, false, { i: 5, n: 6, stageName: '4교시 돌아보기' }), /의견을 나눈 뒤 다음으로 넘기면 풀이가 열림/);
+    assert.doesNotMatch(LS.render(three, false, { i: 5, n: 6, stageName: '4교시 돌아보기' }), /선생님용|넘기면 풀이가 나옴/);
     // 강사가 📖 수업 자료 편집에서 더한 새 장도 연수 말투의 머리말 · 안내 글 (수업 전체의 words)
     const added = LS.applyEdit(lesson, { v: 1, exp: 'training', stages: { intro: [{ add: 'my-new00001', kind: 'ask', title: '새 물음', ask: '무엇인가?', reveal: '<p>답</p>', note: '말할 거리', resp: { type: 'pick', choices: ['가', '나'] } }] } }).stages.intro;
     const addedHtml = LS.render(added.filter(s => s.mine)[0], false, {});
@@ -115,6 +153,12 @@ test('연수 말투 · 숫자: 전자칠판 장과 참여 화면에 아이에게
     assert.doesNotMatch(whole, /➕ 새 수업|➕ 내 수업을|붙여 넣기|말루스|교사 화면 ③|설정 ③/);
     // 이 사이트는 학생 이름을 받음(그 수업 주인 교사만 읽음) → '이름을 받지 않는다'는 예시는 틀림
     assert.doesNotMatch(js, /이름[·\s]*학번은 받지/);
+    // 확인할 것 목록에서 작은따옴표로 옮긴 단추 · 띠 이름은 실제 화면(연수 화면이 아닌 다른 페이지 · 스크립트)에 있는 글 그대로
+    const src = fs.readFileSync(path.join(ROOT, 'js', 'training.js'), 'utf8'), checks = src.slice(src.indexOf('var CHECKS = {'), src.indexOf('// 🌱 부탁 글 조각'));
+    const labels = [...new Set((checks.match(/\\'[^'\\]+\\'/g) || []).map(x => x.slice(2, -2)))];
+    assert.ok(labels.length >= 6, '옮긴 이름 ' + labels.length + '개');
+    const others = ['projects', 'js'].flatMap(d => fs.readdirSync(path.join(ROOT, d)).filter(f => /\.(html|js)$/.test(f) && !/^training\./.test(f)).map(f => fs.readFileSync(path.join(ROOT, d, f), 'utf8'))).join('\n').replace(/<\/?(b|i|span|sub|sup)[^>]*>/g, '');
+    assert.deepEqual(labels.filter(l => !others.includes(l)), [], '실제 화면에 없는 이름');
 });
 
 test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 → 풀이를 열면 노트북 세 원칙이 열림 · 4K 넘침 없음', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
@@ -147,20 +191,28 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
         await L.page.waitForFunction(() => /전송함/.test(document.querySelector('.cs-resp .cs-note').textContent), null, { timeout: 15000 });
         await T.page.waitForFunction(() => [...document.querySelectorAll('#pSlides .ls-choices .ls-cnt')].map(e => e.textContent).join() === '0,1,0,0', null, { timeout: 15000 });
         if (SHOTS) { await T.page.screenshot({ path: SHOTS + '/2-전자칠판-응답모음-4K.png' }); await L.page.screenshot({ path: SHOTS + '/3-노트북-답칸-1366.png' }); }
-        // 세 원칙 물음: 풀이 전에는 노트북에서도 가림 → 풀이를 열면 열림
-        await T.page.keyboard.press('ArrowRight');   // 풀이(먼저 맡겨 본 적)
-        await T.page.keyboard.press('ArrowRight');   // 비유: 유능하지만 우리 교실은 모르는 아이
-        await T.page.waitForFunction(() => /모르는 아이/.test(document.querySelector('#pSlides .ls-title').textContent));
+        await T.page.keyboard.press('ArrowRight');   // 풀이(학생 자리에서 실험부터)
+        await T.page.keyboard.press('ArrowRight');   // 오늘의 순서
+        await T.page.waitForFunction(() => /오늘의 순서/.test(document.querySelector('#pSlides .ls-title').textContent));
         // 참여자는 교사 → 안내 띠가 연수 말투('앞 화면' 대신 전자칠판, '선생님' 대신 강사)
         await L.page.waitForFunction(() => document.documentElement.classList.contains('cs-blank') && /전자칠판 보기/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
-        await T.page.keyboard.press('ArrowRight');
-        await T.page.waitForFunction(() => /맡기려면/.test(document.querySelector('#pSlides .ls-title').textContent));
+        // 세 원칙 물음(4교시 돌아보기의 둘째 장): 풀이 전에는 노트북에서도 가림 → 풀이를 열면 열림
+        //  그 앞의 실험 장들(전자칠판 안에 로켓 · 플랑크 수업이 열림)은 tests/training-board-visit-ui · training-one-code-ui 가 봄 → 여기서는 그 장으로 바로 감(새로 고친 전자칠판은 수업 문서의 장에서 이어 보임)
+        await app.post({ action: 'classStage', space: cls.space, stage: 5 });
+        await app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage: 'p3', i: 1, key: 'tr-three', mode: 'look' }, open: [] });
+        await T.page.reload();
+        await T.page.waitForFunction(() => /맡기려면/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
+        // 참여 화면은 강사가 연 4교시 단계로 저절로 넘어감 (앞을 보는 장이라 화면은 비어 있음)
+        await L.page.waitForFunction(() => document.querySelector('nav.steps button[data-step="p3"]').getAttribute('aria-selected') === 'true', null, { timeout: 40000 });
         await L.page.waitForFunction(() => document.querySelector('[data-lesson-answer="tr-three"]').classList.contains('cs-ans-hide'), null, { timeout: 15000 });
         assert.deepEqual(await L.page.evaluate(() => { const el = document.querySelector('[data-lesson-answer="tr-three"]'); return [el.getAttribute('aria-label'), getComputedStyle(el, '::after').content.replace(/"/g, '')]; }),
             ['🔒 강사의 설명 뒤에 열림', '🔒 강사의 설명 뒤에 열림'], '가린 칸 글');
         // 앞을 보는 장 → 참여 화면은 비움 (2026-12-23). 말투는 비우기를 잠깐 풀고 화면 전체에서 확인
         assert.equal((await L.page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim(), '👀 전자칠판 보기');
-        assert.doesNotMatch(await L.page.evaluate(() => { const h = document.documentElement; h.classList.remove('cs-blank'); const t = document.body.innerText; h.classList.add('cs-blank'); return t; }), /선생님|앞 화면|해요|봐요/, '참여 화면에 학생용 말투 없음');
+        //  (확인할 것 목록이 작은따옴표로 옮긴 실험 화면의 띠 이름 '👀 앞 화면 보기' 는 뺌 — 로켓 · 플랑크 수업 화면은 학생용 말투 그대로라서)
+        const body = await L.page.evaluate(() => { const h = document.documentElement; h.classList.remove('cs-blank'); const t = document.body.innerText; h.classList.add('cs-blank'); return t; });
+        assert.match(body, /① AI 에게 일을 맡기려면\?[\s\S]*② 학생의 AI 사용[\s\S]*④ 모호한 표현을 숫자로[\s\S]*③ 하네스의 확인/, '참여 화면은 강사가 연 4교시 단계 — 돌아보기 칸 넷이 한 화면에');
+        assert.doesNotMatch(body.replace(/'[^'\n]*'/g, ' '), /선생님|앞 화면|해요|봐요/, '참여 화면에 학생용 말투 없음');
         // 측정값이 없는 수업 → 전자칠판 아래 띠에 빈 화면만 나오던 🧩 모아 보기 단추를 보이지 않음
         assert.equal(await T.page.evaluate(() => document.getElementById('btnPGather').hidden), true, '연수 수업엔 🧩 모아 보기 없음');
         if (SHOTS) await L.page.screenshot({ path: SHOTS + '/4-노트북-풀이전-가림-1366.png' });
@@ -226,9 +278,9 @@ test('응답 물음: 칠판 · 옆 학생 화면 · 참가자 폰이 같은 물�
         assert.equal(await L.page.isVisible('.wrap'), false, '폰 본문 숨김');
         assert.equal(await L.page.locator('.cs-resp-choices button:enabled').count(), 4);
         if (SHOTS) { await T.page.screenshot({ path: SHOTS + '/9-칠판과-옆화면-응답물음.png' }); await L.page.screenshot({ path: SHOTS + '/10-폰-응답물음.png' }); }
-        // 다음 장(비유)으로 넘기면 답 칸이 걷히고 본문이 되돌아옴
+        // 다음 장(오늘의 순서)으로 넘기면 답 칸이 걷히고 본문이 되돌아옴
         await T.page.keyboard.press('ArrowRight'); await T.page.keyboard.press('ArrowRight');
-        await T.page.waitForFunction(() => /모르는 아이/.test(document.querySelector('#pSlides .ls-title').textContent));
+        await T.page.waitForFunction(() => /오늘의 순서/.test(document.querySelector('#pSlides .ls-title').textContent));
         await fr.locator('.cs-resp').waitFor({ state: 'hidden', timeout: 5000 });
         await L.page.waitForSelector('.cs-resp', { state: 'hidden', timeout: 15000 });
         for (const f of [fr.locator('html'), L.page.locator('html')]) assert.doesNotMatch(await f.getAttribute('class') || '', /cs-resp-only/);
@@ -236,7 +288,7 @@ test('응답 물음: 칠판 · 옆 학생 화면 · 참가자 폰이 같은 물�
     } finally { await browser.close(); }
 });
 
-test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르고 놓기로 부탁 글 · 규칙 카드 맞춰 보기 · 375px 가로 스크롤 없음', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+test('연수 노트북(수업 없이): 1366 한 화면 · 가져갈 자료(끌어 놓기·누르고 놓기로 부탁 글 · 규칙 카드 맞춰 보기 · 설계서) · 375px 가로 스크롤 없음', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
     const app = loadLabStore();
     const browser = await chromium.launch();
     try {
@@ -244,16 +296,27 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         const pg = S.page;
         await pg.goto(ORIGIN + '/projects/training.html');
         assert.equal(await pg.locator('.cs-band, #cs-cpick:not([hidden])').count(), 0, '수업 없이 연 화면엔 조 고르기 없음');
+        const TABS = ['sum', 'mine', 'seed', 'tree', 'sheet'];   // 마무리의 작은 탭: 정리 + 가져갈 자료 넷 (예전 4교시 실습, 2026-12-28 마무리로 옮김)
         for (const st of ['intro', 'rocket', 'p1', 'p2', 'p3', 'wrap']) {
             await pg.click('nav.steps button[data-step="' + st + '"]');
             const h = await pg.evaluate(() => document.documentElement.scrollHeight);
             assert.ok(h <= 768, st + ' 높이 ' + h + ' (1366×768 한 화면)');
         }
-        for (const tab of ['mine', 'seed', 'tree', 'sheet']) {
-            await pg.click('nav.steps button[data-step="p3"]'); await pg.click('#tr-p3tabs button[data-tab="' + tab + '"]');
+        for (const tab of TABS) {
+            await pg.click('nav.steps button[data-step="wrap"]'); await pg.click('#tr-take button[data-tab="' + tab + '"]');
             const h = await pg.evaluate(() => document.documentElement.scrollHeight);
-            assert.ok(h <= 768, '4교시 ' + tab + ' 높이 ' + h + ' (1366×768 한 화면)');
+            assert.ok(h <= 768, '마무리 ' + tab + ' 높이 ' + h + ' (1366×768 한 화면)');
         }
+        // 수업 없이 연 화면: 함께 만든 수업이 없으므로 여는 단추 대신 그 실험을 처음 여는 교시(1 · 2교시)에 수업 코드 칸, 마무리는 '정리' 탭부터
+        assert.deepEqual(await pg.$$eval('.tr-enter', l => l.map(b => b.hidden)), [true, true, true, true]);
+        assert.deepEqual(await pg.$$eval('form.tr-join', l => l.map(f => [f.dataset.exp, f.closest('.step-panel').dataset.step, f.hidden])), [['vrocket', 'rocket', false], ['planck', 'p1', false]]);
+        await pg.click('#tr-take button[data-tab="sum"]');
+        assert.match(await pg.textContent('#tr-mine'), /실험에서 확인한 항목: 1교시 0 \/ 6 · 2교시 0 \/ 8 · 3교시 0 \/ 8/);
+        // 확인한 항목을 누르면 정리에 반영됨 (2교시 = 로켓 평가 5 + 플랑크 설계 3)
+        await pg.click('nav.steps button[data-step="p1"]');
+        await pg.click('.tr-checks[data-list="rocketEval"] .tr-check >> nth=2');
+        await pg.click('.tr-checks[data-list="planck"] .tr-check >> nth=0');
+        assert.match(await pg.textContent('#tr-mine'), /2교시 2 \/ 8/);
         // 1교시 로켓: 잘못된 코드는 팝업 안내 (새 탭 안 엶)
         await pg.click('nav.steps button[data-step="rocket"]');
         await pg.fill('#tr-join-vrocket .tr-code', '12');
@@ -262,7 +325,7 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         assert.match(await pg.textContent('#tr-pop'), /반-숫자 4개/);
         await pg.keyboard.press('Escape');
         // 📄 설계서: 칸을 채우면 n/5 · 복사할 글에 다섯 제목 · 마무리에 남음
-        await pg.click('nav.steps button[data-step="p3"]'); await pg.click('#tr-p3tabs button[data-tab="sheet"]');
+        await pg.click('nav.steps button[data-step="wrap"]'); await pg.click('#tr-take button[data-tab="sheet"]');
         await pg.click('#tr-sheet-show');
         assert.match(await pg.textContent('#tr-sheet-msg'), /0 \/ 5/);
         await pg.fill('.tr-sheet[data-k="q"]', '진자의 길이를 바꾸면 주기는?');
@@ -273,8 +336,8 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         assert.match(sheet, /■ 실험 주제 · 핵심 탐구 질문\n진자의 길이를 바꾸면 주기는\?/);
         assert.match(sheet, /■ 📥 평가\(세특\) 근거로 남길 학생 기록\n\(비어 있음\)/);
         await pg.keyboard.press('Escape');
-        await pg.click('nav.steps button[data-step="p3"]');
-        await pg.click('#tr-p3tabs button[data-tab="seed"]');
+        await pg.click('nav.steps button[data-step="wrap"]');
+        await pg.click('#tr-take button[data-tab="seed"]');
         // 끌어 놓기(마우스): '학생의 학번 · 성별은 수집하지 않습니다' → 🔒
         const drag = async (sel, zone) => {
             const a = await pg.locator(sel).boundingBox(), b = await pg.locator(zone).boundingBox();
@@ -305,7 +368,7 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         if (SHOTS) await pg.screenshot({ path: SHOTS + '/7-노트북-부탁글-팝업-1366.png' });
         await pg.keyboard.press('Escape');
         // 🌳 규칙 카드: 모두 새 안내문 자리에 → 12/12
-        await pg.click('#tr-p3tabs button[data-tab="tree"]');
+        await pg.click('#tr-take button[data-tab="tree"]');
         const ans = { r1: 'rule', r2: 'rule', r3: 'rule', r4: 'drop', r5: 'goal', r6: 'goal', r7: 'check', r8: 'check', r9: 'drop', r10: 'drop', r11: 'check', r12: 'goal' };
         await pg.click('#tr-compare');
         assert.match(await pg.textContent('#tr-tree-msg'), /12장이 남음/);
@@ -323,7 +386,7 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         assert.match(await pg.textContent('#tr-pop'), /빼도 됨/);
         if (SHOTS) await pg.screenshot({ path: SHOTS + '/8-노트북-규칙카드-까닭-1366.png' });
         await pg.keyboard.press('Escape');
-        await pg.click('#tr-p3tabs button[data-tab="tree"]');
+        await pg.click('#tr-take button[data-tab="tree"]');
         await pg.locator('.tab-panel[data-tab="tree"] .tr-done').click();
         await pg.click('nav.steps button[data-step="wrap"]');
         assert.match(await pg.textContent('#tr-mine'), /11 \/ 12/);
@@ -336,8 +399,8 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 끌어 놓기·누르�
         await pg.setViewportSize({ width: 375, height: 800 });
         for (const st of ['intro', 'rocket', 'p1', 'p2', 'p3', 'wrap']) {
             await pg.click('nav.steps button[data-step="' + st + '"]');
-            for (const tab of st === 'p3' ? ['mine', 'seed', 'tree', 'sheet'] : ['']) {
-                if (tab) await pg.click('#tr-p3tabs button[data-tab="' + tab + '"]');
+            for (const tab of st === 'wrap' ? TABS : ['']) {
+                if (tab) await pg.click('#tr-take button[data-tab="' + tab + '"]');
                 assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, st + tab + ' 375px 가로 스크롤');
             }
         }

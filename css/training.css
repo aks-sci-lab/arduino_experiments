@@ -13,6 +13,13 @@ html.cs-resp-only .wrap { display: none; }
 .wrap h3 { font-size: var(--fs-base); margin: var(--sp-3) 0 var(--sp-2); }
 .tr-big { font-size: 1.25rem; line-height: 1.5; margin: var(--sp-2) 0; }
 
+/* 단계 탭 여섯 개: 폰에서는 3 + 3 (공통 네 칸이면 '로켓 평가 · 플랑크' · '플랑크 측정 · 평가' 가 잘려 구별이 안 됨, 2026-12-28) */
+@media (max-width: 639px) {
+    .wrap > nav.steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* 이름이 긴 단계('로켓 평가 · 플랑크')는 잘리지 않게 두 줄로 */
+    .wrap > nav.steps button span { white-space: normal; overflow: visible; word-break: keep-all; line-height: 1.2; text-align: left; }
+}
+
 /* 넓은 가로 화면은 두 칸 (노트북 1366 에서 한 화면) */
 .tr-split { display: grid; gap: var(--sp-3); }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
@@ -46,12 +53,61 @@ html.cs-resp-only .wrap { display: none; }
 
 /* 오늘 순서 — 한 줄 네 칸 */
 .tr-steps-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--sp-2); counter-reset: n; }
-.tr-steps-row li { background: var(--c-primary-soft); border-radius: 10px; padding: var(--sp-2) var(--sp-3); display: flex; flex-direction: column; gap: 2px; }
+.tr-steps-row li { background: var(--c-primary-soft); border-radius: 10px; padding: var(--sp-2) var(--sp-3); display: flex; flex-direction: column; gap: 2px; word-break: keep-all; }
 .tr-steps-row li b { color: var(--c-primary); }
 .tr-steps-row li small { color: var(--c-muted); }
 .tr-plan h2 small { font-weight: 400; }
 
-/* 1·2교시 수업 코드 */
+/* 시작: 참여 방법 · 오늘 하는 실험 — 그림 글자 + 두 줄 (2026-12-28) */
+.tr-how { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.tr-how li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); column-gap: var(--sp-2); align-items: center; padding: var(--sp-2) var(--sp-3); border-radius: 12px; background: var(--c-fill); }
+.tr-how li > span { font-size: 1.6rem; text-align: center; }
+.tr-how li div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tr-how li b { font-size: 1.05rem; }
+.tr-how li small { color: var(--c-muted); word-break: keep-all; }
+.tr-plan .tr-steps-row + .note { margin: var(--sp-2) 0 0; }
+
+/* 돌아보기 칸: 폰에서는 접어 둠(details[data-phone-fold], js/lab-ui.js) — 제목 네 개가 한 화면에 보이고 누른 것만 펼쳐짐. 넓은 화면은 늘 펼침 */
+.tr-look > summary { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); cursor: pointer; list-style: none; }
+.tr-look > summary::-webkit-details-marker { display: none; }
+.tr-look > summary::after { content: '▾'; margin-left: auto; color: var(--c-muted); }
+.tr-look:not([open]) > summary::after { content: '▸'; }
+.tr-look > summary h2, .tr-look > summary h3 { margin: 0; }
+.wrap details.card.tr-look:not([open]) { padding-top: var(--sp-1); padding-bottom: var(--sp-1); }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+    .tr-look > summary { pointer-events: none; min-height: 0; margin-bottom: var(--sp-2); }
+    .tr-look > summary::after { content: none; }
+    .tr-split > details.card { margin-bottom: 0; }
+}
+
+/* 4교시 돌아보기(2026-12-28 '인사이트는 4교시에 모음'): 칸 넷을 한 화면에 — 넓은 가로 화면은 세 칸(① | ② · ④ | ③), 좁은 화면은 한 줄로 */
+.tr-back { display: grid; gap: var(--sp-3); }
+.tr-back-col { display: grid; gap: var(--sp-3); align-content: start; }
+.tr-back .card { margin-bottom: 0; }
+.tr-back .tr-big { font-size: 1.1rem; margin: 0 0 var(--sp-2); }
+.tr-back .tr-fig { margin: 0 0 var(--sp-2); }
+.tr-back .tr-fig svg { max-width: 300px; }
+.tr-back .tr-pill { padding: 6px var(--sp-3); }
+.tr-back .tr-pill b { font-size: 1.05rem; }
+.tr-back .tr-table { margin: var(--sp-2) 0; }
+.tr-back h3 { margin: var(--sp-2) 0 2px; }
+.tr-back .note { margin: 2px 0 0; }
+@media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
+    .tr-back { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 899px) { .tr-back, .tr-back-col { gap: var(--sp-2); } }
+
+/* 1교시 카드의 시간 순서(분 · 하는 일) · 2교시 카드 안 '교사 자리에서 보기' */
+.tr-order { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tr-order li { background: var(--c-fill); border-radius: 8px; padding: 6px var(--sp-2); font-size: var(--fs-sm); word-break: keep-all; }
+.tr-order li b { color: var(--c-primary); margin-right: 4px; }
+.tr-desk { margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px solid var(--c-line); }
+.tr-desk h3 { margin-top: 0; }
+.wrap .card > h2 small.note { font-weight: 400; white-space: nowrap; }
+.wrap .card > details.tr-look { margin-top: var(--sp-2); }
+.tr-look > summary small.note { font-weight: 400; }
+
+/* 1 · 2교시 수업 코드 */
 .tr-join { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: end; }
 .tr-join label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: var(--fs-sm); }
 .tr-join input { min-height: var(--tap); font-size: 1.2rem; padding: 0 var(--sp-3); width: 9em; border: 1px solid var(--c-line); border-radius: 8px; }
@@ -61,13 +117,13 @@ html.cs-resp-only .wrap { display: none; }
 .tr-check { text-align: left; min-height: var(--tap); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-card); font-size: var(--fs-base); cursor: pointer; color: var(--c-text); }
 .tr-check[aria-pressed="true"] { background: var(--c-ok-bg); border-color: var(--c-success); color: var(--c-ok-text); }
 
-/* 3교시 기준표 */
+/* 3교시 성공 기준표 · 4교시 모호한 표현 표 */
 .tr-table { width: 100%; border-collapse: collapse; margin: var(--sp-2) 0; }
 .tr-table caption { text-align: left; font-weight: 600; color: var(--c-muted); font-size: var(--fs-sm); padding-bottom: 4px; }
 .tr-table th, .tr-table td { border-bottom: 1px solid var(--c-line); padding: 6px var(--sp-2); text-align: left; }
 .tr-table th { background: var(--c-fill); }
 
-/* 4교시 — 조각·칸 (끌어 놓기) */
+/* 가져갈 자료 🌱 🌳 — 조각·칸 (끌어 놓기) */
 .tr-task { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: var(--fs-sm); }
 .tr-task select, .tr-own, .tr-addrow input { min-height: var(--tap); font-size: var(--fs-base); border: 1px solid var(--c-line); border-radius: 8px; padding: 0 var(--sp-2); width: 100%; box-sizing: border-box; }
 .tr-own { margin-top: var(--sp-2); }
@@ -137,8 +193,11 @@ html.lab-present .tr-split > .card { margin-bottom: var(--sp-3); }
     .tr-sort .tr-tip { display: inline-block; margin: 6px 6px 0 0; }
 }
 
-/* 2교시 막을까 관리할까 · 4교시 실습 A 링크 · 📄 설계서 칸 (2026-12-15 4교시로) */
-.tr-manage { margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: 8px; background: var(--c-ok-bg); color: var(--c-ok-text); font-size: var(--fs-sm); }
+/* 2교시 금지할까 관리할까(+ AI 활용을 보는 네 가지) · 가져갈 자료 A 링크 · 📄 설계서 칸 (2026-12-15 4교시로, 12-28 가져갈 자료로) */
+.tr-manage { padding: var(--sp-2) var(--sp-3); border-radius: 8px; background: var(--c-ok-bg); color: var(--c-ok-text); font-size: var(--fs-sm); }
+.tr-points { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tr-points li { background: var(--c-card); border-radius: 8px; padding: 6px var(--sp-2); display: flex; flex-direction: column; color: var(--c-text); }
+.tr-points li b { color: var(--c-ok-text); }
 .tr-links { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
 .tr-links .tr-btn { justify-content: flex-start; }
 textarea.tr-own { min-height: 0; padding: 6px var(--sp-2); font-family: var(--font); resize: vertical; line-height: 1.4; }
@@ -148,10 +207,11 @@ textarea.tr-own { min-height: 0; padding: 6px var(--sp-2); font-family: var(--fo
 /* 🌳 카드 상자가 비면 안내 글은 가운데 한 줄 */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .tr-sort .tr-tray .tr-empty { grid-column: 1 / -1; text-align: center; } }
 
-/* 4교시 작은 탭: 폰에서 낱말 가운데에서 끊기지 않게 */
-#tr-p3tabs button { word-break: keep-all; }
+/* 마무리의 작은 탭(정리 + 가져갈 자료 넷): 폰에서 낱말 가운데에서 끊기지 않게. 폰은 다섯 칸이 좁아 아래 작은 글을 뺌 */
+#tr-take button { word-break: keep-all; }
+@media (max-width: 520px) { #tr-take button small { display: none; } }
 
-/* 1 · 2교시: 로켓 · 플랑크 수업 학생 화면을 연수 화면 위에 가득 (js/training.js goOpen). 위 띠의 ✕ 로 연수 화면에 돌아옴 */
+/* 교시마다: 로켓 · 플랑크 수업 학생 화면을 연수 화면 위에 가득 (js/training.js goOpen). 위 띠의 ✕ 로 연수 화면에 돌아옴 */
 .tr-go { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; background: var(--c-card); }
 .tr-go-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: 4px var(--sp-3); border-bottom: 2px solid var(--c-primary); background: var(--c-primary-soft); }
 .tr-go-bar b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -159,3 +219,6 @@ textarea.tr-own { min-height: 0; padding: 6px var(--sp-2); font-family: var(--fo
 .tr-go iframe { flex: 1; width: 100%; min-height: 0; border: 0; }
 .tr-go[hidden], .tr-go iframe[hidden], .tr-enter[hidden], .tr-join[hidden] { display: none; }
 html.tr-go-on { overflow: hidden; }
+/* 그 수업 화면이 떠 있는 동안에는 연수 화면의 '강사가 다음 단계를 엶' 알림을 숨김: 안쪽 수업 화면이 같은 알림을 띄워 둘이 겹쳐 보였음
+   (2026-12-28 — 2교시 첫 장은 연수 단계와 그 수업의 단계가 함께 열림) */
+html.tr-go-on > body > .cs-toast { display: none; }

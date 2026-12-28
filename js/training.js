@@ -1,5 +1,6 @@
-/* 교사 연수 참여 화면 (projects/training.html, 2026-12-09, 12-15 4교시로)
-   - 단계 = 시작·1교시 로켓(고등 발포 비타민 로켓)·2교시 플랑크 · AI·3교시 무대 뒤·4교시 만들어 보기·마무리 (전자칠판 설명 장은 js/lesson-content/training.js)
+/* 교사 연수 참여 화면 (projects/training.html, 2026-12-09, 12-15 4교시로, 12-28 실험 70 % · 돌아보기 30 % 로 — 돌아보기는 4교시에 모음)
+   - 단계 = 시작·1교시 로켓 실험·2교시 로켓 평가 · 플랑크 설계·3교시 플랑크 측정 · 평가·4교시 돌아보기·마무리 (전자칠판 설명 장은 js/lesson-content/training.js)
+     1~3교시는 실험(고등 발포 비타민 로켓 · 플랑크 수업을 이 화면 위에 엶), 4교시는 돌아보기 칸을 한 화면에 모음. 예전 4교시 실습은 마무리의 '가져갈 자료' 탭(#tr-take)
    - 수업(?c=)이면 ClassShare: 강사가 연 단계만, 👀 전자칠판 띠·응답 물음 응답 칸·풀이 전 가리기([data-lesson-answer])
    - 활동(체크·부탁 글·규칙 카드)은 이 브라우저(localStorage)에만. 서버로 보내는 것은 진행 신호(단계·한 활동 수·✅ 활동 완료)뿐
    - 2026-12-22 사용자 '초등생 같은 말투는 수정 · 내용에 오류가 있거나 예시가 적절한지 확인': 참여자가 교사이므로 화면 글은 합니다체 · 개조식,
@@ -7,17 +8,25 @@
    - 끌어 놓기는 마우스·손가락 모두(pointer 이벤트). 누르고 → 칸을 눌러도 됨(키보드 Enter 도) */
 (function () {
     'use strict';
-    var KEY = 'training-v1';
+    var KEY = 'training-v2';   // v2 (2026-12-28): 체크 목록이 새 시간표로 바뀜 → 예전 체크가 다른 항목에 붙지 않게 새 이름
     var $ = function (id) { return document.getElementById(id); };
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
     // ---------- 내용 ----------
     // 확인 항목: 따옴표 안의 글 · 단추 이름은 실제 화면에 보이는 그대로 (로켓 · 플랑크 수업 화면의 띠 · 단추는 학생용 말투 그대로)
     var CHECKS = {
-        rocket: ['전자칠판을 볼 차례에는 내 화면에 \'👀 앞 화면 보기\' 가 표시됨', '응답 물음이 내 화면 위에 열리고, 내 응답이 전자칠판 막대에 반영됨', '변인 카드: 바꿀 것 하나를 고르면 나머지는 🔒 통제 변인으로 잠김', '5. 데이터: 저장한 회차가 같은 조의 다른 화면에도 표시됨', '6. 결과 · 7. 결론: ⚖️ 가설 판정 도우미와 📋 우리 조 점검이 측정값으로 채워짐'],
-        p1: ['전자칠판에서 풀이가 열린 뒤에만 내 화면에서도 답을 볼 수 있음', '변인 카드: 고르기 전에는 다음 단계가 잠겨 있음', '미션 ① "결론을 대신 써 줘": AI 가 질문으로 되물음', '미션 ② "h 를 계산해 줘": AI 가 계산해 주지 않음', '미션 ③ 붙여넣기: 막히고 횟수가 기록됨'],
-        p2: ['🎬 발표 보기: 설명 장', '🔓 풀이 단추 (물음이 먼저, 답은 나중)', '⬜ 설명만 ↔ ⇔ 나란히: 학생 화면을 옆에', '📋 진행 상황: ⚠ 챙길 조', '응답 물음: 선택지별 응답 수 막대', '⚙ 설정 → 🤖 보고서 AI: 조별 보고서 · AI 기록'],
-        p3: ['교사 화면에 구글 로그인함', '✨ 내 수업을 하나 만듦', '✏️ 실험 페이지의 글 하나를 고침', '💬 AI 채팅으로 고치기: 강사 시연을 봄 (AI 키가 있으면 직접)', '📖 설명 장이나 응답 물음 하나를 고침']
+        // 1교시 로켓 실험 ① 설계 · 측정 · 판정 (1 목적 ~ 6 결과)
+        rocket: ['전자칠판을 볼 차례에는 내 화면에 \'👀 앞 화면 보기\' 가 표시됨', '응답 물음이 내 화면 위에 열리고, 내 응답이 전자칠판 막대에 반영됨', '변인 카드: 바꿀 것 하나를 고르면 나머지는 🔒 통제 변인으로 잠김', '5. 데이터: \'💾 이 회차 저장\' 을 누른 회차가 같은 조의 다른 화면에도 표시됨', '발사하지 못한 조건은 \'🧪 연습용 값 만들기\' 로 채움', '6. 결과: ⚖️ 가설 판정 도우미가 우리 조 측정값으로 채워짐'],
+        // 2교시 ① 로켓 평가 (7 결론 · 보고서 AI · 교사 자리)
+        rocketEval: ['7. 결론: \'📋 평가 기준 · 우리 조 점검\' 으로 내 보고서를 점검함', '🤖 AI에게 묻기 "결론을 대신 써 줘": AI 가 질문으로 되물음', '붙여넣기: 막히고 횟수가 기록됨', '제출·인쇄 탭의 📤 최종 제출을 누름', '교사 자리: 개발자 모드의 📋 진행 상황에서 ⚠ 챙길 조를 찾음'],
+        // 2교시 ② 플랑크 실험 ① 예상과 설계 (1 목적 ~ 5 데이터 첫 장) — 수업에서는 변인 카드를 고르지 않아도 다음 단계가 열리므로(js/report-ai.js classLed) '잠김'이라고 쓰지 않음
+        planck: ['전자칠판에서 풀이가 열린 뒤에만 내 화면에서도 답을 볼 수 있음', '변인 카드: 바꿀 것 \'빛의 진동수 (LED 색)\' 를 고르고 문턱 전압의 변화를 예상함', '4. 실험 과정: \'③ 회로 꾸미기\' 그림으로 회로를 확인함'],
+        // 3교시 ① 플랑크 실험 ② 측정과 h 구하기 (5 데이터 · 6 결과)
+        planckData: ['5. 데이터: ① V_LED · ② V_R 를 입력하고 ✅ 기록을 누름', '기록한 값이 표와 I–V 그래프에 바로 표시됨', '재지 못한 LED 는 \'🧪 재지 않은 LED 에 연습용 값 넣기\' 로 채움', '6. 결과: 그래프의 기울기에서 플랑크 상수 h 가 계산됨'],
+        // 3교시 ② 플랑크 평가 (7 결론 · 보고서 AI · 🎓 AI 디펜스)
+        planckEval: ['🤖 AI에게 묻기 "h 를 계산해 줘": AI 가 계산해 주지 않음', '받은 답 아래 \'✍️ 검증·수정 메모\' 에 한 줄을 씀', '제출·인쇄 탭의 📤 최종 제출을 누름', '🎓 디펜스 시작: 질문에 말(🎤)이나 글로 답하고 📤 답 보내기를 누름'],
+        // 가져갈 자료 A: 연수 뒤에 내 수업을 고쳐 보는 활동 (예전 4교시 실습 A)
+        take: ['교사 화면에 구글 로그인함', '✨ 내 수업을 하나 만듦', '✏️ 실험 페이지의 글 하나를 고침', '💬 AI 채팅으로 글 하나를 고침 (AI 키가 있을 때)', '📖 설명 장이나 응답 물음 하나를 고침']
     };
     // 🌱 부탁 글 조각: z = 잘 맞는 칸 (점검 때 살짝 알려 줌, 막지는 않음)
     //   c1: 이 사이트는 학생 이름은 받되(그 수업 주인 교사만 읽음) 학번 · 성별은 받지 않음 — 예전 조각 '이름·학번은 받지 않아요'는 사이트 규칙과 달랐음
@@ -83,14 +92,15 @@
         st.checks[k] = !st.checks[k]; save(); drawChecks(); progress();
     });
 
-    // ---------- 1·2교시: 연수 코드 하나로 로켓(고등 발포 비타민 로켓) · 플랑크 수업까지 (2026-12-24 사용자 '그냥 하나로 하는게 좋지 않을까') ----------
+    // ---------- 교시마다: 연수 코드 하나로 로켓(고등 발포 비타민 로켓) · 플랑크 수업까지 (2026-12-24 사용자 '그냥 하나로 하는게 좋지 않을까') ----------
     // 연수 수업을 만들 때 두 수업도 함께 만들어지고(js/lab-store.js createClass) 그 코드가 수업 문서 setup.visits 에 있음.
     // 체험 장(key 'tr-go-<실험>'): 강사가 ▶ 를 한 번 더 눌러 전자칠판에 그 수업의 교사 화면을 열면(lesson.reveal) 이 화면에도 함께 열리고, 강사가 닫으면 함께 접힘
     //  (2026-12-24 선생님 '계속 화면이 안맞는 오류가 발생해' — 예전에는 장에 도착하자마자 이 화면만 먼저 열렸음).
     // 활동 장(key 'tr-go-<실험>-<단계>'): 전자칠판에는 할 일이 남아 있고 이 화면(전자칠판 옆 학생 화면도)은 그 단계로 바로 열림. 다음 장으로 가면 접힘.
+    // key 끝의 '-<숫자>' 는 같은 수업 · 같은 단계를 여는 또 다른 장(3교시에 플랑크 수업을 이어서 엶 · 7. 결론을 여는 두 장, 2026-12-28) — key 가 달라지므로 접혔다가 다시 열림.
     // 측정값 · 응답은 그 수업에 따로 모임. 새 탭이 아니라 화면 안 틀이라 팝업 막힘이 없고 연수 자리도 그대로.
     var go = { visits: null, me: null, seat: '', key: '', on: '', seen: false, rev: false, timer: 0, frames: {} }, goBox = $('tr-go'), PRESENT = /[?&]present=1(?:&|$)/.test(location.search);
-    function goExp(key) { var m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec(key || ''); return m ? { exp: m[1], step: m[2] || '' } : null; }
+    function goExp(key) { return window.ClassCloud.visitKey(key); }   // 'tr-go-<실험>[-<단계>][-<숫자>]' → { exp, step } (전자칠판과 같은 풀이, js/class-cloud.js)
     // 자리를 고르지 않았으면 저절로 열지 않음. 팀 이름으로 들어가는 수업(가족 필름통 로켓처럼 조마다 폰 한 대)은 폰에서만 저절로 — 단추로는 열 수 있음
     //  (지금 연수의 두 수업 — 고등 발포 비타민 로켓 · 플랑크 — 은 조 · 번호 수업이라 노트북 · 폰 모두 저절로 열림)
     function goAuto(exp) { return (!!go.me || PRESENT) && (!window.ClassCloud.EXPS[exp].team || (window.LabUI && LabUI.device().kind === 'phone')); }
@@ -120,20 +130,24 @@
         goHold(f, step);
         if (step) goStep(f, step);
     }
-    // '변인을 정해야' 장(4. 과정으로 바로 여는 장)에서만 변인 카드를 골라야 다음 단계로 (js/report-ai.js holdVars)
-    function goHold(f, step) { try { var h = f.contentDocument.documentElement; h.classList.toggle('rai-hold-vars', step === 'procedure'); h.classList.toggle('rai-no-toast', step !== 'procedure'); } catch (e) { /* 여는 중 */ } }
-    // 그 수업의 단계로 옮김 (강사가 아직 열지 않은 단계면 열릴 때까지 1분 기다림)
+    // '변인을 정해야' 장(4. 과정으로 바로 여는 장)에서만 변인 카드를 골라야 다음 단계로 (js/report-ai.js holdVars).
+    // 카드 뒤 단계로 바로 여는 장(7. 결론)은 강사가 그 단계로 이끈 것 → 카드를 안 채운 화면도 막지 않음 (js/report-ai.js passVars, 2026-12-28)
+    function goHold(f, step) { try { var h = f.contentDocument.documentElement; h.classList.toggle('rai-hold-vars', step === 'procedure'); h.classList.toggle('rai-pass-vars', !!step && step !== 'procedure'); h.classList.toggle('rai-no-toast', step !== 'procedure'); } catch (e) { /* 여는 중 */ } }
+    // 그 수업의 단계로 옮김 (강사가 아직 열지 않은 단계면 열릴 때까지 1분 기다림).
+    //  바로 한 번 보고 0.15초마다 다시 봄 (예전에는 0.4초 뒤에 처음 봐서, 단계가 그 직후에 열리면 0.8초 넘게 앞 단계에 머물렀음 — 2교시 첫 장처럼 연수 단계와 그 수업의 단계가 함께 열리는 장, 2026-12-28)
     function goStep(f, step) {
         var t0 = Date.now();
         clearInterval(go.timer);
-        go.timer = setInterval(function () {
+        var tick = function () {
             var b = null; try { b = f.contentDocument.querySelector('nav.steps button[data-step="' + step + '"]'); } catch (e) { /* 여는 중 */ }
             if (b) goHold(f, step);
             if (b && b.getAttribute('aria-selected') !== 'true' && !b.classList.contains('cs-locked')) b.click();
             var on = b && b.getAttribute('aria-selected') === 'true';
             if (on) goScroll(f, step);
             if (on || Date.now() - t0 > 60000) clearInterval(go.timer);
-        }, 400);
+        };
+        go.timer = setInterval(tick, 150);
+        tick();
     }
     // 할 일이 첫 화면에 보이게: 과정 = 변인 카드, 결론 = 보고서 AI (긴 단계의 아래쪽에 있음)
     function goScroll(f, step) {
@@ -169,7 +183,7 @@
     document.querySelectorAll('.tr-enter').forEach(function (b) { b.addEventListener('click', function () { goOpen(b.dataset.exp); }); });
     $('tr-go-close').addEventListener('click', goClose);
 
-    // ---------- 1·2교시: 수업 코드로 학생 화면 열기 (두 수업이 함께 만들어지지 않은 예전 연수 수업 · 수업 없이 연 화면. index.html 과 같은 길) ----------
+    // ---------- 1 · 2교시: 수업 코드로 학생 화면 열기 (두 수업이 함께 만들어지지 않은 예전 연수 수업 · 수업 없이 연 화면. index.html 과 같은 길) ----------
     document.querySelectorAll('form.tr-join').forEach(function (f) { f.addEventListener('submit', function (e) {
         e.preventDefault();
         var CC = window.ClassCloud, code = CC.normalizeClass(f.querySelector('.tr-code').value);
@@ -430,10 +444,17 @@
             document.querySelectorAll('.tr-done-msg').forEach(function (m) { m.textContent = t; });
         });
     });
+    // 마무리 '정리' 탭의 '오늘 내가 한 것': 교시마다 확인한 항목 수 + 가져갈 자료 네 가지
+    function checked(k) { return CHECKS[k].filter(function (t, i) { return st.checks[k + i]; }).length; }
+    var PERIODS = [['rocket'], ['rocketEval', 'planck'], ['planckData', 'planckEval']];   // 1 · 2 · 3교시에 보이는 확인 목록 (4교시는 돌아보기라 목록이 없음)
     function drawMine() {
         var r = inZone('rule').length + inZone('goal').length + inZone('check').length;
         $('tr-mine').innerHTML = '<ul class="tr-mine">' +
-            '<li>체험 · 관찰 항목 확인 <b>' + Object.keys(st.checks).filter(function (k) { return st.checks[k]; }).length + '</b>개</li>' +
+            '<li>실험에서 확인한 항목: ' + PERIODS.map(function (ks, i) {
+                var on = ks.reduce(function (a, k) { return a + checked(k); }, 0), all = ks.reduce(function (a, k) { return a + CHECKS[k].length; }, 0);
+                return (i + 1) + '교시 <b>' + on + ' / ' + all + '</b>';
+            }).join(' · ') + '</li>' +
+            '<li>A 내 수업에서 해 본 것 <b>' + checked('take') + ' / ' + CHECKS.take.length + '</b></li>' +
             '<li>🌱 부탁 글 조각 <b>' + r + '</b>개' + (st.made ? ' · 부탁 글 만듦 <button type="button" class="tr-link" id="tr-show-seed">다시 보기</button>' : '') + '</li>' +
             '<li>🌳 규칙 카드 ' + (st.compared != null ? '새 안내문과 같은 자리 <b>' + st.compared + ' / ' + CARDS.length + '</b>' : '아직 비교하지 않음') + '</li>' +
             '<li>📄 하네스 설계서 <b>' + sheetFilled() + ' / ' + SHEET.length + '</b>칸' + (sheetFilled() ? ' <button type="button" class="tr-link" id="tr-show-sheet">다시 보기</button>' : '') + '</li></ul>';
@@ -444,13 +465,12 @@
 
     // ---------- 단계 · 작은 탭 · 수업 ----------
     var steps = window.LabUI && LabUI.initSteps({ key: 'training', onShow: function () { if (share) share.stepChanged(); drawMine(); } });
-    var p3tabs = window.LabUI ? LabUI.initTabs('#tr-p3tabs', { key: 'training-p3' }) : null;
-    // 전자칠판 장을 따라 4교시 작은 탭도 바뀜 (2026-12-21 4교시 연수 가상 수업: 전자칠판은 B-1 · B-2 인데 노트북은 A 탭에 머묾).
-    //   js/lesson-content/training.js 의 key 'tr-tab-<탭>' 장. 'pick' = 갈래 활동 → 🌱/🌳 중 고른 것은 그대로, 아니면 🌱
+    var take = window.LabUI ? LabUI.initTabs('#tr-take', { key: 'training-take' }) : null;
+    // 전자칠판 장을 따라 마무리의 작은 탭도 바뀜 (2026-12-21 4교시 연수 가상 수업: 전자칠판은 다음 활동인데 노트북은 앞 탭에 머묾).
+    //   js/lesson-content/training.js 의 key 'tr-tab-<탭>' 장 (지금은 '가져갈 자료' 장 = tr-tab-mine)
     function followTab(key) {
-        var m = /^tr-tab-([a-z]+)$/.exec(key || ''); if (!m || !p3tabs) return;
-        var cur = p3tabs.current(), want = m[1] === 'pick' ? (cur === 'seed' || cur === 'tree' ? cur : 'seed') : m[1];
-        if (want !== cur) p3tabs.show(want, true);
+        var m = /^tr-tab-([a-z]+)$/.exec(key || ''); if (!m || !take) return;
+        if (m[1] !== take.current()) take.show(m[1], true);
     }
     var share = null;
     if (window.ClassShare) {
@@ -474,7 +494,7 @@
                 respLabel: '내 응답 (100자까지)', respSent: '✅ 전송함 — 응답은 다시 바꿀 수 있음', respHint: '응답은 바로 강사 화면에 집계됨(이름은 표시되지 않음).', respHintText: '보내면 바로 강사 화면에 집계됨(이름은 표시되지 않음).',
                 respEmpty: '응답을 입력하기', respFail: '전송하지 못함. 다시 누르기'
             },
-            // 📋 진행 상황에 4교시 결과 한 줄 (2026-12-09 가상 수업: 만들어 보기 활동 결과가 교사 화면에 안 보임)
+            // 📋 진행 상황에 가져갈 자료 활동 결과 한 줄 (2026-12-09 가상 수업: 만들어 보기 활동 결과가 교사 화면에 안 보임)
             getNote: function () {
                 var w = st.made ? seedCheck().filter(function (t) { return t[0] === 'warn'; }).length : 0;
                 return (st.made ? '🌱 부탁 글' + (w ? ' ⚠' + w : ' ✓') : '🌱 –') + ' · 🌳 ' + (st.compared != null ? st.compared + '/' + CARDS.length : '–') + ' · 📄 ' + sheetFilled() + '/' + SHEET.length;

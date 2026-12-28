@@ -101,6 +101,26 @@ test('저장소: 학생 신호는 조·번호마다 하나, 없는 자리는 거
     assert.equal(sum.joined, 2);
 });
 
+// 교사 연수의 체험 장 key (전자칠판 js/class-teacher.js · 참가자 화면 js/training.js · 흐름 점검 js/lesson-flow.js 가 모두 이 풀이를 씀)
+test('체험 장 key: tr-go-<실험>[-<단계>][-<숫자>] → { exp, step }, 끝의 숫자는 같은 수업 · 단계를 여는 또 다른 장', () => {
+    assert.deepEqual(CC.visitKey('tr-go-vrocket'), { exp: 'vrocket', step: '' });
+    assert.deepEqual(CC.visitKey('tr-go-planck-conclusion'), { exp: 'planck', step: 'conclusion' });
+    assert.deepEqual(CC.visitKey('tr-go-planck-2'), { exp: 'planck', step: '' }, '3교시에 같은 수업을 이어서 여는 장');
+    assert.deepEqual(CC.visitKey('tr-go-vrocket-conclusion-2'), { exp: 'vrocket', step: 'conclusion' }, '7. 결론을 여는 둘째 장');
+    assert.deepEqual(CC.visitKey('tr-go-planck-step2'), { exp: 'planck', step: 'step2' }, '글자로 시작하면 단계 이름');
+    ['', null, undefined, 'tr-go-', 'tr-go', 'my-tr-ai', 'tr-desk-grade', 'tr-go-planck-', 'tr-go-planck-conclusion-2-3', 'tr-go-Planck', 'x-tr-go-planck'].forEach(k => assert.equal(CC.visitKey(k), null, String(k)));
+    // 연수 설명 장의 체험 장은 모두 함께 만드는 수업(EXPS.training.visits)과 그 수업에 있는 단계만 가리킴
+    const { lesson } = require('../js/lesson-content/training.js');
+    const keys = [].concat(...Object.keys(lesson.stages).map(g => lesson.stages[g])).map(x => x.key).filter(k => /^tr-go-/.test(k || ''));
+    assert.ok(keys.length >= 4);
+    keys.forEach(k => {
+        const v = CC.visitKey(k);
+        assert.ok(v && CC.EXPS.training.visits.indexOf(v.exp) >= 0, k);
+        if (v.step) assert.ok(CC.gateSteps(v.exp).indexOf(v.step) >= 0, k + ' 의 단계');
+    });
+    assert.equal(new Set(keys).size, keys.length, 'key 는 장마다 다름 (같으면 참가자 화면이 다시 열리지 않음)');
+});
+
 test('요청 도우미: 예전 시트 주소는 쓰지 않고 안내만', async () => {
     const r = await CC.joinInfo('https://script.google.com/macros/s/AKfycbx_abcdefghijklmnopqrstuvwxyz/exec', '2-4821');
     assert.equal(r.ok, false);

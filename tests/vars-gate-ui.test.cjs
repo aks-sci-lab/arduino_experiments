@@ -4,6 +4,7 @@
 //  ② 6 결과·7 결론 '🔮 내 예상 ↔ 📊 결과': 결과 방향을 학생이 고름 → ✅/🤔, 보고서 항목에 '[결과] …' 로 저장
 //  ③ 가설연역(③ 탐구 설계 → ④ 탐구 수행)도 같음, 수업이면 선생님 보고서에도 저장
 //  ④ 막지 않는 화면: 📱 폰(iPhone 13), 🎬 발표용(?present=1). 375px 가로 스크롤 없음·고르기 칸 44px
+//  ⑤ 카드 뒤 단계로 바로 여는 장(교사 연수의 7. 결론 장, js/training.js 가 rai-pass-vars 를 붙임)에서 연 화면은 막지 않고 한 줄 알림만
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -190,6 +191,41 @@ test('변인 카드: 가설연역 ③ → ④ · 수업이면 선생님께 저�
         await N.page.waitForSelector(VC + ':not([hidden])');
         assert.equal(await hscroll(N.page), 0, '375 가로 스크롤 없음');
         assert.deepEqual(N.errors, []);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('변인 카드: 카드 뒤 단계로 바로 여는 장(교사 연수의 7. 결론 장)에서 연 화면은 막지 않음', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+    const app = loadLabStore();
+    const browser = await chromium.launch();
+    try {
+        // 처음부터 모두 열린 수업 + 이 기기에 쓴 글이 있음('처음 쓰는 기기' 아님) + 카드를 안 채움 → 원래는 카드 뒤 단계로 못 감
+        const cls = await app.post({ action: 'createClass', ban: 3, nStudents: 4, groupSize: 2, exp: 'planck' });
+        assert.equal(cls.ok, true, cls.error);
+        const L = await newPage(browser, app, {}, { fn: code => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('lab-flow', 'report'); localStorage.setItem('report-ai:v1:planck:' + code, JSON.stringify({ sections: { purpose: '앞 시간에 쓴 글' }, savedAt: '2026-12-01T00:00:00.000Z' })); sessionStorage.setItem('seeded', '1'); } } catch (e) { /* 무시 */ } }, arg: cls.classCode });
+        await L.page.goto(ORIGIN + '/projects/planck-led.html?c=' + cls.classCode + '&s=' + cls.space);
+        await L.page.waitForSelector('#cs-cpick:not([hidden])');
+        await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '1'); await L.page.click('#cs-cjoin');
+        await L.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await L.page.waitForSelector('nav.steps button[data-step="conclusion"]:not(.cs-locked)');
+        await L.page.click('nav.steps button[data-step="conclusion"]');
+        assert.equal(await selected(L.page), 'procedure', '그냥은 7. 결론으로 못 가고 변인 카드로');
+        // 연수의 '7. 결론을 여는 장'이 붙이는 표시 → 바로 결론으로 + 카드 뒤 단계의 한 줄 알림
+        await L.page.evaluate(() => document.documentElement.classList.add('rai-pass-vars'));
+        await L.page.click('nav.steps button[data-step="conclusion"]');
+        assert.equal(await selected(L.page), 'conclusion');
+        await L.page.waitForSelector('.rai-led:not([hidden])');
+        assert.match(await L.page.textContent('.rai-led'), /변인 카드.*아직 안 채움/);
+        // 한 번 풀리면 이 수업 · 이 기기에서는 그대로 (표시를 떼도 · 새로 고쳐도)
+        await L.page.evaluate(() => document.documentElement.classList.remove('rai-pass-vars'));
+        await L.page.click('nav.steps button[data-step="data"]');
+        assert.equal(await selected(L.page), 'data');
+        await L.page.reload();
+        await L.page.waitForSelector('nav.steps button[data-step="result"]:not(.cs-locked)');
+        await L.page.click('nav.steps button[data-step="result"]');
+        assert.equal(await selected(L.page), 'result');
+        assert.deepEqual(L.errors, []);
     } finally {
         await browser.close();
     }
