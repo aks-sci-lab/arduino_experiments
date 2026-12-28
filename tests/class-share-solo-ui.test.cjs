@@ -113,7 +113,7 @@ test('수업 없이 연 화면: 조 공유 없음 · 폰 짝 QR 은 그대로 ·
         await C.waitForSelector('#cs-cpick:not([hidden])', { timeout: 15000 });
         assert.equal(await C.evaluate(() => document.documentElement.classList.contains('cs-solo')), false);
         await C.selectOption('#cs-cjo', '1'); await C.selectOption('#cs-cnum', '1'); await C.click('#cs-cjoin');
-        await C.waitForSelector('#cs-cjoined:not([hidden])');
+        await C.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         assert.equal(await C.locator('#cs-share').count(), 1, '수업이면 조 공유 칸 그대로');
         assert.equal(await C.inputValue('#cs-group'), c.groups[0].code);
         await C.context().close();

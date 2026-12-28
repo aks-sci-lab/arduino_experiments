@@ -1,6 +1,7 @@
 // 🪑 수업으로 처음 들어오면 조·번호 고르는 화면만 (2026-12-24 선생님 '시작할때는 조 선택 화면만 보이게') — Playwright, 가짜 저장소
 //  모든 수업 실험 × 폰·노트북: 고르기 전에는 고르는 칸 말고 아무것도 안 보임 → 고르면 본문 · 새로 고쳐도 다시 묻지 않음 · '조·번호 바꾸기'면 다시 고르는 화면만
 //  · 앞을 보는 장이 떠 있어도 고르는 화면이 먼저 · 수업을 못 찾거나 끝난 수업이면 덮지 않음 · 필름통 로켓은 제 팀 이름 화면 그대로
+const { openBand } = require('./class-band.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -90,7 +91,7 @@ test('바꾸기 · 앞을 보는 장 · 끝난 수업 · 없는 수업 · 필름
         await choosing(p, false);
         await app.post({ action: 'classLesson', space: cls.space, classCode: cls.classCode, lesson: { on: false, stage: 'purpose', i: 0, key: 'x', mode: 'look' } });
         await p.waitForFunction(() => !document.documentElement.classList.contains('cs-blank'), null, { timeout: 15000 });
-        await p.click('#cs-cchange'); await yes(p, /다시 고를까/); await choosing(p, true);
+        await openBand(p); await p.click('#cs-cchange'); await yes(p, /다시 고를까/); await choosing(p, true);
         assert.deepEqual(await only(p), ['bar'], '바꾸기를 누르면 다시 고르는 화면만');
         await app.post({ action: 'classDone', space: cls.space, classCode: cls.classCode, done: true });
         await choosing(p, false);

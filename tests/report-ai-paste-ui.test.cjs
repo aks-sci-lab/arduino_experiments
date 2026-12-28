@@ -73,7 +73,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         await S.goto(link.replace(/^https?:\/\/[^/]+\//, ROOT));
         await S.waitForSelector('#cs-cpick:not([hidden])');
         await S.selectOption('#cs-cjo', '1'); await S.selectOption('#cs-cnum', '1'); await S.click('#cs-cjoin');
-        await S.waitForSelector('#cs-cjoined:not([hidden])');
+        await S.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await S.click('nav.steps button[data-step="conclusion"]');
         await S.waitForSelector('#report-ai .rai-card');
         const rules = await S.textContent('#report-ai .rai-rules');

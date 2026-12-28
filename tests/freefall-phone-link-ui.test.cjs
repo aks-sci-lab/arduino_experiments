@@ -72,7 +72,7 @@ test('자유낙하 수업: 태블릿 QR → 폰에서 찍고 보내기 → 태�
         await T.goto(S.BASE + '/projects/free-fall.html?c=' + cls.classCode + '&s=' + cls.space);
         await T.waitForSelector('#cs-cpick:not([hidden])');
         await T.selectOption('#cs-cjo', '1'); await T.selectOption('#cs-cnum', '1'); await T.click('#cs-cjoin');
-        await T.waitForSelector('#cs-cjoined:not([hidden])');
+        await T.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await T.click('.steps button[data-step=procedure]');
         const vc = T.locator('.rai-inline.rai-vc:not([hidden])').first();
         await vc.locator('input[data-vc="change"]').first().check();

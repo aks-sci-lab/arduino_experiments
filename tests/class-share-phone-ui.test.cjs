@@ -1,4 +1,5 @@
 // 📱 폰 연결(js/class-share.js): 노트북·폰 두 브라우저, 가짜 Apps Script 서버, 수업 있음/없음
+const { openBand } = require('./class-band.cjs');
 const http = require('http'), path = require('path'), fs = require('fs');
 const REPO = path.join(__dirname, '..');
 const { loadLabStore } = require(REPO + '/tests/fake-lab-store.cjs');
@@ -124,6 +125,7 @@ test('📱 폰 연결: 노트북(1280) QR → 폰(Pixel 7) 저장 → 노트북 
   await L2.waitForFunction(() => !document.getElementById('cs-cpick').hidden);
   await L2.selectOption('#cs-cjo', '2'); await L2.selectOption('#cs-cnum', '3'); await L2.click('#cs-cjoin');
   await L2.waitForFunction(() => !document.getElementById('cs-cjoined').hidden);
+  await openBand(L2);
   console.log('L2 bar phone btn visible:', await L2.isVisible('#cs-cphone'));
   await L2.click('#cs-cphone');
   await L2.waitForSelector('.cs-dlg:not([hidden])');

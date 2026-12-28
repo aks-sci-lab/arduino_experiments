@@ -50,7 +50,7 @@ test('🏁 수업 마치기: 보고서 실험·비타민 로켓·연수 학생 �
             await p.goto(ORIGIN + '/projects/' + page + '?c=' + cls.classCode + '&s=' + cls.space);
             await p.waitForSelector('#cs-cpick:not([hidden])');
             await p.selectOption('#cs-cjo', '1'); await p.selectOption('#cs-cnum', '1'); await p.click('#cs-cjoin');
-            await p.waitForSelector('#cs-cjoined:not([hidden])');
+            await p.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
             await app.post({ action: 'classLesson', space: cls.space, classCode: cls.classCode, lesson: { on: true, stage: 'purpose', i: 0, key: 'x-look', mode: 'look' } });
             await p.waitForSelector('.cs-look-band:not([hidden])', { timeout: 15000 });
             assert.equal(await p.locator('#cs-done-band:not([hidden])').count(), 0);
@@ -78,7 +78,7 @@ test('다른 기기로 4차시에 들어온 학생: 결론이 열려 있으면 �
         await p.goto(ORIGIN + '/projects/planck-led.html?c=' + cls.classCode + '&s=' + cls.space);
         await p.waitForSelector('#cs-cpick:not([hidden])');
         await p.selectOption('#cs-cjo', '1'); await p.selectOption('#cs-cnum', '2'); await p.click('#cs-cjoin');
-        await p.waitForSelector('#cs-cjoined:not([hidden])');
+        await p.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await p.click('nav.steps button[data-step="procedure"]');
         await p.waitForSelector('.rai-late-note', { timeout: 20000 });
         await p.click('nav.steps button[data-step="conclusion"]');

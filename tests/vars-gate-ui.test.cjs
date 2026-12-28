@@ -145,7 +145,7 @@ test('변인 카드: 가설연역 ③ → ④ · 수업이면 선생님께 저�
         await L.page.goto(ORIGIN + '/projects/pendulum-report.html?c=' + cls.classCode + '&s=' + cls.space);
         await L.page.waitForSelector('#cs-cpick:not([hidden])');
         await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '1'); await L.page.click('#cs-cjoin');
-        await L.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await L.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await L.page.click('nav.steps button[data-step="design"]');
         assert.equal(await L.page.isVisible(VC), true, '③ 탐구 설계에 카드');
         await L.page.click('nav.steps button[data-step="perform"]');

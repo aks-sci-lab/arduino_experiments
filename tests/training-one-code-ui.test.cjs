@@ -54,7 +54,7 @@ test('참가자: 연수에 한 번 입장 → 체험 장에서 로켓 · 플랑�
             await p.goto(ORIGIN + '/projects/training.html?c=' + cls.classCode + '&s=' + cls.space + (extra || ''));
             await p.waitForSelector('#cs-cpick:not([hidden])');
             await p.selectOption('#cs-cjo', '2'); await p.selectOption('#cs-cnum', String(num)); await p.click('#cs-cjoin');
-            await p.waitForSelector('#cs-cjoined:not([hidden])');
+            await p.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
             return p;
         };
         const slide = (stage, n, key, reveal) => app.post({ action: 'classStage', space: cls.space, stage: n }).then(() => app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage, i: 1, key, mode: 'phone', reveal: !!reveal }, open: [] }));
@@ -70,7 +70,7 @@ test('참가자: 연수에 한 번 입장 → 체험 장에서 로켓 · 플랑�
         for (const [p, seat] of [[L, /2조 1번/], [P, /2조 2번/]]) {
             await p.waitForSelector('#tr-go:not([hidden]) iframe', { timeout: 40000 });
             const V = p.frameLocator('#tr-go iframe:not([hidden])');
-            await V.locator('#cs-cjoined:not([hidden])').waitFor({ timeout: 20000 });
+            await V.locator('.cs-chip:visible, #cs-cjoined:visible').waitFor({ timeout: 20000 });
             assert.match(await V.locator('#cs-cjoined').textContent(), seat);
             assert.match(await V.locator('h1').first().textContent(), /발포 비타민 로켓/);
         }
@@ -79,7 +79,7 @@ test('참가자: 연수에 한 번 입장 → 체험 장에서 로켓 · 플랑�
         await slide('p1', 3, 'tr-go-planck', true);
         await L.waitForSelector('#tr-go:not([hidden]) iframe[src*="planck-led"]:not([hidden])', { timeout: 40000 });   // 1교시의 로켓 화면이 플랑크로 바뀔 때까지
         const F = L.frameLocator('#tr-go iframe:not([hidden])');
-        await F.locator('#cs-cjoined:not([hidden])').waitFor({ timeout: 20000 });
+        await F.locator('.cs-chip:visible, #cs-cjoined:visible').waitFor({ timeout: 20000 });
         assert.match(await F.locator('#cs-cjoined').textContent(), /2조 1번/);
         // ✕ 로 접으면 연수 화면, 같은 장에서는 다시 저절로 열리지 않고 단추로 다시 엶. 그 화면의 '← 메인 페이지' 도 연수 화면으로
         await L.click('#tr-go-close'); await L.waitForTimeout(1500);

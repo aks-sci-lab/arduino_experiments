@@ -46,7 +46,7 @@ async function open(browser, app, page, o) {
     if (o.cls) {
         await p.waitForSelector('#cs-cpick:not([hidden])');
         await p.selectOption('#cs-cjo', '1'); await p.selectOption('#cs-cnum', '1'); await p.click('#cs-cjoin');
-        await p.waitForSelector('#cs-cjoined:not([hidden])');
+        await p.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await pickVars(p);
     }
     await p.click('nav.steps [data-step="data"]');

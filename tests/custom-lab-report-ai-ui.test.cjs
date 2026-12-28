@@ -58,7 +58,7 @@ test('선생님이 만든 실험 보고서 AI: 가설연역 수업 글·질문·
         await S.page.goto(ORIGIN + '/projects/custom-lab.html?id=ohm01&c=' + cls.classCode + '&s=' + cls.space);
         await S.page.waitForSelector('#cs-cpick:not([hidden])');
         await S.page.selectOption('#cs-cjo', '1'); await S.page.selectOption('#cs-cnum', '1'); await S.page.click('#cs-cjoin');
-        await S.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await S.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         // ④ 표에 값 두 줄 → 맞춤 결과가 AI 맥락으로
         await S.page.click('nav.steps button[data-step="perform"]');
         const cells = S.page.locator('#tableCard tbody input');

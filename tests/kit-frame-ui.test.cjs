@@ -390,7 +390,7 @@ test('수업 연결과 함께: 수업 띠는 머리 아래, 선생님이 열지 
         assert.equal(await page.$eval('.kit-head > h1', h => h.textContent), '🚀 발포 비타민 로켓 (고등 · 가설 검증)', '제목을 적지 않으면 실험 목록의 그림 글자 + 이름');
         assert.ok(await page.evaluate(() => !!document.querySelector('.kit-bar .cs-bar')), '수업 띠가 틀의 띠 자리에 들어감');
         await page.selectOption('#cs-cjo', '1'); await page.selectOption('#cs-cnum', '1'); await page.click('#cs-cjoin');
-        await page.waitForSelector('#cs-cjoined:not([hidden])');
+        await page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await page.waitForFunction(() => document.querySelectorAll('nav.steps button.cs-locked').length > 0);
         await K.frames(page);
         const r = await page.evaluate(() => {
@@ -580,7 +580,7 @@ test('이웃 단계 합치기 — 수업: 선생님이 열지 않은 단계는 �
     try {
         await page.waitForSelector('#cs-cpick:not([hidden])');
         await page.selectOption('#cs-cjo', '1'); await page.selectOption('#cs-cnum', '1'); await page.click('#cs-cjoin');
-        await page.waitForSelector('#cs-cjoined:not([hidden])');
+        await page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await page.waitForFunction(() => document.querySelectorAll('nav.steps button.cs-locked').length > 0 && !window.lab.joined());
         await K.frames(page);
         let s = await joinState(page);

@@ -134,7 +134,7 @@ test('노트북 두 대 같은 조: 보내기 → 다른 노트북 자동 불러
             await p.selectOption('#cs-cjo', '1');
             await p.selectOption('#cs-cnum', String(num));
             await p.click('#cs-cjoin');
-            await p.waitForSelector('#cs-cjoined:not([hidden])');
+            await p.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
             assert.match(await p.textContent('#cs-cme'), new RegExp('1조 ' + num + '번.*' + g1));
             // 조 공유 칸은 5. 데이터 맨 위, 조 코드가 저절로
             assert.equal(await p.inputValue('#cs-group'), g1);

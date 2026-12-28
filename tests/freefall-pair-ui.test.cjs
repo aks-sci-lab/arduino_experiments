@@ -81,7 +81,7 @@ test('자유낙하 수업 태블릿: 회차 ①·② · 값마다 평균·범위
         await P.goto(S.BASE + '/projects/free-fall.html?c=' + cls.classCode + '&s=' + cls.space);
         await P.waitForSelector('#cs-cpick:not([hidden])');
         await P.selectOption('#cs-cjo', '1'); await P.selectOption('#cs-cnum', '1'); await P.click('#cs-cjoin');
-        await P.waitForSelector('#cs-cjoined:not([hidden])');
+        await P.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         // 변인 카드: 공의 무게 골프공 → 탁구공
         await P.click('.steps button[data-step=procedure]');
         const vc = P.locator('.rai-inline.rai-vc:not([hidden])').first();

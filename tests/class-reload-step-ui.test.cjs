@@ -36,9 +36,9 @@ test('새로 고침 · 늦게 들어옴: 학생 화면이 수업 단계에 섬',
         pg.on('pageerror', e => errors.push(e.message)); pg.on('dialog', d => d.accept());
         return pg;
     };
-    const ready = pg => pg.waitForSelector('#cs-cpick:not([hidden]), #cs-cjoined:not([hidden])');   // 수업 정보가 온 뒤 (자리를 고른 기기는 참여 줄)
+    const ready = pg => pg.waitForSelector('#cs-cpick:not([hidden]), .cs-chip:visible, #cs-cjoined:visible');   // 수업 정보가 온 뒤 (자리를 고른 기기는 참여 줄)
     // 조·번호를 고르기 전에는 고르는 화면만 보임(2026-12-24) → 단계 단추를 누르려면 먼저 자리를 고름
-    const join = async pg => { await pg.selectOption('#cs-cjo', '1'); await pg.click('#cs-cjoin'); await pg.waitForSelector('#cs-cjoined:not([hidden])'); };
+    const join = async pg => { await pg.selectOption('#cs-cjo', '1'); await pg.click('#cs-cjoin'); await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible'); };
     const at = pg => pg.evaluate(() => { const b = document.querySelector('nav.steps button[aria-selected="true"]'); return b ? b.dataset.step : ''; });
     const make = async (exp, flow, stage) => {
         const c = await app.post({ action: 'createClass', ban: 1, nStudents: 2, groupSize: 2, exp, flow, stage });

@@ -75,7 +75,7 @@ test('양자점 가상 수업 뒤: 태블릿 저절로 보내기 · 기준 시�
         await pg.goto(ORIGIN + '/projects/quantum-dot.html?c=' + cls.classCode + '&s=' + cls.space);
         await pg.waitForSelector('#cs-cpick:not([hidden])');
         await pg.selectOption('#cs-cjo', '1'); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
-        await pg.waitForSelector('#cs-cjoined:not([hidden])');
+        await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await pickHeat(pg);
         await pg.click('nav.steps button[data-step="data"]');
         // ② 기준 시료(시료 3)와 견줌 — 빛이 달라 ⚠, 되돌리기 단추도 시료 3
