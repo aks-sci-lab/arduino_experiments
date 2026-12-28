@@ -783,8 +783,6 @@
         if (!window.ClassShare || !PCF) return null;
         return window.ClassShare.init({
             exp: 'planck',
-            // 이 실험은 ✅ 기록만으로는 보내지 않음(LED 하나 = 한 줄을 📤 로 한꺼번에) → 수업 띠의 기본 글 '자동으로 나눔' 대신 (2026-12-28 교사 연수 가상 수업: 조원 화면에 저절로 올 줄 알고 기다림)
-            words: { barNote: '· 측정값은 📤 보내기를 눌러 나눔' },
             barMount: '#class-bar-mount', shareMount: '#share-mount',
             csvHint: '6. 실험 결과 → CSV 다운로드',
             legacyMeKey: 'planck-class:v1',

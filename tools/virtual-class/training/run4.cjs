@@ -5,6 +5,7 @@
 //   가짜인 것: 저장소(tests/fake-lab-store.cjs) · AI 답(./fake-ai.cjs) · 발사와 LED 측정(짠 값).
 //   시간은 재지 않고 시간 모형으로 셈함(가정값은 시나리오 4절): 기기마다 한 일(누르기 · 타자 · 읽기 · 손으로 하는 일)을 초로 바꿔 시계를 굴리고, 강사는 '넘기는 규칙'으로 넘김.
 //   제품 코드는 고치지 않음. 예전 대본(43장 흐름)은 git 기록에 있음.
+//   2026-12-28 main(PR 355)에 맞춤: 최종 제출 · 디펜스 시작 · 수업 마치기 물음은 브라우저 기본 창이 아니라 팝업(yes), 플랑크는 ✅ 기록하면 3초 뒤 저절로 보냄(📤 를 누르지 않고 기다려 봄)
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const VC = require('../thermal/lib.cjs');
@@ -18,6 +19,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const strip = s => String(s || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const one = s => String(s || '').replace(/\s+/g, ' ').trim();
 const emsg = e => one(String(e && e.message || e)).slice(0, 220);
+// 물음 팝업(js/kit/popup.js)의 '하기' 단추를 누름 — tests/kit-yes.cjs 와 같은 일. 팝업이 안 뜨면 false
+const yes = async (scope, ms = 6000) => { const b = scope.locator('.kit-popup .kit-btn.primary, .kit-popup .kit-btn.danger').first(); try { await b.waitFor({ state: 'visible', timeout: ms }); await b.click(); return true; } catch (e) { return false; } };
 const LES = {}; for (const e of ['training', 'vrocket', 'planck']) LES[e] = require('../../../js/lesson-content/' + e + '.js').lesson;
 const OUT = []; for (const st of Object.keys(LES.training.stages)) LES.training.stages[st].forEach((s, i) => OUT.push({ n: OUT.length + 1, stage: st, i, key: s.key || '', min: s.min || 0, mode: s.mode || '', kind: s.kind || '', title: strip(s.title) }));
 
@@ -389,13 +392,28 @@ function activity(label, kind, plan, ps) {
                     await f.locator('#btn-sim').click(); cost(p, 'tap', 1); await sleep(1200);
                     G.after = await pkRows(f); G.simMsg = one(await f.locator('#pk-more').innerText().catch(() => '')).slice(0, 200);
                 });
+                // 재고 나면 3초 뒤 저절로 선생님께 감(📤 를 누르지 않음): 값을 넣은 기기의 '✅ 보냄' 줄 → 같은 조의 다른 기기에 값이 오나
+                for (const p of here()) if (p.main) {
+                    const f = fr(p, 'planck'), G = rep.c.planck[p.jo], t0 = Date.now();
+                    const sent = await f.waitForFunction(() => [...document.querySelectorAll('[data-cs-sent]')].some(e => e.dataset.csSent === 'ok'), null, { timeout: 20000 }).then(() => true).catch(() => false);
+                    G.auto = { who: p.id, sent, ms: Date.now() - t0, line: one(await f.locator('[data-cs-sent]').first().innerText().catch(() => '')) }; G.sentAt = Date.now();
+                }
+                for (const p of here()) if (!p.main) {
+                    const f = fr(p, 'planck'), G = rep.c.planck[p.jo], t0 = Date.now(); let r = null;
+                    for (;;) { r = await pkRows(f); if (r && r.meas > 0) break; if (Date.now() - t0 > 20000) break; await sleep(400); }
+                    (G.autoMates = G.autoMates || []).push({ who: p.id, meas: r && r.meas, ms: Date.now() - t0, sim: r && r.sum.filter(x => /🧪/.test(x)).length });
+                }
                 for (const id of ['가', '마', '바', '아']) await shot(BY[id].pg, '플랑크-데이터', id === '가' ? 3000 : 0);
-                await hscroll('플랑크 5 데이터');
+                await shot(BY['나'].pg, '플랑크-데이터-조원'); await hscroll('플랑크 5 데이터');
             },
             'pk-group': async sl => {
                 await actAll('플랑크 같은 조끼리 모으기', sl.min, async p => {
                     const f = fr(p, 'planck'), G = rep.c.planck[p.jo];
-                    if (p.main) { const b = f.locator('#cs-send').first(); await b.waitFor({ state: 'visible', timeout: 12000 }); await b.click(); cost(p, 'tap', 1); cost(p, 'read', 200); await sleep(2500); G.sent = one(await f.locator('#share-mount').innerText().catch(() => '')).slice(0, 160); G.sentAt = Date.now(); return; }
+                    if (p.main) {   // 이미 저절로 갔으면 읽기만. 안 갔을 때만 예전처럼 📤
+                        cost(p, 'read', 200);
+                        if (!(G.auto && G.auto.sent)) { const b = f.locator('#cs-send').first(); await b.waitFor({ state: 'visible', timeout: 12000 }); await b.click(); cost(p, 'tap', 1); await sleep(2500); G.fellBackSend = '저절로 안 가서 📤 를 누름'; G.sentAt = Date.now(); }
+                        G.sent = one(await f.locator('#share-mount').innerText().catch(() => '')).slice(0, 160); return;
+                    }
                     const t0 = Date.now(); let r = null;   // 같은 조의 다른 기기: 모은 값이 내 화면에 오나
                     for (;;) { r = await pkRows(f); if (r && r.meas > 0 && G.sentAt) break; if (Date.now() - t0 > 40000) break; await sleep(400); }
                     G.mate = { who: p.id, meas: r && r.meas, ms: r && r.meas > 0 && G.sentAt ? Math.max(0, Date.now() - G.sentAt) : -1, sim: r && r.sum.filter(x => /🧪/.test(x)).length };
@@ -436,7 +454,8 @@ function activity(label, kind, plan, ps) {
         }
         async function submit(p, f) {
             await f.locator('.rai-tabs button[data-tab="submit"]').click(); cost(p, 'tap', 1); cost(p, 'read', 250);
-            await f.locator('#rai-submit').click({ timeout: 10000 }); cost(p, 'tap', 2);   // 확인 창은 도구가 받아 줌(사람은 한 번 더 누름)
+            await f.locator('#rai-submit').click({ timeout: 10000 }); cost(p, 'tap', 2);   // '최종 제출할까?' 팝업 → 한 번 더 누름
+            if (!(await yes(f))) (rep.noAsk = rep.noAsk || []).push(p.id + ' 최종 제출');
             await f.waitForFunction(() => /최종 제출함/.test((document.querySelector('#rai-smsg') || {}).textContent || ''), null, { timeout: 20000 });
             return one(await f.locator('#rai-smsg').innerText());
         }
@@ -572,7 +591,7 @@ function activity(label, kind, plan, ps) {
                     const f = fr(p, 'planck'), R = rep.c.def[p.id] = { answered: 0 }, want = p.id === '나' ? 5 : p.trick ? 3 : 2;
                     await f.locator('.rai-tabs button[data-tab="submit"]').click().catch(() => {}); cost(p, 'tap', 1);
                     const st = f.locator('#rai-def [data-def="start"]'); await st.waitFor({ state: 'visible', timeout: 40000 }); R.cardMs = Date.now() - t0; cost(p, 'read', 200);
-                    await st.click(); cost(p, 'tap', 2);
+                    await st.click(); cost(p, 'tap', 2); if (!(await yes(f))) (rep.noAsk = rep.noAsk || []).push(p.id + ' 디펜스 시작');   // '시작하면 처음부터 다시 할 수 없음' 팝업
                     const dlg = f.locator('dialog.rai-def-dlg[open]'); await dlg.waitFor({ state: 'visible', timeout: 30000 });
                     for (let q = 1; q <= want; q++) {
                         await f.waitForFunction(n => new RegExp('질문 ' + n + '(?!\\d)').test((document.querySelector('dialog.rai-def-dlg[open]') || {}).innerText || ''), q, { timeout: 30000 });
@@ -634,7 +653,7 @@ function activity(label, kind, plan, ps) {
         if (UNTIL >= OUT.length) {
             await B.click('#btnPExit'); await B.waitForSelector('#runPop:not([hidden])', { timeout: 10000 }); await sleep(800);
             rep.runPop = one(await B.locator('#runPop').innerText()).slice(0, 600); await shot(B, '진행-상황');
-            lastPress = Date.now(); await B.click('#btnRunPopDone');
+            lastPress = Date.now(); await B.click('#btnRunPopDone'); rep.endAsk = await yes(B);   // '수업을 마칠까?' 팝업
             const s = await allUntil('수업 마치기 → 끝 알림', st => /\bcs-done\b/.test(st.cls), 15000);
             rep.a1 = { slides: OUT.filter(x => x.t1 != null).length, done: s.ok, n: s.n, band: one(await BY['가'].pg.locator('#cs-done-band').innerText().catch(() => '')), classDone: !!clsDoc(TR).done };
             await shot(BY['가'].pg, '끝-알림', 1000); await shot(BY['나'].pg, '끝-알림');
@@ -698,6 +717,9 @@ function activity(label, kind, plan, ps) {
         L.push('', '## B 세 화면 흐름', '| 장 | 열린 기기 | 5초 안 | 가장 늦은 기기(ms) |', '|---|---|---|---|', ...rep.b1.map(x => '| ' + x.label + ' | ' + x.ok + ' / ' + x.n + ' | ' + x.in5 + ' | ' + Math.max(...Object.values(x.ms)) + ' |'));
         L.push('', 'B2 ' + rep.b2.map(x => x.label + ' ' + x.ok + '/' + x.n).join(' · '), 'B3 ' + Object.keys(rep.b3).map(k => k + ' ' + (rep.b3[k].board ? rep.b3[k].board.n : '?') + '/' + rep.b3[k].present).join(' · '), 'B4 ' + rep.b4.map(x => x.exp + ' ' + x.stage + ' ' + x.ok + '/' + x.n).join(' · '),
             'B5 ' + JSON.stringify(rep.b5), 'B6 ' + JSON.stringify(rep.b6), 'B7 ' + JSON.stringify(rep.b7));
+        const pkA = Object.keys(rep.c.planck || {}).map(j => rep.c.planck[j]).filter(G => G && G.auto);
+        if (pkA.length) L.push('', '플랑크 저절로 보내기: 값을 넣은 기기 ' + pkA.filter(G => G.auto.sent).length + ' / ' + pkA.length + '대에 ✅ 보냄 줄(가장 늦은 ' + Math.max(...pkA.map(G => G.auto.ms)) + 'ms) · 같은 조의 다른 기기 ' + pkA.reduce((n, G) => n + (G.autoMates || []).filter(m => m.meas > 0).length, 0) + ' / ' + pkA.reduce((n, G) => n + (G.autoMates || []).length, 0) + '대에 값이 옴(가장 늦은 ' + Math.max(0, ...pkA.flatMap(G => (G.autoMates || []).map(m => m.ms))) + 'ms)' + (pkA.some(G => G.fellBackSend) ? ' · 📤 를 눌러야 했던 조 ' + pkA.filter(G => G.fellBackSend).length : ''),
+            '물음 팝업: ' + (rep.a1 ? '수업 마치기 ' + (rep.endAsk ? '뜸' : '안 뜸') : '수업 마치기까지 가지 않음') + (rep.noAsk ? ' · 팝업이 안 뜬 곳 ' + rep.noAsk.join(', ') : ' · 최종 제출 · 디펜스 시작은 모두 뜸'));
         L.push('', '## D 시간 모형', '교시: ' + JSON.stringify(rep.d.periods) + ' · 묶음: ' + JSON.stringify(rep.d.bundles) + ' · 전체 ' + rep.d.total + '분 · 실험 ' + f1(rep.d.exp) + '분 (' + f1(rep.d.share) + ' %)', '',
             '| 인물 | 넘침 번 | 가장 큰 넘침 s | 기다림 합 분 | 가장 긴 기다림 s |', '|---|---|---|---|---|', ...rep.d.people.map(p => '| ' + p.id + ' ' + p.lv + ' | ' + p.spills + ' | ' + p.spillMax + ' | ' + p.waitSum + ' | ' + p.waitMax + ' |'));
         L.push('', '| 활동 | 계획 s | 모형 s | 넘긴 까닭 |', '|---|---|---|---|', ...CLK.acts.map(a => '| ' + a.label + ' | ' + a.plan + ' | ' + a.took + ' | ' + a.by + ' |'));

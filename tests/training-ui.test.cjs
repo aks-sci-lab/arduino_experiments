@@ -335,7 +335,7 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 가져갈 자료(끌�
         assert.deepEqual(await pg.$$eval('.tr-enter', l => l.map(b => b.hidden)), [true, true, true, true]);
         assert.deepEqual(await pg.$$eval('form.tr-join', l => l.map(f => [f.dataset.exp, f.closest('.step-panel').dataset.step, f.hidden])), [['vrocket', 'rocket', false], ['planck', 'p1', false]]);
         await pg.click('#tr-take button[data-tab="sum"]');
-        // 3교시 = 플랑크 측정 5 + AI 시험 5 (2026-12-28 '다시 묻기' 8 → 9, 가상 수업 뒤 '📤 선생님께 보내기' 9 → 10)
+        // 3교시 = 플랑크 측정 5 + AI 시험 5 (2026-12-28 '다시 묻기' 8 → 9, 가상 수업 뒤 '측정값이 조원 화면에도 표시됨' 9 → 10)
         //  2026-12-28 교사 연수 가상 수업: '실험에서 확인한 항목 0 / 6' 이 두 실험을 다 하고도 안 한 것처럼 읽힘 → 스스로 표시한 수임을 밝히고, 하나도 안 눌렀으면 어디서 누르는지 알림
         assert.match(await pg.textContent('#tr-mine'), /‘확인할 것’ 에 표시한 항목: 1교시 0 \/ 6 · 2교시 0 \/ 8 · 3교시 0 \/ 10/);
         assert.match(await pg.textContent('#tr-mine'), /1~3교시 탭의 ‘확인할 것’ 에서 해 본 항목을 누르면 세어짐/);
@@ -347,12 +347,13 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 가져갈 자료(끌�
         await pg.click('.tr-checks[data-list="planck"] .tr-check >> nth=0');
         assert.match(await pg.textContent('#tr-mine'), /2교시 2 \/ 8/);
         assert.doesNotMatch(await pg.textContent('#tr-mine'), /해 본 항목을 누르면 세어짐/);
-        // 확인 목록의 글은 실제 화면의 탭 · 단추 이름 그대로 (가상 수업: 예시 수업에는 ⚠ 챙길 조가 없어 '찾음'을 할 수 없었음 · 플랑크는 📤 를 눌러야 조원 화면에 감)
+        // 확인 목록의 글은 실제 화면의 탭 · 단추 이름 그대로 (가상 수업: 예시 수업에는 ⚠ 챙길 조가 없어 '찾음'을 할 수 없었음 · 플랑크는 2026-12-28 main 부터 ✅ 기록하면 저절로 감 — 📤 를 누르라고 하지 않음)
         const lists = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('.tr-checks')].map(b => [b.dataset.list, b.textContent])));
         assert.match(lists.rocketEval, /개발자 모드의 📋 진행 상황에서 조별 단계와 챙길 조 줄을 확인함/);
         assert.doesNotMatch(lists.rocketEval, /챙길 조를 찾음/);
         assert.match(lists.rocketEval, /'결론 및 검토' 탭의 🤖 AI에게 묻기/);
-        assert.match(lists.planckData, /'👥 조 공유' 의 📤 선생님께 보내기/);
+        assert.match(lists.planckData, /기록한 값이 저절로 선생님께 가고\(✅ 선생님께 보냄\) 같은 조의 다른 화면에도 표시됨/);
+        assert.doesNotMatch(lists.planckData, /📤 선생님께 보내기를 누르면/);
         assert.match(lists.planckEval, /'데이터 분석' 탭의 🤖 AI에게 묻기/);
         // 1교시 로켓: 잘못된 코드는 팝업 안내 (새 탭 안 엶)
         await pg.click('nav.steps button[data-step="rocket"]');
