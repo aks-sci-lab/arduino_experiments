@@ -309,8 +309,8 @@
     // ① 조건 재기 (160 × 120): 학생 화면 5-1 조건 칸처럼 − 값 +
     I.setup = [[8, '물', '5 mL'], [64, '비타민', '½ 알']].map(function (r) {
         var y = r[0] + 24;
-        return box(4, r[0], 152, 48, WHITE, LINE, 10, 2.5) + txt(13, y + 5, r[1], 14.5, INK, 'start') + dot(71, y, 12.5, PRI) + ln(65, y, 77, y, WHITE, 3) +
-            txt(105.5, y + 5, r[2], 14, PRI) + dot(140, y, 12.5, PRI) + ln(134, y, 146, y, WHITE, 3) + ln(140, y - 6, 140, y + 6, WHITE, 3);
+        return box(4, r[0], 152, 48, WHITE, LINE, 10, 2.5) + txt(13, y + 5, r[1], 14.5, INK, 'start') + dot(75, y, 12, PRI) + ln(69, y, 81, y, WHITE, 3) +
+            txt(107.5, y + 5, r[2], 14, PRI) + dot(140, y, 12, PRI) + ln(134, y, 146, y, WHITE, 3) + ln(140, y - 6, 140, y + 6, WHITE, 3);
     }).join('');
     // ② 조건 재기 (160 × 120)
     I.run1 = dot(80, 40, 28, SOFT, PRI, 3.5) + txt(80, 52, '1', 34, PRI) + tick(36, 82, 0.9) + tick(67, 82, 0.9) + tick(98, 82, 0.9);
