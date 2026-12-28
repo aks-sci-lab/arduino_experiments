@@ -1235,7 +1235,8 @@
         var fresh = function (def) {
             if (!def || !CC.classInfo) return def;
             return CC.classInfo('lab:' + space, c.classCode).then(function (r) {
-                if (r && r.ok) { if (r.lesson !== undefined) c.lesson = r.lesson; c.done = !!r.done; }
+                if (r && r.ok) { if (r.lesson !== undefined) c.lesson = r.lesson; c.done = !!r.done;
+                    if (Array.isArray(r.lessonOpen)) { c.lessonOpen = r.lessonOpen; if (pres.space === space) pres.open = r.lessonOpen.slice(); } }
                 return def;
             }, function () { return def; });
         };
@@ -1258,7 +1259,9 @@
                 var list0 = LSx.slidesFor(def, L.stage, c.flow), at0 = -1;
                 if (L.key) list0.forEach(function (sl, j) { if (at0 < 0 && sl.key === L.key) at0 = j; });
                 if (at0 < 0 && L.i < list0.length) at0 = L.i;
-                if (at0 >= 0 && lessonStart(L.stage, at0)) return;
+                // 풀이를 이미 연 장이면 풀이가 열린 채로 (학생 답은 그때 잠겼으므로 — 닫힌 채 뜨면 답도 못 받고 ▶ 만 한 번 더 누름, 2026-12-28 연수 가상 수업)
+                var s0 = list0[at0];
+                if (at0 >= 0 && lessonStart(L.stage, at0, !!(s0.key && (c.lessonOpen || []).indexOf(s0.key) >= 0))) return;
             }
             // 처음 여는 수업: 가장 뒤에 연 단계의 설명부터 (설명이 끝나면 학생 화면도 그 단계로)
             if (!lessonStart(si ? si.cur : frameGate(c), 0)) renderPresentBar();
