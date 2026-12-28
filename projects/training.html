@@ -246,15 +246,15 @@
                         <a class="tr-btn secondary" href="lesson-editor.html" target="_blank" rel="noopener">📖 수업 자료 편집: 설명 장 · 응답 물음</a>
                         <a class="tr-btn secondary" href="custom-lab.html?edit=new" target="_blank" rel="noopener">➕ 내 과목 실험 새로 만들기</a>
                         <a class="tr-btn secondary" href="assess.html" target="_blank" rel="noopener">📝 평가 계획서 · 채점 기준표</a>
-                    </div>
-                    <h3>Claude Code 로 직접 만들어 보려면</h3>
-                    <div class="tr-links">
                         <a class="tr-btn secondary" href="claude-code-start.html" target="_blank" rel="noopener">🚀 Claude Code 시작 안내</a>
                     </div>
                 </div>
                 <div class="card">
-                    <h2>해 본 것 <small class="note">해 본 항목을 누름</small></h2>
-                    <div class="tr-checks" data-list="take"></div>
+                    <!-- 폰에서는 접어 둠: 수업 중 폰 화면이 한 화면 반을 넘지 않게 (여는 단추 여섯이 먼저 보이고, 해 본 뒤 눌러 펴서 표시함) -->
+                    <details class="tr-look" data-phone-fold open>
+                        <summary><h2>해 본 것 <small class="note">해 본 항목을 누름</small></h2></summary>
+                        <div class="tr-checks" data-list="take"></div>
+                    </details>
                     <div class="tr-done-row"><button type="button" class="tr-btn ok tr-done">✅ 활동 완료</button><span class="note tr-done-msg" role="status"></span></div>
                 </div>
             </div>

@@ -75,8 +75,9 @@ html.cs-resp-only .wrap { display: none; }
 .tr-look > summary h2, .tr-look > summary h3 { margin: 0; }
 .wrap details.card.tr-look:not([open]) { padding-top: var(--sp-1); padding-bottom: var(--sp-1); }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-    .tr-look > summary { pointer-events: none; min-height: 0; margin-bottom: var(--sp-2); }
-    .tr-look > summary::after { content: none; }
+    /* 넓은 화면에서는 늘 펼쳐져 있어 제목 줄은 누르는 곳이 아님. 폰은 가로로 돌려 넓어져도 접혀 있으므로(js/lab-ui.js phoneFold) 그대로 누르게 둠 */
+    html:not(.device-phone) .tr-look > summary { pointer-events: none; min-height: 0; margin-bottom: var(--sp-2); }
+    html:not(.device-phone) .tr-look > summary::after { content: none; }
     .tr-split > details.card { margin-bottom: 0; }
 }
 
@@ -105,6 +106,7 @@ html.cs-resp-only .wrap { display: none; }
 .tr-desk h3 { margin-top: 0; }
 .wrap .card > h2 small.note { font-weight: 400; white-space: nowrap; }
 .wrap .card > details.tr-look { margin-top: var(--sp-2); }
+.wrap .card > details.tr-look:first-child { margin-top: 0; }   /* 칸의 첫머리면 옆 칸 제목과 같은 높이에 (마무리 A 내 수업의 '해 본 것') */
 .tr-look > summary small.note { font-weight: 400; }
 
 /* 1 · 2교시 수업 코드 */

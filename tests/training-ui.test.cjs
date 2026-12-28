@@ -435,3 +435,66 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 가져갈 자료(끌�
         await browser.close();
     }
 });
+
+// 2026-12-28 폰에서 접어 두는 칸(details[data-phone-fold], js/lab-ui.js phoneFold):
+//  ① 가로로 돌린 큰 폰(폭 900px 이상)은 넓은 화면 배치가 되지만 칸은 폰이라 접혀 있음 → 제목 줄을 눌러 펼 수 있어야 함
+//     (넓은 화면에서 제목 줄을 못 누르게 한 CSS 가 폰에도 걸려 접힌 칸을 열 길이 없었음. 시험 도구의 기본 가로 폰은 900px 아래라 화면 크기를 직접 줌)
+//  ② 수업 중 마지막 장('가져갈 자료')에서 폰의 'A 내 수업' 탭이 한 화면 반 안 (docs/ui-rules.md '학생 폰 화면은 스크롤을 줄이기' —
+//     📝 평가 계획서 · 🚀 시작 안내 단추와 항목 하나를 더한 뒤 1.9화면이 되었음 → '해 본 것' 목록은 폰에서 접어 둠)
+test('연수 폰: 접어 둔 칸을 눌러 펴기(세로 · 가로로 돌린 큰 폰) · 수업 중 가져갈 자료 탭은 한 화면 반 안', { skip: !chromium && 'playwright 없음', timeout: 180000 }, async () => {
+    const { devices } = require('playwright');
+    const app = loadLabStore();
+    const browser = await chromium.launch();
+    try {
+        const FOLD = '.step-panel:not([hidden]) details[data-phone-fold]:visible';
+        const folds = pg => pg.locator(FOLD).evaluateAll(l => l.map(d => d.open));
+        const N = { intro: 1, rocket: 1, p1: 2, p2: 2, p3: 4, wrap: 1 };   // 단계마다 접는 칸 수 (마무리는 'A 내 수업' 탭의 '해 본 것')
+        for (const [name, dev, size] of [['세로 폰', 'iPhone 13', { width: 390, height: 844 }], ['가로로 돌린 큰 폰', 'Galaxy S9+', { width: 915, height: 412 }]]) {
+            const S = await newPage(browser, app, Object.assign({}, devices[dev], { viewport: size }));
+            const pg = S.page;
+            await pg.goto(ORIGIN + '/projects/training.html');
+            assert.match(await pg.getAttribute('html', 'class'), /device-phone/, name);
+            for (const st of Object.keys(N)) {
+                await pg.click('nav.steps button[data-step="' + st + '"]');
+                if (st === 'wrap') await pg.click('#tr-take button[data-tab="mine"]');
+                assert.deepEqual(await folds(pg), Array(N[st]).fill(false), name + ' ' + st + ': 폰에서는 접혀 있음');
+                for (let i = 0; i < N[st]; i++) {
+                    await pg.locator(FOLD + ' > summary').nth(i).tap({ timeout: 5000 });
+                    assert.equal((await folds(pg))[i], true, name + ' ' + st + ' ' + (i + 1) + '번째 칸이 눌러서 펴짐');
+                }
+                assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, name + ' ' + st + ' 가로 스크롤');
+            }
+            // 펼친 '해 본 것' 항목을 누르면 표시됨
+            await pg.locator('.tr-checks[data-list="take"] .tr-check').first().tap();
+            await pg.click('#tr-take button[data-tab="sum"]');
+            assert.match(await pg.textContent('#tr-mine'), /A 내 수업에서 해 본 것 1 \/ 6/, name);
+            assert.deepEqual(S.errors, [], name);
+            await pg.context().close();
+        }
+        // 수업 중: 강사가 마지막 장(key tr-tab-mine)을 열면 폰이 마무리의 'A 내 수업' 탭으로 따라옴 — 수업 띠까지 넣어 한 화면 반 안
+        const cls = await app.post({ action: 'createClass', ban: 1, nStudents: 8, groupSize: 4, exp: 'training', stage: 1 });
+        assert.equal(cls.ok, true, cls.error);
+        const P = await newPage(browser, app, Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }));
+        await P.page.goto(ORIGIN + '/projects/training.html?c=' + cls.classCode + '&s=' + cls.space);
+        await P.page.waitForSelector('#cs-cpick:not([hidden])');
+        await P.page.selectOption('#cs-cjo', '1'); await P.page.selectOption('#cs-cnum', '2'); await P.page.click('#cs-cjoin');
+        await P.page.waitForSelector('#cs-cjoined:not([hidden])');
+        const wrap = require('../js/lesson-content/training.js').lesson.stages.wrap, iTake = wrap.findIndex(s => s.key === 'tr-tab-mine');
+        await app.post({ action: 'classStage', space: cls.space, stage: 6 });
+        await app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage: 'wrap', i: iTake, key: 'tr-tab-mine', mode: 'phone' }, open: [] });
+        await P.page.waitForFunction(() => document.querySelector('nav.steps button[data-step="wrap"]').getAttribute('aria-selected') === 'true'
+            && document.querySelector('#tr-take button[data-tab="mine"]').getAttribute('aria-selected') === 'true', null, { timeout: 40000 });
+        await P.page.waitForFunction(() => /이 화면에서 활동함/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
+        const m = await P.page.evaluate(() => ({ h: document.documentElement.scrollHeight, over: document.documentElement.scrollWidth - innerWidth,
+            links: [...document.querySelectorAll('.tab-panel[data-tab="mine"] a.tr-btn')].map(a => Math.round(a.getBoundingClientRect().height)),
+            done: !!document.querySelector('.tab-panel[data-tab="mine"] .tr-done').offsetParent }));
+        assert.ok(m.h <= 844 * 1.5, '수업 중 폰의 A 내 수업 탭 길이 ' + m.h + 'px = ' + (m.h / 844).toFixed(2) + '화면 (한 화면 반 = 1266px 안)');
+        assert.equal(m.over, 0, '가로 스크롤');
+        assert.equal(m.links.length, 6); assert.ok(Math.min(...m.links) >= 44, '단추 44px 이상: ' + m.links);
+        assert.equal(m.done, true, '✅ 활동 완료 단추는 접지 않고 보임');
+        if (SHOTS) await P.page.screenshot({ path: SHOTS + '/11-폰-수업중-가져갈자료.png', fullPage: true });
+        assert.deepEqual(P.errors, []);
+    } finally {
+        await browser.close();
+    }
+});
