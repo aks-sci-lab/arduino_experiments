@@ -13,11 +13,14 @@
 select.cs-in { min-width: 84px; }
 .cs-btn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 8px 14px; border: 0; border-radius: var(--r-ctl); background: var(--c-primary); color: #fff; font-size: .95rem; font-weight: 600; cursor: pointer; text-decoration: none; }
 .cs-btn:hover { background: var(--c-primary-dark); color: #fff; }
-/* 바탕 · 글자색을 함께 정함: 페이지의 단추 규칙(흰 바탕 + 검은 글자, 꺼진 단추는 회색 바탕)이 한쪽만 바꿔 놓으면 글자가 안 보임 */
-.cs-btn:disabled { background: var(--c-primary); color: #fff; opacity: .45; cursor: default; }
+/* 글자색까지 적음: 실험 틀(css/kit.css)의 button.secondary 가 어두운 글자로 바꿔 회색 바탕에서 안 읽히던 것 (2026-12-28) */
 .cs-btn.secondary { background: var(--c-secondary); color: #fff; }
-.cs-btn.good { background: var(--c-success); color: #fff; }
-.cs-btn.danger { background: var(--c-danger); color: #fff; }
+button.cs-btn.secondary:hover:not(:disabled) { background: #4a5563; color: #fff; }
+.cs-btn.good { background: var(--c-success); }
+.cs-btn.danger { background: var(--c-danger); }
+/* 꺼진 단추도 바탕 · 글자색을 함께 적음: 페이지의 button:disabled 가 바탕만 옅은 회색으로 바꿔 흰 글자가 안 보이던 것 (2026-12-28) */
+.cs-btn:disabled { color: #fff; opacity: .45; cursor: default; }
+.cs-btn:disabled:where(:not(.secondary, .good, .danger)) { background: var(--c-primary); }
 .cs-file:focus-within { outline: 3px solid var(--c-primary); outline-offset: 2px; }
 .cs-check { min-height: var(--tap); }
 .cs-check input { width: 20px; height: 20px; }
