@@ -4,6 +4,7 @@
 //  중 1 끊긴 채 답하면 '📶 연결되면 보낼게요' · 중 2 풀이 전 '✏️ 방금 고른 답 바꾸기' · 중 3 '⏱ 남은 측정 마저 하기' · 중 6 '📏 한 번만 잰 값'
 //  판정 못 한 정리·결과 카드·마친 수업은 화면으로 (ROCKET6_SHOTS=docs/screens/rocket-6fix 이면 사진: 폰 iPhone 13, 교사 4K 150 % = 2560×1440 ×1.5)
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -72,7 +73,7 @@ test('6차 폰(iPhone 13) · 교사 4K 150 %', { skip: !chromium && 'playwright 
         await T.waitForSelector('#presentPane:not([hidden])');
         await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden]) #rpSum:not([hidden])');
         await T.waitForSelector('#rpCells [data-handjo="1"]', { timeout: 20000 });
-        await T.click('#rpCells [data-handjo="1"]');
+        await T.click('#rpCells [data-handjo="1"]'); await yes(T, /새 폰에 넘길까/);
         await T.waitForFunction(() => /새 폰을 기다리기/.test(document.getElementById('rpCells').textContent), null, { timeout: 10000 });
         assert.match(await T.textContent('#rpCare'), /별빛가족[\s\S]*🔁 새 폰 기다림/);
         assert.doesNotMatch(await T.textContent('#rpCare'), /📏/, '측정 시간이 끝나기 전에는 한 번만 잰 값을 띄우지 않음');

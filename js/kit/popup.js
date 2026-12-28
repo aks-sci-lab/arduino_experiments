@@ -89,6 +89,13 @@
         } catch (e) { /* 무시 */ }
     }
 
+    // 놓을 곳: 보통은 body. 브라우저의 <dialog> 를 showModal() 로 띄운 화면(보고서 채점)에서는 그 안 — body 에 두면 dialog 뒤에 가려 누를 수 없음
+    function host() {
+        var d = doc.querySelectorAll('dialog[open]'), last = d.length ? d[d.length - 1] : null;
+        try { if (last && last.matches(':modal')) return last; } catch (e) { /* :modal 을 모르는 브라우저 */ }
+        return doc.body;
+    }
+
     // 팝업 하나를 띄움. build(api, box) 가 안을 채우고, 처음 초점을 줄 요소를 돌려줄 수 있음
     function open(o, build) {
         if (!doc || !doc.body) throw new Error('LabKit: 화면이 준비된 뒤에 부르기');
@@ -166,7 +173,7 @@
 
         var first = build ? build(api, box) : null;
         layer.appendChild(scrim); layer.appendChild(box);
-        doc.body.appendChild(layer);
+        host().appendChild(layer);
         doc.documentElement.classList.add('kit-open');
         stack.push(api);
         arm();

@@ -5,6 +5,7 @@
 //  ⑤ 교사 화면 '⏳ 기다리는 팀 N / 들어온 팀 M'·'모든 팀이 기다려요'·결과판 '✓ 기다림'·🔌 끊김
 //  (7단계 실험의 단계 열기·저절로 이동은 tests/class-stage-ui.test.cjs 가 그대로 확인)
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -136,7 +137,7 @@ test('로켓 단계 열기: 기다리던 팀만 이동, 하는 중인 팀은 띠
         await next(A); await go(A, 't2-build'); await A.click('#ev-build-done'); await go(A, 'q-action');   // 2026-11-27 🛠 만들기
 
         // ④ ◀ 하나 되돌리기 → A 는 잠김 화면, B 의 띠는 사라짐
-        await T.click('#btnStagePrev');
+        await T.click('#btnStagePrev'); await yes(T, /다시 잠글까/);
         await go(A, 'locked');
         assert.match(await A.textContent('.ev-screen'), /‘2차시’는 아직 잠겨 있음/);
         assert.equal(await A.isVisible('#ev-flash'), false, '엶 알림이 남지 않음');

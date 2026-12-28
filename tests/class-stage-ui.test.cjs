@@ -4,6 +4,7 @@
 //  필름통 로켓 팀: 1차시 🔒 → 교사 열기 → 1차시 첫 화면으로
 //  예전 수업(stage 없음)·📱 폰 측정 화면(?role=phone)은 잠그지 않음, 375px·1280 가로 스크롤 없음·단추 44px
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -96,7 +97,7 @@ test('선생님이 여는 단계: 교사 진행 화면 → 학생 폰 둘 저절
         assert.equal(await S1.isVisible('nav.steps button[data-step="purpose"].cs-locked'), false, '지난 단계는 다시 볼 수 있음');
         await S1.click('nav.steps button[data-step="purpose"]'); assert.equal(await selected(S1), 'purpose');
         // ◀ 되돌리기: 2단계에 있던 폰은 1단계로
-        await T.click('#btnStagePrev');
+        await T.click('#btnStagePrev'); await yes(T, /다시 잠글까/);
         await P[1].waitForFunction(() => { const b = document.querySelector('nav.steps button[aria-selected="true"]'); return b && b.dataset.step === 'purpose'; }, null, { timeout: 15000 });
         assert.equal(await P[1].isVisible('nav.steps button[data-step="theory"].cs-locked'), true);
         // 모두 열기
