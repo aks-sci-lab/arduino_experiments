@@ -70,6 +70,8 @@ async function start(opts) {
             return open(name || 'T', { viewport: { width: Math.round(vp.width / z), height: Math.round(vp.height / z) }, deviceScaleFactor: 1 }, true); },
         laptop: (name, w) => open(name, { viewport: w === 1280 ? { width: 1280, height: 800 } : { width: 1366, height: 768 } }),
         phone: (name, dev) => open(name, devices[dev || 'iPhone 13']),
+        // 다른 크기의 기기(예: 1920×1080 노트북): S.open('이름', { viewport: { width: 1920, height: 1080 } })  — 셋째 값이 참이면 교사로 로그인한 화면
+        open: (name, ctxOpt, asTeacher) => open(name, ctxOpt || {}, !!asTeacher),
         async shot(pg, label, full) {
             const f = path.join(dir, 'shots', String(++n).padStart(3, '0') + '-' + (pg.vcName || 'x') + '-' + String(label).replace(/[^\w가-힣.-]+/g, '_') + '.png');
             await pg.screenshot({ path: f, fullPage: !!full }); return f;
