@@ -623,7 +623,9 @@ function activity(label, kind, plan, ps) {
             },
             'tr-tab-mine': async o => {
                 await sleep(4500);
-                rep.c.wrap = {}; for (const p of here()) rep.c.wrap[p.id] = await p.pg.evaluate(() => { const b = [...document.querySelectorAll('button[data-tab][aria-selected="true"]')].filter(x => x.offsetParent)[0]; return { step: (document.querySelector('nav.steps button[aria-selected="true"]') || { dataset: {} }).dataset.step, tab: b ? b.dataset.tab : '', pages: +(document.documentElement.scrollHeight / innerHeight).toFixed(2), hs: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }).catch(e => ({ err: String(e) }));
+                rep.c.wrap = {}; for (const p of here()) rep.c.wrap[p.id] = await p.pg.evaluate(() => { const b = [...document.querySelectorAll('button[data-tab][aria-selected="true"]')].filter(x => x.offsetParent)[0]; return { step: (document.querySelector('nav.steps button[aria-selected="true"]') || { dataset: {} }).dataset.step, tab: b ? b.dataset.tab : '', pages: +(document.documentElement.scrollHeight / innerHeight).toFixed(2), hs: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                    // 머리(제목 · 수업 단추 · 단계 탭 · 작은 탭)가 첫 화면에서 차지하는 몫: 지금 탭의 내용이 시작하는 자리 ÷ 화면 높이
+                    head: (() => { const t = [...document.querySelectorAll('section[data-step="wrap"] .tab-panel')].filter(x => x.offsetParent)[0]; return t ? +((t.getBoundingClientRect().top + scrollY) / innerHeight).toFixed(2) : null; })(), chip: !!(document.querySelector('.cs-chip') && document.querySelector('.cs-chip').offsetParent) }; }).catch(e => ({ err: String(e) }));
                 await shot(BY['가'].pg, '마무리-가져갈-자료', 1000); await shot(BY['나'].pg, '마무리-가져갈-자료'); await shot(BY['라'].pg, '마무리-가져갈-자료'); await hscroll('마무리');
                 talk(o.min * 60);
             }

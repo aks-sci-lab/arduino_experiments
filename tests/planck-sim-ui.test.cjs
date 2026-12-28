@@ -149,7 +149,7 @@ test('연습용 값 넣기(수업): 같은 조 노트북 · 교사 화면에도 
             await page.goto(url);
             await page.waitForSelector('#cs-cpick:not([hidden])');
             await page.selectOption('#cs-cjo', String(jo)); await page.selectOption('#cs-cnum', String(num)); await page.click('#cs-cjoin');
-            await page.waitForSelector('#cs-cjoined:not([hidden])');
+            await page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
             await page.click('nav.steps button[data-step="procedure"]');
             const vc = page.locator('.rai-inline.rai-vc:not([hidden])').first();
             await vc.locator('input[data-vc="change"]').first().check();

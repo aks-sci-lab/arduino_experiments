@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { resize } = require('./ui-settle.cjs');
+const { openBand, closeBand } = require('./class-band.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadLabStore } = require('./fake-lab-store.cjs');
@@ -483,14 +484,23 @@ test('연수 폰: 접어 둔 칸을 눌러 펴기(세로 · 가로로 돌린 큰
             assert.deepEqual(S.errors, [], name);
             await pg.context().close();
         }
-        // 수업 중: 강사가 마지막 장(key tr-tab-mine)을 열면 폰이 마무리의 'A 내 수업' 탭으로 따라옴 — 수업 띠까지 넣어 한 화면 반 안
+        // 수업 중: 강사가 마지막 장(key tr-tab-mine)을 열면 폰이 마무리의 'A 내 수업' 탭으로 따라옴 — 수업 단추까지 넣어 한 화면 반 안
         const cls = await app.post({ action: 'createClass', ban: 1, nStudents: 8, groupSize: 4, exp: 'training', stage: 1 });
         assert.equal(cls.ok, true, cls.error);
         const P = await newPage(browser, app, Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }));
         await P.page.goto(ORIGIN + '/projects/training.html?c=' + cls.classCode + '&s=' + cls.space);
         await P.page.waitForSelector('#cs-cpick:not([hidden])');
         await P.page.selectOption('#cs-cjo', '1'); await P.page.selectOption('#cs-cnum', '2'); await P.page.click('#cs-cjoin');
-        await P.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await P.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
+        // 들어온 뒤 수업 띠는 단추 하나 + 팝업 (2026-12-28 선생님 '줄이기'): 연수 화면도 팝업 부품(js/kit/popup.js)을 불러 다른 실험 화면과 같은 모양
+        const chip = await P.page.evaluate(() => { const c = document.querySelector('.cs-chip'), b = document.querySelector('.cs-bar');
+            return { text: c ? c.textContent : '', h: c ? Math.round(c.getBoundingClientRect().height) : 0, bar: !!(b && b.offsetParent) }; });
+        assert.match(chip.text, /1조 2번/, '수업 단추에 내 자리');
+        assert.ok(chip.h >= 44, '수업 단추 높이 ' + chip.h + 'px');
+        assert.equal(chip.bar, false, '들어온 뒤 띠는 접힘(단추만 보임)');
+        await openBand(P.page);
+        assert.equal(await P.page.locator('.cs-bar-pop #cs-cchange').isVisible(), true, '단추를 누르면 팝업 안에 조·번호 바꾸기');
+        await closeBand(P.page);
         const wrap = require('../js/lesson-content/training.js').lesson.stages.wrap, iTake = wrap.findIndex(s => s.key === 'tr-tab-mine');
         await app.post({ action: 'classStage', space: cls.space, stage: 6 });
         await app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage: 'wrap', i: iTake, key: 'tr-tab-mine', mode: 'phone' }, open: [] });

@@ -207,7 +207,7 @@ test('변인 카드: 카드 뒤 단계로 바로 여는 장(교사 연수의 7. 
         await L.page.goto(ORIGIN + '/projects/planck-led.html?c=' + cls.classCode + '&s=' + cls.space);
         await L.page.waitForSelector('#cs-cpick:not([hidden])');
         await L.page.selectOption('#cs-cjo', '1'); await L.page.selectOption('#cs-cnum', '1'); await L.page.click('#cs-cjoin');
-        await L.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await L.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await L.page.waitForSelector('nav.steps button[data-step="conclusion"]:not(.cs-locked)');
         await L.page.click('nav.steps button[data-step="conclusion"]');
         assert.equal(await selected(L.page), 'procedure', '그냥은 7. 결론으로 못 가고 변인 카드로');
