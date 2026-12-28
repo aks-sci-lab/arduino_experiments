@@ -798,7 +798,9 @@
             var c = ctx(), m = $m('#rai-smsg');
             if (c.why) { m.textContent = '수업으로 들어와 조·번호를 고른 뒤에 낼 수 있음. 지금은 🖨️ 인쇄(PDF)로 내기.'; return; }
             var empty = secs.filter(function (s) { return !String(st.sections[s.key] || '').trim(); }).map(function (s) { return s.name; });
-            if (!confirm((empty.length ? '아직 쓰지 않은 항목: ' + empty.join(', ') + '\n' : '') + '최종 제출할까? 제출하면 더는 고칠 수 없음.')) return;
+            var warn = (empty.length ? '아직 쓰지 않은 항목: ' + empty.join(', ') + '\n' : '') + '제출하면 더는 고칠 수 없음.';
+            if (!(window.LabKit && LabKit.confirm ? await LabKit.confirm('최종 제출할까?', { text: warn, ok: '최종 제출' }) : confirm('최종 제출할까?\n' + warn))) return;
+            c = ctx(); if (c.why) return;
             clearTimeout(run.saveTimer);
             m.textContent = '📤 제출하는 중…';
             var r = await sync(true);

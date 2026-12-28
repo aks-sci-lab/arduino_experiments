@@ -13,7 +13,9 @@
 select.cs-in { min-width: 84px; }
 .cs-btn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 8px 14px; border: 0; border-radius: var(--r-ctl); background: var(--c-primary); color: #fff; font-size: .95rem; font-weight: 600; cursor: pointer; text-decoration: none; }
 .cs-btn:hover { background: var(--c-primary-dark); color: #fff; }
-.cs-btn.secondary { background: var(--c-secondary); }
+/* 글자색까지 적음: 실험 틀(css/kit.css)의 button.secondary 가 어두운 글자로 바꿔 회색 바탕에서 안 읽히던 것 (2026-12-28) */
+.cs-btn.secondary { background: var(--c-secondary); color: #fff; }
+button.cs-btn.secondary:hover:not(:disabled) { background: #4a5563; color: #fff; }
 .cs-btn.good { background: var(--c-success); }
 .cs-btn.danger { background: var(--c-danger); }
 .cs-btn:disabled { opacity: .45; cursor: default; }
@@ -104,3 +106,9 @@ html.lab-present.cs-at .cs-resp { position: sticky; top: var(--cs-band-top, 0px)
 .cs-resp-tl { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
 .cs-resp-tl textarea { font: inherit; font-weight: 400; padding: 8px; border: 1px solid var(--c-line); border-radius: 8px; min-height: 56px; box-sizing: border-box; width: 100%; }
 .cs-resp .cs-btn { margin-top: 8px; min-height: 48px; }
+
+/* 저절로 보내기 상태 한 줄 (class-share.js opts.autoSend, 2026-12-28) — 머리나 재는 칸 옆에 짧게 */
+[data-cs-sent] { font-size: var(--fs-sm); font-weight: 700; color: var(--c-muted); }
+[data-cs-sent][hidden] { display: none; }
+[data-cs-sent="ok"] { color: var(--c-success); }
+[data-cs-sent="no"] { color: #8a4b00; }

@@ -71,7 +71,8 @@ test('기본 알림 창 세기: 부르는 곳만 (주석 · 다른 이름 · 글
     assert.equal(SC.countDialogs('<!-- <button onclick="alert(1)"> -->\n<button onclick="alert(2)">', true), 1);
     const p = SC.pageDialogs('projects/planck-led.html');
     assert.equal(p.total, Object.values(p.by).reduce((a, b) => a + b, 0));
-    assert.ok(SC.siteDialogs().total >= p.by['js/planck-led.js']);
+    assert.equal(p.by['js/planck-led.js'] || 0, 0, '플랑크는 물음 팝업(js/kit/popup.js)만 씀');
+    assert.ok(SC.siteDialogs().total >= p.total);
 });
 
 test('옵션: 기기·실험 고르기, 잘못 쓰면 알려 줌', () => {

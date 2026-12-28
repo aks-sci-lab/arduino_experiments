@@ -3,6 +3,7 @@
 // 교사 로그인 → 키 넣기(3곳 키 시험) → 수업(한도 2) → 학생 질문 → 교사 화면이 답 → 학생에게 표시 → 교사 꺼짐 안내 → 한도 넘음
 // → 검증 메모·최종 제출 → 교사 조별 보기·CSV. 키가 학생 화면·저장소 문서에 없는지, 375px·44px
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -110,7 +111,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         const rep = [...app.db.docs.entries()].filter(([k]) => k.startsWith('labClasses/' + space + '/reports/'))[0][1];
         assert.equal(rep.paste.n, 2); assert.equal(rep.paste.big, 1); assert.equal(rep.paste.log.length, 3);
         // 제출한 뒤에는 칸이 읽기 전용이라 더 세지 않음
-        await S.click('#rai-submit');
+        await S.click('#rai-submit'); await yes(S, /최종 제출/);
         await S.waitForFunction(() => /최종 제출함/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
 
         // 교사: 조 표에 ⚠️📋, 자세히 보기에 붙여넣기 줄, CSV 열

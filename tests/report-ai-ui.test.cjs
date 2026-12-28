@@ -2,6 +2,7 @@
 // 교사 로그인 → 키 넣기(3곳 키 시험) → 수업(한도 2) → 학생 질문 → 교사 화면이 답 → 학생에게 표시 → 교사 꺼짐 안내 → 한도 넘음
 // → 검증 메모·최종 제출 → 교사 조별 보기·CSV. 키가 학생 화면·저장소 문서에 없는지, 375px·44px
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -145,7 +146,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         await S.fill('#rai-x-prompt', '집에서 다른 AI 에게 cos² 뜻을 물음');
         await S.click('.rai-tabs button[data-tab="submit"]');
         await S.waitForFunction(() => /선생님께 저장됨/.test(document.getElementById('rai-save').textContent), null, { timeout: 15000 });
-        await S.click('#rai-submit');
+        await S.click('#rai-submit'); await yes(S, /최종 제출/);
         await S.waitForFunction(() => /최종 제출함/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
         assert.equal(await S.evaluate(() => document.getElementById('rai-t-conclusion').readOnly), true);
         const printed = await S.evaluate(() => ReportAI.current.printHtml());
