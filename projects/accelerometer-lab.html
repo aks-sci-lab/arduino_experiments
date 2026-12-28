@@ -6,6 +6,8 @@
     <link rel="stylesheet" href="../css/lab-base.css">
     <script src="../js/lab-ui.js"></script>
     <script src="../js/ble-help.js"></script>
+    <link rel="stylesheet" href="../css/kit.css">
+    <script src="../js/kit/popup.js"></script>
     <link rel="stylesheet" href="../css/class-share.css">
     <title>가속도계 데이터 분석</title>
     
@@ -639,9 +641,9 @@
             }
         }
 
-        function saveCurrentTrial() {
-            if (recordedData.length === 0) return alert("저장할 데이터가 없음.");
-            const trialName = prompt("저장할 실험 회차의 이름을 입력하기:", `실험 ${new Date().toLocaleString()}`);
+        async function saveCurrentTrial() {
+            if (recordedData.length === 0) return void LabKit.notice("저장할 데이터가 없음.", { kind: 'warn' });
+            const trialName = await LabKit.ask('저장할 회차의 이름', { value: `실험 ${new Date().toLocaleString()}`, ok: '저장', select: true });
             if (trialName) {
                 const trialId = `trial_${Date.now()}`;
                 const trialData = { name: trialName, id: trialId, data: JSON.parse(JSON.stringify(recordedData)), timeOffset: 0 };
@@ -749,7 +751,7 @@
             if (share) share.render();
         }
 
-        function handleTrialListClick(event) {
+        async function handleTrialListClick(event) {
             const target = event.target;
             const trialId = target.dataset.id;
             if (!trialId || !savedTrials[trialId]) return;
@@ -757,7 +759,7 @@
             if (target.classList.contains('reset-offset-btn')) {
                 savedTrials[trialId].timeOffset = 0;
             } else if (target.classList.contains('delete-trial-btn')) {
-                if (confirm(`'${savedTrials[trialId].name}' 회차를 삭제하시겠나?`)) {
+                if (await LabKit.confirm(`'${savedTrials[trialId].name}' 회차를 삭제할까?`, { ok: '삭제', danger: true })) {
                     delete savedTrials[trialId];
                 } else {
                     return;
@@ -771,8 +773,8 @@
             updateChartWithSelectedTrials();
         }
 
-        function clearAllTrials() {
-            if (confirm("저장된 모든 회차를 삭제하시겠나?")) {
+        async function clearAllTrials() {
+            if (await LabKit.confirm('저장된 회차를 모두 삭제할까?', { text: '되돌릴 수 없음.', ok: '모두 삭제', danger: true })) {
                 savedTrials = {};
                 localStorage.removeItem('accelerometer_trials');
                 renderTrialList();
@@ -781,13 +783,13 @@
         }
 
         function cropDataToRange() {
-            if (recordedData.length === 0) return alert("편집할 데이터가 없음.");
+            if (recordedData.length === 0) return void LabKit.notice("편집할 데이터가 없음.", { kind: 'warn' });
             const startTimeVal = myChart.scales.x.min;
             const endTimeVal = myChart.scales.x.max;
-            if (startTimeVal === undefined || endTimeVal === undefined) return alert("먼저 그래프에서 피팅할 영역을 드래그하여 선택하기.");
+            if (startTimeVal === undefined || endTimeVal === undefined) return void LabKit.notice("먼저 그래프에서 피팅할 영역을 드래그하여 선택하기.", { kind: 'warn' });
             
             const cropped = recordedData.filter(row => row[COL_MAP.Time] >= startTimeVal && row[COL_MAP.Time] <= endTimeVal);
-            if (cropped.length === 0) return alert("선택된 범위에 데이터가 없음.");
+            if (cropped.length === 0) return void LabKit.notice("선택된 범위에 데이터가 없음.", { kind: 'warn' });
             
             const firstTime = cropped[0][COL_MAP.Time];
             recordedData = cropped.map(row => {
@@ -796,7 +798,7 @@
                 return newRow;
             });
             
-            alert(`데이터를 편집함. (총 ${recordedData.length}개)`);
+            LabKit.notice(`데이터를 편집함. (총 ${recordedData.length}개)`);
             updateTable();
             renderTrialList();
             myChart.resetZoom(); 
@@ -865,7 +867,7 @@
         }
         
         function downloadData() {
-            if (recordedData.length === 0) return alert("저장할 데이터가 없음.");
+            if (recordedData.length === 0) return void LabKit.notice("저장할 데이터가 없음.", { kind: 'warn' });
             let csvContent = "data:text/csv;charset=utf-8,Time (s),X,Y,Z,Total,Timestamp (ms)\n";
             recordedData.forEach(row => {
                  // CSV 저장 시에는 원본 데이터를 그대로 사용 (소수점 자릿수 제한 없이)
@@ -883,7 +885,7 @@
             if (recordedData.length === 0) return;
             const startTimeVal = myChart.scales.x.min;
             const endTimeVal = myChart.scales.x.max;
-            if (startTimeVal === undefined || endTimeVal === undefined) return alert("먼저 그래프에서 피팅할 영역을 드래그하여 선택하기.");
+            if (startTimeVal === undefined || endTimeVal === undefined) return void LabKit.notice("먼저 그래프에서 피팅할 영역을 드래그하여 선택하기.", { kind: 'warn' });
             
             const targetAxis = fitTargetSelect.value;
             const order = parseInt(polynomialOrderSelect.value);
@@ -891,7 +893,7 @@
             const dataToFit = recordedData
                 .filter(row => row[COL_MAP.Time] >= startTimeVal && row[COL_MAP.Time] <= endTimeVal)
                 .map(row => [row[COL_MAP.Time], row[COL_MAP[targetAxis]]]);
-            if (dataToFit.length < order + 1) return alert("피팅에 필요한 데이터 포인트가 부족함.");
+            if (dataToFit.length < order + 1) return void LabKit.notice("피팅에 필요한 데이터 포인트가 부족함.", { kind: 'warn' });
 
             const result = regression.polynomial(dataToFit, { order: order, precision: 5 });
             equationSpan.innerHTML = result.string.replace(/\s\*\sx\^/g, "x<sup>").replace(/\s\*\sx/g, "x");

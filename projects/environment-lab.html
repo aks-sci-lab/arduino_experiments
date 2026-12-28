@@ -6,6 +6,8 @@
     <link rel="stylesheet" href="../css/lab-base.css">
     <script src="../js/lab-ui.js"></script>
     <script src="../js/ble-help.js"></script>
+    <link rel="stylesheet" href="../css/kit.css">
+    <script src="../js/kit/popup.js"></script>
     <link rel="stylesheet" href="../css/class-share.css">
     <title>환경 센서 실시간 모니터</title>
 
@@ -607,9 +609,9 @@
             }
         }
 
-        function saveCurrentTrial() {
-            if (recordedData.length === 0) return alert("저장할 데이터가 없음.");
-            const trialName = prompt("저장할 실험 회차의 이름을 입력하기:", `환경실험 ${new Date().toLocaleString()}`);
+        async function saveCurrentTrial() {
+            if (recordedData.length === 0) return void LabKit.notice("저장할 데이터가 없음.", { kind: 'warn' });
+            const trialName = await LabKit.ask('저장할 회차의 이름', { value: `환경실험 ${new Date().toLocaleString()}`, ok: '저장', select: true });
             if (trialName) {
                 const trialId = `env_trial_${Date.now()}`;
                 savedTrials[trialId] = { name: trialName, id: trialId, data: JSON.parse(JSON.stringify(recordedData)) };
@@ -661,9 +663,9 @@
 
             trialList.querySelector('#currentTrialCheckbox').addEventListener('change', redrawChart);
             trialList.querySelectorAll('.trial-checkbox').forEach(cb => cb.addEventListener('change', redrawChart));
-            trialList.querySelectorAll('.delete-trial-btn').forEach(btn => btn.addEventListener('click', (e) => {
+            trialList.querySelectorAll('.delete-trial-btn').forEach(btn => btn.addEventListener('click', async (e) => {
                 const id = e.target.dataset.id;
-                if (savedTrials[id] && confirm(`'${savedTrials[id].name}' 회차를 삭제하시겠나?`)) {
+                if (savedTrials[id] && await LabKit.confirm(`'${savedTrials[id].name}' 회차를 삭제할까?`, { ok: '삭제', danger: true })) {
                     delete savedTrials[id];
                     localStorage.setItem('env_sensor_trials', JSON.stringify(savedTrials));
                     renderTrialList();
@@ -672,8 +674,8 @@
             }));
         }
 
-        function clearAllTrials() {
-            if (confirm("저장된 모든 회차를 삭제하시겠나?")) {
+        async function clearAllTrials() {
+            if (await LabKit.confirm('저장된 회차를 모두 삭제할까?', { text: '되돌릴 수 없음.', ok: '모두 삭제', danger: true })) {
                 savedTrials = {};
                 localStorage.removeItem('env_sensor_trials');
                 renderTrialList();
@@ -682,21 +684,21 @@
         }
         
         function cropDataToRange() {
-            if (recordedData.length === 0) return alert("편집할 데이터가 없음.");
+            if (recordedData.length === 0) return void LabKit.notice("편집할 데이터가 없음.", { kind: 'warn' });
             
             const { min: startTime, max: endTime } = myChart.scales.x;
             
             if (typeof startTime !== 'number' || typeof endTime !== 'number') {
-                 return alert("그래프에서 영역을 먼저 드래그하여 선택하기.");
+                 return void LabKit.notice("그래프에서 영역을 먼저 드래그하여 선택하기.", { kind: 'warn' });
             }
             
             const cropped = recordedData.filter(d => d.time >= startTime && d.time <= endTime);
-            if (cropped.length === 0) return alert("선택된 범위에 데이터가 없음.");
+            if (cropped.length === 0) return void LabKit.notice("선택된 범위에 데이터가 없음.", { kind: 'warn' });
 
             const firstTime = cropped[0].time;
             recordedData = cropped.map(d => ({ ...d, time: d.time - firstTime }));
             
-            alert(`데이터를 편집함. (총 ${recordedData.length}개)`);
+            LabKit.notice(`데이터를 편집함. (총 ${recordedData.length}개)`);
             renderTable(); 
             renderTrialList(); 
             myChart.resetZoom(); 
@@ -704,21 +706,21 @@
         }
 
         function deleteDataInRange() {
-            if (recordedData.length === 0) return alert("삭제할 데이터가 없음.");
+            if (recordedData.length === 0) return void LabKit.notice("삭제할 데이터가 없음.", { kind: 'warn' });
             
             const { min: startTime, max: endTime } = myChart.scales.x;
             
             if (typeof startTime !== 'number' || typeof endTime !== 'number') {
-                 return alert("그래프에서 영역을 먼저 드래그하여 선택하기.");
+                 return void LabKit.notice("그래프에서 영역을 먼저 드래그하여 선택하기.", { kind: 'warn' });
             }
             
             const originalCount = recordedData.length;
             recordedData = recordedData.filter(d => d.time < startTime || d.time > endTime);
             const deletedCount = originalCount - recordedData.length;
 
-            if (deletedCount === 0) return alert("선택된 범위에 삭제할 데이터가 없음.");
+            if (deletedCount === 0) return void LabKit.notice("선택된 범위에 삭제할 데이터가 없음.", { kind: 'warn' });
 
-            alert(`${deletedCount}개의 데이터를 삭제함.`);
+            LabKit.notice(`${deletedCount}개의 데이터를 삭제함.`);
             renderTable(); 
             renderTrialList(); 
             myChart.resetZoom(); 
@@ -796,7 +798,7 @@
         
         // ★★★ 변경됨 ★★★ (downloadData 함수 수정)
         function downloadData() {
-            if (!Array.isArray(recordedData) || recordedData.length === 0) return alert("다운로드할 데이터가 없음.");
+            if (!Array.isArray(recordedData) || recordedData.length === 0) return void LabKit.notice("다운로드할 데이터가 없음.", { kind: 'warn' });
             let csvContent = "data:text/csv;charset=utf-8,ID,Time (s),Temperature (C),Humidity (%RH),Pressure (kPa),VaporPressure (kPa),Timestamp (ms),VOC Index,SRAW,Warmup (s),VOC algorithm\n";
             recordedData.forEach(d => {
                  if (d && d.id !== undefined && d.time !== undefined && d.temp !== undefined && d.humidity !== undefined && d.pressure !== undefined && d.vaporPressure !== undefined && d.timestamp !== undefined) {
@@ -816,7 +818,7 @@
         // ★★★ 변경됨 ★★★ (copyDataAndOpenLink 함수 수정)
         async function copyDataAndOpenLink() {
             if (!Array.isArray(recordedData) || recordedData.length === 0) {
-                alert("복사할 데이터가 없음. 먼저 측정을 완료하기.");
+                LabKit.notice("복사할 데이터가 없음. 먼저 측정을 완료하기.", { kind: 'warn' });
                 return;
             }
 
@@ -829,13 +831,13 @@
 
             try {
                 await navigator.clipboard.writeText(dataString);
-                alert(`데이터 ${recordedData.length}개가 클립보드에 복사됨.\n지능형 과학실 페이지로 이동함.`);
+                LabKit.notice(`데이터 ${recordedData.length}개가 클립보드에 복사됨.\n지능형 과학실 페이지로 이동함.`);
                 
                 window.open('https://science-on.kosac.re.kr/body/data/analysis/stdnt/main.do?rshId=ON010000008261', '_blank');
 
             } catch (err) {
                 console.error('클립보드 복사 실패:', err);
-                alert('데이터 복사에 실패함. 콘솔을 확인하기.');
+                LabKit.notice('데이터를 복사하지 못함. 다시 누르거나 CSV 로 저장하기.', { kind: 'warn' });
             }
         }
         
