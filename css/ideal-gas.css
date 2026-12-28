@@ -11,8 +11,11 @@ h2 { font-size: 1.05em; margin: 0 0 10px; }
 .ok { background: #e6f4ea; color: #1e6b34; padding: 8px 10px; border-radius: 6px; font-size: .88em; margin: 8px 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .row label { font-size: .9em; display: flex; align-items: center; gap: 6px; }
+@media (pointer: coarse) { .row label:has(> input[type=checkbox]) { min-height: var(--tap); } }   /* 폰 · 태블릿: 손가락으로 누르는 높이 */
 button { padding: 10px 14px; border: none; border-radius: 6px; background: var(--c-primary); color: #fff; font-size: .95em; cursor: pointer; }
-button.secondary { background: var(--c-secondary); }
+/* 보조 단추: 실험 틀 안은 공통 모양(css/kit.css, 흰 바탕 · 짙은 글자)에 테두리만, 틀 밖(보고서 보기)은 회색 바탕 · 흰 글자 */
+button.secondary:where(.kit-lab *) { border: 1px solid var(--c-line); }
+button.secondary:where(:not(.kit-lab *)) { background: var(--c-secondary); }
 button.good { background: var(--c-success); }
 button.danger { background: var(--c-danger); }
 button:disabled { opacity: .45; cursor: default; }

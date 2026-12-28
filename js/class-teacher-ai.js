@@ -67,8 +67,12 @@
     sel.addEventListener('change', function () { put(ls, 'provider', prov()); loadProvider(); });
     $('aiModel').addEventListener('change', function () { put(ls, 'model:' + prov(), $('aiModel').value.trim()); renderDesk(); });
     $('aiKey').addEventListener('input', function () { saveKey(); state.pauseUntil = 0; state.lastErr = ''; renderDesk(); });
-    $('aiRemember').addEventListener('change', function () {
-        if ($('aiRemember').checked && !confirm('이 브라우저에 키를 기억할까? 이 컴퓨터를 다른 사람도 쓰면 키를 볼 수 있음. (교실 공용 컴퓨터라면 끄기)')) { $('aiRemember').checked = false; return; }
+    $('aiRemember').addEventListener('change', async function () {
+        if ($('aiRemember').checked) {
+            $('aiRemember').checked = false;   // 답하기 전에는 기억하지 않음
+            if (!await LabKit.confirm('이 브라우저에 키를 기억할까?', { text: '이 컴퓨터를 다른 사람도 쓰면 키를 볼 수 있음. 교실 공용 컴퓨터라면 끄기.', ok: '기억하기' })) return;
+            $('aiRemember').checked = true;
+        }
         saveKey();
     });
     $('aiKeyShow').addEventListener('click', function () { var t = $('aiKey'); t.type = t.type === 'password' ? 'text' : 'password'; $('aiKeyShow').textContent = t.type === 'password' ? '👁 보기' : '🙈 숨기기'; });
@@ -348,15 +352,15 @@
     $('aiGroupBody').addEventListener('click', async function (e) {
         var rs = e.target.closest('button[data-def-reset]');
         if (rs) {
-            if (!confirm('이 학생의 디펜스 기록을 지우고 처음부터 다시 하게 할까? (질문·답이 지워짐)')) return;
+            if (!await LabKit.confirm('이 학생의 디펜스를 처음부터 다시 하게 할까?', { text: '지금까지의 질문·답이 지워짐.', ok: '지우고 다시', danger: true })) return;
             var x = await call(state.view, { action: 'defenseReset', id: rs.dataset.defReset });
-            if (!x.ok) { alert(x.error); return; }
+            if (!x.ok) { LabKit.info('디펜스 기록을 지우지 못함', { text: x.error }); return; }
             loadView(); return;
         }
         var b = e.target.closest('button[data-reopen-rep]'); if (!b) return;
-        if (!confirm('이 보고서를 학생이 다시 고칠 수 있게 열까?')) return;
+        if (!await LabKit.confirm('이 보고서를 학생이 다시 고칠 수 있게 열까?', { ok: '다시 열기' })) return;
         var r = await call(state.view, { action: 'reportReopen', id: b.dataset.reopenRep });
-        if (!r.ok) { alert(r.error); return; }
+        if (!r.ok) { LabKit.info('보고서를 다시 열지 못함', { text: r.error }); return; }
         loadView();
     });
     $('aiCloseGroup').addEventListener('click', function () { state.viewGroup = ''; renderGroup(); });

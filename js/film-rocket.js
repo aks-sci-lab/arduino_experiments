@@ -923,22 +923,22 @@
                 var r = await tryJoin(name, false);
                 btn.disabled = false;
                 if (r.ok) {
-                    if (r.again) alert('이 폰은 이미 ‘' + r.name + '’ 팀임. 그 팀으로 이어서 하기.');
-                    else if (r.takeover) alert('🔁 선생님이 넘겨 준 ‘' + r.name + '’ 팀 자리로 이어서 하기.' + (r.prev ? ' 점수·측정도 이어 받음.' : ''));
+                    if (r.again) LabKit.info('이 폰은 이미 ‘' + r.name + '’ 팀임', { text: '그 팀으로 이어서 하기.' });
+                    else if (r.takeover) LabKit.info('🔁 ‘' + r.name + '’ 팀 자리로 이어서 하기', { text: '선생님이 넘겨 준 자리임.' + (r.prev ? ' 점수·측정도 이어 받음.' : '') });
                     // 설명 중에 들어온 팀도 '하던 곳'은 첫 화면으로 기억 (안 그러면 이름 화면이 남아, 선생님이 설명을 닫을 때 이름 화면으로 돌아갔음)
                     st.lastReal = 'think-intro';
                     show('think-intro'); if (following()) followApply(); return;
                 }
                 if (isNetErr(r)) {   // 인터넷이 끊김 → 폰에 저장하고 진행, 연결되면 다시 입장
                     st.team = { name: name, pending: true }; st.dirty = true; save();
-                    alert('인터넷이 연결되지 않음. 이 폰에 저장하고 계속함. 연결되면 저절로 선생님께 보냄.');
+                    LabKit.info('인터넷이 연결되지 않음', { text: '이 폰에 저장하고 계속함. 연결되면 저절로 선생님께 보냄.' });
                     show('think-intro'); retryLoop(); return;
                 }
                 // 인터넷 문제가 아님 (예: 익명 로그인 꺼짐·권한) → 진짜 이유를 그대로. 선생님이 고친 뒤 다시 누르면 됨
                 // 같은 이름으로 막힘 (폰을 바꿨거나 다른 앱·사생활 보호 창): 선생님이 자리를 넘겨 줄 수 있다고 크게 (6차 상 1)
                 if (r.sameName) { msg.innerHTML = '⚠ <b>같은 이름의 팀이 벌써 있음.</b><br>🙋 <b>우리 팀이 맞으면 선생님께 팀 이름을 말하기</b> — 선생님이 팀 자리를 이 폰으로 넘겨 줄 수 있음. 넘겨 주면 <b>[시작하기]</b> 를 다시 누르기.<br><small>다른 팀이면 다른 이름을 정하기 (예: 이름 뒤에 숫자).</small>'; return; }
                 msg.textContent = '⚠ ' + r.error;
-                if (!/같은 이름|자리가 다 참|팀 이름을 넣기/.test(String(r.error || ''))) alert('입장하지 못함: ' + r.error + '\n선생님께 이 화면을 보여 주기.');
+                if (!/같은 이름|자리가 다 참|팀 이름을 넣기/.test(String(r.error || ''))) LabKit.info('입장하지 못함', { text: r.error + '\n선생님께 이 화면을 보여 주기.' });
             });
         } };
     };
@@ -1027,8 +1027,8 @@
         if (view) {
             var i = M.CONCEPTS.indexOf(view), prev = st.thinkShow && st.thinkShow !== view.key ? conceptOf(st.thinkShow) : null;
             html += (prev && picked(prev) ? thinkDef(prev, 'prev') : '') +
-                '<div class="ev-think1" data-c="' + view.key + '"><h2>' + esc(view.q) + '</h2>' + (changingNow(view.key) ? CHANGE_TXT : i === 0 ? '<p class="ev-small">정답이 아니어도 괜찮음. 지금 생각을 고르기.</p>' : '') +
-                (late ? '<p class="ev-small" role="status">📘 풀이가 이미 열림. 앞 화면의 풀이를 함께 보기.</p>' + choiceList(view.opts, '').replace(/<button /g, '<button disabled ') : choiceList(view.opts, '')) + '</div>' + nav('t1-intro', '다음 →', ' disabled');
+                '<div class="ev-think1' + (late ? ' late' : '') + '" data-c="' + view.key + '"><h2>' + esc(view.q) + '</h2>' + (changingNow(view.key) ? CHANGE_TXT : i === 0 ? '<p class="ev-small">정답이 아니어도 괜찮음. 지금 생각을 고르기.</p>' : '') +
+                (late ? '<p class="ev-small ev-keep" role="status">📘 풀이가 이미 열림. 앞 화면의 풀이를 함께 보기.</p>' + choiceList(view.opts, '').replace(/<button /g, '<button disabled ') : choiceList(view.opts, '')) + '</div>' + nav('t1-intro', '다음 →', ' disabled');
         } else {   // 셋 다 고름: 내 처음 생각과 정의 (혼자 하는 화면 · 수업 없이)
             html += '<h2>내 처음 생각</h2>' + M.CONCEPTS.map(function (c) {
                 return '<div class="ev-think1 sum" data-c="' + c.key + '"><p><b>' + esc(c.word) + '</b> · ' + esc(M.optText(c.opts, st.think.first[c.key])) + '</p>' + thinkDef(c, 'in') + '</div>';
@@ -1612,13 +1612,17 @@
             mountGif('t1', r);
             var chg = $('#ev-change');
             if (chg) chg.addEventListener('click', function () { mustChange('t1', r.value, np ? np.val : null); });
-            $('#ev-undo').addEventListener('click', function () {
-                if (!confirm('방금 잰 값을 지울까?')) return;
+            $('#ev-undo').addEventListener('click', async function () {
+                var btn = this;
+                if (!await sureUndo()) return;
                 var i = p.trials.indexOf(r); if (i < 0) i = p.trials.length - 1;
-                p.trials.splice(i, 1); st.last = null; changed(); show('t1-cond');
+                p.trials.splice(i, 1); st.last = null; changed(); if (btn.isConnected) show('t1-cond');
             });
         } };
     };
+
+    // 팝업을 여는 사이 선생님이 화면을 넘겼으면(단추가 사라졌으면) 값만 지우고 화면은 그대로 둠 — 위 · 아래 #ev-undo
+    function sureUndo() { return LabKit.confirm('방금 잰 값을 지울까?', { ok: '지우기', danger: true }); }
 
     // ---------- 결과 비교 (가족 체험형: 그래프 대신 ① vs ② 평균 비교 표 + 핵심 개념 연결) ----------
     function conceptLinkBox(part) {
@@ -1926,10 +1930,11 @@
                 el.querySelector('[data-var="child"] .ev-sval').textContent = st.childCm + ' cm';
                 $('#ev-cm').textContent = '로켓 높이 약 ' + M.cmFrom(r.pct, st.childCm) + ' cm';
             });
-            $('#ev-undo').addEventListener('click', function () {
-                if (!confirm('방금 잰 값을 지울까?')) return;
+            $('#ev-undo').addEventListener('click', async function () {
+                var btn = this;
+                if (!await sureUndo()) return;
                 var i = p.trials.indexOf(r); if (i < 0) i = p.trials.length - 1;
-                p.trials.splice(i, 1); st.last2 = null; changed(); show('t2-cond');
+                p.trials.splice(i, 1); st.last2 = null; changed(); if (btn.isConnected) show('t2-cond');
             });
         } };
     };

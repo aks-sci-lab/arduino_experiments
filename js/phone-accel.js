@@ -164,22 +164,22 @@ function handleMotion(event) {
 
 async function startRecording() {
     if (!window.isSecureContext) {
-        alert('가속도 센서는 보안 연결(https://)에서만 동작함. 주소창이 https로 시작하는지 확인하기.');
+        LabKit.info('가속도 센서를 쓸 수 없음', { text: '보안 연결(https://)에서만 동작함. 주소창이 https로 시작하는지 확인하기.' });
         return;
     }
     if (typeof DeviceMotionEvent === 'undefined') {
-        alert('이 브라우저/기기에서는 가속도 센서(DeviceMotionEvent)를 지원하지 않음.');
+        LabKit.info('가속도 센서를 쓸 수 없음', { text: '이 브라우저/기기에서는 가속도 센서(DeviceMotionEvent)를 지원하지 않음.' });
         return;
     }
     if (typeof DeviceMotionEvent.requestPermission === 'function') {
         try {
             const perm = await DeviceMotionEvent.requestPermission();
             if (perm !== 'granted') {
-                alert('가속도 권한이 필요함. 설정에서 동작 및 방향 접근 권한을 허용하기.');
+                LabKit.info('가속도 권한이 필요함', { text: '설정에서 동작 및 방향 접근 권한을 허용하기.' });
                 return;
             }
         } catch (e) {
-            alert('가속도 권한 요청 실패: ' + e.message);
+            LabKit.info('가속도 권한을 받지 못함', { text: e.message });
             return;
         }
     }
@@ -230,7 +230,7 @@ function stopRecording() {
 }
 
 function downloadCSV() {
-    if (samples.length === 0) return alert('저장할 데이터가 없음');
+    if (samples.length === 0) return void LabKit.notice('저장할 데이터가 없음', { kind: 'warn' });
     let csv = 'time(ms),ax(g),ay(g),az(g)\n';
     const start = samples[0].rel;
     samples.forEach(s => {
@@ -245,8 +245,8 @@ function downloadCSV() {
 }
 
 function cropToSelection() {
-    if (cropStartMs === null || cropEndMs === null) return alert('시작 지점과 종료 지점을 모두 선택하기.');
-    if (cropStartMs >= cropEndMs) return alert('유효한 시간 범위를 선택하기. (시작 < 종료)');
+    if (cropStartMs === null || cropEndMs === null) return void LabKit.notice('시작 지점과 종료 지점을 모두 선택하기.', { kind: 'warn' });
+    if (cropStartMs >= cropEndMs) return void LabKit.notice('유효한 시간 범위를 선택하기. (시작 < 종료)', { kind: 'warn' });
     if (!originalSamples) originalSamples = samples.slice();
     const source = originalSamples;
     let filtered = source.filter(s => s.rel >= cropStartMs && s.rel <= cropEndMs);
@@ -261,7 +261,7 @@ function cropToSelection() {
             filtered = source.slice(from, to + 1);
         }
     }
-    if (filtered.length === 0) return alert('선택된 구간에 데이터가 없음.');
+    if (filtered.length === 0) return void LabKit.notice('선택된 구간에 데이터가 없음.', { kind: 'warn' });
     samples = filtered;
     rebuildChartDataFromSamples();
     storeRun();
@@ -272,7 +272,7 @@ function cropToSelection() {
 }
 
 function resetDataToOriginal() {
-    if (!originalSamples) return alert('복원할 원본 데이터가 없음.');
+    if (!originalSamples) return void LabKit.notice('복원할 원본 데이터가 없음.', { kind: 'warn' });
     samples = originalSamples.slice();
     rebuildChartDataFromSamples();
     storeRun();
@@ -328,7 +328,7 @@ function onChartClick(event) {
         selectionMode = 1;
     } else if (selectionMode === 1) {
         if (timeMs <= cropStartMs) {
-            alert('종료 지점이 시작 지점보다 뒤에 와야 함.');
+            LabKit.notice('종료 지점이 시작 지점보다 뒤에 와야 함.', { kind: 'warn' });
             return;
         }
         cropEndMs = timeMs;
@@ -416,10 +416,10 @@ function renderRunList() {
     ul.innerHTML = runs.map(r => `<li${r.id === currentRunId ? ' class="on"' : ''}><b>${r.title}</b><span class="sm">샘플 ${r.samples.length}개 · ${new Date(r.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>` +
         `<button type="button" data-view="${r.id}">📈 보기</button><button type="button" class="btn-danger" data-del="${r.id}" aria-label="${r.title} 지우기">🗑</button></li>`).join('');
 }
-document.getElementById('run-list')?.addEventListener('click', e => {
+document.getElementById('run-list')?.addEventListener('click', async e => {
     const v = e.target.closest('[data-view]'), d = e.target.closest('[data-del]');
     if (v) { const r = runs.find(x => x.id === v.dataset.view); if (r) showSamples(r.samples, r.id); }
-    if (d) { const r = runs.find(x => x.id === d.dataset.del); if (r && confirm(`'${r.title}' 회차를 지울까?`)) deleteRun(r.id); }
+    if (d) { const r = runs.find(x => x.id === d.dataset.del); if (r && await LabKit.confirm(`'${r.title}' 회차를 지울까?`, { ok: '지우기', danger: true })) deleteRun(r.id); }
 });
 function loadLast() {
     try {

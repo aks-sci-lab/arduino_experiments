@@ -38,11 +38,16 @@
         state.excluded = Array.isArray(saved.excluded) ? saved.excluded : [];
         save(GROUP_KEY, code);
         $('groupCard').hidden = true;
-        $('qrCard').hidden = false;
+        $('qrCard').hidden = false; renum();
         if (SOLO) { $('btnLeave').hidden = true; $('codeShow').hidden = true; $('codeLabel').hidden = true; }
         drawQr();
         render();
         startPolling();
+    }
+    // 카드 번호: ① 조 코드 카드가 안 보이면(수업 · 조가 정해진 뒤) 그 다음 것부터 ① 로 (화면에 ② 부터 시작하지 않게)
+    function renum() {
+        var off = $('groupCard').hidden ? 2 : 1;
+        document.querySelectorAll('[data-pd-no]').forEach(function (e) { e.textContent = '①②③'[Number(e.dataset.pdNo) - off] + (e.dataset.pdNo === '2' ? ' ' : ''); });
     }
     async function leaveGroup() {
         var yes = await LabKit.confirm('조 코드를 바꿀까?', { text: '지금 표는 이 노트북에 남아 있어서, 같은 조 코드로 다시 연결하면 돌아옴.', ok: '바꾸기' });
@@ -50,7 +55,7 @@
         stopPolling();
         state.group = null; state.items = []; state.excluded = [];
         save(GROUP_KEY, null);
-        $('qrCard').hidden = true; $('groupCard').hidden = false; $('groupMsg').textContent = '';
+        $('qrCard').hidden = true; $('groupCard').hidden = false; $('groupMsg').textContent = ''; renum();
         render();
     }
     // 폰 주소에는 쓰는 시트의 ID 도 넣어, 폰이 같은 선생님 시트로 보내게 한다
@@ -425,7 +430,7 @@
         if (SOLO) { soloPair(); return; }
         // 발표용(교사 발표 보기의 옆 학생 화면): 수업의 학생은 조가 이미 정해져 QR 카드부터 보임 → 같은 모양으로 (QR 은 조마다 다르므로 그림만)
         if (window.LabUI && LabUI.present) {
-            $('groupCard').hidden = true; $('qrCard').hidden = false;
+            $('groupCard').hidden = true; $('qrCard').hidden = false; renum();
             $('qr').innerHTML = (window.ClassShare && ClassShare.QR_SHOW) || ''; $('codeShow').textContent = '조마다 다름';
             ['btnCopy', 'btnBigQr', 'btnLeave'].forEach(function (id) { $(id).disabled = true; });
             render(); return;

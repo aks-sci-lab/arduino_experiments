@@ -798,7 +798,9 @@
             var c = ctx(), m = $m('#rai-smsg');
             if (c.why) { m.textContent = '수업으로 들어와 조·번호를 고른 뒤에 낼 수 있음. 지금은 🖨️ 인쇄(PDF)로 내기.'; return; }
             var empty = secs.filter(function (s) { return !String(st.sections[s.key] || '').trim(); }).map(function (s) { return s.name; });
-            if (!confirm((empty.length ? '아직 쓰지 않은 항목: ' + empty.join(', ') + '\n' : '') + '최종 제출할까? 제출하면 더는 고칠 수 없음.')) return;
+            var warn = (empty.length ? '아직 쓰지 않은 항목: ' + empty.join(', ') + '\n' : '') + '제출하면 더는 고칠 수 없음.';
+            if (!(window.LabKit && LabKit.confirm ? await LabKit.confirm('최종 제출할까?', { text: warn, ok: '최종 제출' }) : confirm('최종 제출할까?\n' + warn))) return;
+            c = ctx(); if (c.why) return;
             clearTimeout(run.saveTimer);
             m.textContent = '📤 제출하는 중…';
             var r = await sync(true);
@@ -949,7 +951,10 @@
             document.querySelectorAll('[data-rai-compare="' + v.key + '"]').forEach(function (el, i) {
                 var ae = document.activeElement, refocus = el.contains(ae) && ae.hasAttribute && ae.hasAttribute('data-obs') ? ae.value : null;   // 키보드로 고르는 중이면 다시 그린 뒤 같은 칸에
                 el.classList.add('card', 'rai-cmp');
-                var res = pick
+                // 바꿀 것을 아직 안 고름(전자칠판의 연습 화면 등): 물음이 '바꾼 것을 늘렸을 때 …'처럼 뜻 없이 나오지 않게 할 일만
+                var res = pick && !cfg.observeQ && !o.changeName && !o.observed
+                    ? '<p class="rai-note">' + esc(cardStepName()) + '의 변인 카드에서 바꿀 것을 먼저 고르기.</p>'
+                    : pick
                     ? '<p class="rai-note">' + esc(cfg.observeQ || '그래프·표를 보고 고르기 — ' + (o.val1 && o.val2 ? o.val1 + ' → ' + o.val2 + ' 일 때 ' : josa(o.changeName || '바꾼 것', '을', '를') + ' 늘렸을 때 ') + josa(measureOf(cfg, o.change) || '잰 값', '은', '는') + '?') + '</p><div class="rai-row">' +
                         (cfg.predict || []).map(function (p) { return '<label class="rai-pill"><input type="radio" name="' + nm + '-' + i + '" value="' + esc(p.key) + '" data-obs' + (o.observed === p.key ? ' checked' : '') + (st.submitted ? ' disabled' : '') + '> ' + esc(resultLabel(p)) + '</label>'; }).join('') + '</div>'
                     : '<p>' + (r && r.text ? r.text : '<span class="rai-note">아직 결과가 없음</span>') + '</p>';

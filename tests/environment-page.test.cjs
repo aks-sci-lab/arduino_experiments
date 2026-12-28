@@ -9,6 +9,8 @@ const EnvironmentMetrics = require('../js/environment-metrics.js');
 const VOCIndex = require('../js/voc-index.js');
 const vocBytes = fs.readFileSync(path.join(__dirname, '..', 'vendor', 'sensirion', 'voc-index.wasm'));
 
+const tick = () => new Promise(r => setImmediate(r));   // 이름을 묻는 팝업의 답을 기다림
+
 function page({ bluetooth = true, secure = true, failWrite = false, algorithmFailure = false, stored, yKey = 'temp' } = {}) {
     const elements = new Map(), commands = [], logs = [], downloads = [], selectedTrials = new Set();
     let clock = 0, watchdog, chart, clipboard;
@@ -84,9 +86,7 @@ function page({ bluetooth = true, secure = true, failWrite = false, algorithmFai
         console: { error: (...args) => logs.push(args), warn: (...args) => logs.push(args) },
         performance: { now: () => clock },
         setInterval: callback => { watchdog = callback; },
-        alert: message => logs.push(message),
-        prompt: () => 'Pico trial',
-        confirm: () => true,
+        LabKit: { notice: message => logs.push(message), ask: async () => 'Pico trial', confirm: async () => true },
         localStorage: {
             getItem: key => storage.get(key) || null,
             setItem: (key, value) => storage.set(key, value),
@@ -166,7 +166,7 @@ test('connect, display, real timestamp axis across rate changes, CSV and local t
     assert.equal(app.commands.at(-1), 'START:ENV_VOC');
     assert.deepEqual(Array.from(app.chart.data.datasets[0].data, point => point.x), [0, 1, 6]);
     app.click('recordButton');
-    app.click('saveTrialButton');
+    app.click('saveTrialButton'); await tick();
     const saved = Object.values(JSON.parse(app.storage.get('env_sensor_trials')))[0];
     assert.equal(saved.data.length, 3);
     assert.equal(saved.data[2].time, 6);
@@ -218,7 +218,7 @@ test('unsupported browser and failed GATT write are surfaced', async () => {
     for (const options of [{ bluetooth: false }, { secure: false }]) {
         const app = page(options);
         assert.equal(app.element('connectBleButton').disabled, true);
-        assert.match(app.element('status').textContent, /Web Bluetooth/);
+        assert.match(app.element('status').textContent, /블루투스 연결을 지원하지 않음/);
     }
     const app = page({ failWrite: true });
     await app.click('connectBleButton');
@@ -236,7 +236,7 @@ test('new connection ends recording and preserves current data', async () => {
     await app.click('connectBleButton');
     assert.equal(app.element('recordButton').textContent, '측정 시작');
     assert.equal(app.element('saveTrialButton').disabled, false);
-    app.click('saveTrialButton');
+    app.click('saveTrialButton'); await tick();
     const trial = Object.values(JSON.parse(app.storage.get('env_sensor_trials')))[0];
     assert.equal(trial.data.length, 1);
     assert.equal(app.device.gatt.connected, true);
@@ -255,7 +255,7 @@ test('combined monitor learns every second while logging every five seconds and 
     assert.deepEqual(Array.from(app.chart.data.datasets[0].data, p => p.y), [expected[61], expected[66], expected[71]]);
     assert.deepEqual(app.commands, ['STOP', 'START:ENV_VOC']);
     app.click('recordButton');
-    app.click('saveTrialButton');
+    app.click('saveTrialButton'); await tick();
     const saved = Object.values(JSON.parse(app.storage.get('env_sensor_trials')))[0];
     assert.equal(saved.data[2].vocIndex, expected[71]);
     assert.equal(saved.data[2].vocAlgorithm, VOCIndex.version);

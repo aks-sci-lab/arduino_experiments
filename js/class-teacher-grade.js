@@ -50,7 +50,7 @@
 
     async function open() {
         var c = viewClass();
-        if (!c) { alert('위 "조별 보고서 · AI 기록"에서 수업을 먼저 고르기.'); return; }
+        if (!c) { LabKit.info('수업을 먼저 고르기', { text: '위 "조별 보고서 · AI 기록"에서 고름.' }); return; }
         st.cls = c; st.sel = ''; st.stop = false;
         $('grTitle').textContent = '📝 보고서 채점 — ' + c.classCode + ' · ' + expName(c);
         $('grRows').innerHTML = ''; $('grDetail').innerHTML = '<p class="note">왼쪽에서 학생을 고르기.</p>';
@@ -115,7 +115,8 @@
         if (!list.length) { msg('AI 채점할 보고서가 없음 (제출한 보고서만, 확정한 학생은 뺌).'); return; }
         if (!keyNow() || !modelNow()) { msg('⚠️ 위 🔑 API 키·모델을 먼저 넣기.', true); return; }
         var redo = list.filter(function (s) { return gOf(s); }).length;
-        if (redo && !confirm('AI 초안이 이미 있는 학생 ' + redo + '명도 다시 채점함. 선생님이 고친 초안도 바뀜. 계속할까?')) return;
+        if (redo && !await LabKit.confirm('초안이 이미 있는 학생 ' + redo + '명도 다시 채점할까?', { text: '선생님이 고친 초안도 바뀜.', ok: '다시 채점' })) return;
+        if (st.running) return;
         st.running = true; st.stop = false; $('grStop').hidden = false; $('grAll').disabled = true;
         var ok = 0, bad = [];
         for (var i = 0; i < list.length && !st.stop; i++) {
@@ -186,8 +187,8 @@
         a.href = URL.createObjectURL(blob); a.download = '채점-' + st.cls.classCode + '.csv'; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     });
-    $('grRows').addEventListener('click', function (e) { var b = e.target.closest('[data-gr]'); if (!b) return;
-        if (st.draft && st.draft.dirty && st.draft.id !== b.getAttribute('data-gr') && !confirm('고친 점수를 아직 저장하지 않음. 저장하지 않고 다른 학생으로 갈까?')) return;
+    $('grRows').addEventListener('click', async function (e) { var b = e.target.closest('[data-gr]'); if (!b) return;
+        if (st.draft && st.draft.dirty && st.draft.id !== b.getAttribute('data-gr') && !await LabKit.confirm('저장하지 않고 다른 학생으로 갈까?', { text: '고친 점수를 아직 저장하지 않음.', ok: '저장하지 않고 가기', danger: true })) return;
         st.sel = b.getAttribute('data-gr'); renderRows(); renderDetail();
         if (getComputedStyle($('grRows').parentNode.parentNode).gridTemplateColumns.split(' ').length < 2 && $('grDetail').scrollIntoView) $('grDetail').scrollIntoView({ block: 'start' });   // 한 칸(세로)일 때 아래 학생 보기로
     });
@@ -200,7 +201,7 @@
         var id = e.target.id, s = seatById(st.sel); if (!s || !/^gr(Save|Done|Redo)$/.test(id)) return;
         var m = $('grDMsg'); m.className = 'note';
         if (id === 'grRedo') {
-            if (gOf(s) && !confirm('이 학생을 AI 로 다시 채점할까? 고친 내용이 바뀜.')) return;
+            if (gOf(s) && !await LabKit.confirm('이 학생을 AI 로 다시 채점할까?', { text: '고친 내용이 바뀜.', ok: '다시 채점' })) return;
             m.textContent = '🤖 채점하는 중…'; e.target.disabled = true;
             var r = await gradeOne(s); e.target.disabled = false;
             if (!r.ok) { m.className = 'note err'; m.textContent = '⚠️ ' + r.error; return; }

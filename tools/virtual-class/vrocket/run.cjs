@@ -143,7 +143,7 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
             // 1조 제출
             await p1.click('.rai-tabs button[data-tab="submit"]');
             await p1.waitForFunction(() => /선생님께 저장됨/.test(document.getElementById('rai-save').textContent), null, { timeout: 20000 }).catch(() => {});
-            await p1.click('#rai-submit').catch(() => {}); await p1.waitForTimeout(1500);
+            await p1.click('#rai-submit').catch(() => {}); await p1.click('.kit-popup .kit-btn.primary, .kit-popup .kit-btn.danger', { timeout: 3000 }).catch(() => {}); await p1.waitForTimeout(1500);
             o.submit1 = (await p1.textContent('#rai-smsg').catch(() => '')).trim();
             await S.shot(p1, '보고서-제출-1조');
             // 3조 저장되게 제출 탭
@@ -257,7 +257,7 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
         }
         // ── 수업 끝: 📋 진행 상황 → ✅ 수업 마치기 → 학생 화면 ──
         if (await tapT('#btnPExit')) { await TP.waitForTimeout(2500); await S.shot(TP, '끝-진행상황'); rep.endPop = (await TP.textContent('#runPop, [role=dialog][open]').catch(() => '')).replace(/\s+/g, ' ').slice(0, 800);
-            if (await tapT('#btnRunPopDone')) { await TP.waitForTimeout(3000); rep.doneClicked = true; } }
+            if (await tapT('#btnRunPopDone')) { await TP.click('.kit-popup .kit-btn.primary, .kit-popup .kit-btn.danger').catch(() => {}); await TP.waitForTimeout(3000); rep.doneClicked = true; } }
         await TP.waitForTimeout(6000);
         rep.done = S.app.db.docs.get('labClasses/' + cls.space).done;
         rep.doneSeen = await G[2].pg.evaluate(() => document.body.innerText.match(/.{0,30}(끝남|마침).{0,40}/) ? document.body.innerText.match(/.{0,30}(끝남|마침).{0,40}/)[0] : '');

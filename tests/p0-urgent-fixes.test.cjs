@@ -8,6 +8,7 @@
 // 7. 전자기 유도: 양(+)·음(−) 반파 넓이를 따로(0 통과에서 나눔) — 짠 파형을 예전 저장 측정으로 넣고 📈 보기 + 시뮬레이션 측정 결과 칸
 // 8. 이상기체 변인 카드: 바꿀 것 후보는 압력 P·온도 t, 고르면 나머지 🔒
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -202,25 +203,23 @@ test('수업 마치기 확인창: 팀 수업은 도전 장면이 바로 지워�
             await T.click('#btnPExit'); await T.waitForSelector('#runPop:not([hidden])');
         };
         await openPop(team.space);
-        T.__dialogAnswer = [false];
         await T.click('#btnRunPopDone');
-        for (let i = 0; i < 20 && !E.dialogs.length; i++) await T.waitForTimeout(100);
-        assert.equal(E.dialogs.length, 1);
-        assert.match(E.dialogs[0].message, new RegExp(team.classCode + '[\\s\\S]*도전 장면 사진·영상은 지금 바로 지워지며 되돌릴 수 없음'));
+        const askText = await T.locator('.kit-popup').innerText();
+        assert.match(askText, new RegExp(team.classCode + '[\\s\\S]*도전 장면 사진·영상은 지금 바로 지워지며 되돌릴 수 없음'));
+        await T.click('.kit-popup .kit-btn:has-text("그만두기")'); await T.locator('.kit-popup').waitFor({ state: 'detached' });
         await T.waitForTimeout(500);
         assert.notEqual(E.app.db.docs.get('labClasses/' + team.space).done, true, '취소하면 마치지 않음');
-        T.__dialogAnswer = [true];
-        await T.click('#btnRunPopDone');
+        await T.click('#btnRunPopDone'); await yes(T, /마친 수업/);
         await T.waitForFunction(() => /마친 수업으로 표시/.test(document.getElementById('runPopMsg').textContent), null, { timeout: 15000 });
         assert.equal(E.app.db.docs.get('labClasses/' + team.space).done, true);
         // 단계 열기가 없는 실험(말루스)은 발표 보기 대신 진행 화면 → 그 화면의 ✅ 수업 마치기
         await T.goto(E.ROOT + 'projects/class-teacher.html#class=' + grp.space + '&view=run');
         await T.waitForSelector('#runPane:not([hidden])', { timeout: 15000 });
-        const n = E.dialogs.length;
         await T.click('#btnDone');
-        for (let i = 0; i < 20 && E.dialogs.length === n; i++) await T.waitForTimeout(100);
-        assert.doesNotMatch(E.dialogs[n].message, /도전 장면/, '조 수업에는 도전 장면 안내 없음');
-        assert.match(E.dialogs[n].message, /다시 눌러 되돌릴 수 있음/);
+        const askText2 = await T.locator('.kit-popup').innerText();
+        assert.doesNotMatch(askText2, /도전 장면/, '조 수업에는 도전 장면 안내 없음');
+        assert.match(askText2, /다시 눌러 되돌릴 수 있음/);
+        assert.equal(E.dialogs.length, 0, '브라우저 기본 창은 쓰지 않음');
         assert.deepEqual(E.errors, []);
     } finally { await E.close(); }
 });

@@ -82,7 +82,8 @@
         const bad = ch ? d : (d.length >= 2 ? d : []);
         if (!bad.length) { w.hidden = true; return; }
         w.hidden = false;
-        w.innerHTML = '⚠ <b>' + bad.map(k => esc(V[k].name)).join(' · ') + '</b>' + '이(가)' +
+        const badNames = bad.map(k => V[k].name).join(' · ');
+        w.innerHTML = '⚠ <b>' + esc(badNames) + '</b>' + ReportAI.josa(badNames, '이', '가').slice(badNames.length) +
             ' 기준 조건(' + bad.map(k => esc(M.valLabel(k, ref[k]))).join(', ') + ')와 다름. ' + (ch ? '바꿀 것은 ' + esc(V[ch].name) + ' 하나만 — 이대로 저장하면 견주기에서 빠짐.' : '두 가지가 함께 바뀌면 원인을 가릴 수 없음.');
     }
     // 첫 회차를 재기 전이면 바꿀 것의 처음 값을 변인 카드의 ① 에 맞춤 (학생이 조건을 직접 만졌으면 그대로)

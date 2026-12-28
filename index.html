@@ -874,9 +874,13 @@
         }
 
         function signInWithGoogle() {
-            if (!auth) return alert('Firebase 초기화 오류');
+            if (!auth) return LabKit.info('로그인 기능을 불러오지 못함', { text: '인터넷 연결을 확인하고 페이지를 새로고침하기.' });
             const provider = new firebase.auth.GoogleAuthProvider();
-            auth.signInWithPopup(provider).catch(err => alert('로그인 실패: ' + err.message));
+            auth.signInWithPopup(provider).catch(err => {
+                const code = String(err && err.code);
+                if (/popup-closed|cancelled/.test(code)) return;   // 스스로 닫은 것은 알리지 않음
+                LabKit.info(/popup-blocked/.test(code) ? '팝업이 막혀 로그인 창을 열지 못함. 주소창 오른쪽에서 팝업을 허용하기.' : /network/.test(code) ? '인터넷 연결을 확인하고 다시 로그인하기.' : '로그인하지 못함. 잠시 뒤 다시 누르기. (' + code.replace('auth/', '') + ')');
+            });
         }
 
         function signOut() {

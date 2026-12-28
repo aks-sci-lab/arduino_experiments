@@ -1047,6 +1047,8 @@
         },
         share: window.ClassShare && MS ? {
             shareMount: '#share-mount',
+            // 수업 노트북 · 태블릿: 재거나 지우면 조금 뒤 저절로 선생님께 (폰은 회차 골라 보내기 그대로)
+            autoSend: { delay: 4000, what: () => '측정 ' + state.points.length + '점' },
             csvHint: '6. 결과 → CSV 다운로드',
             sendButtons: ['#btn-send2'],
             store: { load: () => state.share, save: o => { state.share = o; save(); } },

@@ -6,6 +6,8 @@
 //  ② 설명 중에 새로고침해도 이름 화면이 아니라 대기 화면
 //  ③ 선생님이 설명을 닫으면 이름 화면이 아니라 첫 화면, 단계 탭이 보임
 //  ④ 고치기 전에 들어와 '하던 곳'이 이름 화면으로 저장된 폰도 이름 화면으로 돌아가지 않음
+//  ⑤ 풀이가 열린 뒤 온 팀: 고르는 칸은 닫혀 있고 까닭('풀이가 이미 열림')이 보임 (2026-12-28 전수 조사 14 — 안내가 숨겨져 있었음)
+//  ⑥ 설명 중에 온 폰의 이름 화면(위에 '👀 앞 화면 보기' 띠): '시작하기'가 밀지 않고 보임 — 아이폰 SE · 아이폰 13 (전수 조사 15)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
@@ -80,6 +82,28 @@ test('로켓: 설명 중에 들어온 팀은 설명이 닫혀도 · 새로고침
         assert.notEqual(await scr(F), 'enter', '저장된 하던 곳이 이름 화면이어도 그리로 가지 않음');
         assert.notEqual(await scr(F), 'wait');
         assert.equal(await F.isVisible('#ev-name'), false);
+
+        // ⑤ 풀이가 열린 뒤에야 물음을 본 팀: 답 칸은 닫혀 있고 까닭이 보임
+        await T.goto(classUrl); await T.reload();
+        await T.waitForSelector('#pSlides .ls-slide');
+        await go(F, 'wait');
+        const onForce = () => T.evaluate(() => { const e = document.querySelector('#pSlides .ls-slide'); return !!e && /축구공/.test(e.querySelector('.ls-title').textContent) && e.getAttribute('data-revealed') === '1'; });
+        for (let i = 0; i < 6 && !(await onForce()); i++) { await T.keyboard.press('ArrowRight'); await T.waitForTimeout(250); }
+        assert.equal(await onForce(), true, '칠판에 축구공 장의 풀이가 열림');
+        await F.waitForSelector('.ev-think1.late', { timeout: 15000 });
+        assert.equal(await F.isVisible('.ev-think1.late p[role="status"]'), true, '까닭이 보임');
+        assert.match(await F.textContent('.ev-think1.late p[role="status"]'), /풀이가 이미 열림/);
+        assert.equal(await F.locator('.ev-think1.late .ev-choice:not([disabled])').count(), 0, '늦은 답은 받지 않음');
+
+        // ⑥ 설명 중에 온 폰의 이름 화면: 띠가 붙어도 시작하기 단추가 첫 화면 안 (아이폰 SE 1세대 · SE 3세대 사파리에서 보이는 높이 · 아이폰 13)
+        for (const size of [{ width: 320, height: 568 }, { width: 375, height: 553 }, { width: 390, height: 664 }]) {
+            const S = await ctx(Object.assign({}, devices['iPhone SE'], { viewport: size }), 'S' + size.width);
+            await S.goto(famUrl); await go(S, 'enter');
+            await S.waitForSelector('.cs-look-band', { timeout: 15000 });
+            const q = await S.evaluate(() => ({ bottom: document.querySelector('#ev-start').getBoundingClientRect().bottom, h: innerHeight, side: document.documentElement.scrollWidth - innerWidth }));
+            assert.ok(q.bottom <= q.h, size.width + '×' + size.height + ' 시작하기 아래 끝 ' + Math.round(q.bottom) + ' ≤ ' + q.h);
+            assert.equal(q.side, 0, '가로 스크롤 없음');
+        }
 
         assert.deepEqual(errors, []);
     } finally { await browser.close(); api.close(); stat.close(); }

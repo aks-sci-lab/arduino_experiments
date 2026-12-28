@@ -25,6 +25,8 @@
         return len(slide.body) + len(slide.ask) + len(v);
     }
     // 단계를 보여 줄 이름: '4 과정'. 이름에 제 숫자가 있는 수업은 그 이름 그대로('1교시 로켓 체험')
+    // 받침에 맞는 조사 '을' · '를' (끝의 따옴표 · 기호는 빼고 봄). 한글이 아니면 '을(를)'
+    function eul(w) { var t = String(w).replace(/[^가-힣A-Za-z0-9]+$/, ''), c = t.charCodeAt(t.length - 1) - 0xAC00; return c >= 0 && c < 11172 ? (c % 28 ? '을' : '를') : '을(를)'; }
     var OWN_NO_RE = /^\d+[^\s\d.·)]/;   // 숫자 바로 뒤에 글자('1교시' · '1차시'). '5 데이터' · '5. 데이터' 는 아님
     function stepLabel(s) { return s ? (s.label || (s.n + ' ' + s.name)) : ''; }
     /* 장 글이 말하는 학생 화면 단계: '5. 데이터', '5 데이터', '‘데이터’ 단계' 같은 말 → [{ key, n, name }]
@@ -112,7 +114,7 @@
         var locked = stepMentions(said, st.steps).filter(function (m) { return st.open.indexOf(m.key) < 0; });
         out.push(locked.length ? {
             id: 'lock', name: '잠긴 단계', ok: false,
-            text: '이 장은 ‘' + locked.map(function (m) { return m.label || (m.n + '. ' + m.name); }).join('’·‘') + '’ 을(를) 말하는데 학생 화면에서는 아직 🔒 잠겨 있음.',
+            text: '이 장은 ‘' + locked.map(function (m) { return m.label || (m.n + '. ' + m.name); }).join('’·‘') + '’' + eul(locked[locked.length - 1].label || locked[locked.length - 1].name) + ' 말하는데 학생 화면에서는 아직 🔒 잠겨 있음.',
             fix: '이 장을 ‘' + stepLabel(locked[0]) + '’ 단계 첫 장으로 옮기면, 장을 넘길 때 그 단계가 함께 열림.'
         } : { id: 'lock', name: '잠김 없음', ok: true, text: '이 장이 말하는 단계가 학생 화면에 열려 있음' });
         // ③ 응답 칸: 📱 응답 장이면 학생 화면에 답 칸이 눈에 보여야 하고(내려야 보이면 ⚠), 그 물음 · 고를 답이 전자칠판과 같아야 함.
@@ -795,7 +797,7 @@
     }
     function drawBottom() {
         var k = st.cur, r = k >= 0 ? st.res[k] : null, box = $('lfBottom');
-        if (!r) { box.innerHTML = '<p class="lf-hint">→ 키나 ‘다음 장 ▶’ 를 누를 때마다 전자칠판이 한 장 넘어가고, 전자칠판 옆 학생 화면 · 학생 노트북 · 폰에 보이는 것이 그 장과 맞는지 함께 점검하기. 학생 화면은 눌러서 스크롤해 볼 수 있음. AI 를 쓰지 않는 규칙 점검이라 돈이 들지 않음. 점검 학생은 변인 카드를 안 채운 채로 따라감 — 안 채운 조의 화면도 멈추지 않는지 보려는 것임.</p>'; return; }
+        if (!r) { box.innerHTML = '<p class="lf-hint">→ 키나 ‘다음 장 ▶’ 를 누를 때마다 전자칠판이 한 장 넘어가고, 전자칠판 옆 학생 화면 · ' + (st.team ? '학생 폰' : '학생 노트북 · 폰') + '에 보이는 것이 그 장과 맞는지 함께 점검하기. 학생 화면은 눌러서 스크롤해 볼 수 있음. AI 를 쓰지 않는 규칙 점검이라 돈이 들지 않음. 점검 학생은 변인 카드를 안 채운 채로 따라감 — 안 채운 조의 화면도 멈추지 않는지 보려는 것임.</p>'; return; }
         var bad = r.filter(function (c) { return !c.ok; });
         box.innerHTML = '<ul class="lf-checks">' + r.map(function (c) {
             return '<li class="' + (c.ok ? (c.soft ? 'ok soft' : 'ok') : 'warn') + '"><b>' + (c.ok ? (c.soft ? 'ℹ ' : '✓ ') : '⚠ ') + esc(c.name) + '</b>' + (c.ok ? '<small>' + esc(c.text) + '</small>' : '<span>' + esc(c.text) + '</span>') + '</li>';
@@ -824,14 +826,14 @@
         var rows = [];
         st.res.forEach(function (r, k) { if (r && r.some(function (c) { return !c.ok; })) rows.push(k); });
         var seen = st.res.filter(Boolean).length, all = seen === st.slides.length;
-        $('lfSumBox').innerHTML = '<h2>' + (rows.length ? '⚠ 걸린 장 ' + rows.length + '개 — 누르면 그 장으로 감' : '✓ 걸린 장이 없음') + '</h2>' +
+        $('lfSumBox').innerHTML = '<h2' + (rows.length ? '' : ' class="ok"') + '>' + (rows.length ? '⚠ 걸린 장 ' + rows.length + '개 — 누르면 그 장으로 감' : '✓ 걸린 장이 없음') + '</h2>' +
             (rows.length ? '<ol class="lf-rows">' + rows.map(function (k) {
                 var x = st.slides[k], bad = st.res[k].filter(function (c) { return !c.ok; });
                 return '<li class="lf-row"><span class="lf-n">' + (k + 1) + '장</span><span class="lf-rt"><b>' + esc(plain(x.slide.title)) + '</b><small>' + esc(stepLabel(st.steps[st.gates.indexOf(x.gate)])) + '</small>' +
                     bad.map(function (c) { return '<span>⚠ ' + esc(c.name) + ': ' + esc(c.text) + '</span>'; }).join('') + '</span>' +
                     '<button type="button" class="kit-btn" data-go="' + k + '">👀 그 장 보기</button>' + actBtns(k, bad).replace(/<button[^>]*data-next[^>]*>[^<]*<\/button>/, '') + '</li>';
             }).join('') + '</ol>' : '') +
-            '<p class="lf-okline">' + (all ? '✓ 나머지 ' + (seen - rows.length) + '장은 전자칠판 · 옆 학생 화면 · 노트북 · 폰이 서로 맞았고, 잠긴 단계 · 넘치는 글 · 안 보이는 답 칸이 없었음.' : '아직 ' + (st.slides.length - seen) + '장을 보지 않음 — 다음 장 ▶ 으로 이어서') + '</p>' +
+            '<p class="lf-okline">' + (all ? '✓ ' + (rows.length ? '나머지 ' + (seen - rows.length) + '장은 ' : seen + '장 모두 ') + '전자칠판 · 옆 학생 화면 · ' + (st.team ? '' : '노트북 · ') + '폰이 서로 맞았고, 잠긴 단계 · 넘치는 글 · 안 보이는 답 칸이 없었음.' : '아직 ' + (st.slides.length - seen) + '장을 보지 않음 — 다음 장 ▶ 으로 이어서') + '</p>' +
             sumNotes() +
             '<p class="lf-note">AI 를 쓰지 않는 규칙 점검이라 돈이 들지 않음. 결과는 이 화면에만 있고, 닫으면 사라짐.</p>';
     }

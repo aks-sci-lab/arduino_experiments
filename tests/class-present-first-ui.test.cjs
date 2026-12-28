@@ -6,6 +6,7 @@
 //  ④ 발표 보기 위 띠 단추가 한 줄: 4K 3840×2160 배율 100·150·200% + 1280×720, 로켓·양자점
 //  브라우저 뒤로 가기: 진행 화면 → 발표 보기 → 큰 QR → 목록 (발표 틀 주소 바꾸기가 기록에 쌓이지 않음)
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -83,7 +84,7 @@ test('발표 보기가 수업 첫 화면: QR → 다음 = 설명 첫 장, 단계
         assert.deepEqual([doc(rocket.space).stage, doc(rocket.space).lesson.on, doc(rocket.space).lesson.stage, doc(rocket.space).lesson.i], [2, true, 't1', 0], '학생 폰도 그 장 (👀)');
         if (SHOTS) await T.screenshot({ path: path.join(SHOTS, 'rocket-4-open-t1.png') });
         // '◀ 하나 되돌리기'·'모두 열기' 도 팝업 안에서 바로
-        await T.click('#btnStagePrev');
+        await T.click('#btnStagePrev'); await yes(T, /다시 잠글까/);
         await T.waitForFunction(() => /까지 엶/.test(document.getElementById('stageMsg').textContent));
         await T.click('#btnStageAll');
         await T.waitForFunction(() => /모든 단계를 엶/.test(document.getElementById('stageMsg').textContent));

@@ -79,7 +79,7 @@ test('📱 폰 연결: 노트북(1280) QR → 폰(Pixel 7) 저장 → 노트북 
   await P.click('#cs-rsend');
   await P.waitForFunction(() => /보냄|못함/.test(document.getElementById('cs-pmsg').textContent));
   console.log('P sent:', await P.textContent('#cs-pmsg'), '| states:', await P.locator('.cs-rst').allTextContents());
-  assert.deepEqual(await P.locator('.cs-rst').allTextContents(), ['✅ 보냄', '보내기 전', '✅ 보냄']);
+  assert.deepEqual(await P.locator('.cs-rst').allTextContents(), ['✅ 보냄', '📤 보내기 전', '✅ 보냄']);
   await L.waitForFunction(() => document.getElementById('got').textContent.includes('run3'), null, { timeout: 15000 });
   await L.waitForTimeout(300);
   const g1 = JSON.parse(await L.textContent('#got'));

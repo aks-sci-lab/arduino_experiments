@@ -6,6 +6,10 @@
    학생 자료는 만든 날부터 183일 뒤 저절로 지워진다(expireAt). 이름·학번은 받지 않는다. */
 (function () {
     'use strict';
+    // 이 페이지는 주소(#class=…)와 뒤로 가기를 스스로 다룸 → 부품이 방문 기록에 칸을 더하지 않게 (docs/kit.md)
+    LabKit.backCloses = false;
+    // 물음 팝업 (브라우저 기본 창 대신, 2026-12-28): 제목 · 설명 · 단추 이름 → true | false
+    function sure(title, text, ok, danger) { return LabKit.confirm(title, { text: text, ok: ok, danger: !!danger }); }
     var CC = window.ClassCloud, LS = window.LabStore, CONFIG = window.PENDULUM_CONFIG || {};
     var $ = function (id) { return document.getElementById(id); };
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -141,7 +145,7 @@
                         : '<button type="button" class="ct-rp-hand" data-handjo="' + esc(r.jo) + '" data-handname="' + esc(r.name) + '">🔁 새 폰에 넘기기</button>') + '</div>';
             });
         } else {
-            var s = CC.summarize(st), curI = si && !si.all ? si.gate.indexOf(si.cur) : -1, idleN = 0;
+            var s = CC.summarize(st), curI = si && !si.all ? si.gate.indexOf(si.cur) : -1, idleN = 0, fresh = stageFresh(c);
             var resI = si ? Math.max(si.gate.indexOf('result'), si.gate.indexOf('interpret')) : -1, resOpen = resI >= 0 && si.n > resI;
             sum.push('들어온 학생 <b>' + s.joined + ' / ' + s.total + '</b>');
             sum.push('하는 중 <b>' + s.active + '</b>');
@@ -155,7 +159,7 @@
                     if (!m.state || !m.state.joined || !m.st) return;
                     var k = si ? si.gate.indexOf(m.st.step) : -1;
                     if (m.state.idle) { idleN++; (gWhy[g.jo] = gWhy[g.jo] || []).push('💤 ' + m.num + '번'); }
-                    else if (curI > 0 && k >= 0 && k < curI) (gWhy[g.jo] = gWhy[g.jo] || []).push('↩ ' + m.num + '번 (' + esc(CC.stepName(st.exp, m.st.step, st.flow)) + ')');
+                    else if (!fresh && curI > 0 && k >= 0 && k < curI) (gWhy[g.jo] = gWhy[g.jo] || []).push('↩ ' + m.num + '번 (' + esc(CC.stepName(st.exp, m.st.step, st.flow)) + ')');
                 });
                 if (!g.members.some(function (m) { return m.state && m.state.joined; })) (gWhy[g.jo] = gWhy[g.jo] || []).push('아직 아무도 안 들어옴');
                 // 6 결과·7 결론까지 왔는데 측정값을 한 번도 안 보낸 조 (2026-12-09 양자점 가상 수업: 폰에 저장만·태블릿 단추를 못 찾음)
@@ -200,13 +204,13 @@
         if (k === 'planck' && $('ctpReload')) $('ctpReload').click();   // 열 때마다 새로 (처음 불러온 'LED 0줄' 그대로 보이던 것, 2026-12-09)
     });
     // 조 칸을 누르면 📤 제출 탭(조별 카드)에서 그 조
-    $('rpCells').addEventListener('click', function (e) {
+    $('rpCells').addEventListener('click', async function (e) {
         // 🔁 팀 자리를 새 폰에 넘기기 (6차 상 1): 그 팀 폰만 풀고 이름·조 번호·점수·측정은 그대로 → 같은 이름으로 들어온 폰이 이어 받음
         var h = e.target.closest('[data-handjo]');
         if (h) {
             var c = watched(); if (!c) return;
             var nm = h.dataset.handname || '';
-            if (!window.confirm('‘' + nm + '’ 팀 자리를 새 폰에 넘길까?\n\n지금 그 팀 폰은 더 보내지 못하고, 새 폰에서 같은 팀 이름(‘' + nm + '’)으로 들어오면 점수·측정을 이어 받기.\n폰을 바꿨거나, 다른 앱·사생활 보호 창으로 열어 ‘같은 이름’ 으로 막힌 팀일 때만 누르기.\n\n👉 넘긴 뒤 그 팀에게 ‘이 폰으로 지금 바로 다시 들어오기(시작하기)’ 라고 말하기.')) return;
+            if (!await sure('‘' + nm + '’ 팀 자리를 새 폰에 넘길까?', '지금 그 팀 폰은 더 보내지 못하고, 새 폰에서 같은 팀 이름(‘' + nm + '’)으로 들어오면 점수·측정을 이어 받기.\n폰을 바꿨거나, 다른 앱·사생활 보호 창으로 열어 ‘같은 이름’ 으로 막힌 팀일 때만 누르기.\n\n👉 넘긴 뒤 그 팀에게 ‘이 폰으로 지금 바로 다시 들어오기(시작하기)’ 라고 말하기.', '넘기기')) return;
             h.disabled = true;
             CC.teamRelease(c.space, Number(h.dataset.handjo)).then(function (r) {
                 if (!r || !r.ok) { h.disabled = false; presentToast('넘기지 못함: ' + ((r && r.error) || '다시 누르기')); return; }
@@ -268,9 +272,9 @@
         var c = watched(); if (!c) return;
         var to = !c.done;
         var warn = c.mode === 'team'
-            ? '\n※ 팀들이 보낸 도전 장면 사진·영상은 지금 바로 지워지며 되돌릴 수 없음. 나머지 기록은 그대로임.'
-            : '\n학생 화면과 자료는 그대로임. 다시 눌러 되돌릴 수 있음.';
-        if (to && !confirm('수업 ' + c.classCode + ' 을 ‘마친 수업’으로 표시할까?' + warn)) return;
+            ? '※ 팀들이 보낸 도전 장면 사진·영상은 지금 바로 지워지며 되돌릴 수 없음. 나머지 기록은 그대로임.'
+            : '학생 화면과 자료는 그대로임. 다시 눌러 되돌릴 수 있음.';
+        if (to && !await sure('수업 ' + c.classCode + ' 을 ‘마친 수업’으로 표시할까?', warn, '수업 마치기', c.mode === 'team')) return;
         var setMsg = function (cls, txt) {
             $('doneMsg').className = cls; $('doneMsg').textContent = txt;
             if ($('runPopMsg')) { $('runPopMsg').className = cls; $('runPopMsg').textContent = txt; }
@@ -317,7 +321,7 @@
         renderLogin(); loadClasses();
     });
     $('btnLogout').addEventListener('click', async function () {
-        if (!confirm('로그아웃할까? (만든 수업과 학생 자료는 그대로임)')) return;
+        if (!await sure('로그아웃할까?', '만든 수업과 학생 자료는 그대로임.', '로그아웃')) return;
         await LS.signOut(); state.user = null; state.classes = []; state.watching = null; state.sub = 'list'; renderLogin(); renderList();
     });
     // 개발 데이터 수집: 선생님 폰으로 이 화면을 열어 같은 계정으로 로그인 (js/dev-collect.js)
@@ -461,7 +465,8 @@
         var o = inputs(), msg = $('createMsg');
         if (!state.user || !state.user.google) { msg.className = 'note err'; msg.textContent = '⚠️ 먼저 맨 위에서 구글 로그인을 하기.'; return; }
         var isBlk = CC.isBlockExp && CC.isBlockExp(o.exp);
-        if (/^custom:/.test(o.exp) && !isBlk && customState.state === 'hidden' && !confirm('이 실험은 아직 학생에게 공개되지 않음. 공개하기 전에는 학생이 열 수 없음.\n그래도 수업을 만들까? (나중에 공개로 바꾸면 됨)')) return;
+        if (/^custom:/.test(o.exp) && !isBlk && customState.state === 'hidden' && !await sure('공개하지 않은 실험으로 수업을 만들까?', '공개하기 전에는 학생이 이 실험을 열 수 없음. 나중에 공개로 바꾸면 됨.', '그래도 만들기')) return;
+        if (state.busy) return;
         state.busy = true; $('btnCreate').disabled = true;
         msg.className = 'note'; msg.textContent = '⏳ 수업을 만드는 중…';
         var r = await CC.createClass('lab:', o);
@@ -687,7 +692,7 @@
             $('listMsg').textContent = '🔓 수업 코드 ' + c.classCode + ' 로 ' + new Date(ro.joinUntil).toLocaleString('ko-KR') + ' 까지 찾을 수 있음.';
             return;
         }
-        if (confirm('수업 ' + c.classCode + ' 과 학생들이 보낸 자료를 지금 모두 지울까? 되돌릴 수 없음. 필요하면 먼저 ② 에서 내려받기.')) {
+        if (await sure('수업 ' + c.classCode + ' 과 학생들이 보낸 자료를 지금 모두 지울까?', '되돌릴 수 없음. 필요하면 먼저 ② 에서 내려받기.', '모두 지우기', true)) {
             $('listMsg').className = 'note'; $('listMsg').textContent = '⏳ 지우는 중…';
             var r = await CC.deleteClass(c.space);
             if (!r.ok) { $('listMsg').className = 'note err'; $('listMsg').textContent = '⚠️ ' + r.error; return; }
@@ -763,9 +768,14 @@
             hasSlides(c, nx).then(function (yes) { if (yes && state.sub === 'run' && watched() === c) go(c.space, 'present'); });
         });
     });
-    $('btnStagePrev').addEventListener('click', function () {
-        var c = watched(), si = c && CC.stageInfo(c.exp, c.stage, c.flow); if (!si || si.n <= 1) return;
-        if (!confirm('학생 화면에서 마지막 단계를 다시 잠글까? (그 단계에 있던 학생은 앞 단계로 돌아감)')) return;
+    var prevAsking = false;
+    $('btnStagePrev').addEventListener('click', async function () {
+        var c = watched(), si = c && CC.stageInfo(c.exp, c.stage, c.flow); if (!si || si.n <= 1 || prevAsking) return;
+        prevAsking = true;
+        var yes = await sure('‘' + stepNames(c)(si.gate[si.n - 1]) + '’ 단계를 다시 잠글까?', '그 단계에 있던 학생은 앞 단계로 돌아감. 쓴 것은 그대로임.', '다시 잠그기');
+        prevAsking = false;
+        var now = watched(), ni = now === c && CC.stageInfo(c.exp, c.stage, c.flow);
+        if (!yes || !ni || ni.n !== si.n) return;   // 묻는 사이에 단계나 수업이 바뀌었으면 하지 않음
         setStage(si.n - 1);
     });
     $('btnStageAll').addEventListener('click', function () { setStage(CC.STAGE_ALL); });
@@ -1200,8 +1210,6 @@
     function askOpen() {
         var c = watched(), si = c && CC.stageInfo(c.exp, c.stage, c.flow);
         if (!si || si.all || state.stageBusy || pres.ask) return;
-        // 이 페이지는 주소(#class=…)와 뒤로 가기를 스스로 다룸 → 부품이 방문 기록에 칸을 더하지 않게 (docs/kit.md)
-        LabKit.backCloses = false;
         var g = si.gate[si.n], b = document.createElement('div'), nm = document.createElement('b'), note = document.createElement('span');
         nm.className = 'ct-openname'; nm.textContent = stepNames(c)(g);
         note.className = 'note'; note.textContent = '학생 화면도 함께 넘어감.';
@@ -1655,6 +1663,7 @@
             }
             return;
         }
+        if (!pres.ask && document.documentElement.classList.contains('kit-open')) return;   // 물음 팝업이 떠 있는 동안 키는 그 팝업의 것
         if (!$('runPop').hidden) { if (e.key === 'Escape') { e.preventDefault(); runPop(false); } return; }   // 팝업을 띄운 동안은 장을 넘기지 않음
         var t = e.target, tag = t && t.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;

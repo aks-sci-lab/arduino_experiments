@@ -226,12 +226,12 @@
         if (c) { const r = state.runs.find(x => x.id === c); if (r) { r.consent = e.target.checked; save(); renderRuns(); if (share) share.saved(); } }
         if (k) { const ids = cmpRuns().map(r => r.id).filter(id => id !== k); if (e.target.checked) ids.push(k); state.cmp = ids; save(); renderRuns(); }
     });
-    $('br-runs').addEventListener('click', e => {
+    $('br-runs').addEventListener('click', async e => {
         const b = e.target.closest('button');
         if (!b) return;
         if (b.dataset.view) { state.view = b.dataset.view; save(); renderResult(); $('br-result').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         else if (b.dataset.csv) { const r = state.runs.find(x => x.id === b.dataset.csv); if (r) core.download('breath_' + r.id + '.csv', B.breathCsv(r)); }
-        else if (b.dataset.del) { if (!confirm('이 숨 참기 회차를 지울까?')) return; state.runs = state.runs.filter(x => x.id !== b.dataset.del); if (state.view === b.dataset.del) state.view = ''; save(); renderRuns(); renderResult(); if (share) share.saved(); }
+        else if (b.dataset.del) { if (!await LabKit.confirm('이 숨 참기 회차를 지울까?', { ok: '지우기', danger: true })) return; state.runs = state.runs.filter(x => x.id !== b.dataset.del); if (state.view === b.dataset.del) state.view = ''; save(); renderRuns(); renderResult(); if (share) share.saved(); }
     });
     $('br-csv-all').addEventListener('click', () => core.download('breath_all.csv', state.runs.map(B.breathCsv).join('\n')));
     window.addEventListener('resize', () => { if (state.mode === 'breath') { renderResult(); renderRuns(); } });
