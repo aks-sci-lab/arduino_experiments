@@ -67,6 +67,15 @@
                 levels: lv.slice(0, LIMITS.levels).map(function (l, i) { return { label: str(l, 10), score: sc[i] != null ? sc[i] : 0, desc: str(c.desc && c.desc[l], LIMITS.desc) }; }) };
         });
     }
+    // 실험별 기본 성취기준 (2022 개정 과학과 교육과정) — 새 계획서에 미리 채워 두고 선생님이 학교 교육과정에 맞게 고침.
+    //  문장은 교육부 고시 원문 파일이 아니라 그것을 옮겨 적은 자료에서 확인함(2026-12-28) — 화면에 '교육과정 원문과 견주어 확인하기'를 함께 보임(projects/assess.html #stdNote).
+    //  2026-12-28 교사 연수 주제(과학탐구실험1 · 물리학 [12물리01-03] · [12물리03-04~05])에 맞춘 두 실험만. 다른 실험은 비워 둠(선생님이 적음).
+    var STANDARDS = {
+        vrocket: ['[10과탐1-02-02] 가설 설정을 포함한 과학사의 대표적인 탐구실험을 수행하고, 연역적 탐구 방법의 특징을 예증할 수 있다.',
+            '[12물리01-03] 작용과 반작용 관계와 운동량 보존 법칙을 알고, 스포츠, 교통수단, 발사체 등에 적용할 수 있다.'],
+        planck: ['[12물리03-04] 원자 내의 전자는 양자화된 에너지 준위를 가지고 있음을 스펙트럼 관찰 증거를 바탕으로 논증할 수 있다.',
+            '[12물리03-05] 고체의 에너지띠 구조로부터 도체와 부도체의 차이를 알고, 반도체 소자의 원리를 설명할 수 있다.']
+    };
     // 새 계획서 기본 틀. flow: 'report'(7단계) | 'hd'(가설연역)
     function defaultPlan(exp, opts) {
         opts = opts || {};
@@ -76,7 +85,7 @@
         items.push(promptItem());
         return { v: 1, exp: String(exp || ''), flow: flow, title: (opts.expName ? opts.expName + ' ' : '') + '실험 보고서', grade: '', subject: '', area: '수행평가 · 실험 보고서',
             weight: 20, when: '', method: '실험 뒤 웹앱 보고서 쓰기(AI 피드백 포함) → 최종 제출 → 채점 기준표로 채점(AI 초안 + 교사 확정)',
-            standards: [], items: items, deduct: { per: 1, max: 3, big: true } };
+            standards: (STANDARDS[String(exp || '')] || []).slice(), items: items, deduct: { per: 1, max: 3, big: true } };
     }
     // 받은 계획서를 모양에 맞게 (저장 전·불러온 뒤 늘 거침)
     function normalize(p) {
@@ -139,6 +148,6 @@
             (p.items.some(function (it) { return it.kind === 'defense'; }) ? '<li>🎓 AI 디펜스: 최종 제출 뒤 학생 한 명씩 AI 가 보고서를 두고 질문(꼬리 질문 포함)하고 학생이 말하거나 써서 답함. AI 가 초안을 매기고 교사가 확정</li>' : '') + '</ul></body></html>';
     }
 
-    return { LIMITS: LIMITS, KINDS: KINDS, PROMPT_POINTS: PROMPT_POINTS, BASE: BASE, FLOW_SECS: FLOW_SECS,
+    return { LIMITS: LIMITS, KINDS: KINDS, PROMPT_POINTS: PROMPT_POINTS, BASE: BASE, FLOW_SECS: FLOW_SECS, STANDARDS: STANDARDS,
         defaultPlan: defaultPlan, registerRubric: registerRubric, hasPreset: function (e) { return !!PRESETS[String(e || '')]; }, normalize: normalize, total: total, pasteDeduct: pasteDeduct, newItem: newItem, defenseItem: defenseItem, DEFENSE_LEVELS: DEFENSE_LEVELS, makeLevels: makeLevels, planHtml: planHtml, esc: esc };
 });
