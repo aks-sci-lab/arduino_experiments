@@ -123,3 +123,26 @@ test('교사 화면: 플랑크 수업이면 조별 h 표·그래프·CSV 가 나
         assert.deepEqual(errors, []);
     } finally { await browser.close(); api.close(); stat.close(); }
 });
+
+// 🧪 연습용 값(장비 없이 화면 연습, 학생 화면 5. 데이터 '연습용 값 넣기')을 보낸 조는 교사 화면에서 가려 보임
+test('연습용 값이 섞인 조 · LED 는 요약과 CSV 에 표시가 남음', async () => {
+    const app = loadLabStore();
+    const mk = (key, name, lambda, sim) => ({ id: key, key, name, lambda, on: true, fit: true, glow: [],
+        iv: sim ? P.sampleIV(lambda, { rand: P.seededRand('t:' + lambda) }) : ivFor(v0Of(lambda)) });
+    const send = async (group, device, leds) => {
+        const { payloads } = PC.buildPayloads({ group, device, leds, sent: [], v0: led => { const t = P.thresholdOf(led, 'extrapolate', { iMin: 1 }); return t.error ? null : t.v0; },
+            summary: { hCurrent: 6.6, errorPct: 0 }, curMode: 'extrapolate', iMin: 1, now: '2026-12-28T01:00:00.000Z' }, C.isGroupCode);
+        for (const p of payloads) { const r = await app.post(p); assert.equal(r.ok, true, r.error); }
+    };
+    await send('2-1-4821', 'nab12cd', [mk('red', '빨강', 625, false), mk('blue', '파랑', 470, true)]);
+    await send('2-2-4821', 'nqq1111', [mk('red', '빨강', 625, false), mk('green', '초록', 525, false)]);
+    const items = (await app.get({ action: 'list', exp: 'planck', group: '2-1-4821' })).items.concat((await app.get({ action: 'list', exp: 'planck', group: '2-2-4821' })).items);
+    const sum = CTP.summarize(items, [{ jo: 1, code: '2-1-4821' }, { jo: 2, code: '2-2-4821' }]);
+    assert.deepEqual(sum.map(g => g.sim), [true, false]);
+    assert.deepEqual(sum[0].leds.map(l => [l.led, l.sim]), [['빨강', false], ['파랑', true]]);
+    assert.ok(sum[0].leds[1].v0 > 2.3 && sum[0].leds[1].v0 < 2.7, '연습용 값도 문턱 전압을 다시 계산: ' + sum[0].leds[1].v0);
+    const rows = CTP.toCsv(sum).split('\r\n');
+    assert.ok(rows[0].endsWith(',연습용 값'));
+    assert.ok(rows.find(r => r.includes(',파랑,')).endsWith('예 (실제 측정값 아님)'));
+    assert.ok(!rows.find(r => r.includes(',초록,')).includes('실제 측정값 아님'));
+});

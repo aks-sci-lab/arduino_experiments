@@ -23,7 +23,8 @@
             nIV: iv.length, nGlow: glow.length, v0: v0, v0sent: sent, v0note: t && t.error ? t.error : '',
             differs: !!(t && !t.error && sent != null && Math.abs(t.v0 - sent) > 0.005),
             v0glow: g && !g.error ? g.v0 : num(d.V0_glow), hStudent: num(d['h_current_e-34']), at: String(d.sentAt || d.timestamp || ''),
-            iv: iv, glow: glow
+            iv: iv, glow: glow,
+            sim: iv.some(function (p) { return p.src === 'sim'; })   // 🧪 연습용 값(장비 없이 화면 연습)이 섞였는지 — 실제 측정값과 가려 보이게
         };
     }
     /* classExport 의 items(플랑크 줄) + 수업 조 목록 → 조별 요약 [{ jo, code, leds, fit, fitGlow, devices, last }] */
@@ -44,6 +45,7 @@
             var devs = {}; g.leds.forEach(function (l) { devs[l.device] = 1; });
             g.devices = Object.keys(devs).filter(Boolean).length;
             g.last = g.leds.map(function (l) { return l.at; }).sort().pop() || '';
+            g.sim = g.leds.some(function (l) { return l.sim; });
             return g;
         }).sort(function (a, b) { return a.jo - b.jo; });
     }
@@ -53,10 +55,10 @@
     /* CSV: LED 한 줄씩 + 아래에 조별 요약 (엑셀에서 한글이 안 깨지게 BOM) */
     function toCsv(sum, onlyCode) {
         var list = sum.filter(function (g) { return !onlyCode || g.code === onlyCode; });
-        var out = [['조', '조 코드', '보낸 기기', 'LED', '파장 λ (nm)', '진동수 f (10^14 Hz)', '문턱 전압 V₀ 전류 기준 (V, 다시 계산)', '보낸 V₀ (V)', 'V₀ 빛 기준 (V)', 'I–V 점 수', '빛 기준 점 수', '학생 h (10^-34 J·s)', '보낸 시각', '측정값 V:I(mA)']];
+        var out = [['조', '조 코드', '보낸 기기', 'LED', '파장 λ (nm)', '진동수 f (10^14 Hz)', '문턱 전압 V₀ 전류 기준 (V, 다시 계산)', '보낸 V₀ (V)', 'V₀ 빛 기준 (V)', 'I–V 점 수', '빛 기준 점 수', '학생 h (10^-34 J·s)', '보낸 시각', '측정값 V:I(mA)', '연습용 값']];
         list.forEach(function (g) { g.leds.forEach(function (l) {
             out.push([g.jo, g.code, l.device, l.led, l.lambda, l.lambda ? (P.freqOf(l.lambda) / 1e14).toFixed(4) : '', l.v0 != null ? l.v0.toFixed(4) : '', l.v0sent != null ? l.v0sent : '',
-                l.v0glow != null ? l.v0glow.toFixed(4) : '', l.nIV, l.nGlow, l.hStudent != null ? l.hStudent : '', l.at, l.iv.map(function (p) { return p.v + ':' + p.i; }).join(' ')]);
+                l.v0glow != null ? l.v0glow.toFixed(4) : '', l.nIV, l.nGlow, l.hStudent != null ? l.hStudent : '', l.at, l.iv.map(function (p) { return p.v + ':' + p.i; }).join(' '), l.sim ? '예 (실제 측정값 아님)' : '']);
         }); });
         out.push([]);
         out.push(['조', '조 코드', 'LED 수', '조 h 전류 기준 (10^-34 J·s)', '표준오차', '오차 (%)', '조 h 빛 기준 (10^-34 J·s)', '빛 기준 오차 (%)', '기기 수']);
@@ -113,7 +115,7 @@
             var s = st.sum || [];
             $('ctpTable').innerHTML = '<tr><th>조</th><th>LED</th><th>조 h 전류 기준 (×10⁻³⁴)</th><th>오차</th><th>빛 기준 h</th><th>기기</th><th>마지막</th></tr>' +
                 (s.length ? s.map(function (g) {
-                    return '<tr class="ctp-row" tabindex="0" data-code="' + esc(g.code) + '"><td><b>' + esc(g.jo) + '조</b></td><td>' + g.leds.length + '</td>' +
+                    return '<tr class="ctp-row" tabindex="0" data-code="' + esc(g.code) + '"><td><b>' + esc(g.jo) + '조</b></td><td>' + g.leds.length + (g.sim ? ' <span title="연습용 값이 들어 있음 (실제 측정값 아님)">🧪</span>' : '') + '</td>' +
                         '<td>' + (g.fit ? h34(g.fit).toFixed(2) : '–') + '</td><td>' + (g.fit ? pct(g.fit.errorPct) : '–') + '</td>' +
                         '<td>' + (g.fitGlow ? h34(g.fitGlow).toFixed(2) : '–') + '</td><td>' + g.devices + '</td><td>' + esc(when(g.last)) + '</td></tr>';
                 }).join('') : '<tr><td colspan="7">아직 보낸 LED 가 없음.</td></tr>');
@@ -128,7 +130,7 @@
                 stat('조 h 빛 기준', g.fitGlow ? h34(g.fitGlow).toFixed(2) + ' (' + pct(g.fitGlow.errorPct) + ')' : '–');
             $('ctpChart').innerHTML = chartSvg(g);
             $('ctpLeds').innerHTML = '<tr><th>LED</th><th>λ (nm)</th><th>V₀ 전류 (V)</th><th>V₀ 빛 (V)</th><th>점</th><th>학생 h</th><th>보낸 기기</th></tr>' + g.leds.map(function (l) {
-                return '<tr><td><span class="ctp-dot" style="background:' + P.wavelengthColor(l.lambda) + '"></span> ' + esc(l.led) + '</td><td>' + esc(l.lambda) + '</td>' +
+                return '<tr><td><span class="ctp-dot" style="background:' + P.wavelengthColor(l.lambda) + '"></span> ' + esc(l.led) + (l.sim ? ' 🧪' : '') + '</td><td>' + esc(l.lambda) + '</td>' +
                     '<td' + (l.v0note ? ' title="' + esc(l.v0note) + '"' : '') + '>' + (l.v0 != null ? l.v0.toFixed(3) : '–') + (l.differs ? ' ⚠' : '') + '</td>' +
                     '<td>' + (l.v0glow != null ? l.v0glow.toFixed(3) : '–') + '</td><td>' + l.nIV + (l.nGlow ? ' + ' + l.nGlow : '') + '</td>' +
                     '<td>' + (l.hStudent != null ? l.hStudent.toFixed(2) : '–') + '</td><td>' + esc(l.device.slice(-4).toUpperCase()) + '</td></tr>';
@@ -140,7 +142,8 @@
             var r = await window.ClassCloud.classExport(st.cls.space);
             if (!r.ok) { $('ctpMsg').className = 'note err'; $('ctpMsg').textContent = '⚠️ ' + r.error; return; }
             st.sum = summarize(r.items, st.cls.groups);
-            $('ctpMsg').textContent = 'LED ' + st.sum.reduce(function (n, g) { return n + g.leds.length; }, 0) + '줄 · ' + new Date().toLocaleTimeString('ko-KR') + ' 에 불러옴';
+            $('ctpMsg').textContent = 'LED ' + st.sum.reduce(function (n, g) { return n + g.leds.length; }, 0) + '줄 · ' + new Date().toLocaleTimeString('ko-KR') + ' 에 불러옴' +
+                (st.sum.some(function (g) { return g.sim; }) ? ' · 🧪 = 연습용 값이 들어간 조 (실제 측정값 아님)' : '');
             render();
         }
         function download(name, text) {

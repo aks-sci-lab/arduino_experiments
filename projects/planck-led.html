@@ -578,8 +578,8 @@
             <div id="i-calc" class="note"></div>
             <div id="iv-warn" class="warn" hidden></div>
             <div class="row" id="row-imin"><label>직선 부분으로 쓸 점: 전류 <input type="number" id="i-min" value="1" min="0" step="0.1" inputmode="decimal"> mA 이상</label></div>
-            <details>
-                <summary>⚙️ 다른 측정 방법 (선생님용)</summary>
+            <details id="pk-more">
+                <summary>⚙️ 다른 측정 방법 · 🧪 연습용 값 (선생님용)</summary>
                 <div class="row">
                     <label class="stack">문턱 전압 정하는 법
                         <select id="sel-curmode">
@@ -597,6 +597,11 @@
                         </select>
                     </label>
                 </div>
+                <!-- 🧪 연습용 값: 장비 없이 화면 연습(교사 연수 · 가상 수업). 재지 않은 LED 만 채우고 줄마다 🧪 로 표시함 (접힌 칸 안이라 화면이 길어지지 않음) -->
+                <div class="row">
+                    <button type="button" class="secondary" id="btn-sim">🧪 재지 않은 LED 에 연습용 값 넣기</button>
+                    <span class="note">장비 없이 화면 연습용. 실제 측정값이 아니므로 수업 자료로 쓰지 않음.</span>
+                </div>
             </details>
         </div>
 
@@ -611,6 +616,7 @@
             <thead id="meas-head"></thead>
             <tbody id="meas-body"></tbody>
         </table></div>
+        <p class="note" id="sim-note" hidden>🧪 표시는 연습용 값임 (실제 측정값 아님).</p>
         </div><div class="lab-side">
         <div class="thr" id="thr-out">–</div>
         <canvas id="chart-iv" class="chart small"></canvas>
