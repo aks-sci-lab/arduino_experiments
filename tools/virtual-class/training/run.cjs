@@ -4,6 +4,7 @@
 //   지금 흐름을 진짜 키 · 단추로 넘겨 보는 것은 tests/training-one-code-ui.test.cjs, 기록은 docs/history/2026-12-24-training-vrocket.md
 // ⚠ 2026-12-28: 연수 짜임도 바뀌었다(32장 — 1~3교시 실험 · 4교시 돌아보기, docs/history/2026-12-28-training-70-30.md). 이 대본의 장 제목 · 4교시 탭(#tr-p3tabs)은 예전 것이다.
 //   지금 짜임을 세 화면(전자칠판 · 노트북 · 폰)으로 처음부터 끝까지 넘겨 사진으로 남기는 것은 node tools/lesson-match.cjs --only training --shots <폴더>
+//   지금 짜임(33장 · 200분)의 가상 수업 대본은 같은 폴더의 run4.cjs (2026-12-28 에 다시 씀, 시나리오 docs/virtual-class/scenario/training7030.md)
 //   node tools/virtual-class/training/run.cjs /tmp/vf-tr
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
