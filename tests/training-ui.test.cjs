@@ -96,6 +96,30 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
     const take = page.slice(page.indexOf('id="tr-take"'));
     assert.match(page, /<section class="step-panel" data-step="wrap"[^>]*>\s*<nav class="subtabs" id="tr-take"/, '가져갈 자료 탭은 마무리 단계에');
     for (const t of ['sum', 'mine', 'seed', 'tree', 'sheet']) assert.match(take, new RegExp('<button type="button" data-tab="' + t + '"[\\s\\S]*<div class="tab-panel" data-tab="' + t + '"'), t + ' 탭 · 칸');
+    // 2026-12-28 선생님 '3'(주제 맞춤 검토의 제안 11개 모두): 공식 주제의 '대상' 칸과 '평가'가 화면에 보여야 함
+    //  ① 성취기준 번호가 접힌 강사용 메모가 아니라 두 실험을 여는 장의 전자칠판 글에
+    assert.match(all.find(s => s.key === 'tr-go-vrocket').body, /과학탐구실험1[\s\S]*\[12물리01-03\][\s\S]*물질과 에너지/);
+    assert.match(all.find(s => s.key === 'tr-go-planck').body, /\[12물리03-04~05\][\s\S]*전자기와 양자/);
+    //  ② AI 활용 네 관점(평가 계획서 기본 틀의 네 가지 · 4점 · 붙여넣기 감점)을 '금지할까, 관리할까' 바로 다음 장에 — 숫자는 js/assess-plan.js 기본 틀과 같아야 함
+    const AP = require('../js/assess-plan.js');
+    const iManage = P4.findIndex(s => s.key === 'tr-manage'), four = P4[iManage + 1];
+    assert.match(four.title, /AI 활용 네 관점/);
+    assert.equal(four.key, undefined, '앞을 보는 장(참여 화면에 따로 여는 칸 없음)');
+    const plan = AP.defaultPlan('planck'), pItem = plan.items.find(it => it.kind === 'prompt');
+    assert.equal(four.flow.length, pItem.points.length);
+    pItem.points.forEach((pt, i) => assert.ok(four.flow[i].t.startsWith(pt.split(':')[0].trim()), '네 관점 ' + (i + 1) + ': ' + pt + ' ↔ ' + four.flow[i].t));
+    assert.match(four.body, new RegExp('AI 활용 \\(프롬프트\\)</b> ' + pItem.max + '점'));
+    assert.match(four.body, new RegExp('1회마다 ' + plan.deduct.per + '점 감점\\(최대 ' + plan.deduct.max + '점\\)'));
+    //  ③ 플랑크 AI 시험은 '좋은 질문으로 다시 묻기'까지(네 관점을 직접 해 봄) · 참여 화면 확인 항목에도
+    assert.deepEqual(all.find(s => s.key === 'tr-go-planck-conclusion').flow.map(f => f.t.replace(/<br>/g, ' ')), ['계산을 요청', '좋은 질문으로 다시 묻기', '받은 답에 검증 메모', '📤 최종 제출']);
+    assert.match(fs.readFileSync(path.join(ROOT, 'js', 'training.js'), 'utf8'), /다시 묻기: /);
+    //  ④ 참여 화면: 4교시 칸에 평가 계획서의 점수 한 줄, 가져갈 자료(A 내 수업)에 📝 평가 계획서 · 🚀 Claude Code 시작 안내
+    assert.match(panelOf('p3'), /평가 계획서: <b>AI 활용 4점<\/b> · 붙여넣기 1회마다 1점 감점/);
+    const mine = page.slice(page.indexOf('<div class="tab-panel" data-tab="mine">'), page.indexOf('<div class="tab-panel" data-tab="seed">'));
+    assert.match(mine, /href="assess\.html"[^>]*>📝 평가 계획서 · 채점 기준표</);
+    assert.match(mine, /href="claude-code-start\.html"[^>]*>🚀 Claude Code 시작 안내</);
+    //  ⑤ 마지막 장: QR 이 뒷자리에서도 찍히게 카드는 셋(가져갈 자료 한 장 + QR 둘) — 주소는 tests/training-qr.test.cjs 가 읽어 봄
+    assert.equal(lesson.stages.wrap.find(s => s.key === 'tr-tab-mine').flow.length, 3);
     // 한 수업을 두 교시에 걸쳐 여는 장: 단계를 한꺼번에 열면 뒤 교시 내용이 먼저 열림 — 강사 안내에 '모두 열기 는 누르지 않음', 이어 여는 장에는 '멈춘 장에서 이어서'
     for (const k of ['tr-go-vrocket', 'tr-go-planck']) assert.match(all.find(s => s.key === k).note, /모두 열기 는 누르지 않음/, k);
     assert.match(all.find(s => s.key === 'tr-go-planck-2').note, /멈춘 장[^.]*에서 이어서 열림/);
@@ -311,7 +335,9 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 가져갈 자료(끌�
         assert.deepEqual(await pg.$$eval('.tr-enter', l => l.map(b => b.hidden)), [true, true, true, true]);
         assert.deepEqual(await pg.$$eval('form.tr-join', l => l.map(f => [f.dataset.exp, f.closest('.step-panel').dataset.step, f.hidden])), [['vrocket', 'rocket', false], ['planck', 'p1', false]]);
         await pg.click('#tr-take button[data-tab="sum"]');
-        assert.match(await pg.textContent('#tr-mine'), /실험에서 확인한 항목: 1교시 0 \/ 6 · 2교시 0 \/ 8 · 3교시 0 \/ 8/);
+        // 3교시 = 플랑크 측정 4 + AI 시험 5 (2026-12-28 '다시 묻기' 항목을 더해 8 → 9)
+        assert.match(await pg.textContent('#tr-mine'), /실험에서 확인한 항목: 1교시 0 \/ 6 · 2교시 0 \/ 8 · 3교시 0 \/ 9/);
+        assert.match(await pg.textContent('#tr-mine'), /A 내 수업에서 해 본 것 0 \/ 6/);   // 📝 평가 계획서 항목을 더해 5 → 6
         // 확인한 항목을 누르면 정리에 반영됨 (2교시 = 로켓 평가 5 + 플랑크 설계 3)
         await pg.click('nav.steps button[data-step="p1"]');
         await pg.click('.tr-checks[data-list="rocketEval"] .tr-check >> nth=2');

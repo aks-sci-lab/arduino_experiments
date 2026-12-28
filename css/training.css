@@ -198,6 +198,8 @@ html.lab-present .tr-split > .card { margin-bottom: var(--sp-3); }
 .tr-points { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .tr-points li { background: var(--c-card); border-radius: 8px; padding: 6px var(--sp-2); display: flex; flex-direction: column; color: var(--c-text); }
 .tr-points li b { color: var(--c-ok-text); }
+/* 네 관점 아래 한 줄: 평가 계획서 기본 틀의 배점 · 붙여넣기 감점 (2026-12-28) */
+.tr-score { margin: var(--sp-2) 0 0; color: var(--c-text); }
 .tr-links { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
 .tr-links .tr-btn { justify-content: flex-start; }
 textarea.tr-own { min-height: 0; padding: 6px var(--sp-2); font-family: var(--font); resize: vertical; line-height: 1.4; }
