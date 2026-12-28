@@ -89,7 +89,7 @@
         const iv = view(led).iv;
         if (!iv.length) return '아직 안 잼';
         const imax = Math.max.apply(null, iv.map(p => p.i));
-        if (imax < 0.1) return '⚠ 전류가 아주 작음 — V_R 단위(mV · V)를 확인하기';
+        if (imax < 0.1) return '⚠ 전류가 아주 작음 — 저항 전압 단위(mV · V)를 확인하기';
         if (state.curMode === 'extrapolate') return state.iMin + ' mA 넘는 점이 ' + iv.filter(p => p.i >= state.iMin).length + '개 — 전압을 더 올려 재기';
         return '전류가 ' + state.iRef + ' mA 까지 안 올라감 — 전압을 더 올려 재기';
     };
@@ -182,7 +182,7 @@
     function renderLeds() {
         $('led-body').innerHTML = state.leds.map(l =>
             '<tr data-id="' + esc(l.id) + '">' +
-            '<td><input type="checkbox" data-k="on"' + (l.on ? ' checked' : '') + '></td>' +
+            '<td><label class="led-on"><input type="checkbox" data-k="on" aria-label="사용"' + (l.on ? ' checked' : '') + '></label></td>' +
             '<td><span class="dot" style="background:' + color(l) + '"></span><input type="text" data-k="name" value="' + esc(l.name) + '"></td>' +
             '<td><input type="number" data-k="lambda" min="200" max="1100" step="1" inputmode="numeric" value="' + l.lambda + '"></td>' +
             '<td><button class="secondary" data-del="1" title="이 LED 와 측정값 삭제">삭제</button></td></tr>').join('');
@@ -320,7 +320,7 @@
         if (state.iMode !== 'resistor') { out.textContent = ''; return; }
         const r = rUsed(), vr = vrInput();
         if (!r) out.innerHTML = '⚠️ 고정 저항 값을 넣기. 회로 탭에서 고정 저항을 "없음"으로 골랐다면 저항을 넣거나 "전류계로 직접"을 고르기.';
-        else if (vr == null) out.textContent = 'I = V_R ÷ ' + r + ' Ω 로 계산함.';
+        else if (vr == null) out.innerHTML = 'I = V<sub>R</sub> ÷ ' + r + ' Ω 로 계산함.';
         else out.innerHTML = '→ 전류 I = ' + vr.toFixed(4) + ' V ÷ ' + r + ' Ω = <b>' + (vr / r * 1000).toFixed(4) + ' mA</b>';
     }
 
@@ -498,7 +498,7 @@
             '<td>' + led.lambda + '</td><td>' + (P.freqOf(led.lambda) / 1e14).toFixed(3) + '</td>' +
             '<td><b>' + (t.error ? '–' : t.v0.toFixed(3)) + '</b>' + (t.error && whyNo(led, t) ? '<br><small class="pk-why">' + esc(whyNo(led, t)) + '</small>' : '') + '</td><td>' + (other.error ? '–' : other.v0.toFixed(3)) + '</td>' +
             '<td>' + P.photonVolt(led.lambda).toFixed(3) + '</td>' +
-            '<td><input type="checkbox" data-fit="1"' + (led.fit ? ' checked' : '') + (t.error ? ' disabled' : '') + '></td></tr>').join('')
+            '<td><label class="led-on"><input type="checkbox" data-fit="1" aria-label="직선에 넣기"' + (led.fit ? ' checked' : '') + (t.error ? ' disabled' : '') + '></label></td></tr>').join('')
             : '<tr><td colspan="7" class="note">사용할 LED 가 없음.</td></tr>';
 
         const verdict = $('verdict');

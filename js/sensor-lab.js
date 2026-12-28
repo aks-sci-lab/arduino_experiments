@@ -417,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
         status.textContent = '이전 BLE 수신 코드가 로드됨. Ctrl+Shift+R로 새로고침하거나 최신 페이지 링크로 접속하기.';
     } else if (!window.isSecureContext || !navigator.bluetooth) {
         connectButton.disabled = true;
-        status.textContent = 'HTTPS의 PC/Android Chrome·Edge와 Bluetooth가 필요함. iPhone Safari는 미지원임.';
+        status.textContent = '이 브라우저는 블루투스 연결을 지원하지 않음. PC 나 안드로이드의 크롬·엣지로 열기.';
     }
     updateButtons();
 });

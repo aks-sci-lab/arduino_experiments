@@ -1027,8 +1027,8 @@
         if (view) {
             var i = M.CONCEPTS.indexOf(view), prev = st.thinkShow && st.thinkShow !== view.key ? conceptOf(st.thinkShow) : null;
             html += (prev && picked(prev) ? thinkDef(prev, 'prev') : '') +
-                '<div class="ev-think1" data-c="' + view.key + '"><h2>' + esc(view.q) + '</h2>' + (changingNow(view.key) ? CHANGE_TXT : i === 0 ? '<p class="ev-small">정답이 아니어도 괜찮음. 지금 생각을 고르기.</p>' : '') +
-                (late ? '<p class="ev-small" role="status">📘 풀이가 이미 열림. 앞 화면의 풀이를 함께 보기.</p>' + choiceList(view.opts, '').replace(/<button /g, '<button disabled ') : choiceList(view.opts, '')) + '</div>' + nav('t1-intro', '다음 →', ' disabled');
+                '<div class="ev-think1' + (late ? ' late' : '') + '" data-c="' + view.key + '"><h2>' + esc(view.q) + '</h2>' + (changingNow(view.key) ? CHANGE_TXT : i === 0 ? '<p class="ev-small">정답이 아니어도 괜찮음. 지금 생각을 고르기.</p>' : '') +
+                (late ? '<p class="ev-small ev-keep" role="status">📘 풀이가 이미 열림. 앞 화면의 풀이를 함께 보기.</p>' + choiceList(view.opts, '').replace(/<button /g, '<button disabled ') : choiceList(view.opts, '')) + '</div>' + nav('t1-intro', '다음 →', ' disabled');
         } else {   // 셋 다 고름: 내 처음 생각과 정의 (혼자 하는 화면 · 수업 없이)
             html += '<h2>내 처음 생각</h2>' + M.CONCEPTS.map(function (c) {
                 return '<div class="ev-think1 sum" data-c="' + c.key + '"><p><b>' + esc(c.word) + '</b> · ' + esc(M.optText(c.opts, st.think.first[c.key])) + '</p>' + thinkDef(c, 'in') + '</div>';

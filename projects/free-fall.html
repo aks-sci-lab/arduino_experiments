@@ -35,7 +35,7 @@
         /* 노트북의 QR 로 연 화면(폰 · 태블릿)은 측정만: QR 카드 자리를 비우지 않음 */
         body.is-phone .ff-qr { display: none; }
         body.is-phone .ff-shoot { grid-template-columns: minmax(0, 1fr) !important; }
-        details.box > summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+        details.box > summary { cursor: pointer; font-weight: 700; }
 
         /* 2. 이론: 글 세 덩이를 화면 폭에 맞춰 두세 단으로 (탭으로 나누지 않음) */
         .ff-topic > h3:first-child { margin-top: 0; }
@@ -244,7 +244,7 @@
         .ff-sent { margin: 6px 0; font-weight: 700; }
         .ff-sent.ok { color: var(--c-success); }
         .ff-sent.err { color: var(--c-danger); }
-        .ff-help > summary { cursor: pointer; color: var(--c-muted); font-size: var(--fs-sm); min-height: 32px; }
+        .ff-help > summary { cursor: pointer; color: var(--c-muted); font-size: var(--fs-sm); }
         .ff-help .note { margin: var(--sp-1) 0; }
 
         /* 💻 좁은 창의 노트북: 탭 없이 QR 카드 → 측정값 표 차례로 */
@@ -319,7 +319,7 @@
             <div class="ff-topic">
             <h3>포물선 운동의 분해</h3>
             <p>수평으로 던진 공은 수평 방향으로는 힘을 받지 않고(공기 저항 무시), 수직 방향으로는 중력만 받음. 두 방향의 운동은 서로 영향을 주지 않으므로 따로 볼 수 있음.</p>
-            <p class="formula">수평: x = vₓ t  (속도 일정 → x–t 그래프는 직선)<br>수직: y = v_y0 t − ½ g t²  (위쪽 +, y–t 그래프는 포물선)</p>
+            <p class="formula">수평: x = vₓ t  (속도 일정 → x–t 그래프는 직선)<br>수직: y = v<sub>y0</sub> t − ½ g t²  (위쪽 +, y–t 그래프는 포물선)</p>
             <p>두 식에서 t 를 없애면 궤적 y–x 도 포물선이 됨.</p>
             </div>
             </div>

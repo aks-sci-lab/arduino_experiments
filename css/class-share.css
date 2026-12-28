@@ -13,10 +13,11 @@
 select.cs-in { min-width: 84px; }
 .cs-btn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 8px 14px; border: 0; border-radius: var(--r-ctl); background: var(--c-primary); color: #fff; font-size: .95rem; font-weight: 600; cursor: pointer; text-decoration: none; }
 .cs-btn:hover { background: var(--c-primary-dark); color: #fff; }
-.cs-btn.secondary { background: var(--c-secondary); }
-.cs-btn.good { background: var(--c-success); }
-.cs-btn.danger { background: var(--c-danger); }
-.cs-btn:disabled { opacity: .45; cursor: default; }
+/* 바탕 · 글자색을 함께 정함: 페이지의 단추 규칙(흰 바탕 + 검은 글자, 꺼진 단추는 회색 바탕)이 한쪽만 바꿔 놓으면 글자가 안 보임 */
+.cs-btn:disabled { background: var(--c-primary); color: #fff; opacity: .45; cursor: default; }
+.cs-btn.secondary { background: var(--c-secondary); color: #fff; }
+.cs-btn.good { background: var(--c-success); color: #fff; }
+.cs-btn.danger { background: var(--c-danger); color: #fff; }
 .cs-file:focus-within { outline: 3px solid var(--c-primary); outline-offset: 2px; }
 .cs-check { min-height: var(--tap); }
 .cs-check input { width: 20px; height: 20px; }

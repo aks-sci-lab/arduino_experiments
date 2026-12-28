@@ -39,6 +39,12 @@ input[type=text] { padding: 8px; border: 1px solid #ccc; border-radius: 6px; fon
 .led-table input[type=text] { width: 7em; padding: 6px; }
 .led-table input[type=number] { width: 80px; padding: 6px; }
 .led-table td, .led-table th { text-align: left; }
+/* 손가락으로 누르는 기기(폰 · 태블릿): 표 안의 칸 · 삭제 단추 · 사용 확인 칸도 44px. 노트북은 줄 높이 그대로 */
+@media (pointer: coarse) {
+    .led-table input[type=text], .led-table input[type=number], td button { min-height: var(--tap); }
+    .led-on { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); }
+    .led-on input { width: 22px; height: 22px; }
+}
 .methods { display: grid; gap: 8px; margin: 8px 0; }
 .methods label { display: block; border: 2px solid #dee2e6; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: .92em; line-height: 1.5; }
 .methods label:has(input:checked) { border-color: var(--c-primary); background: #f0f7ff; }
