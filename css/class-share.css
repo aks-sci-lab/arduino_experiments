@@ -18,7 +18,8 @@ select.cs-in { min-width: 84px; }
 button.cs-btn.secondary:hover:not(:disabled) { background: #4a5563; color: #fff; }
 .cs-btn.good { background: var(--c-success); }
 .cs-btn.danger { background: var(--c-danger); }
-/* 꺼진 단추도 바탕 · 글자색을 함께 적음: 페이지의 button:disabled 가 바탕만 옅은 회색으로 바꿔 흰 글자가 안 보이던 것 (2026-12-28) */
+/* 초록 · 빨강 · 꺼진 단추도 바탕 · 글자색을 함께 적음: 페이지의 단추 규칙이 한쪽만 바꿔(검은 글자, 꺼진 단추의 옅은 회색 바탕) 글이 안 보이던 것 (2026-12-28) */
+.cs-btn.good, .cs-btn.danger { color: #fff; }
 .cs-btn:disabled { color: #fff; opacity: .45; cursor: default; }
 .cs-btn:disabled:where(:not(.secondary, .good, .danger)) { background: var(--c-primary); }
 .cs-file:focus-within { outline: 3px solid var(--c-primary); outline-offset: 2px; }
