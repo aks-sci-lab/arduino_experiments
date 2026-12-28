@@ -112,3 +112,4 @@ html.lab-present.cs-at .cs-resp { position: sticky; top: var(--cs-band-top, 0px)
 [data-cs-sent][hidden] { display: none; }
 [data-cs-sent="ok"] { color: var(--c-success); }
 [data-cs-sent="no"] { color: #8a4b00; }
+@media (max-width: 700px) { .kit-head [data-cs-sent] .cs-sent-more { display: none; } .kit-head [data-cs-sent] { flex: none; } }

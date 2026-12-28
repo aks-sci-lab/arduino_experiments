@@ -109,6 +109,14 @@ test('말루스(태블릿): 열기 전부터 있던 값은 단추로, 지우면 
         await sent(p, 'busy'); await sent(p, 'ok');
         assert.equal(Number(app.items('malus')[0].n), 3);
         assert.deepEqual(errors, []);
+        // 폭 375px · 768px 에서도 머리 한 줄이 옆으로 넘치지 않음 (보냄 · 아직 못 보냄 모두)
+        for (const width of [375, 768]) {
+            const n = await open(browser, app, 'malus-law.html', { cls, seed, device: { viewport: { width, height: 800 } } });
+            const fits = () => n.p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...document.querySelectorAll('.kit-head [data-cs-sent]')].every(e => e.getBoundingClientRect().right <= innerWidth));
+            await sent(n.p, 'no'); assert.ok(await fits(), width + 'px 아직');
+            if (SHOTS) await n.p.screenshot({ path: path.join(SHOTS, 'malus-' + width + '.png') });
+            await n.p.locator('[data-cs-resend]:visible').first().click(); await sent(n.p, 'ok'); assert.ok(await fits(), width + 'px 보냄');
+        }
         const solo = await open(browser, app, 'malus-law.html', { seed });
         assert.equal(await solo.p.locator('[data-cs-sent]:visible').count(), 0);
         assert.deepEqual(solo.errors, []);

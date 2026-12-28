@@ -382,12 +382,14 @@
             }
             function draw() {
                 var els2 = document.querySelectorAll('[data-cs-sent]'); if (!els2.length) return;
-                var m = now(), d = diff(m), b = book(), n = Object.keys(m).length, on = !!(n || b.at), k = 'busy', html = '📤 선생님께 보내는 중…';
+                var m = now(), d = diff(m), b = book(), n = Object.keys(m).length, on = !!(n || b.at), k = 'busy';
+                // more: 좁은 화면의 머리 한 줄에서는 뺌 (css/class-share.css) — 제목 줄이 옆으로 넘치지 않게
+                var more = function (t) { return '<span class="cs-sent-more">' + t + '</span>'; }, html = '📤 ' + more('선생님께 ') + '보내는 중…';
                 if (!timer && !run.busy) {
                     if (d.changed.length || d.gone.length) {
                         k = 'no';
-                        html = '⚠ 아직 선생님께 못 보냄' + (!groupOk() ? ' — 조·번호를 먼저 고르기' : (err ? ' — ' + esc(err) : '') + ' <button type="button" class="cs-btn" data-cs-resend>📤 보내기</button>');
-                    } else { k = 'ok'; html = '✅ 선생님께 보냄' + (o.what && n ? ' · ' + esc(o.what()) : ''); }
+                        html = '⚠ ' + more('아직 선생님께 못 보냄' + (!groupOk() ? ' — ' : err ? ' — ' + esc(err) : '')) + (!groupOk() ? '조·번호를 먼저 고르기' : ' <button type="button" class="cs-btn" data-cs-resend>📤 보내기</button>');
+                    } else { k = 'ok'; html = '✅ ' + more('선생님께 ') + '보냄' + (o.what && n ? more(' · ' + esc(o.what())) : ''); }
                 }
                 Array.prototype.forEach.call(els2, function (e) { e.hidden = !on; e.dataset.csSent = on ? k : ''; if (e.innerHTML !== html) e.innerHTML = html; });
             }
