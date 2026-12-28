@@ -78,7 +78,7 @@ test('AI 디펜스: 학생 한 명씩 질문 5개 → 말하기·쓰기·붙여�
         await S.goto(link.replace(/^https?:\/\/[^/]+\//, ROOT));
         await S.waitForSelector('#cs-cpick:not([hidden])');
         await S.selectOption('#cs-cjo', '1'); await S.selectOption('#cs-cnum', '1'); await S.click('#cs-cjoin');
-        await S.waitForSelector('#cs-cjoined:not([hidden])');
+        await S.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await S.click('nav.steps button[data-step="conclusion"]');
         await S.waitForSelector('#report-ai .rai-card');
         await S.click('.rai-tabs button[data-tab="conclusion"]');

@@ -53,7 +53,7 @@ function scene(jo, run, theta, r) {
             await pg.goto(url);
             await pg.waitForSelector('#cs-cpick:not([hidden])', { timeout: 20000 });
             await pg.selectOption('#cs-cjo', String(jo)); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
-            await pg.waitForSelector('#cs-cjoined:not([hidden])', { timeout: 15000 });
+            await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible', { timeout: 15000 });
             G[jo] = { pg, tab, dev: tab ? '태블릿' : '노트북', r: rng(jo * 97 + 13) };
         }
         await S.shot(G[1].pg, '입장-태블릿'); await S.shot(G[5].pg, '입장-노트북');
@@ -197,8 +197,7 @@ function scene(jo, run, theta, r) {
         async function conclude(jo) {
             const g = G[jo], pg = g.pg;
             await step(pg, 'conclusion'); await pg.waitForTimeout(400);
-            await pg.fill('#cer-claim', LOW.includes(jo) ? '각도가 커지면 어두워진다' : '밝기는 cos²θ 에 비례한다').catch(() => {});
-            await pg.fill('#cer-evidence', 'cos² 모델 R² 가 가장 큼').catch(() => {});
+            await pg.fill('#rai-t-conclusion', (LOW.includes(jo) ? '각도가 커지면 어두워진다' : '밝기는 cos²θ 에 비례한다') + '. cos² 모델 R² 가 가장 큼').catch(() => {});
             await openTabOf(pg, '#btn-send2');
             await pg.click('#btn-send2').catch(() => {}); await pg.waitForTimeout(1500);
             g.send2 = (await pg.textContent('#send2-status').catch(() => '')).trim();

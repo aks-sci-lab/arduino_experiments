@@ -87,7 +87,7 @@ test('이상기체 수업: 발표 보기 설명 장 → 태블릿·노트북 응
             await P.page.goto(url);
             await P.page.waitForSelector('#cs-cpick:not([hidden])');
             await P.page.selectOption('#cs-cjo', String(jo)); await P.page.selectOption('#cs-cnum', String(num)); await P.page.click('#cs-cjoin');
-            await P.page.waitForSelector('#cs-cjoined:not([hidden])');
+            await P.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         };
         const L = await newPage(browser, app);
         await join(L, 1, 1);

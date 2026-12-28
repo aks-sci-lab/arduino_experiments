@@ -71,7 +71,7 @@ test('교사 화면: 로그인 → 수업 → 학생·폰 → 진행 보기 → 
         await A.goto(link.replace(/^https?:\/\/[^/]+\//, ROOT));
         await A.waitForSelector('#cs-cpick:not([hidden])');
         await A.selectOption('#cs-cjo', '1'); await A.selectOption('#cs-cnum', '1'); await A.click('#cs-cjoin');
-        await A.waitForSelector('#cs-cjoined:not([hidden])');
+        await A.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         const phoneLink = await A.evaluate(() => window.__share ? __share.phoneLink() : document.querySelector('.cs-pcard a, #cs-plink') && document.querySelector('.cs-pcard a, #cs-plink').href);
         assert.ok(phoneLink, '폰 주소');
         assert.match(phoneLink, /role=phone&group=2-1-\d{4}&s=c[a-z0-9]{23}&c=2-\d{4}&jo=1&num=1/);
@@ -80,7 +80,7 @@ test('교사 화면: 로그인 → 수업 → 학생·폰 → 진행 보기 → 
         await B.goto(link.replace(/^https?:\/\/[^/]+\//, ROOT));
         await B.waitForSelector('#cs-cpick:not([hidden])');
         await B.selectOption('#cs-cjo', '1'); await B.selectOption('#cs-cnum', '2'); await B.click('#cs-cjoin');
-        await B.waitForSelector('#cs-cjoined:not([hidden])');
+        await B.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         // 폰: 같은 공간에 직접 두 회차 중 하나 (페이지 대신 저장소 요청으로 — 폰 화면 자체는 accelerometer-phone-ui 시험)
         const g1 = (await app.post({ action: 'joinInfo', class: code }, { uid: 'p' })).groups[0].code;
         const space = /[?&]s=(c[a-z0-9]{23})/.exec(link)[1];

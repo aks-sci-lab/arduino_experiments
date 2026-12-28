@@ -42,7 +42,7 @@ const TXT = { 'my-tr-goal': ['학생 8조 모두 측정값을 선생님 화면�
             await pg.goto(rep.mk.link);
             await pg.waitForSelector('#cs-cpick:not([hidden])', { timeout: 20000 });
             await pg.selectOption('#cs-cjo', String(p.jo)); await pg.selectOption('#cs-cnum', String(p.num)); await pg.click('#cs-cjoin');
-            await pg.waitForSelector('#cs-cjoined:not([hidden])', { timeout: 15000 });
+            await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible', { timeout: 15000 });
             L[p.n] = pg;
         }
         await S.shot(L[1], '입장-노트북'); dump('01-입장', await S.seen(L[1]));

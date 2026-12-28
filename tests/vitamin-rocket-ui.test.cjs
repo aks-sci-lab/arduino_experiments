@@ -167,7 +167,7 @@ test('발포 비타민 로켓 ③: 수업이면 저장할 때 저절로 선생�
         await pg.goto(ORIGIN + '/projects/vitamin-rocket.html?c=' + cls.classCode + '&s=' + cls.space);
         await pg.waitForSelector('#cs-cpick:not([hidden])');
         await pg.selectOption('#cs-cjo', '1'); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
-        await pg.waitForSelector('#cs-cjoined:not([hidden])');
+        await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await pg.evaluate(t => ReportAI.current.setSection('design', t), PLAN);
         await go(pg, 'data');
         await addRuns(pg, [W5[0], W5[1], W15[0], [Object.assign({}, BASE, { water: 15, temp: 40 }), 7, 1.4]]);

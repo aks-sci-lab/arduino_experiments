@@ -173,7 +173,7 @@ test('선생님이 만든 실험: 버니어 연결 → 채널 → 값·그래프
         await page.goto(ORIGIN + '/projects/custom-lab.html?id=gdx01&c=' + cls.classCode + '&s=' + cls.space);
         await page.waitForSelector('#cs-cpick:not([hidden])', { timeout: 15000 });
         await page.selectOption('#cs-cjo', '1'); await page.selectOption('#cs-cnum', '1'); await page.click('#cs-cjoin');
-        await page.waitForSelector('#cs-cjoined:not([hidden])');
+        await page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await page.click('#btnSubmit');
         await page.waitForFunction(() => /보냄/.test(document.getElementById('submitStatus').textContent), null, { timeout: 15000 });
         const items = app.items('custom:gdx01');

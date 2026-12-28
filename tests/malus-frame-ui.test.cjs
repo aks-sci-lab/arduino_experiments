@@ -129,9 +129,10 @@ test('말루스 틀: 노트북 7단계 — 틀 약속 · 머리 한 줄 · 한 �
         // 7 결론: 보고서 왼쪽 | 결론 쓰기 · 내기(작은 탭) 오른쪽
         await go(page, 'conclusion');
         const rep = await box(page, '#report-ai'), write = await box(page, '[data-key="write"]');
-        assert.ok(write.x >= rep.r - 1, '결론 쓰기는 보고서 오른쪽');
-        assert.deepEqual(await tabs(page, 'conclusion'), ['✍ 결론 쓰기', '📤 내기']);
-        assert.equal(await page.isVisible('#cer-claim'), true);
+        assert.ok(write.x >= rep.r - 1, '결론 전에 보기는 보고서 오른쪽');
+        assert.deepEqual(await tabs(page, 'conclusion'), ['🔎 결론 전에', '📤 내기']);
+        assert.equal(await page.locator('#cer-claim, #cer-evidence, #cer-reasoning').count(), 0, '결론은 보고서 한 곳에만');
+        assert.match(await page.textContent('#rai-q-conclusion'), /주장[\s\S]*증거[\s\S]*추론과 한계/, '예전 칸의 물음은 보고서 결론 칸 위에');
         await tab(page, 'conclusion', 1);
         assert.equal(await page.isVisible('details.more-export'), true, '내기 탭에 다른 내보내기');
         assert.equal(await page.isVisible('#btn-send2'), false, '수업 없이 열면 선생님께 보내기 없음');

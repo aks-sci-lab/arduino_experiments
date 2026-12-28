@@ -70,7 +70,7 @@ test('수업이면 기록할 때마다 저절로 보내고 ✅ 표시 · 수업 
         await pg.goto(ORIGIN + '/projects/ideal-gas.html?c=' + cls.classCode + '&s=' + cls.space);
         await pg.waitForSelector('#cs-cpick:not([hidden])');
         await pg.selectOption('#cs-cjo', '1'); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
-        await pg.waitForSelector('#cs-cjoined:not([hidden])');
+        await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await pickVars(pg);
         await pg.click('nav.steps [data-step="data"]');
         await pg.click('label:has(input[name=method][value=boyle])').catch(() => {});

@@ -140,19 +140,18 @@ test('이상기체 틀: 노트북 7단계 — 틀 약속 · 머리 한 줄 · �
         assert.equal(await page.isVisible('[data-step="result"] .rai-cmp'), true, '예상과 결과 견주기가 이 탭에');
         await page.click(tabs + ':has-text("저장")'); await settle(page);
         assert.equal(await page.isVisible('#btn-csv'), true);
-        // 7 결론: 보고서 왼쪽 · 결론과 검토 오른쪽(작은 탭 넷)
+        // 7 결론: 보고서 왼쪽 · 결론과 검토 오른쪽(작은 탭 둘)
         await go(page, 'conclusion');
         const rep = await box(page, '#report-ai'), wr = await box(page, '[data-key="write"]');
         assert.ok(wr.x >= rep.r - 1 && Math.abs(wr.y - rep.y) < 8, '결론과 검토 칸이 보고서 오른쪽에 나란히');
         const wt = '[data-key="write"] > nav.subtabs button';
-        assert.deepEqual(await page.evaluate(s => [...document.querySelectorAll(s)].map(b => b.textContent), wt), ['요약 · 결론', '검토 1~3', '검토 4·5', '📤 내기']);
+        assert.deepEqual(await page.evaluate(s => [...document.querySelectorAll(s)].map(b => b.textContent), wt), ['요약', '📤 내기']);
         assert.equal(await page.isVisible('#concl-sum'), true);
         assert.equal(await page.isVisible('[data-key="write"] .rai-cmp'), true, '예상과 결과 견주기는 요약 아래');
-        assert.equal(await page.isVisible('#tx-concl'), true);
+        assert.equal(await page.locator('#tx-concl, [data-text="a1"]').count(), 0, '결론은 보고서 한 곳에만');
+        assert.match(await page.textContent('#rai-q-conclusion'), /실험 목적 1~3[\s\S]*오차의 원인[\s\S]*개선 방법/);
+        assert.match(await page.textContent('#rai-q-analysis'), /PV 는 일정했을까[\s\S]*절대 영도[\s\S]*이상기체/);
         assert.equal(await page.isVisible('#btn-print'), false, '인쇄 단추는 내기 탭에');
-        await page.click(wt + ':has-text("검토 4·5")'); await settle(page);
-        assert.equal(await page.isVisible('#q4 textarea'), true);
-        assert.equal(await page.isVisible('#q3 textarea'), false);
         await page.click(wt + ':has-text("내기")'); await settle(page);
         assert.equal(await page.isVisible('#btn-print'), true);
         assert.equal(await page.isVisible('#btn-send2'), false, '수업 없이 연 화면에는 선생님께 보내기 단추가 없음');

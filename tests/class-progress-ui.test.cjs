@@ -50,7 +50,7 @@ test('교사 화면 진행 표시: 노트북+폰 합치기 · 옛 자리 치우�
     const join = async (pg, jo, num) => {
         await pg.waitForSelector('#cs-cpick:not([hidden])');
         await pg.selectOption('#cs-cjo', String(jo)); await pg.selectOption('#cs-cnum', String(num)); await pg.click('#cs-cjoin');
-        await pg.waitForSelector('#cs-cjoined:not([hidden])');
+        await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
     };
     const c = await app.post({ action: 'createClass', ban: 2, nStudents: 9, groupSize: 3, exp: 'qdot' });
     assert.equal(c.ok, true, c.error);

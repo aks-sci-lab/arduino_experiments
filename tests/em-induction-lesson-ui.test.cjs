@@ -91,11 +91,11 @@ test('전자기 유도 수업: 발표 보기 설명 장 → 응답 모음 → �
             await P.page.goto(url);
             await P.page.waitForSelector('#cs-cpick:not([hidden])');
             await P.page.selectOption('#cs-cjo', String(jo)); await P.page.selectOption('#cs-cnum', String(num)); await P.page.click('#cs-cjoin');
-            await P.page.waitForSelector('#cs-cjoined:not([hidden])');
+            await P.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         };
         const L = await newPage(browser, app);
         await join(L, 1, 1);
-        assert.ok(Object.values(await hiddenMap(L.page)).every(v => v === false), '설명 전에는 다 보임');
+        assert.ok(Object.values(await hiddenMap(L.page)).every(v => v === true), '발표 보기를 시작하기 전에도 가림 (2026-12-28)');
         const S = await newPage(browser, app, devices['Galaxy Tab S4']);
         await join(S, 2, 1);
 

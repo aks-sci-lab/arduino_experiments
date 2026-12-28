@@ -147,11 +147,11 @@ test('진자 분석 ② 수업(노트북): 수업 띠는 머리 아래 · 조 �
         assert.equal(await pg.evaluate(() => document.querySelector('.cs-bar').parentNode.className), 'kit-bar');
         // 고르기 전에는 고르는 화면만(2026-12-24) → 고른 뒤 제자리
         await pg.selectOption('#cs-cjo', '1'); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
-        await pg.waitForSelector('#cs-cjoined:not([hidden])');
-        // 머리 · 수업 띠 · 단계 탭은 한 번에 잼: 고른 직후 띠에 '✅ …참여했습니다' 한 줄이 떴다가 진행 상황 보내기의 답이 오면 지워져(js/class-share.js beat) 띠가 한 줄 낮아진다.
-        //  하나씩 재면 그 사이에 줄이 지워져 띠는 앞 모습 · 단계 탭은 뒤 모습으로 재어 가끔 실패했다(2026-12-24 PR 351 자동 시험에서 한 번, 답을 붙잡아 두고 다시 만들어 확인)
-        const { head, bar, nav } = await boxes(pg, { head: '.kit-head', bar: '.cs-bar', nav: 'nav.steps' });
-        assert.ok(head.h <= 64 && bar.y >= head.b - 1 && bar.b <= nav.y + 1, '머리 한 줄 → 수업 띠 → 단계 탭 ' + JSON.stringify({ head, bar, nav }));
+        await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
+        // 들어온 뒤에는 띠 대신 머리 한 줄의 단추 (2026-12-28 선생님 '줄이기')
+        const { head, chip, nav } = await boxes(pg, { head: '.kit-head', chip: '.cs-chip', nav: 'nav.steps' });
+        assert.ok(head.h <= 64 && chip.y >= head.y - 1 && chip.b <= head.b + 1 && head.b <= nav.y + 1, '머리 한 줄(수업 단추) → 단계 탭 ' + JSON.stringify({ head, chip, nav }));
+        assert.equal(await pg.isVisible('.cs-bar'), false);
         await pg.evaluate(p => ReportAI.current.setSection('design', p), PLAN);
         await show(pg, 'data');
         await pg.waitForSelector('#qrCard:not([hidden])');

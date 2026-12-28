@@ -96,11 +96,11 @@ test('말루스 수업: 발표 보기 설명 장 → 응답 모음 → 1차시 �
             await P.page.goto(url);
             await P.page.waitForSelector('#cs-cpick:not([hidden])');
             await P.page.selectOption('#cs-cjo', String(jo)); await P.page.selectOption('#cs-cnum', String(num)); await P.page.click('#cs-cjoin');
-            await P.page.waitForSelector('#cs-cjoined:not([hidden])');
+            await P.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         };
         const L = await newPage(browser, app);
         await join(L, 1, 1);
-        assert.deepEqual(Object.values(await hiddenMap(L.page)), KEYS.map(() => false), '설명 전에는 다 보임');
+        assert.deepEqual(Object.values(await hiddenMap(L.page)), KEYS.map(() => true), '발표 보기를 시작하기 전에도 가림 (2026-12-28)');
         const B = await newPage(browser, app, devices['Galaxy Tab S4']);
         await join(B, 2, 1);
 

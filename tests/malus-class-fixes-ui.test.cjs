@@ -65,7 +65,7 @@ test('말루스 가상 수업 고침: 포화 ⚠ · 태블릿 폰 단추 숨김 
             await P.page.goto(url);
             await P.page.waitForSelector('#cs-cpick:not([hidden])');
             await P.page.selectOption('#cs-cjo', String(jo)); await P.page.selectOption('#cs-cnum', String(num)); await P.page.click('#cs-cjoin');
-            await P.page.waitForSelector('#cs-cjoined:not([hidden])');
+            await P.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         };
         // 태블릿: 기준을 따로 안 골라도 포화 ⚠, 수업 띠 '📱 폰으로 측정하기' 없음
         const B = await newPage(browser, app, devices['Galaxy Tab S4'], { points: PTS, run: 1, ch: 'r', gamma: 'srgb' });

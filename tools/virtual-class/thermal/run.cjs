@@ -48,7 +48,7 @@ const FIX = ['뚜껑을 덮는다', '스티로폼 컵으로 감싼다', '빨리 
             await pg.goto(url);
             await pg.waitForSelector('#cs-cpick:not([hidden])', { timeout: 20000 });
             await pg.selectOption('#cs-cjo', String(gr.jo)); await pg.selectOption('#cs-cnum', '1'); await pg.click('#cs-cjoin');
-            await pg.waitForSelector('#cs-cjoined:not([hidden])', { timeout: 15000 });
+            await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible', { timeout: 15000 });
             G[gr.jo] = Object.assign({ pg, devName: gr.dev === 'tab' ? 'Galaxy Tab S4' : '노트북 ' + gr.dev, runs: RUNS.filter(r => r.cls === (HD ? 'g11' : 'g9') && r.g === gr.g), imported: 0 }, gr);
         }
         const TAB = GROUPS.find(g => g.dev === 'tab').jo;

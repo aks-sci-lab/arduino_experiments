@@ -429,54 +429,26 @@
     </section>
 
     <!-- ===================== 7. 결론 및 검토 ===================== -->
-    <!-- 넓은 가로 화면: 왼쪽 📝 보고서 쓰기 · AI 피드백 · 오른쪽 결론과 검토(작은 탭: 요약 · 결론 → 검토 → 내기, 예상과 결과 견주기는 요약 바로 아래). 좁은 화면은 결론과 검토가 먼저(side-first) -->
+    <!-- 넓은 가로 화면: 왼쪽 📝 보고서 쓰기 · AI 피드백 · 오른쪽 결과 요약과 내기(작은 탭: 요약 → 내기, 예상과 결과 견주기는 요약 바로 아래). 좁은 화면은 결론과 검토가 먼저(side-first) -->
     <section data-step="conclusion" data-split="main-wide side-first" hidden>
         <div class="card" data-block="text" data-key="write" data-side="side" data-subtabs="결론 나눠 쓰기">
             <h2>7. 결론 및 검토</h2>
-            <h3 data-subtab="요약 · 결론">우리 조 결과 요약</h3>
+            <h3 data-subtab="요약">우리 조 결과 요약</h3>
             <div id="concl-sum" class="concl"></div>
             <!-- 예상과 결과 견주기(js/report-ai.js 가 채움): 요약한 값을 보고, 결론을 쓰기 바로 앞에 -->
             <div data-rai-compare="design"></div>
 
-            <h3>결론</h3>
-            <div class="qa">
-                <span class="note">실험 목적 1~3 에 대한 답을 측정값(숫자)을 들어 쓰기. 이상기체 상태 방정식 PV = nRT 가 성립한다고 할 수 있나?</span>
-                <textarea id="tx-concl" data-text="concl"></textarea>
-            </div>
-
-            <h3 data-subtab="검토 1~3">검토 (분석 질문)</h3>
-            <div class="qa" id="q1">
-                <b>1. PV 는 일정했을까?</b>
-                <span class="note">실험 1 의 PV 값의 변동(%)과 그래프 2 의 직선·절편을 근거로 보일 법칙이 성립하는지 써 보기.</span>
-                <textarea data-text="a1"></textarea>
-            </div>
-            <div class="qa" id="q2">
-                <b>2. 절대 영도 추정값</b>
-                <span class="note">실험 2 에서 구한 t₀ 와 −273.15 °C 를 비교해 오차율을 구하고, 측정한 온도 범위가 좁을수록 연장한 값의 오차가 커지는 까닭을 써 보기.</span>
-                <textarea data-text="a2"></textarea>
-            </div>
-            <div class="qa" id="q3">
-                <b>3. 실제 공기와 이상기체</b>
-                <span class="note">공기는 질소·산소 분자로 된 실제 기체임. 이 실험 조건에서 공기를 이상기체로 보아도 되는 까닭을 분자의 크기와 분자 사이의 힘으로 설명해 보기.</span>
-                <textarea data-text="a3"></textarea>
-            </div>
-            <div class="qa" id="q4" data-subtab="검토 4·5">
-                <b>4. 오차의 원인</b>
-                <span class="note">아래를 참고해 우리 실험에서 가장 크게 영향을 준 원인을 고르고, 그 근거(데이터)를 써 보기.</span>
+            <p class="note">결론과 분석 질문의 답은 📝 보고서 칸 한 곳에만 쓰기('데이터 분석' · '결론' 칸 위에 생각해 볼 물음이 있음).</p>
+            <details class="calc">
+                <summary>🔧 오차의 원인 후보 보기</summary>
                 <ul class="note" style="margin:2px 0 6px; padding-left:20px">
-                    <li>피스톤 마찰: 안팎 압력이 조금 달라도 피스톤이 움직이지 않는다 (감압·복귀 값의 차이)</li>
+                    <li>피스톤 마찰: 안팎 압력이 조금 달라도 피스톤이 움직이지 않음 (감압·복귀 값의 차이)</li>
                     <li>눈금에 나타나지 않는 주사기 끝 부분의 공기 (그래프 2 의 절편)</li>
                     <li>펌프질 직후 팽창으로 온도가 내려간 상태에서 기록함</li>
                     <li>센서 온도와 용기 속 공기 전체의 평균 온도 차이 (센서 판의 발열, 데울 때 온도가 늦게 따라감)</li>
                     <li>뚜껑·밸브·마개로 공기가 샘, 눈금 읽기 오차</li>
                 </ul>
-                <textarea data-text="a4"></textarea>
-            </div>
-            <div class="qa" id="q5">
-                <b>5. 개선 방법</b>
-                <span class="note">더 정확하게 측정하려면 실험을 어떻게 바꾸면 좋을지 한 가지 이상 제안해 보기.</span>
-                <textarea data-text="a5"></textarea>
-            </div>
+            </details>
 
             <h3 data-subtab="📤 내기">내기 전 점검</h3>
             <ul class="check-list">
@@ -494,7 +466,7 @@
                 </div>
                 <div id="send2-status" class="note" role="status" aria-live="polite"></div>
                 <p class="note cs-hide-solo"><b>측정값</b>은 5. 데이터 탭 아래쪽 <b>👥 조 공유</b>의 조 코드로 사이트 저장소에 보내짐 (구글 로그인 없음, 이름은 보내지 않음). 값을 잰 노트북마다 한 번씩 보내기.<br>
-                    <b>보고서(쓴 글)</b>는 보내지 않음. 미리보기에서 인쇄하거나, 인쇄 창에서 'PDF 로 저장'을 골라 선생님이 정한 방법으로 내기.</p>
+                    <b>📝 보고서에 쓴 글</b>은 수업이면 선생님께 저절로 저장됨. 가설 · 결과 정리 · 표 · 그래프까지 한 부로 내려면 미리보기에서 인쇄하거나, 인쇄 창에서 'PDF 로 저장'을 골라 선생님이 정한 방법으로 내기.</p>
                 <details class="print-who">
                     <summary>인쇄할 보고서에 넣을 이름 (이 노트북에만 저장)</summary>
                     <div class="row"><label>이름 <input type="text" id="st-name" data-student="name" size="8" placeholder="홍길동"></label></div>

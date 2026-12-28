@@ -98,7 +98,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         await S.goto(link.replace(/^https?:\/\/[^/]+\//, ROOT));
         await S.waitForSelector('#cs-cpick:not([hidden])');
         await S.selectOption('#cs-cjo', '1'); await S.selectOption('#cs-cnum', '1'); await S.click('#cs-cjoin');
-        await S.waitForSelector('#cs-cjoined:not([hidden])');
+        await S.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await S.click('nav.steps button[data-step="conclusion"]');
         await S.waitForSelector('#report-ai .rai-card');
         assert.match(await S.textContent('#report-ai'), /AI 사용 기록은 평가에 반영됨/);

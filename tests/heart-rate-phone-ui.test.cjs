@@ -83,7 +83,7 @@ test('📱 폰 측정 → 노트북 분석: 데이터 가공 실험실 · 숨 �
         const join = async (pg, num) => {
             await pg.waitForSelector('#cs-cpick:not([hidden])');
             await pg.selectOption('#cs-cjo', '2'); await pg.selectOption('#cs-cnum', String(num)); await pg.click('#cs-cjoin');
-            await pg.waitForSelector('#cs-cjoined:not([hidden])');
+            await pg.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         };
         // ---- 노트북 1: 데이터 가공 실험실 → QR ----
         const L = await ctx({ viewport: { width: 1280, height: 800 } }, 'L');

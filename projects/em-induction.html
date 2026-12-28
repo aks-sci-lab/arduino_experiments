@@ -85,7 +85,7 @@
             .em-now .readout .u { margin-left: 3px; }
             #chart { height: clamp(220px, calc(100vh - 470px - var(--cs-band-h, 0px)), 440px); }
             /* 수업 중에는 수업 띠만큼 화면이 낮음 → 측정 그래프를 그만큼 낮춰 가로축까지 한 화면에 */
-            .kit-lab > .kit-bar:not(:empty) ~ .step-panel #chart { height: clamp(180px, calc(100vh - 590px - var(--cs-band-h, 0px)), 440px); }
+            .kit-lab > .kit-bar:has(> .cs-bar:not(.cs-off)) ~ .step-panel #chart { height: clamp(180px, calc(100vh - 590px - var(--cs-band-h, 0px)), 440px); }
             /* 6 결과: 탭 줄이 바로 위에 보이는 넓은 화면에서는 탭 안의 '다음 탭' 단추 줄을 숨김 */
             .kit-lab [data-key="results"] .subtab-next { display: none; }
             .em-cols p { line-height: 1.55; }

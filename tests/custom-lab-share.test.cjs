@@ -148,7 +148,7 @@ test('화면: 교사 수업 만들기 → 학생 2명 같은 조 보내기·자�
         assert.equal(await a.page.isVisible('#btnSignIn'), false);
         await a.page.selectOption('#cs-cjo', '1'); await a.page.selectOption('#cs-cnum', '1');
         await a.page.click('#cs-cjoin');
-        await a.page.waitForSelector('#cs-cjoined:not([hidden])');
+        await a.page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
         await a.page.click('#stepNav button[data-step="data"]');
         const groupCode = await a.page.inputValue('#cs-group');
         assert.match(groupCode, /^2-1-\d{4}$/);
