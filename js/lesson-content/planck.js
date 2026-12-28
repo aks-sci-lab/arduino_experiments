@@ -3,10 +3,14 @@
    분량 기준(2026-11-27): 한 장에 일 하나 · 프로젝터 글 80자 안('🔧 선생님용' 빼고) · 차시마다 8장 안팎 · 같은 것을 두 번 묻지 않기.
 
    차시 시간표 (1차시 ≈ 45분, 실험 3차시 + 보고서 1차시)
-     1차시 — 1 목적 · 2 이론            (설명 8장 ≈ 30분 + '우리 생각' 쓰기)
+     1차시 — 1 목적 · 2 이론            (설명 9장 ≈ 32분 + '우리 생각' 쓰기)
      2차시 — 3 준비물 · 4 과정 · 5 데이터 첫 장(이제 재요 — 5 데이터 탭이 열려야 잴 수 있음) (설명 8장 ≈ 22분 + 회로 꾸미기·첫 LED 20분)
-     3차시 — 5 데이터 나머지 · 6 결과           (설명 6장 ≈ 18분 + 나머지 LED 측정 25분)
+     3차시 — 5 데이터 나머지 · 6 결과           (설명 7장 ≈ 20분 + 나머지 LED 측정 25분)
      4차시 — 7 결론 · 보고서 쓰기        (설명 4장 ≈ 14분 + 보고서 30분)
+
+   성취기준과 잇는 장(2026-12-28 교사 연수 주제 맞춤 검토): '🌈 원자의 전자는 아무 에너지나 가질까?' = 물리학 [12물리03-04](에너지 준위 · 스펙트럼 증거),
+     '🪜 LED 속 전자의 두 층' = [12물리03-05](에너지띠 · 도체와 부도체 · 반도체 소자), '📜 과학사 속의 h' = 과학탐구실험1 [10과탐1-01-01]·[10과탐1-01-02](과학사).
+     과학사 장은 1 목적이 아니라 h 를 구한 직후(6 결과 끝)에 둠 — 1차시는 분량 기준(9장 · 설명 32분, tests/planck-lesson-ui.test.cjs)이 이미 참.
 
    key 가 'my-pk-…' 인 장 = 📱 학생이 답하는 물음(resp). 띄우면 학생 노트북·태블릿(폰도 됨)에 답 칸, 전자칠판에 수·막대(정답 ✅ 는 풀이 뒤).
    그 밖의 key = 학생 화면의 답(data-lesson-answer)과 짝 — 풀이를 열면 학생 화면에서도 열림. */
@@ -51,6 +55,61 @@
         '<g font-size="13" font-weight="700"><rect x="200" y="3" width="54" height="30" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="2.5"/><text x="227" y="22" text-anchor="middle" fill="#ef6c00">② V<tspan dy="4" font-size="10">R</tspan></text>' +
         '<rect x="240" y="122" width="72" height="36" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/><text x="276" y="144" text-anchor="middle" fill="#1565c0">① V<tspan dy="4" font-size="10">LED</tspan></text></g></svg>';
 
+    // 📜 과학사 카드 셋 (1900 플랑크 · 1905 아인슈타인 · 1916 밀리컨): 글자는 카드 아래 한 줄에, 그림에는 기호만
+    var CARD = function (label, inner) { return '<svg viewBox="0 0 160 120" role="img" aria-label="' + label + '">' + inner + '</svg>'; };
+    var SVG_HOT = CARD('달아오른 물체가 빛을 내고, 그 에너지는 hf 씩 계단처럼 늘어남',
+        '<path d="M82 60 H98 M77 42 L90 32 M77 78 L90 88 M52 28 V15 M52 92 V105 M27 42 L14 32 M27 78 L14 88 M22 60 H7" stroke="#fb8c00" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+        '<circle cx="52" cy="60" r="24" fill="#ff7043" stroke="#bf360c" stroke-width="3"/><circle cx="52" cy="60" r="12" fill="#ffcc80"/>' +
+        '<path d="M100 104 h16 v-18 h16 v-18 h16 v-18" fill="none" stroke="#37474f" stroke-width="4" stroke-linejoin="round"/>' +
+        '<text x="106" y="76" font-size="17" font-weight="700" fill="#c62828">hf</text>');
+    var SVG_PHOTO = CARD('금속판에 빛을 비추면 전자가 튀어나옴',
+        '<rect x="14" y="86" width="132" height="20" rx="4" fill="#b0bec5" stroke="#37474f" stroke-width="3"/>' +
+        '<path d="M20 14 q11 -3 9 9 t9 9 t9 9 t9 9 t9 9 t9 9" fill="none" stroke="#1565c0" stroke-width="4" stroke-linecap="round"/><path d="M78 84 L64 78 L74 68 Z" fill="#1565c0"/>' +
+        '<path d="M90 82 L112 52" stroke="#c62828" stroke-width="3.5" stroke-dasharray="6 5"/><path d="M122 38 L118 54 L106 46 Z" fill="#c62828"/>' +
+        '<circle cx="128" cy="26" r="13" fill="#fff" stroke="#c62828" stroke-width="3.5"/><path d="M121 26 H135" stroke="#c62828" stroke-width="4"/>');
+    var SVG_SLOPE = CARD('진동수와 전압의 그래프에 점이 한 직선으로 놓이고, 그 기울기가 h / e',
+        '<path d="M26 102 H150 M26 102 V12" stroke="#37474f" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+        '<path d="M40 92 L140 22" stroke="#c62828" stroke-width="3.5"/>' +
+        '<g fill="#1565c0"><circle cx="54" cy="82" r="6"/><circle cx="76" cy="67" r="6"/><circle cx="98" cy="51" r="6"/><circle cx="120" cy="36" r="6"/></g>' +
+        '<text x="92" y="92" font-size="18" font-weight="700" fill="#c62828">h / e</text>');
+    // 🌈 수소 기체가 내는 빛을 프리즘으로 나눔(물음) → 풀이: 에너지 준위 사다리와 선 스펙트럼 (빨강 656 · 청록 486 · 파랑 434 · 보라 410 nm = 3 · 4 · 5 · 6번째 준위 → 2번째 준위)
+    var SPEC = [['#e53935', 656, 96, 104], ['#00acc1', 486, 146, 76], ['#3f51b5', 434, 196, 60], ['#8e24aa', 410, 246, 50]];   // 색 · 파장 · 화살표 x · 출발 준위 y
+    var SVG_PRISM = '<svg viewBox="0 0 320 240" role="img" aria-label="수소 기체가 내는 빛이 프리즘을 지나 스크린으로 감. 스크린에 무엇이 보일지는 물음표">' +
+        '<rect x="14" y="62" width="34" height="112" rx="17" fill="#f8bbd0" stroke="#37474f" stroke-width="3.5"/><path d="M31 62 V42 M31 174 V194" stroke="#37474f" stroke-width="3.5"/>' +
+        '<text x="31" y="222" text-anchor="middle" font-size="20" font-weight="700" fill="#37474f">수소</text>' +
+        '<path d="M50 118 H132" stroke="#f06292" stroke-width="7"/>' +
+        '<path d="M96 168 L146 58 L196 168 Z" fill="#e3f2fd" stroke="#37474f" stroke-width="3.5" stroke-linejoin="round"/><text x="146" y="198" text-anchor="middle" font-size="20" font-weight="700" fill="#37474f">프리즘</text>' +
+        '<path d="M172 120 L250 70 M172 120 L250 176" stroke="#90a4ae" stroke-width="3.5" stroke-dasharray="8 7"/>' +
+        '<rect x="250" y="34" width="54" height="170" rx="5" fill="#263238" stroke="#37474f" stroke-width="3.5"/><text x="277" y="140" text-anchor="middle" font-size="56" font-weight="700" fill="#fff">?</text>' +
+        '<text x="277" y="230" text-anchor="middle" font-size="20" font-weight="700" fill="#37474f">스크린</text></svg>';
+    var SVG_LEVELS = '<svg viewBox="0 0 320 300" role="img" aria-label="수소 원자의 에너지 준위 사다리. 전자가 3 · 4 · 5 · 6번째 준위에서 2번째 준위로 내려오며 빨강 · 청록 · 파랑 · 보라 빛을 내고, 아래 스크린에는 그 네 가닥의 선만 보임(선 스펙트럼)">' +
+        '<text x="20" y="26" font-size="20" font-weight="700" fill="#37474f">에너지 준위</text>' +
+        '<g stroke="#37474f" stroke-width="3.5" stroke-linecap="round"><path d="M60 50 H282 M60 60 H282 M60 76 H282 M60 104 H282 M60 178 H282"/></g>' +
+        '<g font-size="17" font-weight="700" fill="#37474f" text-anchor="end"><text x="50" y="184">2</text><text x="50" y="110">3</text><text x="50" y="82">4</text></g>' +
+        SPEC.map(function (l) { return '<path d="M' + l[2] + ' ' + l[3] + ' V164" stroke="' + l[0] + '" stroke-width="5"/><path d="M' + l[2] + ' 178 L' + (l[2] - 9) + ' 162 H' + (l[2] + 9) + ' Z" fill="' + l[0] + '"/>'; }).join('') +
+        '<rect x="20" y="212" width="280" height="50" rx="5" fill="#263238" stroke="#37474f" stroke-width="3"/>' +
+        SPEC.map(function (l) { var x = Math.round(34 + (l[1] - 380) / 320 * 252); return '<path d="M' + x + ' 218 V256" stroke="' + l[0] + '" stroke-width="6"/>'; }).join('') +
+        '<text x="160" y="290" text-anchor="middle" font-size="20" font-weight="700" fill="#37474f">선 스펙트럼</text></svg>';
+    // 🪜 고체의 에너지띠 셋 견주기: 도체(간격 없음) · 반도체(간격 작음 — 전자가 내려오며 빛) · 부도체(간격 큼). 위 띠 = 전도띠, 아래 띠 = 원자가띠
+    var SVG_BANDS = (function () {
+        var col = function (x, name, gapTxt, top, h1, bot, h2, extra) {
+            return '<rect x="' + x + '" y="' + top + '" width="88" height="' + h1 + '" rx="6" fill="#bbdefb" stroke="#1565c0" stroke-width="3.5"/>' +
+                '<rect x="' + x + '" y="' + bot + '" width="88" height="' + h2 + '" rx="6" fill="#ffe0b2" stroke="#ef6c00" stroke-width="3.5"/>' + (extra || '') +
+                '<text x="' + (x + 44) + '" y="236" text-anchor="middle" font-size="22" font-weight="700" fill="#37474f">' + name + '</text>' +
+                '<text x="' + (x + 44) + '" y="262" text-anchor="middle" font-size="17" fill="#37474f">' + gapTxt + '</text>';
+        };
+        return '<svg viewBox="0 0 330 272" role="img" aria-label="고체의 에너지띠 세 가지. 도체는 전도띠와 원자가띠 사이에 간격이 없고, 반도체는 띠 간격이 작아 전자가 전도띠에서 원자가띠로 내려오며 빛을 내고, 부도체는 띠 간격이 큼">' +
+            '<path d="M16 206 V34" stroke="#37474f" stroke-width="3.5" fill="none"/><path d="M16 22 L8 38 H24 Z" fill="#37474f"/>' +
+            col(36, '도체', '간격 없음', 76, 60, 136, 70,
+                '<text x="80" y="112" text-anchor="middle" font-size="17" font-weight="700" fill="#1565c0">전도띠</text><text x="80" y="177" text-anchor="middle" font-size="17" font-weight="700" fill="#ef6c00">원자가띠</text>') +
+            col(134, '반도체', '간격 작음', 44, 46, 150, 56,
+                '<circle cx="156" cy="68" r="9" fill="#1565c0"/><path d="M156 80 V134" stroke="#c62828" stroke-width="5"/><path d="M156 148 L147 132 H165 Z" fill="#c62828"/>' +
+                '<circle cx="156" cy="168" r="9" fill="#fff" stroke="#ef6c00" stroke-width="3.5"/>' +
+                '<path d="M170 124 q6 -10 12 0 t12 0 t12 0" fill="none" stroke="#c62828" stroke-width="4.5" stroke-linecap="round"/><text x="190" y="110" text-anchor="middle" font-size="18" font-weight="700" fill="#c62828">빛</text>') +
+            col(232, '부도체', '간격 큼', 26, 34, 172, 34, '') +
+            '</svg>';
+    })();
+
     var lesson = {
         title: 'LED 로 플랑크 상수 측정',
         stages: {
@@ -72,14 +131,21 @@
                     note: '2인 1조, 노트북(또는 태블릿) 1대 + 멀티미터 2대. 설명은 이 전자칠판(손가락으로 밀어 넘겨도 됨), 실험·응답·보고서는 조 노트북·태블릿.' }
             ],
             theory: [
-                { kind: 'ask', min: 5, title: '💡 빛도 알갱이일까?', key: 'pk-photon',
+                { kind: 'ask', min: 4, title: '💡 빛도 알갱이일까?', key: 'pk-photon',
                     body: '<p>빛은 <b>광자</b>라는 에너지 알갱이임.</p><p class="formula">E = hf = hc / λ</p><p>💬 말로: 진동수가 크면 에너지도 큼.</p>',
                     ask: '빨강 광자와 파랑 광자, 에너지가 큰 쪽은?',
                     reveal: '<p><b>파랑</b> — 파장이 짧을수록 진동수 f 가 커서 에너지가 큼.</p>',
                     note: 'h = 6.626 × 10⁻³⁴ J·s, c = 3.00 × 10⁸ m/s. 예) 빨강 625 nm ≈ 1.98 eV. 막히면 "λ 가 줄면 f = c/λ 는?"' },
+                { kind: 'ask', min: 2, title: '🌈 원자의 전자는 아무 에너지나 가질까?', key: 'pk-level',
+                    body: '<p>수소 기체가 내는 빛을 <b>프리즘</b>으로 나누어 봄.</p>',
+                    img: SVG_PRISM, revealImg: SVG_LEVELS,
+                    ask: '스크린에 보이는 것은 이어진 무지개 띠일까, 몇 가닥의 선일까?',
+                    reveal: '<p><b>몇 가닥의 선</b>(선 스펙트럼) — 전자가 띄엄띄엄한 <b>에너지 준위</b>만 가진다는 증거임. 고체에서는 준위가 모여 <b>띠</b>가 됨.</p>',
+                    note: '물리학 [12물리03-04](에너지 준위 · 스펙트럼 증거)에서 [12물리03-05](에너지띠)로 넘어가는 장. 풀이를 열면 학생 화면 2. 이론 ② 의 에너지 준위 문단이 열림. 수소의 눈에 보이는 선은 656 nm(빨강) · 486 nm(청록) · 434 nm(파랑) · 410 nm(보라)로, 전자가 3 · 4 · 5 · 6번째 준위에서 2번째 준위로 내려올 때 그 차이만큼의 광자 hf 를 냄 — 다음 장의 LED 도 같은 원리(준위 대신 띠). 분광기와 방전관이 있으면 직접 보여 줌.' },
                 { kind: 'concept', min: 4, title: '🪜 LED 속 전자의 두 층',
                     body: '<p>전자가 위층(<b>전도띠</b>)에서 아래층(<b>원자가띠</b>)으로 떨어지며 광자 하나를 냄.</p><p class="formula">hf ≈ E<sub>g</sub></p><p>💬 말로: 두 층 사이(띠 간격)가 빛의 색을 정함.</p>',
-                    note: 'LED 는 p형·n형 반도체를 붙인 p–n 접합. 순방향 전압을 걸면 전자와 양공이 만나 빛을 냄. 색마다 반도체 재료가 달라 띠 간격이 다름.' },
+                    img: SVG_BANDS,
+                    note: '물리학 [12물리03-05]: 띠 간격이 없으면 도체, 작으면 반도체(규소 약 1.1 eV), 아주 크면 부도체(다이아몬드 약 5.5 eV). LED 는 p형·n형 반도체를 붙인 p–n 접합. 순방향 전압을 걸면 전자와 양공이 만나 빛을 냄. 색마다 반도체 재료가 달라 띠 간격이 다름(광자 에너지: 빨강 약 2.0 eV, 파랑 약 2.6 eV).' },
                 { kind: 'ask', min: 5, title: '⚡ 전자를 위층에 올리려면?', key: 'pk-v0',
                     body: '<p>전자가 전압 V 를 지나면 에너지 <b>eV</b> 를 얻음.</p>',
                     ask: '빛이 나려면 LED 에 거는 전압은 적어도 얼마여야 할까?',
@@ -163,7 +229,12 @@
                     ask: '우리 조가 구한 h 는? (× 10⁻³⁴ J·s, 예: 5.9)',
                     resp: { type: 'text' },
                     reveal: '<p>기준값 <b>6.626 × 10⁻³⁴ J·s</b>. 조마다 왜 다를까? 4차시에 까닭을 찾기.</p>',
-                    note: '숫자가 모이면 가장 큰 값·작은 값 조에 "어느 색이 직선에서 벗어났나?" 를 물어 보기. 답은 4차시 오차 원인으로 이어짐.' }
+                    note: '숫자가 모이면 가장 큰 값·작은 값 조에 "어느 색이 직선에서 벗어났나?" 를 물어 보기. 답은 4차시 오차 원인으로 이어짐.' },
+                { kind: 'ask', min: 2, title: '📜 과학사 속의 h',
+                    flow: [{ n: '1900', img: SVG_HOT, t: '플랑크<br>에너지는 hf 씩' }, { n: '1905', img: SVG_PHOTO, t: '아인슈타인<br>빛은 알갱이' }, { n: '1916', img: SVG_SLOPE, t: '밀리컨<br>기울기로 h 측정' }],
+                    ask: '밀리컨은 아인슈타인의 식이 틀렸다고 보고 약 10년 동안 쟀음. 결과는?',
+                    reveal: '<p>식과 <b>정확히 맞았음</b>. 그가 구한 h 의 오차율은 약 1 % — 우리 조의 오차율과 견주기.</p>',
+                    note: '과학탐구실험1 [10과탐1-01-01] · [10과탐1-01-02](과학사의 결정적 실험 · 과학의 본성)와 잇는 장. 1900 플랑크: 달아오른 물체가 내는 빛을 설명하려고 에너지가 hf 씩만 오간다고 가정함. 1905 아인슈타인: 빛 자체가 에너지 hf 인 알갱이(광자)라고 보고 광전 효과를 설명함. 1916 밀리컨: 광전 효과에서 정지 전압–진동수 그래프의 기울기(h / e)로 h = 6.57 × 10⁻³⁴ J·s 를 구함(기준값 6.626 보다 약 1 % 작음) — 스스로의 예상과 달리 식이 맞았음. 오늘 실험은 같은 식을 거꾸로(전자 → 빛) 써서 같은 직선을 그린 것임. 시간이 모자라면 넘어가도 됨.' }
             ],
 
             /* ===== 4차시: 7 결론 · 보고서 ===== */

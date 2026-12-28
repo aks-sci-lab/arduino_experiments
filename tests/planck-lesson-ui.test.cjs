@@ -37,7 +37,8 @@ async function newPage(browser, app, opt, teacher) {
     return { page, errors };
 }
 
-const KEYS = ['pk-purpose', 'pk-photon', 'pk-v0', 'pk-rule'];
+// pk-level = 2 이론 ② 의 에너지 준위 문단 (2026-12-28 '🌈 원자의 전자는 아무 에너지나 가질까?' 장과 짝 — 물리학 [12물리03-04])
+const KEYS = ['pk-purpose', 'pk-photon', 'pk-level', 'pk-v0', 'pk-rule'];
 const hiddenMap = pg => pg.evaluate(keys => Object.fromEntries(keys.map(k => {
     const els = [...document.querySelectorAll('[data-lesson-answer="' + k + '"]')];
     return [k, els.length ? els.every(e => e.classList.contains('cs-ans-hide')) : null];
@@ -92,7 +93,7 @@ test('플랑크 수업: 발표 보기 설명 장 → 폰 응답 모음 → 풀�
         };
         const L = await newPage(browser, app);
         await join(L, 1, 1);
-        assert.deepEqual(Object.values(await hiddenMap(L.page)), [false, false, false, false], '설명 전에는 다 보임');
+        assert.deepEqual(Object.values(await hiddenMap(L.page)), KEYS.map(() => false), '설명 전에는 다 보임');
         const F = await newPage(browser, app, devices['iPhone 13']);
         await join(F, 2, 1);
 
