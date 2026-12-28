@@ -29,7 +29,11 @@
 
     // ---------- 저장 ----------
     // 사생활 보호 모드 등으로 저장할 수 없으면 알림을 띄운다 (실험은 계속 할 수 있음)
+    // 🎬 발표용(?present=1: 전자칠판의 교사 화면 · 그 옆 학생 화면 · 연수 화면 안 틀)은 단계를 그 화면이 정함 → 이 브라우저의 기록을 읽기만 함.
+    //   쓰면 같은 브라우저의 다른 창이 그 '하던 단계'까지 따라감 (2026-12-28: 옆 학생 화면이 6. 결과로 가며 전자칠판의 교사 화면도 6. 결과가 되던 것)
+    const PRESENT = !!(window.LabUI && window.LabUI.present);
     function save() {
+        if (PRESENT) return;
         try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); $('store-warn').hidden = true; }
         catch (e) { $('store-warn').hidden = false; }
     }
@@ -928,7 +932,7 @@
     }
     // 같은 브라우저의 다른 창(탭)에서 바꾼 내용을 따라간다. 그렇지 않으면 이 창이 저장할 때 다른 창의 기록을 덮어쓴다.
     window.addEventListener('storage', e => {
-        if (e.key !== STORE_KEY || reportId) return;
+        if (PRESENT || e.key !== STORE_KEY || reportId) return;
         load();
         applyControls();
         showTab(state.tab);
