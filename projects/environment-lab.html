@@ -355,7 +355,7 @@
         window.addEventListener('pageshow', () => { pageLeaving = false; });
         if (!window.isSecureContext || !navigator.bluetooth) {
             connectBleButton.disabled = true;
-            statusSpan.textContent = 'HTTPS에서 PC/Android Chrome 또는 Edge를 사용하기. Web Bluetooth가 필요함.';
+            statusSpan.textContent = '이 브라우저는 블루투스 연결을 지원하지 않음. PC 나 안드로이드의 크롬·엣지로 열기.';
         }
         setInterval(() => {
             if (bleDevice?.gatt.connected && lastSampleAt !== null && performance.now() - lastSampleAt > 15000) {

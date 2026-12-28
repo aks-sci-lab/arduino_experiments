@@ -28,6 +28,16 @@
 /* 첫 화면 */
 .ev-hero { text-align: center; padding: var(--sp-4) 0 var(--sp-2); }
 .ev-hero-ic { font-size: 4rem; line-height: 1; }
+/* 입장 화면: 알릴 말이 없으면 그 자리를 비워 두지 않음 — 선생님이 설명 중이면 위에 '👀 앞 화면 보기' 띠가 더 붙어 '시작하기'가 화면 밖으로 밀렸음 (2026-12-28 전수 조사 15) */
+.ev-screen[data-screen="enter"] .ev-msg:empty { min-height: 0; margin: 0; }
+/* 작은 폰(보이는 높이 660px 이하: 아이폰 SE · 갤럭시 S9)의 입장 화면: 로켓 그림 옆에 제목을 놓아 '시작하기'가 밀지 않고 보이게 */
+@media (max-height: 660px) and (max-width: 480px) {
+    .ev-screen[data-screen="enter"] .ev-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-2); align-items: center; padding: 0; text-align: left; }
+    .ev-screen[data-screen="enter"] .ev-hero-ic { grid-row: span 2; font-size: 2.4rem; }
+    .ev-screen[data-screen="enter"] .ev-hero h1 { margin: 0; font-size: 1.25rem; }
+    .ev-screen[data-screen="enter"] .ev-hero .ev-lead { margin: 0; font-size: .92rem; }
+    .ev-screen[data-screen="enter"] .ev-nav { margin-top: var(--sp-2); }
+}
 
 /* 큰 단추 */
 .ev-nav { display: flex; gap: var(--sp-2); margin: var(--sp-4) 0; flex-wrap: wrap; }
@@ -55,6 +65,7 @@
 .ev-choice.right { border-color: var(--c-success); background: var(--c-ok-bg); }
 .ev-choice.wrong { border-color: var(--c-danger); background: var(--c-err-bg); text-decoration: line-through; }
 .ev-choice:disabled { cursor: default; opacity: .85; }
+.ev-think1.late .ev-choice { border-style: dashed; background: var(--c-fill); color: var(--c-muted); font-weight: 400; }   /* 풀이가 열린 뒤 온 팀: 누르는 단추로 보이지 않게 */
 .ev-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0; }
 .ev-chip { min-height: var(--tap); border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-fill); padding: 0 var(--sp-3); font-size: .95rem; color: var(--c-text); }
 

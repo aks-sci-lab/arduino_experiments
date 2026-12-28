@@ -190,11 +190,11 @@ test('플랑크 가상 수업 뒤: 태블릿 첫 화면 넣는 줄 · V₀ 못 �
         await add('빨강', [[1.7, 5], [1.8, 60], [1.9, 400], [2.0, 900], [2.1, 1500]]);
         await add('초록', [[2.2, 5], [2.3, 60], [2.4, 400], [2.5, 900], [2.6, 1500]]);
         await add('파랑', [[2.5, 0.005], [2.6, 0.06], [2.7, 0.4], [2.8, 0.9]]);   // V 로 적음 (칸은 mV)
-        assert.match(await p.textContent('#thr-out'), /전류가 아주 작음 — V_R 단위/);
+        assert.match(await p.textContent('#thr-out'), /전류가 아주 작음 — 저항 전압 단위/);
         await add('노랑', [[1.8, 2], [1.85, 30], [1.9, 200]]);                  // 1 mA 넘는 점 0개
         await p.click('nav.steps button[data-step="result"]');
         const sum = await p.textContent('#sum-body');
-        assert.match(sum, /V_R 단위/); assert.match(sum, /1 mA 넘는 점이 0개 — 전압을 더 올려 재기/);
+        assert.match(sum, /저항 전압 단위/); assert.match(sum, /1 mA 넘는 점이 0개 — 전압을 더 올려 재기/);
         assert.match(await p.textContent('#verdict'), /V₀ 를 못 구한 LED\(노랑, 파랑\)는 빠지고 2개로/);
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
         await p.click('#btn-send2');

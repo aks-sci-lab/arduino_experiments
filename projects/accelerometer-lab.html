@@ -30,7 +30,8 @@
 
         .ble-button { padding: 10px 15px; border: none; border-radius: 5px; color: white; background-color: var(--c-primary); cursor: pointer; }
         button { padding: 8px 12px; border: 1px solid #ccc; border-radius: 5px; background-color: #f0f0f0; cursor: pointer; }
-        button:disabled { background-color: #e9ecef; color: var(--c-muted); cursor: not-allowed; }
+        /* 꺼진 단추: 단추마다 정한 바탕(초록 · 파랑 · 보라, css/style.css 의 #이름)이 남으면 회색 글자가 안 보이므로 이름까지 함께 적음 */
+        button:disabled, .ble-button:disabled, #recordButton:disabled, #downloadButton:disabled, #fitButton:disabled { background-color: #e9ecef; color: #495057; opacity: 1; cursor: not-allowed; }
         select { padding: 8px; border-radius: 5px; max-width: 100%; }
 
         /* 측정 품질 글은 숫자 카드 아래에 한 줄 전체로 */
@@ -153,41 +154,49 @@
             </details>
         </div>
 
-        <!-- 펌웨어·센서 준비 안내 (접기) -->
+        <!-- 센서 준비 안내 (접기): 학생이 하는 순서만 먼저. 보드에 프로그램을 넣는 일은 선생님용으로 한 번 더 접음 (2026-12-28 전수 조사 95) -->
         <details>
-            <summary>센서 준비 안내 (Thonny · BLE 검색 v2)</summary>
-            <p>Pico-Environment-Sensor의 IMU를 사용함. I2C0: SDA GP20, SCL GP21, 주소 0x68.
-                ICM-20948 또는 MPU-9250/9255를 칩 ID로 확인함. 측정값은 중력을 포함한 가속도(g), 최대 범위는 축별 ±16g임.
-                정지 상태에서 Total은 약 1g이며 축 방향은 보드에 따라 다름.</p>
-            <p><a href="https://micropython.org/download/RPI_PICO2_W/" target="_blank" rel="noopener">이 장치용 MicroPython</a>을 설치하고
-                Thonny에서 다음 네 파일을 Pico 루트에 저장한 뒤 main.py를 실행하기.
-                기존 main.py와 imu.py도 새 버전으로 교체해야 함. ±16g 설정은 최신 imu.py에 적용됨.</p>
-            <p><a href="../firmware/pico2w-environment/main.py?v=batch-200-v4" download="main.py">main.py</a> ·
-                <a href="../firmware/pico2w-environment/bme280.py" download>bme280.py</a> ·
-                <a href="../firmware/pico2w-environment/imu.py?firmware=impact-200-v3" download="imu.py">imu.py</a> ·
-                <a href="../firmware/pico2w-environment/extra_sensors.py" download>extra_sensors.py</a> ·
-                <a href="../firmware/pico2w-environment/README.md">상세 안내</a></p>
-            <p>PC/Android Chrome·Edge에서 PicoEnv-XXXX를 선택함. 환경 실험 연결을 먼저 해제하기.
-                Wi-Fi 설정은 필요 없음. 선택 속도는 목표 전송 속도이며 실제 간격은 BLE 환경에 따라 달라짐.
-                시간축은 Pico 측정 시각을 사용함. 조 공유로 보낼 때 회차가 아주 길면 고르게 솎아 보내므로, 원래 값은 CSV로 보관하기.</p>
-            <p>검색이 안 되면 최신 main.py를 다시 저장하고 <strong>Thonny → 보기 → 셸</strong>에서 F5로 실행하기.
-                5초마다 <code>[STATUS] ... BLE=ADVERTISING</code>이 나오면 검색 대기 상태임.
-                <code>[FATAL]</code>은 실행 오류, <code>[STOP]</code>은 정지 상태임.
-                검색 중에는 Thonny의 중지 버튼을 누르지 않기.
-                <a href="../firmware/pico2w-environment/README.md">USB 시리얼 모니터 안내</a></p>
-            <p>2g 부근에서 측정이 제한되면 최신 imu.py와 main.py를 <strong>Pico 내부에 덮어쓰고 재시작</strong>하기.
-                셸에 <code>driver=impact-200-v3</code>와 <code>+/-16g VERIFIED</code>가 표시되어야 함.
-                범위·필터 검증 실패 시 측정을 중단함.</p>
-            <p>200Hz는 목표 5ms 간격임. 최신 main.py와 imu.py를 장치에 저장하고 재시작하기.
-                200Hz에서는 필터 대역폭을 ICM-20948 약 111Hz, MPU-9250/9255 약 99Hz로 높임.
-                다른 속도에서는 기존 약 45~50Hz 필터를 유지함. 넓어진 대역폭은 잡음과 앨리어싱 위험도 높임.
-                수 ms 충격의 최대값·축별 ±16g 초과는 정확히 복원할 수 없음.
-                200Hz에서는 장치 RAM에 10개(약 50ms)를 모아 전송하며 BLE MTU가 작으면 분할 후 웹에서 재조립함.
-                중지 시 남은 샘플도 전송함. 센서 하드웨어 FIFO 방식은 아니므로 전송 중 지연은 여전히 발생할 수 있음.
-                아래 간격 경고와 CSV 측정 시각을 확인하기.</p>
-            <p>환경 페이지에서 보이던 장치가 여기서 보이지 않으면 환경 페이지의 <strong>연결 해제</strong>를 먼저 누르기.
-                Thonny에 <code>BLE=ADVERTISING</code>이 표시된 뒤 검색함.
-                이전 페이지가 남아 있으면 Ctrl+Shift+R로 강력 새로고침하기.</p>
+            <summary>센서 준비 안내 — 연결하는 순서</summary>
+            <ol>
+                <li>센서 보드의 전원을 켜기.</li>
+                <li>환경 실험 페이지에 연결해 둔 보드면 그 페이지에서 <strong>연결 해제</strong>를 먼저 누르기.</li>
+                <li>위 <strong>Bluetooth 연결</strong>을 누르고 목록에서 <strong>PicoEnv-</strong> 로 시작하는 이름 고르기.</li>
+                <li>'연결됨'이 보이면 <strong>측정 시작</strong> 누르기.</li>
+            </ol>
+            <p>값은 중력을 포함한 가속도(g)임. 가만히 두면 합성 가속도가 약 1 g 이고, 축마다 ±16 g 까지 잴 수 있음. 축 방향은 보드에 따라 다름.</p>
+            <p><strong>목록에 안 보이면</strong> 보드의 전원을 껐다 켜고 이 페이지를 새로 고친 뒤 다시 연결하기.</p>
+            <details>
+                <summary>🔧 보드에 프로그램을 넣을 때 (선생님용)</summary>
+                <p>보드를 USB 케이블로 PC 에 꽂고 <a href="board-setup.html#usb">🔌 USB 로 펌웨어 올리기</a>의 단추 하나로 넣음. 아래는 Thonny 로 직접 넣거나 문제를 찾을 때만 보기.</p>
+                <p>Pico-Environment-Sensor의 IMU를 사용함. I2C0: SDA GP20, SCL GP21, 주소 0x68.
+                    ICM-20948 또는 MPU-9250/9255를 칩 ID로 확인함.</p>
+                <p><a href="https://micropython.org/download/RPI_PICO2_W/" target="_blank" rel="noopener">이 장치용 MicroPython</a>을 설치하고
+                    Thonny에서 다음 네 파일을 Pico 루트에 저장한 뒤 main.py를 실행하기.
+                    기존 main.py와 imu.py도 새 버전으로 교체해야 함. ±16g 설정은 최신 imu.py에 적용됨.</p>
+                <p><a href="../firmware/pico2w-environment/main.py?v=batch-200-v4" download="main.py">main.py</a> ·
+                    <a href="../firmware/pico2w-environment/bme280.py" download>bme280.py</a> ·
+                    <a href="../firmware/pico2w-environment/imu.py?firmware=impact-200-v3" download="imu.py">imu.py</a> ·
+                    <a href="../firmware/pico2w-environment/extra_sensors.py" download>extra_sensors.py</a> ·
+                    <a href="../firmware/pico2w-environment/README.md">상세 안내</a></p>
+                <p>Wi-Fi 설정은 필요 없음. 선택 속도는 목표 전송 속도이며 실제 간격은 BLE 환경에 따라 달라짐.
+                    시간축은 Pico 측정 시각을 사용함. 조 공유로 보낼 때 회차가 아주 길면 고르게 솎아 보내므로, 원래 값은 CSV로 보관하기.</p>
+                <p>검색이 안 되면 최신 main.py를 다시 저장하고 <strong>Thonny → 보기 → 셸</strong>에서 F5로 실행하기.
+                    5초마다 <code>[STATUS] ... BLE=ADVERTISING</code>이 나오면 검색 대기 상태임.
+                    <code>[FATAL]</code>은 실행 오류, <code>[STOP]</code>은 정지 상태임.
+                    검색 중에는 Thonny의 중지 버튼을 누르지 않기.
+                    이전 페이지가 남아 있으면 Ctrl+Shift+R로 강력 새로고침하기.
+                    <a href="../firmware/pico2w-environment/README.md">USB 시리얼 모니터 안내</a></p>
+                <p>2g 부근에서 측정이 제한되면 최신 imu.py와 main.py를 <strong>Pico 내부에 덮어쓰고 재시작</strong>하기.
+                    셸에 <code>driver=impact-200-v3</code>와 <code>+/-16g VERIFIED</code>가 표시되어야 함.
+                    범위·필터 검증 실패 시 측정을 중단함.</p>
+                <p>200Hz는 목표 5ms 간격임. 최신 main.py와 imu.py를 장치에 저장하고 재시작하기.
+                    200Hz에서는 필터 대역폭을 ICM-20948 약 111Hz, MPU-9250/9255 약 99Hz로 높임.
+                    다른 속도에서는 기존 약 45~50Hz 필터를 유지함. 넓어진 대역폭은 잡음과 앨리어싱 위험도 높임.
+                    수 ms 충격의 최대값·축별 ±16g 초과는 정확히 복원할 수 없음.
+                    200Hz에서는 장치 RAM에 10개(약 50ms)를 모아 전송하며 BLE MTU가 작으면 분할 후 웹에서 재조립함.
+                    중지 시 남은 샘플도 전송함. 센서 하드웨어 FIFO 방식은 아니므로 전송 중 지연은 여전히 발생할 수 있음.
+                    측정 품질의 간격 경고와 CSV 측정 시각을 확인하기.</p>
+            </details>
         </details>
     </main>
 
@@ -309,7 +318,7 @@
         window.addEventListener('pageshow', () => { pageLeaving = false; });
         if (!window.isSecureContext || !navigator.bluetooth) {
             connectBleButton.disabled = true;
-            statusSpan.textContent = 'HTTPS에서 PC/Android Chrome 또는 Edge를 사용하기. Web Bluetooth가 필요함.';
+            statusSpan.textContent = '이 브라우저는 블루투스 연결을 지원하지 않음. PC 나 안드로이드의 크롬·엣지로 열기.';
         }
         setInterval(() => {
             if (isRecording && lastSampleAt !== null && performance.now() - lastSampleAt > 15000) {
@@ -345,7 +354,7 @@
                 onDisconnected();
                 if (previousDevice.gatt.connected) previousDevice.gatt.disconnect();
             }
-            statusSpan.textContent = 'PicoEnv 장치 선택 — 환경 페이지 연결을 먼저 해제하기 (BLE 검색 v2)';
+            statusSpan.textContent = 'PicoEnv- 로 시작하는 이름 고르기 — 안 보이면 환경 실험의 연결을 먼저 해제하기';
             try {
                 const device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'PicoEnv-' }], optionalServices: [UART_SERVICE_UUID] });
                 if (pageLeaving) throw new Error('페이지 이동으로 연결을 취소함.');
@@ -380,7 +389,7 @@
                 if (bleDevice?.gatt.connected) bleDevice.gatt.disconnect();
                 onDisconnected();
                 console.error('BLE 연결 실패:', error);
-                statusSpan.textContent = 'BLE 연결 실패: ' + error.message;
+                statusSpan.textContent = '블루투스 연결 실패: ' + error.message;
             } finally {
                 connectBleButton.disabled = false;
             }
@@ -502,7 +511,7 @@
                 lastSampleAt = null;
 
                 // 버튼 상태 변경
-                recordButton.textContent = '측정 시작'; recordButton.style.backgroundColor = 'var(--c-success)'; // 녹색
+                recordButton.textContent = '측정 시작'; recordButton.style.backgroundColor = '';   // 원래 초록(css/style.css)으로. 색을 직접 적으면 꺼졌을 때도 초록이 남음
                 samplingRateSelect.disabled = false; // 속도 변경 가능
 
                 statusSpan.textContent = `측정 완료 (총 ${recordedData.length}개 데이터)`;

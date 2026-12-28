@@ -570,8 +570,8 @@
             </div>
             <div class="row" id="row-rmeas"><label>고정 저항 실제 값 R <input type="number" id="r-meas" min="1" step="1" inputmode="numeric"> Ω</label><span class="note">(4. 실험 과정 ②에서 잰 값)</span></div>
             <div class="row entry" id="row-manual">
-                <label>① V<sub>LED</sub> <input type="number" id="in-v" step="0.01" min="0" inputmode="decimal"> V</label>
-                <label id="lbl-vr">② V<sub>R</sub> <input type="number" id="in-vr" step="0.001" min="0" inputmode="decimal">
+                <label><span>① V<sub>LED</sub></span> <input type="number" id="in-v" step="0.01" min="0" inputmode="decimal"> V</label>
+                <label id="lbl-vr"><span>② V<sub>R</sub></span> <input type="number" id="in-vr" step="0.001" min="0" inputmode="decimal">
                     <select id="sel-vr-unit"><option value="V">V</option><option value="mV">mV</option></select></label>
                 <label id="lbl-i" hidden>전류 I <input type="number" id="in-i" step="0.001" min="0" inputmode="decimal"> mA</label>
                 <button id="btn-add-iv" class="good">✅ 기록</button>
@@ -603,7 +603,7 @@
 
         <div id="box-glow" hidden>
             <div class="row entry">
-                <label>빛이 보인 V<sub>LED</sub> <input type="number" id="in-gv" step="0.01" min="0" inputmode="decimal"> V</label>
+                <label><span>빛이 보인 V<sub>LED</sub></span> <input type="number" id="in-gv" step="0.01" min="0" inputmode="decimal"> V</label>
                 <button id="btn-add-glow" class="good">✅ 기록</button>
             </div>
         </div>

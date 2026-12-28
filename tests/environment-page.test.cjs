@@ -218,7 +218,7 @@ test('unsupported browser and failed GATT write are surfaced', async () => {
     for (const options of [{ bluetooth: false }, { secure: false }]) {
         const app = page(options);
         assert.equal(app.element('connectBleButton').disabled, true);
-        assert.match(app.element('status').textContent, /Web Bluetooth/);
+        assert.match(app.element('status').textContent, /블루투스 연결을 지원하지 않음/);
     }
     const app = page({ failWrite: true });
     await app.click('connectBleButton');
