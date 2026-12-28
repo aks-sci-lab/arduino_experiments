@@ -99,7 +99,7 @@
 .ls-step-n { font-size: 0.95em; font-weight: 800; color: var(--c-primary); line-height: 1; }
 .ls-step-ic { display: flex; justify-content: center; width: 100%; }
 .ls-step-ic svg { width: 100%; height: auto; max-height: calc(36vh * var(--ls-scale)); }
-.ls-step-t { font-size: 1.05em; line-height: 1.2; color: var(--c-text); }
+.ls-step-t { font-size: calc(1.05em * var(--ls-card-k, 1)); line-height: 1.2; color: var(--c-text); }
 .ls-arr { align-self: center; flex: 0 0 auto; font-size: 1.4em; color: var(--c-primary); }
 .ls-aside { margin: 0.2em 0 0; font-size: 0.72em; color: var(--c-muted); }
 /* 채워 갈 결과 표 (안 B) */
