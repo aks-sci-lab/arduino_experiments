@@ -268,6 +268,11 @@
             });
             return out;
         }
+        // 초시계 · 직접 넣기 · 센서 블록이 한 단계에 함께 있으면 같은 조건을 블록마다 다시 묻게 됨 → 한 곳에서 고르면 나머지도 같은 값으로
+        rootEl.addEventListener('change', function (e) {
+            var k = e.target && e.target.getAttribute && e.target.getAttribute('data-cond'); if (!k) return;
+            Array.prototype.forEach.call(rootEl.querySelectorAll('[data-cond]'), function (x) { if (x !== e.target && x.getAttribute('data-cond') === k) x.value = e.target.value; });
+        });
         function condTitle(conds, values) {
             var parts = (conds || []).map(function (c) {
                 var v = values[c.key];
@@ -382,7 +387,10 @@
                     } else {
                         var cv = readConds(wrap, conds);
                         var run = addRun({ title: condTitle(conds, cv), conditions: cv, values: Object.assign({}, sw.marks) });
-                        var summaryTxt = Object.keys(run.values).map(function (k) { return k + '=' + run.values[k]; }).join(', ');
+                        var summaryTxt = Object.keys(run.values).map(function (k) {
+                            var m = stages.concat(spec.fields || []).filter(function (f) { return f.key === k; })[0] || {};
+                            return (m.label || k) + ' ' + run.values[k] + (m.unit ? ' ' + m.unit : stages.some(function (f) { return f.key === k; }) ? ' s' : '');
+                        }).join(', ');
                         msgEl.textContent = '✅ 저장함 (' + summaryTxt + ')';
                         resetSw();
                     }
@@ -725,7 +733,7 @@
                     bodyEl.innerHTML = '<div class="ls-verdict ' + cls + '">' + esc(res.verdict.text) + '</div>' +
                         '<div class="ls-tbl-wrap"><table class="ls-tbl"><thead><tr><th>조건</th><th>반복 수</th><th>평균 (' + esc(valMeta.unit || '') + ')</th><th>오차 범위 (±)</th><th>표준편차</th></tr></thead><tbody>' +
                         res.groups.map(function (g) {
-                            return '<tr><td>' + esc(g.key) + '</td><td>' + g.n + '회</td><td>' + g.mean.toFixed(3) + '</td><td>±' + g.halfRange.toFixed(3) + '</td><td>' + g.sd.toFixed(3) + '</td></tr>';
+                            return '<tr><td>' + esc(condKey ? condTitle((spec.conditions || []).filter(function (c) { return c.key === condKey; }), g.conds) : '전체') + '</td><td>' + g.n + '회</td><td>' + g.mean.toFixed(3) + '</td><td>±' + g.halfRange.toFixed(3) + '</td><td>' + g.sd.toFixed(3) + '</td></tr>';
                         }).join('') + '</tbody></table></div>';
                     classLab.setSummary({ '조건 수': res.groups.length, '반복 판정': res.verdict.status });
                 }));

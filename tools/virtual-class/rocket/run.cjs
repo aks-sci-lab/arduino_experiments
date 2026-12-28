@@ -147,7 +147,7 @@ const VC = require('../rocket5/lib.cjs'), R = require('../rocket5/team.cjs'), P 
         await S.shot(A, '결과카드');
         T.once('dialog', d => { res.doneDialog = d.message().slice(0, 200); });
         await T.click('#btnPExit'); await T.waitForTimeout(1500); await S.shot(T, '진행상황'); res.pop = (await T.textContent('#rpCare').catch(() => '')).replace(/\s+/g, ' ').slice(0, 500);
-        await T.click('#btnRunPopDone'); await T.waitForTimeout(3000);
+        await T.click('#btnRunPopDone'); await T.click('.kit-popup .kit-btn.primary, .kit-popup .kit-btn.danger'); await T.waitForTimeout(3000);
         await A.waitForTimeout(6000); res.A_done = await S.scr(A, 300); res.C_done = await S.scr(C, 300); res.D_done = await S.scr(D, 300);
         await S.shot(A, '수업끝-A'); await S.shot(D, '수업끝-D'); await S.shot(T, '수업끝-전자칠판');
         res.over = await S.overflow(T);

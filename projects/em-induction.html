@@ -99,6 +99,7 @@
 <!-- 뼈대(머리 한 줄 · 단계 탭 · 이전/다음 단추 줄 · 두 칸 · 수업 띠)는 실험 틀 js/kit/frame.js 가 그린다. 여기에는 단계마다 블록만 적는다 (docs/kit.md) -->
 <main data-lab="eminduction">
     <h1>⚡ 전자기 유도 측정기</h1>
+    <span data-cs-sent data-slot="status" role="status" aria-live="polite" hidden></span>
 
     <!-- ================= 1. 목적 ================= -->
     <section data-step="purpose" data-split="even" hidden>
@@ -855,7 +856,7 @@
         persistTrials(); renderTrials();
         if (share) share.stepChanged();
         $('recInfo').textContent = `'${name || `측정 ${trials.length}`}' 저장함 · 6. 결과의 비교 표에 추가됨` +
-            (share && share.group() ? ' · 📤 선생님께 보내기를 누르면 조원과 나눔' : '') +
+            (share && share.classCode() ? ' · 선생님 · 조원에게도 저절로 보냄' : share && share.group() ? ' · 📤 선생님께 보내기를 누르면 조원과 나눔' : '') +
             (/^측정 \d+$/.test(String(name || '').trim()) || !name ? ' · 💡 이름에 바꾼 값(예: 15cm-1)을 적으면 결과 표에서 견주기 쉬움' : '');
     }
 
@@ -885,6 +886,7 @@
         if (!window.ClassShare || !window.PendulumCloud || !window.ClassCloud) return null;
         return {
             shareMount: '#share-mount',
+            autoSend: { what: () => '측정 ' + trials.length + '개' },   // 수업: 저장하거나 지우면 저절로 선생님께
             csvHint: '5. 데이터 → ⬇ CSV 저장',
             sendButtons: ['#btnSend2'],
             getItems: () => ES.itemsFrom(trials),

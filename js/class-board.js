@@ -172,7 +172,7 @@
         if (!H) return;
         sheet('📺 전자칠판에 수업 열기', function (body) {
             if (!H.signedIn()) {
-                body.appendChild(el('p', '', '전자칠판 연결 번호 ' + (code || '') + ' 을(를) 받음. 먼저 이 폰에서 구글 로그인하면 수업을 골라 전자칠판에 열 수 있음.'));
+                body.appendChild(el('p', '', '전자칠판 연결 번호를 받음' + (code ? ': ' + code : '') + '. 먼저 이 폰에서 구글 로그인하면 수업을 골라 전자칠판에 열 수 있음.'));
                 var lg = el('button', 'good cb-wide', '🔐 구글 계정으로 로그인'); lg.type = 'button'; lg.setAttribute('data-focus', '');
                 lg.addEventListener('click', function () { closeSheet(null); H.login(); });
                 body.appendChild(lg);

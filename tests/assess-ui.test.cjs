@@ -1,6 +1,7 @@
 // 📝 평가 계획서 화면 (projects/assess.html): 로그인 → 실험·방법 고르기 → 기본 정보 → 채점 기준표(끌어 순서·창에서 고치기·더하기·빼기)
 // → 💾 저장(내 계정, 다른 교사는 못 읽음) → 다시 열면 그대로 → 가설연역은 따로 → ↩ 되돌리기, 375px 가로 스크롤 없음·단추 44px
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -74,7 +75,7 @@ test('평가 계획서 만들기·저장·되돌리기', { skip: !chromium && 'p
         await T.fill('#dName', '실험 태도'); await T.click('#dOk');
         assert.equal((await keys(T)).at(-1), '실험 태도');
         assert.equal(await T.textContent('#totalPts'), '23');
-        await T.click('#itemList [data-open="1"]'); await T.click('#dDel');
+        await T.click('#itemList [data-open="1"]'); await T.click('#dDel'); await yes(T, /뺄까/);
         assert.equal((await keys(T)).length, 5);
         assert.equal(await T.textContent('#totalPts'), '19');
 
@@ -114,10 +115,20 @@ test('평가 계획서 만들기·저장·되돌리기', { skip: !chromium && 'p
         await T.click('#flowSeg [data-flow="report"]');
         await T.click('.pick-card[data-exp="planck"]');
         await T.waitForFunction(() => document.getElementById('fGrade').value === '2학년');
-        await T.click('#btnReset');
+        await T.click('#btnReset'); await yes(T, /기본 틀로 되돌릴까/);
         await T.waitForFunction(() => /기본 틀로 되돌림/.test(document.getElementById('saveMsg').textContent));
         assert.equal(await T.inputValue('#fGrade'), '');
         assert.equal((await app.handle({ action: 'assessPlanGet', id: 'planck' }, { uid: 'teacher-1', google: true })).plan, null);
+
+        // 저장하지 않고 나가기: 묻는 팝업, 그만두면 그대로 · 버리면 고르기 화면, 주소의 #plan 도 사라짐 (팝업이 더해 둔 방문 기록과 엇갈리지 않게)
+        await T.fill('#fGrade', '3학년');
+        await T.click('#btnBack'); await T.locator('.kit-popup .kit-btn', { hasText: '그만두기' }).click();
+        assert.equal(await T.inputValue('#fGrade'), '3학년'); assert.equal(await T.isVisible('#viewEdit'), true);
+        await T.click('#btnBack'); await yes(T, /버리고 나갈까/);
+        await T.waitForSelector('#viewPick:not([hidden])'); await T.waitForTimeout(200);
+        assert.doesNotMatch(T.url(), /#plan/);
+        await T.click('.pick-card[data-exp="planck"]');
+        await T.waitForFunction(() => document.querySelectorAll('#itemList .as-item').length > 0);
 
         // 비타민 로켓: 학생 결론 화면의 평가 기준(가설 설정 20 %·변인 통제 25 % …)과 같은 요소
         await T.click('#btnBack');

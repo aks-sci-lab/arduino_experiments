@@ -1,6 +1,7 @@
 // 📖 수업 자료 편집 ② 그림 바꾸기 화면: 큰 사진 올리기 → 기기에서 긴 변 1280px·300KB 아래로 줄임 → 미리보기 → 💾 저장 → 🎬 발표 보기에 그 그림
 // SVG 파일은 받지 않음, 그림 빼기·원래 그림, 기본 자료로 되돌리면 그림 문서도 지움
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -77,7 +78,7 @@ test('그림 바꾸기 → 줄여 저장 → 발표 보기 → 되돌리기', { 
         await T.reload();
         await T.waitForFunction(() => document.querySelector('#slideForm .le-thumb img'), null, { timeout: 15000 });
         assert.equal(await T.isVisible('#slideForm button[data-imgop="undo"]'), true);
-        await T.click('#btnReset');
+        await T.click('#btnReset'); await yes(T, /기본 자료로 되돌릴까/);
         await T.waitForFunction(() => /기본 자료로 되돌림/.test(document.getElementById('saveMsg').textContent));
         assert.equal(imgsOf().length, 0, '되돌리면 그림 문서도 지움');
         await P.reload();

@@ -2,6 +2,7 @@
 // 교사 로그인 → 수업 → ③ 키·'🎓 AI 디펜스 받기' → 학생 보고서 최종 제출 → 🎓 디펜스 시작 → 질문 5개(교사 화면이 만듦, 앞 답이 다음 요청에 들어감)
 // → 붙여넣기 막힘·기록, 🎤 말로 답하기(가짜 음성 인식), 써서 답 → 마침 → 교사 조별 보기에 기록·채점에 '🎓 AI 디펜스' 요소 인용 ✔ → 375px·44px
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -85,14 +86,14 @@ test('AI 디펜스: 학생 한 명씩 질문 5개 → 말하기·쓰기·붙여�
         await S.click('.rai-tabs button[data-tab="submit"]');
         assert.equal(await S.isHidden('#rai-def'), true, '제출 전에는 디펜스 없음');
         await S.waitForFunction(() => /선생님께 저장됨/.test(document.getElementById('rai-save').textContent), null, { timeout: 15000 });
-        await S.click('#rai-submit');
+        await S.click('#rai-submit'); await yes(S, /최종 제출/);
         await S.waitForFunction(() => /최종 제출함/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
         await S.waitForSelector('#rai-def [data-def="start"]', { timeout: 20000 });
         assert.match(await S.textContent('#rai-def'), /한 사람씩/);
         if (shots) await S.screenshot({ path: path.join(shots, 'defense-card-phone.png') });
 
         // ---- 디펜스: 시작 → 질문 5개 ----
-        await S.click('#rai-def [data-def="start"]');
+        await S.click('#rai-def [data-def="start"]'); await yes(S, /디펜스를 시작할까/);
         await S.waitForSelector('dialog.rai-def-dlg[open]');
         const nextQ = async n => S.waitForFunction(k => { const q = document.querySelector('.rai-def-qt'); return q && q.textContent.startsWith('질문 ' + k + ':') && !document.getElementById('raiDefAns').hidden; }, n, { timeout: 30000 });
         await nextQ(1);
@@ -150,7 +151,7 @@ test('AI 디펜스: 학생 한 명씩 질문 5개 → 말하기·쓰기·붙여�
         // 디펜스 다시 하기 (교사가 지움) → 학생은 다시 시작할 수 있음
         await T.click('#grClose');
         await T.click('.ct-ai-def summary');
-        await T.click('[data-def-reset]');
+        await T.click('[data-def-reset]'); await yes(T, /처음부터 다시/);
         await T.waitForFunction(() => !document.querySelector('.ct-ai-def'));
         assert.equal([...app.db.docs.keys()].filter(k => k.includes('/defense/')).length, 0);
         assert.deepEqual(errors, []);

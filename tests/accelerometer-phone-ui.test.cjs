@@ -3,6 +3,7 @@
 // CDN(Chart.js)은 시험 환경에서 막혀 있어 대역을 쓴다. 폰 센서는 devicemotion 이벤트를 직접 만들어 넣고, 자유낙하는 영상 대신 프레임 그림을 넣어 손가락 누르기를 시험한다.
 // Playwright 가 없는 컴퓨터에서는 건너뛴다.
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const H = require('./accelerometer-ui-helpers.cjs');
 const { loadLabStore, chromium, devices, servers, open, overflow, smallButtons, phoneLink } = H;
@@ -54,8 +55,7 @@ test('📱 스마트폰 가속도: 폰에서 3회 → 1·3회만 보내기 → �
         assert.equal(await overflow(L), 0);
         assert.equal((await app.get({ action: 'list', exp: 'phoneaccel', group: GROUP })).items.length, 2);
         // 폰에서 회차를 지우면 노트북에서도 빠짐
-        P.once('dialog', d => d.accept());
-        await P.click('[data-del]');
+        await P.click('[data-del]'); await yes(P, /지울까/);
         await L.waitForFunction(() => document.querySelectorAll('#in-list li').length === 1, null, { timeout: 15000 });
         assert.deepEqual(errors, []);
     } finally { await browser.close(); S.api.close(); S.site.close(); }

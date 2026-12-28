@@ -8,6 +8,8 @@ const AccelerometerProtocol = require('../js/accelerometer-protocol.js');
 const PicoBLE = require('../js/pico-ble.js');
 const AccelShare = require('../js/accelerometer-share.js');
 
+const tick = () => new Promise(r => setImmediate(r));   // 이름을 묻는 팝업의 답을 기다림
+
 function page({ failCommand, bluetooth = true, stopTail = [] } = {}) {
     const elements = new Map(), commands = [], errors = [], shareOpts = {};
     let chart, watchdog, clock = 0, batchSequence = 0;
@@ -79,7 +81,7 @@ function page({ failCommand, bluetooth = true, stopTail = [] } = {}) {
         setTimeout: (fn, ms) => ms >= 5000 ? setTimeout(fn, ms) : fn(),
         clearTimeout,
         setInterval: fn => { watchdog = fn; },
-        alert: message => errors.push(message), prompt: () => 'IMU trial', confirm: () => true,
+        LabKit: { notice: message => errors.push(message), ask: async () => 'IMU trial', confirm: async () => true },
         localStorage: {
             getItem: key => storage.get(key) || null,
             setItem: (key, value) => storage.set(key, value),
@@ -148,7 +150,7 @@ test('Pico connect/start/binary samples/stop, local saving and 조 공유 보낼
     await app.click('recordButton');
     assert.deepEqual(app.commands.slice(-2), ['START:IMU', 'STOP']);
     assert.equal(app.element('saveTrialButton').disabled, false);
-    app.click('saveTrialButton');
+    app.click('saveTrialButton'); await tick();
     assert.equal(Object.values(JSON.parse(app.storage.get('accelerometer_trials')))[0].data.length, 3);
     assert.equal(Object.values(JSON.parse(app.storage.get('accelerometer_trials')))[0].data[0][1], 8);
     // 조 공유: 저장한 회차 = 한 줄 (현재 측정이 그 회차와 같으면 따로 보내지 않음), 구글 로그인 없음
@@ -196,7 +198,7 @@ test('200Hz commands, sample cadence diagnostics and clipping warning retain raw
     assert.match(app.element('acquisitionQuality').textContent, /최대값을 신뢰할 수 없음/);
     await app.click('recordButton');
     assert.equal(app.commands.at(-1), 'STOP:IMU_BATCH');
-    app.click('saveTrialButton');
+    app.click('saveTrialButton'); await tick();
     const trial = Object.values(JSON.parse(app.storage.get('accelerometer_trials')))[0];
     assert.equal(trial.data.length, 4);
     assert.ok(trial.data[2][1] > 15.99);
@@ -213,7 +215,7 @@ test('200Hz stop drains partial final batch before completing recording', async 
     await app.click('recordButton');
     app.emit(100);
     await app.click('recordButton');
-    app.click('saveTrialButton');
+    app.click('saveTrialButton'); await tick();
     const trial = Object.values(JSON.parse(app.storage.get('accelerometer_trials')))[0];
     assert.equal(trial.data.length, 4);
     assert.equal(trial.data[3][0], 0.015);
@@ -269,7 +271,7 @@ test('new connection stops current recording and preserves its samples', async (
     await app.click('connectBleButton');
     assert.equal(app.element('recordButton').textContent, '측정 시작');
     assert.equal(app.element('saveTrialButton').disabled, false);
-    app.click('saveTrialButton');
+    app.click('saveTrialButton'); await tick();
     const trial = Object.values(JSON.parse(app.storage.get('accelerometer_trials')))[0];
     assert.equal(trial.data[0][1], 8);
     assert.equal(app.device.gatt.connected, true);

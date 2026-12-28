@@ -245,7 +245,7 @@
             for (const file of files) await link.exec(`_m(${JSON.stringify(file.name + TEMP)},${JSON.stringify(file.name)})`);
             const after = (line(await link.exec('_ls()'), 'L') || '').split('/');
             const missing = FILES.filter(name => !after.includes(name));
-            if (missing.length) throw new FlashError(stage, `보드에 ${missing.join(', ')} 이(가) 없음. 다시 하기를 누르기.`);
+            if (missing.length) throw new FlashError(stage, `보드에 없는 파일이 있음: ${missing.join(', ')}. 다시 하기를 누르기.`);
             const boardKept = !hadBoard || after.includes(KEEP);
 
             stage = 'reboot';
@@ -323,7 +323,7 @@
         const files = [];
         for (const name of FILES) {
             const response = await fetcher(base + name, { cache: 'no-store' });
-            if (!response.ok) throw new FlashError('files', `사이트에서 ${name} 을(를) 받지 못함 (HTTP ${response.status}). 인터넷 연결을 확인하기.`);
+            if (!response.ok) throw new FlashError('files', `사이트에서 파일을 받지 못함: ${name} (HTTP ${response.status}). 인터넷 연결을 확인하기.`);
             files.push({ name, bytes: new Uint8Array(await response.arrayBuffer()) });
         }
         return files;

@@ -77,6 +77,8 @@
             g.runs.push(r);
         });
         gs.forEach(function (g) {
+            var one = valLabel('temp', g.cond.temp), t = tempLabel(g.runs, one);
+            if (t !== one) g.label = KEYS.map(function (k) { return k === 'temp' ? t : valLabel(k, g.cond[k]); }).join(' · ');
             g.wait = stat(g.runs.map(function (r) { return metricOf(r, 'wait'); }));
             g.h = stat(g.runs.map(function (r) { return metricOf(r, 'h'); }));
         });
@@ -115,6 +117,11 @@
     }
     // 변인 값의 차례 (숫자는 그대로, 조각 크기는 통째로 → 반 → 4조각)
     function levelRank(key, v) { return VARS[key].kind === 'cat' ? PIECE_ORDER.indexOf(v) : num(v); }
+    // ±3 °C 안이라 한 조건으로 묶은 회차의 온도가 서로 다르면 그 범위를 적음 ('19~21 °C') — 한 값만 보이면 다르게 잰 줄 모름
+    function tempLabel(runs, same) {
+        var ts = runs.map(function (r) { return cleanCond(r.cond).temp; }).filter(isFinite), lo = Math.min.apply(null, ts), hi = Math.max.apply(null, ts);
+        return ts.length && lo !== hi ? fmt(lo, 1) + '~' + fmt(hi, 1) + ' ' + VARS.temp.unit : same;
+    }
     // 변인 통제 점검: 바꿀 것(change) 말고 다른 것이 바뀐 회차를 찾는다. 기준 = refCond
     //  → { change, ref, mixed: [{ run, keys, names }], levels: [{ value, label, runs(통제된 것만) }], others }
     function control(runs, change) {
@@ -135,6 +142,7 @@
             if (!lv) { lv = { value: v, label: valLabel(change, v), runs: [], first: out.levels.length }; out.levels.push(lv); }
             lv.runs.push(r);
         });
+        if (change === 'temp') out.levels.forEach(function (l) { l.label = tempLabel(l.runs, l.label); });
         // 표 · 그래프는 작은 값부터 (먼저 잰 순서는 first 에 — 판정의 ① 고르기에 씀)
         if (change) out.levels.sort(function (a, b) { return levelRank(change, a.value) - levelRank(change, b.value); });
         out.others = Object.keys(others).map(function (k) { return VARS[k].name; });

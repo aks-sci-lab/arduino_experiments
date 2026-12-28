@@ -4,6 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
+const { yes } = require('./kit-yes.cjs');
 const { loadLabStore } = require('./fake-lab-store.cjs');
 const CC = require('../js/class-cloud.js');
 let chromium = null, devices = null; try { ({ chromium, devices } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
@@ -89,7 +90,7 @@ test('바꾸기 · 앞을 보는 장 · 끝난 수업 · 없는 수업 · 필름
         await choosing(p, false);
         await app.post({ action: 'classLesson', space: cls.space, classCode: cls.classCode, lesson: { on: false, stage: 'purpose', i: 0, key: 'x', mode: 'look' } });
         await p.waitForFunction(() => !document.documentElement.classList.contains('cs-blank'), null, { timeout: 15000 });
-        await p.click('#cs-cchange'); await choosing(p, true);
+        await p.click('#cs-cchange'); await yes(p, /다시 고를까/); await choosing(p, true);
         assert.deepEqual(await only(p), ['bar'], '바꾸기를 누르면 다시 고르는 화면만');
         await app.post({ action: 'classDone', space: cls.space, classCode: cls.classCode, done: true });
         await choosing(p, false);

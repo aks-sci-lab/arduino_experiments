@@ -3,6 +3,7 @@
 //  ④ 오른쪽 단계 조작 ⑤ 작은 탭(🏆 결과판·📤 제출·🔧 선생님용) 바꾸기 ⑥ 팝업은 스크롤 없이 한 화면 (1920×1080·4K 100·150·200 %·1280×720)
 //  팀 수업(로켓)·조 수업(양자점) 둘 다, 팝업을 닫으면 진행 화면은 예전 그대로
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
@@ -129,7 +130,7 @@ test('진행 상황 팝업: 요약 → 챙길 팀 → 팀별 칸 · 오른쪽 �
         // 팝업에는 '진행 화면으로 가기' 단추가 없고, 수업 마치기·설정·수업 목록을 바로 조작
         await T.setViewportSize({ width: 1920, height: 1080 });
         assert.equal(await T.locator('#btnRunPopGo').count(), 0, '진행 화면으로 가기 단추 없음');
-        await T.click('#btnRunPopDone');
+        await T.click('#btnRunPopDone'); await yes(T, /마친 수업/);
         await T.waitForFunction(() => /마친 수업으로 표시/.test(document.getElementById('runPopMsg').textContent));
         assert.match(await T.textContent('#btnRunPopDone'), /다시 진행 중/);
         await T.click('#btnRunPopDone');

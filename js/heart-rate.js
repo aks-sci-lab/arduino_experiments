@@ -471,10 +471,10 @@
         r.palp = Number.isFinite(v) && v > 0 && v <= 80 ? v : null;
         save(); renderRuns(); renderDetail(); devSend(r);
     });
-    $('runs').addEventListener('click', e => {
+    $('runs').addEventListener('click', async e => {
         const b = e.target.closest('button');
         if (!b) return;
-        if (b.dataset.del) { if (!confirm('이 회차를 지울까?')) return; deleteRun(b.dataset.del); }
+        if (b.dataset.del) { if (!await LabKit.confirm('이 회차를 지울까?', { ok: '지우기', danger: true })) return; deleteRun(b.dataset.del); }
         else if (b.dataset.csv) downloadRunCsv(b.dataset.csv);
         else if (b.dataset.view) { state.pick = b.dataset.view; save(); renderPick(); $('detail-box').open = true; renderDetail(); $('detail-box').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });

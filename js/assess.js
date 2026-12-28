@@ -37,8 +37,11 @@
     });
 
     // ---------- 1) 실험 고르기 ----------
-    function showPick() {
-        if (st.dirty && !confirm('저장하지 않은 내용이 있음. 버리고 나갈까?')) return;
+    async function showPick() {
+        if (st.dirty) {
+            if (!await LabKit.confirm('저장하지 않은 내용이 있음. 버리고 나갈까?', { ok: '버리고 나가기', danger: true })) return;
+            await LabKit.settled();   // 바로 아래에서 주소를 바꿈
+        }
         setDirty(false); st.exp = '';
         if (location.hash) history.replaceState(null, '', location.pathname + location.search);
         $('viewEdit').hidden = true; $('viewPick').hidden = false;
@@ -179,7 +182,7 @@
         if (!st.plan) return;
         var at = st.plan.items.map(function (x) { return x.kind; }).indexOf('defense');
         if (at >= 0) { openItem(at); return; }
-        if (st.plan.items.length >= AP.LIMITS.items) { alert('평가 요소는 ' + AP.LIMITS.items + '개까지임.'); return; }
+        if (st.plan.items.length >= AP.LIMITS.items) { LabKit.notice('평가 요소는 ' + AP.LIMITS.items + '개까지임', { kind: 'warn' }); return; }
         var it = AP.defenseItem(); if (st.plan.items.some(function (x) { return x.key === it.key; })) it.key = 'defense2';
         st.plan.items.push(it); setDirty(true); drawItems(); openItem(st.plan.items.length - 1);
     });
@@ -208,8 +211,8 @@
         drawLevels(lv);
     });
     $('dCancel').addEventListener('click', function () { $('itemDlg').close(); });
-    $('dDel').addEventListener('click', function () {
-        if (!confirm('이 평가 요소를 뺄까?')) return;
+    $('dDel').addEventListener('click', async function () {
+        if (!await LabKit.confirm('이 평가 요소를 뺄까?', { ok: '빼기', danger: true })) return;
         st.plan.items.splice(st.edit, 1); st.edit = -1; $('itemDlg').close(); setDirty(true); drawItems();
     });
     $('itemForm').addEventListener('submit', function (ev) {
@@ -245,8 +248,8 @@
             else $('saveMsg').textContent = '⚠ 저장하지 못함: ' + ((r && r.error) || '알 수 없음');
         });
     });
-    $('btnReset').addEventListener('click', function () {
-        if (!confirm('저장한 계획서를 지우고 기본 틀로 되돌릴까?')) return;
+    $('btnReset').addEventListener('click', async function () {
+        if (!await LabKit.confirm('저장한 계획서를 지우고 기본 틀로 되돌릴까?', { ok: '기본 틀로 되돌리기', danger: true })) return;
         call({ action: 'assessPlanReset', id: planId(st.exp, st.flow) }).then(function (r) {
             if (r && r.ok) { delete st.saved[planId(st.exp, st.flow)]; st.plan = AP.defaultPlan(st.exp, { flow: st.flow, expName: expName(st.exp) }); setDirty(false); fillInfo(); drawItems(); $('saveMsg').textContent = '↩ 기본 틀로 되돌림'; }
             else $('saveMsg').textContent = '⚠ 되돌리지 못함: ' + ((r && r.error) || '알 수 없음');

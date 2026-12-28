@@ -7,6 +7,7 @@
 //  ③ 설명 장 마지막 장 다음은 학생 화면 단독 없이 다음 단계 열기 확인 (2026-11-27)
 //  ④ 설명 장이 없는 실험은 학생 화면만 크게
 const test = require('node:test');
+const { yes } = require('./kit-yes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { resize } = require('./ui-settle.cjs');   // 크기를 바꾼 뒤 페이지가 맞출 때까지 기다림 (정해 둔 0.15초는 느린 기기에서 모자람, 2026-12-23 PR 341)
@@ -165,7 +166,7 @@ test('발표 보기 나란히: 설명 장 옆 학생 화면이 따라감, 조작
         assert.notEqual(await A.getAttribute('#ev-app', 'data-screen'), 'wait', '도전 장에서 폰은 멈추지 않음 (도전 화면)');
         await T.keyboard.press('Escape');
         // ↩ 되돌리기 (띠, 확인 창) → 단계 하나 잠김
-        await T.click('#btnPBack');
+        await T.click('#btnPBack'); await yes(T, /다시 잠글까/);
         await T.waitForFunction(() => /들어가기/.test(document.getElementById('pStage').textContent), null, { timeout: 15000 });
         assert.equal(app.db.docs.get('labClasses/' + c.space).stage, 1, '↩ 로 되돌림');
         // 📋 진행 상황 (띠) → 팝업에서 바로 단계·목록·마치기·설정 (진행 화면으로 빠지지 않음)

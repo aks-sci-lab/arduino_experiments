@@ -170,6 +170,17 @@
         }
         function saveSt() { store.save(st); }
         saveSt();
+        // 폰 목록에서 한 번 잰 것을 부르는 말: 보통 '회차', 탄소 양자점은 '시료' (2026-12-28)
+        var NOUN = opts.itemNoun || '회차';
+        function J(w, a, b) { var c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; }
+        // 물음 팝업: 공통 부품을 불러 둔 화면은 그것으로, 아니면 브라우저 기본 창으로
+        function sure(title, text, ok, danger) {
+            if (window.LabKit && window.LabKit.confirm) return window.LabKit.confirm(title, { text: text, ok: ok, danger: !!danger });
+            return Promise.resolve(window.confirm(title + (text ? '\n' + text : '')));
+        }
+        function askCopy(url) {
+            if (window.LabKit && window.LabKit.ask) window.LabKit.ask('아래 주소를 복사하기', { value: url }); else window.prompt('아래 주소를 복사하기.', url);
+        }
         // 저장 공간: 링크의 ?s= (수업·폰 QR) > 수업 코드로 찾은 수업 공간 > 이 노트북이 만든 폰 짝 공간 > 조 코드 공간 (js/lab-store.js)
         var LINK = PCF.resolveServer(location.search);
         var SERVER = {};
@@ -229,6 +240,7 @@
         function incoming() { return typeof opts.incomingCount === 'function' ? opts.incomingCount() : 0; }
         function render() {
             if (cardEl && !PHONE) renderCard();
+            if (auto) auto.draw();
             if (SOLO) (opts.sendButtons || []).forEach(function (b) { b = $q(b); if (b) b.hidden = true; });
             if (soloBox && els.clear) els.clear.disabled = !incoming();
             if (!mount) { schedule(); return; }
@@ -266,10 +278,10 @@
             els.group.addEventListener('input', function (e) { var g = PCF.normalizeGroup(e.target.value); if (PCF.isGroupCode(g) && g !== st.group) setGroup(g); });
             els.ban.addEventListener('input', function (e) { st.ban = e.target.value; saveSt(); });
             els.jo.addEventListener('input', function (e) { st.jo = e.target.value; saveSt(); });
-            els.make.addEventListener('click', function () {
+            els.make.addEventListener('click', async function () {
                 var code = PCF.makeGroupCode(st.ban, st.jo);
                 if (!code) { setStatus('반과 조를 1~99 사이 숫자로 넣기.', true); return; }
-                if (groupOk() && st.group !== code && !confirm('지금 조 코드(' + st.group + ')를 새 코드로 바꿀까? 같은 조의 다른 노트북에도 새 코드를 넣어야 함.')) return;
+                if (groupOk() && st.group !== code && !await sure('지금 조 코드(' + st.group + ')를 새 코드로 바꿀까?', '같은 조의 다른 노트북에도 새 코드를 넣어야 함.', '바꾸기')) return;
                 setGroup(code);
                 setStatus('조 코드 <b>' + esc(code) + '</b> 를 만듦. 같은 조의 다른 노트북에 이 코드를 넣기.');
             });
@@ -285,9 +297,9 @@
                 if (r) setStatus(r.html || '', !!r.error);
                 render();
             });
-            if (els.clear) els.clear.addEventListener('click', function () {
+            if (els.clear) els.clear.addEventListener('click', async function () {
                 var n = incoming();
-                if (!n || !confirm('다른 노트북·CSV 에서 불러온 값 ' + n + '개를 이 ' + devWord() + '에서 지울까? (이 ' + devWord() + '에서 잰 값과 보낸 기록은 그대로임)' + (st.auto && !SOLO ? '\n자동 불러오기는 끔.' : ''))) return;
+                if (!n || !await sure('다른 노트북·CSV 에서 불러온 값 ' + n + '개를 이 ' + devWord() + '에서 지울까?', '이 ' + devWord() + '에서 잰 값과 보낸 기록은 그대로임.' + (st.auto && !SOLO ? '\n자동 불러오기는 끔.' : ''), '지우기', true)) return;
                 opts.clearIncoming();
                 if (!SOLO) st.auto = false;   // 수업 없이 연 화면은 폰에서 오는 측정을 계속 받음
                 saveSt(); render();
@@ -326,7 +338,7 @@
             };
             if (!groupOk()) { show('⚠ 먼저 조 코드를 정하기' + (mount ? ' (👥 조 공유).' : '.'), true); return { ok: false }; }
             if (run.busy) { show('📤 이미 보내는 중임. 끝나면 결과가 여기에 나옴.'); return { ok: false, busy: true }; }
-            run.busy = true; render();
+            run.busy = true; var before = auto ? auto.now() : null; render();
             // 불러오기가 도는 중이면 (조 코드를 넣은 직후 등) 끝날 때까지 기다렸다가 이어서 보낸다
             if (run.pulling && run.pullDone) { show('📥 불러오는 중이라, 끝나면 바로 보냄…'); await run.pullDone; }
             var ctx = { url: srv().url, group: st.group, device: st.device, sent: st.sent.slice(), exp: exp, only: only || null,
@@ -341,9 +353,72 @@
             if (!r.ok) show('⚠ ' + (r.done ? '일부만 보냄 (' + r.done + '개). ' : '보내지 못함: ') + esc(r.error) + '<br>다시 눌러 보고, 계속 안 되면 ' + esc(opts.csvHint || 'CSV 저장') + ' 파일을 선생님께 내기.', true);
             else { show('✅ ' + (PHONE ? '노트북으로 보냄' : '보냄') + ': ' + esc(r.label || ('측정 ' + (r.ids || []).length + '개')) + ' (' + timeText(new Date()) + '). ' +
                 (PHONE ? '노트북 화면에 몇 초 안에 나타남.' : '같은 조의 다른 노트북에서 📥 불러오기를 누르면 합쳐짐.') + (r.note ? '<br>' + esc(r.note) : '')); beat(true); }
+            if (r.ok && auto) auto.mark(before, only);
             render(); if (PICK) renderRuns();
             return r;
         }
+
+        // ----- 저절로 보내기 (수업 노트북·태블릿, opts.autoSend) -----
+        // 2026-12-28: 실험마다 따로 만들던 것을 여기 하나로. 재거나 지우거나 고치면 조금 뒤(delay) 바뀐 것만 선생님께 보내고,
+        // 화면의 [data-cs-sent] 자리마다 '✅ 선생님께 보냄' 한 줄을 적는다. 폰 · 발표 화면 · 수업 없이 연 화면에서는 하지 않음.
+        //   opts.autoSend = { delay: ms, items: () => [{ id, sig }], what: () => '측정 3개' }   items 가 없으면 getItems 의 내용으로 봄
+        // 이 화면을 열기 전부터 있던 값은 저절로 보내지 않는다(여럿이 쓰는 기기에 남은 지난 시간 값일 수 있음) → '📤 보내기' 단추
+        var auto = opts.autoSend && CLASS && !PHONE && !PRESENT ? (function () {
+            var o = opts.autoSend, seen = JSON.stringify(now()), timer = null, err = '';
+            function now() {
+                var m = {};
+                (o.items ? o.items() : myItems().filter(function (it) { return Number(it.n) > 0; }).map(function (it) { return { id: it.id, sig: itemSig(it) }; }))
+                    .forEach(function (x) { m[String(x.id)] = String(x.sig); });
+                return m;
+            }
+            function book() {   // 이 조 · 이 저장 공간에 마지막으로 보낸 것 (새로고침해도 남음)
+                var key = st.group + '|' + (srv().id || '');
+                if (!st.autoSent || st.autoSent.key !== key) st.autoSent = { key: key, at: 0, sigs: {} };
+                return st.autoSent;
+            }
+            function diff(m) {
+                var s = book().sigs;
+                return { changed: Object.keys(m).filter(function (id) { return s[id] !== m[id]; }), gone: Object.keys(s).filter(function (id) { return !(id in m); }) };
+            }
+            function draw() {
+                var els2 = document.querySelectorAll('[data-cs-sent]'); if (!els2.length) return;
+                var m = now(), d = diff(m), b = book(), n = Object.keys(m).length, on = !!(n || b.at), k = 'busy';
+                // more: 좁은 화면의 머리 한 줄에서는 뺌 (css/class-share.css) — 제목 줄이 옆으로 넘치지 않게
+                var more = function (t) { return '<span class="cs-sent-more">' + t + '</span>'; }, html = '📤 ' + more('선생님께 ') + '보내는 중…';
+                if (!timer && !run.busy) {
+                    if (d.changed.length || d.gone.length) {
+                        k = 'no';
+                        html = '⚠ ' + more('아직 선생님께 못 보냄' + (!groupOk() ? ' — ' : err ? ' — ' + esc(err) : '')) + (!groupOk() ? '조·번호를 먼저 고르기' : ' <button type="button" class="cs-btn" data-cs-resend>📤 보내기</button>');
+                    } else { k = 'ok'; html = '✅ ' + more('선생님께 ') + '보냄' + (o.what && n ? more(' · ' + esc(o.what())) : ''); }
+                }
+                Array.prototype.forEach.call(els2, function (e) { e.hidden = !on; e.dataset.csSent = on ? k : ''; if (e.innerHTML !== html) e.innerHTML = html; });
+            }
+            function flush() {
+                timer = null;
+                if (run.busy) { queue(1500); return; }
+                var d = diff(now());
+                if (!groupOk() || !(d.changed.length || d.gone.length)) { draw(); return; }
+                send(null, d.changed).then(function (r) {
+                    err = r.ok || r.busy ? '' : String(r.error || '인터넷 연결을 확인하기');
+                    if (r.busy) queue(1500); else draw();
+                }, function () { run.busy = false; err = '인터넷 연결을 확인하기'; draw(); });
+                draw();
+            }
+            function queue(ms) { clearTimeout(timer); timer = setTimeout(flush, ms); draw(); }
+            function check() {
+                var s = JSON.stringify(now());
+                if (s === seen) { draw(); return; }
+                seen = s; err = '';
+                if (groupOk()) queue(o.delay == null ? 1500 : o.delay); else draw();
+            }
+            document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cs-resend]')) queue(0); });
+            return { now: now, check: check, draw: draw, mark: function (m, only) {
+                var b = book(); b.at = Date.now();
+                Object.keys(b.sigs).forEach(function (id) { if (!(id in m)) delete b.sigs[id]; });
+                Object.keys(m).forEach(function (id) { if (!only || only.indexOf(id) >= 0) b.sigs[id] = m[id]; });
+                saveSt();
+            } };
+        })() : null;
 
         // ----- 불러오기 -----
         function defaultPull(ctx) {
@@ -965,8 +1040,8 @@
                 // 띠 안에 쓰면 진행 상황 답이 오자마자 지워지며 화면이 움직임 → 떠 있는 알림으로 5초 (2026-12-25)
                 gateToast('✅ ' + jo + '조 ' + num + '번으로 참여함', 5000);
             });
-            els.cchange.addEventListener('click', function () {
-                if (!confirm('조·번호를 다시 고를까? (이 기기에서 잰 값은 그대로 남음)')) return;
+            els.cchange.addEventListener('click', async function () {
+                if (!await sure('조·번호를 다시 고를까?', '이 기기에서 잰 값은 그대로 남음.', '다시 고르기')) return;
                 // 옛 자리 진행 신호를 지워 선생님 화면 '들어온 학생'에 남지 않게 (이 기기가 쓴 것만 — 다른 기기가 그 자리를 쓰면 그대로)
                 if (cls.me && cls.info) CC.leaveSeat(srv().url, { classCode: CLASS, jo: cls.me.jo, num: cls.me.num, phone: !!PHONE }).catch(function () { /* 다음 3분 신호가 없으면 '쉬는 중'으로 */ });
                 cls.me = null; clearInterval(cls.timer); clearTimeout(cls.pending); cls.pending = null; saveMe(); renderBar();
@@ -982,10 +1057,10 @@
             var strip = document.createElement('div');
             strip.className = 'cs-card cs-phone';
             strip.innerHTML = '<div>📱 <b>노트북과 연결됨</b> · 조 <b>' + esc(PHONE.group) + '</b>' + (PHONE.jo && PHONE.num ? ' · ' + PHONE.jo + '조 ' + PHONE.num + '번' : '') +
-                '<br><span class="cs-note">' + (PICK ? '여러 번 측정해 저장한 뒤, 보낼 회차를 골라 <b>📤 고른 회차 보내기</b>를 누르기.' : '측정을 저장하면 저절로 노트북(과 선생님 화면)으로 보냄.') + '</span></div>' +
+                '<br><span class="cs-note">' + (PICK ? '여러 번 측정해 저장한 뒤, 보낼 ' + NOUN + J(NOUN, '을', '를') + ' 골라 <b>📤 고른 ' + NOUN + ' 보내기</b>를 누르기.' : '측정을 저장하면 저절로 노트북(과 선생님 화면)으로 보냄.') + '</span></div>' +
                 (PICK ? '<div id="cs-runs" class="cs-runs"></div>' +
                     '<div class="cs-row"><button type="button" id="cs-rall" class="cs-btn">☑ 전체 선택</button><button type="button" id="cs-rnone" class="cs-btn">☐ 전체 해제</button>' +
-                    '<button type="button" id="cs-rsend" class="cs-btn good">📤 고른 회차 보내기</button></div>' : '') +
+                    '<button type="button" id="cs-rsend" class="cs-btn good">📤 고른 ' + NOUN + ' 보내기</button></div>' : '') +
                 '<div id="cs-pmsg" class="cs-note" role="status" aria-live="polite"></div>' +
                 '<div class="cs-row"><button type="button" id="cs-presend" class="cs-btn good" hidden>📤 다시 보내기</button></div>';
             var pw = opts.barMount ? $q(opts.barMount) : null;
@@ -1004,10 +1079,10 @@
                     else st.runs[id].memo = String(e.target.value || '').replace(/[|\u0000-\u001f]/g, ' ').trim().slice(0, 30);
                     saveSt(); renderRuns();
                 });
-                els.runs.addEventListener('click', function (e) {
+                els.runs.addEventListener('click', async function (e) {
                     var b = e.target.closest('[data-del]'); if (!b) return;
                     var id = b.getAttribute('data-del'), r = st.runs[id];
-                    if (!window.confirm('이 회차를 지울까?' + (r && r.sig ? ' (노트북·선생님 화면에서도 빠짐)' : ''))) return;
+                    if (!await sure('이 ' + NOUN + J(NOUN, '을', '를') + ' 지울까?', r && r.sig ? '노트북·선생님 화면에서도 빠짐.' : '', '지우기', true)) return;
                     var wasSent = !!(r && r.sig);
                     try { opts.deleteItem(id); } catch (err) { /* 실험 쪽 오류 */ }
                     delete st.runs[id]; saveSt(); renderRuns();
@@ -1043,14 +1118,14 @@
             if (!els.runs) return;
             var items = syncRuns(); saveSt();
             var picked = items.filter(function (it) { return st.runs[String(it.id)].sel; }).length;
-            els.rsend.textContent = '📤 고른 회차 보내기 (' + picked + '개)';
+            els.rsend.textContent = '📤 고른 ' + NOUN + ' 보내기 (' + picked + '개)';
             els.rsend.disabled = !picked || run.busy;
-            if (!items.length) { els.runs.innerHTML = '<p class="cs-note">아직 저장한 회차가 없음. 측정하고 저장하면 여기에 1회, 2회… 로 쌓임 (새로고침해도 남음).</p>'; return; }
+            if (!items.length) { els.runs.innerHTML = '<p class="cs-note">아직 저장한 ' + NOUN + J(NOUN, '이', '가') + ' 없음. 측정하고 저장하면 여기에 1회, 2회… 로 쌓임 (새로고침해도 남음).</p>'; return; }
             els.runs.innerHTML = items.map(function (it, k) {
                 var id = String(it.id), r = st.runs[id];
                 var at = new Date(r.at), when = isNaN(at) ? '' : at.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
                 var sum = Object.keys(it.summary || {}).slice(0, 3).map(function (k2) { return esc(k2) + ' ' + esc(fmtNum(it.summary[k2])); }).join(' · ');
-                var state = !r.sig ? '<span class="cs-rst">보내기 전</span>' : r.sig === itemSig(it) ? '<span class="cs-rst ok">✅ 보냄</span>' : '<span class="cs-rst warn">✏️ 바뀜 · 다시 보내기</span>';
+                var state = !r.sig ? '<span class="cs-rst warn">📤 보내기 전</span>' : r.sig === itemSig(it) ? '<span class="cs-rst ok">✅ 보냄</span>' : '<span class="cs-rst warn">✏️ 바뀜 · 다시 보내기</span>';
                 return '<div class="cs-run' + (r.sel ? ' on' : '') + '"><label class="cs-rchk"><input type="checkbox" data-id="' + esc(id) + '"' + (r.sel ? ' checked' : '') + '> <b>' + esc(it.title || ((k + 1) + '회')) + '</b></label> ' + state +
                     '<div class="cs-note">' + esc(when) + (it.n != null ? ' · ' + esc(it.n) + '점' : '') + (sum ? ' · ' + sum : '') + '</div>' +
                     '<div class="cs-row"><input type="text" class="cs-memo" data-id="' + esc(id) + '" maxlength="30" placeholder="메모 (선택, 예: 손에 들고)" value="' + esc(r.memo || '') + '" aria-label="' + esc(it.title || '') + ' 메모">' +
@@ -1096,7 +1171,7 @@
                 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dlg) dlg.hidden = true; });
                 document.getElementById('cs-pcopy').addEventListener('click', async function () {
                     var b = document.getElementById('cs-pcopy');
-                    try { await navigator.clipboard.writeText(document.getElementById('cs-plink').href); b.textContent = '✅ 복사함'; } catch (e) { prompt('아래 주소를 복사하기.', document.getElementById('cs-plink').href); }
+                    try { await navigator.clipboard.writeText(document.getElementById('cs-plink').href); b.textContent = '✅ 복사함'; } catch (e) { askCopy(document.getElementById('cs-plink').href); }
                     setTimeout(function () { b.textContent = '🔗 주소 복사'; }, 1500);
                 });
             }
@@ -1195,12 +1270,14 @@
             // 폰은 기본으로 회차 목록에 쌓기만 하고(고른 회차 보내기), autoSendOnSave: true 면 바로 보낸다
             saved: function () {
                 beat(false);   // 저장하면 점 수가 바뀜 → 선생님 화면에도 (5초 안이면 조금 뒤 한 번)
-                if (PICK) { renderRuns(); els.pmsg.classList.remove('cs-err'); els.pmsg.innerHTML = '💾 저장함. 보낼 회차에 체크하고 <b>📤 고른 회차 보내기</b>를 누르기.'; return Promise.resolve({ ok: true, skipped: true, listed: true }); }
+                if (PICK) { renderRuns(); els.pmsg.classList.remove('cs-err'); els.pmsg.innerHTML = '💾 저장함. 보낼 ' + NOUN + '에 체크하고 <b>📤 고른 ' + NOUN + ' 보내기</b>를 누르기.'; return Promise.resolve({ ok: true, skipped: true, listed: true }); }
+                if (auto) { auto.check(); return Promise.resolve({ ok: true, queued: true }); }
                 return (PHONE || opts.autoSendOnSave) && groupOk() ? send() : Promise.resolve({ ok: true, skipped: true });
             },
             sendPicked: function () { return PICK ? sendPicked() : send(); },
             runs: function () { return st.runs; },
-            stepChanged: function () { beat(false); },
+            changed: function () { if (auto) auto.check(); },   // 자주 불러도 됨: 내용이 정말 바뀌었을 때만 보냄 (opts.autoSend)
+            stepChanged: function () { beat(false); if (auto) auto.check(); },
             setGroup: setGroup,
             group: function () { return st.group; }, device: function () { return st.device; },
             classCode: function () { return CLASS; }, me: function () { return cls.me; },

@@ -626,3 +626,6 @@ html.ct-visiting { overflow: hidden; }
     .ct-wrap button.ct-cls-main { grid-template-columns: auto minmax(0, 1fr); }
     .ct-cls-st { grid-column: 1 / -1; text-align: left; }
 }
+
+/* 물음 팝업(js/kit/popup.js)은 🕹 진행 팝업(1100) · 결과판(1150)에서 눌러도 그 위에 보이게 (2026-12-28) */
+body .kit-layer { z-index: 1200; }

@@ -103,7 +103,7 @@ const VC = require('./lib.cjs'), R = require('./team.cjs');
         await S.toSlide(T, /오늘의 결과 카드/); await A.waitForTimeout(4000);
         res.A_card = await S.scr(A, 300);
         T.once('dialog', d => { res.doneDialog = d.message().slice(0, 200); });
-        await T.click('#btnPExit'); await T.waitForTimeout(800); await T.click('#btnRunPopDone'); await T.waitForTimeout(3000);
+        await T.click('#btnPExit'); await T.waitForTimeout(800); await T.click('#btnRunPopDone'); await T.click('.kit-popup .kit-btn.primary, .kit-popup .kit-btn.danger'); await T.waitForTimeout(3000);
         await A.waitForTimeout(5000); res.A_done = await S.scr(A, 300);
         res.over = await S.overflow(T);
         res.out = S.out('smoke');

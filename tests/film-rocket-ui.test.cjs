@@ -10,6 +10,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { loadLabStore, labServer, configJs } = require('./fake-lab-store.cjs');
+const { yes } = require('./kit-yes.cjs');
 let chromium = null, devices = null; try { ({ chromium, devices } = require('playwright')); } catch (e) { /* 없으면 건너뜀 */ }
 const REPO = path.join(__dirname, '..');
 let CHART = null; try { CHART = fs.readFileSync(require.resolve('chart.js/dist/chart.umd.min.js'), 'utf8'); } catch (e) { CHART = null; }
@@ -239,8 +240,6 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
 
         // ---- 익명 로그인이 꺼진 Firebase: '인터넷' 이 아니라 진짜 이유를 보여 주고, 폰에서만 진행하지 않음 ----
         const Z = await ctx(devices['iPhone 13'], 'Z');
-        const zDialogs = [];
-        Z.removeAllListeners('dialog'); Z.on('dialog', d => { zDialogs.push(d.message()); d.accept(); });
         await Z.addInitScript(() => { window.LAB_STORE_FAKE_AUTH_ERROR = 'auth/admin-restricted-operation'; });
         await Z.goto(famUrl);
         await go(Z, 'enter');
@@ -249,8 +248,10 @@ test('필름통 로켓: 교사 수업 → 가족 2팀 입장 → 1차시 녹화�
         await Z.waitForFunction(() => /익명 로그인이 꺼져 있음/.test(document.getElementById('ev-enter-msg').textContent));
         await Z.waitForTimeout(300);
         assert.equal(await screen(Z), 'enter', '입장하지 않은 채 다음으로 가지 않음');
-        assert.equal(zDialogs.some(m => /인터넷/.test(m)), false, '인터넷 안내가 아님: ' + zDialogs.join(' / '));
-        assert.equal(zDialogs.some(m => /익명 로그인이 꺼져 있음/.test(m)), true, '진짜 이유를 알림');
+        const zPop = await Z.textContent('.kit-popup');
+        assert.doesNotMatch(zPop, /인터넷/, '인터넷 안내가 아님');
+        assert.match(zPop, /입장하지 못함.*익명 로그인이 꺼져 있음/s, '진짜 이유를 알림');
+        await yes(Z, /입장하지 못함/);
 
         // ---- 375px ----
         const N = await ctx({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true }, 'N');
