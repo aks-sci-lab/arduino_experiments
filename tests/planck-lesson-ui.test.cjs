@@ -94,6 +94,10 @@ test('플랑크 수업: 발표 보기 설명 장 → 폰 응답 모음 → 풀�
         const L = await newPage(browser, app);
         await join(L, 1, 1);
         assert.deepEqual(Object.values(await hiddenMap(L.page)), KEYS.map(() => false), '설명 전에는 다 보임');
+        // 수업 띠: 이 실험은 ✅ 기록만으로는 보내지 않으므로 '자동으로 나눔' 이라고 하지 않음 (2026-12-28 교사 연수 가상 수업 — 조원 화면에 저절로 올 줄 알고 기다림)
+        const band = await L.page.textContent('#cs-cjoined');
+        assert.match(band, /측정값은 📤 보내기를 눌러 나눔/);
+        assert.doesNotMatch(band, /자동으로 나눔/);
         const F = await newPage(browser, app, devices['iPhone 13']);
         await join(F, 2, 1);
 

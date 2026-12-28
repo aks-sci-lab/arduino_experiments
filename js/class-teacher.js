@@ -1185,7 +1185,7 @@
     }
     function paintNext(c, si) {
         var nb = $('btnPNext'), g = edgeGate(c, si), t = g ? '다음 단계 열기: ' + stepNames(c)(g) : '다음';
-        var vn = visitNow(); if (vn && visit.seen !== vn.id && !pres.panel) { g = ''; t = visitName(vn) + ' 교사 화면 열기'; } else vn = null;
+        var vn = visitNow(); if (vn && !vn.step && visit.seen !== vn.id && !pres.panel) { g = ''; t = visitName(vn) + ' 교사 화면 열기'; } else vn = null;   // 단계가 적힌 장(보고서 쓰기 · AI 시험)은 ▶ 가 그대로 '다음'
         nb.classList.toggle('good', !!g || !!vn); nb.classList.toggle('secondary', !g && !vn);
         nb.title = t + ' (→)'; nb.setAttribute('aria-label', t);
         nb.disabled = !!g && !!state.stageBusy;
@@ -1351,7 +1351,8 @@
         if (vn && vn.step && visit.opened !== vn.id) { visit.opened = vn.id; CC.classStage(vn.space, visitStage(vn)).catch(function () { visit.opened = ''; }); }
         if (!vn) visit.seen = '';
         else if (vx) {
-            var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'ct-visit-open'; vb.textContent = '🎬 ' + visitName(vn).replace(/ \(.*$/, '') + ' 교사 화면 열기';
+            var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'ct-visit-open' + (vn.step ? ' ct-visit-peek' : '');
+            vb.textContent = vn.step ? '🔍 학생 화면 크게 보기 · ' + CC.stepName(vn.exp, vn.step) : '🎬 ' + visitName(vn).replace(/ \(.*$/, '') + ' 교사 화면 열기';
             vb.addEventListener('click', function () { visitOpen(vn); });
             vx.appendChild(vb);
         }
@@ -1367,6 +1368,8 @@
        설명 장 key 'tr-go-<실험>[-<단계>][-<숫자>]' (ClassCloud.visitKey — js/training.js 가 참가자 화면에 그 실험을 여는 것과 같은 key) → ▶ 한 번 더(또는 장의 단추)로
        그 수업(수업 문서 setup.visits)의 🎬 발표 보기를 화면 가득 띄움 → 참가자의 그 실험 화면이 여기서 넘기는 장을 따라옴. '✕ 연수 전자칠판'으로 돌아와 이어서.
        · 안쪽은 같은 교사 화면 페이지(?visit=<실험>). 단계가 적힌 장(보고서 AI 미션)은 설명 장을 띄우지 않고 그 단계의 학생 화면만 — 참가자 화면을 비우지 않게. 이때 그 수업의 단계는 장에 도착하면 모두 열어 줌(예전에는 강사가 따로 '모두 열기'를 눌러야 했음)
+       · 단계가 적힌 장에서는 ▶ 가 바로 다음 장(2026-12-28 교사 연수 가상 수업: ▶ 가 학생 화면을 크게 열고 그 안의 ▶ 는 화면만 내려, 강사가 안내에 없는 '✕ → ▶' 를 찾아야 했음).
+         참가자는 그 장에 도착할 때 이미 그 단계에 있으므로 크게 보기는 시범을 보일 때만 — 장의 '🔍 학생 화면 크게 보기' 단추로. 그동안 전자칠판에는 할 일을 적은 장이 그대로 남음
        · 닫을 때는 안쪽 발표 보기를 먼저 닫음 → 참가자 실험 화면의 '앞 화면을 봐요' 도 내려감 */
     var VISIT = (function () { var q = new URLSearchParams(location.search), ok = function (v) { return /^[a-z0-9]{1,20}$/.test(v || '') ? v : ''; }; return { exp: ok(q.get('visit')), step: ok(q.get('step')) }; })();
     var visit = { box: null, frame: null, seen: '', opened: '' };
@@ -1393,7 +1396,7 @@
         b.textContent = visitName(v) + ' · ' + v.title;
         x.type = 'button'; x.id = 'btnVisitClose'; x.className = 'secondary'; x.textContent = '✕ 연수 전자칠판';
         x.addEventListener('click', visitClose);
-        f.title = visitName(v) + ' 교사 화면'; f.allow = 'fullscreen';
+        f.title = visitName(v) + (v.step ? ' 학생 화면' : ' 교사 화면'); f.allow = 'fullscreen';
         bar.append(b, x); box.append(bar, f); document.body.appendChild(box);
         document.documentElement.classList.add('ct-visiting');
         renderPresentBar();
@@ -1595,7 +1598,7 @@
         if (pres.panel) { setPanel(''); return; }   // 🏆·🧩 를 띄운 동안 → ← 는 하던 설명·학생 화면으로 돌아감
         // 설명 장: ← 는 앞 장(첫 장이면 앞 단계 마지막 장) · → 는 다음 장(마지막 장 다음은 다음 단계 첫 장·열기 확인, lessonEdge)
         var vn = dir > 0 ? visitNow() : null;
-        if (vn && visit.seen !== vn.id) { visitOpen(vn); return; }
+        if (vn && !vn.step && visit.seen !== vn.id) { visitOpen(vn); return; }
         if (lesson.on) { if (!lessonMove(dir)) lessonEdge(dir); return; }
         var d = frameDoc(), c = watched();
         if (!d || !c) return;

@@ -56,6 +56,30 @@ test('발표 보기 설명 화면: 단계마다 설명부터, 물음 뒤 풀이,
         assert.equal(await T.isVisible('#btnPQr'), true);
         assert.equal(await T.isVisible('.ls-note summary'), true, '선생님용은 접기');
         assert.equal(await T.isVisible('.ls-note div'), false, '선생님 말은 바로 안 보임');
+        // 선생님용을 펴면 장 위에 뜨는 카드 (2026-12-28 연수 가상 수업: 펴면 본문 칸이 줄어 글 · 그림과 겹쳐 둘 다 못 읽었음)
+        //  본문 칸 높이는 그대로 · 바탕색이 있고 장 안에서 맨 위 · 글씨는 화면 높이의 2 % 이상 · 바깥을 누르거나 장을 넘기면 접힘
+        {
+            const mainH = () => T.evaluate(() => Math.round(document.querySelector('#pSlides .ls-main').getBoundingClientRect().height));
+            const h0 = await mainH();
+            await T.click('#pSlides .ls-note > summary');
+            await T.waitForFunction(() => { const b = document.querySelector('#pSlides .ls-note[open] > div'); return !!(b && b.style.maxHeight); });
+            const card = await T.evaluate(() => { const sl = document.querySelector('#pSlides .ls-slide'), b = sl.querySelector('.ls-note > div'), cs = getComputedStyle(b), r = b.getBoundingClientRect(), sr = sl.getBoundingClientRect();
+                const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return { pos: cs.position, bg: cs.backgroundColor, fs: parseFloat(cs.fontSize), onTop: !!top && b.contains(top), room: parseFloat(b.style.maxHeight),
+                    inside: r.top >= sr.top && r.bottom <= sr.bottom + 1 && r.left >= sr.left && r.right <= sr.right + 1, fits: b.scrollHeight <= b.clientHeight + 1 || cs.overflowY === 'auto' }; });
+            assert.equal(await mainH(), h0, '선생님용을 펴도 본문 칸 높이는 그대로(글 · 그림이 밀리지 않음)');
+            assert.equal(card.pos, 'absolute', '자리를 차지하지 않는 카드');
+            assert.notEqual(card.bg, 'rgba(0, 0, 0, 0)', '카드에 바탕색(뒤 글이 비치지 않음)');
+            assert.ok(card.inside && card.onTop && card.fits, '카드는 장 안에서 맨 위, 길면 카드 안에서 스크롤 ' + JSON.stringify(card));
+            assert.ok(card.fs >= 1080 * 0.02, '카드 글씨는 화면 높이의 2 % 이상 (' + card.fs + 'px)');
+            assert.ok(card.room > 200 && card.room < 1080, '카드 높이는 그 장에 남은 자리까지 (' + card.room + 'px)');
+            await T.click('#pSlides .ls-title');
+            assert.equal(await T.isVisible('.ls-note div'), false, '바깥을 누르면 접힘');
+            await T.click('#pSlides .ls-note > summary');
+            assert.equal(await T.isVisible('.ls-note div'), true);
+            await T.keyboard.press('Escape');
+            assert.equal(await T.isVisible('.ls-note div'), false, 'Esc 로도 접힘');
+        }
         await T.keyboard.press('ArrowRight');   // 2026-11-27 분량 조절: '폰에서 이렇게 해요'는 첫 장에 합침
         s = await slide(T);
         assert.match(s.title, /축구공/);

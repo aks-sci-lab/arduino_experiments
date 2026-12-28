@@ -1,8 +1,10 @@
 // 🎬 연수 전자칠판 안에서 로켓 · 플랑크 수업의 교사 화면 (2026-12-24 선생님 '교사용 전자칠판 화면은 안가져온거같아') — Playwright, 가짜 저장소
 //  로그인한 전자칠판과 로그인 없이 연결한 전자칠판 둘 다: 장의 ▶ → 플랑크 발표 보기가 안에 뜸 → 안에서 넘기면 플랑크 수업 문서(학생 화면)가 따라옴
 //  → ✕ 면 설명이 꺼지고 연수 장으로 → ▶ 다음 장
-//  2026-12-28 '실험이 70퍼센트 분량': 같은 수업을 다음 교시에 다시 여는 장(key 끝 -2)은 멈춘 장에서 이어서 · 보고서 AI 시험 장: 도착하면 단계가 모두 열리고, ▶ 면 설명 장 없이 7. 결론만
+//  2026-12-28 '실험이 70퍼센트 분량': 같은 수업을 다음 교시에 다시 여는 장(key 끝 -2)은 멈춘 장에서 이어서 · 보고서 AI 시험 장: 도착하면 단계가 모두 열림
 //  · 같은 단계를 여는 또 다른 장(🎓 AI 디펜스, key 끝 -2)도 7. 결론을 다시 엶
+//  2026-12-28 교사 연수 가상 수업: 단계가 적힌 장(보고서 쓰기 · AI 시험 · 디펜스)에서 ▶ 는 바로 다음 장 — 예전에는 ▶ 가 학생 화면을 크게 열고 그 안의 ▶ 는 화면만 내려
+//    강사가 안내에 없던 '✕ → ▶' 를 찾아야 했음. 학생 화면(설명 장 없이 7. 결론만) 크게 보기는 장의 '🔍 학생 화면 크게 보기' 단추로
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -90,26 +92,37 @@ for (const board of [false, true]) test((board ? '로그인 없이 연결한 전
         await p.click('#btnVisitClose');
         await until(async () => !(await planck()).lesson.on, '닫으면 플랑크 설명도 꺼짐');
         await p.waitForTimeout(300); await p.keyboard.press('ArrowRight');
-        // ── 보고서 AI 시험 장(그 수업의 7. 결론을 여는 장): 도착하면 단계가 모두 열리고 옆 학생 화면도 7. 결론, ▶ 면 설명 장 없이 7. 결론만 크게
+        // ── 보고서 AI 시험 장(그 수업의 7. 결론을 여는 장): 도착하면 단계가 모두 열리고 옆 학생 화면도 7. 결론. ▶ 는 그대로 '다음'(교사 화면을 열지 않음)
         await title('보고서 AI 시험: “계산해 줘”');
         await until(async () => Number((await planck()).stage) >= 7, '보고서 AI 시험 장에서 단계가 모두 열림');
         await p.frameLocator('#presentFrame').frameLocator('#tr-go iframe:not([hidden])').locator('nav.steps button[data-step="conclusion"][aria-selected="true"]').waitFor({ timeout: 20000 });
-        await p.keyboard.press('ArrowRight');
+        assert.doesNotMatch(await p.getAttribute('#btnPNext', 'title'), /열기/, '단계가 적힌 장의 ▶ 는 다음 장');
+        assert.equal(await p.evaluate(() => document.getElementById('btnPNext').classList.contains('good')), false, '▶ 가 초록(열기)이 아님');
+        // 장의 단추: 설명 장 없이 7. 결론만 크게 (시범용) — 글자는 화면 높이의 2 % 이상, 장 안에 있음
+        const peek = await p.evaluate(() => { const b = document.querySelector('#pSlides .ct-visit-open'), r = b.getBoundingClientRect(), s = document.querySelector('#pSlides .ls-slide').getBoundingClientRect();
+            return { text: b.textContent, pct: parseFloat(getComputedStyle(b).fontSize) / innerHeight * 100, inside: r.top >= s.top - 1 && r.bottom <= s.bottom + 1 && r.left >= s.left - 1 && r.right <= s.right + 1 }; });
+        assert.match(peek.text, /학생 화면 크게 보기.*7 결론/);
+        assert.ok(peek.pct >= 2, '여는 단추 글자가 화면 높이의 2 % 이상: ' + peek.pct.toFixed(2));
+        assert.ok(peek.inside, '여는 단추가 장 안에 있음');
+        await p.click('#pSlides .ct-visit-open');
         const S = p.frameLocator('#ctVisit iframe').frameLocator('#presentFrame');
         await S.locator('nav.steps button[data-step="conclusion"][aria-selected="true"]').waitFor({ timeout: 20000 });
         assert.equal((await planck()).lesson.on, false, '참가자 화면을 비우지 않음');
+        assert.equal(await p.evaluate(() => document.documentElement.classList.contains('ct-visiting')), true);
         if (SHOTS) await p.screenshot({ path: SHOTS + '/' + (board ? '연결한-' : '') + '플랑크-결론.png' });
-        await p.click('#btnVisitClose'); await p.waitForTimeout(300); await p.keyboard.press('ArrowRight');
-        // ── 🎓 AI 디펜스 장(같은 단계를 여는 또 다른 장, key 끝 -2): 옆 학생 화면이 다시 7. 결론, ▶ 면 다시 7. 결론만 크게
+        await p.click('#btnVisitClose');
+        assert.equal(await p.evaluate(() => document.documentElement.classList.contains('ct-visiting')), false);
+        await title('보고서 AI 시험: “계산해 줘”');
+        await p.waitForTimeout(300); await p.keyboard.press('ArrowRight');
+        // ── 🎓 AI 디펜스 장(같은 단계를 여는 또 다른 장, key 끝 -2): 옆 학생 화면이 다시 7. 결론. 크게 보지 않고 ▶ 한 번이면 다음 장
         await title('AI 디펜스: 내 보고서를 말로 설명하기');
         await until(async () => (await train()).lesson.key === 'tr-go-planck-conclusion-2', '참가자 화면에 새 장을 알림');
         await p.frameLocator('#presentFrame').frameLocator('#tr-go iframe:not([hidden])').locator('nav.steps button[data-step="conclusion"][aria-selected="true"]').waitFor({ timeout: 20000 });
-        assert.match(await p.getAttribute('#btnPNext', 'title'), /플랑크/);
-        await p.keyboard.press('ArrowRight');
-        await S.locator('nav.steps button[data-step="conclusion"][aria-selected="true"]').waitFor({ timeout: 20000 });
-        assert.equal(await p.evaluate(() => document.documentElement.classList.contains('ct-visiting')), true);
-        await p.click('#btnVisitClose');
-        assert.equal(await p.evaluate(() => document.documentElement.classList.contains('ct-visiting')), false);
+        assert.match(await p.textContent('#pSlides .ct-visit-open'), /학생 화면 크게 보기/);
+        await p.waitForTimeout(300); await p.keyboard.press('ArrowRight');
+        await title('교사 자리 ③ 디펜스 답과 과정 기록');
+        assert.equal(await p.locator('#ctVisit:not([hidden])').count(), 0, '▶ 로는 학생 화면이 크게 열리지 않음');
+        await until(async () => (await train()).lesson.key === 'tr-desk-defense', '다음 장이 수업 문서에 적힘');
         assert.deepEqual(errors, []);
     } finally { await browser.close(); }
 });

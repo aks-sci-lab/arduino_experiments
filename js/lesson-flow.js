@@ -586,8 +586,9 @@
         // 앞 장으로 되돌아온 장은 판정하지 않음 (학생 화면은 수업에서도 뒤 단계에 남을 수 있음) — 앞으로 넘길 때 본 결과가 그 장의 결과
         if (sn.idx < st.far) return;
         // 체험 장을 떠났는데 그동안 전자칠판에 교사 화면이 한 번도 안 열렸으면 그 장의 걸림 (▶ 를 눌러도 안 열린 것)
+        //   단계가 적힌 장(보고서 쓰기 · AI 시험)은 ▶ 가 바로 다음 장 — 학생 화면이 그 단계에 있는지만 봄(judgeVisit), 크게 보기는 장의 단추로만
         var pv = sn.idx > st.far && st.slides[st.far] && visitKey(st.slides[st.far].slide.key);
-        if (pv && st.res[st.far] && !st.log.some(function (g) { return g.k === st.far && g.visit; })) {
+        if (pv && !pv.step && st.res[st.far] && !st.log.some(function (g) { return g.k === st.far && g.visit; })) {
             var miss = { id: 'visit', name: '체험 수업', ok: false, text: '▶ 를 눌러 넘기는 동안 전자칠판에 교사 화면이 열리지 않음.', fix: SITE_FIX };
             st.res[st.far] = merge(st.res[st.far], [miss]);
         }
