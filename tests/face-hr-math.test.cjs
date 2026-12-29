@@ -45,6 +45,23 @@ test('짧거나 얼굴이 없으면 알려 줌', () => {
     assert.match(F.analyze(s.frames).error, /짧음/);
 });
 
+test('손가락 맥파: 작은 봉우리가 하나 더 있고 영상이 잠깐씩 멈춰도 두 배로 잡지 않음', () => {
+    // 한 번 뛸 때 큰 봉우리 + 작은 봉우리(손가락 맥파 모양), 카메라가 가끔 0.6초까지 멈춤. 고치기 전에는 아래 60 · 75 가 120 · 150 으로 잡힌 창이 있었음 (2026-12-29)
+    const finger = (bpm, k) => {
+        let s = k * 7919 + 1; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, ph0 = rnd(), out = [];
+        for (let t = 0; t < 34;) {
+            t += 0.0333 + (rnd() < 0.008 ? rnd() * 0.6 : 0);
+            const ph = (t * bpm / 60 + ph0) % 1, q = 1 - 0.05 * (Math.exp(-(((ph - 0.15) / 0.09) ** 2)) + 0.35 * Math.exp(-(((ph - 0.5) / 0.08) ** 2)));
+            out.push({ t, r: Math.round(200 * q), g: Math.round(35 * q) });
+        }
+        return out;
+    };
+    for (const [bpm, k] of [[60, 37], [60, 329], [75, 280], [75, 306], [150, 1], [150, 2], [150, 3]]) {   // 150 은 진짜로 빠른 맥 → 절반으로 바꾸지 않음
+        const w = F.fingerTruth(finger(bpm, k)).map(x => x.bpm);
+        assert.ok(w.length > 20 && w.every(x => Math.abs(x - bpm) < 6), bpm + ' (' + k + '): ' + w.filter(x => Math.abs(x - bpm) >= 6));
+    }
+});
+
 test('정답: 손가락 영상·손목 세기·블루투스 값', () => {
     const s = F.simulate({ dur: 40, bpm: 80, drift: 0, seed: 2 });
     const f = F.fingerTruth(s.finger);

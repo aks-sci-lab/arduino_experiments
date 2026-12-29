@@ -173,7 +173,9 @@
     const METHOD_FN = { green, chrom, pos };
 
     // ---------- 한 창의 심박수: 한 창(Hann) → 0을 채워 FFT → 띠 안 최댓값(포물선 보간) ----------
-    function peakBpm(seg, fs, band) {
+    // half: 찾은 봉우리의 절반 빠르기에도 거의 같은 힘(0.8배 넘게)의 봉우리가 있으면 절반 쪽을 심박으로 봄 (손가락 맥파는 한 번 뛸 때 작은 봉우리가 하나 더 있어,
+    //  영상이 잠깐 멈춘 창에서는 두 배 쪽이 조금 더 세게 나와 75 가 150 으로 잡혔음, 2026-12-29)
+    function peakBpm(seg, fs, band, half) {
         band = band || BAND;
         const n = seg.length, N = Math.max(4096, pow2(n * 4)), m = mean(seg), w = hann(n);
         const re = new Float64Array(N), im = new Float64Array(N);
@@ -185,6 +187,11 @@
         let best = -1, bv = -1, tot = 0;
         for (let k = lo; k <= hi; k++) { tot += p[k]; if (p[k] > bv) { bv = p[k]; best = k; } }
         if (best < 0 || !(bv > 0)) return { bpm: NaN, snr: -Infinity };
+        if (half && best / 2 >= lo) {
+            const r = Math.round(0.1 * N / fs); let hb = -1, hv = -1;
+            for (let k = Math.max(lo, Math.round(best / 2) - r); k <= Math.round(best / 2) + r; k++) if (p[k] > hv) { hv = p[k]; hb = k; }
+            if (hv > 0.8 * bv && p[hb] >= p[hb - 1] && p[hb] >= p[hb + 1]) { best = hb; bv = hv; }
+        }
         let d = 0;
         if (best > lo && best < hi) { const a = p[best - 1], b = p[best], c = p[best + 1], den = a - 2 * b + c; if (den) d = Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)); }
         const f = (best + d) * fs / N;
@@ -205,7 +212,7 @@
         const win = opts.win || WIN, step = opts.step || STEP, L = Math.round(win * fs), S = Math.max(1, Math.round(step * fs));
         const out = [];
         for (let s = 0; s + L <= sig.length; s += S) {
-            const pk = peakBpm(sig.slice(s, s + L), fs, opts.band);
+            const pk = peakBpm(sig.slice(s, s + L), fs, opts.band, opts.half);
             out.push({ t: round(t0 + (s + L / 2) / fs, 3), bpm: round(pk.bpm, 2), snr: round(pk.snr, 2) });
         }
         return out;
@@ -266,7 +273,7 @@
         const rs = resample(fr.map(f => f.t), y, FS);
         if (rs.y.length < (opts.win || WIN) * FS) return [];
         const s = bandpass(rs.y, FS);
-        return windows(s, FS, rs.t0, opts).map(w => ({ t: w.t, bpm: w.bpm, snr: w.snr }));
+        return windows(s, FS, rs.t0, Object.assign({}, opts, { half: true })).map(w => ({ t: w.t, bpm: w.bpm, snr: w.snr }));
     }
     // 손목 15초 세기 [{ t0, t1, count }] → [{ t(가운데), bpm }]
     function wristTruth(counts) {
