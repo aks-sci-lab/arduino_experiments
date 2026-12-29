@@ -4,11 +4,11 @@ const assert = require('node:assert/strict');
 const RA = require('../js/report-ai.js');
 const LabStore = require('../js/lab-store.js');
 
-test('프롬프트: 대신 써 주지 않기·계산하지 않기·질문 2~3개, 안 고른 참고 자료는 보내지 않음', () => {
+test('프롬프트: 대신 써 주지 않기·계산하지 않기·질문 1~2개, 안 고른 참고 자료는 보내지 않음', () => {
     const p = RA.buildPrompt({ exp: 'malus', section: 'conclusion', sectionName: '결론 및 검토', prompt: '오차 원인 검토해 줘', attach: ['calc'], draft: '비밀 초안', calc: 'R² = 0.98' }, '말루스 법칙 실험');
     assert.match(p.system, /대신 써 주지 않는다/);
     assert.match(p.system, /계산하지 않는다/);
-    assert.match(p.system, /질문 2~3개/);
+    assert.match(p.system, /질문 1~2개/);
     assert.match(p.system, /데이터 근거/);   // 결론 항목 안내
     assert.match(p.user, /\[실험\] 말루스 법칙 실험/);
     assert.match(p.user, /R² = 0\.98/);
