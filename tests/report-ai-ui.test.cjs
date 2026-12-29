@@ -35,7 +35,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         const json = (status, o) => route.fulfill({ status, headers: Object.assign({ 'Content-Type': 'application/json' }, CORS), body: JSON.stringify(o) });
         if (key !== KEYS[prov]) return json(401, { error: { message: 'invalid api key', type: 'authentication_error' } });
         if (req.method() === 'GET') return json(200, prov === 'gemini' ? { models: [{ name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] }] } : { data: [{ id: prov === 'claude' ? 'claude-sonnet-5-5' : 'gpt-6-luna' }] });
-        const system = prov === 'gemini' ? body.systemInstruction.parts[0].text : prov === 'claude' ? body.system : body.messages[0].content;
+        const system = prov === 'gemini' ? body.systemInstruction.parts[0].text : prov === 'claude' ? [].concat(body.system).map(b => b.text || b).join('') : body.messages[0].content;
         const user = prov === 'gemini' ? body.contents[0].parts[0].text : prov === 'claude' ? body.messages[0].content : body.messages[1].content;
         aiCalls.push({ prov, body, headers: h, system, user, test: /한 단어/.test(system) });
         const text = /준비/.test(user) && /한 단어/.test(system) ? '준비' : '가짜 답 ' + (++answerN) + ': 어느 값이 근거인가?';

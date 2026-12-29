@@ -37,6 +37,13 @@ test('힌트 프롬프트: 답은 힌트만, 이 항목의 평가 기준이 함�
     // 다듬으면 좋아질 질문은 고칠 방향만, 고쳐 온 질문은 또 되묻지 않게 앞의 되물음을 함께 알림 (2026-12-29)
     assert.match(p.system, /다듬으면 좋아질 질문/); assert.match(p.system, /완성된 질문 문장은 써 주지 않는다/);
     assert.ok(!/바로 앞에 되물은 질문/.test(p.user));
+    const q = RA.buildPrompt({ exp: 'qdot', section: 'conclusion', prompt: 'x', attach: [] }, '양자점', { rule });
+    assert.equal(p.system.slice(0, p.cache.len), q.system.slice(0, q.cache.len), '캐시에 넣는 공통 규칙은 모든 항목 · 실험이 같음');
+    const sys = (pr, c) => JSON.parse(RA.chatRequest('claude', 'claude-sonnet-5-5', 'k', pr.system, 'U', 0, null, '', c).init.body).system;
+    assert.deepEqual(sys(p, p.cache).map(b => b.cache_control || null), [{ type: 'ephemeral', ttl: '1h' }, null]);
+    assert.equal(sys(p, p.cache).map(b => b.text).join(''), p.system);
+    assert.equal(sys(p, { len: p.system.length }).length, 1, '빈 덩어리를 보내지 않음');
+    assert.equal(sys(p), p.system);
     const p2 = RA.buildPrompt({ section: 'theory', prompt: '60도 값이 맞을까?', attach: [] }, '말루스', { rule, last: { prompt: '내 글 어때?', answer: '어느 값인지 넣기' } });
     assert.match(p2.user, /바로 앞에 되물은 질문[\s\S]*내 글 어때\?[\s\S]*어느 값인지 넣기/);
     const it = rule.items.find(x => x.kind === 'report' && x.secs.includes('theory'));

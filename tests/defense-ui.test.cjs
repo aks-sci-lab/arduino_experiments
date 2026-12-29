@@ -32,7 +32,7 @@ test('AI 디펜스: 학생 한 명씩 질문 5개 → 말하기·쓰기·붙여�
         if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
         const json = o => route.fulfill({ status: 200, headers: Object.assign({ 'Content-Type': 'application/json' }, CORS), body: JSON.stringify(o) });
         if (req.method() === 'GET') return json({ data: [{ id: 'claude-sonnet-5-5' }] });
-        const body = JSON.parse(req.postData()), user = body.messages[0].content, system = body.system;
+        const body = JSON.parse(req.postData()), user = body.messages[0].content, system = [].concat(body.system).map(b => b.text || b).join('');
         if (/심사위원/.test(system)) {   // 디펜스 질문 만들기
             const n = Number(/이번은 질문 (\d+)/.exec(user)[1]);
             asks.push({ system, user, key: req.headers()['x-api-key'] });

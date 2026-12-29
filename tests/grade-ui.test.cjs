@@ -28,7 +28,7 @@ test('보고서 채점: AI 초안 → 선생님 고침·확정 → CSV', { skip:
         const json = o => route.fulfill({ status: 200, headers: Object.assign({ 'Content-Type': 'application/json' }, CORS), body: JSON.stringify(o) });
         if (req.method() === 'GET') return json({ data: [{ id: 'claude-sonnet-5-5' }] });
         const body = JSON.parse(req.postData()), user = body.messages[0].content;
-        sent.push({ system: body.system, user, key: req.headers()['x-api-key'] });
+        sent.push({ system: [].concat(body.system).map(b => b.text || b).join(''), user, key: req.headers()['x-api-key'] });
         const keys = [...user.matchAll(/^- key="([a-z0-9_]+)"/gm)].map(m => m[1]);
         const items = keys.map((k, i) => ({ key: k, level: i === 0 ? '상' : '중', reason: '기준의 말에 맞음.', quote: i === 0 ? '편광판을 돌리면 빛의 세기가 cos²θ 에 비례' : '지어낸 문장' }));
         return json({ content: [{ type: 'text', text: JSON.stringify({ items, prompts: [{ n: 1, specific: true, thinking: true }],

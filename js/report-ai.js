@@ -263,7 +263,8 @@
         var guide = sec.guide || '이 보고서 항목: ' + (ask.sectionName || ask.section) + '. 질문으로 안내한다.';
         var expGuide = ask.exp && EXP_GUIDES[ask.exp] ? '\n\n' + EXP_GUIDES[ask.exp] : '';
         var crit = ruleItems(opt.rule, ask.section).map(function (it) { var l = (it.levels || [])[0]; return '- ' + it.name + (l && l.desc ? ': ' + l.desc : ''); }).join('\n');
-        var system = BASE_RULES + '\n\n' + GATE_RULES + '\n\n이번 항목 — ' + guide + expGuide +
+        // 공통 규칙을 맨 앞에 그대로 둠 — 모든 항목 · 실험이 같은 캐시를 씀(cache.len 까지, 1시간). 항목마다 다른 말은 그 뒤에만
+        var common = BASE_RULES + '\n\n' + GATE_RULES + '\n\n', system = common + '이번 항목 — ' + guide + expGuide +
             (crit ? '\n\n이 항목의 평가 기준(학생에게도 보임). 힌트는 이 기준에서 아직 빠진 것 하나를 스스로 찾게 하는 쪽으로 준다. 점수나 수준을 예상해 말하지 않는다:\n' + clip(crit, 1500) : '');
         var prev = (opt.prev || []).slice(-3).map(function (q) { return '- 질문: ' + clip(q.prompt, 300) + '\n  내가 준 답: ' + clip(q.answer, 500); }).join('\n');
         var att = ask.attach || [], last = opt.last;   // last = 바로 앞에 되물은 질문(있으면). 고쳐 온 질문을 또 되묻지 않게
@@ -272,7 +273,7 @@
             (String(ask.think || '').trim() ? '\n\n[학생이 먼저 쓴 내 생각 · 해 본 것]\n' + clip(ask.think, LIMITS.think) : '') + '\n\n[학생 질문]\n' + clip(ask.prompt, LIMITS.prompt) +
             '\n\n[학생 초안]\n' + (att.indexOf('draft') >= 0 ? (String(ask.draft || '').trim() ? clip(ask.draft, LIMITS.draft) : '(비어 있음)') : '(함께 보내지 않음)') +
             '\n\n[페이지가 코드로 계산한 결과]\n' + (att.indexOf('calc') >= 0 ? (String(ask.calc || '').trim() ? clip(ask.calc, LIMITS.calc) : '(아직 계산 결과 없음)') : '(함께 보내지 않음)');
-        return { system: system, user: user.slice(0, LIMITS.userMsg) };
+        return { system: system, user: user.slice(0, LIMITS.userMsg), cache: { len: common.length, ttl: '1h' } };
     }
 
     // ---------- 💻 내 컴퓨터 구독 AI (웹앱제작기 AI 연결 다리 판 2, 127.0.0.1:47815) ----------
@@ -304,7 +305,14 @@
     // ---------- 브라우저에서 바로 부르기 (교사 화면) ----------
     // 요청 모양만 만든다 (시험하기 쉽게)
     // images: [{ mime: 'image/jpeg', data: base64(머리 없이) }] — 편집 채팅에 올린 화면 사진 (2026-12-14, js/edit-chat.js). 없으면 글만
-    function chatRequest(provider, model, key, system, user, maxTokens, images, bridgeUrl) {
+    // cache: { len: system 앞에서 몇 글자까지, ttl: '5m' | '1h' } — Claude 만. 같은 앞부분을 다시 보낼 때 싸게 읽음(GPT · Gemini 는 보내지 않음)
+    function cachedSystem(system, c) {
+        var n = c && Math.min(c.len, system.length);
+        if (!n) return system;
+        var mark = { type: 'ephemeral' }; if (c.ttl === '1h') mark.ttl = '1h';
+        return [{ type: 'text', text: system.slice(0, n), cache_control: mark }].concat(n < system.length ? [{ type: 'text', text: system.slice(n) }] : []);
+    }
+    function chatRequest(provider, model, key, system, user, maxTokens, images, bridgeUrl, cache) {
         var mt = maxTokens || LIMITS.answerTokens;   // 수업 자료 AI 고치기(js/lesson-ai.js)는 답이 길어 더 크게
         var imgs = (images || []).filter(function (im) { return im && /^image\/(jpeg|png|webp)$/.test(im.mime) && typeof im.data === 'string' && im.data; }).slice(0, 4);
         if (provider === 'gemini') return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key),
@@ -314,7 +322,7 @@
         // Claude 5 세대: temperature 를 보내면 400 오류(2026-12-29 선생님 키로 확인), 답하기 전 생각도 max_tokens 에서 씀 → 넉넉히. GPT 도 temperature 를 보내지 않음(기본값으로 충분)
         if (provider === 'claude') return { url: 'https://api.anthropic.com/v1/messages',
             init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-                body: JSON.stringify({ model: model, max_tokens: mt * 3 + 2000, output_config: /^claude-[a-z]+-5(-|$)/.test(model) ? { effort: 'medium' } : undefined, system: system, messages: [{ role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image', source: { type: 'base64', media_type: im.mime, data: im.data } }; }).concat([{ type: 'text', text: user }]) : user }] }) } };
+                body: JSON.stringify({ model: model, max_tokens: mt * 3 + 2000, output_config: /^claude-[a-z]+-5(-|$)/.test(model) ? { effort: 'medium' } : undefined, system: cachedSystem(system, cache), messages: [{ role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image', source: { type: 'base64', media_type: im.mime, data: im.data } }; }).concat([{ type: 'text', text: user }]) : user }] }) } };
         if (provider === 'gpt') return { url: 'https://api.openai.com/v1/chat/completions',
             init: { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
                 body: JSON.stringify({ model: model, max_completion_tokens: mt * 3, messages: [{ role: 'system', content: system }, { role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image_url', image_url: { url: 'data:' + im.mime + ';base64,' + im.data } }; }).concat([{ type: 'text', text: user }]) : user }] }) } };
@@ -436,7 +444,7 @@
         else if (/[^\x21-\x7e]/.test(String(o.key).trim())) return Promise.resolve({ ok: false, error: '🔑 API 키에 한글이나 빈칸이 섞여 있음. 키만 다시 복사해 넣기.' });
         if (!o.model) return Promise.resolve({ ok: false, error: '🤖 모델을 고르기.' });
         var ms = o.timeoutMs || (o.provider === 'bridge' ? 180000 : 90000);
-        return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user, o.maxTokens, o.images, o.bridgeUrl), ms, o.provider).then(function (r) {
+        return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user, o.maxTokens, o.images, o.bridgeUrl, o.cache), ms, o.provider).then(function (r) {
             if (r.error) return { ok: false, error: r.error, status: 0, code: r.code || '' };
             if (!r.ok) return { ok: false, error: friendlyHttp(o.provider, r.status, r.json), status: r.status, code: r.json && r.json.code || '' };
             // AI 연결 다리의 /v1/build 는 스트림 유지용 공백을 먼저 보내 HTTP 200 이어도 본문에 { error } 가 올 수 있다
