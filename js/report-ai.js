@@ -524,7 +524,7 @@
     }
 
     // ---------- 학생 화면 ----------
-    var POLL_MS = 4000, SAVE_MS = 2500, WAIT_WARN_MS = 90000;
+    var POLL_MS = 4000, RULE_MS = 60000, SAVE_MS = 2500, WAIT_WARN_MS = 90000;
     // 🎓 AI 디펜스(js/report-defense.js)는 수업에서 최종 제출한 뒤에만 이 파일 옆에서 불러옴
     var SELF_SRC = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
     function init(opts) {
@@ -572,11 +572,12 @@
             if (!code) return { why: 'solo' };
             if (!sh) return { why: 'noshare' };
             var me = sh.me && sh.me(), sv = sh.server && sh.server(), group = sh.group && sh.group();
-            if (!me || !me.jo) return { why: 'nojoin' };
+            // 조를 고르지 않은 화면(전자칠판 옆 학생 화면 등)도 수업 자리는 알려 줌 — 이 수업의 AI 규칙을 읽는 데만 씀
+            if (!me || !me.jo) return { why: 'nojoin', ruleSpace: sv && /^c[a-z0-9]{23}$/.test(String(sv.id || '')) ? sv.id : '', classCode: code };
             if (!sv || !/^c[a-z0-9]{23}$/.test(String(sv.id || ''))) return { why: 'nospace' };
             return { space: sv.id, classCode: code, group: group, jo: me.jo, num: Number(me.num) || 0, device: sh.device ? sh.device() : '' };
         }
-        var run = { asks: [], desk: null, limit: null, seat: 0, rule: null, ruleSig: '', refilled: {}, now: null, busy: {}, timer: null, saveTimer: null, lastSync: null, syncErr: '', loadedServer: false, tab: all[0] ? all[0].key : 'external' };
+        var run = { asks: [], desk: null, limit: null, seat: 0, rule: null, ruleSig: '', refilled: {}, now: null, busy: {}, sent: {}, ruleAt: 0, pop: null, popup: null, timer: null, saveTimer: null, lastSync: null, syncErr: '', loadedServer: false, tab: all[0] ? all[0].key : 'external' };
 
         // --- 화면 만들기 ---
         mount.classList.add('rai');
@@ -601,7 +602,8 @@
                     '<div class="rai-asks" id="rai-q-' + k + '" hidden></div>' +
                     '<details class="rai-crit" id="rai-g-' + k + '" hidden></details>' +
                     '<textarea id="rai-t-' + k + '" class="rai-text" data-sec="' + k + '" rows="7"></textarea>' +
-                    '<div class="rai-ask"><label class="rai-label" for="rai-p-' + k + '">🤖 AI 에게 묻기 <span class="rai-note">(프롬프트를 써야 단추가 켜짐)</span></label>' +
+                    '<div class="rai-ask"><button type="button" class="rai-btn rai-open" data-askopen="' + k + '" aria-haspopup="dialog">🤖 AI 에게 묻기</button><div class="rai-form" id="rai-f-' + k + '">' +
+                    '<label class="rai-label" for="rai-p-' + k + '">🤖 AI 에게 묻기 <span class="rai-note">(프롬프트를 써야 단추가 켜짐)</span></label>' +
                     '<p class="rai-left" id="rai-r-' + k + '" hidden></p>' +
                     '<div id="rai-hb-' + k + '" hidden><label class="rai-label" for="rai-h-' + k + '"><b>① 지금까지 해 본 것 · 내 생각</b> <span class="rai-note">(먼저 쓰기)</span></label>' +
                     '<textarea id="rai-h-' + k + '" class="rai-think" data-sec="' + k + '" rows="2" maxlength="' + LIMITS.think + '" placeholder="예: 그래프는 직선으로 봤는데, 끝의 두 점이 벗어난 까닭에서 막힘."></textarea>' +
@@ -611,7 +613,7 @@
                     '<label class="rai-check"><input type="checkbox" data-att="draft" data-sec="' + k + '"> 내 초안 (위 글)</label>' +
                     '<label class="rai-check"><input type="checkbox" data-att="calc" data-sec="' + k + '"> 코드로 계산한 결과</label></div>' +
                     '<div class="rai-row"><button type="button" class="rai-btn" data-askbtn="' + k + '">🤖 AI에게 묻기</button><span class="rai-note" id="rai-am-' + k + '" role="status"></span></div>' +
-                    '<details class="rai-calc"><summary>🔍 함께 보낼 계산 결과 보기</summary><pre id="rai-c-' + k + '"></pre></details>' +
+                    '<details class="rai-calc"><summary>🔍 함께 보낼 계산 결과 보기</summary><pre id="rai-c-' + k + '"></pre></details></div>' +
                     '<div class="rai-log" id="rai-l-' + k + '"></div></div></section>';
             }).join('') +
             '<section class="tab-panel rai-sec" data-tab="external"><p class="rai-note">이 화면 밖에서 AI(Claude·Gemini·ChatGPT 등)를 따로 썼다면 여기에 적기. 웹앱 안에서 물은 것은 저절로 기록됨.</p>' +
@@ -623,7 +625,9 @@
             '<p class="rai-note" id="rai-smsg" role="status" aria-live="polite"></p>' +
             '<div class="rai-def" id="rai-def" hidden></div>' +
             '<p class="rai-note">최종 제출하면 더는 고칠 수 없음(선생님이 다시 열어 주면 고칠 수 있음). 인쇄 창에서 <b>PDF 로 저장</b>을 고르면 파일로 낼 수 있음.</p></section>';
-        var $m = function (sel) { return mount.querySelector(sel); };
+        // 묻는 칸은 폰에서 팝업으로 옮겨 띄움 → 보고서 자리에 없으면 팝업 안에서 찾음
+        var $m = function (sel) { return mount.querySelector(sel) || (run.pop ? run.pop.querySelector(sel) : null); };
+        function $all(sel) { return Array.prototype.slice.call(mount.querySelectorAll(sel)).concat(run.pop ? Array.prototype.slice.call(run.pop.querySelectorAll(sel)) : []); }
         var tabs = window.LabUI && LabUI.initTabs ? LabUI.initTabs($m('#rai-tabs'), { key: 'report-ai:' + exp, onShow: function (t) { run.tab = t; renderCalc(); } }) : null;
 
         // 글 채우기
@@ -649,7 +653,7 @@
         function guardOn() { return !!classCode(); }
         function guardTarget(t) {
             if (!t || t.tagName !== 'TEXTAREA' || t.readOnly) return false;
-            if (mount.contains(t)) return true;
+            if (mount.contains(t) || (run.pop && run.pop.contains(t))) return true;
             var box = t.closest && t.closest('.rai-inline'); return !!(box && box.dataset.for === exp);
         }
         function guardWhere(t) {
@@ -692,24 +696,37 @@
             if (guardOn() && !st.submitted && !e.isComposing && type.indexOf('insertComposition') !== 0 && !/^insert(ReplacementText|FromDictation)$/.test(type) && !PASTE_TYPES.test(type) && d > BIG_INPUT) logPaste('big', t, d);
         }, true);
 
-        mount.addEventListener('input', function (e) {
+        function onInput(e) {
             var t = e.target;
             if (t.classList.contains('rai-text')) { st.sections[t.dataset.sec] = t.value; syncInline(t.dataset.sec); changed(); varsChanged(t.dataset.sec); }
             else if (t.classList.contains('rai-ext')) { st.external[t.dataset.ext] = t.value; changed(); }
             else if (t.classList.contains('rai-prompt')) { st.prompts[t.dataset.sec] = t.value; saveLocal(); renderButtons(); }
             else if (t.classList.contains('rai-think')) { st.thinks[t.dataset.sec] = t.value; saveLocal(); renderButtons(); }
-        });
-        mount.addEventListener('change', function (e) {
+        }
+        function onChange(e) {
             var t = e.target;
             if (t.dataset && t.dataset.att) { var a = st.attach[t.dataset.sec] = st.attach[t.dataset.sec] || {}; a[t.dataset.att] = t.checked; saveLocal(); }
-        });
-        mount.addEventListener('click', function (e) {
+        }
+        function onClick(e) {
             var b = e.target.closest('button'); if (!b) return;
+            if (b.dataset.askopen) { openAsk(b.dataset.askopen); return; }
             if (b.dataset.askbtn) ask(b.dataset.askbtn);
             else if (b.dataset.verify) saveVerify(b.dataset.verify);
             else if (b.id === 'rai-submit') submit();
             else if (b.id === 'rai-print') printNow();
-        });
+        }
+        function listen(el) { el.addEventListener('input', onInput); el.addEventListener('change', onChange); el.addEventListener('click', onClick); }
+        listen(mount);
+        // 폰: 묻는 칸(내 생각 · 물을 것 · 참고 자료)을 팝업으로 — 보고서 칸 아래로 길게 늘어나지 않게 (2026-12-29, 결론 탭이 4.4화면이던 문제)
+        function openAsk(key) {
+            var form = $m('#rai-f-' + key); if (!form || run.pop) return;
+            if (!window.LabKit || !LabKit.popup) { form.classList.add('rai-form-on'); return; }   // 팝업 부품이 없는 페이지: 그 자리에 펼침
+            var mark = document.createComment('묻는 칸 자리'), hold = document.createElement('div'); hold.className = 'rai rai-pop';
+            form.parentNode.insertBefore(mark, form); hold.appendChild(form); run.pop = hold; listen(hold);
+            var back = function () { mark.parentNode.insertBefore(form, mark); mark.remove(); run.pop = null; run.popup = null; };
+            run.popup = LabKit.popup({ title: '🤖 AI 에게 묻기 · ' + nameIn(key, flow), body: hold });
+            run.popup.then(back, back);
+        }
 
         function context() { try { return String((opts.getContext ? opts.getContext() : textOf(opts.contextFrom)) || '').trim().slice(0, LIMITS.calc); } catch (e) { return ''; } }
         function renderCalc() { all.forEach(function (s) { var el = $m('#rai-c-' + s.key); if (el) el.textContent = context() || '(아직 계산 결과가 없음 — 5. 데이터·6. 결과를 먼저 하기)'; }); }
@@ -790,6 +807,9 @@
                 b.disabled = !p || noThink || !!c.why || !!run.busy[s.key] || locked || run.limit === 0 || !!out;
                 b.title = out ? '🚫 ' + out : noThink ? '① 지금까지 해 본 것 · 내 생각을 먼저 쓰기' : !p ? '프롬프트 칸에 물을 내용을 먼저 쓰기' : c.why ? '수업으로 들어와 조·번호를 고르면 켜짐' : '';
                 b.textContent = out ? '🚫 AI 질문 다 씀' : '🤖 AI에게 묻기';
+                var o = $m('[data-askopen="' + s.key + '"]'), per = perLimit();
+                o.disabled = locked || run.limit === 0;
+                o.textContent = out ? '🚫 AI 질문 다 씀' : '🤖 AI 에게 묻기' + (per ? ' · 남은 질문 ' + Math.max(0, per - secCount(s.key, ['done', 'wait', 'busy'])) + ' / ' + per : '');
             });
             mount.querySelectorAll('.rai-text, .rai-ext').forEach(function (t) { t.readOnly = locked; });
             inlineEls().forEach(function (box) { box.querySelectorAll('textarea, input').forEach(function (t) { if (t.tagName === 'TEXTAREA') t.readOnly = locked; else t.disabled = locked; }); });
@@ -826,7 +846,24 @@
                 el.querySelectorAll('textarea[data-vid]').forEach(function (t) { if (open[t.dataset.vid] != null) t.dataset.dirty = '1'; t.addEventListener('input', function () { t.dataset.dirty = '1'; }); });
             });
         }
-        function render() { renderRule(); renderStatus(); renderButtons(); renderSave(); renderLog(); if (typeof renderGate === 'function') renderGate(); }
+        // '✅ 보냄' 글은 답(되물음 · 오류 · 한도 포함)이 오면 지움 — 답이 와 있는데 '답이 곧 나옴'이 남지 않게
+        function clearSent() {
+            Object.keys(run.sent).forEach(function (key) {
+                var q = run.asks.filter(function (x) { return x.id === run.sent[key]; })[0];
+                if (!q || q.status === 'wait' || q.status === 'busy') return;
+                delete run.sent[key];
+                var m = $m('#rai-am-' + key); if (m && !run.busy[key]) m.textContent = '';
+            });
+        }
+        // 조를 고르지 않은 화면: 이 수업의 AI 규칙만 1분에 한 번 읽음 (전자칠판 옆 학생 화면이 학생 화면과 같은 칸을 보이게)
+        async function pollRule(c) {
+            if (!c.ruleSpace || Date.now() - run.ruleAt < RULE_MS) return;
+            run.ruleAt = Date.now();
+            var r = await call({ space: c.ruleSpace, classCode: c.classCode }, { action: 'aiMine' });
+            if (!ctx().why) return;   // 그 사이 조를 고름 → 아래 poll 이 읽음
+            if (r.ok) { run.rule = r.rule || null; renderRule(); } else run.ruleAt = 0;
+        }
+        function render() { renderRule(); clearSent(); renderStatus(); renderButtons(); renderSave(); renderLog(); if (typeof renderGate === 'function') renderGate(); }
 
         // --- 저장소 요청 ---
         function call(c, body) { return LSt.call('lab:' + c.space, Object.assign({ 'class': c.classCode }, body)); }
@@ -836,14 +873,16 @@
             if (!prompt) return;
             if (quickReject(prompt)) { msg.innerHTML = '<span class="rai-err">↩ ' + QUICK_MSG + '</span>'; return; }
             var think = needThink() ? $m('#rai-h-' + key).value.trim() : '';
-            var att = []; mount.querySelectorAll('input[data-sec="' + key + '"]').forEach(function (cb) { if (cb.checked) att.push(cb.dataset.att); });
+            var att = []; $all('input[data-sec="' + key + '"]').forEach(function (cb) { if (cb.checked) att.push(cb.dataset.att); });
             run.busy[key] = true; renderButtons(); msg.textContent = '📤 보내는 중…';
             var r = await call(c, { action: 'aiAsk', group: c.group, section: key, sectionName: sec.name, prompt: prompt, think: think, attach: att,
                 draft: att.indexOf('draft') >= 0 ? $m('#rai-t-' + key).value : '', calc: att.indexOf('calc') >= 0 ? context() : '', device: c.device });
             run.busy[key] = false;
             if (!r.ok) { msg.innerHTML = '<span class="rai-err">⚠️ ' + esc(r.error) + '</span>'; renderButtons(); return; }
+            run.sent[key] = r.id;
             msg.textContent = deskFresh() ? '✅ 보냄. 답이 곧 아래에 나옴.' : '✅ 보냄. 선생님 화면이 켜지면 답이 아래에 나옴.';
             $m('#rai-p-' + key).value = ''; st.prompts[key] = ''; $m('#rai-h-' + key).value = ''; st.thinks[key] = ''; saveLocal();
+            if (run.popup && run.pop && run.pop.contains($m('#rai-p-' + key))) run.popup.close(true);   // 답은 보고서 칸 아래에 나옴
             await poll(true);
         }
         // 🎓 AI 디펜스: 처음 필요할 때 js/assess-defense.js · js/report-defense.js 를 불러 붙임
@@ -882,7 +921,10 @@
                 else if (st.submitted && Date.now() - (run.repCheck || 0) > 20000) await loadServer(c);
                 render();
                 if (st.submitted) defense(r.ok ? r.desk : null); else if (run.def) $m('#rai-def').hidden = true;
-            } else renderStatus(), renderButtons();
+            } else {
+                if (c.why === 'nojoin' && !document.hidden) await pollRule(c);
+                renderStatus(); renderButtons();
+            }
             run.timer = setTimeout(function () { poll(false); }, POLL_MS);
         }
         // 선생님께 저장된 보고서: 이 기기 글이 비어 있는 칸만 채우고, 제출 여부(선생님이 다시 열었는지)를 따른다
@@ -1260,11 +1302,36 @@
             var cur = tabs && tabs.current ? tabs.current() : run.tab;
             if (tabs && cur !== 'external' && cur !== 'submit' && keys.indexOf(cur) < 0) tabs.show(keys[0]);
             else if (tabs && cur) tabs.show(cur);
-            renderButtons(); renderCompare(); renderGate();
+            renderButtons(); renderCompare(); renderGate(); phoneView();
+        }
+        /* 폰: 결론 단계를 '📝 보고서 쓰기 | 📊 결과 · 점검' 둘로 나눠 한 번에 하나만 — 쓰는 칸이 첫 화면에 오게 (2026-12-29)
+           결론 단계에서 보고서 말고 나머지(예상과 결과 · 결과 요약 · 점검 목록 · 내기)는 '📊' 쪽. 단계 안의 쓰기 칸(가설 판정)은 늘 보임 */
+        var view = { nav: null, tabs: null, panel: null };
+        function phoneView() {
+            if (!document.documentElement.classList.contains('device-phone')) return;
+            var panel = mount.closest('.step-panel'); if (!panel || !window.LabUI || !LabUI.initTabs) return;
+            var n = 0;
+            for (var at = mount; at && at !== panel; at = at.parentElement) Array.prototype.forEach.call(at.parentElement.children, function (x) {
+                if (x === at || x === view.nav || /^(SCRIPT|STYLE|NAV)$/.test(x.tagName) || x.matches('.step-next, .rai-inline') || x.querySelector('.rai-inline, .step-next')) return;
+                x.classList.add('rai-away'); n++;
+            });
+            if (!n || view.nav) return;
+            view.panel = panel; view.nav = document.createElement('nav');
+            view.nav.className = 'subtabs rai-view'; view.nav.setAttribute('aria-label', '결론 단계 나눠 보기');
+            view.nav.innerHTML = '<button data-tab="report">📝 보고서 쓰기</button><button data-tab="rest">📊 결과 · 점검</button>';
+            panel.insertBefore(view.nav, panel.firstChild);
+            view.tabs = LabUI.initTabs(view.nav, { key: null, onShow: function (t) { panel.setAttribute('data-rai-view', t); } });
+        }
+        // 설명 장이 말하는 자리(또는 이 안의 요소)가 있는 쪽을 엶
+        function viewFor(key) {
+            if (!view.tabs || !/^[a-z0-9-]+$/.test(key)) return;
+            var el = view.panel.querySelector('[data-lesson-at~="' + key + '"]');
+            if (el || key === 'stage-conclusion') view.tabs.show(el && el.closest('.rai-away') ? 'rest' : 'report');
         }
         // '✍️ 보고서 쓰기' 장(key 끝이 -report)이면 결론 항목이, '최종 제출' 장(-submit)이면 제출 항목이 열리게
         document.addEventListener('lesson-place', function (e) {
             var k = e.detail && e.detail.key || '', here = mount.closest('[data-lesson-at]');
+            viewFor(k);
             var keys = secs.map(function (s) { return s.key; });
             if (tabs && k === 'stage-conclusion' && run.tab === keys[0]) k = here ? '-report' : k;
             else if (!tabs || !here || (' ' + here.getAttribute('data-lesson-at') + ' ').indexOf(' ' + k + ' ') < 0) return;
