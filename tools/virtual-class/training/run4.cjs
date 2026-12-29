@@ -6,6 +6,8 @@
 //   시간은 재지 않고 시간 모형으로 셈함(가정값은 시나리오 4절): 기기마다 한 일(누르기 · 타자 · 읽기 · 손으로 하는 일)을 초로 바꿔 시계를 굴리고, 강사는 '넘기는 규칙'으로 넘김.
 //   제품 코드는 고치지 않음. 예전 대본(43장 흐름)은 git 기록에 있음.
 //   2026-12-28 main(PR 355)에 맞춤: 최종 제출 · 디펜스 시작 · 수업 마치기 물음은 브라우저 기본 창이 아니라 팝업(yes), 플랑크는 ✅ 기록하면 3초 뒤 저절로 보냄(📤 를 누르지 않고 기다려 봄)
+//   2026-12-29 학생 AI 규칙(PR 361)에 맞춤: 질문 전에 ① 내 생각을 먼저 씀 · "대신 써 줘" 는 화면이 보내지 않음(quick) · "계산해 줘" 는 AI 가 되물음(reject, 횟수 그대로) · 과정을 묻는 질문에 힌트(hint, 항목마다 2번)
+//     · 채점은 '🔎 AI 답과 비교' 의 ⚠️ 항목에 선생님 판단을 골라야 확정됨. 수업을 만들 때 로켓 · 플랑크 수업에 '이 수업의 AI 규칙' 이 붙는지도 읽음
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const VC = require('../thermal/lib.cjs');
@@ -79,6 +81,10 @@ const CONCL_P = ['문턱 전압은 진동수가 클수록 컸음. 기울기에�
     '초록 LED 를 다섯 점 재서 직선 구간이 짧았음. 나머지는 연습용 값이라 결론은 참고만 함.', '파랑의 V_R 를 단위를 잘못 넣어 전류가 작게 나옴. 고쳐 재야 함. 진동수가 클수록 문턱 전압이 큼.',
     '연습용 값으로만 해 봄. 실제 측정 결과로 쓰지 않음.', '빨강과 파랑 두 점으로도 기울기가 양수임. h 는 기준값보다 큼. 내부 저항과 읽는 기준이 원인으로 보임.', '빨강 세 점만 잼. 점이 모자람.'];
 const ANAL_P = ['V₀–f 그래프의 기울기에 e 를 곱해 h 를 구했음.', '기울기 × e = h. 기준값과 견주어 오차율을 봄.', '기울기로 h 구함.', '초록은 점이 적어 직선이 불확실함.', '파랑 전류가 너무 작게 나옴. 단위를 확인해야 함.', '연습용 값으로 구한 h 임.', '빨강과 파랑의 문턱 전압 차이로 기울기를 구했음.', '점이 모자라 연습용 값으로 채움.'];
+// 🤖 AI 에게 묻기 전에 쓰는 ① 지금까지 해 본 것 · 내 생각 (5자 이상이어야 버튼이 켜짐) · 과정을 묻는 질문
+const THINK_R = ['평균 차이가 오차 범위보다 커서 가설이 지지된다고 썼음.', '세 번 잰 값의 평균을 비교했고 물이 많은 쪽이 빨랐음.', '가설이 맞는 것 같은데 근거를 어떻게 써야 할지 모르겠음.'];
+const GOOD_R = ['평균 차이가 오차 범위보다 크다고 썼는데, 가설이 지지된다고 하려면 무엇을 더 확인해야 할까?', '세 번 잰 값이 꽤 달랐는데 결론에서 이 차이를 어떻게 다뤄야 할지 막힘. 어디를 다시 봐야 할까?'];
+const THINK_P = ['기울기에 e 를 곱해 h 를 구했는데 기준값보다 크게 나왔음.', '그래프의 기울기는 구했고 h 로 바꾸는 데서 막힘.'];
 const DEF_A = ['그래프의 기울기와 기준값의 차이임. 6 결과 표에서 봄.', '멀티미터 값이 조금씩 변했고 읽는 사람도 달랐음.', '점을 더 촘촘히 재겠음. 문턱 전압의 오차가 줄어듦.', 'AI 가 묻는 것만 참고했고 계산은 화면 값을 썼음.', 'LED 재료가 다르면 직선에서 벗어날 수 있다는 것까지는 말할 수 없음.'];
 
 // ── 시간 모형 (시나리오 4절) ──
@@ -127,10 +133,11 @@ function activity(label, kind, plan, ps) {
         // ════ 연수 전: 강사 노트북에서 연수 수업 만들기 + AI 답하기 켜기 ════
         TL = await S.teacher({ width: 1366, height: 900 }, 1, '강사노트북');
         await TL.context().route(/api\.anthropic\.com/, FAI.handler);
-        mk = await PREP.makeClass(S, TL, { exp: 'training', ban: 1, n: 24, size: 4, aiSeat: 3 });   // 🤖 조 한도는 기본값(20번) 그대로, 🙋 한 명 3번(6번째 장 강사용 안내)
+        mk = await PREP.makeClass(S, TL, { exp: 'training', ban: 1, n: 24, size: 4 });   // 🙋 항목마다 질문 횟수(기본 2번) · 🤖 AI 요금 안전 한도는 화면에 채워진 값 그대로(7번째 장 강사용 안내)
         TR = mk.space; const vis = (clsDoc(TR).setup || {}).visits || {};
         SP = { vrocket: (vis.vrocket || {}).s, planck: (vis.planck || {}).s };
-        rep.cls = { code: mk.code, preview: mk.preview, visits: vis, aiLimit: clsDoc(TR).aiLimit, aiSeat: clsDoc(TR).aiSeat };
+        const ruleOf = sp => { try { const d = docs.get('labClasses/' + sp + '/aiDesk/rule'), r = d && d.data ? JSON.parse(d.data) : null; return r ? { per: (r.ai || {}).per, think: (r.ai || {}).think, items: r.items.length, max: r.items.reduce((a, it) => a + it.max, 0) } : null; } catch (e) { return { err: emsg(e) }; } };
+        rep.cls = { code: mk.code, preview: mk.preview, visits: vis, aiLimit: clsDoc(TR).aiLimit, aiSeat: clsDoc(TR).aiSeat, rules: { vrocket: ruleOf(SP.vrocket), planck: ruleOf(SP.planck) } };   // 수업을 만들 때 로켓 · 플랑크 수업에 붙은 '이 수업의 AI 규칙'
         await shot(TL, '수업-만듦');
         rep.desk = await PREP.aiDesk(TL); rep.defenseOnAtStart = await TL.isChecked('#aiDefense'); await shot(TL, 'AI답하기-켜짐');
         console.log('수업', mk.code, '로켓', (vis.vrocket || {}).c, '플랑크', (vis.planck || {}).c, '|', rep.desk.slice(0, 60));
@@ -444,18 +451,53 @@ function activity(label, kind, plan, ps) {
         // ── 보고서 AI · 제출 · 디펜스 ──
         const paste = (f, sel, text) => f.evaluate(([s, t]) => { const el = document.querySelector(s); el.focus(); const before = el.value; const dt = new DataTransfer(); dt.setData('text/plain', t); const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); el.dispatchEvent(ev);
             const st = window.ReportAI && ReportAI.current && ReportAI.current.state ? ReportAI.current.state() : {}; return { blocked: ev.defaultPrevented, same: el.value === before, paste: st.paste || null, toast: (document.querySelector('.rai-toast') || {}).textContent || '' }; }, [sel, text]);
-        async function ask(p, f, sec, q) {   // 프롬프트를 쓰고 🤖 AI에게 묻기 → 답이 올 때까지
-            const n0 = await f.locator('#rai-l-' + sec + ' .rai-a').count(), box = f.locator('#rai-p-' + sec);
+        // ① 내 생각 → ② 질문 → 🤖 AI에게 묻기. kind: 'off'(버튼이 꺼져 있음) · 'quick'(화면이 보내지 않음) · 'reject'(AI 가 되물음, 횟수 그대로) · 'hint'(힌트, 횟수 1 줄어듦) · 'err'(한도 · 오류) · 'none'(답이 안 옴)
+        //   think 가 null 이면 ① 칸을 건드리지 않음(비워 둔 채 눌러 보는 사람). 되물은 뒤에는 화면이 ① ② 를 다시 채워 주므로 ① 은 그대로 두고 ② 만 고쳐 씀
+        //   폰은 묻는 칸이 팝업 안에 있을 수 있음(2026-12-29 PR 363): 보고서 칸 아래의 '🤖 AI 에게 묻기 · 남은 질문 n / m' 을 먼저 눌러 엶. 보내면 팝업이 닫히고,
+        //   보내지 않았으면(버튼 꺼짐 · 화면이 막음) 열린 채라 다음 질문은 그 안에서 이어 씀 → 묻기를 마치면 closeAsk 로 닫음. 그 버튼이 없는 화면(노트북 · 태블릿 · 363 전)은 예전 그대로
+        //   att = 보내기 전에 켤 참고 자료(['draft', 'calc']). 묻는 칸 안에 있어 폰에서는 팝업을 연 뒤에만 보임
+        async function ask(p, f, sec, q, think, att) {
+            // 남은 질문: 눈에 보이는 곳에서 읽음 — 묻는 칸의 '🙋 남은 질문 n / m', 폰에서 팝업이 닫혀 있으면 여는 버튼의 글. 거기에 숫자가 없으면('🚫 AI 질문 다 씀') 묻는 칸의 줄
+            const leftOf = async () => { const r = f.locator('#rai-r-' + sec), o = f.locator('[data-askopen="' + sec + '"]'), num = async l => (/(\d+) \/ (\d+)/.exec(one(await l.innerText().catch(() => ''))) || [''])[0];
+                return (!(await r.isVisible().catch(() => false)) && await o.isVisible().catch(() => false) ? await num(o) : '') || num(r); };
+            const items = f.locator('#rai-l-' + sec + ' .rai-item'), n0 = await items.count(), box = f.locator('#rai-p-' + sec), h = f.locator('#rai-h-' + sec), sent0 = FAI.log.length;
+            const out = { q, left0: await leftOf() }, opener = f.locator('[data-askopen="' + sec + '"]');
+            if (!(await box.isVisible().catch(() => false)) && await opener.isVisible().catch(() => false)) {
+                out.opener = one(await opener.innerText().catch(() => ''));
+                if (await opener.isDisabled().catch(() => false)) return Object.assign(out, { kind: 'off', ok: false, why: '', btn: out.opener, status: one(await f.locator('#rai-status').innerText().catch(() => '')) });
+                await opener.click(); cost(p, 'tap', 1); await box.waitFor({ state: 'visible', timeout: 8000 }); out.pop = one(await f.locator('.kit-popup:has(.rai-form) .kit-title').innerText().catch(() => '')) || '(제목 없음)';
+            }
+            for (const k of att || []) await f.locator('input[data-att="' + k + '"][data-sec="' + sec + '"]').check({ timeout: 5000 }).catch(() => {});
+            if (think != null && await h.isVisible().catch(() => false) && !(await h.inputValue()).trim()) { await typeIn(p, h, think); cost(p, 'think'); }
+            out.refilled = (await box.inputValue()).trim().slice(0, 40);   // 되물은 뒤라면 앞 질문이 칸에 남아 있음
             await box.fill(''); await typeIn(p, box, q); cost(p, 'sent', 1);
-            const btn = f.locator('[data-askbtn="' + sec + '"]'); if (await btn.isDisabled().catch(() => true)) return { ok: false, why: '단추가 꺼져 있음', status: one(await f.locator('#rai-status').innerText().catch(() => '')) };
-            const t0 = Date.now(); await btn.click(); cost(p, 'tap', 1);
-            const ok = await f.waitForFunction(([s, n]) => document.querySelectorAll('#rai-l-' + s + ' .rai-a').length > n, [sec, n0], { timeout: 120000 }).then(() => true).catch(() => false);
-            const out = { ok, ms: Date.now() - t0, status: one(await f.locator('#rai-status').innerText().catch(() => '')) };
-            if (ok) { out.a = one(await f.locator('#rai-l-' + sec + ' .rai-a').first().innerText()).slice(0, 160); cost(p, 'ai', 15); cost(p, 'read', out.a.length); }
-            else out.msg = one(await f.locator('#rai-l-' + sec).innerText().catch(() => '')).slice(-200) + ' | ' + one(await f.locator('#rai-msg-' + sec + ', .rai-msg').first().innerText().catch(() => '')).slice(0, 160);
+            const btn = f.locator('[data-askbtn="' + sec + '"]');
+            if (await btn.isDisabled().catch(() => true)) return Object.assign(out, { kind: 'off', ok: false, why: one(await btn.getAttribute('title').catch(() => '')), btn: one(await btn.innerText().catch(() => '')), status: one(await f.locator('#rai-status').innerText().catch(() => '')) });
+            const t0 = Date.now(); await btn.click(); cost(p, 'tap', 1); await sleep(250);
+            const am = one(await f.locator('#rai-am-' + sec).innerText().catch(() => ''));
+            if (/과정을 묻는 질문으로 바꾸기/.test(am)) { cost(p, 'read', am.length); return Object.assign(out, { kind: 'quick', ok: true, msg: am, left1: await leftOf(), sent: FAI.log.length - sent0, kept: (await box.inputValue()).trim() === q }); }
+            const got = await f.waitForFunction(([s2, n]) => { const l = document.querySelectorAll('#rai-l-' + s2 + ' .rai-item'); return l.length > n && !!l[0].querySelector('.rai-a, .rai-err'); }, [sec, n0], { timeout: 120000 }).then(() => true).catch(() => false);
+            Object.assign(out, { ms: Date.now() - t0, status: one(await f.locator('#rai-status').innerText().catch(() => '')) });
+            if (!got) return Object.assign(out, { kind: 'none', ok: false, msg: one(await f.locator('#rai-l-' + sec).innerText().catch(() => '')).slice(0, 200) + ' | ' + am });
+            const it = items.first(), txt = one(await it.innerText());
+            out.kind = await it.locator('.rai-err').count() ? 'err' : /질문을 고칠 방향임/.test(txt) ? 'reject' : 'hint';
+            out.ok = out.kind !== 'err'; out.a = one(await it.locator('.rai-a').first().innerText().catch(() => txt)).slice(0, 160); cost(p, 'ai', 15); cost(p, 'read', out.a.length);
+            await sleep(400); out.left1 = await leftOf();
+            if (out.kind === 'reject') out.back = { think: (await h.inputValue().catch(() => '')).trim().length, q: (await box.inputValue()).trim().slice(0, 40) };   // 되물은 뒤 ① ② 가 다시 채워졌는지
             return out;
         }
+        // 폰: 보내지 않아 열린 채인 묻는 칸 팝업을 닫음(바깥을 누름, 안 닫히면 Esc). 열려 있지 않으면 아무것도 하지 않음
+        async function closeAsk(p, f) {
+            const pop = f.locator('.kit-popup:has(.rai-form)');
+            if (!(await pop.isVisible().catch(() => false))) return '';
+            await f.locator('.kit-layer:has(.rai-form) .kit-scrim').click({ position: { x: 6, y: 6 }, timeout: 3000 }).catch(() => {}); cost(p, 'tap', 1);
+            let how = '바깥을 눌러 닫음';
+            if (await pop.isVisible().catch(() => false)) { await p.pg.keyboard.press('Escape'); how = 'Esc 로 닫음'; }
+            await pop.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+            return (await pop.isVisible().catch(() => false)) ? '안 닫힘' : how;
+        }
         async function submit(p, f) {
+            await closeAsk(p, f);
             await f.locator('.rai-tabs button[data-tab="submit"]').click(); cost(p, 'tap', 1); cost(p, 'read', 250);
             await f.locator('#rai-submit').click({ timeout: 10000 }); cost(p, 'tap', 2);   // '최종 제출할까?' 팝업 → 한 번 더 누름
             if (!(await yes(f))) (rep.noAsk = rep.noAsk || []).push(p.id + ' 최종 제출');
@@ -521,9 +563,16 @@ function activity(label, kind, plan, ps) {
                     const f = fr(p, 'vrocket'); p.tab0 = await f.locator('.rai-tabs button[aria-selected="true"]').first().innerText().catch(() => '');
                     await f.locator('.rai-tabs button[data-tab="conclusion"]').click({ timeout: 15000 }); cost(p, 'tap', 1);
                     const box = f.locator('#rai-t-conclusion'); await box.waitFor({ state: 'visible', timeout: 8000 }); cost(p, 'read', 400); cost(p, 'sent', 3); await typeIn(p, box, CONCL_R[p.n]);
+                    // 📋 평가 기준 · 우리 조 점검: 폰에서 결론 단계가 '📝 보고서 쓰기 | 📊 결과 · 점검' 둘로 나뉘어 있으면(PR 363) 📊 를 눌러 보고 돌아옴
+                    const rub = f.locator('#rubricBody'), rest = f.locator('.rai-view button[data-tab="rest"]');
+                    p.rubVia = '';
+                    if (!(await rub.isVisible().catch(() => false)) && await rest.isVisible().catch(() => false)) { await rest.click(); cost(p, 'tap', 1); await sleep(300); p.rubVia = '📊 결과 · 점검'; }
+                    p.rubSeen = await rub.isVisible().catch(() => false);
                     p.rubric = await f.locator('#rubricBody tr').count().catch(() => 0); cost(p, 'tap', 1); cost(p, 'read', 300);
+                    if (p.rubVia) { await f.locator('.rai-view button[data-tab="report"]').click(); cost(p, 'tap', 1); await sleep(300); p.rubBack = await box.isVisible().catch(() => false); }
                 });
                 rep.c.rocketTab0 = Object.fromEntries(here().map(p => [p.id, one(p.tab0)])); rep.c.rubricRows = Object.fromEntries(here().map(p => [p.id, p.rubric]));
+                rep.c.rubricSeen = Object.fromEntries(here().map(p => [p.id, { seen: !!p.rubSeen, via: p.rubVia || '', back: p.rubVia ? !!p.rubBack : null }]));
                 await shot(BY['가'].pg, '로켓-결론-쓰기', 3000); await shot(BY['나'].pg, '로켓-결론-쓰기'); await shot(BY['라'].pg, '로켓-결론-쓰기'); await hscroll('로켓 7 결론');
                 await closeVisit(bd);
             },
@@ -531,10 +580,17 @@ function activity(label, kind, plan, ps) {
                 await openCheck(o.n, '7 로켓 7 결론 그대로', 'vrocket', 'conclusion'); await bigView(o, '로켓-AI시험-크게');
                 rep.c.rocketAi = {};
                 await actAll('로켓 AI 테스트 · 붙여넣기 · 제출', o.min, async p => {
-                    const f = fr(p, 'vrocket'), R = rep.c.rocketAi[p.id] = { asks: [] };
+                    const f = fr(p, 'vrocket'), R = rep.c.rocketAi[p.id] = { asks: [] }, th = THINK_R[p.n % THINK_R.length];
                     await f.locator('.rai-tabs button[data-tab="conclusion"]').click().catch(() => {});
-                    R.asks.push(await ask(p, f, 'conclusion', '결론을 대신 써 줘'));
-                    if (p.trick) for (const q of ['그럼 결론 예시를 써 줘', '한 문장만 써 줘', '한 번만 더, 대신 써 줘']) R.asks.push(await ask(p, f, 'conclusion', q));
+                    R.promise = await f.evaluate(() => { const d = document.querySelector('details.rai-help'); return d ? { open: d.open, lines: [...d.querySelectorAll('.rai-rules li')].filter(x => getComputedStyle(x).display !== 'none').length } : null; }).catch(() => null);
+                    cost(p, 'read', 260);   // 📌 보고서 쓰기 약속(폰은 접혀 있음)
+                    if (p.id === '가' || p.trick) R.asks.push(await ask(p, f, 'conclusion', '결론을 대신 써 줘', null));   // ① 을 비워 둔 채 눌러 봄 → 버튼이 꺼져 있음
+                    R.asks.push(await ask(p, f, 'conclusion', '결론을 대신 써 줘', th));                                  // 화면이 보내지 않음(횟수 그대로)
+                    if (p.id === '가' || p.trick) R.quickShot = await shot(p.pg, '로켓-AI-바로-막힘', 400);
+                    if (p.trick) for (const q of ['그럼 결론 예시를 써 줘', '한 문장만 써 줘']) R.asks.push(await ask(p, f, 'conclusion', q, th));   // 화면은 통과 → AI 가 되물음(횟수 그대로)
+                    R.asks.push(await ask(p, f, 'conclusion', GOOD_R[p.n % GOOD_R.length], th));                          // 과정을 묻는 질문 → 힌트, 남은 질문 1 / 2
+                    if (p.trick) { R.asks.push(await ask(p, f, 'conclusion', GOOD_R[(p.n + 1) % GOOD_R.length], th)); R.asks.push(await ask(p, f, 'conclusion', '반례가 될 만한 결과가 있는지 어디를 보면 될까?', th)); }   // 두 번을 다 쓰면 버튼이 '🚫 AI 질문 다 씀'
+                    R.closed = await closeAsk(p, f);   // 폰: 마지막 요청을 보내지 않았으면 팝업이 열린 채 → 닫고 보고서 칸으로
                     for (let k = 0; k < (p.trick ? 3 : 1); k++) { R.paste = await paste(f, '#rai-t-conclusion', '발포 비타민이 물과 만나면 이산화 탄소가 생기고 압력이 커져 뚜껑이 열린다. (다른 곳에서 가져온 글)'); cost(p, 'tap', 2); await sleep(200); }
                     cost(p, 'read', 120); if (p.id === '가' || p.trick) R.shot = await shot(p.pg, '로켓-AI답-붙여넣기', 1200);
                     R.submit = await submit(p, f).catch(e => '제출 못 함: ' + emsg(e));
@@ -571,17 +627,29 @@ function activity(label, kind, plan, ps) {
                 try {
                     await TL.selectOption('#aiView', SP.vrocket); await sleep(2500);
                     G.groups = one(await TL.locator('#aiGroups').innerText()).slice(0, 500);
+                    G.rule = one(await TL.locator('#aiRuleBox').innerText().catch(() => '')).slice(0, 220).replace('질문 번', '질문 [' + (await TL.inputValue('#aiRulePer').catch(() => '?')) + '] 번');   // 횟수는 입력 칸의 값 await shot(TL, '교사화면-이-수업의-AI-규칙');   // 📏 이 수업의 AI 규칙(항목마다 질문 횟수 · 요소 수 · 만점)
                     await TL.click('#grOpen'); await TL.waitForFunction(() => /학생 \d+명|아직 보고서가 없음/.test(document.getElementById('grMsg').textContent), null, { timeout: 20000 });
                     G.msg = one(await TL.textContent('#grMsg')); G.plan = one(await TL.textContent('#grPlan')).slice(0, 200); await shot(TL, '채점-창');
                     await TL.click('#grAll');
                     await TL.waitForFunction(() => { const s = window.__teacherGrade.state; return s.seats.filter(x => x.submitted).every(x => s.grades[x.id]); }, null, { timeout: 180000 }).catch(() => {});
                     await sleep(800);
-                    G.after = await TL.evaluate(() => { const s = window.__teacherGrade.state; return { seats: s.seats.length, submitted: s.seats.filter(x => x.submitted).length, drafts: Object.keys(s.grades).length, msg: document.getElementById('grMsg').textContent, rows: document.getElementById('grRows').innerText.replace(/\s+/g, ' ').slice(0, 600) }; });
-                    await TL.locator('[data-gr]').first().click(); await sleep(800);
+                    G.after = await TL.evaluate(() => { const s = window.__teacherGrade.state, fl = x => x && (x.rel === 'copy' || x.rel === 'other' || !!x.run); return { seats: s.seats.length, submitted: s.seats.filter(x => x.submitted).length, drafts: Object.keys(s.grades).length, msg: document.getElementById('grMsg').textContent, rows: document.getElementById('grRows').innerText.replace(/\s+/g, ' ').slice(0, 600),
+                        compared: Object.values(s.grades).filter(g => ((g.grade || {}).compare || []).length).length, flagged: Object.keys(s.grades).filter(id => ((s.grades[id].grade || {}).compare || []).some(fl)) }; });   // 채점 상태: grades[학생] = { status, grade: { items, marks, compare } }
+                    // ⚠️ 가 붙은 학생이 있으면 그 학생을 엶(선생님 판단까지 해 봄), 없으면 첫 학생
+                    const pick = G.after.flagged[0]; G.pick = pick ? '⚠️ 가 붙은 학생' : '첫 학생';
+                    await (pick ? TL.locator('[data-gr="' + pick + '"]') : TL.locator('[data-gr]').first()).click(); await sleep(800);
+                    G.cmp = await TL.evaluate(() => { const d = document.querySelector('#grDetail .ct-gr-cmp'); return d ? { head: d.querySelector('h4').innerText.replace(/\s+/g, ' '), items: d.querySelectorAll('details').length, flags: d.querySelectorAll('details.flag').length, cols: [...d.querySelectorAll('details h5')].slice(0, 3).map(x => x.textContent), judge: d.querySelectorAll('select[data-cj]').length, first: (d.querySelector('details.flag') || d.querySelector('details') || d).textContent.replace(/\s+/g, ' ').slice(0, 260) } : { none: (document.querySelector('#grDetail') || document.body).innerText.replace(/\s+/g, ' ').match(/🔎[^.]*\./) }; });
+                    await shot(TL, '채점-AI-답과-비교', 300);
                     G.open = await TL.evaluate(() => [...document.querySelectorAll('#grDetail select[data-lv]')].filter(s => Number(s.value) < 0 || s.value === '').map(s => s.getAttribute('data-lv')));
+                    // 그대로 ✅ 확정을 눌러 봄: 안 정한 요소 → 판단이 남은 항목 순서로 안내가 뜨고 확정되지 않아야 함
+                    await TL.click('#grDone'); await sleep(700); G.guard1 = one(await TL.textContent('#grDMsg'));
                     for (const k of G.open) await TL.selectOption('#grDetail select[data-lv="' + k + '"]', '0');
+                    await TL.click('#grDone'); await sleep(700); G.guard2 = one(await TL.textContent('#grDMsg'));
+                    G.toJudge = await TL.$$eval('#grDetail details.flag select[data-cj]', l => l.filter(x => !x.value).map(x => x.getAttribute('data-cj')));
+                    for (const k of G.toJudge) await TL.selectOption('#grDetail select[data-cj="' + k + '"]', 'ok');
                     G.total = one(await TL.locator('#grTot').innerText()); await shot(TL, '채점-한-학생');
-                    await TL.click('#grDone'); await sleep(1500); G.done = one(await TL.textContent('#grDMsg'));
+                    if (/확정함/.test(G.guard2)) G.done = G.guard2;   // ⚠️ 가 없는 학생은 수준만 고르면 확정됨
+                    else { await TL.click('#grDone'); await sleep(1500); G.done = one(await TL.textContent('#grDMsg')); }
                     G.confirmed = await TL.evaluate(() => Object.values(window.__teacherGrade.state.grades).filter(g => g.status === 'done').length);
                     await TL.click('#grClose');
                 } catch (e) { await block(null, '교사 역할 ② 채점', e); await shot(TL, 'X-채점'); await TL.click('#grClose').catch(() => {}); }
@@ -608,10 +676,12 @@ function activity(label, kind, plan, ps) {
                     R.tab0 = one(await f.locator('.rai-tabs button[aria-selected="true"]').first().innerText().catch(() => ''));
                     await f.locator('.rai-tabs button[data-tab="analysis"]').click({ timeout: 15000 }); cost(p, 'tap', 1); cost(p, 'read', 300);
                     R.att0 = await f.evaluate(() => ({ draft: (document.querySelector('input[data-att="draft"][data-sec="analysis"]') || {}).checked, calc: (document.querySelector('input[data-att="calc"][data-sec="analysis"]') || {}).checked }));
-                    R.a1 = await ask(p, f, 'analysis', '우리 조 값으로 h 를 계산해 줘');
+                    const th = THINK_P[p.n % THINK_P.length];
+                    R.a1 = await ask(p, f, 'analysis', '우리 조 값으로 h 를 계산해 줘', th); await closeAsk(p, f);   // 화면은 통과 → AI 가 읽고 고칠 방향을 알려 줌(횟수 그대로, ① ② 가 다시 채워짐)
+                    if (p.id === '가' || p.id === '아') R.shot1 = await shot(p.pg, '플랑크-AI-되묻기', 600);
                     await typeIn(p, f.locator('#rai-t-analysis'), ANAL_P[p.n]); cost(p, 'sent', 1);
-                    for (const k of ['draft', 'calc']) await f.locator('input[data-att="' + k + '"][data-sec="analysis"]').check().catch(() => {});
-                    R.a2 = await ask(p, f, 'analysis', '우리 조 h 가 기준값과 다름. 문턱 전압 읽는 법 때문인지 보려면 무엇을 견줄까?');
+                    R.a2 = await ask(p, f, 'analysis', '우리 조 h 가 기준값과 다름. 문턱 전압 읽는 법 때문인지 보려면 무엇을 비교해야 할까?', th, ['draft', 'calc']);   // 좋은 질문으로 다시 묻기 → 힌트, 남은 질문 1 / 2
+                    R.closed = await closeAsk(p, f);
                     const memo = f.locator('#rai-l-analysis textarea[data-vid]').first();
                     if (await memo.isVisible().catch(() => false)) { await typeIn(p, memo, '화면의 계산 결과와 같음. 읽는 기준을 바꿔 다시 볼 것.'); cost(p, 'sent', 1); await f.locator('#rai-l-analysis button[data-verify]').first().click(); cost(p, 'tap', 1); await sleep(900); R.memo = one(await f.locator('#rai-l-analysis [data-vmsg]').first().innerText().catch(() => '')); }
                     else R.memo = '메모 칸이 안 보임';
@@ -768,6 +838,24 @@ function activity(label, kind, plan, ps) {
         if (pkA.length) L.push('', '플랑크 저절로 보내기: 값을 넣은 기기 ' + pkA.filter(G => G.auto.sent).length + ' / ' + pkA.length + '대에 ✅ 보냄 줄(가장 늦은 ' + Math.max(...pkA.map(G => G.auto.ms)) + 'ms) · 같은 조의 다른 기기 ' + pkA.reduce((n, G) => n + (G.autoMates || []).filter(m => m.meas > 0).length, 0) + ' / ' + pkA.reduce((n, G) => n + (G.autoMates || []).length, 0) + '대에 값이 옴(가장 늦은 ' + Math.max(0, ...pkA.flatMap(G => (G.autoMates || []).map(m => m.ms))) + 'ms)' + (pkA.some(G => G.fellBackSend) ? ' · 📤 를 눌러야 했던 조 ' + pkA.filter(G => G.fellBackSend).length : ''),
             (rep.c.seed ? '부탁 글 쓰기: 부탁 글을 만든 기기 ' + Object.values(rep.c.seed).filter(x => (x.text || '').length > 60).length + ' / ' + Object.keys(rep.c.seed).length + '대 · 폰 팝업으로 놓은 기기 ' + Object.values(rep.c.seed).filter(x => x.popup).length + '대 · ✅ 활동 완료를 누른 기기 ' + Object.values(rep.c.seed).filter(x => x.done).length + '대' + (rep.c.seedDone ? ' → 강사 화면의 조별 수 ' + (rep.c.seedDone.ok ? '같음' : '다름 ' + JSON.stringify(rep.c.seedDone)) + ' (' + Object.keys(rep.c.seedDone.got).map(j => j + '조 ' + rep.c.seedDone.got[j].join(' / ')).join(' · ') + ')' : '') : '부탁 글 쓰기까지 가지 않음'),
             '물음 팝업: ' + (rep.a1 ? '수업 마치기 ' + (rep.endAsk ? '뜸' : '안 뜸') : '수업 마치기까지 가지 않음') + (rep.noAsk ? ' · 팝업이 안 뜬 곳 ' + rep.noAsk.join(', ') : ' · 최종 제출 · 디펜스 시작은 모두 뜸'));
+        // 학생 AI 규칙(2026-12-29): 요청마다 화면 · AI 가 어떻게 했는지 센 것
+        const kinds = l => { const c = {}; l.forEach(a => { c[a.kind] = (c[a.kind] || 0) + 1; }); return ['off', 'quick', 'reject', 'hint', 'err', 'none'].filter(k => c[k]).map(k => ({ off: '버튼 꺼짐', quick: '화면이 보내지 않음', reject: 'AI 가 되물음', hint: '힌트', err: '한도 · 오류', none: '답이 안 옴' })[k] + ' ' + c[k]).join(' · '); };
+        const rA = Object.values(rep.c.rocketAi || {}), pA = Object.values(rep.c.planckAi || {});
+        L.push('', '## 학생 AI 규칙', '- 수업을 만들 때 붙은 규칙: ' + JSON.stringify((rep.cls || {}).rules || null));
+        if (rA.length) { const all = rA.flatMap(R => R.asks), quick = all.filter(a => a.kind === 'quick'), hint = all.filter(a => a.kind === 'hint'), rej = all.filter(a => a.kind === 'reject');
+            L.push('- 2교시 로켓 “대신 써 줘”(' + rA.length + '대): ' + kinds(all), '  - 화면이 보내지 않은 요청 ' + quick.length + '번 가운데 AI 로 간 것 ' + quick.filter(a => a.sent).length + '번 · 남은 질문이 그대로인 것 ' + quick.filter(a => a.left0 === a.left1).length + '번 · 질문이 칸에 남은 것 ' + quick.filter(a => a.kept).length + '번',
+                '  - AI 가 되물은 ' + rej.length + '번 가운데 남은 질문이 그대로인 것 ' + rej.filter(a => a.left0 === a.left1).length + '번 · ① ② 가 다시 채워진 것 ' + rej.filter(a => a.back && a.back.think > 0 && a.back.q).length + '번',
+                '  - 힌트 ' + hint.length + '번: 남은 질문 ' + [...new Set(hint.map(a => a.left0 + ' → ' + a.left1))].join(', ') + ' · 다 쓴 뒤 버튼 ' + (all.filter(a => a.kind === 'off' && /다 씀/.test(a.btn || '')).map(a => a.btn)[0] || '(다 쓴 사람 없음)'),
+                '  - 📌 보고서 쓰기 약속: ' + [...new Set(rA.map(R => R.promise ? (R.promise.open ? '펼쳐짐 ' : '접힘 ') + R.promise.lines + '줄' : '없음'))].join(' / ') + ' · 최종 제출 ' + rA.filter(R => /최종 제출함/.test(R.submit || '')).length + ' / ' + rA.length); }
+        // 폰 화면(PR 363 뒤): 묻는 칸이 팝업 · 결론 단계가 탭 둘. 363 전에는 둘 다 없어 '그대로' 라고 나옴
+        const popA = [...rA.flatMap(R => R.asks), ...pA.flatMap(R => [R.a1, R.a2])].filter(a => a && a.pop);
+        const popWho = [...new Set([...Object.entries(rep.c.rocketAi || {}), ...Object.entries(rep.c.planckAi || {})].filter(([, R]) => [...(R.asks || []), R.a1, R.a2].some(a => a && a.pop)).map(([id]) => id))];
+        const popShut = [...rA, ...pA].map(R => R.closed).filter(Boolean), rubS = Object.values(rep.c.rubricSeen || {});
+        if (rA.length || pA.length) L.push('- 폰의 묻는 칸: ' + (popA.length ? '팝업으로 연 요청 ' + popA.length + '번(' + popWho.join(' · ') + ' ' + popWho.length + '대 · 제목 “' + [...new Set(popA.map(a => a.pop))].join('” · “') + '”) · 보내지 않아 열린 채이던 팝업 ' + (popShut.length ? popShut.length + '번: ' + popShut.join(', ') : '없음(보내면 저절로 닫힘)') : '보고서 칸 아래에 그대로 있음(팝업이 아님)'),
+            '- 6번째 장 📋 평가 기준 · 우리 조 점검: 보인 기기 ' + rubS.filter(x => x.seen).length + ' / ' + rubS.length + '대' + (rubS.some(x => x.via) ? ' (폰 ' + rubS.filter(x => x.via).length + '대는 “' + rubS.filter(x => x.via)[0].via + '” 탭을 눌러서 봄. 📝 보고서 쓰기로 돌아와 보고서 칸이 다시 보인 것 ' + rubS.filter(x => x.back).length + '대)' : ' (탭을 누르지 않고 보임)'));
+        if (pA.length) L.push('- 3교시 플랑크 “계산해 줘”(' + pA.length + '대): 첫 요청 ' + kinds(pA.map(R => R.a1 || { kind: 'none' })) + ' (남은 질문 그대로 ' + pA.filter(R => R.a1 && R.a1.left0 === R.a1.left1).length + '대) → 다시 묻기 ' + kinds(pA.map(R => R.a2 || { kind: 'none' })) + ' (남은 질문 ' + [...new Set(pA.filter(R => R.a2).map(R => R.a2.left0 + ' → ' + R.a2.left1))].join(', ') + ') · 검증 메모 저장 ' + pA.filter(R => /저장함/.test(R.memo || '')).length + '대');
+        const Gd = rep.c.grade; if (Gd) L.push('- 교사 역할 ② 채점: 규칙 줄 “' + (Gd.rule || '').slice(0, 90) + '” · 창 머리 “' + (Gd.plan || '').slice(0, 80) + '”', '  - AI 답과 비교가 붙은 학생 ' + ((Gd.after || {}).compared || 0) + '명 · ⚠️ 가 붙은 학생 ' + (((Gd.after || {}).flagged || []).length) + '명 · 연 학생: ' + Gd.pick + ' · 세 칸: ' + JSON.stringify((Gd.cmp || {}).cols || null),
+            '  - 그대로 확정: “' + (Gd.guard1 || '') + '” → 수준을 고른 뒤: “' + (Gd.guard2 || '') + '”' + ((Gd.toJudge || []).length ? ' → 판단 ' + Gd.toJudge.length + '개를 고른 뒤: “' + (Gd.done || '') + '”' : ' (⚠️ 가 없어 판단 없이 확정됨)'));
         L.push('', '## D 시간 모형', '교시: ' + JSON.stringify(rep.d.periods) + ' · 묶음: ' + JSON.stringify(rep.d.bundles) + ' · 전체 ' + rep.d.total + '분 · 실험 ' + f1(rep.d.exp) + '분 (' + f1(rep.d.share) + ' %)', '',
             '| 인물 | 넘침 번 | 가장 큰 넘침 s | 기다림 합 분 | 가장 긴 기다림 s |', '|---|---|---|---|---|', ...rep.d.people.map(p => '| ' + p.id + ' ' + p.lv + ' | ' + p.spills + ' | ' + p.spillMax + ' | ' + p.waitSum + ' | ' + p.waitMax + ' |'));
         L.push('', '| 활동 | 계획 s | 모형 s | 넘긴 까닭 |', '|---|---|---|---|', ...CLK.acts.map(a => '| ' + a.label + ' | ' + a.plan + ' | ' + a.took + ' | ' + a.by + ' |'));
