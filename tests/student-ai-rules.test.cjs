@@ -85,3 +85,8 @@ test('빼고 환산: AI 답을 못 받은 학생은 손해 없음, 스스로 안
     AG.setLevel(plan, g, ai, 2); assert.ok(!g.items[ai].skip);
     const all = { items: {} }; plan.items.forEach(x => AG.setSkip(all, x.key)); assert.equal(AG.totals(plan, all, {}).sum, 0);
 });
+
+test('API 키에 한글 · 빈칸이 섞이면 AI 를 부르지 않고 쉬운 말로 알림', async () => {
+    const o = { provider: 'claude', model: 'claude-sonnet-5-5', system: 's', user: 'u', key: 'sk-ant-abc\n클로드 키', fetch: () => assert.fail('부르면 안 됨') };
+    assert.match((await RA.callAI(o)).error, /한글이나 빈칸/); assert.match((await RA.listModels(o)).error, /한글이나 빈칸/);
+});

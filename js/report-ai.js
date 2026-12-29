@@ -433,6 +433,7 @@
         if (o.provider === 'bridge') {
             if (!validBridgeToken(o.key)) return Promise.resolve({ ok: false, code: 'unpaired', error: '🔗 내 컴퓨터 AI 와 먼저 연결하기. 설정에서 [🔗 연결하기]를 누르면 됨.' });
         } else if (!o.key) return Promise.resolve({ ok: false, error: '🔑 API 키를 넣기.' });
+        else if (/[^\x21-\x7e]/.test(String(o.key).trim())) return Promise.resolve({ ok: false, error: '🔑 API 키에 한글이나 빈칸이 섞여 있음. 키만 다시 복사해 넣기.' });
         if (!o.model) return Promise.resolve({ ok: false, error: '🤖 모델을 고르기.' });
         var ms = o.timeoutMs || (o.provider === 'bridge' ? 180000 : 90000);
         return fetchJson(o.fetch, chatRequest(o.provider, o.model, o.key, o.system, o.user, o.maxTokens, o.images, o.bridgeUrl), ms, o.provider).then(function (r) {
@@ -453,6 +454,7 @@
         if (o.provider === 'bridge') {
             if (!validBridgeToken(o.key)) return Promise.resolve({ ok: false, code: 'unpaired', error: '🔗 내 컴퓨터 AI 와 먼저 연결하기.' });
         } else if (!o.key) return Promise.resolve({ ok: false, error: '🔑 API 키를 넣기.' });
+        else if (/[^\x21-\x7e]/.test(String(o.key).trim())) return Promise.resolve({ ok: false, error: '🔑 API 키에 한글이나 빈칸이 섞여 있음. 키만 다시 복사해 넣기.' });
         return fetchJson(o.fetch, modelsRequest(o.provider, o.key, o.bridgeUrl), 20000, o.provider).then(function (r) {
             if (r.error) return { ok: false, error: r.error };
             if (!r.ok) return { ok: false, error: friendlyHttp(o.provider, r.status, r.json) };
