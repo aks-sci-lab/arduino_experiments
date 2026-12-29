@@ -76,7 +76,13 @@ test('보고서 AI: 옆 학생 화면의 규칙 · 보냄 글 지우기 · 폰 �
         assert.match(await S.textContent('[data-askopen="conclusion"]'), /남은 질문 2 \/ 2/);
         await S.click('[data-askopen="conclusion"]');
         if (process.env.RAI_SHOTS) { await S.waitForTimeout(500); await S.screenshot({ path: path.join(process.env.RAI_SHOTS, 'phone-ask.png') }); }
-        await S.fill('#rai-h-conclusion', '끝의 두 점이 벗어난 듯함'); await S.fill('#rai-p-conclusion', '오차 원인을 데이터에서 어떻게 확인할까?');
+        // 막는 안내가 팝업 아래로 잘리지 않음
+        await S.fill('#rai-h-conclusion', '끝의 두 점이 벗어난 듯함'); await S.fill('#rai-p-conclusion', '그냥 써 줘');
+        await S.click('[data-askbtn="conclusion"]');
+        await S.waitForFunction(() => /과정을 묻는 질문/.test(document.getElementById('rai-am-conclusion').textContent));
+        const cut = await S.evaluate(() => { const m = document.getElementById('rai-am-conclusion').getBoundingClientRect(); return m.bottom - innerHeight; });
+        assert.ok(cut <= 0.5, '안내가 화면 아래로 ' + cut + 'px 잘림');
+        await S.fill('#rai-p-conclusion', '오차 원인을 데이터에서 어떻게 확인할까?');
         await S.click('[data-askbtn="conclusion"]');
         await S.waitForFunction(() => /✅ 보냄/.test(document.getElementById('rai-am-conclusion').textContent));
         const key = [...app.db.docs.keys()].find(k => k.startsWith('labClasses/' + space + '/aiAsk/'));

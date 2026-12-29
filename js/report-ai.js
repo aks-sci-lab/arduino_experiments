@@ -823,7 +823,7 @@
         // --- AI 기록 (항목별) ---
         function statusLine(q) {
             if (q.status === 'done') return '';
-            if (q.status === 'reject') return '<p class="rai-wait">↩ 질문을 고칠 방향임. 횟수에서 뺌 — 위 칸에서 질문을 고쳐 다시 묻기.</p>';
+            if (q.status === 'reject') return '<p class="rai-wait">↩ 질문을 고칠 방향임. 횟수에서 뺌 — ' + (document.documentElement.classList.contains('device-phone') ? '위 버튼을 눌러' : '위 칸에서') + ' 질문을 고쳐 다시 묻기.</p>';
             if (q.status === 'limit') return '<p class="rai-err">🚫 ' + esc(q.error || '이 조의 AI 질문 한도를 다 씀.') + '</p>';
             if (q.status === 'error') return '<p class="rai-err">⚠️ ' + esc(q.error || 'AI 가 답하지 못함.') + ' 프롬프트를 고쳐 다시 물어보기.</p>';
             var age = run.now && q.createdAt ? Date.parse(run.now) - Date.parse(q.createdAt) : 0;
@@ -867,18 +867,20 @@
 
         // --- 저장소 요청 ---
         function call(c, body) { return LSt.call('lab:' + c.space, Object.assign({ 'class': c.classCode }, body)); }
+        // 팝업(폰)에서는 안내가 팝업 아래로 잘리지 않게 그 줄까지 내림
+        function showMsg(m) { if (run.pop && run.pop.contains(m) && m.scrollIntoView) m.scrollIntoView({ block: 'nearest' }); }
         async function ask(key) {
             var c = ctx(); if (c.why || run.busy[key]) return;
             var sec = { name: nameIn(key, flow) }, prompt = $m('#rai-p-' + key).value.trim(), msg = $m('#rai-am-' + key);
             if (!prompt) return;
-            if (quickReject(prompt)) { msg.innerHTML = '<span class="rai-err">↩ ' + QUICK_MSG + '</span>'; return; }
+            if (quickReject(prompt)) { msg.innerHTML = '<span class="rai-err">↩ ' + QUICK_MSG + '</span>'; showMsg(msg); return; }
             var think = needThink() ? $m('#rai-h-' + key).value.trim() : '';
             var att = []; $all('input[data-sec="' + key + '"]').forEach(function (cb) { if (cb.checked) att.push(cb.dataset.att); });
             run.busy[key] = true; renderButtons(); msg.textContent = '📤 보내는 중…';
             var r = await call(c, { action: 'aiAsk', group: c.group, section: key, sectionName: sec.name, prompt: prompt, think: think, attach: att,
                 draft: att.indexOf('draft') >= 0 ? $m('#rai-t-' + key).value : '', calc: att.indexOf('calc') >= 0 ? context() : '', device: c.device });
             run.busy[key] = false;
-            if (!r.ok) { msg.innerHTML = '<span class="rai-err">⚠️ ' + esc(r.error) + '</span>'; renderButtons(); return; }
+            if (!r.ok) { msg.innerHTML = '<span class="rai-err">⚠️ ' + esc(r.error) + '</span>'; renderButtons(); showMsg(msg); return; }
             run.sent[key] = r.id;
             msg.textContent = deskFresh() ? '✅ 보냄. 답이 곧 아래에 나옴.' : '✅ 보냄. 선생님 화면이 켜지면 답이 아래에 나옴.';
             $m('#rai-p-' + key).value = ''; st.prompts[key] = ''; $m('#rai-h-' + key).value = ''; st.thinks[key] = ''; saveLocal();
