@@ -44,7 +44,7 @@ async function newPage(browser, app, opt, o) {
 }
 const go = (pg, step) => pg.evaluate(s => LabUI.steps().show(s), step);
 const addRuns = (pg, list) => pg.evaluate(list => list.forEach(([c, w, f]) => { Object.assign(window.__vrocket.state.cond, c); window.__vrocket.addRun(w, f, 'test'); }), list);
-const BASE = { water: 5, tablet: 0.5, temp: 20, piece: 'whole', mass: 0 };
+const BASE = { water: 5, tablet: 1, temp: 20, piece: 'whole', mass: 0 };
 const W5 = [[BASE, 16.8, 1.4], [BASE, 17.5, 1.35], [BASE, 16.2, 1.5]];
 const W15 = [[Object.assign({}, BASE, { water: 15 }), 12.1, 1.5], [Object.assign({}, BASE, { water: 15 }), 12.9, 1.45], [Object.assign({}, BASE, { water: 15 }), 11.8, 1.48]];
 
@@ -59,6 +59,10 @@ test('발포 비타민 로켓 ①: 가설연역 기본 · 변인 카드 → 초�
         // 처음 연 브라우저는 가설연역 6단계 (② 가설 설정)
         assert.equal(await pg.evaluate(() => document.querySelectorAll('nav.steps button[data-step]:not([hidden])').length), 6);
         assert.match(await pg.textContent('nav.steps'), /가설 설정/);
+        // 1. 목적: 넓은 화면은 왼쪽 그림 · 오른쪽 쓰기 칸이 한 화면에 (2026-12-29 선생님)
+        await go(pg, 'purpose');
+        const [fig, box] = await pg.evaluate(() => ['.vr-fig svg', '.rai-inline textarea'].map(q => { const r = document.querySelector('[data-step="purpose"] ' + q).getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, h: r.height }; }));
+        assert.ok(fig.r <= box.l && box.h >= 200 && Math.max(fig.b, box.b) < await pg.evaluate(() => innerHeight - 60), '그림 왼쪽 · 쓰기 칸 오른쪽: ' + JSON.stringify([fig, box]));
         // 변인 카드 안 정하면 ④ 탐구 수행으로 못 감 → 정하면 감
         assert.equal(await pg.evaluate(() => ReportAI.current.gate()), true);
         await pg.evaluate(t => ReportAI.current.setSection('design', t), PLAN);

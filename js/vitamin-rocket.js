@@ -348,10 +348,10 @@
     const VARS = {
         vars: M.KEYS.map(k => ({ key: k, name: M.VARS[k].name })),
         choose: M.KEYS.slice(),
-        measure: { '': '발사까지 걸린 시간 (s) · 최고 높이 h (m)', mass: '최고 높이 h (m) — 뜬 시간으로', water: '발사까지 걸린 시간 (s) · 최고 높이 h (m)', tablet: '발사까지 걸린 시간 (s)', temp: '발사까지 걸린 시간 (s)', piece: '발사까지 걸린 시간 (s)' },
+        measure: { '': '발사까지 걸린 시간 (s) · 최고 높이 h (m)', mass: '최고 높이 h (m) — 뜬 시간으로', water: '최고 높이 h (m) · 발사까지 걸린 시간 (s)', tablet: '발사까지 걸린 시간 (s)', temp: '발사까지 걸린 시간 (s)', piece: '발사까지 걸린 시간 (s)' },
         predictQ: '{var}을(를) ①에서 ②로 바꾸면 발사 시간이나 높이는 어떻게 될까?',
         predict: Object.keys(M.PREDICT).map(k => ({ key: k, label: M.PREDICT[k].label })),
-        planHint: { water: ['예: 5 mL', '예: 15 mL'], tablet: ['예: ¼ 알', '예: ½ 알'], temp: ['예: 20 °C', '예: 40 °C'], piece: ['예: 통째로', '예: 4조각'], mass: ['예: 0 g', '예: 6 g'] },
+        planHint: { water: ['예: 5 mL', '예: 15 mL'], tablet: ['예: ½ 알', '예: 1 알'], temp: ['예: 20 °C', '예: 40 °C'], piece: ['예: 통째로', '예: 4조각'], mass: ['예: 0 g', '예: 6 g'] },
         result: o => {
             const v = M.verdict(allRuns(), o, metricNow());
             // 차이가 오차 안이면 '예상과 달라요' 가 아니라 '아직 말할 수 없어요' (가상 수업 7조)
@@ -409,7 +409,7 @@
         report: {
             contextFrom: '[data-key="control"], [data-key="means"], #verdictBox',
             sections: [
-                { key: 'problem', name: '나의 생각', step: 'purpose', inline: true, hint: '"물이 ○○ 쪽이 먼저 발사될 것이다, 왜냐하면 …"' },
+                { key: 'problem', name: '나의 생각', step: 'purpose', inline: true, hint: '"물이 ○○ 쪽이 더 높이 올라갈 것이다, 왜냐하면 …"' },
                 { key: 'theory', hint: '기체 발생(반응 속도)·압력과 빈 공간·작용 반작용, h = g t²/8 을 내 말로 정리하기.' },
                 { key: 'design', name: '변인·예상', step: 'procedure', inline: true, vars: VARS, hint: '바꿀 것은 하나만, ① → ② 값과 예상을 먼저 정하기.' },
                 { key: 'method', hint: '같게 둔 조건, 반복 횟수, 시간 재는 방법(누가 언제 누르는지)을 적기.' },
@@ -417,7 +417,7 @@
                 { key: 'conclusion', asks: ['가설은 지지·기각·판단 보류 중 무엇인가? 숫자 근거는?', '그 결과를 기체·압력·반응 속도로 어떻게 설명하나?', '시간 재기의 한계(반응 시간 등)와 개선 방법은?'] }
             ],
             hdSections: [
-                { key: 'problem', hint: '관찰에서 실험으로 답할 수 있는 탐구 문제 한 줄 — 예: "물의 양은 발사 시간에 영향을 줄까?"' },
+                { key: 'problem', hint: '실험으로 답할 수 있게 한 줄로 — 예: "물의 양은 올라가는 높이에 영향을 줄까?"' },
                 { key: 'hypothesis', hint: '"(바꿀 것)을 ①→② 로 바꾸면 (잴 것)이 ~할 것이다. 왜냐하면 ~" — 재서 확인할 수 있게, 까닭은 기체·압력·반응 속도로.' },
                 { key: 'design', vars: VARS, hint: '조작(바꿀 것 하나)·종속(잴 것)·통제(같게 둘 것) 변인, ① → ② 값, 반복 횟수, 예상을 정하기.' },
                 { key: 'analysis', name: '자료 해석', hint: '①·② 평균, 오차 범위, 차이를 숫자로. 차이가 오차보다 큰지 판단하기.', asks: ['①·② 평균과 오차 범위는 각각 얼마인가?', '차이가 오차보다 큰가?', '⚠ 함께 바뀐 회차를 어떻게 다뤘나?'] },

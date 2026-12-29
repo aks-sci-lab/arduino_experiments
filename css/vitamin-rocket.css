@@ -3,6 +3,19 @@
 .vr-tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; background: #f3e5f5; color: #6a1b9a; }
 .vr-fig { margin: var(--sp-2) 0; text-align: center; }
 .vr-fig svg { max-width: 440px; width: 100%; height: auto; display: block; margin: 0 auto; }
+/* 1. 목적: 넓은 화면은 왼쪽 그림(크게) · 오른쪽 나의 생각(같은 높이), 폰은 그림 아래 쓰기 칸이 남는 자리를 채움 — 모두 한 화면 (2026-12-29 선생님) */
+[data-step="purpose"] .vr-fig svg { max-width: none; max-height: 20vh; }
+[data-step="purpose"] .rai-inline textarea { min-height: clamp(88px, calc(80vh - 430px - var(--cs-band-h, 0px)), 320px); }
+@media (max-width: 640px) {
+    [data-step="purpose"] [data-key="look"] h2, [data-step="purpose"] [data-key="look"] p { margin: 0 0 var(--sp-1); }
+    [data-step="purpose"] .vr-fig { margin: 0; }
+}
+@media (min-width: 1000px) and (orientation: landscape) {
+    [data-step="purpose"] .vr-fig svg { max-height: max(220px, calc(100vh - 400px - var(--cs-band-h, 0px))); }
+    [data-step="purpose"] .lab-split.even > .lab-side { align-self: stretch; display: flex; flex-direction: column; }
+    [data-step="purpose"] .lab-side > [data-key="think"], [data-step="purpose"] .rai-inline:not([hidden]) { flex: 1; display: flex; flex-direction: column; }
+    [data-step="purpose"] .rai-inline textarea { flex: 1; }
+}
 .vr-ask { margin: var(--sp-2) 0; padding: var(--sp-2) var(--sp-3); background: var(--c-primary-soft); border-left: 4px solid var(--c-primary); border-radius: var(--r-ctl); }
 details.vr-purpose > summary, .vr-timer-card details > summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; }
 
