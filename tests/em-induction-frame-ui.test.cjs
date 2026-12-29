@@ -93,7 +93,7 @@ test('전자기 유도 틀: 노트북 — 틀 약속 · 머리 한 줄 · 한 �
         assert.ok(head.h <= 64, '머리 한 줄: ' + head.h);
         assert.equal(await page.$('#class-bar-mount'), null, '수업 띠 자리는 틀이 만듦');
 
-        // 1 목적: 목표 · 하는 일 왼쪽, 우리 생각 쓰는 칸 오른쪽
+        // 1 목적: 목표 · 하는 일 왼쪽, 나의 생각 쓰는 칸 오른쪽
         await go(page, 'purpose');
         assert.equal(await over(page), 0, '1 목적 한 화면');
         const goal = await box(page, P('purpose') + '[data-key="goal"]'), ask = await box(page, P('purpose') + '[data-key="problem"]');
