@@ -216,7 +216,7 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
         await L.page.waitForFunction(() => /전송함/.test(document.querySelector('.cs-resp .cs-note').textContent), null, { timeout: 15000 });
         await T.page.waitForFunction(() => [...document.querySelectorAll('#pSlides .ls-choices .ls-cnt')].map(e => e.textContent).join() === '0,1,0,0', null, { timeout: 15000 });
         if (SHOTS) { await T.page.screenshot({ path: SHOTS + '/2-전자칠판-응답모음-4K.png' }); await L.page.screenshot({ path: SHOTS + '/3-노트북-답칸-1366.png' }); }
-        await T.page.keyboard.press('ArrowRight');   // 풀이(학생 자리에서 실험부터)
+        await T.page.keyboard.press('ArrowRight');   // 풀이(AI 를 어떻게 도입할지 고민하며 함께 실험)
         await T.page.keyboard.press('ArrowRight');   // 오늘의 순서
         await T.page.waitForFunction(() => /오늘의 순서/.test(document.querySelector('#pSlides .ls-title').textContent));
         // 참여자는 교사 → 안내 띠가 연수 말투('앞 화면' 대신 전자칠판, '선생님' 대신 강사)

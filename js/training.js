@@ -15,7 +15,7 @@
     // ---------- 내용 ----------
     // 확인 항목: 따옴표 안의 글 · 단추 이름은 실제 화면에 보이는 그대로 (로켓 · 플랑크 수업 화면의 띠 · 단추는 학생용 말투 그대로)
     var CHECKS = {
-        // 1교시 로켓 실험 ① 설계 · 측정 · 판정 (1 목적 ~ 6 결과)
+        // 1교시 로켓 실험 ① 설계 · 측정 · 가설 검증 (1 목적 ~ 6 결과)
         rocket: ['전자칠판을 볼 차례에는 내 화면에 \'👀 앞 화면 보기\' 가 표시됨', '응답 물음이 내 화면 위에 열리고, 내 응답이 전자칠판 막대에 반영됨', '변인 카드: 바꿀 것 하나를 고르면 나머지는 🔒 통제 변인으로 잠김', '5. 데이터: \'💾 이 회차 저장\' 을 누른 회차가 같은 조의 다른 화면에도 표시됨', '발사하지 못한 조건은 \'🧪 연습용 값 만들기\' 로 채움', '6. 결과: ⚖️ 가설 판정 도우미가 우리 조 측정값으로 채워짐'],
         // 2교시 ① 로켓 평가 (7 결론 · 보고서 AI · 교사 자리)
         rocketEval: ['7. 결론: \'📋 평가 기준 · 우리 조 점검\' 으로 내 보고서를 점검함', '\'결론 및 검토\' 탭의 🤖 AI에게 묻기 "결론을 대신 써 줘": AI 가 질문으로 되물음', '붙여넣기: 막히고 횟수가 기록됨', '제출·인쇄 탭의 📤 최종 제출을 누름', '교사 자리: 개발자 모드의 📋 진행 상황에서 조별 단계와 챙길 조 줄을 확인함'],
@@ -169,7 +169,6 @@
     // 수업 정보(두 수업의 코드 · 내 자리)나 강사의 장이 바뀔 때
     function goSync(lesson) {
         goMe();
-        document.querySelectorAll('.tr-enter').forEach(function (b) { b.hidden = !(go.visits && go.visits[b.dataset.exp]); b.disabled = !go.me; });
         document.querySelectorAll('form.tr-join').forEach(function (f) { f.hidden = !!(go.visits && go.visits[f.dataset.exp]); });
         // 강사가 설명 장을 닫은 동안(로켓 · 플랑크 수업의 발표 보기로 간 때)은 그대로 둠
         if (lesson && lesson.on) {
@@ -178,6 +177,8 @@
             else if (rev !== go.rev && goExp(go.key) && !goExp(go.key).step) { go.seen = false; if (rev && go.on) goClose(); }   // 강사가 교사 화면을 열거나 닫음
         }
         var g = goExp(go.key);
+        // 여는 단추는 강사가 그 실험을 열어 둔 동안에만 (저절로 열리므로 참여 교사가 먼저 누를 일이 없음 — 실수로 닫았을 때 다시 여는 길. 2026-12-29 사용자 '참여교사한테 이게 필요할까')
+        document.querySelectorAll('.tr-enter').forEach(function (b) { b.hidden = !(g && g.exp === b.dataset.exp && (g.step || go.rev) && go.visits && go.visits[g.exp]); b.disabled = !go.me; });
         if (g && (g.step || go.rev) && !go.seen && go.visits && go.visits[g.exp] && goAuto(g.exp)) { go.seen = true; goOpen(g.exp, g.step); }
     }
     document.querySelectorAll('.tr-enter').forEach(function (b) { b.addEventListener('click', function () { goOpen(b.dataset.exp); }); });

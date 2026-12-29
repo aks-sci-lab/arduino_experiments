@@ -62,9 +62,10 @@ test('참가자: 연수에 한 번 입장 → 실험 장에서 로켓 · 플랑�
         // 1교시: 발포 비타민 로켓(고등)은 노트북 · 폰 모두에 조 · 번호 그대로 열림 (팀 수업이 아니라서 팀 이름 칸 · 수업 코드 칸 없음)
         // 장에 도착하기만 했을 때는 그대로, 강사가 ▶ 로 전자칠판에 교사 화면을 열면(reveal) 함께 열림 (2026-12-24)
         await slide('rocket', 2, 'tr-go-vrocket');
-        for (const p of [L, P]) await p.waitForSelector('.tr-enter[data-exp="vrocket"]:visible', { timeout: 40000 });
+        for (const p of [L, P]) await p.waitForSelector('.step-panel[data-step="rocket"]:visible', { timeout: 40000 });
         await P.waitForTimeout(1000);
         for (const p of [L, P]) assert.equal(await p.isVisible('#tr-go'), false, '전자칠판보다 먼저 열리지 않음');
+        for (const p of [L, P]) assert.equal(await p.locator('.tr-enter:visible').count(), 0, '강사가 열기 전에는 여는 단추도 없음');
         assert.equal(await L.isVisible('#tr-join-vrocket'), false, '수업 코드 칸 없음');
         await slide('rocket', 2, 'tr-go-vrocket', true);
         for (const [p, seat] of [[L, /2조 1번/], [P, /2조 2번/]]) {
@@ -113,8 +114,9 @@ test('참가자: 연수에 한 번 입장 → 실험 장에서 로켓 · 플랑�
         await L.waitForSelector('#tr-go', { state: 'hidden', timeout: 40000 });
         // 3교시 (2026-12-28 같은 수업을 두 교시에 이어서): 참여 화면이 3교시 단계로 넘어가 있고, 같은 수업을 다시 여는 장(key 끝 -2)도 강사가 열면 함께 열림
         await slide('p2', 4, 'tr-go-planck-2');
-        await L.waitForSelector('.step-panel[data-step="p2"] .tr-enter[data-exp="planck"]:visible', { timeout: 40000 });
+        await L.waitForSelector('.step-panel[data-step="p2"]:visible', { timeout: 40000 });
         await L.waitForTimeout(800);
+        assert.equal(await L.locator('.tr-enter:visible').count(), 0, '강사가 열기 전에는 여는 단추 없음');
         assert.equal(await L.isVisible('#tr-go'), false, '강사가 열기 전에는 그대로');
         await slide('p2', 4, 'tr-go-planck-2', true);
         await L.waitForSelector('#tr-go:not([hidden]) iframe[src*="planck-led"]:not([hidden])', { timeout: 40000 });
@@ -145,7 +147,7 @@ test('🔍 수업 흐름 점검: 연수의 로켓 · 플랑크 장에서 학생 
         const open = (id, fn, arg) => page.waitForFunction(([id, fn, arg]) => { const f = document.getElementById(id).contentDocument.querySelector('#tr-go:not([hidden]) iframe:not([hidden])'); return f && f.contentDocument && new Function('d', 'arg', 'return ' + fn)(f.contentDocument, arg); }, [id, fn, arg], { timeout: 30000 });
         const STEP = '((d.querySelector("nav.steps [aria-selected=true]") || {}).dataset || {}).step === arg';
         const next = async () => { await page.evaluate(() => LessonFlow.stepOne(1)); await page.waitForFunction(() => !LessonFlow.state.busy, null, { timeout: 60000 }); };
-        await go('로켓 실험 ① 설계 · 측정 · 판정');
+        await go('로켓 실험 ① 설계 · 측정 · 가설 검증');
         // 단계 이름은 '1교시 로켓 실험' 그대로 (순번을 앞에 붙여 1교시가 '2 교시 로켓 체험'으로 보였음, 2026-12-24)
         assert.match(await page.textContent('#lfBoardCap'), /^1교시 로켓 실험 · 4장/);   // 처음부터 센 장 번호(시작 3장 다음)
         assert.deepEqual(await page.$$eval('.lf-grp > span', l => l.map(e => e.textContent)), ['시작', '1교시 로켓 실험', '2교시 로켓 평가 · 플랑크 설계', '3교시 플랑크 측정 · 평가', '4교시 돌아보기', '마무리']);
