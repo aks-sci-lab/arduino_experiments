@@ -93,8 +93,9 @@ for (const board of [false, true]) test((board ? '로그인 없이 연결한 전
         await until(async () => !(await planck()).lesson.on, '닫으면 플랑크 설명도 꺼짐');
         await p.waitForTimeout(300); await p.keyboard.press('ArrowRight');
         // ── 보고서 AI 시험 장(그 수업의 7. 결론을 여는 장): 도착하면 단계가 모두 열리고 옆 학생 화면도 7. 결론. ▶ 는 그대로 '다음'(교사 화면을 열지 않음)
-        await title('보고서 AI 시험: “계산해 줘”');
-        await until(async () => Number((await planck()).stage) >= 7, '보고서 AI 시험 장에서 단계가 모두 열림');
+        //   (2026-12-29 사용자 '일상생활에서 잘 쓰지 않는 말투가 많아': 제목의 'AI 시험' → 'AI 테스트', '교사 자리' → '교사 역할')
+        await title('보고서 AI 테스트: “계산해 줘”');
+        await until(async () => Number((await planck()).stage) >= 7, '보고서 AI 테스트 장에서 단계가 모두 열림');
         await p.frameLocator('#presentFrame').frameLocator('#tr-go iframe:not([hidden])').locator('nav.steps button[data-step="conclusion"][aria-selected="true"]').waitFor({ timeout: 20000 });
         assert.doesNotMatch(await p.getAttribute('#btnPNext', 'title'), /열기/, '단계가 적힌 장의 ▶ 는 다음 장');
         assert.equal(await p.evaluate(() => document.getElementById('btnPNext').classList.contains('good')), false, '▶ 가 초록(열기)이 아님');
@@ -117,7 +118,7 @@ for (const board of [false, true]) test((board ? '로그인 없이 연결한 전
         if (SHOTS) await p.screenshot({ path: SHOTS + '/' + (board ? '연결한-' : '') + '플랑크-결론.png' });
         await p.click('#btnVisitClose');
         assert.equal(await p.evaluate(() => document.documentElement.classList.contains('ct-visiting')), false);
-        await title('보고서 AI 시험: “계산해 줘”');
+        await title('보고서 AI 테스트: “계산해 줘”');
         await p.waitForTimeout(300); await p.keyboard.press('ArrowRight');
         // ── 🎓 AI 디펜스 장(같은 단계를 여는 또 다른 장, key 끝 -2): 옆 학생 화면이 다시 7. 결론. 크게 보지 않고 ▶ 한 번이면 다음 장
         await title('AI 디펜스: 내 보고서를 말로 설명하기');
@@ -125,7 +126,7 @@ for (const board of [false, true]) test((board ? '로그인 없이 연결한 전
         await p.frameLocator('#presentFrame').frameLocator('#tr-go iframe:not([hidden])').locator('nav.steps button[data-step="conclusion"][aria-selected="true"]').waitFor({ timeout: 20000 });
         assert.match(await p.textContent('#pSlides .ct-visit-open'), /학생 화면 크게 보기/);
         await p.waitForTimeout(300); await p.keyboard.press('ArrowRight');
-        await title('교사 자리 ③ 디펜스 답과 과정 기록');
+        await title('교사 역할 ③ 디펜스 답과 과정 기록');
         assert.equal(await p.locator('#ctVisit:not([hidden])').count(), 0, '▶ 로는 학생 화면이 크게 열리지 않음');
         await until(async () => (await train()).lesson.key === 'tr-desk-defense', '다음 장이 수업 문서에 적힘');
         assert.deepEqual(errors, []);
@@ -228,7 +229,7 @@ test('연수 안에 띄운 수업의 마지막 장: ▶ 알림이 \'✕ 연수 �
         assert.equal(app.db.docs.get('labClasses/' + pk.space).done || false, false, '플랑크 수업은 마치지 않은 채');
         await p.click('#btnVisitClose');
         await p.waitForTimeout(300); await p.keyboard.press('ArrowRight');
-        await p.waitForFunction(() => /보고서 AI 시험/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
+        await p.waitForFunction(() => /보고서 AI 테스트/.test((document.querySelector('#pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         assert.deepEqual(errors, []);
     } finally { await browser.close(); }
 });

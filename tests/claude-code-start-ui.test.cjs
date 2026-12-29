@@ -39,7 +39,7 @@ test('설치 명령 · 바깥 링크는 공식 주소만, 안쪽 링크는 있�
     assert.match(body, /확인한 날: 2026-12-28/);
 });
 
-test('연수 화면에서 이 페이지로 가는 길: 마무리의 정리 · A 내 수업 탭', () => {
+test('연수 화면에서 이 페이지로 가는 길: 마무리의 정리 · ✏️ 내 수업 탭', () => {
     const page = fs.readFileSync(path.join(REPO, 'projects/training.html'), 'utf8');
     assert.equal((page.match(/href="claude-code-start\.html"/g) || []).length, 2);
 });
@@ -115,6 +115,21 @@ test('화면: 노트북은 네 칸 모두 펼침 · 폰은 접어 두고 누른 
         await cp.click('[data-copy="cc-rule"]');
         await cp.waitForFunction(() => /복사함/.test(document.querySelector('[data-copy-msg="cc-rule"]').textContent));
         assert.match(await cp.evaluate(() => navigator.clipboard.readText()), /^# 작업 안내/);
+        // 2026-12-29: 클립보드를 쓰지 못하는 브라우저에서도 복사됨(글을 선택해 예전 방식으로). 그것도 안 되면 글을 선택해 두고 알림
+        //   — 이 페이지는 QR 로 폰에서 열기도 하므로, 폰 · 태블릿에는 'Ctrl + C' 대신 '길게 눌러 복사'
+        await cp.evaluate(() => { window.__clip = navigator.clipboard; Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); });
+        await cp.click('[data-copy="cc-ask"]');
+        await cp.waitForFunction(() => /복사함/.test(document.querySelector('[data-copy-msg="cc-ask"]').textContent));
+        assert.match(await cp.evaluate(() => window.__clip.readText()), /^\[할 일\]/, '클립보드 기능이 없어도 복사됨');
+        await cp.evaluate(() => { document.execCommand = () => false; });
+        await cp.click('[data-copy="cc-rule"]');
+        assert.equal(await cp.textContent('[data-copy-msg="cc-rule"]'), '글이 선택됨: Ctrl + C 로 복사하기');
+        assert.match(await cp.evaluate(() => String(getSelection())), /^# 작업 안내/);
+        const T = await browser.newContext(Object.assign({}, devices['iPhone 13']));
+        const tp = await T.newPage(); await tp.goto(URL_);
+        await tp.evaluate(() => { document.querySelectorAll('details').forEach(d => { d.open = true; }); Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); document.execCommand = () => false; });
+        await tp.click('[data-copy="cc-ask"]');
+        assert.equal(await tp.textContent('[data-copy-msg="cc-ask"]'), '글이 선택됨: 길게 눌러 복사하기');
         assert.deepEqual(errors, []);
     } finally { await browser.close(); stat.close(); }
 });

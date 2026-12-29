@@ -149,7 +149,7 @@ test('🔍 수업 흐름 점검: 연수의 로켓 · 플랑크 장에서 학생 
         const next = async () => { await page.evaluate(() => LessonFlow.stepOne(1)); await page.waitForFunction(() => !LessonFlow.state.busy, null, { timeout: 60000 }); };
         await go('로켓 실험 ① 설계 · 측정 · 가설 검증');
         // 단계 이름은 '1교시 로켓 실험' 그대로 (순번을 앞에 붙여 1교시가 '2 교시 로켓 체험'으로 보였음, 2026-12-24)
-        assert.match(await page.textContent('#lfBoardCap'), /^1교시 로켓 실험 · 4장/);   // 처음부터 센 장 번호(시작 3장 다음)
+        assert.match(await page.textContent('#lfBoardCap'), /^1교시 로켓 실험 · 5장/);   // 처음부터 센 장 번호(시작 4장 다음 — 2026-12-29 시작에 '어려운 이유' · 'Claude 는 어떻게 도울까?' 가 들어가 3 → 4장)
         assert.deepEqual(await page.$$eval('.lf-grp > span', l => l.map(e => e.textContent)), ['시작', '1교시 로켓 실험', '2교시 로켓 평가 · 플랑크 설계', '3교시 플랑크 측정 · 평가', '4교시 돌아보기', '마무리']);
         await next();
         const ROCKET = '/발포 비타민 로켓/.test((d.querySelector("h1") || {}).textContent || "") && !!arg', PLANCK = '/플랑크 상수/.test((d.querySelector("h1") || {}).textContent || "") && !!arg';
@@ -159,12 +159,12 @@ test('🔍 수업 흐름 점검: 연수의 로켓 · 플랑크 장에서 학생 
         assert.deepEqual(await page.evaluate(() => { const d = document.getElementById('lfBoard').contentDocument.getElementById('presentFrame').contentDocument; return [d.getElementById('tr-join-vrocket').hidden, d.querySelector('.tr-enter[data-exp="vrocket"]').hidden]; }), [true, false]);
         // 2교시 첫 장부터 앞으로만 넘김(되돌아갔다가 다시 오면 학생 화면이 앞 단계에 남을 수 있어 점검이 그 장들을 걸림으로 봄):
         //  7. 결론을 여는 장(로켓 보고서 쓰기) → 같은 단계를 여는 또 다른 장(보고서 AI 시험) → 응답 장에서는 연수 화면
-        for (const t of ['로켓 실험 ② 보고서 쓰기', '보고서 AI 시험: “대신 써 줘”']) {
+        for (const t of ['로켓 실험 ② 보고서 쓰기', '보고서 AI 테스트: “대신 써 줘”']) {   // 2026-12-29 제목의 'AI 시험' → 'AI 테스트'(평소 쓰는 말)
             await go(t);
             for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'conclusion');
             for (const id of ['lfLaptop', 'lfPhone']) await open(id, ROCKET, 1);
         }
-        await go('보고서 AI 는 어떻게');
+        await go('보고서 AI 의 답');   // 2026-12-29 제목을 질문과 겹치지 않게 이름만('보고서 AI 는 어떻게 답했나?' → '보고서 AI 의 답')
         assert.equal(await page.evaluate(() => ['lfLaptop', 'lfPhone'].every(id => document.getElementById(id).contentDocument.getElementById('tr-go').hidden)), true, '응답 장에서는 연수 화면');
         // 2교시 끝의 플랑크 실험 장
         await go('플랑크 실험 ① 예상과 설계'); await next();
@@ -179,7 +179,7 @@ test('🔍 수업 흐름 점검: 연수의 로켓 · 플랑크 장에서 학생 
         await next();
         for (const id of ['lfLaptop', 'lfPhone']) await open(id, PLANCK, 1);   // 다시 열어도 학생 화면이 그 수업에 들어가 있음
         // 7. 결론을 여는 두 장(보고서 AI 시험 · 🎓 AI 디펜스)
-        for (const t of ['보고서 AI 시험: “계산해 줘”', 'AI 디펜스: 내 보고서를 말로 설명하기']) {
+        for (const t of ['보고서 AI 테스트: “계산해 줘”', 'AI 디펜스: 내 보고서를 말로 설명하기']) {
             await go(t);
             for (const id of ['lfLaptop', 'lfPhone']) await open(id, STEP, 'conclusion');
             for (const id of ['lfLaptop', 'lfPhone']) await open(id, PLANCK, 1);

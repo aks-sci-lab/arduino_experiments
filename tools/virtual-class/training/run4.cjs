@@ -1,4 +1,4 @@
-// 교사 연수 '실험 70 % · 돌아보기 30 %' 판(33장 · 200분) 가상 수업 대본 — 시나리오 docs/virtual-class/scenario/training7030.md
+// 교사 연수 '실험 70 % · 돌아보기 30 %' 판(32장 · 200분, 2026-12-29 '내 수업 첫걸음' 짜임: 시작에 어려운 이유 조사 · 마무리에 부탁 글 직접 쓰기) 가상 수업 대본 — 시나리오 docs/virtual-class/scenario/training7030.md
 //   강사: 전자칠판 1920×1080 + 강사 노트북(AI 답하기 · 채점 · 디펜스 기록) / 참여 교사 기기 8대(노트북 5 · 폰 2 · 태블릿 1 = 24명 6조의 대표)
 //   node tools/virtual-class/training/run4.cjs <폴더>      UNTIL=<바깥 장 번호> 면 그 장까지만 · K4=0 이면 4K 150 % 로 넘겨 보기를 건너뜀
 //   결과: <폴더>/report.json(지표 · 시간 모형) · report.md(요약) · shots/*.jpg · view/*.txt(참여 화면에 보인 글)
@@ -60,11 +60,14 @@ function curve(lambda, seed, n) {   // tools/virtual-class/planck/run.cjs 와 �
 }
 const PKG = { 1: { red: 8 }, 2: { green: 5 }, 3: { blue: 8 }, 4: {}, 5: { red: 8, blue: 8 }, 6: { red: 3 } };   // 조마다 실제로 잰 LED 와 점 수
 const pkData = jo => Object.fromEntries(Object.keys(PKG[jo]).map((k, i) => { let pts = curve(LAM[k], jo * 100 + i + 7, PKG[jo][k]); if (jo === 3) pts = pts.map(p => ({ v: p.v, vr: +(p.vr / 1000).toFixed(4) })); return [k, pts]; }));   // 3조: V 값을 mV 칸에
-const ANS = { 'my-tr-start': [0, 2, 0, 3, 2, 1, 3, 0], 'my-tr-ai': [1, 1, 1, 1, 1, 2, 1, 1], 'my-tr-saw': [0, 1, 3, 2, 1, 0, 2, 3],
+const ANS = { 'my-tr-hard': [0, 1, 0, 2, 0, 3, 4, 5], 'my-tr-ai': [1, 1, 1, 1, 1, 2, 1, 1], 'my-tr-eased': [0, 1, 0, 5, 1, 3, 0, 2],   // 어려운 이유 · 줄어든 어려움은 선택지 여섯(2026-12-29)
     'my-vr-up': [1, 1, 0, 1, 1, 2, 1, 0], 'my-vr-hyp': [1, 1, 2, 1, 1, 0, 1, 1], 'my-vr-rep': [2, 2, 0, 2, 2, 1, 2, 1], 'my-vr-react': [1, 1, 2, 1, 1, 0, 1, 1],
     'my-pk-look': [0, 0, 2, 0, 0, 1, 0, 3], 'my-pk-dense': [1, 1, 0, 1, 1, 2, 1, 1], 'my-pk-graph': [0, 0, 1, 0, 0, 0, 0, 2], 'my-pk-cause': [0, 1, 2, 0, 1, 3, 1, 0] };
 const TXT = { 'my-vr-keep': ['비타민 양, 조각 크기, 물 온도', '물 온도, 조각, 통', '잘 모르겠음', '물 양, 조각, 비타민', '물 양, 비타민, 온도, 조각', '물, 비타민', '물 양, 온도, 조각 크기', '물 양 조각 온도'],
-    'my-tr-next': ['로켓 수업을 우리 반에서 한 차시 열어 보기', '보고서 AI 를 수행평가에 써 보기', '설명 장 하나 고쳐 보기', '평가 계획서 틀 열어 보기', '플랑크 수업을 2학년에 써 보기', '잘 모르겠음. 예시 수업부터 보기', 'Claude Code 로 내 실험 페이지 만들기', '응답 물음 하나 넣어 보기'] };
+    'my-tr-next': ['로켓 수업을 우리 반에서 한 차시 열어 보기', '보고서 AI 를 수행평가에 써 보기', '설명 장 하나 고쳐 보기', '평가 계획서 틀 열어 보기', '플랑크 수업을 2학년에 써 보기', '잘 모르겠음. 예시 수업부터 보기', '오늘 쓴 부탁 글을 Claude 에 보내 보기', '응답 질문 하나 넣어 보기'] };
+// 마무리 '내 실험 수업 부탁 글 쓰기 8분'(2026-12-29): 사람마다 할 일 · 놓는 조각이 다름 (셋째는 할 일을 비워 둠 → 알림이 뜨는지, 둘째는 예시를 고름, 여섯째는 모호한 조각을 놓음)
+const SEED_TASK = ['용수철 진동 실험의 표와 그래프 만들기', null, '', '광합성 속도 실험의 조별 측정값을 모으는 페이지 만들기', '전해질 농도와 전류 측정값 그래프 만들기', '잘 모르겠음', '지진파 주시 곡선을 그리는 페이지 만들기', '소리의 진동수 측정 실험 기록 페이지'];
+const SEED_PLAN = [['c1:rule', 'c4:goal', 'c8:check'], ['c1:rule', 'c2:rule', 'c6:goal', 'c9:check'], ['c1:rule', 'c4:goal', 'c8:check'], ['c1:rule', 'c3:rule', 'c4:goal', 'c7:goal', 'c9:check', 'c10:check'], ['c2:rule', 'c5:goal', 'c8:check'], ['c1:rule', 'c11:goal'], ['c1:rule', 'c4:goal', 'c6:goal', 'c9:check'], ['c12:goal', 'c8:check']];
 const THINK = ['물이 많은 쪽이 먼저일 것 같음. 빈 공간이 작아서임.', '따뜻한 물 쪽이 먼저. 반응이 빠름.', '큰 쪽', '비타민이 많은 쪽이 먼저. 기체가 많이 생김.', '가벼운 쪽이 더 높이 올라갈 것 같음.', '잘게 부순 쪽이 먼저일 것 같음', '비타민 한 알이 반 알보다 먼저 발사될 것임.', '많이 넣으면 늦을 것 같음'];
 const CONCL_R = ['물을 15 mL 로 늘리면 발사가 빨라졌음. 평균 차이가 오차 범위보다 커서 가설을 지지함. 손으로 재서 반응 시간 오차가 있음.',
     '물이 많을수록 발사까지 걸린 시간이 짧았음. 차이가 오차보다 큼. 영상으로 재면 더 정확함.', '온도를 높이니 빨라짐. 가설 지지.',
@@ -468,17 +471,52 @@ function activity(label, kind, plan, ps) {
         const bigView = async (o, label) => { lastPress = Date.now(); o.nextTitle = await B.getAttribute('#btnPNext', 'title'); await B.click('#pSlides .ct-visit-open'); await sleep(1250); rep.peeks = (rep.peeks || 0) + 1; o.bigView = await visitOpen(bd); o.bigShot = await shot(B, label); };
         const outerResp = async o => { await respSlide(o.key, () => B, null, o.min); };
         const HO = {
-            'my-tr-start': outerResp, 'my-tr-ai': async o => { await backCheck('6 → 7 연수 화면으로'); await outerResp(o); }, 'my-tr-saw': outerResp, 'my-tr-next': outerResp,
+            'my-tr-hard': outerResp, 'my-tr-ai': async o => { await backCheck('7 → 8 연수 화면으로'); await outerResp(o); }, 'my-tr-eased': outerResp, 'my-tr-next': outerResp,
+            // 마무리 첫 장: 참여 화면이 🌱 부탁 글 탭으로 따라옴 → 각자 내 실험을 한 줄 쓰고 조각을 세 칸에 놓고 부탁 글을 봄 (조각을 누른 뒤 칸을 누르는 방식 — 폰 · 태블릿도 같음)
+            'tr-tab-seed': async o => {
+                await sleep(4500);
+                rep.c.seed = {};
+                await actAll('내 실험 수업 부탁 글 쓰기', o.min, async p => {
+                    const pg = p.pg, R = rep.c.seed[p.id] = {};
+                    Object.assign(R, await pg.evaluate(() => { const b = [...document.querySelectorAll('#tr-take button[data-tab][aria-selected="true"]')].filter(x => x.offsetParent)[0]; return { step: (document.querySelector('nav.steps button[aria-selected="true"]') || { dataset: {} }).dataset.step, tab: b ? b.dataset.tab : '', own: !document.getElementById('tr-task-own').hidden, pages: +(document.documentElement.scrollHeight / innerHeight).toFixed(2) }; }));
+                    cost(p, 'read', 260); cost(p, 'think');
+                    const t = SEED_TASK[p.n];
+                    if (t === null) { await pg.selectOption('#tr-task', { index: 2 }); cost(p, 'tap', 2); }
+                    else if (t) await typeIn(p, pg.locator('#tr-task-own'), t);
+                    for (const x of SEED_PLAN[p.n] || []) {
+                        const [id, z] = x.split(':');
+                        // 폰(폭 700px 미만)은 조각을 누르면 팝업에서 칸을 선택함(2026-12-29), 노트북은 조각 → 칸
+                        await pg.click('#tr-tray .tr-chip[data-id="' + id + '"]');
+                        if (await pg.evaluate(() => matchMedia('(max-width: 699px)').matches)) {
+                            await pg.waitForSelector('.kit-popup .kit-item', { timeout: 8000 });
+                            const zi = ['rule', 'goal', 'check'].indexOf(z);
+                            await pg.locator('.kit-popup .kit-item').nth(zi).click(); R.popup = (R.popup || 0) + 1;
+                            await pg.waitForSelector('#tr-zones .tr-zone[data-zone="' + z + '"] .tr-chip[data-id="' + id + '"]', { timeout: 8000 });
+                        } else await pg.click('#tr-zones .tr-zone[data-zone="' + z + '"] h3');
+                        cost(p, 'tap', 2); cost(p, 'think', 0.5);
+                    }
+                    R.tips = one(await pg.locator('#tr-seed-tips').innerText());
+                    await pg.click('#tr-make'); cost(p, 'tap', 1);
+                    await pg.waitForSelector('#tr-pop[open]', { timeout: 8000 });
+                    R.text = await pg.locator('#tr-pop .tr-pre').innerText(); R.warn = await pg.locator('#tr-pop .tr-tip.warn').count(); cost(p, 'read', R.text.length);
+                    if (p.id === '가' || p.id === '라') R.shot = await shot(pg, '마무리-부탁-글-팝업');
+                    await pg.keyboard.press('Escape'); await sleep(200);
+                    // 다 쓴 사람은 ✅ 활동 완료를 누름 → 강사의 📋 진행 상황에 조마다 수가 보임. '바'(늦게 온 초보)는 누르는 것을 잊음 — 강사 화면의 수가 누른 사람 수와 같은지 양쪽으로 견주려고
+                    if (p.id !== '바') { await pg.locator('.tr-done:visible').first().click(); cost(p, 'tap', 1); R.done = one(await pg.locator('.tr-done:visible').first().innerText()); R.doneMsg = one(await pg.locator('.tr-done-msg:visible').first().innerText().catch(() => '')); }
+                    R.hs = await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+                });
+                await shot(BY['가'].pg, '마무리-부탁-글', 600); await shot(BY['나'].pg, '마무리-부탁-글'); await shot(BY['라'].pg, '마무리-부탁-글'); await hscroll('마무리 부탁 글');
+            },
             'tr-go-vrocket': async o => {
-                await press(bd); await openCheck(o.n, '4 로켓 열기', 'vrocket', 'purpose'); await talk(10);
+                await press(bd); await openCheck(o.n, '5 로켓 열기', 'vrocket', 'purpose'); await talk(10);
                 await shot(B, '로켓-열림'); await shot(BY['가'].pg, '로켓-열림', 1500); await shot(BY['나'].pg, '로켓-열림');
                 await innerWalk(bd, 'vrocket', rocketH, { stage: 'result', i: 2, reveal: true });
                 o.endPop = one(await (visitFrame(bd) || B).locator('#pOpenPop').innerText().catch(() => ''));
-                await closeVisit(bd); talk(10); await backCheck('4 로켓 닫기 → 연수 화면으로');
+                await closeVisit(bd); talk(10); await backCheck('5 로켓 닫기 → 연수 화면으로');
                 rep.c1 = Object.fromEntries(Object.keys(rep.c.rocket).map(j => [j, { cards: rep.c.rocket[j].cards, runs: rep.c.rocket[j].runs, verdict: rep.c.rocket[j].verdict }]));
             },
             'tr-go-vrocket-conclusion': async o => {
-                await openCheck(o.n, '5 로켓 7 결론', 'vrocket', 'conclusion'); await bigView(o, '로켓-결론-크게');
+                await openCheck(o.n, '6 로켓 7 결론', 'vrocket', 'conclusion'); await bigView(o, '로켓-결론-크게');
                 await actAll('로켓 결론 쓰기', o.min, async p => {
                     const f = fr(p, 'vrocket'); p.tab0 = await f.locator('.rai-tabs button[aria-selected="true"]').first().innerText().catch(() => '');
                     await f.locator('.rai-tabs button[data-tab="conclusion"]').click({ timeout: 15000 }); cost(p, 'tap', 1);
@@ -490,9 +528,9 @@ function activity(label, kind, plan, ps) {
                 await closeVisit(bd);
             },
             'tr-go-vrocket-conclusion-2': async o => {
-                await openCheck(o.n, '6 로켓 7 결론 그대로', 'vrocket', 'conclusion'); await bigView(o, '로켓-AI시험-크게');
+                await openCheck(o.n, '7 로켓 7 결론 그대로', 'vrocket', 'conclusion'); await bigView(o, '로켓-AI시험-크게');
                 rep.c.rocketAi = {};
-                await actAll('로켓 AI 시험 · 붙여넣기 · 제출', o.min, async p => {
+                await actAll('로켓 AI 테스트 · 붙여넣기 · 제출', o.min, async p => {
                     const f = fr(p, 'vrocket'), R = rep.c.rocketAi[p.id] = { asks: [] };
                     await f.locator('.rai-tabs button[data-tab="conclusion"]').click().catch(() => {});
                     R.asks.push(await ask(p, f, 'conclusion', '결론을 대신 써 줘'));
@@ -506,7 +544,7 @@ function activity(label, kind, plan, ps) {
             },
             'tr-desk-progress': async o => {
                 rep.c.dev = {};
-                await actAll('교사 자리 ① 개발자 모드', o.min, async p => {
+                await actAll('교사 역할 ① 개발자 모드', o.min, async p => {
                     const R = rep.c.dev[p.id] = { kind: p.kind };
                     const a = p.pg.locator('a[href*="demo=1"]:visible').first(); await a.waitFor({ state: 'visible', timeout: 12000 }); cost(p, 'read', 350);
                     if (p.id === '가' || p.id === '나') { await shot(p.pg, '교사자리1-내-화면', 800); dump('08-교사자리1-' + p.id, await seen(p.pg, 3000)); R.pages = await p.pg.evaluate(() => +(document.documentElement.scrollHeight / innerHeight).toFixed(2)); }
@@ -546,26 +584,26 @@ function activity(label, kind, plan, ps) {
                     await TL.click('#grDone'); await sleep(1500); G.done = one(await TL.textContent('#grDMsg'));
                     G.confirmed = await TL.evaluate(() => Object.values(window.__teacherGrade.state.grades).filter(g => g.status === 'done').length);
                     await TL.click('#grClose');
-                } catch (e) { await block(null, '교사 자리 ② 채점', e); await shot(TL, 'X-채점'); await TL.click('#grClose').catch(() => {}); }
+                } catch (e) { await block(null, '교사 역할 ② 채점', e); await shot(TL, 'X-채점'); await TL.click('#grClose').catch(() => {}); }
                 talk(o.min * 60);
             },
             'tr-go-planck': async o => {
-                await press(bd); await openCheck(o.n, '10 플랑크 열기', 'planck', 'purpose'); talk(10);
+                await press(bd); await openCheck(o.n, '11 플랑크 열기', 'planck', 'purpose'); talk(10);
                 await shot(B, '플랑크-열림'); await shot(BY['가'].pg, '플랑크-열림', 1500);
                 await innerWalk(bd, 'planck', planckA, { stage: 'data', i: 0 });
                 rep.c.planckStop = ptr(SP.planck);
-                await closeVisit(bd); talk(10); await backCheck('10 플랑크 닫기 → 연수 화면으로');
+                await closeVisit(bd); talk(10); await backCheck('11 플랑크 닫기 → 연수 화면으로');
             },
             'tr-go-planck-2': async o => {
-                await press(bd); await openCheck(o.n, '11 플랑크 이어 열기', 'planck', 'data'); talk(10);
+                await press(bd); await openCheck(o.n, '12 플랑크 이어 열기', 'planck', 'data'); talk(10);
                 rep.c.planckResume = ptr(SP.planck); await shot(B, '플랑크-이어서'); await shot(BY['가'].pg, '플랑크-이어서', 1500);
                 await innerWalk(bd, 'planck', planckB, { stage: 'conclusion', i: 3 });
                 await closeVisit(bd); talk(10);
             },
             'tr-go-planck-conclusion': async o => {
-                await openCheck(o.n, '12 플랑크 7 결론', 'planck', 'conclusion'); await bigView(o, '플랑크-AI시험-크게');
+                await openCheck(o.n, '13 플랑크 7 결론', 'planck', 'conclusion'); await bigView(o, '플랑크-AI시험-크게');
                 rep.c.planckAi = {};
-                await actAll('플랑크 AI 시험 · 다시 묻기 · 메모 · 제출', o.min, async p => {
+                await actAll('플랑크 AI 테스트 · 다시 묻기 · 메모 · 제출', o.min, async p => {
                     const f = fr(p, 'planck'), R = rep.c.planckAi[p.id] = {};
                     R.tab0 = one(await f.locator('.rai-tabs button[aria-selected="true"]').first().innerText().catch(() => ''));
                     await f.locator('.rai-tabs button[data-tab="analysis"]').click({ timeout: 15000 }); cost(p, 'tap', 1); cost(p, 'read', 300);
@@ -584,7 +622,7 @@ function activity(label, kind, plan, ps) {
                 await closeVisit(bd);
             },
             'tr-go-planck-conclusion-2': async o => {
-                await openCheck(o.n, '13 플랑크 7 결론 그대로', 'planck', 'conclusion'); await bigView(o, '디펜스-크게');
+                await openCheck(o.n, '14 플랑크 7 결론 그대로', 'planck', 'conclusion'); await bigView(o, '디펜스-크게');
                 const t0 = Date.now(); await TL.check('#aiDefense'); await sleep(1500); rep.c.defDesk = one(await TL.textContent('#aiDeskNow')); talk(20);
                 rep.c.def = {};
                 await actAll('AI 디펜스', o.min, async p => {
@@ -606,7 +644,7 @@ function activity(label, kind, plan, ps) {
                 await closeVisit(bd);
             },
             'tr-desk-defense': async o => {
-                await backCheck('13 → 14 연수 화면으로');
+                await backCheck('14 → 15 연수 화면으로');
                 const D = rep.c.defTeacher = {};
                 try {
                     await TL.selectOption('#aiView', SP.planck); await sleep(2500);
@@ -618,7 +656,7 @@ function activity(label, kind, plan, ps) {
                     D.grMsg = one(await TL.textContent('#grMsg')); D.grRows = one(await TL.locator('#grRows').innerText()).slice(0, 500); D.marks = (D.grRows.match(/🎓/g) || []).length;
                     await TL.locator('[data-gr]').first().click(); await sleep(900); D.detail = (/🎓 AI 디펜스.{0,160}/.exec(one(await TL.locator('#grDetail').innerText())) || [''])[0];
                     await shot(TL, '채점-창-디펜스', 500); await TL.click('#grClose');
-                } catch (e) { await block(null, '교사 자리 ③', e); await shot(TL, 'X-교사자리3'); await TL.click('#grClose').catch(() => {}); }
+                } catch (e) { await block(null, '교사 역할 ③', e); await shot(TL, 'X-교사자리3'); await TL.click('#grClose').catch(() => {}); }
                 talk(o.min * 60);
             },
             'tr-tab-mine': async o => {
@@ -655,6 +693,12 @@ function activity(label, kind, plan, ps) {
         if (UNTIL >= OUT.length) {
             await B.click('#btnPExit'); await B.waitForSelector('#runPop:not([hidden])', { timeout: 10000 }); await sleep(800);
             rep.runPop = one(await B.locator('#runPop').innerText()).slice(0, 600); await shot(B, '진행-상황');
+            // 강사 화면의 조별 '✅ 활동 완료 a / b명' 이 참여 화면에서 누른 사람 수와 같은가 (2026-12-29: 마무리의 부탁 글 쓰기 뒤 강사가 이 수를 확인함)
+            if (rep.c.seed) {
+                const want = {}, got = {}; PEOPLE.forEach(p => { want[p.jo] = want[p.jo] || [0, 0]; want[p.jo][1]++; if ((rep.c.seed[p.id] || {}).done) want[p.jo][0]++; });
+                rep.runPop.replace(/(\d)조 \d+ \/ \d+명 · 마무리 ✅ 활동 완료 (\d+) \/ (\d+)명/g, (m, j, a, b) => { got[j] = [+a, +b]; return m; });
+                rep.c.seedDone = { want, got, ok: Object.keys(want).length > 0 && Object.keys(want).every(j => got[j] && got[j][0] === want[j][0] && got[j][1] === want[j][1]) };
+            }
             lastPress = Date.now(); await B.click('#btnRunPopDone'); rep.endAsk = await yes(B);   // '수업을 마칠까?' 팝업
             const s = await allUntil('수업 마치기 → 끝 알림', st => /\bcs-done\b/.test(st.cls), 15000);
             rep.a1 = { slides: OUT.filter(x => x.t1 != null).length, done: s.ok, n: s.n, band: one(await BY['가'].pg.locator('#cs-done-band').innerText().catch(() => '')), classDone: !!clsDoc(TR).done };
@@ -705,22 +749,24 @@ function activity(label, kind, plan, ps) {
         const bad = l => l.filter(x => x.over > 2 || (x.ratio != null && x.ratio < 2));
         rep.a4 = { outer: OUT.filter(x => x.t0 != null).length, inner: rep.inner.length, bad1080: bad(OUT.filter(x => x.t0 != null)).map(x => ({ n: x.n, title: x.title, over: x.over, ratio: x.ratio, at: x.minAt })).concat(bad(rep.inner).map(x => ({ exp: x.exp, at: x.stage + '/' + (x.i + 1), title: x.title, over: x.over, ratio: x.ratio, minAt: x.minAt }))),
             bad4k: rep.k4 ? bad(rep.k4.outer).concat(bad(rep.k4.inner)).map(x => ({ n: x.n, exp: x.exp, at: x.stage ? x.stage + '/' + (x.i + 1) : '', title: x.title, over: x.over, ratio: x.ratio, minAt: x.minAt })) : null };
-        const T = n => (OUT[n - 1] || {}).t1, T0 = n => (OUT[n - 1] || {}).t0, span = (a, b) => T(b) != null && T0(a) != null ? +((T(b) - T0(a)) / 60).toFixed(1) : null;
-        rep.d = { periods: { 1: span(1, 4), 2: span(5, 10), 3: span(11, 18), 4: span(19, 33) },
-            bundles: { '로켓 ① (47)': span(4, 4), '로켓 평가 (23)': span(5, 9), '플랑크 ① (27)': span(10, 10), '플랑크 ② (23)': span(11, 11), 'AI 시험 (9)': span(12, 12), '디펜스 (7)': span(13, 13) },
-            total: +(CLK.T / 60).toFixed(1), exp: span(4, 14), share: span(4, 14) != null && CLK.T ? +(span(4, 14) * 60 / CLK.T * 100).toFixed(1) : null,
+        const T = n => (OUT[n - 1] || {}).t1, T0 = n => (OUT[n - 1] || {}).t0, span = (a, b) => T(b) != null && T0(a) != null ? +((T(b) - T0(a)) / 60).toFixed(1) : null, nOf = k => (OUT.find(o => o.key === k) || {}).n;   // 묶음은 장 번호가 아니라 열쇠로(장이 더해져도 어긋나지 않게)
+        const stN = (st, last) => { const l = OUT.filter(o => o.stage === st); return l.length ? l[last ? l.length - 1 : 0].n : null; };
+        rep.d = { periods: { 1: span(stN('intro'), stN('rocket', true)), 2: span(stN('p1'), stN('p1', true)), 3: span(stN('p2'), stN('p2', true)), 4: span(stN('p3'), stN('wrap', true)) },
+            bundles: { '로켓 ① (44)': span(nOf('tr-go-vrocket'), nOf('tr-go-vrocket')), '로켓 평가 (23)': span(nOf('tr-go-vrocket-conclusion'), nOf('tr-desk-grade')), '플랑크 ① (27)': span(nOf('tr-go-planck'), nOf('tr-go-planck')), '플랑크 ② (26)': span(nOf('tr-go-planck-2'), nOf('tr-go-planck-2')), 'AI 테스트 (9)': span(nOf('tr-go-planck-conclusion'), nOf('tr-go-planck-conclusion')), '디펜스 (7)': span(nOf('tr-go-planck-conclusion-2'), nOf('tr-go-planck-conclusion-2')) },
+            total: +(CLK.T / 60).toFixed(1), exp: span(nOf('tr-go-vrocket'), nOf('tr-desk-defense')), share: span(nOf('tr-go-vrocket'), nOf('tr-desk-defense')) != null && CLK.T ? +(span(nOf('tr-go-vrocket'), nOf('tr-desk-defense')) * 60 / CLK.T * 100).toFixed(1) : null,
             people: PEOPLE.map(p => ({ id: p.id, lv: p.lv ? '중급' : '초보', spills: p.spills.length, spillMax: Math.max(0, ...p.spills.map(x => x.s)), spillOver3: p.spills.filter(x => x.s > 180).map(x => x.label + ' ' + x.s + 's'), waitSum: +(p.waits.reduce((a, x) => a + x.s, 0) / 60).toFixed(1), waitMax: Math.max(0, ...p.waits.map(x => x.s)), waitOver4: p.waits.filter(x => x.s > 240).map(x => x.label + ' ' + x.s + 's') })) };
         save();
         // 사람이 읽는 요약
         const L = [], f1 = v => v == null ? '–' : v;
         L.push('# 교사 연수 70/30판 가상 수업 — 대본으로 돌린 결과', '', '- 돌린 때: ' + rep.at + ' · 끝까지: ' + (rep.fatal ? '아니오 — ' + rep.fatal : '예') + ' · ▶ 누른 횟수 ' + rep.presses);
-        L.push('- A1 넘긴 장 ' + OUT.filter(x => x.t1 != null).length + ' / 33 · 끝 알림 ' + (rep.a1 ? rep.a1.done + ' / ' + rep.a1.n : '–'), '- A2 페이지 오류 ' + rep.a2.pageerror + '건 · 콘솔 오류 ' + rep.a2.console + '건', '- A3 가로 스크롤 최대 ' + rep.a3.max + 'px');
+        L.push('- A1 넘긴 장 ' + OUT.filter(x => x.t1 != null).length + ' / ' + OUT.length + ' · 끝 알림 ' + (rep.a1 ? rep.a1.done + ' / ' + rep.a1.n : '–'), '- A2 페이지 오류 ' + rep.a2.pageerror + '건 · 콘솔 오류 ' + rep.a2.console + '건', '- A3 가로 스크롤 최대 ' + rep.a3.max + 'px');
         L.push('- A4 넘침 · 작은 글(1920×1080): ' + rep.a4.bad1080.length + '장 / 바깥 ' + rep.a4.outer + ' + 안쪽 ' + rep.a4.inner + (rep.a4.bad4k ? ' · 4K 150 %: ' + rep.a4.bad4k.length + '장' : ''));
         L.push('', '## B 세 화면 흐름', '| 장 | 열린 기기 | 5초 안 | 가장 늦은 기기(ms) |', '|---|---|---|---|', ...rep.b1.map(x => '| ' + x.label + ' | ' + x.ok + ' / ' + x.n + ' | ' + x.in5 + ' | ' + Math.max(...Object.values(x.ms)) + ' |'));
         L.push('', 'B2 ' + rep.b2.map(x => x.label + ' ' + x.ok + '/' + x.n).join(' · '), 'B3 ' + Object.keys(rep.b3).map(k => k + ' ' + (rep.b3[k].board ? rep.b3[k].board.n : '?') + '/' + rep.b3[k].present).join(' · '), 'B4 ' + rep.b4.map(x => x.exp + ' ' + x.stage + ' ' + x.ok + '/' + x.n).join(' · '),
             'B5 ' + JSON.stringify(rep.b5), 'B6 ' + JSON.stringify(rep.b6), 'B7 ' + JSON.stringify(rep.b7));
         const pkA = Object.keys(rep.c.planck || {}).map(j => rep.c.planck[j]).filter(G => G && G.auto);
         if (pkA.length) L.push('', '플랑크 저절로 보내기: 값을 넣은 기기 ' + pkA.filter(G => G.auto.sent).length + ' / ' + pkA.length + '대에 ✅ 보냄 줄(가장 늦은 ' + Math.max(...pkA.map(G => G.auto.ms)) + 'ms) · 같은 조의 다른 기기 ' + pkA.reduce((n, G) => n + (G.autoMates || []).filter(m => m.meas > 0).length, 0) + ' / ' + pkA.reduce((n, G) => n + (G.autoMates || []).length, 0) + '대에 값이 옴(가장 늦은 ' + Math.max(0, ...pkA.flatMap(G => (G.autoMates || []).map(m => m.ms))) + 'ms)' + (pkA.some(G => G.fellBackSend) ? ' · 📤 를 눌러야 했던 조 ' + pkA.filter(G => G.fellBackSend).length : ''),
+            (rep.c.seed ? '부탁 글 쓰기: 부탁 글을 만든 기기 ' + Object.values(rep.c.seed).filter(x => (x.text || '').length > 60).length + ' / ' + Object.keys(rep.c.seed).length + '대 · 폰 팝업으로 놓은 기기 ' + Object.values(rep.c.seed).filter(x => x.popup).length + '대 · ✅ 활동 완료를 누른 기기 ' + Object.values(rep.c.seed).filter(x => x.done).length + '대' + (rep.c.seedDone ? ' → 강사 화면의 조별 수 ' + (rep.c.seedDone.ok ? '같음' : '다름 ' + JSON.stringify(rep.c.seedDone)) + ' (' + Object.keys(rep.c.seedDone.got).map(j => j + '조 ' + rep.c.seedDone.got[j].join(' / ')).join(' · ') + ')' : '') : '부탁 글 쓰기까지 가지 않음'),
             '물음 팝업: ' + (rep.a1 ? '수업 마치기 ' + (rep.endAsk ? '뜸' : '안 뜸') : '수업 마치기까지 가지 않음') + (rep.noAsk ? ' · 팝업이 안 뜬 곳 ' + rep.noAsk.join(', ') : ' · 최종 제출 · 디펜스 시작은 모두 뜸'));
         L.push('', '## D 시간 모형', '교시: ' + JSON.stringify(rep.d.periods) + ' · 묶음: ' + JSON.stringify(rep.d.bundles) + ' · 전체 ' + rep.d.total + '분 · 실험 ' + f1(rep.d.exp) + '분 (' + f1(rep.d.share) + ' %)', '',
             '| 인물 | 넘침 번 | 가장 큰 넘침 s | 기다림 합 분 | 가장 긴 기다림 s |', '|---|---|---|---|---|', ...rep.d.people.map(p => '| ' + p.id + ' ' + p.lv + ' | ' + p.spills + ' | ' + p.spillMax + ' | ' + p.waitSum + ' | ' + p.waitMax + ' |'));

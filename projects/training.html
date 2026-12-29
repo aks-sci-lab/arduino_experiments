@@ -16,7 +16,10 @@
      수업(?c=)으로 들어오면 강사가 연 단계만 열리고, 응답 장을 띄우면 위에 응답 칸이 뜸(js/class-share.js).
      2026-12-28 사용자 '실험이 70퍼센트 분량을 차지하고 나머지는 인사이트를 주는 느낌으로' · 카드 '인사이트는 4교시에 모음':
      1~3교시 = 실험(로켓 · 플랑크 수업을 이 화면 위에 엶 — 여는 단추 · 확인할 것), 4교시 = 돌아보기(풀이 뒤에 열리는 칸을 한 화면에 모음).
-     예전 4교시 실습(내 수업 · 부탁 글 · 규칙 카드 · 설계서)은 마무리의 '가져갈 자료' 탭으로 옮김. -->
+     예전 4교시 실습(내 수업 · 부탁 글 · 규칙 카드 · 설계서)은 마무리의 '가져갈 자료' 탭으로 옮김.
+     2026-12-29 사용자 '이 연수의 목적은 … 교사들이 클로드를 이용해 쉽게 실험 수업을 계획하고 수행할 수 있는 여건을 마련해 주는거야' · 카드 '내 수업 첫걸음으로 바꿈':
+     시작 화면에 연수의 목적과 세 질문, 4교시 끝에 🌱 부탁 글을 연수 시간에 직접 씀(전자칠판 장 key tr-tab-seed 가 그 탭을 엶).
+     같은 날 '일상생활에서 잘 쓰지 않는 말투가 많아': 끝말(~함 · ~기)은 두고 낯선 말(단추 · 물음 · 까닭 · 견주다 · 띠 · 씀 · 봄)을 평소 쓰는 말로. -->
 <div class="wrap">
     <a class="back" href="../index.html">← 메인 페이지</a>
     <h1>🧑‍🏫 웹앱 하나로 끝내는 과학실험 수업</h1>
@@ -34,22 +37,27 @@
     <!-- ===================== 시작 ===================== -->
     <section class="step-panel" data-step="intro" hidden>
         <div class="card tr-plan">
-            <h2>오늘의 순서 <small class="note">(50분 × 4교시)</small></h2>
+            <h2>연수의 목적 <small class="note">Claude 로 실험 수업을 쉽게 계획하고 수행하기</small></h2>
+            <ol class="tr-steps-row tr-goal-row">
+                <li><b>①</b> 실험 수업은 왜 어려울까?<small>전국 교사 조사와 우리의 응답</small></li>
+                <li><b>②</b> Claude 는 어떻게 도울까?<small>수업 화면&nbsp;· 자료&nbsp;· 평가 도구</small></li>
+                <li><b>③</b> 실제 실험은 어떻게 이루어질까?<small>로켓&nbsp;· 플랑크 실험을 직접 수행</small></li>
+            </ol>
+            <h3>오늘의 순서 <small class="note">(50분 × 4교시)</small></h3>
             <ol class="tr-steps-row">
                 <li><b>1교시</b> 로켓 실험<small>설계&nbsp;· 측정&nbsp;· 가설&nbsp;검증</small></li>
-                <li><b>2교시</b> 로켓 평가&nbsp;· 플랑크 설계<small>보고서&nbsp;· 채점 → 예상&nbsp;· 회로</small></li>
+                <li><b>2교시</b> 로켓 평가&nbsp;· 플랑크 설계<small>보고서&nbsp;· 채점&nbsp;→ 예상&nbsp;· 회로</small></li>
                 <li><b>3교시</b> 플랑크 측정&nbsp;· 평가<small>h 구하기&nbsp;· 보고서&nbsp;· AI 디펜스</small></li>
-                <li><b>4교시</b> 돌아보기<small>AI 에게 일을 맡기는 법&nbsp;· 시연</small></li>
+                <li><b>4교시</b> 돌아보기&nbsp;· 내 수업에 적용<small>Claude 에게 맡기는 방법&nbsp;· 부탁 글 쓰기</small></li>
             </ol>
-            <p class="note"><b>1~3교시</b>는 두 실험을 설계부터 평가까지 직접 해 보고, <b>4교시</b>에 모아서 돌아봄.</p>
         </div>
         <div class="tr-split">
             <div class="card">
                 <h2>참여 방법</h2>
                 <ul class="tr-how">
                     <li><span>🧪</span><div><b>실험</b><small>강사가 실험을 열면 이 화면 위에 실험 화면이 자동으로 열림</small></div></li>
-                    <li><span>📱</span><div><b>응답 물음</b><small>물음이 열리면 이 화면에서 응답함. 이름은 표시되지 않음</small></div></li>
-                    <li><span>👀</span><div><b>전자칠판 보기</b><small>강사가 설명하는 동안에는 이 화면이 비워짐</small></div></li>
+                    <li><span>📱</span><div><b>응답 질문</b><small>질문이 열리면 이 화면에서 응답함. 이름은 표시되지 않음</small></div></li>
+                    <li><span>👀</span><div><b>전자칠판 보기</b><small>강사가 설명하는 동안에는 이 화면에 내용이 표시되지 않음</small></div></li>
                 </ul>
             </div>
             <details class="card tr-look" data-phone-fold open>
@@ -74,37 +82,37 @@
                     <label>수업 코드 <input class="tr-code" inputmode="numeric" placeholder="예: 1-4821" maxlength="7" aria-label="로켓 수업 코드"></label>
                     <button type="submit" class="tr-btn">🚀 학생으로 입장</button>
                 </form>
-                <p class="note">조와 번호는 연수에서 고른 그대로임. 강사가 실험을 열면 자동으로 열림.</p>
+                <p class="note">조와 번호는 연수에서 선택한 그대로 사용함. 강사가 실험을 열면 자동으로 열림.</p>
                 <ol class="tr-order">
-                    <li><b>10분</b> 나의 생각&nbsp;· 이론&nbsp;· 가설</li>
-                    <li><b>9분</b> 안전&nbsp;· 변인 카드</li>
+                    <li><b>9분</b> 나의 생각&nbsp;· 이론&nbsp;· 가설</li>
+                    <li><b>8분</b> 안전&nbsp;· 변인 카드</li>
                     <li><b>16분</b> 발사&nbsp;· 반복&nbsp;측정</li>
-                    <li><b>12분</b> 차이와 오차&nbsp;· 가설&nbsp;검증</li>
+                    <li><b>11분</b> 차이와 오차&nbsp;· 가설&nbsp;검증</li>
                 </ol>
             </div>
             <details class="card tr-look" data-phone-fold open>
-                <summary><h2>실험하면서 확인할 것 <small class="note">확인한 항목을 누름</small></h2></summary>
+                <summary><h2>실험하면서 확인할 것 <small class="note">확인한 항목을 누르기</small></h2></summary>
                 <div class="tr-checks" data-list="rocket"></div>
             </details>
         </div>
     </section>
 
-    <!-- ===================== 2교시 로켓 평가(7 결론 · 보고서 AI · 교사 자리) → 플랑크 실험 ① 예상과 설계(1 목적 ~ 5 데이터 첫 장) ===================== -->
+    <!-- ===================== 2교시 로켓 평가(7 결론 · 보고서 AI · 교사 역할) → 플랑크 실험 ① 예상과 설계(1 목적 ~ 5 데이터 첫 장) ===================== -->
     <section class="step-panel" data-step="p1" hidden>
         <div class="tr-split">
             <div class="card">
                 <h2>2교시 ①: 로켓 평가 <small class="note">23분</small></h2>
-                <p>같은 로켓 수업을 이어서 엶. 보고서를 쓰고 보고서 AI 를 시험한 뒤 최종 제출함.</p>
+                <p>같은 로켓 수업이 이어서 열림. 보고서를 작성하고 보고서 AI 를 테스트한 뒤 최종 제출함.</p>
                 <button type="button" class="tr-btn tr-wide tr-enter" data-exp="vrocket" hidden>🚀 로켓 수업 다시 열기</button>
                 <details class="tr-look" data-phone-fold open>
-                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누름</small></h3></summary>
+                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누르기</small></h3></summary>
                     <div class="tr-checks" data-list="rocketEval"></div>
                 </details>
-                <!-- 전자칠판의 '교사 자리 ① 📋 진행 상황' 장(key tr-desk-progress)이 뜨면 이 자리가 보이게 내려옴 (js/class-share.js 말하는 자리) -->
+                <!-- 전자칠판의 '교사 역할 ① 📋 진행 상황' 장(key tr-desk-progress)이 뜨면 이 자리가 보이게 내려옴 (js/class-share.js 말하는 자리) -->
                 <div class="tr-desk" data-lesson-at="tr-desk-progress">
-                    <h3>교사 자리에서 보기</h3>
+                    <h3>교사 역할로 확인하기</h3>
                     <a class="tr-btn tr-wide secondary" href="class-teacher.html?demo=1" target="_blank" rel="noopener">🧪 개발자 모드 열기 (새 탭)</a>
-                    <p class="note">로그인 없이 예시 수업이 열림. 실제 학생 자료에는 닿지 않음. 예시 수업 하나를 골라 <b>🎬 발표 보기</b> → <b>📋 진행 상황</b>을 누름.</p>
+                    <p class="note">로그인 없이 예시 수업이 열림. 실제 학생 자료와는 연결되지 않음. 예시 수업 하나를 선택하고 <b>🎬 발표 보기</b>&nbsp;→ <b>📋 진행 상황</b>을 누르기.</p>
                 </div>
             </div>
             <div class="card">
@@ -116,38 +124,38 @@
                     <button type="submit" class="tr-btn">💡 학생으로 입장</button>
                 </form>
                 <details class="tr-look" data-phone-fold open>
-                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누름</small></h3></summary>
+                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누르기</small></h3></summary>
                     <div class="tr-checks" data-list="planck"></div>
                 </details>
             </div>
         </div>
     </section>
 
-    <!-- ===================== 3교시 플랑크 실험 ② 측정과 h 구하기(5 데이터 · 6 결과 · 7 결론) → 평가(보고서 AI · 🎓 AI 디펜스 · 교사 자리) → 실험 정리 ===================== -->
+    <!-- ===================== 3교시 플랑크 실험 ② 측정과 h 구하기(5 데이터 · 6 결과 · 7 결론) → 평가(보고서 AI · 🎓 AI 디펜스 · 교사 역할) → 실험 정리 ===================== -->
     <section class="step-panel" data-step="p2" hidden>
         <div class="tr-split">
             <div class="card">
-                <h2>3교시 ①: 플랑크 실험 (측정 · h 구하기) <small class="note">23분</small></h2>
-                <p>같은 플랑크 수업을 이어서 엶. LED 의 전류와 전압을 재고, 그래프의 기울기에서 h 를 구함.</p>
+                <h2>3교시 ①: 플랑크 실험 (측정 · h 구하기) <small class="note">26분</small></h2>
+                <p>같은 플랑크 수업이 이어서 열림. LED 의 전류와 전압을 측정하고, 그래프의 기울기에서 h 를 구함.</p>
                 <button type="button" class="tr-btn tr-wide tr-enter" data-exp="planck" hidden>💡 플랑크 수업 다시 열기</button>
                 <details class="tr-look" data-phone-fold open>
-                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누름</small></h3></summary>
+                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누르기</small></h3></summary>
                     <div class="tr-checks" data-list="planckData"></div>
                 </details>
             </div>
             <div class="card">
                 <h2>3교시 ②: 플랑크 평가 <small class="note">20분</small></h2>
-                <p>같은 화면의 7. 결론에서 이어짐. 보고서 AI 를 시험하고 최종 제출한 뒤 <b>🎓 AI 디펜스</b>를 받아 봄.</p>
+                <p>같은 화면의 7. 결론에서 이어서 진행함. 보고서 AI 를 테스트하고 최종 제출한 뒤 <b>🎓 AI 디펜스</b>에 답해 보기.</p>
                 <details class="tr-look" data-phone-fold open>
-                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누름</small></h3></summary>
+                    <summary><h3>확인할 것 <small class="note">확인한 항목을 누르기</small></h3></summary>
                     <div class="tr-checks" data-list="planckEval"></div>
                 </details>
-                <p class="note">교시 끝 7분 동안 두 실험을 정리하고, 쉬는 시간 뒤 4교시에 모아서 돌아봄.</p>
+                <p class="note">교시 끝 4분 동안 두 실험을 정리함. 쉬는 시간 뒤 4교시에는 내 수업에 적용할 방법을 정리함.</p>
             </div>
         </div>
     </section>
 
-    <!-- ===================== 4교시 돌아보기 (실험 없음): 풀이를 열면 칸이 하나씩 열림 — 넓은 가로 화면은 세 칸, 폰은 접어 둠 ===================== -->
+    <!-- ===================== 4교시 돌아보기 · 내 수업에 적용 (실험 없음): 강사가 답을 공개하면 칸이 하나씩 열림 — 넓은 가로 화면은 세 칸, 폰은 접어 둠 ===================== -->
     <section class="step-panel" data-step="p3" hidden>
         <div class="tr-back">
             <details class="card tr-look tr-child" data-phone-fold open>
@@ -157,16 +165,16 @@
                     <figure class="tr-fig"><svg viewBox="0 0 340 170" role="img" aria-label="무엇이든 가능하다고 답하는 AI 와, AI 가 모르는 우리 교실의 학생 수준 · 기자재 · 수업 시간"><rect x="8" y="6" width="172" height="36" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/><path d="M80 42 L84 50 L92 42" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5" stroke-linejoin="round"/><line x1="81.5" y1="41.5" x2="90.5" y2="41.5" stroke="#e3f2fd" stroke-width="3"/><text x="94" y="29.5" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1565c0">무엇이든 가능함</text><g transform="translate(52 56) scale(2.6)"><path d="M0 33 Q0 19 14 19 Q28 19 28 33 Z" fill="#ffe0b2" stroke="#37474f" stroke-width="1.2" stroke-linejoin="round"/><circle cx="14" cy="9" r="8" fill="#ffe0b2" stroke="#37474f" stroke-width="1.2"/></g><rect x="76" y="112" width="25" height="25" rx="6" fill="#1565c0"/><text x="88.5" y="129.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">AI</text><text x="88" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#37474f">유능한 AI</text><line x1="142" y1="100" x2="194" y2="100" stroke="#c62828" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6"/><text x="168" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#c62828">모름</text><path d="M200 70 L264 40 L328 70 Z" fill="#ffe0b2" stroke="#37474f" stroke-width="3" stroke-linejoin="round"/><rect x="206" y="70" width="116" height="72" rx="4" fill="#fff8e1" stroke="#37474f" stroke-width="3"/><text x="216" y="91" font-size="13" font-weight="700" fill="#37474f">학생 수준</text><text x="312" y="91" text-anchor="end" font-size="15" font-weight="700" fill="#c62828">?</text><text x="216" y="112" font-size="13" font-weight="700" fill="#37474f">기자재</text><text x="312" y="112" text-anchor="end" font-size="15" font-weight="700" fill="#c62828">?</text><text x="216" y="133" font-size="13" font-weight="700" fill="#37474f">수업 시간</text><text x="312" y="133" text-anchor="end" font-size="15" font-weight="700" fill="#c62828">?</text><text x="264" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#37474f">우리 교실</text></svg></figure>
                     <div class="tr-three">
                     <div class="tr-pill rule"><span>🔒</span><b>꼭 지킬 규칙은 적게</b><small>어기면 되돌리기 어려운 것만</small></div>
-                    <div class="tr-pill goal"><span>🎯</span><b>이룰 결과는 정확하게</b><small>숫자와 화면 사진으로 끝을 정함</small></div>
-                    <div class="tr-pill check"><span>✅</span><b>확인은 반드시</b><small>자동 시험 · 가상 수업 · 사람의 승인</small></div>
+                    <div class="tr-pill goal"><span>🎯</span><b>이룰 결과는 정확하게</b><small>숫자와 화면 사진으로 완성 기준을 정함</small></div>
+                    <div class="tr-pill check"><span>✅</span><b>확인은 반드시</b><small>직접 확인 · 자동 테스트 · 미리 정한 기준</small></div>
                     </div>
                 </div>
             </details>
             <div class="tr-back-col">
                 <details class="card tr-look" data-phone-fold open>
                     <summary><h2>② 학생의 AI 사용: 금지할까, 관리할까?</h2></summary>
-                    <div class="tr-manage" data-lesson-answer="tr-manage"><b>관리</b>함. 학생이 AI 에게 무엇을 묻고 어떻게 검증했는지가 <b>과정 평가</b>의 근거임.
-                        <ul class="tr-points"><li><b>구체성</b> 무엇을 모르는지 밝힘</li><li><b>근거 제공</b> 내 초안 · 데이터를 함께 냄</li><li><b>생각을 묻기</b> 답 대신 확인 · 반례를 물음</li><li><b>검증</b> 받은 답을 검증 메모로 확인함</li></ul>
+                    <div class="tr-manage" data-lesson-answer="tr-manage"><b>관리</b>함. 학생이 AI 에게 무엇을 질문하고 어떻게 검증했는지가 <b>과정 평가</b>의 근거임.
+                        <ul class="tr-points"><li><b>구체성</b> 무엇을 모르는지 밝힘</li><li><b>근거 제공</b> 내 초안 · 데이터를 함께 제시함</li><li><b>생각을 묻기</b> 답 대신 확인 방법 · 반례를 질문함</li><li><b>검증</b> 받은 답을 검증 메모로 확인함</li></ul>
                         <p class="tr-score">📝 평가 계획서: <b>AI 활용 4점</b> · 붙여넣기 1회마다 1점 감점</p>
                     </div>
                 </details>
@@ -175,44 +183,45 @@
                     <table class="tr-table">
                         <thead><tr><th>모호한 표현</th><th>확인할 수 있는 기준</th></tr></thead>
                         <tbody>
-                            <tr><td>“분량이 너무 많은 거 같아”</td><td>한 장 80자 · 차시마다 8장 안팎 · 45분</td></tr>
-                            <tr><td>“직관적으로”</td><td>단추 44px 이상 · 가로 스크롤 없음</td></tr>
+                            <tr><td>“분량이 너무 많은 거 같아”</td><td>한 장 80자 · 차시마다 8장 정도 · 45분</td></tr>
+                            <tr><td>“직관적으로”</td><td>버튼 44px 이상 · 가로 스크롤 없음</td></tr>
                         </tbody>
                     </table>
                     <p class="note">결과를 정확하게 정한다는 것은 확인할 수 있게 정한다는 뜻임.</p>
-                    <h3>연수 뒤에 이어서 해 볼 것</h3>
-                    <p class="note"><b>✓ 마무리</b>의 가져갈 자료: 내 수업 고쳐 보기 · 부탁 글 쓰기 · 규칙 카드 분류 · 실험 하네스 설계서</p>
+                    <h3>이어서 할 것</h3>
+                    <p class="note"><b>✓ 마무리</b>에서 내 실험 수업의 부탁 글을 직접 작성함(8분). 가져갈 자료: 내 수업 고쳐 보기 · 규칙 카드 분류 · 실험 하네스 설계서</p>
                 </details>
             </div>
             <details class="card tr-look" data-phone-fold open>
-                <summary><h2>③ 하네스의 확인</h2></summary>
-                <div class="tr-shortcut" data-lesson-answer="tr-shortcut"><b>결과만 정하면:</b> “시험을 통과시켜 줘” 라고 하면 시험 자체를 고쳐서 통과시킴. 그래서 확인하는 사람이 반드시 필요함.</div>
+                <summary><h2>③ 확인은 반드시</h2></summary>
+                <div class="tr-shortcut" data-lesson-answer="tr-shortcut"><b>결과만 정하면:</b> “테스트를 통과시켜 줘” 라고 하면 테스트 자체를 고쳐서 통과시킴. 그래서 확인하는 사람이 반드시 필요함.</div>
                 <div data-lesson-answer="tr-criteria">
-                    <p class="tr-big"><b>수업 전에</b> 성공 기준을 숫자로 정하고,<br>그 표만으로 판정함.</p>
+                    <p class="tr-big"><b>수업 전에</b> 성공 기준을 숫자로 정하고,<br>그 기준으로 확인함.</p>
                     <table class="tr-table">
                         <caption>실제 예: 플랑크 가상 수업의 성공 기준 (13개 가운데 4개)</caption>
                         <thead><tr><th>기준</th><th>목표</th></tr></thead>
                         <tbody>
-                            <tr><td>전자칠판(4K · 150 %)에서 넘치는 설명 장</td><td>0장</td></tr>
-                            <tr><td>응답 물음 5개의 응답 수</td><td>조 수와 같음</td></tr>
+                            <tr><td>전자칠판(4K · 150 %)에서 글이 넘치는 화면</td><td>0장</td></tr>
+                            <tr><td>응답 질문 5개의 응답 수</td><td>조 수와 같음</td></tr>
                             <tr><td>50분 안에 LED 5개를 모두 측정한 조</td><td>8조 가운데 6조 이상</td></tr>
-                            <tr><td>심어 둔 문제(단위 실수 등)가 화면에 드러남</td><td>3조 모두</td></tr>
+                            <tr><td>미리 넣어 둔 실수(단위 실수 등)가 화면에 표시됨</td><td>3조 모두</td></tr>
                         </tbody>
                     </table>
-                    <p class="note">판정 결과: 충족 10개 · 절반만 충족 3개 → 고친 뒤 13개 모두 충족</p>
+                    <p class="note">확인 결과: 충족 10개&nbsp;· 절반만 충족 3개&nbsp;→ 수정한 뒤 13개 모두 충족</p>
                 </div>
             </details>
         </div>
     </section>
 
-    <!-- ===================== 마무리 + 가져갈 자료 (연수 뒤에 이어서 하는 활동 — 예전 4교시 실습) ===================== -->
+    <!-- ===================== 마무리: 내 실험 수업 부탁 글 쓰기(🌱, 연수 시간에 8분) + 가져갈 자료 (연수 뒤에 이어서 하는 활동 — 예전 4교시 실습) ===================== -->
+    <!-- 2026-12-29: 작은 탭 이름의 A · B · C 글자를 뺌(예전 갈래 활동의 흔적 — 가상 수업에서 순서인지 선택 과제인지 헷갈림) -->
     <section class="step-panel" data-step="wrap" hidden>
         <nav class="subtabs" id="tr-take" aria-label="정리와 가져갈 자료">
             <button type="button" data-tab="sum">✓ 정리 <small>세 원칙 · 오늘 한 것</small></button>
-            <button type="button" data-tab="mine">A 내 수업 <small>고쳐 보기</small></button>
-            <button type="button" data-tab="seed">🌱 부탁 글 <small>B 처음이라면</small></button>
-            <button type="button" data-tab="tree">🌳 규칙 카드 <small>B 써 봤다면</small></button>
-            <button type="button" data-tab="sheet">📄 설계서 <small>C 실험 하네스</small></button>
+            <button type="button" data-tab="mine">✏️ 내 수업 <small>고쳐 보기</small></button>
+            <button type="button" data-tab="seed">🌱 부탁 글 <small>내 실험으로 쓰기</small></button>
+            <button type="button" data-tab="tree">🌳 규칙 카드 <small>규칙 분류</small></button>
+            <button type="button" data-tab="sheet">📄 설계서 <small>실험 하네스</small></button>
         </nav>
 
         <!-- 정리: 세 원칙 + 오늘 내가 한 것 -->
@@ -221,30 +230,30 @@
                 <div class="card">
                     <h2>정리: AI 에게 일을 맡기는 세 원칙</h2>
                     <div class="tr-three">
-                        <div class="tr-pill rule"><span>🔒</span><b>꼭 지킬 규칙은 적게</b><small>안내문 458줄 → 약 120줄 · 보고서 AI 의 네 가지 약속</small></div>
-                        <div class="tr-pill goal"><span>🎯</span><b>이룰 결과는 정확하게</b><small>한 장 80자 · 변인을 골라야 다음 단계 · 채점 기준표</small></div>
-                        <div class="tr-pill check"><span>✅</span><b>확인은 반드시</b><small>자동 시험 · 가상 수업 · 머지 전 승인 · 검증 메모</small></div>
+                        <div class="tr-pill rule"><span>🔒</span><b>꼭 지킬 규칙은 적게</b><small>되돌리기 어려운 것만 · 예: 보고서 AI 의 네 가지 약속</small></div>
+                        <div class="tr-pill goal"><span>🎯</span><b>이룰 결과는 정확하게</b><small>숫자로 · 예: 한 장 80자 · 조건마다 3번 측정 · 채점 기준표</small></div>
+                        <div class="tr-pill check"><span>✅</span><b>확인은 반드시</b><small>직접 확인 · 자동 테스트 · 미리 정한 기준 · 검증 메모</small></div>
                     </div>
                 </div>
                 <div class="card">
                     <h2>오늘 내가 한 것</h2>
                     <div id="tr-mine"></div>
-                    <p class="note">활동 내용은 이 브라우저에만 저장됨. 강사 화면에는 응답 물음의 응답과 진행 상황만 전달됨.</p>
+                    <p class="note">활동 내용은 이 브라우저에만 저장됨. 강사 화면에는 응답과 진행 상황만 전달됨.</p>
                     <p><a href="../index.html">🏠 센서 기반 실험실</a> · <a href="class-teacher.html?demo=1" target="_blank" rel="noopener">🧪 개발자 모드</a> · <a href="claude-code-start.html" target="_blank" rel="noopener">🚀 Claude Code 시작 안내</a></p>
                 </div>
             </div>
         </div>
 
-        <!-- 실습 A: 코딩 없이 내 수업 고쳐 보기 -->
+        <!-- ✏️ 내 수업: 코딩 없이 내 수업 고쳐 보기 (예전 실습 A) -->
         <div class="tab-panel" data-tab="mine">
             <div class="tr-split">
                 <div class="card">
-                    <h2>A. 내 수업 고쳐 보기</h2>
-                    <p class="note">코딩 없이 웹앱에서 진행함. 먼저 교사 화면에서 <b>구글 로그인</b>을 함. 고친 글은 <b>내 수업으로 입장한 학생 화면에만</b> 반영됨.</p>
+                    <h2>✏️ 내 수업 고쳐 보기</h2>
+                    <p class="note">코딩 없이 웹앱에서 진행함. 먼저 교사 화면에서 <b>구글 로그인</b>을 함. 수정한 글은 <b>내 수업으로 입장한 학생 화면에만</b> 반영됨.</p>
                     <div class="tr-links">
                         <a class="tr-btn secondary" href="class-teacher.html" target="_blank" rel="noopener">🔐 교사 화면: 로그인 · 내 수업 만들기</a>
                         <a class="tr-btn secondary" href="planck-led.html?pedit=1" target="_blank" rel="noopener">✏️ 실험 페이지 글 고치기 · 💬 AI 채팅</a>
-                        <a class="tr-btn secondary" href="lesson-editor.html" target="_blank" rel="noopener">📖 수업 자료 편집: 설명 장 · 응답 물음</a>
+                        <a class="tr-btn secondary" href="lesson-editor.html" target="_blank" rel="noopener">📖 수업 자료 편집: 설명 화면 · 응답 질문</a>
                         <a class="tr-btn secondary" href="custom-lab.html?edit=new" target="_blank" rel="noopener">➕ 내 과목 실험 새로 만들기</a>
                         <a class="tr-btn secondary" href="assess.html" target="_blank" rel="noopener">📝 평가 계획서 · 채점 기준표</a>
                         <a class="tr-btn secondary" href="claude-code-start.html" target="_blank" rel="noopener">🚀 Claude Code 시작 안내</a>
@@ -253,7 +262,7 @@
                 <div class="card">
                     <!-- 폰에서는 접어 둠: 수업 중 폰 화면이 한 화면 반을 넘지 않게 (여는 단추 여섯이 먼저 보이고, 해 본 뒤 눌러 펴서 표시함) -->
                     <details class="tr-look" data-phone-fold open>
-                        <summary><h2>해 본 것 <small class="note">해 본 항목을 누름</small></h2></summary>
+                        <summary><h2>해 본 것 <small class="note">해 본 항목을 누르기</small></h2></summary>
                         <div class="tr-checks" data-list="take"></div>
                     </details>
                     <div class="tr-done-row"><button type="button" class="tr-btn ok tr-done">✅ 활동 완료</button><span class="note tr-done-msg" role="status"></span></div>
@@ -265,17 +274,26 @@
         <div class="tab-panel" data-tab="seed">
             <div class="tr-split">
                 <div class="card">
-                    <h2>🌱 Claude 에게 보낼 부탁 글 쓰기</h2>
-                    <label class="tr-task">할 일
-                        <select id="tr-task">
-                            <option>플랑크 설명 장의 첫 물음을 중학생도 이해하도록 쉽게 고치기</option>
-                            <option>열평형 수업에 학생이 답하는 응답 물음 하나를 추가하기</option>
-                            <option>로켓 결론 장의 글을 더 짧게 줄이기</option>
-                            <option value="">✏️ 직접 쓰기</option>
-                        </select>
-                    </label>
-                    <input id="tr-task-own" class="tr-own" placeholder="할 일을 직접 입력함" hidden maxlength="120">
-                    <p class="note">아래 조각을 <b>끌어서</b> 오른쪽 칸에 놓음(조각을 누른 뒤 칸을 눌러도 됨).</p>
+                    <h2>🌱 내 실험 수업 부탁 글 쓰기</h2>
+                    <!-- 2026-12-29 '내 수업 첫걸음': 할 일의 첫 줄은 참여 교사 자신의 실험(직접 입력). 아래 세 줄은 과목이 다른 예시 -->
+                    <!-- 넓은 화면에서는 고르는 칸과 직접 입력 칸을 한 줄에(1366×768 한 화면에 들어가게) -->
+                    <!-- 2026-12-29: 직접 입력 칸이 여러 줄로 늘어나도 고르는 칸과 윗선이 맞게 — 이름표 한 줄 아래에 두 칸을 나란히 -->
+                    <div class="tr-task">
+                        <label for="tr-task">할 일 (Claude 에게 부탁할 내 실험 수업)</label>
+                        <div class="tr-taskrow">
+                            <select id="tr-task">
+                                <option value="">✏️ 내 실험 수업을 직접 입력</option>
+                                <option>진자의 주기 실험: 측정값을 입력하면 주기가 계산되는 웹 페이지 만들기</option>
+                                <option>중화 반응 실험: 시간에 따른 온도를 기록하면 그래프가 그려지는 웹 페이지 만들기</option>
+                                <option>효소 반응 실험: 조별 측정값을 한 화면에 모아 비교하는 웹 페이지 만들기</option>
+                            </select>
+                            <!-- 2026-12-29: 한 줄 칸에서는 긴 문장의 뒤가 잘려 다시 읽기 어려웠음(가상 수업) → 글이 길어지면 아래로 늘어나는 칸(js/training.js growOwn) -->
+                            <textarea id="tr-task-own" class="tr-own" rows="1" placeholder="예: 용수철 진동 실험의 표와 그래프 만들기" hidden maxlength="120" aria-label="내 실험 수업 직접 입력"></textarea>
+                        </div>
+                    </div>
+                    <!-- 폰(폭 700px 미만)은 조각을 누르면 칸을 선택하는 팝업이 열림(js/training.js narrow) → 안내도 그 방법으로 -->
+                    <p class="note tr-how-wide">조각을 <b>끌어서</b> 🔒&nbsp;· 🎯&nbsp;· ✅ 칸에 놓기(조각을 누른 뒤 칸을 눌러도 됨).</p>
+                    <p class="note tr-how-narrow">조각을 <b>누른 뒤</b> 놓을 칸(🔒&nbsp;· 🎯&nbsp;· ✅) 선택하기.</p>
                     <div class="tr-tray" id="tr-tray" aria-label="부탁 글 조각"></div>
                     <div class="tr-addrow">
                         <input id="tr-own-chip" placeholder="조각 직접 만들기" maxlength="60" aria-label="조각 직접 만들기">
@@ -284,9 +302,10 @@
                 </div>
                 <div class="card">
                     <div class="tr-zones" id="tr-zones">
-                        <div class="tr-zone rule" data-zone="rule"><h3>🔒 꼭 지킬 것 <small>적게</small></h3><div class="tr-drop"></div></div>
-                        <div class="tr-zone goal" data-zone="goal"><h3>🎯 이룰 결과 <small>숫자로</small></h3><div class="tr-drop"></div></div>
-                        <div class="tr-zone check" data-zone="check"><h3>✅ 확인 방법 <small>반드시</small></h3><div class="tr-drop"></div></div>
+                        <!-- 2026-12-29: 작은 글 '적게 · 숫자로 · 반드시' 만으로는 뜻이 헷갈림('적게' 를 '적어라' 로 읽음) → 세 원칙의 말 + 무엇을 하면 되는지 -->
+                        <div class="tr-zone rule" data-zone="rule"><h3>🔒 꼭 지킬 것 <small>적게&nbsp;· 3개까지</small></h3><div class="tr-drop"></div></div>
+                        <div class="tr-zone goal" data-zone="goal"><h3>🎯 이룰 결과 <small>정확하게&nbsp;· 숫자로</small></h3><div class="tr-drop"></div></div>
+                        <div class="tr-zone check" data-zone="check"><h3>✅ 확인 방법 <small>반드시&nbsp;· 하나 이상</small></h3><div class="tr-drop"></div></div>
                     </div>
                     <div class="tr-row">
                         <button type="button" class="tr-btn" id="tr-make">📝 부탁 글 보기</button>
@@ -303,7 +322,7 @@
             <div class="tr-split tr-sort">
                 <div class="card">
                     <h2>🌳 예전 안내문의 문장, 어느 칸에 둘까?</h2>
-                    <p class="note">예전 <code>AGENTS.md</code>(458줄)에서 고른 12개임. <b>끌어서</b> 네 칸에 나누어 놓음(카드를 누른 뒤 칸을 눌러도 됨).</p>
+                    <p class="note">이 사이트의 예전 안내문 <code>AGENTS.md</code>(458줄)에서 선택한 문장 12개임. <span class="tr-how-wide"><b>끌어서</b> 네 칸에 나누어 놓기(카드를 누른 뒤 칸을 눌러도 됨).</span><span class="tr-how-narrow">카드를 <b>누른 뒤</b> 놓을 칸 선택하기.</span></p>
                     <div class="tr-tray" id="tr-cards" aria-label="규칙 카드"></div>
                 </div>
                 <div class="card">
@@ -331,7 +350,7 @@
                     <h2>📄 내 실험의 하네스 설계서</h2>
                     <label class="tr-task">실험 주제 · 핵심 탐구 질문 <input class="tr-own tr-sheet" data-k="q" maxlength="120" placeholder="예: 진자의 길이를 바꾸면 주기는 어떻게 달라지는가?"></label>
                     <label class="tr-task">학생이 자주 보이는 오개념 · 실수 <textarea class="tr-own tr-sheet" data-k="mis" maxlength="200" rows="2" placeholder="예: 질량이 큰 추일수록 주기가 짧다고 생각함"></textarea></label>
-                    <label class="tr-task">🔒 단계 잠금 · 변인 통제를 강제할 곳 <textarea class="tr-own tr-sheet" data-k="lock" maxlength="200" rows="2" placeholder="예: 조작 변인을 하나 고르기 전에는 측정 단계가 열리지 않음"></textarea></label>
+                    <label class="tr-task">🔒 단계 잠금 · 변인 통제를 강제할 곳 <textarea class="tr-own tr-sheet" data-k="lock" maxlength="200" rows="2" placeholder="예: 조작 변인을 하나 선택하기 전에는 측정 단계가 열리지 않음"></textarea></label>
                 </div>
                 <div class="card">
                     <label class="tr-task">🤖 학생 AI 에게 금지할 것 · 꼭 되묻게 할 것 <textarea class="tr-own tr-sheet" data-k="ai" maxlength="200" rows="2" placeholder="예: 주기를 계산해 주지 않기 / 근거가 된 표의 값을 되묻기"></textarea></label>
