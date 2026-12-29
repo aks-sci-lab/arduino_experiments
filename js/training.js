@@ -422,6 +422,8 @@
         var chip = e.target.closest('.tr-chip'), c = chip && CARDS.filter(function (x) { return x.id === chip.getAttribute('data-id'); })[0];
         if (!c || !tree.place[c.id]) return;
         popup(tree.place[c.id] === c.a ? '✓ 같은 자리' : '↪ 새 안내문에서는 ' + ZONE_NAME[c.a], '<p class="tr-quote">' + esc(c.t) + '</p><p>' + esc(c.why) + '</p>');
+        // 폰에서는 카드를 누르면 '어느 칸에 놓을까?' 창이 열리므로(makeBoard narrow), 이유 창과 함께 두 창이 겹치지 않게 여기서 멈춤 (비교한 뒤에 옮기려면 끌어서 놓거나 ↺ 처음으로)
+        if (window.matchMedia && window.matchMedia('(max-width: 699px)').matches) e.stopPropagation();
     }, true);
     $('tr-slim').addEventListener('click', function () { popup('📄 새 안내문 — 꼭 지킬 것 6개', SLIM); });
     $('tr-tree-reset').addEventListener('click', function () { Object.keys(tree.place).forEach(function (k) { delete tree.place[k]; }); tree.onChange(); treeBoard.draw(); });
@@ -555,7 +557,7 @@
                 done: '🏁 <b>연수가 끝남</b> — 작성한 내용은 이 브라우저에 남아 있음.',
                 lockTitle: '🔒 강사가 열면 넘어감', opened: '▶ 강사가 다음 단계를 열었음', locked: '🔒 아직 잠겨 있음 — 강사가 열면 자동으로 넘어감',
                 ansHide: '🔒 강사의 설명 뒤에 열림',
-                bandPhone: '✍️ <b>이 화면에서 활동함</b> — 마치면 전자칠판 보기', bandLook: '👀 <b>전자칠판 보기</b> — 강사가 설명하고 있음', bandBlank: '👀 <b>전자칠판 보기</b>',
+                bandPhone: '✍️ <b>이 화면에서 활동하기</b> — 마치면 전자칠판 보기', bandLook: '👀 <b>전자칠판 보기</b> — 강사가 설명하고 있음', bandBlank: '👀 <b>전자칠판 보기</b>',
                 respLabel: '내 응답 (100자까지)', respLock: '🔒 결과가 공개되어 응답을 더 바꿀 수 없음', respSent: '✅ 전송함 — 응답은 다시 바꿀 수 있음', respHint: '응답은 바로 강사 화면에 집계됨(이름은 표시되지 않음).', respHintText: '보내면 바로 강사 화면에 집계됨(이름은 표시되지 않음).',
                 respEmpty: '응답을 입력하기', respFail: '전송하지 못함. 다시 누르기'
             },

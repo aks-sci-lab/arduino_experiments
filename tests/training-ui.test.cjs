@@ -236,7 +236,7 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
         await T.page.waitForFunction(() => document.querySelector('#pSlides .ls-choices'));
         await L.page.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 15000 });
         assert.match(await L.page.textContent('.cs-resp-q'), /실험 수업을 하기 어려운 가장 큰 이유는\?/);
-        assert.match(await L.page.textContent('.cs-look-band'), /이 화면에서 활동함/);
+        assert.match(await L.page.textContent('.cs-look-band'), /이 화면에서 활동하기/);
         assert.match(await L.page.textContent('.cs-resp .cs-note'), /강사 화면에 집계/);
         await L.page.click('.cs-resp-choices button[data-ch="1"]');
         await L.page.waitForFunction(() => /전송함/.test(document.querySelector('.cs-resp .cs-note').textContent), null, { timeout: 15000 });
@@ -660,7 +660,7 @@ test('연수 폰: 접어 둔 칸을 눌러 펴기(세로 · 가로로 돌린 큰
         await app.post({ action: 'classLesson', space: cls.space, lesson: { on: true, stage: 'wrap', i: iTake, key: 'tr-tab-mine', mode: 'phone' }, open: [] });
         await onMine();
         assert.equal(await P.page.evaluate(() => document.getElementById('tr-pop').open), false, '장이 넘어가면 부탁 글 창이 닫힘');
-        await P.page.waitForFunction(() => /이 화면에서 활동함/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
+        await P.page.waitForFunction(() => /이 화면에서 활동하기/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
         const m = await P.page.evaluate(() => ({ h: document.documentElement.scrollHeight, over: document.documentElement.scrollWidth - innerWidth,
             links: [...document.querySelectorAll('.tab-panel[data-tab="mine"] a.tr-btn')].map(a => Math.round(a.getBoundingClientRect().height)),
             done: !!document.querySelector('.tab-panel[data-tab="mine"] .tr-done').offsetParent }));
@@ -669,6 +669,27 @@ test('연수 폰: 접어 둔 칸을 눌러 펴기(세로 · 가로로 돌린 큰
         assert.equal(m.links.length, 6); assert.ok(Math.min(...m.links) >= 44, '단추 44px 이상: ' + m.links);
         assert.equal(m.done, true, '✅ 활동 완료 단추는 접지 않고 보임');
         if (SHOTS) await P.page.screenshot({ path: SHOTS + '/11-폰-수업중-가져갈자료.png', fullPage: true });
+        //  ⑧ 폰의 🌳 규칙 카드: 카드를 누르면 칸 선택 창(칸 넷), 비교한 뒤에는 카드를 누르면 '이유' 창 하나만
+        //     (2026-12-29: 폰에서 칸 선택 창을 넣은 뒤, 비교한 카드를 누르면 이유 창과 칸 선택 창이 함께 열렸음)
+        await P.page.click('#tr-take button[data-tab="tree"]');
+        const ans = { r1: 'rule', r2: 'rule', r3: 'rule', r4: 'drop', r5: 'goal', r6: 'goal', r7: 'check', r8: 'check', r9: 'drop', r10: 'drop', r11: 'check', r12: 'goal' };
+        for (const [id, z] of Object.entries(ans)) {
+            await P.page.click('#tr-cards .tr-chip[data-id="' + id + '"]');
+            await P.page.waitForSelector('.kit-popup .kit-item');
+            if (id === 'r1') assert.equal(await P.page.locator('.kit-popup .kit-item').count(), 4, '규칙 카드는 칸이 넷');
+            await P.page.locator('.kit-popup .kit-item').nth(['rule', 'goal', 'check', 'drop'].indexOf(z)).click();
+            await P.page.waitForSelector('#tr-bins .tr-zone[data-zone="' + z + '"] .tr-chip[data-id="' + id + '"]');
+            await P.page.waitForFunction(() => !document.querySelector('.kit-popup'), null, { timeout: 5000 });
+        }
+        await P.page.click('#tr-compare');
+        assert.match(await P.page.textContent('#tr-tree-msg'), /12 \/ 12/);
+        await P.page.click('#tr-bins .tr-chip[data-id="r4"]');
+        await P.page.waitForFunction(() => document.getElementById('tr-pop').open);
+        assert.match(await P.page.textContent('#tr-pop-h'), /같은 자리/);
+        await P.page.waitForTimeout(400);
+        assert.equal(await P.page.locator('.kit-popup').count(), 0, '비교한 카드를 누르면 이유 창만 열림(칸 선택 창이 함께 열리지 않음)');
+        await P.page.click('#tr-pop-close');
+        assert.equal(await P.page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '🌳 탭 가로 스크롤');
         assert.deepEqual(P.errors, []);
     } finally {
         await browser.close();
