@@ -65,7 +65,7 @@
     // AI 에게 보낼 글. plan = AssessPlan.normalize 를 거친 계획서, report = { sections, external }, asks = 이 학생의 AI 질문
     // 디펜스가 채점할 만큼 있나 (답이 하나라도)
     function hasDefense(defense) { return !!(AD && defense && AD.answered(defense) > 0); }
-    function buildPrompt(plan, report, asks, expName, defense) {
+    function buildPrompt(plan, report, asks, expName, defense, facts) {
         plan = AP.normalize(plan);
         var flow = plan.flow, sec = (report && report.sections) || {}, ex = (report && report.external) || {};
         var withDef = hasDefense(defense);
@@ -98,15 +98,16 @@
             '2. 평가 요소마다 채점 기준표의 수준 이름(예: 상·중·하) 중 하나를 고른다. 기준에 맞는 증거가 글에 없으면 낮은 수준을 고른다. 길이가 길다고 높게 주지 않는다.',
             '3. reason 은 한두 문장, 한국어로, 기준의 어느 말에 맞고 무엇이 빠졌는지 적는다. 말투는 개조식: 문장을 "~함, ~음, ~기" 나 명사로 끝낸다("~해요, ~합니다, ~하세요" 를 쓰지 않음). 물음은 "~일까?, ~는?" 으로.',
             '4. quote 는 판단 근거가 된 학생 글을 고치지 말고 그대로 짧게(80자 안) 옮긴다. 근거가 될 글이 없으면 빈칸.',
-            '5. 과학 용어는 교과서 용어로 쓴다: 오차(‘흔들림’ 대신 오차), 조작 변인·종속 변인·통제 변인, 질량, 가설 지지·기각. "견주다" 대신 "비교하다"를 쓴다.',
+            '5. 과학 용어는 교과서 용어로 쓴다: 오차(‘흔들림’ 대신 오차), 조작 변인·종속 변인·통제 변인, 질량, 가설 지지·기각. "견주다" 대신 "비교하다"를 쓴다. 학생이 잘못 예상한 값은 "이론값"이 아니라 "예상한 값"이라고 쓴다.',
             '6. 답은 JSON 하나만 낸다. 다른 글·코드 블록 표시를 붙이지 않는다.',
             '모양: {"items":[{"key":"요소 key","level":"수준 이름","reason":"까닭","quote":"인용"}],"prompts":[{"n":1,"specific":true,"thinking":false}]' + (cmp.length ? ',"compare":[{"key":"항목 key","relation":"own|copy|other|none","reason":"까닭","answerQuote":"AI 답에서 인용","reportQuote":"최종 글에서 인용"}]' : '') + '}'
         ].concat(cmp.length ? [
             '7. compare 에는 [AI 답과 비교]의 항목 key 마다 하나씩, 그때 초안 → AI 힌트 → 최종 글이 어떻게 달라졌는지 적는다. relation 은 하나만: ' +
                 'own = ' + REL.own + ', copy = ' + REL.copy + ', other = ' + REL.other + ', none = ' + REL.none + '. ' +
                 'reason 은 무엇을 어떻게 고쳐 문제를 풀었는지 한두 문장. answerQuote 는 AI 답에서, reportQuote 는 최종 글에서 고치지 말고 80자 안으로 옮긴다. 스스로 더 생각해 쓴 것일 수 있으므로 학생이 다른 AI 를 썼다고 단정하지 않는다.',
+            '   초안(그때 보고서에 쓴 글)과 내 생각(질문할 때 따로 적은 말)을 구분해 부른다. 내 생각은 보고서에 쓴 적이 없으므로 "최종 글에서 사라짐"이라고 쓰지 않는다.',
             '8. compare 는 선생님이 볼 참고 자료다. compare 때문에 items 의 수준을 올리거나 내리지 않는다.'
-        ] : []).join('\n');
+        ] : []).join('\n') + (facts ? '\n\n이 실험의 바른 내용(채점할 때 참고. 학생이 여기 있는 말을 쓰지 않았다고 낮추지는 않는다): ' + facts : '');
         var user = '실험: ' + str(expName || plan.exp, 80) + ' (' + (flow === 'hd' ? '가설연역 6단계' : '보고서 7단계') + ')\n\n[채점 기준표]\n' + rub +
             '\n\n[학생 보고서]\n' + body + ext + qs + cmpText + (withDef ? '\n\n[디펜스] (AI 가 보고서를 두고 묻고 학생이 답함)\n' + AD.transcript(defense) : '') + '\n\n위 채점 기준표의 key 마다 items 에 하나씩 넣어 JSON 으로 답해.';
         return { system: system, user: user, maxTokens: cmp.length ? 3500 : 2500 };

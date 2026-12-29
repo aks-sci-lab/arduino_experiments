@@ -44,6 +44,15 @@ test('힌트 프롬프트: 답은 힌트만, 이 항목의 평가 기준이 함�
     assert.equal(sys(p, p.cache).map(b => b.text).join(''), p.system);
     assert.equal(sys(p, { len: p.system.length }).length, 1, '빈 덩어리를 보내지 않음');
     assert.equal(sys(p), p.system);
+    // 실험마다 바른 내용: 힌트와 채점이 같은 글을 보고, 캐시에 넣는 공통 규칙 뒤에 둠
+    const CC = require('../js/class-cloud.js');
+    Object.keys(CC.EXPS).filter(e => CC.EXPS[e].flows).forEach(e => {
+        const f = RA.expFacts(e); assert.ok(f.length > 50, e + ' 의 바른 내용이 있음');
+        const h = RA.buildPrompt({ exp: e, section: 'theory', prompt: 'x', attach: [] }, e, { rule });
+        assert.ok(h.system.indexOf(f) > h.cache.len, e);
+        assert.ok(AG.buildPrompt(plan, { sections: {} }, [], e, null, f).system.includes(f), e);
+    });
+    assert.equal(RA.expFacts('constructor'), '');
     const p2 = RA.buildPrompt({ section: 'theory', prompt: '60도 값이 맞을까?', attach: [] }, '말루스', { rule, last: { prompt: '내 글 어때?', answer: '어느 값인지 넣기' } });
     assert.match(p2.user, /바로 앞에 되물은 질문[\s\S]*내 글 어때\?[\s\S]*어느 값인지 넣기/);
     const it = rule.items.find(x => x.kind === 'report' && x.secs.includes('theory'));

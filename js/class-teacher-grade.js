@@ -89,7 +89,7 @@
     // ---------- AI 채점 ----------
     async function gradeOne(s) {
         if (!keyNow() || !modelNow()) return { ok: false, error: '위 🔑 API 키·모델을 먼저 넣기.' };
-        var pr = AG.buildPrompt(st.plan, s.rep, s.asks, expName(st.cls), s.def);
+        var pr = AG.buildPrompt(st.plan, s.rep, s.asks, expName(st.cls), s.def, RA.expFacts(st.plan.exp));
         var res = await RA.callAI({ provider: provNow(), model: modelNow(), key: keyNow(), system: pr.system, user: RA.maskPersonal(pr.user), maxTokens: pr.maxTokens, cache: { len: pr.system.length }, timeoutMs: 120000 });
         if (!res.ok) return { ok: false, error: res.error };
         var p = AG.parseAnswer(res.text, st.plan, s.rep, s.asks, s.def, { aiOff: st.limit === 0 });
