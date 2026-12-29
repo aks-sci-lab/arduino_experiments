@@ -309,12 +309,13 @@
             init: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
                 systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: imgs.map(function (im) { return { inline_data: { mime_type: im.mime, data: im.data } }; }).concat([{ text: user }]) }],
                 generationConfig: { maxOutputTokens: mt * 3, temperature: 0.4 } }) } };
+        // Claude 5 세대: temperature 를 보내면 400 오류(2026-12-29 선생님 키로 확인), 답하기 전 생각도 max_tokens 에서 씀 → 넉넉히. GPT 도 temperature 를 보내지 않음(기본값으로 충분)
         if (provider === 'claude') return { url: 'https://api.anthropic.com/v1/messages',
             init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-                body: JSON.stringify({ model: model, max_tokens: mt, temperature: 0.4, system: system, messages: [{ role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image', source: { type: 'base64', media_type: im.mime, data: im.data } }; }).concat([{ type: 'text', text: user }]) : user }] }) } };
+                body: JSON.stringify({ model: model, max_tokens: mt * 3 + 2000, output_config: /^claude-[a-z]+-5(-|$)/.test(model) ? { effort: 'medium' } : undefined, system: system, messages: [{ role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image', source: { type: 'base64', media_type: im.mime, data: im.data } }; }).concat([{ type: 'text', text: user }]) : user }] }) } };
         if (provider === 'gpt') return { url: 'https://api.openai.com/v1/chat/completions',
             init: { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-                body: JSON.stringify({ model: model, max_completion_tokens: mt * 3, temperature: 0.4, messages: [{ role: 'system', content: system }, { role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image_url', image_url: { url: 'data:' + im.mime + ';base64,' + im.data } }; }).concat([{ type: 'text', text: user }]) : user }] }) } };
+                body: JSON.stringify({ model: model, max_completion_tokens: mt * 3, messages: [{ role: 'system', content: system }, { role: 'user', content: imgs.length ? imgs.map(function (im) { return { type: 'image_url', image_url: { url: 'data:' + im.mime + ';base64,' + im.data } }; }).concat([{ type: 'text', text: user }]) : user }] }) } };
         if (provider === 'bridge') {
             var bm = parseBridgeModel(model);
             var promptText = String(user || '') + (imgs.length ? '\n\n(참고: 첨부된 화면 사진 ' + imgs.length + '장은 로컬 구독 AI 에 전달되지 않아 글 내용만으로 답하기.)' : '');

@@ -35,14 +35,14 @@ test('설명 장 내용: 로켓 2차시 만들기 = 컵 + 위 필름통(날개·
     assert.match(notes, /초록 가중치가 파랑의 약 10배/);
 });
 
-test('양자점 보고서 AI: qdot 전용 안내가 시스템 프롬프트에, Claude·GPT temperature 0.4', () => {
+test('양자점 보고서 AI: qdot 전용 안내가 시스템 프롬프트에, Claude·GPT 에는 temperature 를 보내지 않음', () => {
     const p = RA.buildPrompt({ exp: 'qdot', section: 'conclusion', prompt: '결론 검토해 줘', attach: [] }, '탄소 양자점 형광');
     assert.match(p.system, /알갱이 크기를 직접 재지 않았으므로/);
     assert.match(p.system, /측정 사실이 아니라 가설/);
     const other = RA.buildPrompt({ exp: 'malus', section: 'conclusion', prompt: '결론 검토해 줘', attach: [] }, '말루스');
     assert.doesNotMatch(other.system, /알갱이 크기/, '다른 실험에는 양자점 안내 없음');
-    assert.equal(JSON.parse(RA.chatRequest('claude', 'claude-sonnet-5-5', 'k', 'S', 'U').init.body).temperature, 0.4);
-    assert.equal(JSON.parse(RA.chatRequest('gpt', 'gpt-6-luna', 'k', 'S', 'U').init.body).temperature, 0.4);
+    assert.equal(JSON.parse(RA.chatRequest('claude', 'claude-sonnet-5-5', 'k', 'S', 'U').init.body).temperature, undefined);
+    assert.equal(JSON.parse(RA.chatRequest('gpt', 'gpt-6-luna', 'k', 'S', 'U').init.body).temperature, undefined);
 });
 
 // ---------- 화면 시험 ----------
