@@ -65,7 +65,7 @@
             if (pr && pr.ok && pr.plan) { plan = pr.plan; st.planMine = true; }
         }
         st.plan = AP.normalize(plan || AP.defaultPlan(c.exp, { flow: c.flow === 'hd' ? 'hd' : 'steps', expName: expName(c) }));
-        $('grPlan').innerHTML = (st.planMine ? '📝 내 평가 계획서' : '📝 기본 채점 기준표 (평가 계획서를 저장하지 않음 — ⚙ 설정 → 📝 평가 계획서)') +
+        $('grPlan').innerHTML = (st.planMine ? '📝 내 평가 계획서' : '📝 기본 채점 기준표 (평가 계획서를 저장하지 않음 — ⚙ 설정 → 📖 수업 자료 → 📝 평가 계획서)') +
             ' · 요소 ' + st.plan.items.length + '개 · 만점 ' + AP.total(st.plan) + '점 · 붙여넣기 1회 −' + esc(st.plan.deduct.per) + '점 (최대 −' + esc(st.plan.deduct.max) + ')';
         var a = await call(c.space, { action: 'aiList' }), r = await call(c.space, { action: 'reportList' }), g = await call(c.space, { action: 'gradeList' });
         var df = await call(c.space, { action: 'defenseList' });
@@ -83,7 +83,7 @@
             st.seats.map(function (s) {
                 var g = gOf(s), t = g ? AG.totals(st.plan, g.grade, s.paste, g.cancel) : null, pn = s.paste.n + s.paste.big;
                 return '<tr class="' + (s.id === st.sel ? 'on' : '') + '"><td><button type="button" class="secondary ct-gr-pick" data-gr="' + esc(s.id) + '">' + esc(s.jo) + '조 ' + (s.num ? esc(s.num) + '번' : '(번호 없음)') + '</button></td>' +
-                    '<td>' + (s.submitted ? '✅ 제출' : '✏️ 쓰는 중') + (s.def ? ' · 🎓' + (s.def.status === 'done' ? '✅' : '…') : '') + (pn ? ' · ⚠️📋' + pn : '') + '</td><td>' + (rowState(s) || '–') + '</td>' +
+                    '<td>' + (s.submitted ? '✅ 제출' : '✏️ 쓰는 중') + (s.def ? ' · 🎓' + (s.def.status === 'done' ? '✅' : ' 진행 중') : '') + (pn ? ' · ⚠️📋' + pn : '') + '</td><td>' + (rowState(s) || '–') + '</td>' +
                     '<td>' + (t ? t.total + ' / ' + t.max + (t.open ? ' (' + t.open + ' 남음)' : '') : '–') + '</td></tr>';
             }).join('') + '</tbody></table>' : '';
     }

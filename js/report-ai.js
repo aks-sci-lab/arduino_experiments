@@ -658,7 +658,7 @@
             var c = ctx(), el = $m('#rai-status'), html, cls = 'warn';
             if (c.why === 'solo') html = 'ℹ️ 수업으로 들어온 화면이 아니라 AI 에게 물을 수 없음 (선생님 QR·링크로 들어오면 됨). 글쓰기·이 기기 저장·인쇄는 그대로 됨.';
             else if (c.why === 'noshare' || c.why === 'nospace') html = 'ℹ️ 수업 정보를 불러오는 중임… (계속 이러면 선생님이 준 QR 로 다시 들어오기)';
-            else if (c.why === 'nojoin' && window.LabUI && window.LabUI.present) html = 'ℹ️ 전자칠판 옆 학생 화면임.';   // 조를 고를 일이 없는 화면
+            else if (c.why === 'nojoin' && window.LabUI && window.LabUI.present) html = 'ℹ️ 전자칠판 옆 학생 화면임 · <b>🤖 AI에게 묻기 · 📤 최종 제출</b>은 조·번호를 고른 학생 화면에서만 됨.';   // 조를 고를 일이 없는 화면 — 두 단추가 꺼져 있는 까닭을 화면에 적음(2026-12-28 연수 예행연습: 까닭이 마우스 설명에만 있어 전자칠판에서는 알 수 없었음)
             else if (c.why === 'nojoin') html = '👆 위 <b>🏫 수업 참여</b>에서 조·번호를 먼저 고르기. 그래야 AI 에게 묻고 보고서를 선생님께 낼 수 있음.';
             else {
                 var ul = usedLimit(), lim = run.limit;
@@ -997,6 +997,9 @@
         }
         // 교사 연수의 '변인을 정해야 다음 단계가 열립니다' 장에서 연 화면: 막는 것을 체험하는 장이라 풀지 않음 (js/training.js goStep 이 붙이고 뗌)
         function holdVars() { return document.documentElement.classList.contains('rai-hold-vars'); }
+        // 교사 연수의 '7. 결론을 여는 장'처럼 카드 뒤 단계로 바로 여는 장에서 연 화면: 강사가 그 단계로 이끈 것이므로 막지 않음 (js/training.js goHold 가 붙임, 2026-12-28).
+        //     예전에는 '처음 쓰는 기기'(lateFresh)로만 풀려서, 화면을 연 지 2초쯤(선생님께 저장된 보고서를 읽기 전)까지는 결론 대신 변인 카드로 되돌아갔음
+        function passVars() { return document.documentElement.classList.contains('rai-pass-vars'); }
         // 수업에서 결론 단계까지 열린 뒤 처음 쓰는 기기(선생님께 저장된 이 기기 보고서도 없음): 변인 카드로 막지 않고 카드 위에 안내만
         //     (측정은 이미 끝났고, 앞 기기의 카드는 선생님 표에 같은 번호로 묶여 있음)
         function lateFresh() {
@@ -1013,6 +1016,7 @@
             if (ledFor === c) return true;
             var was = ''; try { was = localStorage.getItem(LED_KEY) || ''; } catch (e) { was = ''; }
             if (was === c) { ledFor = c; return true; }
+            if (passVars()) { ledFor = c; try { localStorage.setItem(LED_KEY, c); } catch (e) { /* 저장 불가: 이 화면에서만 */ } return true; }
             var box = gateBox(), panel = box && box.closest('.step-panel'), sp = stepsApi(); if (!panel || !sp) return false;
             var ord = stepOrder(), at = ord.indexOf(sp.stepOf ? sp.stepOf(panel.dataset.step) : panel.dataset.step); if (at < 0) return false;
             var locked = function (k) { var b = document.querySelector('nav.steps button[data-step="' + k + '"]'); return !!b && b.classList.contains('cs-locked'); };

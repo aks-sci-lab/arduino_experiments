@@ -602,6 +602,9 @@ html.ct-sheet-on { overflow: hidden; }
 .ct-gr-paste { margin: var(--sp-2) 0; }
 .ct-gr-paste input { width: 5em; min-height: 44px; }
 .ct-gr-text p, .ct-gr-marks li { overflow-wrap: anywhere; }
+/* 접힌 줄(📄 보고서 글 보기 · 🎓 AI 디펜스)에 펴기 표시: 이 페이지의 summary 는 flex 라 기본 세모가 없어, 눌러서 펴는 줄인지 알기 어려웠음 (2026-12-28 연수 예행연습) */
+.ct-gr-text > summary::before { content: '▸'; flex: none; width: 1.1em; color: var(--c-muted); }
+.ct-gr-text[open] > summary::before { content: '▾'; }
 .ct-gr-btns button { min-height: 44px; }
 @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
     .ct-gr-body { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
@@ -620,6 +623,10 @@ html.ct-sheet-on { overflow: hidden; }
 html.ct-visiting { overflow: hidden; }
 .ct-visit-miss { margin: .6em 0 0; padding: .35em .7em; border-left: .3em solid var(--c-warn-text); border-radius: .3em; background: var(--c-warn-bg); color: var(--c-warn-text); font-size: .72em; line-height: 1.45; text-align: left; }
 .ct-visit-open { display: block; margin: .6em auto 0; min-height: 2.4em; padding: .3em 1.2em; border: 0; border-radius: .5em; background: var(--c-success); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+/* 위 한 줄의 글자 크기 · 바탕은 '.ct-wrap button'(0.95rem · 파랑)에 져서 전자칠판에서 글자가 화면 높이의 1.9 % 였음(2026-12-28 교사 연수 가상 수업 — 약속은 2 % 이상).
+   장 글자에 맞춰 크게(화면 높이의 2.4 % 아래로는 안 줄어듦). 단계가 적힌 장의 '🔍 학생 화면 크게 보기'는 시범을 보일 때만 쓰는 단추라 테두리만 */
+#presentPane #pSlides button.ct-visit-open { font-size: max(.6em, 2.4vh); background: var(--c-success); color: #fff; }
+#presentPane #pSlides button.ct-visit-open.ct-visit-peek { background: var(--c-card); color: var(--c-primary); border: 2px solid var(--c-primary); }
 
 /* 좁은 폰: 수업 목록 한 줄에서 상태 글을 아래 줄로 (수업 이름이 한 글자씩 꺾이지 않게) */
 @media (max-width: 599px) {

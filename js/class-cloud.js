@@ -56,9 +56,10 @@
         vrocket: { name: '발포 비타민 로켓 (고등 · 가설 검증)', icon: '🚀', page: 'projects/vitamin-rocket.html', steps: STEPS7, ready: true, flows: true },
         // 가족 행사 (행사형 화면): 조를 미리 나누지 않고 가족이 팀 이름을 정해 들어옴 (team: true → 수업 만들 때 '팀 수'·예비 실험 값)
         // 교사 연수 (2026-12-09, 12-15 4교시로): 전자칠판 설명 장 + 참여 교사 노트북(projects/training.html). 단계 = 시작·1~4교시·마무리
+        //  2026-12-28 사용자 '실험이 70퍼센트 분량을 차지하고 나머지는 인사이트를 주는 느낌으로' · 카드 '인사이트는 4교시에 모음': 1~3교시 실험(1교시 로켓 1~6단계 → 2교시 로켓 평가 + 플랑크 설계 → 3교시 플랑크 측정 · 평가), 4교시 돌아보기
         //  visits: 이 수업을 만들면 함께 만들어지는 다른 수업 — 참가자는 이 수업 코드 하나로 그 수업까지 들어감 (2026-12-24 사용자 '그냥 하나로 하는게 좋지 않을까', js/training.js)
         //   1교시 로켓은 고등 발포 비타민 로켓(vrocket) — 2026-12-24 사용자 '불러 올 로켓 실험은 고등 버전으로 바꾸고' (예전에는 가족 행사 필름통 로켓 rocket)
-        training: { name: '교사 연수: 웹앱 하나로 끝내는 과학실험 수업', icon: '🧑‍🏫', page: 'projects/training.html', steps: { intro: '시작', rocket: '1교시 로켓 체험', p1: '2교시 플랑크 · AI', p2: '3교시 무대 뒤', p3: '4교시 만들어 보기', wrap: '마무리' }, gate: ['intro', 'rocket', 'p1', 'p2', 'p3', 'wrap'], ready: true, noData: true,
+        training: { name: '교사 연수: 웹앱 하나로 끝내는 과학실험 수업', icon: '🧑‍🏫', page: 'projects/training.html', steps: { intro: '시작', rocket: '1교시 로켓 실험', p1: '2교시 로켓 평가 · 플랑크 설계', p2: '3교시 플랑크 측정 · 평가', p3: '4교시 돌아보기', wrap: '마무리' }, gate: ['intro', 'rocket', 'p1', 'p2', 'p3', 'wrap'], ready: true, noData: true,
             visits: ['vrocket', 'planck'] },   // noData: 측정값이 없음 → 📋 '측정값 보낸 조'·'점' 을 보이지 않음
         rocket: { name: '발포비타민 필름통 로켓 (가족 행사)', icon: '🚀', page: 'projects/film-rocket.html', steps: { enter: '입장', think: '들어가기', t1: '1차시 · 뚜껑 열리는 시간', t2: '2차시 · 로켓 높이', end: '정리' }, gate: ['think', 't1', 't2', 'end'], ready: true, team: true }
     };
@@ -84,6 +85,14 @@
     /* 교사가 하나씩 여는 단계 (교사 화면 '▶ 다음 단계 열기', 학생 화면 잠금은 js/class-share.js)
        7단계 보고서 실험 = 목적…결론, 필름통 로켓 = 들어가기·1차시·2차시·정리 (입장은 늘 열림), 한 화면 실험·선생님이 만든 실험 = 없음(null) */
     var STAGE_ALL = 99;
+    /* 함께 만든 수업(위 visits)을 여는 설명 장 key 풀기 → { exp, step } 또는 null (전자칠판 js/class-teacher.js · 참가자 화면 js/training.js · 흐름 점검 js/lesson-flow.js 가 함께 씀)
+         'tr-go-<실험>'           그 수업을 통째로: ▶ 한 번 더로 전자칠판에 교사 화면, 참가자 화면에 학생 화면
+         'tr-go-<실험>-<단계>'    참가자 화면만 그 단계로 바로 (전자칠판에는 할 일이 남음)
+         끝에 '-2' 같은 숫자     같은 수업 · 같은 단계를 여는 또 다른 장 (key 는 한 수업 안에서 하나씩이어야 하므로) — 2026-12-28 로켓 · 플랑크를 두 교시에 걸쳐 이어서 엶 */
+    function visitKey(key) {
+        var m = /^tr-go-([a-z0-9]+)(?:-([a-z][a-z0-9]*))?(?:-\d+)?$/.exec(String(key || ''));
+        return m ? { exp: m[1], step: m[2] || '' } : null;
+    }
     // flow: 수업의 진행 방법 ('hd' = 가설연역 6단계, 그 밖 = 7단계). 가설연역은 그 페이지가 붙였을 때(flows: true)만
     function canFlow(exp) { var e = EXPS[exp]; return !!(e && e.flows && e.steps === STEPS7); }
     function gateSteps(exp, flow) {
@@ -321,7 +330,7 @@
         normalizeClass: normalizeClass, isClassCode: isClassCode, splitGroups: splitGroups, groupFor: groupFor,
         studentUrl: studentUrl, readClassParam: readClassParam,
         studentState: studentState, submissionText: submissionText, checkCustom: checkCustom, agoText: agoText, stepName: stepName, summarize: summarize,
-        ping: ping, createClass: createClass, joinInfo: joinInfo, joinTeam: joinTeam, teamRelease: teamRelease, classInfo: classInfo, classSetup: classSetup, classStage: classStage, classDone: classDone, classLesson: classLesson, answerSave: answerSave, answerMine: answerMine, answerList: answerList, mediaSave: mediaSave, mediaGet: mediaGet, gateSteps: gateSteps, stageInfo: stageInfo, pageExp: pageExp, pageSiblings: pageSiblings, expPages: expPages, canFlow: canFlow, flowOf: flowOf, STEPS_HD: STEPS_HD, HD_OF: HD_OF, FLOW_NAMES: FLOW_NAMES, STAGE_ALL: STAGE_ALL, heartbeat: heartbeat, leaveSeat: leaveSeat, classStatus: classStatus,
+        ping: ping, createClass: createClass, joinInfo: joinInfo, joinTeam: joinTeam, teamRelease: teamRelease, classInfo: classInfo, classSetup: classSetup, classStage: classStage, classDone: classDone, classLesson: classLesson, answerSave: answerSave, answerMine: answerMine, answerList: answerList, mediaSave: mediaSave, mediaGet: mediaGet, gateSteps: gateSteps, visitKey: visitKey, stageInfo: stageInfo, pageExp: pageExp, pageSiblings: pageSiblings, expPages: expPages, canFlow: canFlow, flowOf: flowOf, STEPS_HD: STEPS_HD, HD_OF: HD_OF, FLOW_NAMES: FLOW_NAMES, STAGE_ALL: STAGE_ALL, heartbeat: heartbeat, leaveSeat: leaveSeat, classStatus: classStatus,
         myClasses: myClasses, classExport: classExport, deleteClass: deleteClass, reopenCode: reopenCode, expireText: expireText,
         boardStart: boardStart, boardMine: boardMine, boardLink: boardLink, boardList: boardList, boardEnd: boardEnd
     };

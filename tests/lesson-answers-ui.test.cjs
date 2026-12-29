@@ -124,6 +124,18 @@ test('응답 물음 만들기 → 띄우기 → 학생 답 → 프로젝터 모�
         assert.equal(await P.evaluate(() => window.__x), undefined);
         // 노트북 학생은 아직 → 나중에 들어와도 같은 물음
         await S2.waitForSelector('.cs-resp textarea', { timeout: 15000 });
+        // 받은 글 한 줄이 두 칸(.ls-texts 는 columns: 2)에 걸쳐 갈라지지 않음 (2026-12-29 연수 가상 수업: 답의 앞 줄은 왼쪽 칸 · 끝 줄은 오른쪽 칸에 놓여 읽기 어려웠음)
+        await S2.fill('.cs-resp textarea', '예시 수업으로 발표 보기부터 열어 보고, 다음 주 수업에서는 응답 물음 하나를 직접 써서 학생 답을 전자칠판에 모아 보기');
+        await S2.click('.cs-resp button[data-send]');
+        await P.waitForFunction(() => document.querySelectorAll('#pSlides .ls-texts li').length === 2, null, { timeout: 15000 });
+        const lines = await P.$$eval('#pSlides .ls-texts li', els => els.map(li => {
+            const r = document.createRange(); r.selectNodeContents(li);
+            const xs = [...r.getClientRects()].map(q => q.left);
+            return { lines: xs.length, spread: Math.round(Math.max(...xs) - Math.min(...xs)) };
+        }));
+        assert.ok(lines.some(l => l.lines >= 2), '여러 줄로 넘어가는 답이 있어야 뜻이 있는 검사: ' + JSON.stringify(lines));
+        assert.ok(lines.every(l => l.spread < 40), '받은 글 한 줄이 두 칸에 걸쳐 갈라짐: ' + JSON.stringify(lines));
+        if (process.env.ANS_SHOTS) await P.screenshot({ path: process.env.ANS_SHOTS + '/ans-texts.png' });
 
         // 6) 다음 장 = 기본 자료의 응답 물음 '👀 먼저 보기'(2026-12-09 my-qd-look) → 학생 물음이 바뀜
         await P.keyboard.press('ArrowRight');

@@ -66,3 +66,19 @@ test('비타민 로켓: 학생 결론 화면의 평가 기준과 같은 요소·
     // 다른 실험은 보고서 공통 요소 그대로
     assert.equal(AP.defaultPlan('planck').items[0].key, 'theory');
 });
+
+// 2026-12-28 교사 연수 주제 맞춤 검토(제안 중 3): 연수의 두 실험은 새 계획서에 2022 개정 성취기준을 미리 채움 — 선생님이 고칠 수 있고, 다른 실험은 비워 둠
+test('기본 틀의 성취기준: 발포 비타민 로켓 · 플랑크만 미리 채움 (번호로 시작 · 한도 안 · 고쳐도 기본값은 그대로)', () => {
+    const codes = p => p.standards.map(s => (s.match(/^\[[0-9가-힣]+-[0-9]+(?:-[0-9]+)?\]/) || [''])[0]);
+    const v = AP.defaultPlan('vrocket'), k = AP.defaultPlan('planck', { flow: 'hd' });
+    assert.deepEqual(codes(v), ['[10과탐1-02-02]', '[12물리01-03]']);
+    assert.deepEqual(codes(k), ['[12물리03-04]', '[12물리03-05]']);
+    for (const p of [v, k]) {
+        p.standards.forEach(s => { assert.ok(s.length <= AP.LIMITS.standard, s); assert.match(s, /할 수 있다\.$/); });
+        assert.deepEqual(AP.normalize(p).standards, p.standards, '정리해도 그대로');
+        assert.match(AP.planHtml(p, '실험'), /<h2>성취기준<\/h2><ul><li>\[1[02]/);
+    }
+    v.standards.push('x'); v.standards[0] = 'y';
+    assert.deepEqual(codes(AP.defaultPlan('vrocket')), ['[10과탐1-02-02]', '[12물리01-03]'], '고친 것은 그 계획서에만');
+    for (const exp of ['qdot', 'thermal', 'malus', '']) assert.deepEqual(AP.defaultPlan(exp).standards, [], exp + ' 는 비워 둠');
+});

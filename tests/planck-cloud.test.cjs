@@ -134,3 +134,18 @@ test('저장소: planck 값 검사 (형식·범위·크기)', async () => {
     assert.match((await bad({ glow: '["=HACK()"]' })).error, /전압/);
     assert.equal((await bad({ iv: '[[1.9, 2, null, null, "yes"]]' })).ok, true, '숫자가 아닌 칸은 버리고 저장');
 });
+
+test('연습용 값(🧪, src: sim)은 조 공유 · CSV 를 거쳐도 표시가 남음', () => {
+    const iv = [{ v: 1.8, i: 0.5, vr: 0.165, r: 330, src: 'sim' }, { v: 1.9, i: 1.2, vr: 0.396, r: 330 }, { v: 2.0, i: 2.5, src: 'sensor' }];
+    const back = PC.decodeIv(PC.encodeIv(iv));
+    assert.deepEqual(back.map(p => p.src || ''), ['sim', '', 'sensor']);
+    // 예전 값(다섯째 칸 1 = 센서, 없음 = 멀티미터)은 그대로 읽힘
+    assert.deepEqual(PC.decodeIv('[[1.8,0.5,null,null,1],[1.9,1.2]]').map(p => p.src || ''), ['sensor', '']);
+    const csv = ['led,wavelength_nm,frequency_Hz,method,voltage_V,current_mA,resistor_voltage_V,resistor_ohm,source,from',
+        '빨강,625,4.8e14,current,1.8,0.5,0.165,330,sim,', '빨강,625,4.8e14,current,1.9,1.2,0.396,330,multimeter,', '빨강,625,4.8e14,current,2.0,2.5,,,sensor,'].join('\n');
+    const r = PC.parseCsv(csv);
+    assert.deepEqual(r.entries[0].iv.map(p => p.src || ''), ['sim', '', 'sensor']);
+    // 합친 값(merged)에도 남아 화면이 🧪 를 붙일 수 있음
+    const led = { id: 'red', key: 'red', name: '빨강', lambda: 625, on: true, fit: true, iv: [], glow: [], ext: { nzz: { label: '노트북 ZZ', iv: back, glow: [] } } };
+    assert.deepEqual(PC.merged(led).iv.map(p => p.src || ''), ['sim', '', 'sensor']);
+});

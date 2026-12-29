@@ -99,6 +99,9 @@
         if (state.curMode === 'extrapolate') return state.iMin + ' mA 넘는 점이 ' + iv.filter(p => p.i >= state.iMin).length + '개 — 전압을 더 올려 재기';
         return '전류가 ' + state.iRef + ' mA 까지 안 올라감 — 전압을 더 올려 재기';
     };
+    // 연습용 값(🧪, 실제 측정값 아님)이 들어 있는 LED 인가 — 같은 조에서 불러온 값도 함께 본다
+    const hasSim = led => view(led).iv.some(p => p.src === 'sim');
+    const say = (text, o) => { if (window.LabKit && typeof window.LabKit.notice === 'function') window.LabKit.notice(text, o); };
     const methodName = m => m === 'glow' ? '빛 기준' : (state.curMode === 'current' ? '전류 기준(기준 전류)' : '전류 기준');
 
     // 순방향 전압 추정 (가변저항 안전 한계 계산용): 미리 넣은 LED 는 표의 값, 직접 추가한 LED 는 파장으로 짐작
@@ -271,6 +274,7 @@
         if (!led) {
             $('thr-out').textContent = '3. 실험 준비물 탭에서 사용할 LED 를 하나 이상 고르기.';
             $('meas-head').innerHTML = ''; $('meas-body').innerHTML = '';
+            $('sim-note').hidden = true;
             drawIV(null, null);
             return;
         }
@@ -301,8 +305,9 @@
             const rows = led.iv.map((p, k) => ({ p, k })).concat(extRows('iv')).sort((a, b) => a.p.v - b.p.v);
             const usedMark = state.curMode === 'extrapolate' ? (p => p.i >= state.iMin) : (() => false);
             $('meas-body').innerHTML = rows.map(({ p, k, from }, n) =>
-                '<tr><td>' + (n + 1) + (usedMark(p) ? ' ●' : '') + '</td><td>' + p.v.toFixed(3) + '</td>' + (hasVr ? '<td>' + (p.vr != null ? (p.vr * 1000).toFixed(2) : '–') + '</td>' : '') + '<td>' + p.i.toFixed(4) + '</td>' + (from ? fromCell(from) : '<td><button class="secondary" data-del-iv="' + k + '">삭제</button></td>') + '</tr>').join('');
+                '<tr><td>' + (n + 1) + (usedMark(p) ? ' ●' : '') + (p.src === 'sim' ? ' 🧪' : '') + '</td><td>' + p.v.toFixed(3) + '</td>' + (hasVr ? '<td>' + (p.vr != null ? (p.vr * 1000).toFixed(2) : '–') + '</td>' : '') + '<td>' + p.i.toFixed(4) + '</td>' + (from ? fromCell(from) : '<td><button class="secondary" data-del-iv="' + k + '">삭제</button></td>') + '</tr>').join('');
         }
+        $('sim-note').hidden = glow || !hasSim(led);
         $('chart-iv').hidden = glow;
         $('row-ivy').hidden = glow;
         $('ivy-msg').hidden = glow;
@@ -368,6 +373,19 @@
         $('in-gv').focus();
     }
     $('btn-add-iv').addEventListener('click', addIV);
+
+    // ---------- 🧪 연습용 값 (장비 없이 화면 연습 · 교사 연수): 아직 재지 않은 LED 마다 전류–전압 8점 ----------
+    // 실제 측정값이 아니므로 줄마다 🧪 를 붙이고(src: 'sim'), 6. 결과에도 알린다. 같은 조는 같은 값이 나오게 조 코드로 씨앗을 만든다.
+    const SIM_POINTS = 8;
+    function addSim() {
+        const empty = usedLeds().filter(l => !view(l).iv.length);
+        if (!empty.length) { say(usedLeds().length ? '연습용 값을 넣을 LED 가 없음. 고른 LED 에 이미 값이 있음.' : '3. 실험 준비물에서 사용할 LED 를 먼저 고르기.', { kind: 'warn' }); return; }
+        const r = rUsed() || 330, group = String((share && share.group()) || (state.share && state.share.group) || '');
+        empty.forEach(l => { P.sampleIV(l.lambda, { n: SIM_POINTS, r, rand: P.seededRand(group ? group + ':' + l.lambda : '') }).forEach(p => l.iv.push(p)); });
+        save(); renderAll();
+        say('LED ' + empty.length + '개에 연습용 값을 ' + SIM_POINTS + '점씩 넣음', { undo: () => { empty.forEach(l => { l.iv = l.iv.filter(p => p.src !== 'sim'); }); save(); renderAll(); } });
+    }
+    $('btn-sim').addEventListener('click', addSim);
 
     // ---------- 블루투스 센서 (Pico + INA219/INA226) ----------
     // 다른 센서 실험과 같은 연결 코드(CustomLabSensor)를 쓰고, 0.2초마다 오는 값을 1초 모아 평균해 한 점으로 기록한다.
@@ -502,7 +520,7 @@
         const { rows, items, res } = analysis();
         $('cmp-head').textContent = state.method === 'glow' ? '비교: 전류 기준' : '비교: 빛 기준';
         $('sum-body').innerHTML = rows.length ? rows.map(({ led, t, other }) =>
-            '<tr data-id="' + esc(led.id) + '"><td><span class="dot" style="background:' + color(led) + '"></span>' + esc(led.name) + '</td>' +
+            '<tr data-id="' + esc(led.id) + '"><td><span class="dot" style="background:' + color(led) + '"></span>' + esc(led.name) + (state.method !== 'glow' && hasSim(led) ? ' 🧪' : '') + '</td>' +
             '<td>' + led.lambda + '</td><td>' + (P.freqOf(led.lambda) / 1e14).toFixed(3) + '</td>' +
             '<td><b>' + (t.error ? '–' : t.v0.toFixed(3)) + '</b>' + (t.error && whyNo(led, t) ? '<br><small class="pk-why">' + esc(whyNo(led, t)) + '</small>' : '') + '</td><td>' + (other.error ? '–' : other.v0.toFixed(3)) + '</td>' +
             '<td>' + P.photonVolt(led.lambda).toFixed(3) + '</td>' +
@@ -534,6 +552,7 @@
             (err <= 10 ? '잘 맞음 (차이 ' + err.toFixed(1) + ' %).' : err <= 25 ? '조금 차이가 남 (차이 ' + err.toFixed(1) + ' %). 아래 \'결과가 기준값과 다른 까닭\'을 살펴보기.' : '차이가 큼 (차이 ' + err.toFixed(1) + ' %). 파장 값, LED 극성, 전압계 연결 위치(LED 다리에 바로), 단위(mA)를 확인하기.');
         const miss = rows.filter(r => r.t.error && view(r.led).iv.length && state.method !== 'glow').map(r => r.led.name);
         if (miss.length) verdict.innerHTML += '<br>⚠ V₀ 를 못 구한 LED(' + esc(miss.join(', ')) + ')는 빠지고 ' + f.n + '개로 계산함 — 위 표의 까닭을 보고 다시 재기.';
+        if (state.method !== 'glow' && items.some(x => hasSim(x.led))) verdict.innerHTML += '<br>🧪 연습용 값이 들어간 LED 가 있음 — 실제 측정 결과로 쓰지 않기.';
         $('calc').innerHTML = calcHtml(res);
         drawPlanck(res, items);
     }
@@ -681,7 +700,7 @@
         const q = s => '"' + String(s).replace(/"/g, '""') + '"';
         for (const l of state.leds) {
             const f = (P.freqOf(l.lambda) / 1e14).toFixed(4);
-            for (const p of view(l).iv) rows.push([q(l.name), l.lambda, f, 'current', p.v, p.i, p.vr != null ? p.vr : '', p.r != null ? p.r : '', p.src === 'sensor' ? 'sensor' : 'multimeter', q(p.from || '')].join(','));
+            for (const p of view(l).iv) rows.push([q(l.name), l.lambda, f, 'current', p.v, p.i, p.vr != null ? p.vr : '', p.r != null ? p.r : '', p.src === 'sensor' ? 'sensor' : p.src === 'sim' ? 'sim' : 'multimeter', q(p.from || '')].join(','));
             for (const v of l.glow) rows.push([q(l.name), l.lambda, f, 'glow', v, '', '', '', 'eye', ''].join(','));
             for (const k of Object.keys(l.ext || {})) for (const v of l.ext[k].glow || []) rows.push([q(l.name), l.lambda, f, 'glow', v, '', '', '', 'eye', q(l.ext[k].label || k)].join(','));
         }

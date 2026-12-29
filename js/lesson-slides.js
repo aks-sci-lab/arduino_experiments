@@ -79,7 +79,8 @@
     function flowHtml(f, arrow) {
         if (!Array.isArray(f) || !f.length) return '';
         if (f.length === 1) return '<div class="ls-scene">' + String(f[0].img || '') + '</div>';
-        return '<div class="ls-flow' + (arrow === false ? ' ls-flow-set' : '') + '">' + f.map(function (x) {
+        // 카드가 다섯 장 이상이면 칸이 좁아 낱말이 가운데서 끊김(2026-12-28 교사 연수 '프롬프 / 트') → ls-flow-many: 글 · 화살표 · 사이를 줄임 (css/lesson-slides.css)
+        return '<div class="ls-flow' + (arrow === false ? ' ls-flow-set' : '') + (f.length >= 5 ? ' ls-flow-many' : '') + '">' + f.map(function (x) {
             return '<div class="ls-step"><span class="ls-step-n">' + esc(x.n == null ? '' : x.n) + '</span><span class="ls-step-ic" aria-hidden="true">' + String(x.img || '') + '</span><b class="ls-step-t">' + String(x.t || '') + '</b></div>';
         }).join(arrow === false ? '' : '<span class="ls-arr" aria-hidden="true">➜</span>') + '</div>';
     }
@@ -135,6 +136,9 @@
         }
         return h + '</div>';
     }
+    /* 🔧 선생님용 말(note)을 카드에 넣을 때: 문장이 끝난 뒤에 오는 ① ~ ⑨ 는 줄을 바꿔 순서가 한눈에 보이게 함.
+       '값을 ① · ② 로 맞춤' 처럼 문장 가운데의 ① 은 그대로 (2026-12-28 연수 가상 수업: 47분짜리 장의 말이 한 덩어리라 순서를 찾기 어려웠음) */
+    function noteHtml(t) { return String(t).replace(/([.)”])\s+(?=[①②③④⑤⑥⑦⑧⑨]\s)/g, '$1<br>'); }
     /* 장 하나 그리기. revealed: 풀이까지 보임. pos: { i, n, stageName } */
     function render(slide, revealed, pos) {
         pos = pos || {};
@@ -154,7 +158,7 @@
             // revealImg: 답을 보여 주는 그림은 풀이를 연 뒤에만 (없으면 img)
             '<div class="ls-main"><div class="ls-text">' + text + '</div>' + imgHtml(revealed && slide.revealImg ? slide.revealImg : slide.img) + '</div>' +
             '<footer class="ls-foot"><span class="ls-dots" aria-label="' + ((pos.i || 0) + 1) + ' / ' + (pos.n || 1) + '">' + dots + '</span>' +
-            (slide.note ? '<details class="ct-teach ls-note"><summary>' + wordOf(slide, 'note', '🔧 선생님용') + '</summary><div>' + slide.note + '</div></details>' : '') + '</footer>' +
+            (slide.note ? '<details class="ct-teach ls-note"><summary>' + wordOf(slide, 'note', '🔧 선생님용') + '</summary><div><button type="button" class="ls-note-x" aria-label="닫기" title="닫기">✕</button>' + noteHtml(slide.note) + '</div></details>' : '') + '</footer>' +
             '</article>';
     }
     /* 넘치면 글자를 조금씩 줄여 한 화면에 (4K·작은 노트북 모두). box 의 --ls-scale 을 바꿈.
@@ -539,5 +543,31 @@
     }
     var LessonSlides = { KINDS: KINDS, slidesFor: slidesFor, gateOf: gateOf, firstPanel: firstPanel, render: render, fit: fit, check: check, load: load, loadBase: loadBase,
         sanitize: sanitize, plain: plain, applyEdit: applyEdit, resolveEdit: resolveEdit, entrySlide: entrySlide, toEdit: toEdit, refOf: refOf, imgIds: imgIds, cleanResp: cleanResp, respQ: respQ, respHtml: respHtml, imgSlide: imgSlide, resolveImgs: resolveImgs, IMG_REF_RE: IMG_REF_RE, IMG_DATA_RE: IMG_DATA_RE, EDIT_FIELDS: EDIT_FIELDS, NEW_KEY_RE: NEW_KEY_RE };
+    /* 🔧 선생님용 · 강사용 카드(css/lesson-slides.css '.ls-note[open] > div'): 펼 때 그 장에 남은 자리(장 위쪽 ~ 아래 줄)만큼만 높이를 주고,
+       카드의 ✕ · 바깥을 누르거나 장을 넘기는 키를 누르면 접음 — 편 채로 실험 화면에 다녀와도 장을 가리고 남지 않게 (2026-12-28 연수 가상 수업).
+       ✕ 는 카드가 장의 단추를 덮었을 때 손가락으로 바로 닫는 자리(고친 판 예행연습: 덮인 단추를 누르려다 한 번씩 헛누름) */
+    if (typeof document !== 'undefined' && document.addEventListener && root && !root.__lsNoteHooks) {
+        root.__lsNoteHooks = true;
+        var noteBox = function (d) { for (var c = d.firstElementChild; c; c = c.nextElementSibling) if (c.tagName !== 'SUMMARY') return c; return null; };
+        var sizeNote = function (d) {
+            var box = noteBox(d), s = d.closest ? d.closest('.ls-slide') : null, f = d.closest ? d.closest('.ls-foot') : null;
+            if (!box || !s || !f) return;
+            box.style.maxHeight = Math.max(96, Math.floor(f.getBoundingClientRect().top - s.getBoundingClientRect().top - 12)) + 'px';
+        };
+        var closeNotes = function (keep) {
+            var open = document.querySelectorAll('.ls-note[open]');
+            for (var i = 0; i < open.length; i++) if (open[i] !== keep) open[i].open = false;
+        };
+        document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('ls-note') && d.open) sizeNote(d); }, true);
+        document.addEventListener('click', function (e) {
+            var t = e.target && e.target.closest ? e.target : null;
+            closeNotes(t && !t.closest('.ls-note-x') ? t.closest('.ls-note') : null);
+        }, true);
+        document.addEventListener('keydown', function (e) {
+            var inNote = e.target && e.target.closest && e.target.closest('.ls-note');
+            if (/^(ArrowRight|ArrowLeft|PageDown|PageUp|Escape)$/.test(e.key) || (!inNote && (e.key === ' ' || e.key === 'Enter'))) closeNotes(null);
+        }, true);
+        if (root.addEventListener) root.addEventListener('resize', function () { var open = document.querySelectorAll('.ls-note[open]'); for (var i = 0; i < open.length; i++) sizeNote(open[i]); });
+    }
     return { LessonContent: LessonContent, LessonSlides: LessonSlides };
 });
