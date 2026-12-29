@@ -83,10 +83,11 @@
     // 질문 거르기 (2026-12-29 선생님 결정 '과정을 묻는 질문만 허용, 그냥 해줘 · 모르겠어는 금지', '되묻는 답'): 답 첫 줄의 표시를 parseReply 가 읽음. 표시가 없으면 받은 질문으로 봄
     var GATE_RULES = [
         '질문 거르기 — 과정을 묻는 질문만 받는다:',
-        '- 받는 질문: 자기 생각이나 해 본 것을 밝히고 확인·까닭·반례·다시 볼 곳을 묻는 질문. "모르겠다"는 말이 있어도 어디서 막혔는지 밝혔으면 받는다. 서툴러도 과정이 보이면 받는다.',
+        '- 받는 질문: 자기 생각이나 해 본 것을 밝히고 확인·까닭·반례·다시 볼 곳을 묻는 질문. "모르겠다"는 말이 있어도 어디서 막혔는지 밝혔으면 받는다. 말이 서툴러도 무엇을 확인하려는지 알 수 있으면 받는다.',
         '- 되묻을 질문: 답·문장·계산을 대신 해 달라는 요청("그냥 해 줘", "써 줘", "정답 알려 줘"), 무엇을 모르는지 없는 "모르겠어", 보고서와 관계없는 말.',
+        '- 다듬으면 좋아질 질문도 되묻는다: 어느 부분·어느 값을 말하는지 없음("내 글 어때?"), 한꺼번에 여러 가지를 물음, 자기 생각이나 근거 없이 까닭만 물음("오차가 왜 생겨?"). [학생이 먼저 쓴 내 생각]과 [학생 초안]에 그 내용이 있으면 있는 것으로 보고 받는다. 맞춤법이나 말투로 되묻지 않는다.',
         '- 답의 첫 줄에는 [받음] 또는 [되묻기] 만 쓰고, 둘째 줄부터 답을 쓴다.',
-        '- [되묻기] 이면 힌트를 주지 말고, 무엇을 해 봤는지·어디서 막혔는지 떠올리게 하는 물음 한두 개와 질문을 어떻게 바꿔 쓰면 되는지 한 줄만 150자 안으로 쓴다.'
+        '- [되묻기] 이면 힌트를 주지 말고, 무엇을 해 봤는지·어디서 막혔는지 떠올리게 하는 물음 한두 개와 질문을 고칠 방향 한 가지(예: 어느 값인지 넣기, 내 짐작 넣기, 한 가지만 묻기)만 150자 안으로 쓴다. 완성된 질문 문장은 써 주지 않는다.'
     ].join('\n');
     function parseReply(text) {
         var t = String(text || '').trim(), m = /^[*#\s]*[\[【(]?\s*(받음|되묻기)\s*[\]】)]?[*\s:：.]*(?:\n|$)/.exec(t) || /^[*#\s]*[\[【]\s*(받음|되묻기)\s*[\]】][*\s:：.]*/.exec(t);
@@ -265,8 +266,9 @@
         var system = BASE_RULES + '\n\n' + GATE_RULES + '\n\n이번 항목 — ' + guide + expGuide +
             (crit ? '\n\n이 항목의 평가 기준(학생에게도 보임). 힌트는 이 기준에서 아직 빠진 것 하나를 스스로 찾게 하는 쪽으로 준다. 점수나 수준을 예상해 말하지 않는다:\n' + clip(crit, 1500) : '');
         var prev = (opt.prev || []).slice(-3).map(function (q) { return '- 질문: ' + clip(q.prompt, 300) + '\n  내가 준 답: ' + clip(q.answer, 500); }).join('\n');
-        var att = ask.attach || [];
+        var att = ask.attach || [], last = opt.last;   // last = 바로 앞에 되물은 질문(있으면). 고쳐 온 질문을 또 되묻지 않게
         var user = '[실험] ' + (expName || ask.exp || '') + '\n[보고서 항목] ' + (ask.sectionName || sec.name || ask.section) + (prev ? '\n\n[앞서 나눈 말] (같은 힌트를 되풀이하지 않기)\n' + prev : '') +
+            (last ? '\n\n[바로 앞에 되물은 질문] (이번 질문은 학생이 고쳐 온 것. 막힌 곳이나 자기 생각이 조금이라도 보이면 더 다듬으라고 하지 말고 [받음])\n- 질문: ' + clip(last.prompt, 300) + '\n  되물은 말: ' + clip(last.answer, 300) : '') +
             (String(ask.think || '').trim() ? '\n\n[학생이 먼저 쓴 내 생각 · 해 본 것]\n' + clip(ask.think, LIMITS.think) : '') + '\n\n[학생 질문]\n' + clip(ask.prompt, LIMITS.prompt) +
             '\n\n[학생 초안]\n' + (att.indexOf('draft') >= 0 ? (String(ask.draft || '').trim() ? clip(ask.draft, LIMITS.draft) : '(비어 있음)') : '(함께 보내지 않음)') +
             '\n\n[페이지가 코드로 계산한 결과]\n' + (att.indexOf('calc') >= 0 ? (String(ask.calc || '').trim() ? clip(ask.calc, LIMITS.calc) : '(아직 계산 결과 없음)') : '(함께 보내지 않음)');
@@ -559,7 +561,7 @@
             '<li>🔒 이름·학번·연락처 같은 <b>개인정보는 넣지 않기.</b></li>' +
             '<li class="rai-class-only">📋 수업에서는 <b>붙여넣기가 막혀 있음.</b> 붙여넣으려 하면 선생님께 기록되고 <b>감점</b>될 수 있음. 직접 쓰기.</li>' +
             '<li class="rai-class-only">🚪 보고서에는 <b>이 화면의 AI 만</b> 쓰기. 다른 AI 를 쓴 글은 인정하지 않음.</li>' +
-            '<li class="rai-class-only">🙋 <b>과정을 묻는 질문만</b> 받음. “그냥 해 줘”, “모르겠어”에는 답 대신 되물음(횟수에서 뺌).</li>' +
+            '<li class="rai-class-only">🙋 <b>과정을 묻는 질문만</b> 받음. “그냥 해 줘”, “모르겠어”나 다듬으면 좋아질 질문에는 답 대신 고칠 방향을 알려 줌(횟수에서 뺌).</li>' +
             '<li class="rai-class-only">🔎 <b>질문과, 힌트로 글을 어떻게 고쳤는지</b>도 평가됨. 무엇을 모르는지 밝히고, 초안·데이터를 근거로 확인·반례를 묻고, 받은 답은 검증 메모로 확인하기.</li>' +
             '<li>🤖 AI 는 대신 써 주지 않고 <b>힌트</b>만 줌. <b>계산은 이 페이지가 한 값</b>을 쓰기.</li>' +
             '<li class="rai-class-only">🗓 질문과 답 기록은 평가에만 쓰고, 수업을 만든 날부터 183일 뒤 지워짐.</li></ul></details>' +
@@ -776,7 +778,7 @@
         // --- AI 기록 (항목별) ---
         function statusLine(q) {
             if (q.status === 'done') return '';
-            if (q.status === 'reject') return '<p class="rai-wait">↩ 과정을 묻는 질문이 아니어서 되물음. 횟수에서 뺌 — 질문을 고쳐 다시 묻기.</p>';
+            if (q.status === 'reject') return '<p class="rai-wait">↩ 질문을 고칠 방향임. 횟수에서 뺌 — 위 칸에서 질문을 고쳐 다시 묻기.</p>';
             if (q.status === 'limit') return '<p class="rai-err">🚫 ' + esc(q.error || '이 조의 AI 질문 한도를 다 씀.') + '</p>';
             if (q.status === 'error') return '<p class="rai-err">⚠️ ' + esc(q.error || 'AI 가 답하지 못함.') + ' 프롬프트를 고쳐 다시 물어보기.</p>';
             var age = run.now && q.createdAt ? Date.parse(run.now) - Date.parse(q.createdAt) : 0;

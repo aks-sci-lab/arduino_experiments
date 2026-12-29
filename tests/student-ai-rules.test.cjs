@@ -34,6 +34,11 @@ test('힌트 프롬프트: 답은 힌트만, 이 항목의 평가 기준이 함�
     const p = RA.buildPrompt({ section: 'theory', sectionName: '이론', prompt: '왜 제곱일까?', think: '두 번 곱하는 듯', draft: '', attach: [] }, '말루스', { rule, prev: [] });
     assert.match(p.system, /힌트/); assert.match(p.system, /\[되묻기\]/);
     assert.match(p.user + p.system, /두 번 곱하는 듯/);
+    // 다듬으면 좋아질 질문은 고칠 방향만, 고쳐 온 질문은 또 되묻지 않게 앞의 되물음을 함께 알림 (2026-12-29)
+    assert.match(p.system, /다듬으면 좋아질 질문/); assert.match(p.system, /완성된 질문 문장은 써 주지 않는다/);
+    assert.ok(!/바로 앞에 되물은 질문/.test(p.user));
+    const p2 = RA.buildPrompt({ section: 'theory', prompt: '60도 값이 맞을까?', attach: [] }, '말루스', { rule, last: { prompt: '내 글 어때?', answer: '어느 값인지 넣기' } });
+    assert.match(p2.user, /바로 앞에 되물은 질문[\s\S]*내 글 어때\?[\s\S]*어느 값인지 넣기/);
     const it = rule.items.find(x => x.kind === 'report' && x.secs.includes('theory'));
     assert.ok((p.user + p.system).includes(it.name));
 });

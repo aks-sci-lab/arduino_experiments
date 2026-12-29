@@ -214,7 +214,9 @@
         var cl = await call(c.space, { action: 'aiClaim', id: q.id });
         if (!cl.ok) return;   // 다른 화면이 잡음
         var prev = x.r.asks.filter(function (a) { return a.status === 'done' && a.uid && a.uid === q.uid && a.section === q.section && a.id !== q.id; });
-        var pr = RA.buildPrompt(q, await expNameFor(q.exp), { rule: x.r.rule, prev: prev });
+        // 바로 앞 질문이 되물은 것이면 함께 알림 (고쳐 온 질문을 또 되묻지 않게)
+        var last = x.r.asks.filter(function (a) { return (a.status === 'done' || a.status === 'reject') && a.uid && a.uid === q.uid && a.section === q.section && a.id !== q.id && +new Date(a.createdAt) <= +new Date(q.createdAt); }).sort(function (a, b) { return +new Date(b.createdAt) - +new Date(a.createdAt); })[0];
+        var pr = RA.buildPrompt(q, await expNameFor(q.exp), { rule: x.r.rule, prev: prev, last: last && last.status === 'reject' ? last : null });
         var res = await RA.callAI({ provider: prov(), model: $('aiModel').value.trim(), key: keyNow(), system: pr.system, user: RA.maskPersonal(pr.user) });
         if (res.ok) {
             var rp = RA.parseReply(res.text), rej = rp.kind === 'reject';
