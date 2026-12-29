@@ -865,7 +865,7 @@
                     (key === 'verdict' ? '<div class="rai-row rai-verdict" role="radiogroup" aria-label="가설 판정">' + VERDICTS.map(function (v) {
                         return '<label class="rai-check"><input type="radio" name="rai-vd-' + esc(exp) + '" value="' + esc(v) + '"> ' + esc(v) + '</label>'; }).join('') + '</div>' : '') +
                     (vs ? varCardHtml({ vars: vs }, k) : '<textarea id="rai-in-' + k + '" rows="' + (key === 'problem' ? 2 : 4) + '" data-sec="' + k + '" aria-label="' + esc(s.name) + '"></textarea>') +
-                    '<p class="rai-note rai-isave">💾 아래 결론 단계의 <b>📝 보고서</b>에 같이 저장됨' + (key === 'verdict' ? '' : ' (AI 피드백도 거기서 묻기)') + '.</p>';
+                    '<p class="rai-note rai-isave">💾 결론 단계의 <b>📝 보고서</b>에 같이 저장됨.</p>';
                 if (vs) box.dataset.vars = '1';
                 if (slot) slot.appendChild(box);
                 else {

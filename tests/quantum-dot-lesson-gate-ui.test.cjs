@@ -197,7 +197,7 @@ test('양자점 설명 화면: 학생이 고르거나 쓰는 장(mode phone)은 
         const T = await newPage(browser, app, { viewport: { width: 1920, height: 1080 } }, true);
         await T.page.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
         await T.page.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 20000 });
-        assert.match((await slide(T.page)).title, /먼저 보기/);
+        assert.match((await slide(T.page)).title, /빛나는 세 시료/);
         await L.page.waitForFunction(() => { const b = document.querySelector('.cs-look-band'); return b && !b.hidden && /내 화면에서 하기/.test(b.textContent); }, null, { timeout: 15000 });
         assert.equal(app.db.docs.get('labClasses/' + cls.space).lesson.mode, 'phone');
         // '나의 생각' 칸에 쓰다가 풀이를 열면 앞 화면을 봐요 (화면은 비고 쓰던 글은 남음)

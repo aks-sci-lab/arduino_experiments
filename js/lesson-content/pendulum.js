@@ -49,7 +49,7 @@
         stages: {
             /* ===== 1차시: 1 목적 · 2 이론 ===== */
             purpose: [
-                { kind: 'ask', min: 4, title: '👀 먼저 보기: 어느 쪽이 빨리 왕복할까?', key: 'my-pd-look', mode: 'phone',
+                { kind: 'ask', min: 4, title: '👀 어느 쪽이 빨리 왕복할까?', key: 'my-pd-look', mode: 'phone',
                     body: '<p>줄 길이는 같고, <b>추 질량만</b> 다름. 같은 각도에서 놓기.</p>',
                     img: SVG_TWO,
                     ask: '한 번 왕복하는 시간(주기)이 더 짧은 쪽은?',

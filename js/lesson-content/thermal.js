@@ -51,7 +51,7 @@
         stages: {
             /* ---------- 1차시 · 1. 목적 ---------- */
             purpose: [
-                { kind: 'ask', title: '👀 먼저 보기: 두 물이 만나면?', mode: 'phone', stay: true, min: 5,
+                { kind: 'ask', title: '👀 두 물이 만나면?', mode: 'phone', stay: true, min: 5,
                     body: '<p>찬물 든 <b>큰 비커</b> 안에 뜨거운 물 든 <b>작은 비커</b>를 넣기.</p>',
                     img: SVG_BEAKER,
                     ask: '두 물의 온도는 어떻게 변할까? 어디서 만날까?',

@@ -28,7 +28,7 @@
         stages: {
             /* ---------- 1차시 · 1. 목적: 먼저 보고 묻기 ---------- */
             purpose: [
-                { kind: 'ask', title: '👀 먼저 보기', key: 'my-qd-look', mode: 'phone', min: 5,
+                { kind: 'ask', title: '👀 빛나는 세 시료', key: 'my-qd-look', mode: 'phone', min: 5,
                     body: '<p>재료는 같고 <b>가열 시간만 다른</b> 시료 A·B·C 에 자외선을 비추기.</p>',
                     img: '/img/lesson/qdot-look.svg',
                     ask: '무엇이 다른가? 왜 그럴까?',

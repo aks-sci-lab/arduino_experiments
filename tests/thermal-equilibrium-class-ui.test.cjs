@@ -79,7 +79,7 @@ test('열평형 A: 설명 화면을 쓴 수업에서 1 목적·2 이론 답 문�
         const T = await newPage(browser, app, { viewport: { width: 1920, height: 1080 } }, true);
         await T.page.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
         await T.page.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 20000 });
-        assert.match((await slide(T.page)).title, /먼저 보기/);
+        assert.match((await slide(T.page)).title, /두 물이 만나면/);
         await waitShown(L.page, 'th-purpose', true);
         const lock = await L.page.evaluate(() => { const e = document.querySelector('details.th-purpose'); return { vis: getComputedStyle(e).visibility, after: getComputedStyle(e, '::after').content }; });
         assert.equal(lock.vis, 'hidden');

@@ -73,7 +73,7 @@ test('열평형 설명 장: 4K(3840×2160 배율 100·150·200%) 넘침 없음 �
         T.on('pageerror', e => errors.push(e.message));
         await T.goto(ROOT + 'projects/class-teacher.html#class=' + q.space + '&view=present');
         await T.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 20000 });
-        assert.match(await T.textContent('#pSlides .ls-title'), /먼저 보기/, '1 목적 첫 장 = 먼저 보기 물음');
+        assert.match(await T.textContent('#pSlides .ls-title'), /두 물이 만나면/, '1 목적 첫 장 = 먼저 보기 물음');
         assert.equal(await T.locator('#pSlides .ls-reveal').count(), 0, '풀이는 아직 없음');
         assert.equal(await T.locator('#pSlides svg').count() >= 1, true, '비커 그림');
         for (const [w, h] of [[3840, 2160], [2560, 1440], [1920, 1080]]) {

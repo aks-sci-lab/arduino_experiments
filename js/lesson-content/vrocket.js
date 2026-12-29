@@ -333,10 +333,10 @@
         stages: {
             /* ---------- 1차시 · 1. 목적 ---------- */
             purpose: [
-                { kind: 'ask', title: '👀 먼저 보기: 어느 쪽이 먼저?', key: 'vr-think', mode: 'phone', stay: true, min: 4,
+                { kind: 'ask', title: '🚀 어느 쪽이 먼저 발사될까?', key: 'vr-think', mode: 'phone', stay: true, min: 4,
                     body: '<p>발포 비타민 ½ 알은 같고, <b>물의 양</b>만 다름.</p>',
                     img: FIG.two,
-                    ask: '어느 쪽이 먼저 발사될까? 그렇게 생각한 까닭은?',
+                    ask: '물 5 mL 일까, 15 mL 일까? 그렇게 생각한 까닭은?',
                     reveal: '<p>떠오른 생각을 <b>나의 생각</b> 칸에 쓰기 — "○○하면 …, 왜냐하면 …"</p>',
                     note: '시연 한 번(물 10 mL, ½ 알)을 보여 주고 시작해도 좋음. 정답을 말하지 말고 조마다 생각과 까닭을 두세 개 들음. 이 수업의 평가 중점은 가설 검증과 변인 통제 — 끝에 7. 결론의 📋 평가 기준을 보여 줌.' },
                 { kind: 'ask', title: '🎯 오늘 알아낼 것', key: 'vr-purpose', min: 3,

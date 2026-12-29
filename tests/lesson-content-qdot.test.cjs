@@ -87,7 +87,7 @@ test('양자점 설명 장: 띠 간격 두 장(낱말 둘씩·계단 물음 먼�
     assert.ok(th.length <= 8);
     // 학생이 자기 화면에서 고르거나 쓰는 장 = mode 'phone' (나의 생각 · 변인 카드 ①② · 측정 · 조별 결과 · 뺀 점 · 크기 설명)
     const phone = []; for (const st of Object.keys(lesson.stages)) lesson.stages[st].forEach(c => { if (c.mode === 'phone') phone.push(c.title); });
-    assert.deepEqual(phone, ['👀 먼저 보기', '🧪 실험 ① 가열 시간', '🧪 실험 ② 재료 비율', '② 분광기 · 보정', '③ 시료 재기 (폰)', '✅ 재는 동안 점검', '📈 그래프 기울기', '🔢 조별 봉우리 변화 모으기', '📚 문헌에서는 · 우리 결과는?', '⚠ 뺀 점은 왜 뺐나', '✍️ 주장 · 증거 · 추론', '⚖️ "알갱이가 커져서"는 어디까지?', '📝 낼 것 두 가지']);   // 학생이 제 기기에서 하는 장은 ✍️ (2026-12-09 전체 기능 가상 수업, 2026-12-23 앞을 보는 장은 화면을 비우므로 셋 더)
+    assert.deepEqual(phone, ['👀 빛나는 세 시료', '🧪 실험 ① 가열 시간', '🧪 실험 ② 재료 비율', '② 분광기 · 보정', '③ 시료 재기 (폰)', '✅ 재는 동안 점검', '📈 그래프 기울기', '🔢 조별 봉우리 변화 모으기', '📚 문헌에서는 · 우리 결과는?', '⚠ 뺀 점은 왜 뺐나', '✍️ 주장 · 증거 · 추론', '⚖️ "알갱이가 커져서"는 어디까지?', '📝 낼 것 두 가지']);   // 학생이 제 기기에서 하는 장은 ✍️ (2026-12-09 전체 기능 가상 수업, 2026-12-23 앞을 보는 장은 화면을 비우므로 셋 더)
     // 📱 응답 물음(2026-12-09 가상 수업 뒤): 전자칠판에 조 생각을 모으는 장 4개 — key 'my-qd-…' + resp, 모두 mode 'phone'
     const resp = []; for (const st of Object.keys(lesson.stages)) lesson.stages[st].forEach(c => { if (c.resp) { resp.push(c.key); assert.match(c.key, /^my-qd-/); assert.equal(c.mode, 'phone'); assert.ok(c.ask && c.reveal); } });
     assert.deepEqual(resp, ['my-qd-look', 'my-qd-shift', 'my-qd-mix', 'my-qd-size']);
@@ -149,7 +149,7 @@ test('양자점 설명 장: 4K(3840×2160 배율 100·150·200%) 넘침 없음 �
         T.on('pageerror', e => errors.push(e.message));
         await T.goto(ROOT + 'projects/class-teacher.html#class=' + q.space + '&view=present');
         await T.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 20000 });
-        assert.match(await T.textContent('#pSlides .ls-title'), /먼저 보기/, '1 목적 첫 장 = 먼저 보기 물음');
+        assert.match(await T.textContent('#pSlides .ls-title'), /빛나는 세 시료/, '1 목적 첫 장 = 먼저 보기 물음');
         assert.equal(await T.locator('#pSlides .ls-reveal').count(), 0, '풀이는 아직 없음');
         assert.equal(await T.locator('#pSlides img[src*="qdot-look.svg"]').count(), 1, '현상 그림');
         for (const [w, h] of [[3840, 2160], [2560, 1440], [1920, 1080]]) {

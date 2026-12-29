@@ -60,7 +60,7 @@
         stages: {
             /* ===== 1차시: 1 목적 · 2 이론 ===== */
             purpose: [
-                { kind: 'ask', min: 5, title: '👀 먼저 보기: 편광판을 돌리면?', key: 'my-ml-look', mode: 'phone',
+                { kind: 'ask', min: 5, title: '👀 편광판을 돌리면?', key: 'my-ml-look', mode: 'phone',
                     body: '<p>편광판을 <b>천천히 한 바퀴</b> 돌리기.</p>',
                     img: SVG_SETUP,
                     ask: '종이 스크린의 밝기는 어떻게 될까?',

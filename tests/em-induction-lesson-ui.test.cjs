@@ -102,7 +102,7 @@ test('전자기 유도 수업: 발표 보기 설명 장 → 응답 모음 → �
         const T = await newPage(browser, app, { viewport: { width: 1920, height: 1080 } }, true);
         await T.page.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
         await T.page.waitForFunction(() => document.querySelector('#presentPane.ls-on #pSlides .ls-choices'), null, { timeout: 20000 });
-        assert.match(await title(T.page), /먼저 보기/);
+        assert.match(await title(T.page), /건전지 없이 전류가/);
         for (const P of [L, S]) await waitHidden(P.page, KEYS);
         for (const [P, ch] of [[S, 1], [L, 0]]) {
             await P.page.waitForSelector('.cs-resp:not([hidden]) .cs-resp-choices button', { timeout: 15000 });
@@ -140,7 +140,7 @@ test('개발자 모드: 전자기 유도 예시 수업 발표 보기', { skip: !
     try {
         const T = await newPage(browser, loadLabStore(), { viewport: { width: 1920, height: 1080 } });
         await T.page.goto(ORIGIN + '/projects/class-teacher.html?demo=1#class=cdemoeminduction00000000&view=present');
-        await T.page.waitForFunction(() => /먼저 보기/.test((document.querySelector('#presentPane.ls-on #pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
+        await T.page.waitForFunction(() => /건전지 없이 전류가/.test((document.querySelector('#presentPane.ls-on #pSlides .ls-title') || {}).textContent || ''), null, { timeout: 20000 });
         assert.deepEqual(T.errors, []);
     } finally {
         await browser.close();

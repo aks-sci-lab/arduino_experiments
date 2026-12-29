@@ -68,7 +68,7 @@
         stages: {
             /* ===== 1차시: 1 목적 · 2 이론 ===== */
             purpose: [
-                { kind: 'ask', min: 4, title: '👀 먼저 보기: 떨어지는 공', key: 'my-ff-look', mode: 'phone',
+                { kind: 'ask', min: 4, title: '👀 떨어지는 공', key: 'my-ff-look', mode: 'phone',
                     img: SVG_DROP,
                     ask: '공을 가만히 놓음. 0.1초마다 떨어진 거리는 어떻게 될까?',
                     resp: { type: 'pick', choices: ['늘 똑같다', '점점 길어진다', '점점 짧아진다'], answer: 1 },
