@@ -136,6 +136,26 @@ test('수업 띠: 들어온 뒤에는 단추 하나 → 팝업에 같은 내용 
     } finally { await browser.close(); }
 });
 
+test('폰: 막 참여한 직후 수업 단추 팝업을 열어도 알림이 닫기 단추를 가리지 않음', { skip: SKIP, timeout: 60000 }, async () => {
+    const app = loadLabStore(), browser = await chromium.launch();
+    try {
+        const cls = await make(app, 'malus', 1), { page, errors } = await open(browser, app, { viewport: { width: 390, height: 664 }, hasTouch: true });
+        await join(page, 'malus-law.html', cls);
+        const toast = page.locator('.cs-toast');
+        assert.match(await toast.textContent(), /참여함/);
+        assert.equal(await toast.isVisible(), true, '들어온 직후에는 알림이 보임');
+        await openBand(page);
+        assert.equal(await toast.isVisible(), false, '팝업을 열면 참여함 알림은 내려감');
+        // 팝업이 떠 있을 때 새로 뜬 알림은 위쪽에 → 아래 닫기 단추가 그대로 눌림
+        await page.evaluate(() => { document.querySelector('.cs-toast').hidden = false; });
+        const t = await toast.boundingBox(), b = await page.locator('.kit-popup:has(.cs-bar-pop) .kit-actions .kit-btn').boundingBox();
+        assert.ok(t.y < 30 && t.y + t.height < b.y, JSON.stringify([t, b]));
+        assert.ok(t.height < 90, '위아래로 늘어나지 않음 ' + t.height);
+        await closeBand(page);
+        assert.deepEqual(errors, []);
+    } finally { await browser.close(); }
+});
+
 test('결론은 보고서 한 곳: 예전 결론 칸에 쓴 글은 보고서로 한 번 옮김 (말루스 · 이상기체, 인쇄에도 나옴)', { skip: SKIP, timeout: 120000 }, async () => {
     const app = loadLabStore(), browser = await chromium.launch();
     try {
