@@ -1,7 +1,7 @@
 // 탄소 양자점 — 결론 쓸 곳 하나로 · 예상·변인 칸 (2026-11-20 선생님 결정 "결론 쓸 곳 하나로", "예상·변인 적는 칸")
 // Playwright, 가짜 저장소(tests/fake-lab-store.cjs)
 //  ① 7 결론에 '분석 질문' 칸이 없고, 물음은 보고서 항목 위 '생각해 볼 물음'으로. 예전 칸에 쓴 글은 보고서로 한 번 옮기고 '예전에 쓴 글' 접기
-//  ② 수업: 1 목적 '우리 생각'·4 과정 변인 카드(바꿀 것·예상)를 쓰면 선생님께 저장되고 교사 조별 보기에 보임, 📱 폰은 같은 '바꿀 것'을 한 번 고름
+//  ② 수업: 1 목적 '나의 생각'·4 과정 변인 카드(바꿀 것·예상)를 쓰면 선생님께 저장되고 교사 조별 보기에 보임, 📱 폰은 같은 '바꿀 것'을 한 번 고름
 //  ③ 5 데이터: 바꿀 것 말고 다른 값도 앞 시료와 다르면 ⚠ (막지 않음, '앞 시료와 같게'·'그대로 둘게요')
 //  ④ 6 결과·7 결론: 내 예상 ↔ 결과
 //  ⑤ 가설연역: ① 탐구 문제·③ 변인 카드가 한 벌씩(겹치지 않음)
@@ -64,12 +64,12 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
         await P.goto(ORIGIN + '/projects/quantum-dot.html#step-1');
         await P.waitForSelector('#report-ai .rai-card', { state: 'attached' });
 
-        // ⑦ 1 목적: 현상 그림 + 물음이 먼저, 목적 글은 접힘, '우리 생각' 칸 (틀: 그림 블록 옆 · 좁은 화면에서는 바로 아래의 물음 칸 블록)
+        // ⑦ 1 목적: 현상 그림 + 물음이 먼저, 목적 글은 접힘, '나의 생각' 칸 (틀: 그림 블록 옆 · 좁은 화면에서는 바로 아래의 물음 칸 블록)
         assert.equal(await P.isVisible('.qd-look svg'), true);
         assert.match(await P.textContent('.qd-look .qd-ask'), /무엇이 다른가\? 왜 그럴까\?/);
         assert.equal(await P.$eval('details.qd-purpose-more', d => d.open), false, '목적 글은 접힘(답이 먼저 안 보이게)');
         assert.equal(await P.isVisible('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea'), true);
-        assert.match(await P.textContent('[data-step="purpose"] .rai-inline[data-sec="problem"]'), /우리 생각/);
+        assert.match(await P.textContent('[data-step="purpose"] .rai-inline[data-sec="problem"]'), /나의 생각/);
         await P.fill('[data-step="purpose"] .rai-inline[data-sec="problem"] textarea', '가열하면 알갱이 크기가 달라져서?');
 
         // 4 과정: 변인 카드 — 바꿀 것 하나 → 나머지 🔒, 예상
@@ -150,7 +150,7 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
         assert.match(await P.inputValue('#rai-t-conclusion'), /에너지 차이는 약 0\.7 eV/);
         assert.equal(await P.isVisible('#old-notes'), true);
         assert.match(await P.$eval('#old-notes-list', e => e.textContent), /기울기가 양수라 길어졌다/);
-        // 보고서 탭에도 같은 글 (우리 생각 · 변인·예상)
+        // 보고서 탭에도 같은 글 (나의 생각 · 변인·예상)
         assert.equal(await P.inputValue('#rai-t-problem'), '가열하면 알갱이 크기가 달라져서?');
         assert.match(await P.textContent('#rai-tabs button[data-tab="design"]'), /변인·예상/);
         // 새로고침해도 한 번만 옮김
@@ -201,7 +201,7 @@ test('양자점: 결론 쓸 곳 하나로 · 예상·변인 칸 (수업 없이, 
     }
 });
 
-test('양자점 수업: 우리 생각·변인 카드 → 선생님께 저장 · 교사 조별 보기 · 폰은 바꿀 것 고르기 · 가설연역은 한 벌', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
+test('양자점 수업: 나의 생각·변인 카드 → 선생님께 저장 · 교사 조별 보기 · 폰은 바꿀 것 고르기 · 가설연역은 한 벌', { skip: !chromium && 'playwright 없음', timeout: 240000 }, async () => {
     const app = loadLabStore();
     const browser = await chromium.launch();
     try {

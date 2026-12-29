@@ -15,7 +15,7 @@
     var LIM = { QN: 5, q: 400, a: 1500, rep: 2500, end: 300 };
     var TAG = '학생글';
     var END_TEXT = '디펜스를 마침. 끝까지 자기 말로 설명해 줘서 고마움. 결과는 선생님이 확인한 뒤 알려 주실 것임.';
-    var NAMES = { purpose: '목적', problem: '우리 생각 · 탐구 문제', theory: '이론', design: '탐구 설계 · 변인', method: '방법', analysis: '데이터 분석',
+    var NAMES = { purpose: '목적', problem: '나의 생각 · 탐구 문제', theory: '이론', design: '탐구 설계 · 변인', method: '방법', analysis: '데이터 분석',
         conclusion: '결론 및 검토', hypothesis: '가설', verdict: '결론 · 가설 판정' };
 
     function str(v, n) { v = v == null ? '' : String(v); return n && v.length > n ? v.slice(0, n) : v; }

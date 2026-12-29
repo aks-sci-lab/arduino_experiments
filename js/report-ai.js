@@ -64,7 +64,7 @@
             guide: '결론·가설 판정: 학생의 판정(지지·기각)이 표·그래프의 어느 값에 근거하는지 묻고, 근거 없이 판정했으면 데이터를 들라고 한다. 오차 원인이 일반론이면 데이터 근거를 요구한다. 판정이나 결론 문장을 대신 써 주지 않는다.', step: 'conclusion' }
     });
     var DEFAULT_SECTIONS = ['theory', 'method', 'analysis', 'conclusion'];
-    var THINK_SECTION = { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '처음 본 현상에서, 무엇이 무엇에 따라 어떻게 될지 조의 짐작을 한두 줄로 ("○○하면 …, 왜냐하면 …").' };
+    var THINK_SECTION = { key: 'problem', name: '나의 생각', step: 'purpose', inline: true, hint: '처음 본 현상에서, 무엇이 무엇에 따라 어떻게 될지 나의 짐작을 한두 줄로 ("○○하면 …, 왜냐하면 …").' };
     var HD_SECTIONS = ['problem', 'hypothesis', 'design', { key: 'analysis', name: '자료 해석', hint: '그래프·맞춤 결과에서 무엇을 읽었는지, 숫자를 들어 쓰기. 가설과 맞는지 함께.' }, 'verdict'];
     var VERDICTS = ['지지', '기각', '판단 보류'];
     var BASE_RULES = [
@@ -472,8 +472,8 @@
         var exp = String(opts.exp || '');
         var expName = opts.title || (CC && CC.expInfo && CC.expInfo(exp) ? CC.expInfo(exp).name : '') || exp;   // 선생님이 만든 실험은 그 실험 제목
         // 진행 방법(📋 7단계 / 🔍 가설연역, LabUI.initSteps({ flows: true }))마다 항목이 다름. 화면에는 두 묶음을 다 만들어 두고 지금 방법 것만 보임
-        // 7단계 기본 항목: 1. 목적에 '우리 생각' 칸(보고서 항목 problem, 가설연역에서는 같은 칸이 '탐구 문제') — 모든 보고서 실험이 같게
-        //   (2026-12-09 용어 맞추기: 설명 장은 '1. 목적 우리 생각에 적게' 하는데 플랑크·전자기 유도·자유낙하·진자·이상기체·말루스에는 칸이 없었음)
+        // 7단계 기본 항목: 1. 목적에 '나의 생각' 칸(보고서 항목 problem, 가설연역에서는 같은 칸이 '탐구 문제') — 모든 보고서 실험이 같게
+        //   (2026-12-09 용어 맞추기: 설명 장은 '1. 목적 나의 생각에 적게' 하는데 플랑크·전자기 유도·자유낙하·진자·이상기체·말루스에는 칸이 없었음)
         var defSecs = DEFAULT_SECTIONS.slice();
         if (!opts.sections && document.querySelector('.step-panel[data-step="purpose"]')) defSecs.unshift(THINK_SECTION);
         var repSecs = (opts.vars ? withVars(opts.sections || defSecs, opts.vars, false) : (opts.sections || defSecs)).map(sectionInfo).filter(Boolean);
@@ -823,7 +823,7 @@
             setTimeout(function () { try { w.focus(); w.print(); } catch (e) { /* 무시 */ } }, 300);
         }
 
-        // --- 단계 안의 쓰기 칸: 가설연역(① 탐구 문제·② 가설·③ 탐구 설계·⑥ 가설 판정) + 7단계에서도 inline: true 인 항목(예: 양자점 '우리 생각'·'변인·예상').
+        // --- 단계 안의 쓰기 칸: 가설연역(① 탐구 문제·② 가설·③ 탐구 설계·⑥ 가설 판정) + 7단계에서도 inline: true 인 항목(예: 양자점 '나의 생각'·'변인·예상').
         //     글은 위 보고서 항목과 같은 것(어느 쪽에 써도 같이 바뀜). 칸은 항목 하나에 한 벌 — 두 방법이 같은 키를 쓰면 같은 칸을 이름만 바꿔 보임.
         //     자리: 페이지에 [data-rai-slot="키"] 가 있으면 그 안, 없으면 그 단계 패널의 '다음' 단추 앞. vars 가 있는 항목은 글 칸 대신 변인 카드.
         function inlineEls() { return Array.prototype.slice.call(document.querySelectorAll('.rai-inline[data-for="' + esc(exp) + '"]')); }

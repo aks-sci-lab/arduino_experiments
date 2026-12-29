@@ -409,7 +409,7 @@
         report: {
             contextFrom: '[data-key="control"], [data-key="means"], #verdictBox',
             sections: [
-                { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '어느 쪽이 먼저 발사될까? "물이 ○○ 쪽이 먼저 발사될 것이다, 왜냐하면 …" 으로 한두 줄.' },
+                { key: 'problem', name: '나의 생각', step: 'purpose', inline: true, hint: '어느 쪽이 먼저 발사될까? "물이 ○○ 쪽이 먼저 발사될 것이다, 왜냐하면 …" 으로 한두 줄.' },
                 { key: 'theory', hint: '기체 발생(반응 속도)·압력과 빈 공간·작용 반작용, h = g t²/8 을 내 말로 정리하기.' },
                 { key: 'design', name: '변인·예상', step: 'procedure', inline: true, vars: VARS, hint: '바꿀 것은 하나만, ① → ② 값과 예상을 먼저 정하기.' },
                 { key: 'method', hint: '같게 둔 조건, 반복 횟수, 시간 재는 방법(누가 언제 누르는지)을 적기.' },
