@@ -155,13 +155,13 @@ test('보고서 부품과 이어짐: 물음 칸 · 변인 카드 · 견주기 ·
     } finally { await ctx.close(); }
 });
 
-test('진행 방법이 7단계뿐인 실험: 가설 · 판정 물음 칸은 자리를 차지하지 않고, 우리 생각 · 변인 카드는 그대로', { skip: SKIP }, async () => {
+test('진행 방법이 7단계뿐인 실험: 가설 · 판정 물음 칸은 자리를 차지하지 않고, 나의 생각 · 변인 카드는 그대로', { skip: SKIP }, async () => {
     const { ctx, page, errors } = await open('phone', 'flows=0');
     try {
         await K.frames(page);
         assert.deepEqual(await page.evaluate(() => window.lab.problems), []);
         await show(page, 'purpose');
-        assert.equal(await visible(page, 'think'), true, '1. 목적의 우리 생각 칸');
+        assert.equal(await visible(page, 'think'), true, '1. 목적의 나의 생각 칸');
         await show(page, 'theory');
         assert.equal(await visible(page, 'hypothesis'), false, '가설 칸은 가설연역에만 있음 → 빈 자리도 없음');
         await show(page, 'procedure');

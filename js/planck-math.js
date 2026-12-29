@@ -210,10 +210,49 @@
         return { v: mean(vs), i: Math.max(0, i), n: ok.length, sdV: std(vs), sdI: std(is) };
     }
 
+    // ---------- 연습용 값 (장비 없이 화면 연습 · 교사 연수 · 가상 수업) ----------
+    // 실제 측정값이 아니다. LED 한 개의 그럴듯한 전류–전압 점을 만든다.
+    //   모형: 문턱 전압 V₀ 위는 직선(LED 안쪽 저항 rd), 아래는 무릎 — I = Vt·ln(1 + e^((V − V₀)/Vt)) / rd
+    //   V₀ 는 광자 에너지 전압 hc/(eλ) 보다 조금 낮게 둔다(560 nm 보다 긴 빨강 · 주황 · 노랑 0.14 V, 초록 · 파랑 0.08 V).
+    //   실제 LED 도 재료마다 어긋나는 정도가 달라 h 가 기준값보다 10 % 안팎 크게 나온다 → 7. 결론 '오차 원인'을 이야기할 거리.
+    // opts: { n (점 수, 기본 8), r (고정 저항 Ω, 기본 330), iTop (가장 큰 전류 mA, 기본 8), rand (0~1 난수 함수, 기본 Math.random) }
+    // 반환: [{ v (V), i (mA), vr (V), r (Ω), src: 'sim' }] 전압 순
+    function sampleIV(lambdaNm, opts) {
+        const o = opts || {};
+        if (!(lambdaNm > 0)) return [];
+        const rand = typeof o.rand === 'function' ? o.rand : Math.random;
+        const n = Math.max(4, Math.min(20, Math.round(o.n) || 8));
+        const r = o.r > 0 ? o.r : 330;
+        const iTop = o.iTop > 0 ? o.iTop : 8;
+        const VT = 0.025;
+        const v0 = photonVolt(lambdaNm) - (lambdaNm > 560 ? 0.14 : 0.08) + (rand() - 0.5) * 0.06;
+        const rd = 60 + rand() * 30;
+        const vLow = v0 - 0.25, vTop = v0 + iTop / 1000 * rd;
+        const pts = [];
+        for (let k = 0; k < n; k++) {
+            const v = Math.round((vLow + (vTop - vLow) * k / (n - 1)) * 100) / 100;      // 멀티미터 눈금 0.01 V
+            const iA = Math.max(0, VT * Math.log(1 + Math.exp((v - v0) / VT)) / rd * (1 + (rand() - 0.5) * 0.02));
+            const raw = iA * r;                                                          // 고정 저항 전압 (V)
+            const step = raw < 0.2 ? 1e-4 : raw < 2 ? 1e-3 : 1e-2;                       // 200 mV · 2 V · 20 V 눈금
+            const vr = Number((Math.round(raw / step) * step).toFixed(4));
+            pts.push({ v, i: Number((vr / r * 1000).toFixed(5)), vr, r, src: 'sim' });
+        }
+        return pts;
+    }
+    // 같은 조는 같은 연습용 값이 나오게 하는 난수 (조 코드 + 파장으로 씨앗을 만든다). 씨앗이 없으면 Math.random.
+    function seededRand(seedText) {
+        const t = String(seedText || '');
+        if (!t) return Math.random;
+        let s = 2166136261;
+        for (let k = 0; k < t.length; k++) { s ^= t.charCodeAt(k); s = Math.imul(s, 16777619) >>> 0; }
+        s = s % 2147483646 + 1;
+        return () => { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+    }
+
     return {
         E_CHARGE, C_LIGHT, H_TRUE, LED_PRESETS, averageSensor,
         mean, std, freqOf, photonVolt, leastSquares,
         thresholdByExtrapolation, thresholdAtCurrent, thresholdByGlow, thresholdOf,
-        planckFit, currentAt, safeLimit, potGuide, wavelengthColor
+        planckFit, currentAt, safeLimit, potGuide, wavelengthColor, sampleIV, seededRand
     };
 });

@@ -790,7 +790,7 @@
         report: {
             contextFrom: '#resTable, #resSummary, #advTable',
             sections: [
-                { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '두 물의 온도는 어떻게 변하고, 만나는 온도는 무엇에 따라 달라질까? 예: "○○이 많으면(높으면) 만나는 온도는 …" 처럼 한두 줄로.' },
+                { key: 'problem', name: '나의 생각', step: 'purpose', inline: true, hint: '두 물의 온도는 어떻게 변하고, 만나는 온도는 무엇에 따라 달라질까? 예: "○○이 많으면(높으면) 만나는 온도는 …" 처럼 한두 줄로.' },
                 { key: 'theory', hint: '열의 이동 방향, 열평형 온도, Q = c·m·ΔT (심화: 열용량·열전달 속도)를 내 말로 정리하기.' },
                 { key: 'design', name: '변인·예상', step: 'procedure', inline: true, vars: VARS, hint: '바꿀 것은 하나만, ① → ② 값과 예상을 먼저 정하기.' },
                 { key: 'method', hint: '큰 비커·작은 비커 배치, 무선 센서 2대 측정 순서와 통제 변인을 적기.' },

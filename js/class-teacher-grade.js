@@ -62,7 +62,7 @@
         // 채점 기준: 수업에 붙여 둔 것(학생이 본 기준)이 먼저. 없는 예전 수업은 내 평가 계획서 → 기본 틀
         var a = await call(c.space, { action: 'aiList' }), mine = await window.ClassRule.planFor(c), rule = a.ok ? a.rule : null;
         st.planMine = mine.mine; st.rule = rule; st.limit = a.limit; st.plan = rule ? AP.normalize(rule) : mine.plan;
-        $('grPlan').innerHTML = (rule ? '📏 이 수업의 기준 (학생이 본 것과 같음)' + (AP.sameCriteria(rule, mine.plan) ? '' : ' · ⚠️ 저장한 평가 계획서와 다름 (바꾸는 곳: ③ 보고서 AI 의 📏 이 수업의 AI 규칙)') : st.planMine ? '📝 내 평가 계획서' : '📝 기본 채점 기준표 (평가 계획서를 저장하지 않음 — ⚙ 설정 → 📝 평가 계획서)') +
+        $('grPlan').innerHTML = (rule ? '📏 이 수업의 기준 (학생이 본 것과 같음)' + (AP.sameCriteria(rule, mine.plan) ? '' : ' · ⚠️ 저장한 평가 계획서와 다름 (바꾸는 곳: ③ 보고서 AI 의 📏 이 수업의 AI 규칙)') : st.planMine ? '📝 내 평가 계획서' : '📝 기본 채점 기준표 (평가 계획서를 저장하지 않음 — ⚙ 설정 → 📖 수업 자료 → 📝 평가 계획서)') +
             ' · 요소 ' + st.plan.items.length + '개 · 만점 ' + AP.total(st.plan) + '점 · 붙여넣기 1회 −' + esc(st.plan.deduct.per) + '점 (최대 −' + esc(st.plan.deduct.max) + ')';
         var r = await call(c.space, { action: 'reportList' }), g = await call(c.space, { action: 'gradeList' });
         var df = await call(c.space, { action: 'defenseList' });
@@ -80,7 +80,7 @@
             st.seats.map(function (s) {
                 var g = gOf(s), t = g ? AG.totals(st.plan, g.grade, s.paste, g.cancel) : null, pn = s.paste.n + s.paste.big;
                 return '<tr class="' + (s.id === st.sel ? 'on' : '') + '"><td><button type="button" class="secondary ct-gr-pick" data-gr="' + esc(s.id) + '">' + esc(s.jo) + '조 ' + (s.num ? esc(s.num) + '번' : '(번호 없음)') + '</button></td>' +
-                    '<td>' + (s.submitted ? '✅ 제출' : '✏️ 쓰는 중') + (s.def ? ' · 🎓' + (s.def.status === 'done' ? '✅' : '…') : '') + (pn ? ' · ⚠️📋' + pn : '') + '</td><td>' + (rowState(s) || '–') + '</td>' +
+                    '<td>' + (s.submitted ? '✅ 제출' : '✏️ 쓰는 중') + (s.def ? ' · 🎓' + (s.def.status === 'done' ? '✅' : ' 진행 중') : '') + (pn ? ' · ⚠️📋' + pn : '') + '</td><td>' + (rowState(s) || '–') + '</td>' +
                     '<td>' + (t ? t.total + ' / ' + t.max + (t.open ? ' (' + t.open + ' 남음)' : '') : '–') + '</td></tr>';
             }).join('') + '</tbody></table>' : '';
     }

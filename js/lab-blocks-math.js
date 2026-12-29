@@ -27,7 +27,7 @@
         { key: 'conclusion', no: '7', label: '결론', devices: ['tablet', 'laptop'] }
     ];
     var BLOCK_KINDS = {
-        intro: { name: '현상 안내 · 우리 생각', group: '도입', icon: '👀', desc: '처음 현상 그림·물음, 우리 생각 칸, 접히는 실험 목적', props: ['heading', 'body', 'ask', 'hint', 'goals[]'] },
+        intro: { name: '현상 안내 · 나의 생각', group: '도입', icon: '👀', desc: '처음 현상 그림·물음, 나의 생각 칸, 접히는 실험 목적', props: ['heading', 'body', 'ask', 'hint', 'goals[]'] },
         theory: { name: '이론 카드 (작은 탭)', group: '도입', icon: '📘', desc: '개념 카드·공식·발표용 풀이 가림', props: ['cards[{tab,title,body,ask,answerKey,formula,answer,bullets[]}]'] },
         list: { name: '목록 · 안전 체크', group: '도입', icon: '🧰', desc: '준비물·안전 확인·실험 순서 목록', props: ['heading', 'items[]', 'checkable', 'ordered'] },
         vars: { name: '변인 카드 · 예상', group: '설계', icon: '🔬', desc: '조작·종속·통제 변인과 예상 방향(골라야 다음)', props: ['heading'] },

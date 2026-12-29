@@ -252,11 +252,11 @@ test('진자 분석 ⑤ 이웃 단계 합치기(노트북 · 태블릿 가로): 
         const pg = o.page;
         await ready(pg);
         assert.deepEqual(await lab(pg, l => l.problems), []);
-        // 1 목적 + 2 이론: 왼쪽 목적 · 우리 생각, 오른쪽 이론. 노트북 한 화면에 다 들어옴
+        // 1 목적 + 2 이론: 왼쪽 목적 · 나의 생각, 오른쪽 이론. 노트북 한 화면에 다 들어옴
         await show(pg, 'purpose');
         let s = await joinedNow(pg);
         assert.deepEqual(s.joined, ['purpose', 'theory']);
-        assert.ok(s.purpose.r <= s.theory.x && s.problem.r <= s.theory.x && s.problem.y >= s.purpose.b - 1, '왼쪽 목적 · 우리 생각, 오른쪽 이론');
+        assert.ok(s.purpose.r <= s.theory.x && s.problem.r <= s.theory.x && s.problem.y >= s.purpose.b - 1, '왼쪽 목적 · 나의 생각, 오른쪽 이론');
         assert.ok(s.docH <= s.vh && s.theory.b <= s.rowTop && s.problem.b <= s.rowTop, '스크롤 없이 한 화면 (문서 ' + s.docH + ' · 화면 ' + s.vh + ')');
         assert.deepEqual(s.text, ['다음: 3. 준비물 →']);
         // 3 준비물 + 4 과정: 변인 카드를 정하기 전에는 '다음: 5. 데이터' 가 꺼져 있고, 안내가 단추 줄 바로 위에

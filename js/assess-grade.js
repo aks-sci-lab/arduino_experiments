@@ -57,7 +57,7 @@
     function flagged(c) { return !!c && (c.rel === 'copy' || c.rel === 'other' || !!c.run); }
 
     function secLabel(k, flow) {
-        var names = { purpose: '목적', problem: flow === 'hd' ? '탐구 문제' : '우리 생각', theory: '이론', design: '탐구 설계 · 변인', method: '방법', analysis: '데이터 분석',
+        var names = { purpose: '목적', problem: flow === 'hd' ? '탐구 문제' : '나의 생각', theory: '이론', design: '탐구 설계 · 변인', method: '방법', analysis: '데이터 분석',
             conclusion: '결론 및 검토', hypothesis: '가설', verdict: '결론 · 가설 판정' };
         return names[k] || k;
     }

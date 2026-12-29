@@ -61,7 +61,7 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         const F = () => T.frames().find(f => /lesson-flow\.html/.test(f.url()));
         await T.waitForFunction(() => { const f = document.querySelector('.le-flowframe'); const d = f && f.contentDocument; return d && d.getElementById('lfRun') && !d.getElementById('lfRun').disabled; }, null, { timeout: 60000 });
         const fl = F();
-        assert.equal(await fl.evaluate(() => LessonFlow.state.slides.length), 26, '플랑크 26장');
+        assert.equal(await fl.evaluate(() => LessonFlow.state.slides.length), 28, '플랑크 28장');   // 2026-12-28 에너지 준위 장(2 이론) · 과학사 장(6 결과)을 더해 26 → 28
         assert.equal(await fl.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, '점검 화면 가로 스크롤 없음');
         // 세 화면: 전자칠판 = 개발자 모드 발표 보기, 학생 = 진짜 학생 페이지(같은 예시 수업)
         assert.match(await fl.evaluate(() => document.getElementById('lfBoard').src), /class-teacher\.html\?demo=1#class=cdemoplanck/);
@@ -111,7 +111,7 @@ test('수업 흐름 점검: 세 화면을 넘기며 걸린 장을 찾고 그 장
         await shot(T, '2-점검-넘기는-중');
         await fl.waitForFunction(() => !document.getElementById('lfSumBox').hidden, null, { timeout: 240000 });
         const seen = await fl.evaluate(() => LessonFlow.state.res.filter(Boolean).length);
-        assert.equal(seen, 26, '모든 장을 봄');
+        assert.equal(seen, 28, '모든 장을 봄');
         assert.match(await fl.textContent('#lfSumBox'), /폰 스크롤: \d+장에서/, '폰 스크롤은 끝 화면에 한 줄로');
         const rows = await fl.$$eval('#lfSumBox .lf-row', els => els.map(e => e.textContent));
         // ① 저장 전 고친 글 → 글 넘침  ② 고친 4 과정 첫 장이 잠긴 5. 데이터를 말함

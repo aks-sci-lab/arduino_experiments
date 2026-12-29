@@ -97,3 +97,56 @@ test('발표 보기: ▶ 하나로 다음 장 → 다음 단계 열기, 되돌�
         await browser.close(); api.close(); stat.close();
     }
 });
+
+// 발표 보기를 띄운 채 주소로 다른 수업에 감(즐겨찾기 · 붙여 넣은 링크 · 뒤로 가기) — 2026-12-28 연수 가상 수업에서 찾음
+//  · 앞 수업: 발표 보기가 닫히며 학생 화면의 👀 띠가 내려감(lesson.on = false). 고치기 전에는 그대로 남았음
+//  · 새 수업: 앞 수업의 단계 · 장이 적히지 않음. 고치기 전에는 닫을 때의 기록이 새 수업 문서에 적혔고, 새 수업의 발표 보기도 앞 수업의 장 번호에서 열렸음
+test('발표 보기를 띄운 채 다른 수업으로 가면 장 기록은 발표하던 수업에만 적힘', { skip: !chromium && 'playwright 없음', timeout: 120000 }, async () => {
+    const app = loadLabStore(), api = labServer(app);
+    const stat = http.createServer((req, res) => {
+        const p = path.join(REPO, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+        fs.readFile(p, (e, d) => { if (e) { res.writeHead(404); return res.end(); }
+            res.writeHead(200, { 'Content-Type': ({ '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(p)] || 'text/plain') + '; charset=utf-8' }); res.end(d); });
+    });
+    await new Promise(r => api.listen(0, r)); await new Promise(r => stat.listen(0, r));
+    const API = 'http://127.0.0.1:' + api.address().port + '/exec', ROOT = 'http://127.0.0.1:' + stat.address().port + '/';
+    const browser = await chromium.launch(), errors = [];
+    try {
+        const doc = space => app.db.docs.get('labClasses/' + space);
+        const until = async (f, say) => { for (let i = 0; i < 80; i++) { if (f()) return; await new Promise(r => setTimeout(r, 100)); } assert.fail(say); };
+        for (const to of ['qr', 'present']) {
+            const c = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+            await c.route('**/js/pendulum-config.js', r => r.fulfill({ contentType: 'text/javascript', body: configJs(API, { pollSeconds: 3 }) }));
+            await c.route(/cdn\.jsdelivr|cdnjs/, r => r.fulfill({ contentType: 'text/javascript', body: /qrcode/.test(r.request().url()) ? QR : '' }));
+            await c.route(/gstatic/, r => r.abort());
+            await c.addInitScript(() => localStorage.setItem('lab-store:fake-user', JSON.stringify({ uid: 'teacher-1', google: true, teacher: true })));
+            const T = await c.newPage();
+            T.on('pageerror', e => errors.push(e.message)); T.on('dialog', d => { errors.push('dialog: ' + d.message()); d.dismiss(); });
+            const A = await app.post({ action: 'createClass', ban: 1, nStudents: 8, groupSize: 4, exp: 'vrocket', stage: 99 });
+            const B = await app.post({ action: 'createClass', ban: 2, nStudents: 8, groupSize: 4, exp: 'planck', stage: 99 });
+            await T.goto(ROOT + 'projects/class-teacher.html#class=' + A.space + '&view=present');
+            await T.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 15000 });
+            await T.keyboard.press('ArrowRight');
+            await until(() => { const l = doc(A.space).lesson; return !!(l && l.on && l.i >= 1); }, '앞 수업의 장을 넘긴 것이 수업 문서에 적힘');
+            const was = doc(A.space).lesson;
+            assert.equal(doc(B.space).lesson == null, true, '새 수업은 아직 발표한 적 없음');
+            await T.evaluate(h => { location.hash = h; }, '#class=' + B.space + (to === 'present' ? '&view=present' : ''));
+            await until(() => doc(A.space).lesson.on === false, to + ': 앞 수업의 👀 띠가 내려감 ' + JSON.stringify(doc(A.space).lesson));
+            assert.equal(doc(A.space).lesson.stage, was.stage, '앞 수업은 멈춘 단계를 그대로 남김(다시 열면 그 자리에서)');
+            if (to === 'qr') {
+                await T.waitForTimeout(600);
+                assert.equal(doc(B.space).lesson == null, true, 'QR 화면으로 간 새 수업 문서에는 아무것도 적히지 않음 ' + JSON.stringify(doc(B.space).lesson));
+            } else {
+                await T.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 15000 });
+                await until(() => { const l = doc(B.space).lesson; return !!(l && l.on); }, '새 수업의 발표 보기가 열려 그 수업 문서에 적힘');
+                const l = doc(B.space).lesson;
+                assert.equal(l.i, 0, '새 수업은 제 첫 장에서 열림(앞 수업의 장 번호 ' + was.i + ' 를 물려받지 않음) ' + JSON.stringify(l));
+                assert.doesNotMatch(String(l.key || ''), /^(my-)?vr-/, '새 수업 문서에 앞 수업(로켓)의 장 이름이 적히지 않음');
+            }
+            await c.close();
+        }
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close(); api.close(); stat.close();
+    }
+});

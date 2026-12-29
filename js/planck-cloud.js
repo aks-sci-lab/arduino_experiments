@@ -33,7 +33,7 @@
     function rnd(v, d) { var x = Number(v); return Number.isFinite(x) ? +x.toFixed(d) : null; }
     function encodeIv(iv) {
         return JSON.stringify((iv || []).slice(0, MAX_POINTS).map(function (p) {
-            return [rnd(p.v, 4), rnd(p.i, 5), p.vr != null ? rnd(p.vr, 6) : null, p.r != null ? rnd(p.r, 2) : null, p.src === 'sensor' ? 1 : 0];
+            return [rnd(p.v, 4), rnd(p.i, 5), p.vr != null ? rnd(p.vr, 6) : null, p.r != null ? rnd(p.r, 2) : null, p.src === 'sensor' ? 1 : p.src === 'sim' ? 2 : 0];   // 다섯째 칸: 1 = 블루투스 센서, 2 = 연습용 값
         }).filter(function (a) { return a[0] != null && a[1] != null; }));
     }
     function encodeGlow(glow) {
@@ -52,7 +52,7 @@
             var p = { v: v, i: i };
             if (a[2] != null && Number.isFinite(Number(a[2]))) p.vr = Number(a[2]);
             if (a[3] != null && Number.isFinite(Number(a[3]))) p.r = Number(a[3]);
-            if (a[4]) p.src = 'sensor';
+            if (Number(a[4]) === 2) p.src = 'sim'; else if (a[4]) p.src = 'sensor';
             out.push(p);
         });
         return out.slice(0, MAX_POINTS);
@@ -189,6 +189,7 @@
             if (cVr >= 0 && f[cVr] !== '' && Number.isFinite(Number(f[cVr]))) p.vr = Number(f[cVr]);
             if (cR >= 0 && f[cR] !== '' && Number.isFinite(Number(f[cR]))) p.r = Number(f[cR]);
             if (cS >= 0 && String(f[cS]).trim() === 'sensor') p.src = 'sensor';
+            else if (cS >= 0 && String(f[cS]).trim() === 'sim') p.src = 'sim';
             map[k].iv.push(p); rows++;
         });
         if (!rows) return { error: '불러올 측정값이 없음.' };

@@ -221,5 +221,10 @@ test('체험 수업: 전자칠판에 교사 화면이 없거나 학생 화면만
     assert.equal(run('tr-go-planck-conclusion', { visitBtn: true }, pc, pc, { dev: 'side', ready: true, visit: null }).ok, false, '옆 학생 화면이 다름');
     assert.equal(run('tr-go-planck-conclusion', { visitBtn: true }, pc, Object.assign({}, pc, { blank: true })).ok, false, '할 일이 있는데 비어 있음');
     assert.equal(run('my-tr-ai', {}, pc, null).ok, false, '체험이 끝났는데 남아 있음');
+    // key 끝의 숫자 = 같은 수업 · 같은 단계를 여는 또 다른 장 (2026-12-28: 3교시에 플랑크 수업을 이어서 여는 장 · 7. 결론을 여는 둘째 장)
+    assert.equal(run('tr-go-planck-2', { visit: { exp: 'planck' } }, pk, pk).ok, true, '이어서 여는 장도 함께 열림');
+    assert.equal(run('tr-go-planck-2', { visitBtn: true }, pk, pk).ok, false, '이어서 여는 장: 학생 화면만 먼저 열림');
+    assert.equal(run('tr-go-planck-conclusion-2', { visitBtn: true }, pc, pc).ok, true, '둘째 장도 그 단계');
+    assert.equal(run('tr-go-planck-conclusion-2', { visitBtn: true }, pk, pc).ok, false, '둘째 장: 노트북이 그 단계에 없음');
     assert.equal(LF.judge({ slide: { title: '장' }, stage: 'p1', open: ['p1'], steps: [], dup: -1, board: {}, students: [] }).some(r => r.id === 'visit'), false, '함께 만든 수업이 없는 실험은 이 규칙이 없음');
 });

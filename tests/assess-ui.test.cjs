@@ -51,6 +51,10 @@ test('평가 계획서 만들기·저장·되돌리기', { skip: !chromium && 'p
         await T.waitForFunction(() => document.querySelectorAll('#itemList .as-item').length === 5);
         assert.match(T.url(), /#plan=planck$/);
         assert.equal(await T.textContent('#totalPts'), '18');
+        // 새 계획서(기본 틀): 플랑크는 성취기준 두 줄이 미리 채워져 있고 '학교 교육과정에 맞게 고치기' 한 줄이 보임 (2026-12-28)
+        assert.deepEqual((await T.inputValue('#fStandards')).split('\n').map(s => s.slice(0, 11)), ['[12물리03-04]', '[12물리03-05]']);
+        assert.equal(await T.isVisible('#stdNote'), true);
+        assert.equal(await T.getAttribute('#fSubject', 'placeholder'), '예: 물리학');
         await T.fill('#fGrade', '2학년'); await T.fill('#fStandards', '[12물리03-05] 광전 효과\n\n[12물리03-06] 에너지 준위');
         assert.match(await T.textContent('#dirtyMsg'), /저장 안 함/);
 

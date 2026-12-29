@@ -53,13 +53,14 @@
     <section class="panel step-panel" data-step="theory" hidden>
     <div class="card" data-subtabs="이론 나눠 보기">
         <h2>2. 실험 이론</h2>
-        <h3 data-subtab="광자·LED">① 광자의 에너지</h3>
+        <h3 data-subtab="광자">① 광자의 에너지</h3>
         <p>빛은 <b>광자</b>라는 에너지 알갱이의 흐름으로 볼 수 있음. 진동수가 f (파장 λ)인 광자 하나의 에너지는</p>
         <p class="formula">E = hf = hc / λ</p>
         <p class="note" data-lesson-answer="pk-photon">h: 플랑크 상수 (기준값 6.626 × 10⁻³⁴ J·s), c: 빛의 속력 (3.00 × 10⁸ m/s). 예) 빨강 625 nm: E = 3.18 × 10⁻¹⁹ J = 1.98 eV. 파장이 짧을수록(파랑 쪽) 광자 에너지가 큼.</p>
 
-        <h3>② 에너지띠와 LED</h3>
-        <p>반도체에는 전자가 채워진 <b>원자가띠</b>와 전자가 자유롭게 움직일 수 있는 <b>전도띠</b>가 있고, 그 사이 간격을 <b>띠 간격 E<sub>g</sub></b> 라고 함. LED(발광 다이오드)는 p형·n형 반도체를 붙인 <b>p–n 접합</b>임. 순방향 전압을 걸면 전도띠의 전자가 원자가띠의 양공과 만나면서 <b>E<sub>g</sub> 만큼의 에너지를 광자로</b> 내보냄. 그래서 LED 의 색은 재료의 띠 간격으로 정해짐.</p>
+        <h3 data-subtab="에너지띠">② 에너지띠와 LED</h3>
+        <p data-lesson-answer="pk-level">원자 하나의 전자는 띄엄띄엄한 <b>에너지 준위</b>만 가질 수 있음. 기체가 내는 빛을 프리즘으로 나누면 몇 가닥의 선(<b>선 스펙트럼</b>)만 보이는 것이 그 증거임. 원자가 아주 많이 모인 고체에서는 준위가 촘촘히 모여 <b>에너지띠</b>가 됨.</p>
+        <p>고체에는 전자가 채워진 <b>원자가띠</b>와 전자가 자유롭게 움직일 수 있는 <b>전도띠</b>가 있고, 그 사이 간격을 <b>띠 간격 E<sub>g</sub></b> 라고 함. 띠 간격이 없으면 <b>도체</b>, 아주 크면 <b>부도체</b>, 작으면 <b>반도체</b>임. LED(발광 다이오드)는 p형·n형 반도체를 붙인 <b>p–n 접합</b>임. 순방향 전압을 걸면 전도띠의 전자가 원자가띠의 양공과 만나면서 <b>E<sub>g</sub> 만큼의 에너지를 광자로</b> 내보냄. 그래서 LED 의 색은 재료의 띠 간격으로 정해짐.</p>
         <p class="formula">hf ≈ E<sub>g</sub></p>
 
         <h3 data-subtab="문턱 전압">③ 문턱 전압과 플랑크 상수</h3>
@@ -579,8 +580,8 @@
             <div id="i-calc" class="note"></div>
             <div id="iv-warn" class="warn" hidden></div>
             <div class="row" id="row-imin"><label>직선 부분으로 쓸 점: 전류 <input type="number" id="i-min" value="1" min="0" step="0.1" inputmode="decimal"> mA 이상</label></div>
-            <details>
-                <summary>⚙️ 다른 측정 방법 (선생님용)</summary>
+            <details id="pk-more">
+                <summary>⚙️ 다른 측정 방법 · 🧪 연습용 값 (선생님용)</summary>
                 <div class="row">
                     <label class="stack">문턱 전압 정하는 법
                         <select id="sel-curmode">
@@ -598,6 +599,11 @@
                         </select>
                     </label>
                 </div>
+                <!-- 🧪 연습용 값: 장비 없이 화면 연습(교사 연수 · 가상 수업). 재지 않은 LED 만 채우고 줄마다 🧪 로 표시함 (접힌 칸 안이라 화면이 길어지지 않음) -->
+                <div class="row">
+                    <button type="button" class="secondary" id="btn-sim">🧪 재지 않은 LED 에 연습용 값 넣기</button>
+                    <span class="note">장비 없이 화면 연습용. 실제 측정값이 아니므로 수업 자료로 쓰지 않음.</span>
+                </div>
             </details>
         </div>
 
@@ -612,6 +618,7 @@
             <thead id="meas-head"></thead>
             <tbody id="meas-body"></tbody>
         </table></div>
+        <p class="note" id="sim-note" hidden>🧪 표시는 연습용 값임 (실제 측정값 아님).</p>
         </div><div class="lab-side">
         <div class="thr" id="thr-out">–</div>
         <canvas id="chart-iv" class="chart small"></canvas>

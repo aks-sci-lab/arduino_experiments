@@ -1,17 +1,62 @@
 /* 교사 연수 참여 화면 (projects/training.html) — 색·간격은 lab-base.css 변수만 */
 /* 제목이 폰에서 낱말 가운데에서 끊기지 않게 · 풀이 전 가림 글은 연수 말투로(기본 글은 css/class-share.css 의 학생용, js/training.js 의 words.ansHide 와 같은 글) */
-.wrap h1, .wrap h2 { word-break: keep-all; }
-/* 위 안내 띠 · 수업 띠 · 응답 물음 · 선택지: 폰에서 낱말 가운데가 끊기지 않게(선택지가 '수업 자료 제작에 활용' 처럼 김) */
-.cs-look-band, .cs-bar, .cs-resp-q, .cs-resp-choices button { word-break: keep-all; }
+/* 2026-12-29: 참여 화면 전체에서 줄이 낱말 가운데('질/문으로' · '연결되/지')에서 끊기지 않게. 긴 주소처럼 한 줄에 안 들어가는 말만 가운데에서 끊음 */
+.wrap { word-break: keep-all; overflow-wrap: break-word; }
+/* 위 안내 띠 · 수업 띠 · 응답 질문 · 선택지: 폰에서 낱말 가운데가 끊기지 않게(선택지가 '탐구 수업 경험 부족' 처럼 김) */
+.cs-look-band, .cs-bar, .cs-resp-q, .cs-resp-choices button, .cs-resp .cs-note { word-break: keep-all; }
 [data-lesson-answer].cs-ans-hide::after { content: '🔒 강사의 설명 뒤에 열림'; }
-/* 응답 물음이 뜬 동안은 전자칠판과 같은 물음 · 답 칸만 (js/class-share.js opts.respOnly) */
+/* 응답 질문이 뜬 동안은 전자칠판과 같은 질문 · 응답 칸만 (js/class-share.js opts.respOnly) */
 html.cs-resp-only .wrap { display: none; }
+/* 응답 질문 화면 채우기 (2026-12-29 선생님 댓글 '이화면도 너무 정보가 없어 / 채울 내용 있으면 채워' — 노트북 1366×768 에서 위쪽에 작은 카드 한 줄만 보이고 아래가 비었음).
+   넓은 화면: 응답 칸이 화면 높이에 꼭 맞음(스크롤 없음). 질문을 크게, 선택지는 큰 버튼(가로 화면 두 칸 · 세로 화면 한 칸, 높이는 남는 공간을 나눔), 글 응답은 입력 칸을 크게.
+   폰: 선택지를 한 줄에 하나씩(두 칸이면 '수업 준비 시간 / 부족' 처럼 줄이 갈라짐). 꾸밈은 더하지 않고 질문 · 선택지 · 안내 한 줄만 키움 */
+@media (max-width: 699px) {
+    html.cs-resp-only .cs-resp-choices { grid-template-columns: minmax(0, 1fr); }
+    html.cs-resp-only .cs-resp-choices button { display: flex; align-items: center; gap: 10px; padding: 6px 12px; }
+    html.cs-resp-only .cs-resp-choices button b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; border-radius: 50%; background: var(--c-primary-soft); color: var(--c-primary-dark); }
+    html.cs-resp-only .cs-resp-choices button[aria-pressed="true"] b { background: var(--c-primary); color: #fff; }
+    html.cs-resp-only .cs-resp-tl textarea { min-height: 112px; }
+}
+@media (min-width: 700px) and (min-height: 520px) {
+    /* body 를 세로 한 줄로 두고 응답 칸이 띠 아래 남는 높이를 모두 가짐. 안의 질문 · 선택지 · 안내는 한 덩어리로 가운데 */
+    html.cs-resp-only body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box; }
+    html.cs-resp-only .cs-resp { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: center; width: min(1400px, calc(100% - 32px)); box-sizing: border-box;
+        margin: clamp(10px, 2.5vh, 24px) auto; padding: clamp(16px, 3vh, 32px) clamp(18px, 3vw, 44px); border-radius: 18px; box-shadow: var(--shadow); }
+    html.cs-resp-only .cs-resp[hidden] { display: none; }
+    html.cs-resp-only .cs-resp-q { flex: none; font-size: clamp(1.4rem, max(2.5vw, 2.2vh), 2.4rem); line-height: 1.3; margin: 0 0 clamp(12px, 2.5vh, 24px); }
+    /* 선택지 줄 높이: 64px 에서 화면 높이의 26 % 까지 — 여섯 개(세 줄)면 노트북에서 줄어들어 꼭 맞고, 네 개(두 줄)면 가운데에 모임 */
+    html.cs-resp-only .cs-resp-choices { flex: 0 1 auto; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(64px, 26vh); gap: clamp(8px, 1.8vh, 18px); }
+    html.cs-resp-only .cs-resp-choices button { min-height: 0; padding: 10px clamp(14px, 2vw, 28px); font-size: clamp(1.15rem, max(1.9vw, 1.8vh), 1.9rem); border-radius: 16px; display: flex; align-items: center; gap: 14px; }
+    html.cs-resp-only .cs-resp-choices button b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: var(--c-primary-soft); color: var(--c-primary-dark); }
+    html.cs-resp-only .cs-resp-choices button[aria-pressed="true"] b { background: var(--c-primary); color: #fff; }
+    html.cs-resp-only .cs-resp-tl { flex: 0 1 auto; min-height: 0; font-size: 1.15rem; gap: 8px; }
+    html.cs-resp-only .cs-resp-tl textarea { flex: 0 1 auto; height: clamp(140px, 38vh, 420px); min-height: 96px; font-size: clamp(1.15rem, max(1.8vw, 1.7vh), 1.7rem); line-height: 1.5; padding: 14px 16px; border-radius: 14px; resize: none; }
+    html.cs-resp-only .cs-resp .cs-btn { flex: none; align-self: flex-start; min-height: 56px; font-size: 1.15rem; padding: 0 28px; }
+    html.cs-resp-only .cs-resp .cs-note { flex: none; font-size: 1rem; margin: clamp(10px, 2vh, 18px) 0 0; }
+}
+/* 세로로 긴 넓은 화면(태블릿 세로): 선택지를 한 줄에 하나씩 */
+@media (min-width: 700px) and (min-height: 520px) and (orientation: portrait) {
+    html.cs-resp-only .cs-resp-choices { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(64px, 12vh); }
+}
+/* 손으로 누르는 기기(태블릿)의 글 응답: 화면 글자판이 가리지 않게 입력 칸 · 보내기를 위쪽에 */
+@media (min-width: 700px) and (min-height: 520px) and (pointer: coarse) {
+    html.cs-resp-only .cs-resp:has(textarea) { justify-content: flex-start; }
+}
+}
+}
 .wrap { max-width: var(--w-step, 860px); margin: 0 auto; padding: 0 var(--sp-3) var(--sp-4); box-sizing: border-box; }
 .wrap .card { background: var(--c-card); border-radius: var(--r-card); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3); box-shadow: var(--shadow); }
 .wrap .card > h2:first-child { margin-top: 0; }
 .wrap h2 { font-size: var(--fs-h2); }
 .wrap h3 { font-size: var(--fs-base); margin: var(--sp-3) 0 var(--sp-2); }
 .tr-big { font-size: 1.25rem; line-height: 1.5; margin: var(--sp-2) 0; }
+
+/* 단계 탭 여섯 개: 폰에서는 3 + 3 (공통 네 칸이면 '로켓 평가 · 플랑크' · '플랑크 측정 · 평가' 가 잘려 구별이 안 됨, 2026-12-28) */
+@media (max-width: 639px) {
+    .wrap > nav.steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* 이름이 긴 단계('로켓 평가 · 플랑크')는 잘리지 않게 두 줄로 */
+    .wrap > nav.steps button span { white-space: normal; overflow: visible; word-break: keep-all; line-height: 1.2; text-align: left; }
+}
 
 /* 넓은 가로 화면은 두 칸 (노트북 1366 에서 한 화면) */
 .tr-split { display: grid; gap: var(--sp-3); }
@@ -44,14 +89,70 @@ html.cs-resp-only .wrap { display: none; }
 .tr-zone.drop { border-color: var(--c-secondary); }
 .tr-child .tr-big b { color: var(--c-primary); }
 
-/* 오늘 순서 — 한 줄 네 칸 */
+/* 오늘 순서 — 한 줄 네 칸 · 연수의 목적 세 질문 — 한 줄 세 칸 (2026-12-29) */
 .tr-steps-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--sp-2); counter-reset: n; }
-.tr-steps-row li { background: var(--c-primary-soft); border-radius: 10px; padding: var(--sp-2) var(--sp-3); display: flex; flex-direction: column; gap: 2px; }
+.tr-steps-row li { background: var(--c-primary-soft); border-radius: 10px; padding: var(--sp-2) var(--sp-3); display: flex; flex-direction: column; gap: 2px; word-break: keep-all; }
 .tr-steps-row li b { color: var(--c-primary); }
 .tr-steps-row li small { color: var(--c-muted); }
 .tr-plan h2 small { font-weight: 400; }
+.tr-plan h3 { margin: var(--sp-3) 0 var(--sp-2); }
+.tr-goal-row { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.tr-goal-row li { background: var(--c-fill); font-weight: 700; }
+.tr-goal-row li b { display: inline; margin-right: 4px; }
+.tr-goal-row li small { font-weight: 400; }
 
-/* 1·2교시 수업 코드 */
+/* 시작: 참여 방법 · 오늘 하는 실험 — 그림 글자 + 두 줄 (2026-12-28) */
+.tr-how { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.tr-how li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); column-gap: var(--sp-2); align-items: center; padding: var(--sp-2) var(--sp-3); border-radius: 12px; background: var(--c-fill); }
+.tr-how li > span { font-size: 1.6rem; text-align: center; }
+.tr-how li div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tr-how li b { font-size: 1.05rem; }
+.tr-how li small { color: var(--c-muted); word-break: keep-all; }
+.tr-plan .tr-steps-row + .note { margin: var(--sp-2) 0 0; }
+
+/* 돌아보기 칸: 폰에서는 접어 둠(details[data-phone-fold], js/lab-ui.js) — 제목 네 개가 한 화면에 보이고 누른 것만 펼쳐짐. 넓은 화면은 늘 펼침 */
+.tr-look > summary { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); cursor: pointer; list-style: none; }
+.tr-look > summary::-webkit-details-marker { display: none; }
+.tr-look > summary::after { content: '▾'; margin-left: auto; color: var(--c-muted); }
+.tr-look:not([open]) > summary::after { content: '▸'; }
+.tr-look > summary h2, .tr-look > summary h3 { margin: 0; }
+.wrap details.card.tr-look:not([open]) { padding-top: var(--sp-1); padding-bottom: var(--sp-1); }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+    /* 넓은 화면에서는 늘 펼쳐져 있어 제목 줄은 누르는 곳이 아님. 폰은 가로로 돌려 넓어져도 접혀 있으므로(js/lab-ui.js phoneFold) 그대로 누르게 둠 */
+    html:not(.device-phone) .tr-look > summary { pointer-events: none; min-height: 0; margin-bottom: var(--sp-2); }
+    html:not(.device-phone) .tr-look > summary::after { content: none; }
+    .tr-split > details.card { margin-bottom: 0; }
+}
+
+/* 4교시 돌아보기(2026-12-28 '인사이트는 4교시에 모음'): 칸 넷을 한 화면에 — 넓은 가로 화면은 세 칸(① | ② · ④ | ③), 좁은 화면은 한 줄로 */
+.tr-back { display: grid; gap: var(--sp-3); }
+.tr-back-col { display: grid; gap: var(--sp-3); align-content: start; }
+.tr-back .card { margin-bottom: 0; }
+.tr-back .tr-big { font-size: 1.1rem; margin: 0 0 var(--sp-2); }
+.tr-back .tr-fig { margin: 0 0 var(--sp-2); }
+.tr-back .tr-fig svg { max-width: 300px; }
+.tr-back .tr-pill { padding: 6px var(--sp-3); }
+.tr-back .tr-pill b { font-size: 1.05rem; }
+.tr-back .tr-table { margin: var(--sp-2) 0; }
+.tr-back h3 { margin: var(--sp-2) 0 2px; }
+.tr-back .note { margin: 2px 0 0; }
+@media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
+    .tr-back { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 899px) { .tr-back, .tr-back-col { gap: var(--sp-2); } }
+
+/* 1교시 카드의 시간 순서(분 · 하는 일) · 2교시 카드 안 '교사 역할로 확인하기' */
+.tr-order { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tr-order li { background: var(--c-fill); border-radius: 8px; padding: 6px var(--sp-2); font-size: var(--fs-sm); word-break: keep-all; }
+.tr-order li b { color: var(--c-primary); margin-right: 4px; }
+.tr-desk { margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px solid var(--c-line); }
+.tr-desk h3 { margin-top: 0; }
+.wrap .card > h2 small.note { font-weight: 400; white-space: nowrap; }
+.wrap .card > details.tr-look { margin-top: var(--sp-2); }
+.wrap .card > details.tr-look:first-child { margin-top: 0; }   /* 칸의 첫머리면 옆 칸 제목과 같은 높이에 (마무리 ✏️ 내 수업의 '해 본 것') */
+.tr-look > summary small.note { font-weight: 400; }
+
+/* 1 · 2교시 수업 코드 */
 .tr-join { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: end; }
 .tr-join label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: var(--fs-sm); }
 .tr-join input { min-height: var(--tap); font-size: 1.2rem; padding: 0 var(--sp-3); width: 9em; border: 1px solid var(--c-line); border-radius: 8px; }
@@ -61,16 +162,34 @@ html.cs-resp-only .wrap { display: none; }
 .tr-check { text-align: left; min-height: var(--tap); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-card); font-size: var(--fs-base); cursor: pointer; color: var(--c-text); }
 .tr-check[aria-pressed="true"] { background: var(--c-ok-bg); border-color: var(--c-success); color: var(--c-ok-text); }
 
-/* 3교시 기준표 */
+/* 3교시 성공 기준표 · 4교시 모호한 표현 표 */
 .tr-table { width: 100%; border-collapse: collapse; margin: var(--sp-2) 0; }
 .tr-table caption { text-align: left; font-weight: 600; color: var(--c-muted); font-size: var(--fs-sm); padding-bottom: 4px; }
 .tr-table th, .tr-table td { border-bottom: 1px solid var(--c-line); padding: 6px var(--sp-2); text-align: left; }
 .tr-table th { background: var(--c-fill); }
 
-/* 4교시 — 조각·칸 (끌어 놓기) */
+/* 가져갈 자료 🌱 🌳 — 조각·칸 (끌어 놓기) */
 .tr-task { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: var(--fs-sm); }
 .tr-task select, .tr-own, .tr-addrow input { min-height: var(--tap); font-size: var(--fs-base); border: 1px solid var(--c-line); border-radius: 8px; padding: 0 var(--sp-2); width: 100%; box-sizing: border-box; }
 .tr-own { margin-top: var(--sp-2); }
+/* 할 일: 고르는 칸 + 직접 입력 칸. 넓으면 한 줄, 좁으면(폰) 두 줄. 예시를 고르면 입력 칸이 숨고 고르는 칸이 줄 전체를 씀 */
+/* 수업 단추(🏫 1반 · 1조 1번 ▾)를 제목 줄 안으로 (2026-12-29, js/training.js 가 .lab-head 로 옮김): 넓은 화면은 제목 줄 오른쪽 끝(css/lab-base.css 의 마지막 자식 규칙),
+   그 밖(폰 · 세로 화면)은 '← 메인 페이지' 줄의 오른쪽 — 단추 한 줄(52px)만큼 활동 화면이 위로 올라옴 */
+.wrap > .lab-head > button.cs-chip { margin-top: 0; margin-bottom: 0; }
+@media not all and (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    .wrap > .lab-head:has(> button.cs-chip:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--sp-2); }
+    .wrap > .lab-head:has(> button.cs-chip:not([hidden])) > h1 { grid-column: 1 / -1; grid-row: 2; }
+    .wrap > .lab-head:has(> button.cs-chip:not([hidden])) > button.cs-chip { grid-column: 2; grid-row: 1; }
+}
+.tr-taskrow { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: flex-start; }
+.tr-taskrow select { flex: 1 1 250px; min-width: 0; }
+.tr-taskrow .tr-own { flex: 1.5 1 300px; min-width: 0; margin-top: 0; }
+/* 직접 입력 칸(2026-12-29 한 줄 칸 → 글이 길면 아래로 늘어나는 칸, js/training.js growOwn): 한 줄일 때는 예전과 같은 높이(44px), 손으로 크기를 바꾸는 손잡이는 없앰 */
+textarea#tr-task-own { min-height: var(--tap); padding: 10px var(--sp-2); resize: none; overflow: hidden; display: block; }
+textarea#tr-task-own[hidden] { display: none; }
+/* 놓는 방법 안내: 넓은 화면은 끌기, 폰(폭 700px 미만 — js/training.js narrow 와 같은 폭)은 누른 뒤 칸 선택 */
+.tr-how-narrow { display: none; }
+@media (max-width: 699px) { .tr-how-wide { display: none; } .tr-how-narrow { display: revert; } }
 .tr-tray { display: flex; flex-wrap: wrap; gap: var(--sp-2); min-height: 60px; padding: var(--sp-2); border: 2px dashed var(--c-line); border-radius: 12px; background: var(--c-fill); }
 .tr-tray.ready, .tr-tray.over { border-color: var(--c-primary); }
 .tr-addrow { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
@@ -105,10 +224,19 @@ html.tr-dragging, html.tr-dragging * { cursor: grabbing !important; user-select:
 .tr-done-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--c-line); }
 
 /* 팝업 */
-.tr-pop { border: 0; border-radius: 16px; padding: var(--sp-4) var(--sp-5); max-width: min(680px, 92vw); box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
+.tr-pop { border: 0; border-radius: 16px; padding: var(--sp-4) var(--sp-5); max-width: min(680px, 92vw); box-shadow: 0 20px 50px rgba(0, 0, 0, .3); word-break: keep-all; overflow-wrap: break-word; }   /* 창은 .wrap 밖이라 낱말 가운데에서 줄이 끊기지 않게 여기에도('나/옴') */
 .tr-pop::backdrop { background: rgba(15, 23, 42, .45); }
 .tr-pop h2 { margin-top: 0; font-size: 1.2rem; }
-.tr-pre { white-space: pre-wrap; background: var(--c-fill); border-radius: 10px; padding: var(--sp-3); font-family: var(--font); font-size: var(--fs-base); line-height: 1.55; max-height: 52vh; overflow: auto; }
+/* 부탁 글 · 설계서 글: 화면 높이가 허락하는 만큼 길게(2026-12-29 가상 수업: 52vh 에서는 노트북에서도 마지막 줄이 잘려 창 안을 따로 스크롤해야 했음).
+   창의 제목 · 버튼 줄 · 여백 약 230px 을 뺀 높이. 경고 줄이 함께 나오면 창 전체가 스크롤됨 */
+.tr-pre { white-space: pre-wrap; background: var(--c-fill); border-radius: 10px; padding: var(--sp-3); font-family: var(--font); font-size: var(--fs-base); line-height: 1.55; max-height: max(52vh, calc(100vh - 215px)); max-height: max(52dvh, calc(100dvh - 215px)); overflow: auto; margin: 0 0 var(--sp-2);
+    /* 글이 상자보다 길면(폰) 아래 · 위 끝에 옅은 그림자: 더 있다는 표시. 끝까지 내리면 사라짐 (배경을 글과 함께 움직이는 덮개 + 제자리에 있는 그림자로 겹침) */
+    background:
+        linear-gradient(var(--c-fill) 40%, transparent) 0 0 / 100% 24px no-repeat local,
+        linear-gradient(transparent, var(--c-fill) 60%) 0 100% / 100% 24px no-repeat local,
+        linear-gradient(rgba(15, 23, 42, .16), transparent) 0 0 / 100% 10px no-repeat scroll,
+        linear-gradient(transparent, rgba(15, 23, 42, .16)) 0 100% / 100% 10px no-repeat scroll,
+        var(--c-fill); }
 .tr-slim li { margin: 4px 0; }
 .tr-quote { background: var(--c-fill); padding: var(--sp-2) var(--sp-3); border-radius: 8px; }
 .tr-mine { padding-left: 1.2em; line-height: 1.9; }
@@ -137,8 +265,13 @@ html.lab-present .tr-split > .card { margin-bottom: var(--sp-3); }
     .tr-sort .tr-tip { display: inline-block; margin: 6px 6px 0 0; }
 }
 
-/* 2교시 막을까 관리할까 · 4교시 실습 A 링크 · 📄 설계서 칸 (2026-12-15 4교시로) */
-.tr-manage { margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: 8px; background: var(--c-ok-bg); color: var(--c-ok-text); font-size: var(--fs-sm); }
+/* 2교시 금지할까 관리할까(+ AI 활용을 보는 네 가지) · 가져갈 자료 A 링크 · 📄 설계서 칸 (2026-12-15 4교시로, 12-28 가져갈 자료로) */
+.tr-manage { padding: var(--sp-2) var(--sp-3); border-radius: 8px; background: var(--c-ok-bg); color: var(--c-ok-text); font-size: var(--fs-sm); }
+.tr-points { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tr-points li { background: var(--c-card); border-radius: 8px; padding: 6px var(--sp-2); display: flex; flex-direction: column; color: var(--c-text); }
+.tr-points li b { color: var(--c-ok-text); }
+/* 네 관점 아래 한 줄: 평가 계획서 기본 틀의 배점 · 붙여넣기 감점 (2026-12-28) */
+.tr-score { margin: var(--sp-2) 0 0; color: var(--c-text); }
 .tr-links { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
 .tr-links .tr-btn { justify-content: flex-start; }
 textarea.tr-own { min-height: 0; padding: 6px var(--sp-2); font-family: var(--font); resize: vertical; line-height: 1.4; }
@@ -148,10 +281,11 @@ textarea.tr-own { min-height: 0; padding: 6px var(--sp-2); font-family: var(--fo
 /* 🌳 카드 상자가 비면 안내 글은 가운데 한 줄 */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .tr-sort .tr-tray .tr-empty { grid-column: 1 / -1; text-align: center; } }
 
-/* 4교시 작은 탭: 폰에서 낱말 가운데에서 끊기지 않게 */
-#tr-p3tabs button { word-break: keep-all; }
+/* 마무리의 작은 탭(정리 + 가져갈 자료 넷): 폰에서 낱말 가운데에서 끊기지 않게. 폰은 다섯 칸이 좁아 아래 작은 글을 뺌 */
+#tr-take button { word-break: keep-all; }
+@media (max-width: 520px) { #tr-take button small { display: none; } }
 
-/* 1 · 2교시: 로켓 · 플랑크 수업 학생 화면을 연수 화면 위에 가득 (js/training.js goOpen). 위 띠의 ✕ 로 연수 화면에 돌아옴 */
+/* 교시마다: 로켓 · 플랑크 수업 학생 화면을 연수 화면 위에 가득 (js/training.js goOpen). 위 띠의 ✕ 로 연수 화면에 돌아옴 */
 .tr-go { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; background: var(--c-card); }
 .tr-go-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: 4px var(--sp-3); border-bottom: 2px solid var(--c-primary); background: var(--c-primary-soft); }
 .tr-go-bar b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -159,3 +293,6 @@ textarea.tr-own { min-height: 0; padding: 6px var(--sp-2); font-family: var(--fo
 .tr-go iframe { flex: 1; width: 100%; min-height: 0; border: 0; }
 .tr-go[hidden], .tr-go iframe[hidden], .tr-enter[hidden], .tr-join[hidden] { display: none; }
 html.tr-go-on { overflow: hidden; }
+/* 그 수업 화면이 떠 있는 동안에는 연수 화면의 '강사가 다음 단계를 엶' 알림을 숨김: 안쪽 수업 화면이 같은 알림을 띄워 둘이 겹쳐 보였음
+   (2026-12-28 — 2교시 첫 장은 연수 단계와 그 수업의 단계가 함께 열림) */
+html.tr-go-on > body > .cs-toast { display: none; }

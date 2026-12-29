@@ -64,7 +64,7 @@
             guide: '결론·가설 판정: 학생의 판정(지지·기각)이 표·그래프의 어느 값에 근거하는지 묻고, 근거 없이 판정했으면 데이터를 들라고 한다. 오차 원인이 일반론이면 데이터 근거를 요구한다. 판정이나 결론 문장을 대신 써 주지 않는다.', step: 'conclusion' }
     });
     var DEFAULT_SECTIONS = ['theory', 'method', 'analysis', 'conclusion'];
-    var THINK_SECTION = { key: 'problem', name: '우리 생각', step: 'purpose', inline: true, hint: '처음 본 현상에서, 무엇이 무엇에 따라 어떻게 될지 조의 짐작을 한두 줄로 ("○○하면 …, 왜냐하면 …").' };
+    var THINK_SECTION = { key: 'problem', name: '나의 생각', step: 'purpose', inline: true, hint: '처음 본 현상에서, 무엇이 무엇에 따라 어떻게 될지 나의 짐작을 한두 줄로 ("○○하면 …, 왜냐하면 …").' };
     var HD_SECTIONS = ['problem', 'hypothesis', 'design', { key: 'analysis', name: '자료 해석', hint: '그래프·맞춤 결과에서 무엇을 읽었는지, 숫자를 들어 쓰기. 가설과 맞는지 함께.' }, 'verdict'];
     var VERDICTS = ['지지', '기각', '판단 보류'];
     var BASE_RULES = [
@@ -536,8 +536,8 @@
         var exp = String(opts.exp || '');
         var expName = opts.title || (CC && CC.expInfo && CC.expInfo(exp) ? CC.expInfo(exp).name : '') || exp;   // 선생님이 만든 실험은 그 실험 제목
         // 진행 방법(📋 7단계 / 🔍 가설연역, LabUI.initSteps({ flows: true }))마다 항목이 다름. 화면에는 두 묶음을 다 만들어 두고 지금 방법 것만 보임
-        // 7단계 기본 항목: 1. 목적에 '우리 생각' 칸(보고서 항목 problem, 가설연역에서는 같은 칸이 '탐구 문제') — 모든 보고서 실험이 같게
-        //   (2026-12-09 용어 맞추기: 설명 장은 '1. 목적 우리 생각에 적게' 하는데 플랑크·전자기 유도·자유낙하·진자·이상기체·말루스에는 칸이 없었음)
+        // 7단계 기본 항목: 1. 목적에 '나의 생각' 칸(보고서 항목 problem, 가설연역에서는 같은 칸이 '탐구 문제') — 모든 보고서 실험이 같게
+        //   (2026-12-09 용어 맞추기: 설명 장은 '1. 목적 나의 생각에 적게' 하는데 플랑크·전자기 유도·자유낙하·진자·이상기체·말루스에는 칸이 없었음)
         var defSecs = DEFAULT_SECTIONS.slice();
         if (!opts.sections && document.querySelector('.step-panel[data-step="purpose"]')) defSecs.unshift(THINK_SECTION);
         var repSecs = (opts.vars ? withVars(opts.sections || defSecs, opts.vars, false) : (opts.sections || defSecs)).map(sectionInfo).filter(Boolean);
@@ -769,7 +769,7 @@
             var c = ctx(), el = $m('#rai-status'), html, cls = 'warn';
             if (c.why === 'solo') html = 'ℹ️ 수업으로 들어온 화면이 아니라 AI 에게 물을 수 없음 (선생님 QR·링크로 들어오면 됨). 글쓰기·이 기기 저장·인쇄는 그대로 됨.';
             else if (c.why === 'noshare' || c.why === 'nospace') html = 'ℹ️ 수업 정보를 불러오는 중임… (계속 이러면 선생님이 준 QR 로 다시 들어오기)';
-            else if (c.why === 'nojoin' && window.LabUI && window.LabUI.present) html = 'ℹ️ 전자칠판 옆 학생 화면임.';   // 조를 고를 일이 없는 화면
+            else if (c.why === 'nojoin' && window.LabUI && window.LabUI.present) html = 'ℹ️ 전자칠판 옆 학생 화면임 · <b>🤖 AI에게 묻기 · 📤 최종 제출</b>은 조·번호를 고른 학생 화면에서만 됨.';   // 조를 고를 일이 없는 화면 — 두 단추가 꺼져 있는 까닭을 화면에 적음(2026-12-28 연수 예행연습: 까닭이 마우스 설명에만 있어 전자칠판에서는 알 수 없었음)
             else if (c.why === 'nojoin') html = '👆 위 <b>🏫 수업 참여</b>에서 조·번호를 먼저 고르기. 그래야 AI 에게 묻고 보고서를 선생님께 낼 수 있음.';
             else {
                 var ul = usedLimit(), lim = run.limit, per = perLimit();
@@ -937,7 +937,7 @@
             setTimeout(function () { try { w.focus(); w.print(); } catch (e) { /* 무시 */ } }, 300);
         }
 
-        // --- 단계 안의 쓰기 칸: 가설연역(① 탐구 문제·② 가설·③ 탐구 설계·⑥ 가설 판정) + 7단계에서도 inline: true 인 항목(예: 양자점 '우리 생각'·'변인·예상').
+        // --- 단계 안의 쓰기 칸: 가설연역(① 탐구 문제·② 가설·③ 탐구 설계·⑥ 가설 판정) + 7단계에서도 inline: true 인 항목(예: 양자점 '나의 생각'·'변인·예상').
         //     글은 위 보고서 항목과 같은 것(어느 쪽에 써도 같이 바뀜). 칸은 항목 하나에 한 벌 — 두 방법이 같은 키를 쓰면 같은 칸을 이름만 바꿔 보임.
         //     자리: 페이지에 [data-rai-slot="키"] 가 있으면 그 안, 없으면 그 단계 패널의 '다음' 단추 앞. vars 가 있는 항목은 글 칸 대신 변인 카드.
         function inlineEls() { return Array.prototype.slice.call(document.querySelectorAll('.rai-inline[data-for="' + esc(exp) + '"]')); }
@@ -979,7 +979,7 @@
                     (key === 'verdict' ? '<div class="rai-row rai-verdict" role="radiogroup" aria-label="가설 판정">' + VERDICTS.map(function (v) {
                         return '<label class="rai-check"><input type="radio" name="rai-vd-' + esc(exp) + '" value="' + esc(v) + '"> ' + esc(v) + '</label>'; }).join('') + '</div>' : '') +
                     (vs ? varCardHtml({ vars: vs }, k) : '<textarea id="rai-in-' + k + '" rows="' + (key === 'problem' ? 2 : 4) + '" data-sec="' + k + '" aria-label="' + esc(s.name) + '"></textarea>') +
-                    '<p class="rai-note rai-isave">💾 아래 결론 단계의 <b>📝 보고서</b>에 같이 저장됨' + (key === 'verdict' ? '' : ' (AI 피드백도 거기서 묻기)') + '.</p>';
+                    '<p class="rai-note rai-isave">💾 결론 단계의 <b>📝 보고서</b>에 같이 저장됨.</p>';
                 if (vs) box.dataset.vars = '1';
                 if (slot) slot.appendChild(box);
                 else {
@@ -1111,6 +1111,9 @@
         }
         // 교사 연수의 '변인을 정해야 다음 단계가 열립니다' 장에서 연 화면: 막는 것을 체험하는 장이라 풀지 않음 (js/training.js goStep 이 붙이고 뗌)
         function holdVars() { return document.documentElement.classList.contains('rai-hold-vars'); }
+        // 교사 연수의 '7. 결론을 여는 장'처럼 카드 뒤 단계로 바로 여는 장에서 연 화면: 강사가 그 단계로 이끈 것이므로 막지 않음 (js/training.js goHold 가 붙임, 2026-12-28).
+        //     예전에는 '처음 쓰는 기기'(lateFresh)로만 풀려서, 화면을 연 지 2초쯤(선생님께 저장된 보고서를 읽기 전)까지는 결론 대신 변인 카드로 되돌아갔음
+        function passVars() { return document.documentElement.classList.contains('rai-pass-vars'); }
         // 수업에서 결론 단계까지 열린 뒤 처음 쓰는 기기(선생님께 저장된 이 기기 보고서도 없음): 변인 카드로 막지 않고 카드 위에 안내만
         //     (측정은 이미 끝났고, 앞 기기의 카드는 선생님 표에 같은 번호로 묶여 있음)
         function lateFresh() {
@@ -1127,6 +1130,7 @@
             if (ledFor === c) return true;
             var was = ''; try { was = localStorage.getItem(LED_KEY) || ''; } catch (e) { was = ''; }
             if (was === c) { ledFor = c; return true; }
+            if (passVars()) { ledFor = c; try { localStorage.setItem(LED_KEY, c); } catch (e) { /* 저장 불가: 이 화면에서만 */ } return true; }
             var box = gateBox(), panel = box && box.closest('.step-panel'), sp = stepsApi(); if (!panel || !sp) return false;
             var ord = stepOrder(), at = ord.indexOf(sp.stepOf ? sp.stepOf(panel.dataset.step) : panel.dataset.step); if (at < 0) return false;
             var locked = function (k) { var b = document.querySelector('nav.steps button[data-step="' + k + '"]'); return !!b && b.classList.contains('cs-locked'); };

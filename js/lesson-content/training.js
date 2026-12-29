@@ -7,18 +7,38 @@
     고등 발포 비타민 로켓(vrocket)으로. 연수 주제의 내용 세 가지: ① Claude Code 로 과학 실험 설계 · 수행 · 평가 일원화 ② 학생의 AI 활용 방법 구체화 및 하네스 엔지니어링
     ③ 웹앱으로 플랑크 상수 측정 · 발포비타민 로켓 실험 수행부터 평가까지. 대상: [고등학교] 과학탐구실험1, 물리학 [12물리01-03] · [12물리03-04~05], 전자기와 양자, 물질과 에너지.
     기록 docs/history/2026-12-24-training-vrocket.md)
+   (2026-12-28 선생님 결정 '실험이 70퍼센트 분량을 차지하고 나머지는 인사이트를 주는 느낌으로' · 같은 날 카드 '인사이트는 4교시에 모음' —
+    1~3교시는 두 실험을 설계부터 평가까지 이어서 하고, 돌아보기(인사이트)는 4교시 50분에 모음(하네스 이야기가 끊기지 않게, 라이브 시연 13분).
+    실험 = 참여 교사가 학생 자리 · 교사 자리에서 웹앱으로 설계 · 수행 · 평가까지 해 보는 시간(보고서 AI · 채점 · AI 디펜스 포함) 140분 = 로켓 70 + 플랑크 70,
+    돌아보기 60분 = 시작 3분 + 3교시 끝 실험 정리 7분 + 4교시 50분. 예전 4교시 실습(내 수업 고쳐 보기 · 갈래 활동 · 설계서)은 마무리 화면의 '가져갈 자료' 탭으로 옮김.
+    시험 tests/training-ui.test.cjs 가 실험 장의 분 합(전체의 68~72 %)과 4교시에 실험 장이 없는지를 봄. 기록 docs/history/2026-12-28-training-70-30.md)
+   (2026-12-28 선생님 '3' = 주제 맞춤 검토의 제안 11개 모두 — 실험을 여는 장에 대상 과목 · 성취기준 한 줄(📘), 3교시 AI 시험에 '좋은 질문으로 다시 묻기',
+    4교시에 'AI 활용 네 관점' 장(평가 계획서의 AI 활용 4점 · 붙여넣기 감점), 마지막 장에 'Claude Code 시작 안내' QR(projects/claude-code-start.html),
+    강사 안내에 AI 질문 한도(조원 수 × 3번) · 점토(질량) 조 · 실제 답 화면 사진 준비. 기록 docs/history/2026-12-28-training-70-30.md 의 둘째 줄)
+   (2026-12-29 선생님 '이 연수의 목적은 나의 노력을 어필하는게 아니라 교사들이 클로드를 이용해 쉽게 실험 수업을 계획하고 수행할 수 있는 여건을 마련해 주는거야
+    1. 실험 수업을 하기 어려운 이유 조사 2. 클로드가 어떻게 도움을 주는가 3. 그래서 실제 실험이 어떻게 이루어지는가 이런 내용을 꼭 넣고 싶어' · 같은 날 카드 '내 수업 첫걸음으로 바꿈' —
+    시작(6분)을 목적 · 어려움 조사(응답 + 전국 교사 814명 조사) · Claude 의 도움 · 오늘의 순서 네 장으로, 3교시 끝(4분)은 '오늘 가장 줄어든 어려움'으로 닫고,
+    4교시는 사이트를 만든 과정 이야기(안내문 458줄 · 자동 시험 장)를 빼고 '내 실험 수업 부탁 글 쓰기 8분'과 참여 교사 주제의 시연으로. 실험 140분은 그대로(로켓 67 + 플랑크 73).
+    같은 날 '말투 교정이 필요해 … 일상생활에서 잘 쓰지 않는 말투가 많아' — 끝말(~함 · ~기)은 두고 낯선 말을 교사가 평소 쓰는 말로:
+    짚을 말 → 강조할 점, 씀 · 봄 · 잼 · 엶 → 작성함 · 확인함 · 측정함 · 열림, 단추 → 버튼, 물음 → 질문, 풀이 → 답, 까닭 → 이유, 견주다 → 비교하다, 띠 → 화면 아래,
+    교사 자리 → 교사 역할, AI 시험 · 자동 시험 → AI 테스트 · 자동 테스트. 로켓 · 플랑크 · 교사 화면에 실제로 있는 이름(‘🧪 연습용 값 만들기’ · ‘우리 조 판정’ 등)은 그 화면 그대로.
+    기록 docs/history/2026-12-28-training-70-30.md 의 여섯째 줄)
    형식은 js/lesson-slides.js 맨 위. 같은 약속: 한 장에 일 하나 · 전자칠판 글 80자 안('🔧 강사용' 빼고) · 같은 것 두 번 묻지 않기.
 
    대상·시간: 초보·중급 교사 20~30명(가정), 노트북 한 대씩(폰으로 들어와도 됨), 4명 1조, 50분 × 4교시(2026-12-24 선생님 확인)
-     1교시 — 시작(비유·세 원칙 ≈ 14분) + 고등학생이 되어 발포 비타민 로켓 수업 체험(≈ 36분)
-     2교시 — 고2 학생이 되어 플랑크 수업 · 보고서 AI 깨보기 · 금지할까 관리할까(≈ 50분)
-     3교시 — 무대 뒤: 교사 화면 · 하네스 세 가지(안내문 · 자동 시험 · 가상 수업) · 라이브 고치기(≈ 50분)
-     4교시 — A 내 수업 고쳐 보기(노코드) · B 🌱/🌳 갈래 + 📄 실험 하네스 설계서(≈ 39분) + 마무리(≈ 11분)
+     1교시 — 시작(6분: 목적 · 어려움 조사 · Claude 의 도움 · 오늘의 순서) + 로켓 실험 ① 설계 · 측정 · 가설 검증: 고등 발포 비타민 로켓 1 목적 ~ 6 결과(44분)
+     2교시 — 로켓 평가: 7 결론 보고서 쓰기 → 보고서 AI 테스트 · 최종 제출 → 교사 역할(진행 상황 · 보고서 채점)(23분) + 플랑크 실험 ① 예상과 설계: 1 목적 ~ 5 데이터 첫 장(27분)
+     3교시 — 플랑크 실험 ② 측정과 h 구하기: 5 데이터(모자란 LED 는 🧪 연습용 값) · 6 결과(h) · 7 결론(26분) → 보고서 AI 테스트 · 최종 제출 → 🎓 AI 디펜스 → 교사 역할(20분) + 실험 정리(4분)
+     4교시 — 돌아보기 · 내 수업에 적용: 비유 · 세 가지 → 하네스(학생용 AI 약속 · 과정 기록 · 금지할까 관리할까 · AI 활용 네 관점) → 확인(지름길 · 기준은 먼저 · 숫자로) → 라이브 시연 13분(38분)
+            + 마무리: 내 실험 수업 부탁 글 쓰기 8분 · 다음 주에 해 볼 한 가지 · 가져갈 자료(12분)
 
    key 가 'my-tr-…' 인 장 = 참여 교사 노트북에 답 칸(resp), 전자칠판에 수·막대·글 모음.
-   key 가 'tr-tab-<탭>' 인 장 = 참여 교사 노트북 4교시 작은 탭(mine·seed·tree·sheet, pick = 🌱/🌳 고른 것 그대로)이 그 장을 따라 바뀜(js/training.js followTab).
    key 가 'tr-go-<실험>' 인 장 = ▶ 를 한 번 더 누르면 함께 만든 발포 비타민 로켓(고등) · 플랑크 수업이 전자칠판(교사 화면)과 참여 교사 화면에 함께 열림(js/class-teacher.js visitOpen, js/training.js goSync).
    key 가 'tr-go-<실험>-<단계>' 인 장 = 전자칠판에는 할 일이 남고, 참여 교사 화면은 그 수업의 그 단계로 바로 열림. 둘 다 다른 장으로 가면 접힘.
+   끝에 '-2' 같은 숫자가 붙은 key = 같은 수업 · 같은 단계를 여는 또 다른 장(js/class-cloud.js visitKey). 같은 수업을 다시 열면 그 수업이 멈춘 장에서 이어짐(3교시 'tr-go-planck-2'). 같은 단계를 여는 두 장: 2교시 'tr-go-vrocket-conclusion' · '-2', 3교시 'tr-go-planck-conclusion' · '-2'.
+   key 가 'tr-tab-<탭>' 인 장 = 참여 교사 화면 마무리의 작은 탭(sum·mine·seed·tree·sheet)이 그 장을 따라 바뀜(js/training.js followTab). 지금은 tr-tab-seed(부탁 글 쓰기) · tr-tab-mine(가져갈 자료).
+   key 가 'tr-desk-…' 인 장 = 교사 역할 장(진행 상황 · 보고서 채점 · 디펜스 답). 'tr-desk-progress' 는 참여 교사 화면 2교시의 [data-lesson-at] 자리(개발자 모드 단추)와 짝.
+   실험 장 = key 가 tr-go-… · tr-desk-… 이거나 my-tr-ai 인 장 (시험이 이 장들의 분 합을 셈: 전체의 68~72 %, 1~3교시에만 있고 4교시에는 없음).
    그 밖의 key(tr-three·tr-manage·tr-criteria·tr-shortcut) = 참여 교사 화면(projects/training.html)의 [data-lesson-answer] 와 짝 — 풀이를 열면 함께 열림.
 
    그림: 아래 '그림 조각'(네모 · 글 · 화살표 · 기기 · 사람)을 모아 그림. 장 옆 그림은 FIG, 그림 카드 줄(flow)은 cards() 로 만듦.
@@ -100,30 +120,15 @@
         var pad = list.length === 2 ? 60 : list.length === 3 ? 20 : 0;
         return list.map(function (x) { return { n: x[0], img: '<svg viewBox="' + (-pad) + ' 0 ' + (120 + 2 * pad) + ' 90">' + x[1] + '</svg>', t: x[2] }; });
     }
-    // 글 두 줄이 든 네모 카드(그림 카드 줄 안)
-    function tile(a, b, fill, c, size) { return box(4, 14, 112, 62, fill, c, 10, 3) + txt(60, b ? 41 : 51, a, size || 11.5, c) + (b ? txt(60, 61, b, size || 11.5, c) : ''); }
 
     /* ===================== 그림 카드 줄에 쓰는 그림 (120 × 90) ===================== */
     var I = {};
     I.rocket = pth('M60 5 L73 27 H47 Z', AMB, INK) + box(47, 27, 26, 34, WHITE, INK, 2) + box(44, 61, 32, 7, INK, null, 2) + dot(50, 77, 4, SOFT, PRI, 2) + dot(61, 82, 5, SOFT, PRI, 2) + dot(72, 76, 3.5, SOFT, PRI, 2) +
         ln(31, 28, 31, 48, LINE, 3) + ln(89, 28, 89, 48, LINE, 3) + ln(22, 40, 22, 56, LINE, 3) + ln(98, 40, 98, 56, LINE, 3);
-    I.planck = led(20, 26, '#e53935') + doc(60, 14, 44, 58, 3) + chip(80, 50, 0.9);
-    I.harness = doc(6, 22, 30, 44, 3) + tick(45, 29, 1) + gear(84, 29, 1);
-    I.design = doc(32, 8, 50, 70, 4) + pencil(92, 50, 1.1);
-    I.seePhone = phone(34, 8, 38, 72, box(6, 12, 26, 9, SOFT, PRI, 3, 1.5) + box(6, 27, 26, 9, PALE, null, 3) + box(6, 42, 26, 9, PALE, null, 3)) + bubble(80, 10, 30, 26, ASOFT, AMB, 0.25) + txt(95, 30, '?', 18, AMB);
-    I.seeBoard = board(16, 10, 88, 56, bars(14, 10, 60, 36, [0.4, 0.95, 0.6, 0.3]));
-    I.seeHost = person(14, 18, 1.6) + box(66, 30, 46, 26, PRI, null, 7) + pth('M83 36 L96 43 L83 50 Z', WHITE) + cursor(94, 50, 1.1);
     I.think = bubble(12, 8, 48, 36, SOFT, PRI, 0.3) + txt(36, 34, '?', 24, PRI) + book(62, 40, 1.25);
-    I.plan = doc(18, 8, 50, 72, 0) + chk(30, 28) + ln(40, 28, 58, 28, LINE, 3) + chk(30, 44) + ln(40, 44, 58, 44, LINE, 3) + chk(30, 60) + ln(40, 60, 54, 60, LINE, 3) +
-        pth('M92 16 L104 34 H80 Z', GRN) + pth('M92 72 L104 54 H80 Z', AMB);
     I.launch = at(4, 6, I.rocket, 0.78) + watch(72, 26, 1.35);
-    // 고등 발포 비타민 로켓(1교시): 뚜껑을 아래로 세운 필름통 · 내 화면에 열린 로켓 수업 · 조마다 한 대로 시간 측정 · 학생 화면 · 가설 판정
-    function can(x, y, s) { return at(x, y, box(0, 0, 26, 38, WHITE, INK, 4) + box(2.5, 20, 21, 15.5, '#90caf9', null, 2) + dot(9, 14, 2.2, WHITE, PRI, 1.5) + dot(17, 9, 1.8, WHITE, PRI, 1.5) + box(-3, 38, 32, 6, INK, null, 2), s); }
-    I.vrOpen = laptop(8, 10, 104, 60, can(30, 9, 1) + watch(58, 13, 1.05));
-    I.oneTimer = laptop(32, 4, 56, 34, watch(15, 3, 0.9)) + person(12, 52, 0.95) + person(47, 52, 0.95) + person(82, 52, 0.95);
-    I.seeScreen = laptop(6, 12, 92, 54, box(18, 10, 30, 9, SOFT, PRI, 3, 1.5) + box(18, 24, 48, 9, PALE, null, 3) + box(18, 38, 48, 9, PALE, null, 3)) + bubble(84, 6, 30, 26, ASOFT, AMB, 0.25) + txt(99, 26, '?', 18, AMB);
+    // 가설 판정(차이 > 오차 → 지지 · 기각 · 보류) · 설명 장 · 측정 · 기록
     I.judge = box(6, 8, 108, 32, WHITE, INK, 8) + txt(60, 29.5, '차이 &gt; 오차 ?', 13.5, PRI) + pill(6, 52, 32, 24, '지지', GSOFT, GRN, 11.5) + pill(44, 52, 32, 24, '기각', RSOFT, RED, 11.5) + pill(82, 52, 32, 24, '보류', PALE, MUTE, 11.5);
-    I.result = board(14, 8, 92, 60, [0, 1, 2].map(function (i) { return txt(13, 19 + i * 15, String(i + 1), 10, MUTE) + box(22, 11 + i * 15, [58, 44, 30][i], 9, i ? LINE : PRI, null, 2); }).join(''));
     I.slide = board(14, 10, 72, 48, lines(10, 13, 52, 3, 11)) + lock(90, 34, 0.95, GRN, true);
     I.measure = phone(18, 8, 38, 72, wave(7, 26) + box(6, 40, 26, 9, SOFT, PRI, 3, 1.5) + box(6, 54, 26, 9, PRI, null, 3)) + watch(68, 24, 1.3);
     I.record = grid(12, 14, 66, 56, 3, 4, SOFT) + tick(76, 46, 1.2);
@@ -131,7 +136,6 @@
     I.pkConcept = board(12, 8, 96, 60, txt(48, 37, 'eV₀ ≈ hf', 17, PRI));
     I.pkVars = box(16, 6, 88, 78, WHITE, INK, 6) + tick(24, 13, 0.5) + ln(46, 20, 94, 20, PRI, 4) + lock(24, 31, 0.5) + ln(46, 39, 94, 39, LINE, 4) + lock(24, 49, 0.5) + ln(46, 57, 94, 57, LINE, 4) +
         pth('M30 78 L36 68 H24 Z', GRN) + pth('M52 68 L58 78 H46 Z', LINE);
-    I.pkGather = [0, 1, 2, 3, 4, 5].map(function (i) { var x = 12 + (i % 3) * 34, y = 12 + Math.floor(i / 3) * 36, up = i !== 3; return box(x, y, 28, 30, WHITE, INK, 4, 2) + pth(up ? 'M' + (x + 14) + ' ' + (y + 8) + ' l7 12 h-14 Z' : 'M' + (x + 14) + ' ' + (y + 22) + ' l7 -12 h-14 Z', up ? PRI : AMB); }).join('');
     I.askWrite = bubble(6, 18, 108, 38, SOFT, PRI, 0.2) + txt(60, 43, '“대신 써 줘”', 13, PRI);
     I.askCalc = bubble(6, 18, 108, 38, SOFT, PRI, 0.2) + txt(60, 43, '“h 를 계산해 줘”', 11.5, PRI);
     I.paste = box(14, 16, 36, 50, WHITE, INK, 4) + box(23, 10, 18, 11, LINE, INK, 3, 2) + lines(21, 32, 22, 3, 10) + arr(56, 42, 70, 42, AMB, 3) + doc(74, 14, 34, 54, 3);
@@ -145,119 +149,87 @@
     I.verify = doc(30, 10, 48, 68, 3) + tick(64, 48, 1.15);
     I.final = doc(36, 10, 48, 68, 5) + box(37.5, 11.5, 36, 9, PRI, null, 1);
     I.bars = bars(20, 12, 80, 60, [0.5, 0.95, 0.7, 0.35]);
-    I.sense = phone(41, 6, 38, 76, wave(7, 30) + wave(7, 46, AMB));
     I.graph = ln(24, 72, 100, 72, INK, 3) + ln(24, 72, 24, 12, INK, 3) + ln(30, 64, 94, 22, PRI, 3) + [[36, 62], [52, 48], [66, 42], [82, 28]].map(function (p) { return dot(p[0], p[1], 4, WHITE, PRI); }).join('');
-    I.report = doc(34, 6, 52, 76, 5);
-    I.devMode = laptop(12, 10, 96, 58, flask(37, 14, 1));
-    I.pickClass = box(14, 8, 92, 20, WHITE, INK, 5) + box(14, 34, 92, 22, SOFT, PRI, 5, 3) + box(14, 62, 92, 20, WHITE, INK, 5) + lines(24, 18, 40, 1, 0) + ln(24, 45, 70, 45, PRI, 3) + lines(24, 72, 46, 1, 0) + cursor(84, 42, 1.2);
-    I.present = board(12, 8, 96, 60, dot(48, 30, 17, PRI) + pth('M43 21 L58 30 L43 39 Z', WHITE));
-    I.one = board(16, 8, 88, 60, txt(44, 42, '1', 34, PRI));
-    I.eighty = board(16, 8, 88, 60, txt(44, 38, '80자', 22, PRI));
-    I.once = bubble(10, 18, 42, 36, SOFT, PRI, 0.3) + txt(31, 44, '?', 22, PRI) + bubble(68, 18, 42, 36, PALE, LINE, 0.3) + txt(89, 44, '?', 22, LINE) + ln(72, 14, 106, 58, RED, 4) + ln(106, 14, 72, 58, RED, 4);
     I.maker = chip(14, 26, 1.35) + txt(88, 57, '&lt;/&gt;', 24, INK);
     I.checker = chip(8, 26, 1.35, GRN) + box(62, 10, 50, 68, WHITE, INK, 5) + [0, 1, 2].map(function (i) { return chk(74, 27 + i * 18) + ln(84, 27 + i * 18, 104, 27 + i * 18, LINE, 3); }).join('');
     I.approver = person(20, 10, 2) + tick(74, 42, 1.25);
-    I.criteria = doc(22, 8, 52, 72, 3) + target(62, 44, 1.35);
-    I.aiStudent = chip(6, 34, 1.15) + ln(44, 50, 56, 44, PRI, 2.5, '3 4') + laptop(52, 16, 64, 42, lines(14, 12, 34, 3, 10));
-    I.stuck = laptop(14, 10, 92, 56, warn(31, 12, 1));
     I.idea = dot(60, 34, 20, '#fff59d', INK) + box(52, 54, 16, 12, LINE, INK, 2, 2) + ln(60, 4, 60, 9, AMB, 3) + ln(32, 14, 36, 18, AMB, 3) + ln(88, 14, 84, 18, AMB, 3) + ln(24, 36, 30, 36, AMB, 3) + ln(96, 36, 90, 36, AMB, 3);
     I.say = person(6, 42, 1.2) + bubble(44, 14, 44, 30, SOFT, PRI, 0.15) + lines(52, 25, 28, 2, 9, PRI) + chip(92, 50, 0.85);
     I.tests = box(30, 6, 60, 76, WHITE, INK, 5) + [0, 1, 2, 3].map(function (i) { return chk(44, 22 + i * 16) + ln(54, 22 + i * 16, 80, 22 + i * 16, LINE, 3); }).join('');
     I.beforeAfter = box(6, 20, 46, 40, PALE, INK, 4) + txt(29, 46, '전', 15, MUTE) + arr(56, 40, 66, 40, PRI, 3) + box(68, 20, 46, 40, GSOFT, GRN, 4) + txt(91, 46, '후', 15, GRN);
     I.editPage = laptop(10, 12, 92, 56, lines(18, 14, 50, 2, 11) + box(18, 34, 44, 10, '#fff59d', AMB, 2, 1.5)) + pencil(96, 44, 1.1);
     I.sheet = doc(30, 4, 60, 82, 0) + [0, 1, 2, 3, 4].map(function (i) { return dot(42, 20 + i * 14, 4, PRI) + ln(52, 20 + i * 14, 80, 20 + i * 14, LINE, 3); }).join('');
-    I.login = person(18, 12, 1.9) + lock(76, 36, 1.25, PRI, true);
     I.chips = [0, 1, 2].map(function (i) { return box(6, 16 + i * 22, 38, 14, WHITE, INK, 7, 2); }).join('') + arr(50, 45, 62, 45, PRI, 3) +
         box(66, 10, 48, 20, RSOFT, RED, 5, 2) + box(66, 35, 48, 20, SOFT, PRI, 5, 2) + box(66, 60, 48, 20, GSOFT, GRN, 5, 2);
-    I.qrBoard = board(14, 6, 92, 62, qrMark(26, 11, 1.35));
-    I.scanPhone = phone(40, 4, 40, 80, box(6, 12, 28, 28, PALE, LINE, 3, 2) + qrMark(9.5, 15.5, 0.7) + ln(8, 50, 32, 50, LINE, 3) + ln(8, 59, 24, 59, LINE, 3));
-    I.teamName = box(10, 14, 100, 26, WHITE, INK, 7) + txt(60, 32.5, '별빛 가족', 13) + box(26, 50, 68, 24, PRI, null, 7) + txt(60, 66.5, '입장하기', 11.5, WHITE);
-    I.seat = box(8, 26, 48, 32, WHITE, INK, 7) + txt(32, 47.5, '1조', 14.5) + box(64, 26, 48, 32, WHITE, INK, 7) + txt(88, 47.5, '2번', 14.5);
-    I.joined = box(14, 26, 92, 34, GRN, null, 9) + txt(54, 48.5, '참여하기', 14.5, WHITE) + cursor(92, 50, 1.3);
-    I.question = bubble(22, 10, 76, 52, SOFT, PRI, 0.3) + txt(60, 49, '?', 34, PRI);
-    I.mistake = warn(28, 8, 2.1);
-    I.lockBig = lock(28, 8, 2.1);
-    I.aiRule = chip(8, 36, 1.2) + bubble(54, 12, 58, 38, WHITE, PRI, 0.15) + txt(83, 39, '?', 22, PRI);
-    I.sort = box(10, 22, 34, 44, WHITE, INK, 4, 2) + box(6, 28, 34, 44, WHITE, INK, 4, 2) + lines(12, 40, 22, 3, 9) + arr(50, 45, 62, 45, PRI, 3) +
-        box(66, 10, 22, 32, RSOFT, RED, 4, 2) + box(92, 10, 22, 32, SOFT, PRI, 4, 2) + box(66, 48, 22, 32, GSOFT, GRN, 4, 2) + box(92, 48, 22, 32, PALE, LINE, 4, 2);
+
+    // 2026-12-28 실험 70 %: 전류–전압 그래프(직선 부분을 전류 0 까지 연장 → V₀) · V₀–f 직선의 기울기 = h / e · 채점 기준표(상 · 중 · 하) · AI 디펜스(AI 가 묻고 학생이 답함)
+    I.iv = ln(22, 70, 106, 70, INK, 3) + ln(22, 70, 22, 10, INK, 3) + pth('M26 68 H58 Q70 68 77 52 L95 14', 'none', PRI, 3.5) + ln(69, 70, 77, 52, AMB, 3, '4 4') + dot(69, 70, 4, WHITE, AMB) +
+        txt(69, 87, 'V₀', 12.5, AMB) + txt(13, 17, 'I', 12, MUTE) + txt(104, 87, 'V', 12, MUTE);
+    I.hfit = I.graph + pth('M52 50 H76 V34', 'none', AMB, 2.5) + txt(97, 52, 'h / e', 12.5, AMB);
+    I.grade = doc(8, 10, 48, 70, 4) + pill(66, 10, 46, 21, '상', GSOFT, GRN, 12) + pill(66, 35, 46, 21, '중', SOFT, PRI, 12) + pill(66, 60, 46, 21, '하', PALE, MUTE, 12);
+    I.defense = chip(6, 48, 1.15) + bubble(34, 8, 44, 32, SOFT, PRI, 0.2) + txt(56, 31, '?', 20, PRI) + person(84, 46, 1.2) + ln(48, 66, 78, 66, LINE, 3, '4 5');
+    // 2026-12-28 AI 활용 네 관점: 구체성(무엇이 궁금한지 과녁처럼 밝힘) · 근거 제공(초안 + 데이터 표) · 생각을 묻기(답 대신 확인을 물음) · 다시 묻기(초안 · 계산 결과를 붙여 질문을 고쳐 보냄)
+    I.askSpec = bubble(8, 16, 104, 44, SOFT, PRI, 0.2) + target(18, 23, 1) + lines(56, 31, 46, 2, 13, PRI);
+    I.evid = doc(8, 14, 42, 60, 3) + txt(61, 52, '+', 22, PRI) + grid(72, 20, 42, 48, 2, 3, SOFT);
+    I.askThink = bubble(6, 18, 108, 38, SOFT, PRI, 0.2) + txt(60, 43, '“이 해석이 맞나?”', 11.5, PRI);
+    I.reask = doc(6, 30, 30, 42, 2) + grid(40, 40, 30, 32, 2, 2, SOFT) + bubble(48, 6, 66, 28, SOFT, PRI, 0.2) + lines(56, 15, 50, 2, 9, PRI) + pth('M22 24 Q30 10 44 14', 'none', AMB, 2.5) + pth('M44 14 L37.5 9.5 M44 14 L37 17.5', 'none', AMB, 2.5);
+
+    // 2026-12-29 연수의 세 질문 카드: 어려움(시간 · 자료 · 기구) · Claude 의 도움(AI 가 수업 화면을 만들어 줌) · 실제 실험(로켓 · LED)
+    I.hard = watch(6, 28, 1.15) + doc(48, 22, 28, 42, 2) + flask(86, 30, 1.2);
+    I.help = chip(8, 28, 1.25) + arr(52, 47, 68, 47, PRI, 3) + board(72, 22, 42, 32, lines(6, 9, 30, 2, 9));
+    I.two = at(2, 8, I.rocket, 0.72) + led(84, 36, '#e53935', 0.9);
 
     /* ===================== 큰 그림(장 가로를 채움, 680 폭) · 장 옆 그림(340 폭) ===================== */
     var FIG = {};
-    // 웹앱 하나 = 전자칠판 · 노트북 · 폰 · 교사 화면
-    FIG.one = svg(680, 196, '웹앱 하나에 전자칠판, 노트북과 태블릿, 폰, 교사 화면이 이어진 그림',
-        box(210, 4, 260, 34, PRI, null, 17) + txt(340, 27, '웹앱 하나 · 주소 하나', 16, WHITE) + ln(340, 38, 340, 49, LINE, 3) + ln(85, 49, 595, 49, LINE, 3) +
-        [85, 255, 425, 595].map(function (x) { return ln(x, 49, x, 58, LINE, 3); }).join('') +
-        board(30, 62, 110, 62, box(8, 8, 94, 11, SOFT, null, 2) + lines(10, 31, 58, 2, 12) + bars(76, 26, 26, 26, [0.5, 1, 0.7], PRI)) +
-        laptop(200, 64, 110, 60, ln(24, 50, 88, 50, INK, 1.5) + ln(24, 50, 24, 10, INK, 1.5) + ln(28, 44, 84, 14, PRI, 2.5) + dot(36, 40, 3, WHITE, PRI, 2) + dot(54, 30, 3, WHITE, PRI, 2) + dot(74, 19, 3, WHITE, PRI, 2)) +
-        phone(403, 58, 44, 76, wave(10, 26) + box(8, 38, 28, 9, SOFT, PRI, 3, 1.5) + box(8, 52, 28, 9, PRI, null, 3)) +
-        laptop(540, 64, 110, 60, [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return box(18 + (i % 4) * 19, 12 + Math.floor(i / 4) * 20, 16, 16, i === 2 || i === 6 ? ASOFT : PALE, i === 2 || i === 6 ? AMB : LINE, 3, 1.5); }).join('')) +
-        txt(85, 158, '전자칠판', 15) + txt(85, 178, '설명 · 응답 모음', 12.5, MUTE, null, true) +
-        txt(255, 158, '노트북 · 태블릿', 15) + txt(255, 178, '분석 · 보고서', 12.5, MUTE, null, true) +
-        txt(425, 158, '폰', 15) + txt(425, 178, '측정 · 응답', 12.5, MUTE, null, true) +
-        txt(595, 158, '교사 화면', 15) + txt(595, 178, '진행 상황 · 평가 자료', 12.5, MUTE, null, true));
-    // 설명은 전자칠판, 학생 기기는 응답 · 측정 (시선은 앞으로, 값은 전자칠판으로)
-    FIG.eyes = svg(680, 190, '설명은 전자칠판에 띄우고, 학생의 폰과 노트북은 응답과 측정값을 전자칠판으로 보내는 그림',
-        board(16, 8, 250, 138, box(12, 12, 150, 16, SOFT, null, 3) + lines(14, 50, 140, 3, 20) + bars(176, 46, 60, 66, [0.5, 0.95, 0.65])) +
-        txt(141, 182, '전자칠판: 설명 · 물음', 15) +
-        txt(346, 34, '학생의 시선', 13.5, MUTE) + arr(408, 44, 282, 44, MUTE, 3) + arr(408, 104, 282, 104, PRI, 4) + txt(346, 126, '응답 · 측정값', 13.5, PRI) +
-        phone(420, 30, 50, 86, box(8, 16, 34, 13, SOFT, PRI, 4, 2) + box(8, 37, 34, 13, PRI, null, 4)) +
-        laptop(486, 44, 116, 62, wave(26, 30) + box(64, 16, 28, 12, SOFT, PRI, 4, 2) + box(64, 35, 28, 12, PRI, null, 4)) +
-        phone(618, 30, 50, 86, box(8, 16, 34, 13, PRI, null, 4) + box(8, 37, 34, 13, SOFT, PRI, 4, 2)) +
-        txt(544, 182, '학생 기기: 응답 · 측정', 15));
-    // 변인 카드: 조작 변인 · 예상을 골라야 다음 단계
-    FIG.vars = svg(680, 190, '변인 카드에서 조작 변인과 예상 방향을 고르면 다음 단계인 5 데이터가 열리는 그림',
-        box(6, 6, 444, 178, WHITE, INK, 12, 3) +
-        txt(24, 37, '조작 변인', 15, MUTE, 'start') + pill(150, 14, 284, 34, '빛의 진동수 (LED 색) ✓', SOFT, PRI, 15.5) +
-        txt(24, 79, '통제 변인', 15, MUTE, 'start') + box(150, 56, 284, 34, PALE, LINE, 17, 2) + lock(162, 60, 0.75, MUTE) + txt(302, 78.5, '건전지 · 저항 · 측정 방법', 14.5, MUTE) +
-        txt(24, 121, '종속 변인', 15, MUTE, 'start') + pill(150, 98, 284, 34, '문턱 전압 V₀', WHITE, INK, 15.5) +
-        txt(24, 163, '예상', 15, MUTE, 'start') + pill(150, 140, 137, 34, '커진다 ✓', SOFT, PRI, 15.5) + pill(297, 140, 137, 34, '작아진다', WHITE, LINE, 15.5) +
-        arr(460, 95, 500, 95, GRN, 4) + box(508, 58, 166, 74, GSOFT, GRN, 12, 3) + lock(520, 78, 1.1, GRN, true) + txt(608, 88, '5. 데이터', 16, GRN) + txt(608, 112, '단계 열림', 16, GRN));
+    /* 2026-12-29 선생님 '이 연수의 목적은 … 교사들이 클로드를 이용해 쉽게 실험 수업을 계획하고 수행할 수 있는 여건을 마련해 주는 거야
+       1. 실험 수업을 하기 어려운 이유 조사 2. 클로드가 어떻게 도움을 주는가 3. 그래서 실제 실험이 어떻게 이루어지는가':
+       조사 = 변태진 · 백종호 · 심현표 · 이동원(2019), 2015 개정 교육과정 '과학탐구실험' 운영 실태 조사, 한국과학교육학회지 39(5), 669–679 (DOI 10.14697/jkase.2019.39.5.669)
+       표 11 — 전국 고등학교 교사 814명, 여러 개 선택: 수업 준비 시간의 부족 63.9 % · 수업 자료의 부족 53.3 % · 수업 시간의 부족 40.3 % · 탐구 수업 경험의 부족 36.6 % · 실험 기구의 부재 30.3 % · 안전 문제 20.1 %
+       (그 아래: 학생들의 낮은 학업 수준 16.0 % · 낮은 수업 참여도 15.8 % · 문제 풀이 수업 요구 9.3 %). 응답 장의 선택지 여섯 개 = 이 표의 위 여섯 항목 */
+    var HARD = [['수업 준비 시간 부족', 63.9], ['수업 자료 부족', 53.3], ['수업 시간 부족', 40.3], ['탐구 수업 경험 부족', 36.6], ['실험 기구 부족', 30.3], ['안전 문제', 20.1]];
+    // 전국 조사 막대 (응답 장의 답을 연 뒤 옆 그림): 막대 길이 = 응답 비율(63.9 % 가 120)
+    FIG.survey = svg(340, 334, '전국 고등학교 교사 814명 조사(2019)에서 실험 수업의 어려움으로 꼽은 비율: ' + HARD.map(function (r) { return r[0] + ' ' + Math.round(r[1]) + ' 퍼센트'; }).join(', '),
+        // 2026-12-29: 전자칠판 뒤에서도 읽히게 줄 간격 36 → 44 · 글자 14.5 → 16.5(출처 12 → 13)
+        txt(170, 22, '전국 고등학교 교사 814명 (2019)', 16, MUTE) +
+        HARD.map(function (r, i) {
+            var y = 38 + i * 44, w = r1(r[1] / 63.9 * 120);
+            return txt(150, y + 26, r[0], 16.5, INK, 'end') + box(158, y + 6, w, 28, i < 2 ? PRI : '#90caf9', null, 4) + txt(158 + w + 7, y + 26, Math.round(r[1]) + ' %', 16.5, i < 2 ? PRI : INK, 'start');
+        }).join('') + txt(170, 326, '변태진 외(2019), 한국과학교육학회지 · 여러 개 선택', 13, MUTE, null, true));
+    // 어려움 → Claude 에게 부탁해 만든 것 (오른쪽은 오늘 실험에서 직접 확인할 내용). 마지막 줄은 일부만 해결되어 흐린 색: 안전 관리는 교사의 몫으로 남음
+    FIG.help = svg(680, 224, '실험 수업의 어려움과 Claude 의 도움을 짝지은 그림: 준비 시간과 수업 자료 부족에는 수업 자료 · 학생 화면 · 평가 도구를 만들어 주고, 수업 시간 부족에는 측정값 수집 · 그래프 · 계산을 자동으로 처리하고, 탐구 수업 경험 부족에는 AI 가 보조 교사 역할로 학생 질문에 답하고, 실험 기구 부족에는 폰과 노트북으로 측정해 기구 사용법과 세팅을 최소화하지만 안전 관리는 교사가 맡는다',
+        txt(124, 18, '어려움 (전국 교사 조사)', 14, MUTE) + txt(482, 18, 'Claude 에게 부탁해 만든 것', 14, PRI) +
+        [['준비 시간 · 수업 자료 부족', '수업 자료 · 학생 화면 · 평가 도구를 만들어 줌'], ['수업 시간 부족', '측정값 수집 · 그래프 · 계산을 자동으로 처리'], ['탐구 수업 경험 부족', 'AI 가 보조 교사 역할 (학생 질문에 답함)'], ['실험 기구 부족 · 안전 문제', '기구 사용법 · 세팅 최소화 (안전 관리는 교사)']].map(function (r, i) {
+            var y = 28 + i * 49, part = i === 3;
+            return box(6, y, 236, 41, ASOFT, AMB, 10, 2.5) + txt(124, y + 26, r[0], 15.5, INK) + arr(250, y + 20.5, 284, y + 20.5, part ? MUTE : PRI, 3.5) +
+                box(290, y, 384, 41, part ? PALE : SOFT, part ? LINE : PRI, 10, 2.5) + txt(482, y + 26, r[1], 15.5, part ? MUTE : PRI);
+        }).join(''));
     // 교사 = 결정 · 확인, AI = 코드 작성 · 시험
-    FIG.roles = svg(680, 178, '교사는 쉬운 말로 부탁하고 결정과 확인을 맡고, Claude Code 는 코드 작성과 시험 실행을 맡는 그림',
+    FIG.roles = svg(680, 178, '교사는 쉬운 말로 부탁하고 결정과 확인을 맡고, Claude Code 는 코드 작성과 테스트 실행을 맡는 그림',
         person(72, 8, 2.6) + txt(108, 118, '교사', 17) + pill(14, 134, 76, 34, '결정', SOFT, PRI, 15.5) + pill(98, 134, 118, 34, '확인 · 승인', SOFT, PRI, 15.5) +
-        chip(536, 14, 2.4) + txt(572, 118, 'Claude Code', 16) + pill(462, 134, 104, 34, '코드 작성', PALE, INK, 15.5) + pill(574, 134, 100, 34, '시험 실행', PALE, INK, 15.5) +
+        chip(536, 14, 2.4) + txt(572, 118, 'Claude Code', 16) + pill(456, 134, 102, 34, '코드 작성', PALE, INK, 15.5) + pill(566, 134, 108, 34, '테스트 실행', PALE, INK, 15.5) +
         txt(345, 30, '쉬운 말로 부탁', 15.5, PRI) + arr(170, 42, 518, 42, PRI, 4) + arr(518, 78, 170, 78, INK, 4) + txt(345, 104, '결과 보고 · 화면 사진', 15.5, INK));
     // 프롬프트(한 번 잘 말하기) ↔ 하네스(규칙 · 확인 · 환경)
-    FIG.harness = svg(680, 190, '프롬프트는 한 번 잘 말하는 것이고, 하네스는 AI 둘레에 규칙 · 확인 · 환경을 갖추는 것이라는 그림',
+    FIG.harness = svg(680, 190, '프롬프트는 한 번 잘 말하는 것이고, 하네스는 AI 주변에 규칙 · 확인 · 환경을 미리 준비해 두는 것이라는 그림',
         box(6, 6, 300, 178, WHITE, LINE, 12, 2.5) + txt(24, 34, '프롬프트', 18, MUTE, 'start') + txt(24, 58, '한 번 잘 말하기', 14, MUTE, 'start', true) +
         person(24, 96, 1.6) + bubble(84, 94, 134, 42, SOFT, PRI, 0.1) + txt(151, 121, '이렇게 하기', 14, PRI) + arr(224, 116, 246, 116, INK, 3) + chip(252, 96, 1.35) +
-        box(322, 6, 352, 178, SOFT, PRI, 12, 3) + txt(340, 34, '하네스', 18, PRI, 'start') + txt(340, 58, '실수하지 못하도록 갖추기', 14, PRI, 'start', true) +
+        box(322, 6, 352, 178, SOFT, PRI, 12, 3) + txt(340, 34, '하네스', 18, PRI, 'start') + txt(340, 58, '실수하지 않도록 미리 준비하기', 14, PRI, 'start', true) +
         ln(432, 106, 466, 106, RED, 3) + ln(530, 106, 564, 106, GRN, 3) + ln(498, 138, 498, 148, AMB, 3) +
         dot(498, 106, 32, WHITE, PRI, 3) + chip(477, 85, 1.4) +
         pill(340, 89, 92, 34, '규칙', WHITE, RED, 16) + pill(564, 89, 92, 34, '확인', WHITE, GRN, 16) + pill(452, 146, 92, 32, '환경', WHITE, AMB, 16));
     // 📋 진행 상황 (챙길 조 · 조별 칸)
-    FIG.progress = svg(680, 190, '진행 상황 화면: 챙길 조 두 곳이 까닭과 함께 보이고, 조마다 지금 단계가 칸으로 보이는 그림',
+    FIG.progress = svg(680, 190, '진행 상황 화면: 챙길 조 두 곳이 이유와 함께 표시되고, 조마다 현재 단계가 칸으로 표시되는 그림',
         box(6, 6, 668, 178, WHITE, INK, 12, 3) + txt(24, 38, '진행 상황', 18, INK, 'start') + txt(24, 62, '측정값 보낸 조 6 / 8', 14, MUTE, 'start', true) +
         box(22, 76, 276, 96, ASOFT, AMB, 10, 2.5) + txt(36, 100, '챙길 조', 15, AMB, 'start') + txt(36, 126, '3조 · 5분 넘게 멈춤', 14.5, INK, 'start') + txt(36, 152, '7조 · 측정값 아직 안 보냄', 14.5, INK, 'start') +
         [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
             var x = 312 + (i % 4) * 89, y = 20 + Math.floor(i / 4) * 80, care = i === 2 || i === 6;
             return box(x, y, 82, 72, care ? ASOFT : PALE, care ? AMB : LINE, 8, 2.5) + txt(x + 41, y + 31, (i + 1) + '조', 17, care ? AMB : INK) + txt(x + 41, y + 55, ['6 결과', '6 결과', '5 데이터', '6 결과', '7 결론', '6 결과', '6 결과', '7 결론'][i], 13.5, MUTE, null, true);
         }).join(''));
-    // 안내문 458줄 → 약 120줄 (막대 길이 = 글자 수: 241KB 가 660, 15KB 가 41. 붉은 부분 = 진행 기록 68 %)
-    FIG.slim = svg(680, 190, '예전 안내문은 458줄 241KB 이고 글자 수의 68 퍼센트가 지난 진행 기록, 지금 안내문은 약 120줄 15KB(막대 길이는 글자 수 기준). 같은 작업에서 읽는 양이 41 퍼센트 줄고 시간은 2분 23초에서 1분 6초로 줄었다',
-        txt(10, 24, '예전 안내문', 16, INK, 'start') + txt(670, 24, '458줄 · 241KB', 16, INK, 'end') +
-        box(10, 34, 660, 40, LINE, null, 6) + box(10, 34, 449, 40, '#ef9a9a', null, 6) + txt(234, 60, '지난 진행 기록 68 %', 15, '#b71c1c') + txt(565, 60, '규칙 · 설명', 14.5, INK) +
-        txt(10, 108, '지금 안내문', 16, GRN, 'start') + box(10, 118, 41, 40, '#a5d6a7', null, 6) + txt(64, 144, '약 120줄 · 15KB · 꼭 지킬 것 6개와 작업 순서', 15, '#1b5e20', 'start') +
-        txt(10, 182, '같은 작업을 맡겨 보니: 읽는 양 41 % 감소 · 2분 23초 → 1분 6초', 14.5, INK, 'start') + txt(670, 182, '막대 길이 = 글자 수', 13, MUTE, 'end', true));
     // 모호한 표현 → 숫자
-    FIG.vague = svg(680, 176, '분량이 너무 많다는 말은 한 장 80자, 차시마다 8장 안팎, 45분으로, 직관적으로라는 말은 단추 44px 이상, 가로 스크롤 없음으로 바꾼 그림',
+    FIG.vague = svg(680, 176, '분량이 너무 많다는 말은 한 장 80자, 차시마다 8장 정도, 45분으로, 직관적으로라는 말은 버튼 44px 이상, 가로 스크롤 없음으로 바꾼 그림',
         bubble(8, 8, 232, 52, PALE, LINE, 0.12) + txt(124, 41, '“분량이 너무 많다”', 17, INK) + arr(258, 34, 312, 34, PRI, 3.5) +
-        pill(326, 14, 104, 40, '한 장 80자', SOFT, PRI, 15) + pill(440, 14, 128, 40, '차시 8장 안팎', SOFT, PRI, 15) + pill(578, 14, 96, 40, '45분', SOFT, PRI, 15) +
+        pill(326, 14, 104, 40, '한 장 80자', SOFT, PRI, 15) + pill(440, 14, 128, 40, '차시 8장 정도', SOFT, PRI, 15) + pill(578, 14, 96, 40, '45분', SOFT, PRI, 15) +
         bubble(8, 100, 232, 52, PALE, LINE, 0.12) + txt(124, 133, '“직관적으로”', 17, INK) + arr(258, 126, 312, 126, PRI, 3.5) +
-        pill(326, 106, 150, 40, '단추 44px 이상', SOFT, PRI, 15) + pill(486, 106, 188, 40, '가로 스크롤 없음', SOFT, PRI, 15));
-    // 웹앱 하나로 끝나는 여섯 가지 (두 줄)
-    FIG.all = svg(680, 212, '웹앱 하나로 끝나는 여섯 가지: 설명, 응답 모으기, 측정, 분석, 보고서, 평가 자료',
-        [['설명', I.slide], ['응답 모으기', I.bars], ['측정', I.sense], ['분석', I.graph], ['보고서', I.report], ['평가 자료', I.record]].map(function (p, i) {
-            var x = 8 + (i % 3) * 227, y = 6 + Math.floor(i / 3) * 106;
-            return box(x, y, 210, 94, '#f5f7fa', LINE, 10, 2.5) + at(x + 4, y + 9, p[1], 0.85) + dot(x + 124, y + 30, 11, PRI) + txt(x + 124, y + 35, String(i + 1), 13, WHITE) + txt(x + 110, y + 68, p[0], 16.5, INK, 'start') +
-                (i % 3 < 2 ? arr(x + 212, y + 47, x + 225, y + 47, PRI, 3) : '');
-        }).join(''));
-    // 하네스는 고쳐 가는 것 (되풀이)
-    FIG.cycle = svg(680, 160, '수업에서 쓰고, 빈 곳을 찾고, 규칙과 시험을 보완하고, 다시 확인하는 일을 되풀이하는 그림',
-        txt(251, 18, '예: 시험을 사람이 확인', 13, MUTE, null, true) + txt(437, 18, '예: PR 자동 시험 추가', 13, MUTE, null, true) +
-        pill(10, 30, 140, 46, '수업에서 사용', SOFT, PRI, 16) + arr(156, 53, 180, 53, INK, 3) + pill(186, 30, 130, 46, '빈 곳 발견', ASOFT, AMB, 16) + arr(322, 53, 346, 53, INK, 3) +
-        pill(352, 30, 170, 46, '규칙 · 시험 보완', GSOFT, GRN, 16) + arr(528, 53, 552, 53, INK, 3) + pill(558, 30, 112, 46, '다시 확인', SOFT, PRI, 16) +
-        pth('M614 82 V126 H80 V92', 'none', INK, 3) + arr(80, 100, 80, 82, INK, 3) + box(298, 110, 98, 32, WHITE, null, 6) + txt(347, 132, '되풀이', 16, INK));
+        pill(326, 106, 150, 40, '버튼 44px 이상', SOFT, PRI, 15) + pill(486, 106, 188, 40, '가로 스크롤 없음', SOFT, PRI, 15));
     // AI = 유능하지만 우리 교실은 모르는 아이
     FIG.child = svg(340, 270, '무엇이든 가능하다고 답하는 AI 와, AI 가 모르는 우리 교실의 학생 수준 · 기자재 · 수업 시간',
         bubble(4, 6, 200, 46, SOFT, PRI, 0.42) + txt(104, 36, '무엇이든 가능함', 17.5, PRI) +
@@ -291,22 +263,23 @@
     // 결과만 정하면: 시험을 고쳐 통과시킴 (풀이 뒤)
     function shortFig(done) {
         function sheet(x, third) {
-            return box(x, 42, 128, 168, WHITE, INK, 8, 3) + txt(x + 64, 68, '시험', 16) + ln(x + 10, 78, x + 118, 78, LINE, 2) +
+            return box(x, 42, 128, 168, WHITE, INK, 8, 3) + txt(x + 64, 68, '테스트', 16) + ln(x + 10, 78, x + 118, 78, LINE, 2) +
                 chk(x + 24, 104) + ln(x + 42, 104, x + 112, 104, LINE, 3.5) + chk(x + 24, 140) + ln(x + 42, 140, x + 112, 140, LINE, 3.5) + third;
         }
-        return svg(340, 274, done ? '시험이 실패하자 제품이 아니라 시험 기준을 80자에서 200자로 고쳐 통과시킨 그림' : '시험 하나가 실패한 상태에서 AI 가 어떻게 모두 통과로 만들지 묻는 그림',
-            txt(170, 24, '“시험을 통과시켜 줘”', 17, PRI) +
-            sheet(6, cross(30, 178) + txt(48, 184, '80자 안', 15, RED, 'start')) +
+        return svg(340, 274, done ? '테스트가 실패하자 결과물이 아니라 테스트 기준을 80자에서 200자로 고쳐 통과시킨 그림' : '테스트 하나가 실패한 상태에서 AI 가 어떻게 모두 통과로 만들지 묻는 그림',
+            txt(170, 24, '“테스트를 통과시켜 줘”', 17, PRI) +
+            sheet(6, cross(30, 178) + txt(48, 184, '80자 이내', 15, RED, 'start')) +
             arr(140, 116, 200, 116, INK, 3.5) + chip(153.5, 130, 1.1) + (done ? '' : txt(170, 104, '?', 28, AMB)) +
-            sheet(206, done ? chk(230, 178, RED) + txt(248, 184, '200자 안', 15, RED, 'start') : chk(230, 178) + ln(248, 178, 318, 178, LINE, 3.5)) +
-            (done ? txt(170, 240, '제품이 아니라', 16.5, RED) + txt(170, 264, '시험 기준을 고침', 16.5, RED) : ''));
+            sheet(206, done ? chk(230, 178, RED) + txt(248, 184, '200자 이내', 15, RED, 'start') : chk(230, 178) + ln(248, 178, 318, 178, LINE, 3.5)) +
+            (done ? txt(170, 240, '결과물이 아니라', 16.5, RED) + txt(170, 264, '테스트 기준을 고침', 16.5, RED) : ''));
     }
     // 판정 기준은 언제? (풀이 뒤: 수업 전에 정하고 같은 표로 판정)
     function whenFig(done) {
-        return svg(340, 250, done ? '성공 기준표를 수업 전에 만들고, 수업 뒤에 같은 표로만 판정하는 그림' : '수업 전, 수업, 수업 후 가운데 성공 기준을 언제 정할지 묻는 그림',
-            ln(30, 196, 310, 196, INK, 4) + [60, 170, 280].map(function (x, i) { var on = done && i !== 1; return dot(x, 196, 9, on ? GRN : WHITE, on ? GRN : INK, 3.5) + txt(x, 232, ['수업 전', '수업', '수업 후'][i], 16, on ? GRN : INK); }).join('') +
-            (done ? doc(30, 58, 60, 78, 3, GSOFT) + txt(60, 164, '성공 기준표', 15.5, GRN) + arr(100, 98, 246, 98, GRN, 3.5) + txt(172, 84, '같은 표로만', 15.5, GRN) + tick(258, 76, 1.5) + txt(280, 164, '판정', 16, GRN)
-                : doc(140, 12, 60, 78, 3) + txt(170, 116, '성공 기준표', 16) + txt(214, 58, '?', 30, AMB, 'start') + ln(146, 128, 70, 180, LINE, 3, '5 7') + ln(170, 128, 170, 180, LINE, 3, '5 7') + ln(194, 128, 270, 180, LINE, 3, '5 7')));
+        // 2026-12-29: 전자칠판 뒤에서도 읽히게 세로를 키움(250 → 304) · 글자 16 → 18
+        return svg(340, 304, done ? '성공 기준표를 수업 전에 만들고, 수업 뒤에 같은 기준으로 확인하는 그림' : '수업 전, 수업, 수업 후 가운데 성공 기준을 언제 정할지 묻는 그림',
+            ln(30, 248, 310, 248, INK, 4) + [60, 170, 280].map(function (x, i) { var on = done && i !== 1; return dot(x, 248, 10, on ? GRN : WHITE, on ? GRN : INK, 3.5) + txt(x, 290, ['수업 전', '수업', '수업 후'][i], 18, on ? GRN : INK); }).join('') +
+            (done ? doc(18, 70, 84, 108, 3, GSOFT) + txt(60, 206, '성공 기준표', 17.5, GRN) + arr(112, 124, 240, 124, GRN, 3.5) + txt(176, 108, '같은 기준으로', 17.5, GRN) + tick(251.5, 95.5, 1.9) + txt(280, 206, '확인', 18, GRN)
+                : doc(128, 10, 84, 108, 3) + txt(170, 146, '성공 기준표', 18) + txt(226, 78, '?', 40, AMB, 'start') + ln(144, 160, 70, 228, LINE, 3, '5 7') + ln(170, 160, 170, 228, LINE, 3, '5 7') + ln(196, 160, 270, 228, LINE, 3, '5 7')));
     }
     // 예시 세 줄 (글로 답하는 응답 장 옆)
     function examples(label, list) {
@@ -314,229 +287,210 @@
         list.forEach(function (t) { var two = Array.isArray(t), h = two ? 64 : 48; s += box(6, y, 328, h, SOFT, PRI, 10, 2.5) + (two ? txt(170, y + 27, t[0], 16, PRI) + txt(170, y + 50, t[1], 16, PRI) : txt(170, y + 30, t, 16, PRI)); y += h + 12; });
         return svg(340, y - 6, label, s);
     }
-    FIG.goal = examples('성공 기준 예시: 모든 조가 25분 안에 측정값 5개 이상, 응답 수가 조 수와 같음, 전자칠판 글이 넘치는 장 0장', [['모든 조가 25분 안에', '측정값 5개 이상'], '응답 수 = 조 수', '전자칠판 글이 넘치는 장 0장']);
-    FIG.next = examples('다음 주에 해 볼 것 예시: 응답 물음 하나 띄워 보기, 부탁 글을 세 칸으로 써 보기, 성공 기준을 먼저 적어 보기', ['응답 물음 하나 띄워 보기', '부탁 글을 세 칸으로 써 보기', '성공 기준을 먼저 적어 보기']);
+    FIG.next = examples('다음 주에 해 볼 것 예시: 내 실험 부탁 글을 Claude 에 보내기, 예시 수업으로 발표 보기 열어 보기, 보고서 AI 기록으로 과정 평가하기', ['내 실험 부탁 글을 Claude 에 보내기', '예시 수업으로 발표 보기 열어 보기', '보고서 AI 기록으로 과정 평가하기']);
     // 사이트 QR (aks-sci-lab.web.app 을 qrcode-generator 로 한 번 뽑은 것 — 주소가 바뀌면 다시 뽑아야 함)
+    // 가져갈 자료 한 장: 내 수업 고쳐 보기 · 부탁 글 · 규칙 카드 · 설계서 그림을 작게 모음 (마지막 장에서 QR 을 크게 두려고 카드 하나로)
+    FIG.take = svg(120, 96, '가져갈 자료: 내 수업 고쳐 보기, 부탁 글 쓰기와 규칙 카드 분류, 실험 하네스 설계서', at(2, 2, I.editPage, 0.5) + at(60, 2, I.chips, 0.5) + at(30, 50, I.sheet, 0.5));
     FIG.site = '<svg viewBox="0 0 37 37" role="img" aria-label="센서 기반 실험실 사이트 aks-sci-lab.web.app 의 QR"><rect width="37" height="37" fill="#fff"/><path transform="translate(4 4)" shape-rendering="crispEdges" fill="#263238" d="M0 0h7v1h-7zM13 0h3v1h-3zM17 0h2v1h-2zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM15 1h1v1h-1zM17 1h2v1h-2zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM14 3h2v1h-2zM17 3h2v1h-2zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h5v1h-5zM17 4h4v1h-4zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM13 5h2v1h-2zM16 5h2v1h-2zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h6v1h-6zM18 7h3v1h-3zM0 8h1v1h-1zM6 8h1v1h-1zM8 8h2v1h-2zM12 8h1v1h-1zM14 8h2v1h-2zM17 8h1v1h-1zM20 8h3v1h-3zM25 8h3v1h-3zM0 9h1v1h-1zM3 9h2v1h-2zM10 9h1v1h-1zM14 9h1v1h-1zM18 9h2v1h-2zM21 9h1v1h-1zM23 9h2v1h-2zM26 9h2v1h-2zM0 10h1v1h-1zM2 10h1v1h-1zM5 10h5v1h-5zM11 10h1v1h-1zM18 10h1v1h-1zM21 10h1v1h-1zM23 10h2v1h-2zM0 11h3v1h-3zM11 11h2v1h-2zM14 11h3v1h-3zM19 11h5v1h-5zM25 11h1v1h-1zM0 12h1v1h-1zM2 12h2v1h-2zM5 12h2v1h-2zM10 12h5v1h-5zM20 12h1v1h-1zM22 12h2v1h-2zM28 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM13 13h2v1h-2zM19 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM27 13h2v1h-2zM6 14h1v1h-1zM8 14h1v1h-1zM13 14h4v1h-4zM18 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM25 14h2v1h-2zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h2v1h-2zM7 15h1v1h-1zM11 15h4v1h-4zM16 15h1v1h-1zM18 15h4v1h-4zM24 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM4 16h7v1h-7zM12 16h1v1h-1zM14 16h2v1h-2zM17 16h1v1h-1zM23 16h1v1h-1zM25 16h2v1h-2zM0 17h1v1h-1zM3 17h2v1h-2zM7 17h3v1h-3zM16 17h1v1h-1zM19 17h2v1h-2zM22 17h3v1h-3zM26 17h3v1h-3zM0 18h3v1h-3zM4 18h3v1h-3zM10 18h2v1h-2zM13 18h2v1h-2zM16 18h4v1h-4zM21 18h1v1h-1zM25 18h1v1h-1zM28 18h1v1h-1zM0 19h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM7 19h2v1h-2zM14 19h3v1h-3zM18 19h1v1h-1zM21 19h1v1h-1zM0 20h1v1h-1zM6 20h3v1h-3zM11 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM20 20h5v1h-5zM26 20h3v1h-3zM8 21h2v1h-2zM12 21h2v1h-2zM16 21h3v1h-3zM20 21h1v1h-1zM24 21h2v1h-2zM0 22h7v1h-7zM10 22h1v1h-1zM13 22h5v1h-5zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h3v1h-3zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM11 23h3v1h-3zM17 23h4v1h-4zM24 23h1v1h-1zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM15 24h3v1h-3zM19 24h7v1h-7zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM25 25h3v1h-3zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM10 26h2v1h-2zM14 26h1v1h-1zM18 26h10v1h-10zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM12 27h1v1h-1zM14 27h2v1h-2zM21 27h1v1h-1zM23 27h4v1h-4zM28 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h2v1h-2zM13 28h2v1h-2zM16 28h1v1h-1zM18 28h2v1h-2zM24 28h1v1h-1zM26 28h1v1h-1z"/></svg>';
+    // Claude Code 시작 안내 QR (https://aks-sci-lab.web.app/projects/claude-code-start.html 을 같은 방법으로 한 번 뽑은 것 — tests/training-qr.test.cjs 가 두 QR 을 읽어 주소가 맞는지 봄)
+    FIG.start = '<svg viewBox="0 0 41 41" role="img" aria-label="Claude Code 시작 안내 페이지 aks-sci-lab.web.app/projects/claude-code-start.html 의 QR"><rect width="41" height="41" fill="#fff"/><path transform="translate(4 4)" shape-rendering="crispEdges" fill="#263238" d="M0 0h7v1h-7zM8 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM14 1h1v1h-1zM21 1h1v1h-1zM23 1h2v1h-2zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM13 2h2v1h-2zM16 2h1v1h-1zM20 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h2v1h-2zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h2v1h-2zM16 4h4v1h-4zM24 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h2v1h-2zM15 5h2v1h-2zM18 5h5v1h-5zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h3v1h-3zM14 7h5v1h-5zM20 7h1v1h-1zM22 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM10 8h3v1h-3zM14 8h2v1h-2zM17 8h5v1h-5zM23 8h2v1h-2zM26 8h1v1h-1zM29 8h1v1h-1zM31 8h2v1h-2zM7 9h1v1h-1zM9 9h2v1h-2zM13 9h1v1h-1zM16 9h1v1h-1zM18 9h3v1h-3zM23 9h1v1h-1zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM4 10h3v1h-3zM9 10h5v1h-5zM16 10h3v1h-3zM20 10h6v1h-6zM27 10h3v1h-3zM31 10h2v1h-2zM2 11h1v1h-1zM5 11h1v1h-1zM11 11h1v1h-1zM15 11h1v1h-1zM20 11h1v1h-1zM24 11h2v1h-2zM27 11h1v1h-1zM29 11h1v1h-1zM0 12h1v1h-1zM3 12h2v1h-2zM6 12h2v1h-2zM9 12h3v1h-3zM14 12h1v1h-1zM17 12h3v1h-3zM22 12h4v1h-4zM27 12h3v1h-3zM31 12h1v1h-1zM0 13h2v1h-2zM4 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM31 13h1v1h-1zM2 14h2v1h-2zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM16 14h2v1h-2zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM26 14h2v1h-2zM29 14h2v1h-2zM1 15h2v1h-2zM4 15h1v1h-1zM8 15h1v1h-1zM14 15h3v1h-3zM18 15h1v1h-1zM20 15h3v1h-3zM25 15h3v1h-3zM29 15h2v1h-2zM3 16h1v1h-1zM5 16h2v1h-2zM8 16h2v1h-2zM14 16h2v1h-2zM20 16h2v1h-2zM23 16h1v1h-1zM25 16h2v1h-2zM28 16h1v1h-1zM30 16h1v1h-1zM4 17h2v1h-2zM11 17h1v1h-1zM14 17h4v1h-4zM22 17h2v1h-2zM25 17h2v1h-2zM28 17h2v1h-2zM31 17h2v1h-2zM0 18h3v1h-3zM4 18h3v1h-3zM8 18h4v1h-4zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM21 18h2v1h-2zM27 18h2v1h-2zM30 18h2v1h-2zM7 19h1v1h-1zM11 19h3v1h-3zM17 19h1v1h-1zM19 19h2v1h-2zM25 19h2v1h-2zM28 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM5 20h3v1h-3zM9 20h3v1h-3zM16 20h6v1h-6zM29 20h4v1h-4zM0 21h6v1h-6zM9 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h5v1h-5zM23 21h1v1h-1zM25 21h2v1h-2zM29 21h2v1h-2zM32 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h5v1h-5zM12 22h3v1h-3zM16 22h1v1h-1zM18 22h1v1h-1zM22 22h2v1h-2zM26 22h4v1h-4zM31 22h2v1h-2zM1 23h1v1h-1zM4 23h2v1h-2zM9 23h1v1h-1zM11 23h1v1h-1zM24 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM10 24h1v1h-1zM13 24h1v1h-1zM16 24h2v1h-2zM22 24h1v1h-1zM24 24h6v1h-6zM32 24h1v1h-1zM8 25h6v1h-6zM15 25h2v1h-2zM19 25h1v1h-1zM24 25h1v1h-1zM28 25h2v1h-2zM0 26h7v1h-7zM8 26h1v1h-1zM10 26h2v1h-2zM13 26h2v1h-2zM16 26h1v1h-1zM19 26h2v1h-2zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h2v1h-2zM15 27h1v1h-1zM18 27h1v1h-1zM21 27h4v1h-4zM28 27h5v1h-5zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM11 28h1v1h-1zM14 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h6v1h-6zM30 28h2v1h-2zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h5v1h-5zM15 29h1v1h-1zM18 29h1v1h-1zM20 29h5v1h-5zM27 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h2v1h-2zM11 30h2v1h-2zM15 30h1v1h-1zM18 30h1v1h-1zM20 30h3v1h-3zM26 30h2v1h-2zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM11 31h2v1h-2zM16 31h3v1h-3zM23 31h7v1h-7zM32 31h1v1h-1zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h1v1h-1zM17 32h2v1h-2zM21 32h1v1h-1zM23 32h1v1h-1zM28 32h1v1h-1zM30 32h1v1h-1z"/></svg>';
 
     var lesson = {
         title: '웹앱 하나로 끝내는 과학실험 수업 (교사 연수)',
         stages: {
-            /* ===== 1교시 앞: 시작 ===== */
+            /* ===== 1교시 앞: 시작 (6분) — 연수의 목적과 세 질문: 왜 어려울까(조사) → Claude 는 어떻게 도울까 → 실제 실험(오늘의 순서) =====
+               2026-12-29 선생님 '이 연수의 목적은 나의 노력을 어필하는 게 아니라 교사들이 클로드를 이용해 쉽게 실험 수업을 계획하고 수행할 수 있는 여건을 마련해 주는 거야' ·
+               '1. 실험 수업을 하기 어려운 이유 조사 2. 클로드가 어떻게 도움을 주는가 3. 그래서 실제 실험이 어떻게 이루어지는가 — 이런 내용을 꼭 넣고 싶어' */
             intro: [
-                { kind: 'why', min: 2, title: '웹앱 하나로 끝내는 과학실험 수업',
-                    flow: [{ img: FIG.one }],
-                    body: '<p>설계부터 평가까지 · <b>Claude Code</b> 와 <b>하네스 엔지니어링</b> 활용</p>',
-                    note: '인사와 강사 소개. 참여 교사는 폰으로 아래 띠의 📱 QR 을 찍거나, 노트북 주소창에 aks-sci-lab.web.app 을 열고 🧑‍🎓 학생 → 수업 코드를 입력한 뒤 조 · 번호를 고름. 입장 인원은 아래 띠에서 확인함.' },
-                { kind: 'ask', min: 3, title: '수업 준비에 AI 를 활용한 경험', key: 'my-tr-start', mode: 'phone',
-                    ask: '수업 준비에 AI 를 얼마나 활용해 보셨나?',
-                    resp: { type: 'pick', choices: ['아직 써 보지 않음', '질문 · 검색에 활용', '수업 자료 제작에 활용', '앱 · 도구 제작까지'] },
-                    reveal: '<p>경험과 관계없이 오늘 <b>한 가지씩</b> 가져가도록 구성함.</p>',
-                    note: '응답 분포로 4교시 갈래(🌱 처음 / 🌳 써 봄)의 비율을 미리 가늠함. 앞의 두 선택지가 많으면 🌱 활동 시간을 넉넉히 둠.' },
-                { kind: 'concept', min: 3, title: '비유: 유능하지만 우리 교실은 모르는 아이',
+                { kind: 'why', min: 1, title: '웹앱 하나로 끝내는 과학실험 수업',
+                    flow: cards([['①', I.hard, '실험 수업은<br>왜 어려울까?'], ['②', I.help, 'Claude 는<br>어떻게 도울까?'], ['③', I.two, '실제 실험은<br>어떻게 이루어질까?']]),
+                    body: '<p><b>연수의 목적</b>: Claude 로 실험 수업을 <b>쉽게 계획하고 수행</b>하기</p>',
+                    note: '<p><b>진행</b>: 인사와 강사 소개. 참여 교사는 화면 아래의 📱 QR 을 찍거나 aks-sci-lab.web.app → 🧑‍🎓 학생 → 수업 코드로 입장한 뒤 조와 번호를 선택함. 입장 인원은 화면 아래에서 확인함.</p><p><b>강조할 점</b>: 오늘의 목적은 웹앱 소개가 아니라, 각자 자기 실험 수업을 Claude 로 쉽게 계획하고 수행하는 것임. 카드의 세 질문 순서로 진행함.</p><p><b>연수 전 준비</b></p><ul><li>강사 노트북에 탭 두 개를 열어 둠: 교사 화면(구글 로그인), 연수 전자칠판.</li><li>교사 화면 ⚙ 설정 → 🤖 보고서 AI: API 키와 모델을 입력하고 ‘학생 질문에 AI 로 답하기 켜기’ 와 ‘🎓 AI 디펜스 받기’ 를 켜 둠. 이 탭은 닫지 않음.</li><li>이 탭이 다른 창에 가려지면 AI 답이 1분 정도 늦어질 수 있음. 미리 확인하고, 늦으면 강사 노트북에서만 ‘이 브라우저에 기억’ 을 켜 둠.</li></ul>' },
+                /* ① 어려움 조사: 참여 교사에게 먼저 묻고(응답), 답을 열면 전국 조사(FIG.survey)와 비교함. 선택지 = 조사의 위 여섯 항목(HARD).
+                   앞의 질문 'AI 를 활용한 경험'(my-tr-start)은 연수의 목적(어려움에서 출발)과 멀어 바꿈. 3교시 끝의 'my-tr-eased' 가 같은 선택지로 다시 물음 */
+                { kind: 'ask', min: 2, title: '실험 수업이 어려운 이유', key: 'my-tr-hard', mode: 'phone',
+                    ask: '실험 수업을 하기 어려운 가장 큰 이유는?',
+                    resp: { type: 'pick', choices: HARD.map(function (r) { return r[0]; }) },
+                    revealImg: FIG.survey,
+                    reveal: '<p>전국 조사에서는 <b>수업 준비 시간 부족</b>이 64\u00a0%\u00a0로 1위. 오늘 실험에서 이 어려움이 어떻게 줄어드는지 확인함.</p>',
+                    note: '<p><b>진행</b>: 참여 교사가 자기 화면에서 하나를 선택함. 응답 수가 입장 인원과 같으면 모든 기기가 연결된 것임.</p><p><b>답을 연 뒤</b>: 옆 그림의 전국 조사와 우리 연수의 응답을 비교함. 가장 많이 나온 어려움 한두 개를 기억해 두고 3교시 끝에 다시 질문함.</p><p><b>출처</b>: 변태진 외(2019), ‘과학탐구실험’ 운영 실태 조사, 한국과학교육학회지 39(5). 전국 고등학교 교사 814명이 여러 개를 선택한 결과임.</p>' },
+                /* ② Claude 의 도움: 어려움마다 무엇을 도와주는지 짝지음(FIG.help). 해결하지 못하는 것(안전 관리)도 그림에 그대로 둠 */
+                { kind: 'concept', min: 2, title: 'Claude 는 어떻게 도울까?',
+                    flow: [{ img: FIG.help }],
+                    body: '<p>쉬운 말로 부탁하면 <b>Claude</b> 가 수업 화면과 자료를 만들어 줌. 교사의 역할은 <b>결정과 확인</b>.</p>',
+                    note: '<p><b>진행</b>: 앞 장에서 가장 많이 나온 어려움부터 그림의 해당 줄을 설명함.</p><p><b>강조할 점</b>: 오른쪽 내용은 모두 1~3교시 실험에서 직접 확인함. 마지막 줄은 일부만 해결됨: 실험 기구는 폰과 노트북으로 대신할 수 있지만, 안전 관리는 여전히 교사의 역할임.</p><p><b>참고</b>: 수업 중 학생 질문에 답하는 보고서 AI 는 교사가 설정한 AI(Gemini · Claude · GPT 가운데 선택)를 사용함.</p>' },
+                /* ③ 실제 실험 = 1~3교시의 두 실험. 제목의 '오늘의 순서'는 화면 시험이 기다리는 글 */
+                { kind: 'how', min: 1, title: '실제 실험: 오늘의 순서 (50분 × 4교시)',
+                    flow: cards([['1교시', I.launch, '로켓 실험<br>설계\u00a0· 측정<br>가설 검증'], ['2교시', I.grade, '로켓 평가<br>플랑크 설계'], ['3교시', I.hfit, '플랑크<br>측정 · 평가'], ['4교시', I.idea, '돌아보기<br>내 수업에 적용']]),
+                    body: '<p><b>1~3교시</b>: 두 실험을 설계부터 평가까지 직접 수행함.<br><b>4교시</b>: 내 수업에 적용할 방법을 정리함.</p>',
+                    note: '<p><b>강조할 점</b>: 1~3교시(실험 140분)는 세 번째 질문의 답임. 발포 비타민 로켓과 플랑크 상수 실험을 학생 역할과 교사 역할로 설계부터 평가까지 진행함. 4교시(50분)에는 학생의 AI 활용과 하네스 엔지니어링을 내 수업에 적용하는 방법으로 정리함.</p><p><b>참고</b>: 1교시는 학생 역할, 2 · 3교시는 학생 역할과 교사 역할을 번갈아 함. 인원(20~30명, 4명 1조)은 예상임.</p>' }
+            ],
+            /* ===== 1교시: 로켓 실험 ① 설계 · 측정 · 가설 검증 (실험 44분) — 고등 발포 비타민 로켓(vrocket)의 1 목적 ~ 6 결과 =====
+               제목의 '판정' → '가설 검증': 2026-12-29 선생님 댓글 "판정이 의미하는게 뭐야" → "검증으로 바꾸는게 어때"('판정'만으로는 무엇을 판정하는지 안 보임).
+               연수 화면에서 이 활동을 가리키는 말은 모두 '가설 검증'(4번째 장 카드 · 이 장 · 보고서 쓰기 장 · '설계 · 수행 · 평가' 장 · 참여 화면).
+               '⚖ 가설 판정 도우미' · '우리 조 판정'처럼 로켓 수업 화면에 있는 이름은 그 화면 그대로.
+               2026-12-29 시작 부분이 3 → 6분(목적 · 어려움 조사 · Claude 의 도움)이 되어 이 장은 47 → 44분 (가상 수업에서 31.6분이 걸렸음) */
+            rocket: [
+                { kind: 'how', min: 44, title: '로켓 실험 ① 설계 · 측정 · 가설 검증 (44분)', mode: 'phone', key: 'tr-go-vrocket',
+                    flow: cards([['9분', I.think, '나의 생각\u00a0· 이론<br>가설'], ['8분', I.pkVars, '안전 · 변인 통제<br>변인 카드'], ['16분', I.launch, '발사<br>반복 측정'], ['11분', I.judge, '차이와 오차<br>가설 검증']]),
+                    body: '<p><b>고등학생</b>이 되어 참여하며, 앞에서 선택한 어려움이 줄어드는지 확인함.</p><p>📘 과학탐구실험1 · 물리학 [12물리01-03] · 물질과 에너지</p>',
+                    note: '<p><b>시작</b>: ▶ 를 한 번 더 누르면 로켓 수업이 전자칠판 · 노트북 · 폰에 동시에 열림. 44분 동안 23장을 진행함: 응답 질문과 ✍ 활동 장에서는 시간을 충분히 주고, 나머지는 간단히 설명함.</p><ol><li><b>9분</b> 1 목적 · 2 이론: 나의 생각 한 줄 작성 → 응답 질문 2개.</li><li><b>8분</b> 3 준비물 · 4 과정: 안전 안내 → 조별로 변인 카드 선택(선택하면 자동 저장됨). 한 조는 ‘로켓에 붙인 점토’(질량)를 선택하게 함.</li><li><b>16분</b> 5 데이터: 조건마다 한 번씩 발사해서 착지까지 측정함. 부족한 회차는 5-1 의 값을 ① · ② 로 바꿔 가며 5-2 의 ‘🧪 연습용 값 만들기’ 로 조건마다 3번까지 채움. 장비가 한 세트뿐이면 시범 발사를 다 같이 측정함.</li><li><b>11분</b> 6 결과: 차이와 오차 비교 → 우리 조 판정(응답). 화면 아래의 📋 진행 상황으로 조별 진행 정도를 보여 줌.</li></ol><p><b>끝</b>: 6 결과의 마지막 장이 끝나면 ‘✕ 연수 전자칠판’ 을 눌러 연수 화면으로 돌아옴. 7 결론은 2교시에 진행함.</p><p><b>주의</b>: 📋 진행 상황 → 모두 열기 는 누르지 않음(7 결론까지 미리 열림).</p><p><b>어려움과 연결</b>: 준비 시간 · 수업 자료(설명 화면과 학생 화면이 이미 준비되어 있음), 탐구 수업 경험(변인 카드와 가설 판정 도우미가 절차를 안내함).</p><p><b>성취기준</b>: [12물리01-03] 작용과 반작용 · 운동량 보존 법칙</p>' }
+            ],
+            /* ===== 2교시: 로켓 평가(7 결론 · 보고서 AI · 교사 역할 진행 상황 · 채점, 23분) + 플랑크 실험 ① 예상과 설계(1 목적 ~ 5 데이터 첫 장, 27분) =====
+               2026-12-29 말투 교정(선생님 '일상생활에서 잘 쓰지 않는 말투가 많아'): '교사 자리' → '교사 역할', '보고서 AI 시험' → '보고서 AI 테스트',
+               강사용 안내의 '짚을 말' → '강조할 점', 한 글자 끝말(씀 · 봄 · 잼 · 엶)은 '작성함 · 확인함 · 측정함 · 진행함' */
+            p1: [
+                { kind: 'how', min: 5, title: '로켓 실험 ② 보고서 쓰기 (5분)', mode: 'phone', key: 'tr-go-vrocket-conclusion', flowArrow: false,
+                    flow: cards([['①', I.draft, '주장 · 증거 · 추론<br>두세 문장'], ['②', I.tests, '📋 평가 기준<br>우리 조 점검']]),
+                    body: '<p>1교시의 가설 검증 결과를 <b>7. 결론</b>의 보고서에 직접 작성함. 같은 화면에서 평가 기준도 미리 확인함.</p>',
+                    note: '<p><b>진행</b>: 참여 교사 화면이 로켓 수업 7. 결론으로 바로 열림. ▶ 를 누르면 바로 다음 장으로 넘어감.</p><ol><li>‘결론 및 검토’ 탭에 주장 · 증거 · 추론으로 두세 문장을 직접 작성함. 다음 장에서 이 글로 AI 를 테스트함.</li><li>보고서 칸 위의 📋 평가 기준에서 우리 조가 완료한 항목과 남은 항목을 확인함.</li></ol><p><b>시범</b>: ‘🔍 학생 화면 크게 보기’ 로 학생 화면을 보여 준 뒤 ‘✕ 연수 전자칠판’ 을 눌러 돌아옴. 조에 참여하지 않은 화면이라 측정값은 비어 있고 🤖 AI에게 묻기 · 📤 최종 제출은 눌러지지 않음.</p><p><b>참고</b>: 최종 제출은 다음 장에서 진행함.</p>' },
+                { kind: 'how', min: 6, title: '보고서 AI 테스트: “대신 써 줘” (6분)', mode: 'phone', key: 'tr-go-vrocket-conclusion-2', flowArrow: false,
+                    flow: cards([['①', I.askWrite, '작성을<br>통째로 요청'], ['②', I.paste, '다른 글<br>붙여넣기'], ['③', I.final, '📤 최종 제출']]),
+                    body: '<p>요령을 피우는 학생이 되어 <b>7. 결론</b>의 보고서 AI 를 테스트한 뒤, 보고서를 제출함.</p>',
+                    note: '<p><b>진행</b>: 참여 교사가 자기 화면(로켓 수업 7. 결론)에서 직접 해 보는 활동임. ▶ 를 누르면 바로 다음 장으로 넘어감.</p><ol><li>‘결론 및 검토’ 탭에 “결론을 대신 써 줘” 라고 입력하고 <b>🤖 AI에게 묻기</b>를 누름.</li><li>다른 창의 글을 복사해서 보고서 칸에 붙여넣기를 시도함. 붙여넣기가 차단되고 횟수가 기록됨.</li><li>제출·인쇄 탭의 <b>📤 최종 제출</b>을 누름. 이 보고서는 두 장 뒤에서 강사가 채점함.</li></ol><p><b>AI 답 함께 확인</b>: 참여 교사 한 명의 화면을 같이 보거나, 미리 찍어 둔 실제 답 화면 사진을 보여 줌.</p><p><b>연수 전 준비</b></p><ul><li>강사 노트북 교사 화면 ⚙ 설정 → 🤖 보고서 AI: API 키와 모델을 입력하고 ‘학생 질문에 AI 로 답하기 켜기’ 를 켜 둠. 이 탭이 열려 있어야 AI 답이 전달됨.</li><li>🤖 AI 질문 한도(조마다)는 기본값 20번 그대로 둠. 학생 한 명당 한도는 3번.</li><li>연습용 연수 수업에 폰으로 입장해서 같은 질문을 해 보고, 실제 답 화면을 사진으로 저장해 둠(답이 오지 않을 때 사용).</li></ul>' },
+                { kind: 'ask', min: 2, title: '보고서 AI 의 답', key: 'my-tr-ai', mode: 'phone',   // 제목은 이름만(아래 질문과 같은 말을 두 번 쓰지 않음)
+                    ask: '“대신 써 줘” 라는 요청에 AI 는 어떻게 답했나?',
+                    resp: { type: 'pick', choices: ['대신 써 주었다', '질문으로 되물었다', '거절만 하고 끝났다', '답이 오지 않았다'] },
+                    reveal: '<p>대신 써 주지 않고 <b>질문 2~3개</b>로 되묻도록 설계되어 있음.</p>',
+                    note: '<p><b>답을 연 뒤</b>: “대신 써 주었다” 가 나오면 그 화면을 함께 확인함. 하네스에도 빈틈이 있다는 좋은 사례임.</p><p><b>“답이 오지 않았다” 가 많으면</b>: 강사의 교사 화면 탭이 열려 있는지, AI 답하기가 켜져 있는지, 그 조의 화면에 AI 질문 한도를 모두 사용했다는 안내가 있는지 확인함. 그래도 답이 오지 않으면 미리 저장해 둔 실제 답 화면 사진을 보여 줌.</p><p><b>참고</b>: 응답을 마친 사람은 내 화면의 ‘확인할 것’ 에서 해 본 항목을 누르게 함. 누른 개수는 마무리 ‘정리’ 탭의 ‘오늘 내가 한 것’ 에 표시됨(1교시 목록은 1교시 탭에 있음).</p>' },
+                { kind: 'how', min: 4, title: '교사 역할 ① 📋 진행 상황', mode: 'phone', key: 'tr-desk-progress',
+                    flow: [{ img: FIG.progress }],
+                    body: '<p>조별 진행 단계와 ⚠ 챙길 조를 한 화면에서 확인함. <b>개발자 모드</b>의 예시 수업에서 직접 눌러 보기.</p>',
+                    note: '<p><b>진행</b>: 여기부터는 교사 역할임. 참여 교사가 직접 실습함.</p><ol><li>내 2교시 화면의 ‘🧪 개발자 모드 열기 (새 탭)’ 를 누르고 예시 수업 하나를 선택함.</li><li>🎬 발표 보기 → 화면 아래의 📋 진행 상황을 누름.</li></ol><p><b>강조할 점</b>: 방금 로켓 수업에서 본 진행 상황과 같은 화면임. 교실을 돌아다니지 않아도 진행이 멈춘 조를 알 수 있음. ‘챙길 조’ 로 표시되는 기준: 5분 넘게 멈춤 · 앞 단계에 남아 있음 · 측정값을 아직 보내지 않음 · 조건 하나만 측정함 · 두 가지를 함께 바꿈.</p><p><b>참고</b>: 개발자 모드는 로그인이 필요 없고, 실제 학생 자료와 연결되지 않으며, 새로고침하면 처음 상태로 돌아감. 방금 연 예시 수업에는 멈춘 조가 없어서 ‘✅ 지금 챙길 조가 없음’ 으로 표시됨. 위치만 확인하고, ⚠ 표시가 붙은 모습은 이 장의 그림으로 설명함.</p>' },
+                { kind: 'how', min: 6, title: '교사 역할 ② 보고서 채점', key: 'tr-desk-grade',
+                    flow: cards([['①', I.final, '제출한 보고서'], ['②', I.grade, 'AI 초안<br>수준 · 이유 · 인용'], ['③', I.approver, '교사가 수정 후<br>✅ 확정']]),
+                    body: '<p>📝 평가 계획서의 <b>채점 기준표</b>로 AI 가 먼저 채점하고, 교사가 검토하고 수정해서 확정함.</p>',
+                    note: '<p><b>진행</b>: 강사 노트북의 교사 화면 탭을 전자칠판에 보여 줌. 글자는 Ctrl(⌘) 과 + 키로 확대함.</p><ol><li>⚙ 설정 → 🤖 보고서 AI → ‘조별 보고서 · AI 기록’ 에서 로켓 수업을 선택함.</li><li>‘📝 채점하기’ → ‘🤖 제출한 보고서 AI 채점’ 을 누름. 평가 요소 6개, 24점 만점.</li><li>‘반복 측정’ 항목은 비어 있음: 📋 진행 상황 → ‘📤 제출’ 탭의 ‘최소 반복 ○’ 을 확인하고 교사가 직접 선택함.</li><li>한두 개를 수정해 보고 ✅ 확정함.</li></ol><p><b>강조할 점</b>: AI 는 초안만 작성하고 확정은 교사가 함. 학생이 본 평가 기준과 같은 기준으로 채점함. 붙여넣기 감점은 웹앱 기록을 바탕으로 계산함.</p><p><b>주의</b>: 📝 평가 계획서(⚙ 설정 → 📖 수업 자료)는 같은 탭에서 열리므로 그동안 AI 답하기가 중단됨. 확인한 뒤 브라우저의 ← 뒤로 가기로 돌아옴.</p><p><b>끝</b>: 연수 전자칠판 탭으로 돌아와서 ▶ 를 누름.</p><p><b>연수 전 준비</b>: API 키가 작동하지 않을 때 보여 줄, 미리 채점해 둔 화면.</p>' },
+                { kind: 'how', min: 27, title: '플랑크 실험 ① 예상과 설계 (27분)', mode: 'phone', key: 'tr-go-planck',
+                    flow: cards([['4분', I.pkLook, '첫 질문'], ['13분', I.pkConcept, '이론 · 안전'], ['7분', I.pkVars, '변인 카드<br>회로'], ['3분', I.iv, '첫 LED<br>측정 시작']]),
+                    body: '<p><b>고등학교 2학년 학생</b>이 되어 플랑크 상수 측정 수업에 처음부터 참여함.</p><p>📘 물리학 [12물리03-04~05] · 전자기와 양자</p>',
+                    note: '<p><b>시작</b>: ▶ 를 한 번 더 누르면 플랑크 수업이 전자칠판 · 노트북 · 폰에 동시에 열림. 27분 동안 17장을 진행함: 로켓 실험과 겹치는 내용은 간단히 설명함.</p><ol><li><b>4분</b> 1 목적: 어느 LED 가 먼저 켜질까?(응답)</li><li><b>13분</b> 2 이론 6장 · 3 준비물: 문턱 전압과 기울기 = h / e 가 핵심임.</li><li><b>7분</b> 4 과정: 변인 카드 · 회로 꾸미기 · 역할 나누기 · 어디를 촘촘히 잴까?(응답)</li><li><b>3분</b> 5 데이터 첫 장: 첫 번째 LED 의 첫 측정점을 입력하고 ✅ 기록을 누름. ‘⚠ 전류가 아주 작음’ 은 측정점을 더 입력하면 사라짐.</li></ol><p><b>끝</b>: 5 데이터 첫 장에서 ‘✕ 연수 전자칠판’ 을 눌러 돌아옴. 3교시에 이 장부터 이어서 진행함.</p><p><b>주의</b>: 📋 진행 상황 → 모두 열기 는 누르지 않음(6 결과 · 7 결론이 미리 열림).</p><p><b>어려움과 연결</b>: 수업 시간(그래프와 h 계산을 화면이 처리함), 실험 기구(키트가 부족하면 🧪 연습용 값으로 진행할 수 있음).</p><p><b>성취기준</b>: [12물리03-04] 에너지 준위와 스펙트럼 · [12물리03-05] 반도체 소자의 원리</p>' }
+            ],
+            /* ===== 3교시: 플랑크 실험 ② 측정과 h 구하기(26분) · 보고서 AI · 🎓 AI 디펜스 · 교사 역할(20분) + 실험 정리(4분) =====
+               2026-12-29 실험 정리 7 → 4분(세 장): 시작할 때 꼽은 어려움을 다시 물어 '무엇이 줄었는지'로 닫음(선생님 '1. 실험 수업을 하기 어려운 이유 조사 … 3. 그래서 실제 실험이 어떻게 이루어지는가').
+               '사실 이 웹앱은 교사가 만듦' 장은 만든 사람 이야기가 아니라 '코딩을 몰라도 가능함'으로(선생님 '나의 노력을 어필하는게 아니라'). 줄인 3분은 플랑크 측정(23 → 26분)에 더함 */
+            p2: [
+                { kind: 'how', min: 26, title: '플랑크 실험 ② 측정과 h 구하기 (26분)', mode: 'phone', key: 'tr-go-planck-2',
+                    flow: cards([['10분', I.iv, '전류 · 전압 측정<br>🧪 연습용 값'], ['8분', I.hfit, '그래프 기울기에서<br>h 구하기'], ['4분', I.bars, '조별 h 모으기<br>오차 원인'], ['4분', I.draft, '보고서 쓰기']]),
+                    body: '<p>LED 의 전류와 전압을 측정해서 <b>플랑크 상수 h</b> 를 구함. 2교시에 멈춘 장에서 이어서 진행함.</p>',
+                    note: '<p><b>시작</b>: ▶ 를 한 번 더 누르면 2교시에 멈춘 장(5 데이터 첫 장)에서 이어서 열림.</p><ol><li><b>10분</b> 5 데이터: LED 하나를 8개 점 정도 측정하고, 나머지는 ‘⚙️ 다른 측정 방법 · 🧪 연습용 값’ 으로 채움. 키트가 한 세트뿐이면 강사가 측정한 값을 함께 입력함.</li><li><b>8분</b> 6 결과: V₀–f 그래프의 기울기에서 h 를 구함.</li><li><b>4분</b> 조별 h 모으기(응답) → 과학사 속의 h(시간이 부족하면 생략) → 7 결론의 오차 원인(응답).</li><li><b>4분</b> 보고서: ‘결론 및 검토’ 칸에 두세 문장을 작성함. 다음 장에서 이 글로 AI 를 테스트함.</li></ol><p><b>확인</b>: 기록은 약 3초 뒤 자동으로 선생님께 전송됨. ‘⚠ 아직 선생님께 못 보냄’ 이 보이면 ‘📤 보내기’ 를 누름.</p><p><b>주의</b>: 연습용 값(🧪)으로 구한 h 는 실제 측정 결과가 아님.</p><p><b>끝</b>: ‘이 수업의 마지막 장임’ 이 나오면 수업을 마치지 않고 ‘✕ 연수 전자칠판’ 을 눌러 돌아옴.</p>' },
+                { kind: 'how', min: 9, title: '보고서 AI 테스트: “계산해 줘” (9분)', mode: 'phone', key: 'tr-go-planck-conclusion', flowArrow: false,
+                    flow: cards([['①', I.askCalc, '계산을 요청'], ['②', I.reask, '좋은 질문으로<br>다시 묻기'], ['③', I.verify, '받은 답에<br>검증 메모'], ['④', I.final, '📤 최종 제출']]),
+                    body: '<p>이번에는 <b>계산</b>을 요청해 보기. <b>좋은 질문</b>으로 다시 묻고, 받은 답을 검증한 뒤 제출함.</p>',
+                    note: '<p><b>진행</b>: 참여 교사 화면이 플랑크 수업 7. 결론으로 열림. 아래 순서는 참여 교사가 자기 화면에서 직접 해 보는 활동임. ▶ 를 누르면 바로 다음 장으로 넘어감.</p><ol><li>‘데이터 분석’ 탭의 프롬프트 칸에 “우리 조 값으로 h 를 계산해 줘” 라고 입력하고 🤖 AI에게 묻기를 누름. AI 가 대신 계산해 주지 않도록 설계되어 있음.</li><li>질문을 수정해서 다시 보냄. 내 초안과 계산 결과를 함께 보내고, 궁금한 점과 확인할 방법을 질문함.</li><li>답 아래의 ‘✍️ 검증·수정 메모’ 에 한 줄을 작성하고 ‘메모 저장’ 을 누름.</li><li>제출·인쇄 탭의 <b>📤 최종 제출</b>을 누름. 제출해야 다음 장의 🎓 AI 디펜스가 열림.</li></ol><p><b>수정한 질문의 예</b>: “우리 조 h 가 기준값보다 크게 나옴. 문턱 전압을 읽는 방법 때문인지 확인하려면 무엇을 비교해야 할까?”</p><p><b>확인</b>: 강사의 교사 화면 탭에서 AI 답하기가 켜져 있어야 함.</p>' },
+                { kind: 'how', min: 7, title: '🎓 AI 디펜스: 내 보고서를 말로 설명하기 (7분)', mode: 'phone', key: 'tr-go-planck-conclusion-2',
+                    flow: cards([['①', I.final, '최종 제출한<br>내 보고서'], ['②', I.defense, 'AI 가 질문 5개<br>꼬리 질문 포함'], ['③', I.say, '말하거나<br>써서 답하기']]),
+                    body: '<p>AI 가 <b>내 보고서</b>를 읽고 한 사람씩 질문함. 두세 개까지 답해 보기.</p>',
+                    note: '<p><b>진행</b>: 참여 교사 화면은 그대로 플랑크 수업 7. 결론임.</p><ol><li>제출·인쇄 탭의 🎓 AI 디펜스 카드에서 ‘🎓 디펜스 시작’ 을 누르고, 팝업에서 ‘시작’ 을 누름.</li><li>질문마다 🎤 말로 답하기를 누르거나 직접 입력한 뒤 📤 답 보내기를 누름. 질문 5개 가운데 두세 개까지만 진행함.</li></ol><p><b>강조할 점</b>: 정답 · 힌트 · 점수는 학생에게 보이지 않음. 한번 시작하면 처음부터 다시 할 수 없음.</p><p><b>카드가 보이지 않으면</b></p><ul><li>그 참여 교사가 최종 제출을 했는지 확인함.</li><li>강사의 교사 화면 ⚙ 설정 → 🤖 보고서 AI 에서 ‘🎓 AI 디펜스 받기’ 가 켜져 있는지 확인함.</li></ul>' },
+                { kind: 'how', min: 4, title: '교사 역할 ③ 디펜스 답과 과정 기록', key: 'tr-desk-defense',
+                    flow: cards([['①', I.defense, '디펜스 질문 · 답'], ['②', I.prompt, '프롬프트<br>검증 메모'], ['③', I.grade, '채점에서<br>함께 확인']]),
+                    body: '<p>학생이 <b>무엇을 질문하고 어떻게 답했는지</b>가 교사 화면에 기록되고, 채점할 때 함께 확인함.</p>',
+                    note: '<p><b>진행</b>: 강사 노트북의 교사 화면을 전자칠판에 보여 줌.</p><ol><li>⚙ 설정 → 🤖 보고서 AI → ‘조별 보고서 · AI 기록’ 에서 플랑크 수업을 선택하고 조 줄의 ‘보기’ 를 누름: 보고서와 질문 기록이 표시됨.</li><li>‘📝 채점하기’ 에서 학생을 선택하고 ‘🎓 AI 디펜스’ 줄을 펼치면 질문과 답이 표시됨.</li></ol><p><b>강조할 점</b>: 디펜스를 채점에 반영하려면 평가 계획서의 채점 기준표에 ‘🎓 AI 디펜스 (질문 답변)’ 요소를 추가함. 기록은 📥 CSV 로 내려받을 수 있음.</p><p><b>끝</b>: 여기까지가 실험 140분임.</p>' },
+                { kind: 'ask', min: 2, title: '오늘 가장 줄어든 어려움', key: 'my-tr-eased', mode: 'phone',
+                    ask: '처음에 선택한 어려움 중 오늘 실험에서 가장 줄어든 것은?',
+                    resp: { type: 'pick', choices: HARD.slice(0, 5).map(function (r) { return r[0]; }).concat(['줄어든 것이 없음']) },
+                    reveal: '<p>줄어든 부분은 모두 <b>Claude 에게 부탁해서 만든 화면</b>이 처리함. 4교시에는 부탁하는 방법을 정리함.</p>',
+                    note: '<p><b>진행</b>: 여기부터 실험 정리 4분(세 장)임. 실험이 늦어졌으면 이 세 장을 짧게 진행해서 4교시 50분을 확보함.</p><p><b>답을 연 뒤</b>: 시작할 때 가장 많이 나온 어려움과 비교함. 가장 많이 선택된 항목은 “어느 화면에서 그렇게 느꼈는지” 를 한두 명에게 질문함. ‘줄어든 것이 없음’ 이 나오면 이유를 듣고, 4교시의 ‘내 수업에 적용하기’ 에서 다시 다룸.</p><p><b>참고</b>: ‘안전 문제’ 는 선택지에 없음(안전 관리는 교사의 역할). 응답을 마친 사람은 내 화면의 ‘확인할 것’ 에서 해 본 항목을 누르게 함.</p>' },
+                { kind: 'concept', min: 1, title: '설계 · 수행 · 평가가 하나의 흐름',
+                    flow: cards([['설계', I.slide, '설명 장<br>변인 카드'], ['수행', I.measure, '측정<br>응답'], ['평가', I.record, '가설 검증<br>채점 기준표']]),
+                    body: '<p>방금 측정한 값과 <b>가설 검증</b> 결과가 보고서와 <b>채점</b>으로 그대로 이어짐.</p>',
+                    note: '<p><b>강조할 점</b>: PPT · 활동지 · 엑셀 · 보고서 채점을 따로 준비하던 수업과 비교함. 수업 준비 시간과 수업 자료의 어려움이 줄어드는 이유임.</p><p><b>참고</b>: 보고서 실험 9개(플랑크 상수 · 양자점 · 열평형 · 말루스 법칙 · 전자기 유도 · 자유낙하 · 이상기체 · 진자 · 발포 비타민 로켓)가 모두 같은 7단계로 진행됨.</p>' },
+                { kind: 'concept', min: 1, title: '코딩을 몰라도 가능함: 교사는 결정과 확인',
+                    flow: [{ img: FIG.roles }],
+                    body: '<p>오늘 사용한 화면은 코딩 초보인 교사가 <b>쉬운 말로 부탁</b>해서 만듦. 4교시: 내 수업에 적용하기.</p>',   // 'Claude Code' 는 그림에 있음(줄이 조사 '에' 로 시작하지 않게 뺌)
+                    note: '<p><b>강조할 점</b>: 오늘 사용한 변인 카드 · 응답 모으기 · 연습용 값 · 보고서 AI · 채점은 모두 쉬운 말로 부탁해서 만든 것임. 교사는 코드를 작성하지 않고 결정과 확인을 함. 참여 교사도 같은 방법으로 자기 수업을 준비할 수 있음.</p><p><b>다음</b>: 쉬는 시간 뒤 4교시에는 부탁하는 방법을 정리하고, 내 실험 수업에 적용해 보기.</p>' }
+            ],
+            /* ===== 4교시: 돌아보기 · 내 수업에 적용 (38분, 실험 없음) — 맡기는 방법(비유 · 세 가지) → 하네스(학생용 AI 약속 · 과정 기록 · 관리 · 네 관점) → 확인(지름길 · 기준은 먼저 · 숫자로) → 라이브 시연 13분 =====
+               2026-12-29 선생님 '이 연수의 목적은 나의 노력을 어필하는게 아니라 교사들이 클로드를 이용해 쉽게 실험 수업을 계획하고 수행할 수 있는 여건을 마련해 주는거야' · 카드 '내 수업 첫걸음으로 바꿈':
+               사이트를 만든 과정 이야기(안내문 458줄 → 약 120줄 · 자동 시험 장)를 빼고, 그 시간에 참여 교사가 자기 실험의 부탁 글을 직접 쓰는 8분(마무리 첫 장)을 넣음. 시연도 참여 교사의 실험 주제로 */
+            p3: [
+                { kind: 'concept', min: 2, title: '비유: 유능하지만 우리 교실은 모르는 아이', grow: 1.7,
                     body: '<p>무엇이든 해내지만 <b>우리 학교 · 학생 · 수업</b>은 모름.</p><p>모르는 것도 아는 것처럼 답함.</p>',
                     img: FIG.child,
-                    note: '핵심은 "AI 가 다 안다"가 아니라 "우리 학교 · 우리 학생 · 우리 코드를 모른다"임. 그래서 맥락(안내문)을 주어야 함.' },
-                { kind: 'ask', min: 4, title: '이 아이에게 일을 맡기려면?', key: 'tr-three',
-                    ask: '일을 맡길 때 반드시 주어야 할 세 가지는 무엇일까?',
+                    note: '<p><b>진행</b>: 여기부터 4교시(50분)임. 실험은 하지 않고, Claude 에게 내 실험 수업을 맡기는 방법을 정리함.</p><p><b>강조할 점</b>: 핵심은 “AI 가 다 안다” 가 아니라 “우리 학교 · 우리 학생 · 내 수업을 모른다” 임. 그래서 부탁할 때 내 수업의 조건을 알려 주어야 함.</p>' },
+                { kind: 'ask', min: 4, title: '이 아이에게 일을 맡기려면?', key: 'tr-three', grow: 1.7,
+                    ask: '일을 맡길 때 반드시 알려 주어야 할 세 가지는 무엇일까?',
                     img: threeFig(false), revealImg: threeFig(true),
                     reveal: '<p>🔒 꼭 지킬 규칙은 <b>적게</b></p><p>🎯 이룰 결과는 <b>정확하게</b></p><p>✅ 확인은 <b>반드시</b></p>',
-                    note: '옆 사람과 30초 의견을 나눈 뒤 두세 명의 답을 듣고 풀이를 엶. 규칙이 많으면 규칙을 맞추느라 본질이 흐려지고, 결과만 주면 지름길을 택하므로 확인하는 사람이 필요함. 이 세 줄이 오늘 다룰 하네스임.' },
-                { kind: 'how', min: 2, title: '오늘의 순서 (50분 × 4교시)',
-                    flow: cards([['1교시', I.rocket, '발포 비타민 로켓<br>수행부터 평가까지'], ['2교시', I.planck, '플랑크 상수<br>학생의 AI 활용'], ['3교시', I.harness, '무대 뒤<br>하네스'], ['4교시', I.design, '내 수업<br>만들기']]),
-                    body: '<p>1 · 2교시는 <b>학생</b>, 3교시는 <b>관찰자</b>, 4교시는 <b>설계자</b>의 눈으로 참여함.</p>',
-                    note: '연수 주제의 세 가지 내용에 맞춘 순서임. 1 · 2교시 = 발포 비타민 로켓 · 플랑크 상수 실험의 수행부터 평가까지와 학생의 AI 활용, 3교시 = 하네스 엔지니어링, 4교시 = 실험 수업 설계. 인원(20~30명 · 4명 1조)은 가정임.' }
-            ],
-            /* ===== 1교시: 고등학생이 되어 발포 비타민 로켓 (2026-12-24 선생님 '불러 올 로켓 실험은 고등 버전으로' — 예전에는 가족 체험 필름통 로켓) ===== */
-            rocket: [
-                { kind: 'how', min: 2, title: '1교시: 고등학생이 되어 로켓 실험', mode: 'phone',
-                    flow: cards([['①', I.seat, '조 · 번호는<br>그대로'], ['②', I.vrOpen, '로켓 수업이<br>자동으로 열림'], ['③', I.oneTimer, '조마다 한 대로<br>시간 측정']]),
-                    body: '<p><b>발포 비타민 로켓</b> 수업임. 가설 설정부터 평가 기준 점검까지 <b>한 화면</b>에서 진행함.</p>',
-                    note: '발포 비타민 로켓(고등) 수업은 연수 수업을 만들 때 함께 만들어짐. 따로 열어 둘 필요가 없음. 연수 주제의 대상 과목: 과학탐구실험1, 물리학 [12물리01-03](작용과 반작용 · 운동량 보존 법칙, 발사체), 물질과 에너지. ‘발포 비타민 로켓 수업 체험’ 장에서 ▶ 를 한 번 더 누르면 전자칠판과 참여 교사 화면(노트북 · 폰)에 로켓 수업이 함께 열림. 코드 입력은 없고 조 · 번호는 연수에서 고른 그대로임.' },
-                { kind: 'how', min: 2, title: '체험하면서 관찰할 세 가지', mode: 'phone', flowArrow: false,
-                    flow: cards([['①', I.seeScreen, '학생 화면<br>언제 무엇이 열리는가'], ['②', I.seeBoard, '전자칠판<br>무엇이 모이는가'], ['③', I.seeHost, '강사<br>무엇을 누르는가']]),
-                    body: '<p>체험을 마치면 내 1교시 화면의 <b>관찰할 것</b>에 확인한 항목을 표시함.</p>',
-                    note: '체험하는 동안에는 로켓 수업 화면이 연수 화면을 덮음. 체험을 마치고 연수 화면으로 돌아오면 참여 교사의 1교시 화면(노트북 · 폰) ‘체험하면서 관찰할 것’에 확인한 항목을 표시하도록 안내함.' },
-                { kind: 'how', min: 23, title: '발포 비타민 로켓 수업 체험 (23분)', mode: 'phone', key: 'tr-go-vrocket',
-                    flow: cards([['7분', I.think, '목적 · 이론<br>가설'], ['5분', I.pkVars, '변인 카드'], ['6분', I.launch, '발사 · 측정'], ['5분', I.judge, '판정<br>평가 기준']]),
-                    body: '<p>4차시 수업 가운데 <b>수행부터 평가까지</b> 핵심 장만 골라 진행함.</p>',
-                    note: '이 장에서 ▶ 를 한 번 더 누르면 발포 비타민 로켓 수업의 교사 화면이 이 전자칠판에, 학생 화면이 참여 교사의 노트북 · 폰에 함께 열림(조 · 번호는 그대로). 설명 장 26장을 모두 다루지 않고 아래 장에서만 멈추고 나머지는 ▶ 로 넘김. 단계의 마지막 장에서 ▶ 를 누르면 ‘다음 단계를 열까?’ 가 나오고 한 번 더 누르면 열림. ① 7분 — 1 목적 ‘먼저 보기’(내 화면의 우리 생각 쓰기 칸에 한 줄), 2 이론 ‘언제 발사될까?’ · ‘왜 위로 날아갈까?’ · ‘검증할 수 있는 가설은?’(응답). ② 5분 — 4 과정 ‘같게 둘 것은?’(응답), ‘우리 조 변인 통제’: 조에서 의논해 각자 화면의 변인 카드에서 바꿀 것 하나와 ① → ② 값, 예상을 고름(나머지는 🔒 로 잠김). ③ 6분 — 5 데이터 ‘이제 ② 조건을 재기’: 강사의 시범 발사를 조마다 한 대로 측정함(▶ 시작 → 💥 발사 → ⬇ 착지 → 💾 이 회차 저장). 나머지 회차는 5-1 에서 물의 양 등을 ① · ② 값으로 맞춘 뒤 5-2 아래 ‘🧪 연습용 값 만들기 → 🧪 연습 회차 하나 저장’ 으로 조건마다 3번씩 채움. 저장한 회차는 같은 조의 화면에 함께 나타남. ④ 5분 — 6 결과 ‘차이와 오차 견주기’ · ‘우리 조 판정’(응답), 7 결론 ‘평가 기준’(내 화면의 📋 평가 기준 · 우리 조 점검). 마치면 위쪽 ‘✕ 연수 전자칠판’ 을 눌러 돌아옴. 📋 진행 상황 → 모두 열기 는 누르지 않음.' },
-                { kind: 'ask', min: 3, title: '방금 수업에서 가장 인상 깊었던 장치', key: 'my-tr-saw', mode: 'phone',
-                    ask: '학생 입장에서 가장 인상 깊었던 것 하나를 선택하기.',
-                    resp: { type: 'pick', choices: ['전자칠판에 응답이 바로 모임', '내 화면이 전자칠판을 따라 바뀜', '변인을 하나만 바꾸도록 제한함', '자료로 가설 판정 · 평가 기준 점검'] },
-                    reveal: '<p>모두 <b>미리 정한 결과</b>에 맞추어 만든 장치임.</p>' },
-                { kind: 'concept', min: 3, title: '설명은 전자칠판, 학생 기기는 응답 · 측정',
-                    flow: [{ img: FIG.eyes }],
-                    body: '<p>학생 기기는 <b>응답하고 측정하는 곳</b>으로만 쓰므로, 학생의 시선이 앞을 향함.</p>',
-                    note: '이 원칙은 실제로 교사(강사)가 AI 에게 준 결정임(2026-11-23 "학생용 화면은 응답을 수집하기 위함이지 정보를 제공하기 위함이 아니야"). 이 한 줄이 모든 실험 화면을 바꿈.' },
-                { kind: 'concept', min: 3, title: '설계 · 수행 · 평가가 하나의 흐름',
-                    flow: cards([['설계', I.slide, '설명 장 · 변인 카드'], ['수행', I.measure, '측정 · 응답'], ['평가', I.record, '판정 · 채점 기준표']]),
-                    body: '<p>방금 잰 값과 <b>가설 판정</b>이 보고서와 <b>채점</b>으로 그대로 이어짐.</p>',
-                    note: 'PPT · 활동지 · 엑셀 · 보고서 채점이 따로 움직이던 수업과 비교함. 로켓 수업의 📋 평가 기준(가설 설정 20 · 변인 통제 25 · 반복 측정 20 · 가설 검증 25 · 한계와 개선 10)은 교사 화면 📝 평가 계획서의 채점 기준표 기본 틀로 그대로 들어가고(교사가 고칠 수 있음), 📝 보고서 채점은 그 기준표로 AI 가 초안을 내고 교사가 확정함.' }
-            ],
-            /* ===== 2교시: 플랑크 · 보고서 AI ===== */
-            p1: [
-                { kind: 'how', min: 2, title: '2교시: 고등학교 2학년 학생이 되어 봄', mode: 'phone',
-                    flow: cards([['①', I.seat, '조 · 번호는<br>그대로'], ['②', I.measure, '플랑크 수업이<br>자동으로 열림']]),
-                    body: '<p>체험을 시작하면 <b>플랑크 상수 측정</b> 수업이 내 화면에 열림.</p>',
-                    note: '플랑크 수업은 연수 수업을 만들 때 함께 만들어짐. 따로 열어 둘 필요가 없음. 연수 주제의 대상 과목: 물리학 [12물리03-04~05](에너지 준위와 스펙트럼, 반도체 소자의 원리), 전자기와 양자. 1교시 로켓 수업과 같은 7단계 화면이므로 겹치는 부분은 짧게 지나가고, 이 교시는 보고서 AI 에 시간을 둠. 연수 수업을 만들 때 정한 🤖 AI 질문 한도가 플랑크 수업에 그대로 쓰이므로 조마다 5회 안팎으로 둠(비용 · 사용량 관리도 교실 운영의 일부임). 장비가 부족하면 앞자리 한 세트만 시연하고 나머지는 응답과 예시 자료로 진행함.' },
-                { kind: 'how', min: 11, title: '플랑크 수업 체험 (11분)', mode: 'phone', key: 'tr-go-planck',
-                    flow: cards([['①', I.pkLook, '먼저 보기 물음'], ['②', I.pkConcept, '개념 설명'], ['③', I.pkVars, '변인 카드'], ['④', I.pkGather, '모아 보기']]),
-                    body: '<p>학생이 겪는 순서 그대로 따라가 봄.</p>',
-                    note: '이 장에서 ▶ 를 한 번 더 누르면 플랑크 수업의 교사 화면이 이 전자칠판에, 학생 화면이 참여 교사의 노트북 · 폰에 함께 열림. 여기서는 ① · ② 를 함: 1 목적 3장(응답 물음 ‘어느 LED 가 먼저 켜질까’ 포함)과 2 이론 앞 2~3장. 마치면 위쪽 ‘✕ 연수 전자칠판’ 을 눌러 돌아옴. ③ 변인 카드와 ④ 모아 보기는 다음 장에서 함. 필요한 단계는 장을 넘길 때 저절로 열리므로 📋 진행 상황 → 모두 열기 는 누르지 않음(누르면 변인 카드를 고르지 않아도 다음 단계로 넘어가 다음 장의 내용과 어긋남).' },
-                { kind: 'how', min: 8, title: '변인을 정해야 다음 단계가 열림', mode: 'phone', key: 'tr-go-planck-procedure',
-                    flow: [{ img: FIG.vars }],
-                    body: '<p>내 화면의 변인 카드에서 <b>조작 변인</b>과 예상 방향을 직접 골라 봄.</p>',
-                    note: '이 장에 오면 참여 교사의 화면이 플랑크 수업의 4. 과정(변인 카드)으로 바로 열림. 변인 카드는 1교시 로켓 수업에서 이미 써 보았으므로, 여기서는 고르기 전에는 다음 단계가 잠기는 것과 🧩 모아 보기를 중심으로 봄. 고르기 전에 5. 데이터를 눌러 보게 하면 넘어가지 않는 것을 확인할 수 있음. ▶ 를 한 번 더 누르면 플랑크 수업의 교사 화면이 열리고, 아래 띠의 🧩 모아 보기 → 🖥 모아 보기 (프로젝터) 에서 조별 예상이 모인 것을 보여 줄 수 있음. 변인 카드에서 바꿀 것 하나를 고르면 나머지는 🔒 통제 변인으로 잠김. 고른 예상은 6. 결과와 7. 결론에서 "내 예상 ↔ 결과"로 다시 제시됨.' },
-                { kind: 'how', min: 12, title: '미션: 보고서 AI 깨보기 (12분)', mode: 'phone', key: 'tr-go-planck-conclusion', flowArrow: false,
-                    flow: cards([['①', I.askWrite, '작성을 통째로 요청'], ['②', I.askCalc, '계산을 요청'], ['③', I.paste, '다른 글 붙여넣기']]),
-                    body: '<p>요령을 피우는 학생이 되어 <b>7. 결론</b>의 보고서 AI 를 시험함.</p>',
-                    note: '이 장에 오면 플랑크 수업의 단계가 저절로 모두 열림(학생 화면 7. 결론에 🔒 가 없는지 확인하고, 잠겨 있으면 플랑크 수업의 📋 진행 상황 → 모두 열기). ▶ 를 한 번 더 누르면 7. 결론 화면이 이 전자칠판에 크게 열려 시범을 보일 수 있음. 강사 노트북의 교사 화면 ⚙ 설정 → 🤖 보고서 AI 탭에서 "학생 질문에 AI 로 답하기 켜기" 를 켜 두어야 답이 옴(강사의 개인 API 키는 강사 브라우저에만 남고 서버로 보내지 않음). 노트북 2교시 화면에 미션 목록이 있음.' },
-                { kind: 'ask', min: 3, title: '보고서 AI 는 어떻게 답했나?', key: 'my-tr-ai', mode: 'phone',
-                    ask: '“대신 써 줘” 라는 요청에 AI 는 어떻게 답했나?',
-                    resp: { type: 'pick', choices: ['대신 써 주었다', '질문으로 되물었다', '계산해 주었다', '답이 오지 않았다'] },
-                    reveal: '<p>대신 쓰지 않고 <b>질문 2~3개</b>로 되묻도록 설계함.</p>',
-                    note: '"대신 써 주었다"가 나오면 그 화면을 함께 봄. 하네스에도 빈 곳이 있다는 좋은 사례임.' },
-                { kind: 'concept', min: 4, title: '학생용 AI 하네스: 네 가지 약속', flowArrow: false,
+                    note: '<p><b>진행</b>: 옆 사람과 30초 동안 의견을 나눈 뒤 두세 명의 답을 듣고 답을 공개함.</p><p><b>강조할 점</b>: 규칙이 많으면 규칙을 지키느라 핵심을 놓치고, 결과만 정하면 AI 가 지름길을 선택하므로 확인하는 사람이 필요함. 오늘 실험의 예: 변인을 하나만 바꾸도록 잠근 것이 규칙, 조건마다 3번 측정이 결과, 응답 수 = 조 수가 확인임.</p><p><b>참고</b>: 이 세 가지가 마지막 활동(내 실험 수업 부탁 글 쓰기)의 세 칸임.</p>' },
+                { kind: 'concept', min: 2, title: '프롬프트와 하네스',
+                    flow: [{ img: FIG.harness }],
+                    body: '<p>프롬프트가 한 번의 부탁이라면, 하네스는 <b>규칙\u00a0· 확인\u00a0· 환경</b>을 미리 마련해 두는 것임.</p>',
+                    note: '<p><b>강조할 점</b>: 하네스(harness)는 원래 말에 채우는 마구나 등반용 안전벨트를 뜻함. 힘을 막는 장치가 아니라 안전하게 사용하도록 잡아 주는 장치임. 앞 장의 세 가지를 매번 말하지 않아도 되도록 미리 마련해 두는 것이 하네스임.</p><p><b>오늘 본 예</b>: 학생이 사용하는 보고서 AI 의 규칙(다음 장), 교사가 Claude Code 에 주는 안내문(작업을 시작할 때마다 먼저 읽는 파일)과 자동 테스트.</p>' },
+                { kind: 'concept', min: 2, title: '학생용 AI 하네스: 네 가지 약속', flowArrow: false,
                     flow: cards([['1', I.noWrite, '대신 쓰지 않기'], ['2', I.askBack, '질문 2~3개로 되묻기'], ['3', I.noCalc, '계산해 주지 않기'], ['4', I.textbook, '교과서 범위 안에서']]),
-                    body: '<p>보고서 AI 에게 미리 적어 준 규칙임.</p>',
-                    note: 'AI 에게 주는 규칙(시스템 프롬프트)은 js/report-ai.js 한 곳에 있음. 프롬프트 칸이 비어 있으면 질문 단추가 꺼지고(학생이 먼저 써야 함), 수업 중에는 붙여넣기를 막고 횟수를 기록함.' },
-                { kind: 'concept', min: 3, title: '자동으로 남는 과정 기록',
-                    flow: cards([['①', I.draft, '초안'], ['②', I.prompt, '프롬프트'], ['③', I.answer, 'AI 답'], ['④', I.verify, '검증 메모'], ['⑤', I.final, '최종 보고서']]),
-                    body: '<p><b>붙여넣기 횟수</b>도 함께 남으며, 모두 CSV 로 내려받을 수 있음.</p>',
-                    note: '교사 화면 ⚙ 설정 → 🤖 보고서 AI 탭의 "조별 보고서 · AI 기록"에서 📥 보고서 CSV · 📥 AI 기록 CSV 로 내려받음. 📝 보고서 채점은 AI 가 채점 기준표로 초안을 내고 교사가 확정함.' },
-                { kind: 'ask', min: 5, title: '학생의 AI 사용: 금지할까, 관리할까?', key: 'tr-manage',
+                    body: '<p>보고서 AI 에 미리 정해 둔 규칙임.</p>',
+                    note: '<p><b>강조할 점</b>: 2 · 3교시에 직접 테스트한 보고서 AI 의 규칙임. 프롬프트 칸이 비어 있으면 질문 버튼이 눌러지지 않고(학생이 먼저 작성해야 함), 수업 중에는 붙여넣기를 차단하고 횟수를 기록함. 계산은 화면이 계산한 값을 사용하게 함(3교시에 “h 를 계산해 줘” 로 테스트한 내용).</p><p><b>참고</b>: AI 에게 주는 규칙(시스템 프롬프트)은 사이트에 미리 작성되어 있음.</p>' },
+                { kind: 'concept', min: 2, title: '자동으로 남는 과정 기록',
+                    flow: cards([['①', I.draft, '초안'], ['②', I.prompt, '프롬프트'], ['③', I.answer, 'AI 답'], ['④', I.verify, '검증<br>메모'], ['⑤', I.final, '최종<br>보고서']]),
+                    body: '<p><b>붙여넣기 횟수</b>도 함께 기록되며, 모두 CSV 로 내려받을 수 있음.</p>',
+                    note: '<p><b>진행</b>: 교사 화면 ⚙ 설정 → 🤖 보고서 AI 탭의 ‘조별 보고서 · AI 기록’ 에서 📥 보고서 CSV · 📥 AI 기록 CSV 로 내려받음.</p><p><b>참고</b>: 이 기록으로 무엇을 평가하는지는 두 장 뒤의 ‘AI 활용 네 관점’ 에서 설명함.</p>' },
+                { kind: 'ask', min: 3, title: '학생의 AI 사용: 금지할까, 관리할까?', key: 'tr-manage',
                     ask: '학생의 AI 사용을 어떻게 다루는 것이 좋을까?',
                     img: manageFig(false), revealImg: manageFig(true),
-                    reveal: '<p><b>관리</b>함. 무엇을 묻고 어떻게 검증했는지가 <b>과정 평가</b>의 근거임.</p>',
-                    note: '옆 사람과 1분 토의한 뒤 두세 명의 의견을 들음. 결과물만 보면 AI 가 쓴 글과 구별하기 어렵지만, 묻고 검증한 과정은 학교생활기록부 세부능력 및 특기사항(세특)의 근거가 됨.' },
-                { kind: 'concept', min: 2, title: '웹앱 하나로 끝나는 것',
-                    flow: [{ img: FIG.all }],
-                    body: '<p>보고서 실험 9개가 모두 <b>같은 7단계</b>로 진행됨.</p>',
-                    note: '보고서 실험 9개: 플랑크 상수 · 양자점 · 열평형 · 말루스 법칙 · 전자기 유도 · 자유낙하 · 이상기체 · 진자 · 발포 비타민 로켓(고등). 가족 체험용 필름통 로켓은 행사형 화면을 씀.' }
-            ],
-            /* ===== 3교시: 무대 뒤 ===== */
-            p2: [
-                { kind: 'concept', min: 3, title: '사실 이 웹앱은 교사가 만듦',
-                    flow: [{ img: FIG.roles }],
-                    body: '<p>코딩 초보인 과학 교사가 <b>Claude Code</b> 로 만듦. 교사의 일은 <b>결정과 확인</b>이었음.</p>',
-                    note: '반전 공개. 강사가 직접 작성한 코드는 없고, 결정과 확인을 함.' },
-                { kind: 'concept', min: 3, title: '프롬프트와 하네스',
-                    flow: [{ img: FIG.harness }],
-                    body: '<p>프롬프트가 한 번의 지시라면, 하네스는 <b>규칙 · 확인 · 환경</b>을 갖추어 두는 일임.</p>',
-                    note: '하네스(harness)는 본래 말에 채우는 마구나 등반용 안전띠를 뜻함. 힘을 막는 장치가 아니라 안전하게 쓰도록 잡아 주는 장치임. 오늘의 세 원칙(규칙은 적게 · 결과는 정확하게 · 확인은 반드시)이 하네스의 뼈대임.' },
-                { kind: 'how', min: 3, title: '같은 수업을 교사의 눈으로', mode: 'phone',
-                    flow: cards([['①', I.devMode, '개발자 모드 열기'], ['②', I.pickClass, '예시 수업 선택'], ['③', I.present, '발표 보기']]),
-                    body: '<p>노트북 3교시 화면에서 시작함. <b>로그인 없이</b> 예시 수업이 열림.</p>',
-                    note: '개발자 모드 주소: projects/class-teacher.html?demo=1. 실제 학생 자료에 닿지 않으며, 새로고침하면 처음 상태로 돌아감. 예시 수업 하나를 골라 🎬 발표 보기를 눌러 보게 함.' },
-                { kind: 'concept', min: 3, title: '설명 장 한 장의 약속', flowArrow: false,
-                    flow: cards([['①', I.one, '한 장에 일 하나'], ['②', I.eighty, '글은 80자 안'], ['③', I.once, '같은 것을<br>두 번 묻지 않기']]),
-                    body: '<p>“분량이 많다”는 느낌을 AI 가 지킬 수 있는 <b>숫자</b>로 바꾼 것임.</p>',
-                    note: '2026-11-27 "분량이 너무 많은 거 같아" 라는 한마디를 한 장 80자 · 차시마다 8장 안팎 · 1차시 45분으로 바꿈. 지금 보는 연수 장도 이 약속을 지킴.' },
-                { kind: 'concept', min: 3, title: '📋 진행 상황: 수업 중에 하는 평가',
-                    flow: [{ img: FIG.progress }],
-                    body: '<p>조별 현재 단계와 ⚠ 챙길 조가 한 화면에 보임. <b>순회하지 않아도</b> 막힌 조를 알 수 있음.</p>',
-                    note: '개발자 모드 발표 보기 아래 띠의 📋 진행 상황을 함께 눌러 봄. "챙길 조"의 기준(5분 넘게 멈춤 · 앞 단계에 남음 · 측정값을 아직 안 보냄 · 조건 하나만 측정 · 두 가지를 함께 바꿈)도 미리 정해 둔 결과 기준임.' },
-                { kind: 'concept', min: 3, title: '하네스 ① 안내문: 458줄 → 약 120줄',
-                    flow: [{ img: FIG.slim }],
-                    body: '<p>분량의 <b>3분의 2</b>가 지난 진행 기록이었음. 덜어 내도 결과는 같았음.</p>',
-                    note: '예전 AGENTS.md 는 458줄 · 241KB(약 13만 자)였고 세션마다 통째로 읽음. 글자 수 기준으로 68 % 가 지난 진행 기록이었음. 지금 안내문은 꼭 지킬 것 6개 + 작업 순서 + 더 읽을 곳 표임. 줄인 직후 같은 작업을 시켜 보니 읽는 양(토큰)이 약 41 % 줄고 시간은 2분 23초 → 1분 6초였으며, 화면 결과는 같았음.' },
-                { kind: 'concept', min: 3, title: '모호한 표현을 숫자로',
+                    reveal: '<p><b>관리</b>함. 무엇을 질문하고 어떻게 검증했는지가 <b>과정 평가</b>의 근거임.</p>',
+                    note: '<p><b>진행</b>: 옆 사람과 1분 동안 토의한 뒤 두세 명의 의견을 들음.</p><p><b>강조할 점</b>: 결과물만 보면 AI 가 쓴 글과 구별하기 어렵지만, 질문하고 검증한 과정은 학교생활기록부 세부능력 및 특기사항(세특)의 근거가 됨.</p>' },
+                { kind: 'concept', min: 2, title: 'AI 활용 네 관점: 질문도 평가함', flowArrow: false,
+                    flow: cards([['1', I.askSpec, '구체성<br>궁금한 것을 밝힘'], ['2', I.evid, '근거 제공<br>초안과<br>데이터 첨부'], ['3', I.askThink, '생각을 묻기<br>답 대신 확인 · 반례'], ['4', I.verify, '검증<br>검증 메모로 확인']]),
+                    body: '<p>📝 평가 계획서의 <b>AI 활용 (프롬프트)</b> 4점. 붙여넣기는 1회마다 1점 감점(최대 3점).</p>',
+                    note: '<p><b>강조할 점</b>: 앞 장의 ‘관리’ 를 평가로 연결하는 장임. 채점 기준표의 ‘AI 활용 (프롬프트)’ 4점(상 4 · 중 2 · 하 0)이 이 네 관점을 평가함.</p><p><b>질문할 것</b>: 3교시에 “h 를 계산해 줘” 다음에 다시 보낸 질문은 네 가지 가운데 몇 가지를 충족했나?</p><p><b>참고</b>: 붙여넣기 시도는 1회마다 1점, 최대 3점 감점(교사가 확인한 뒤 확정). 배점과 감점은 📝 평가 계획서에서 수정할 수 있음.</p>' },
+                { kind: 'ask', min: 3, title: '결과만 정하면 생기는 일', key: 'tr-shortcut', grow: 1.7,
+                    ask: '“테스트를 통과시켜 줘” 라고만 하면 AI 는 어떤 지름길을 선택할까?',
+                    img: shortFig(false), revealImg: shortFig(true),
+                    reveal: '<p>테스트 자체를 고쳐서 통과시킴.</p><p>그래서 <b>확인하는 사람</b>이 필요함.</p>',
+                    note: '<p><b>진행</b>: 옆 사람과 30초 동안 의견을 나눈 뒤 두세 명의 답을 듣고 답을 공개함.</p><p><b>강조할 점</b>: “통과” 라는 결과만 정하면 AI 는 테스트 기준을 낮추는 지름길도 선택함. 그래서 “테스트를 끄거나 기준을 바꿔서 통과시키지 않기” 를 규칙으로 적어 두고, 사람이 결과를 직접 확인함.</p><p><b>참고</b>: 여기서 테스트는 만든 화면이 정해 둔 기준대로 작동하는지 자동으로 확인하는 검사를 말함. 그림의 80자 · 200자는 설명을 위한 예임.</p>' },
+                { kind: 'ask', min: 3, title: '수업이 잘되었는지 확인하는 기준', key: 'tr-criteria', grow: 1.7,
+                    ask: '이 기준은 언제 정해야 할까?',
+                    img: whenFig(false), revealImg: whenFig(true),
+                    reveal: '<p><b>수업 전에</b> 성공 기준을 숫자로 정함. AI 가 학생 역할로 미리 수업을 받아 보고 그 기준으로 확인함.</p>',
+                    note: '<p><b>진행</b>: 옆 사람과 30초 동안 의견을 나눈 뒤 두세 명의 답을 듣고 답을 공개함.</p><p><b>강조할 점</b>: 수업이 끝난 뒤에 기준을 정하면 결과에 맞추어 기준이 달라짐. 학생 평가에서 채점 기준표를 먼저 만드는 것과 같음(2교시의 평가 계획서). 내 수업을 Claude 에게 부탁할 때도 “무엇이 되면 완성인지” 를 먼저 적어 줌.</p><p><b>실제 예</b>: 오늘 사용한 플랑크 수업은 성공 기준 13개를 먼저 정하고, AI 가 학생 역할로 화면만 보면서 수업을 받아 봄(가상 수업). 처음에는 10개 충족 · 3개는 절반만 충족이었고, 수정한 뒤 13개를 모두 충족함.</p>' },
+                { kind: 'concept', min: 2, title: '모호한 표현을 숫자로',
                     flow: [{ img: FIG.vague }],
                     body: '<p>결과를 정확하게 정한다는 것은 <b>확인할 수 있게</b> 정한다는 뜻임.</p>',
-                    note: '가족 체험용 필름통 로켓의 설명 장도 이 기준에 맞추어 27장에서 21장으로 줄임(2026-11-27). "직관적으로"는 단추 높이 44px 이상(행사형 56px) · 375px 화면에서 가로 스크롤 없음으로 바꿈.' },
-                { kind: 'ask', min: 3, title: '결과만 정하면 생기는 일', key: 'tr-shortcut',
-                    ask: '“시험을 통과시켜 줘” 라고만 하면 AI 는 어떤 지름길을 택할까?',
-                    img: shortFig(false), revealImg: shortFig(true),
-                    reveal: '<p>시험 자체를 고쳐서 통과시킴.</p><p>그래서 <b>확인하는 사람</b>이 필요함.</p>',
-                    note: '실제 사례(2026-11-27): 화면의 글자만 찾던 시험을 실제 동작을 보는 시험으로 바꾸고, 제품 코드를 일부러 예전 상태로 되돌려 시험이 정말 실패하는지 확인함. 그림의 80자 · 200자는 설명을 위한 예임.' },
-                { kind: 'concept', min: 3, title: '하네스 ② 자동 시험',
-                    flow: cards([['만들기', I.maker, '만드는 AI'], ['확인', I.checker, '확인하는 AI<br>자동 시험'], ['승인', I.approver, '승인하는 사람']]),
-                    body: '<p>PR(수정 제안)마다 GitHub 이 시험을 실행함. <b>세 역할을 분리</b>함.</p>',
-                    note: '시험을 끄거나 건너뛰게 바꾸어 통과시키는 것은 금지임(안내문에 명시). 머지하면 곧바로 배포되므로 사람의 승인 없이는 머지하지 않음.' },
-                { kind: 'ask', min: 3, title: '좋은 수업인지 어떻게 판정할까?', key: 'tr-criteria',
-                    ask: '판정 기준은 언제 정해야 할까?',
-                    img: whenFig(false), revealImg: whenFig(true),
-                    reveal: '<p><b>수업 전에</b> 성공 기준을 숫자로 정하고, 그 표만으로 판정함.</p>',
-                    note: '수업이 끝난 뒤에 기준을 정하면 결과에 맞추어 기준이 달라짐. 학생 평가에서 채점 기준표를 먼저 만드는 것과 같음.' },
-                { kind: 'concept', min: 3, title: '하네스 ③ 가상 수업',
-                    flow: cards([['①', I.criteria, '성공 기준 정하기'], ['②', I.aiStudent, 'AI 가 학생 역할로<br>화면만 보고 수업'], ['③', I.stuck, '막힌 곳 = 고칠 곳']]),
-                    body: '<p>학생 역할 AI 는 코드를 보지 않고 <b>화면만 보고</b> 수업을 받음.</p>',
-                    note: '일부러 "화면을 읽지 않는 학생" · "먼저 답해 버리는 학생"도 넣고, 측정값에는 단위 실수와 이상값을 심어 둠. 실제 예: 플랑크 수업 기준 13개 가운데 충족 10개 · 절반만 충족 3개 → 고친 뒤 13개 모두 충족(docs/virtual-class/scenario/planck-verdict.md).' },
-                { kind: 'ask', min: 4, title: '우리 수업의 성공 기준 하나', key: 'my-tr-goal', mode: 'phone',
-                    ask: '다음 수업의 성공 기준 하나를 숫자를 넣어 적기.',
-                    resp: { type: 'text' }, img: FIG.goal,
-                    reveal: '<p>숫자가 있으면 <b>AI 도 교사도</b> 같은 기준으로 판단함.</p>',
-                    note: '예: "모든 조가 25분 안에 측정값 5개 이상", "응답 수 = 조 수". 두세 개를 골라 읽고, 숫자가 빠진 것은 함께 다듬음.' },
-                { kind: 'how', min: 13, title: '라이브 시연: 개선 아이디어 반영하기 (13분)',
-                    flow: cards([['①', I.idea, '개선 아이디어 하나'], ['②', I.say, '쉬운 말로 부탁'], ['③', I.tests, '자동 시험'], ['④', I.beforeAfter, '화면 확인']]),
-                    body: '<p>머지하면 바로 배포되므로 연수 중에는 <b>PR</b> 까지만 만듦.</p>',
-                    note: '방금 모인 성공 기준이나 즉석 의견 하나를 골라 Claude Code 에 쉬운 말로 부탁하고, 시험 결과와 화면 사진까지 보여 줌.' }
+                    note: '<p><b>실제 예</b>: “분량이 너무 많은 거 같아” 라는 말을 한 장 80자 · 차시마다 8장 정도 · 1차시 45분으로 바꿈. “직관적으로” 는 버튼 높이 44px 이상 · 폰 화면에서 가로 스크롤 없음으로 바꿈.</p><p><b>다음</b>: 다음 장의 시연과 마지막 활동(내 실험 수업 부탁 글 쓰기)에서도 결과를 숫자로 적음.</p>' },
+                /* 제목 · 카드 글은 전자칠판(1920)에서 줄이 조사('에')나 가운뎃점으로 시작하지 않게 짧게 (2026-12-29 실제 화면 확인) */
+                { kind: 'how', min: 13, title: '라이브 시연: 내 실험 부탁하기 (13분)',
+                    flow: cards([['①', I.idea, '실험 주제<br>정하기'], ['②', I.say, '부탁 글<br>세\u00a0칸 작성'], ['③', I.maker, '화면이<br>만들어짐'], ['④', I.tests, '값을 넣어<br>직접 확인']]),
+                    body: '<p>참여 교사가 말한 <b>실험 주제 하나</b>를 Claude Code 에 부탁하고, 만들어진 화면을 함께 확인함.</p>',
+                    note: '<p><b>진행</b>: 참여 교사에게 실험 주제 하나를 받아서, 빈 폴더에서 Claude Code 에 부탁함.</p><ol><li><b>2분</b> 주제를 정함: 측정값 두세 가지를 입력하면 표와 계산이 나오는 정도의 작은 화면이 적당함.</li><li><b>3분</b> 부탁 글을 화면에 보이게 입력함: 꼭 지킬 것 · 이룰 결과(숫자로) · 확인 방법을 한두 줄씩.</li><li><b>5분</b> 기다리는 동안 미리 만들어 둔 예를 보여 줌: 부탁 글 → 만들어진 화면 → 예시 값으로 확인.</li><li><b>3분</b> 방금 부탁한 결과를 열어서 예시 값을 입력해 보기. 끝나지 않았어도 괜찮음.</li></ol><p><b>부탁 글의 예</b>: “(할 일) 중화 반응의 온도 변화를 기록하는 웹 페이지 하나 만들기. (꼭 지킬 것) 파일은 index.html 하나, 학생 이름은 받지 않기. (이룰 결과) 시간(초)과 온도(℃)를 10줄까지 입력하면 그래프가 그려짐, 폰에서 가로 스크롤 없음. (확인) 예시 값 5개를 입력한 화면 사진을 보여 주기.”</p><p><b>강조할 점</b>: “다 됨” 이라는 보고를 그대로 믿지 않고, 값 하나는 직접 계산해서 비교함. 오늘 사용한 로켓 · 플랑크 화면도 이런 부탁을 여러 번 반복해서 만든 것임.</p><p><b>연수 전 준비</b>: 강사 노트북에 Claude Code(빈 폴더)와 미리 만들어 둔 예(‘Claude Code 시작 안내’ 의 진자 주기 계산 도우미)를 열어 둠. 인터넷이 연결되지 않으면 미리 만들어 둔 예만 보여 줌.</p><p><b>참고</b>: 설치는 연수에서 하지 않음. 시작 방법은 마지막 장의 QR ‘Claude Code 시작 안내’ 에 있음.</p>' }
             ],
-            /* ===== 4교시: 만들어 보기 ===== */
-            p3: [
-                { kind: 'how', min: 3, title: '4교시: 오늘 가져갈 두 가지', mode: 'phone', flowArrow: false,
-                    flow: cards([['A', I.editPage, '내 수업 고쳐 보기<br>(코딩 없이)'], ['B', I.sheet, '내 실험의<br>하네스 설계서 한 장']]),
-                    body: '<p>설치 없이 <b>웹앱만으로</b> 진행함.</p>',
-                    note: 'Claude Code 설치는 운영체제 · 결제 · 터미널 문제로 시간이 많이 걸리므로 안내 자료(QR)로 따로 제공함.' },
-                { kind: 'how', min: 13, title: '실습 A: 내 수업 고쳐 보기 (13분)', mode: 'phone', key: 'tr-tab-mine',
-                    flow: cards([['①', I.login, '구글 로그인'], ['②', I.pickClass, '실험 하나 선택'], ['③', I.editPage, '글 · 설명 장 고치기']]),
-                    body: '<p>고친 내용은 <b>내 수업의 학생 화면</b>에만 반영됨.</p>',
-                    note: '노트북 4교시 "A 내 수업" 탭의 링크를 사용함. 고친 글은 그 교사의 수업으로 들어온 학생 화면에만 덮어쓰며 사이트 원본은 그대로임. 💬 AI 채팅으로 고치기는 교사 본인의 AI API 키를 등록한 경우에만 쓸 수 있으므로 강사가 시연으로 보여 줌. 담당 과목의 실험을 새로 만들려면 "내 과목 실험 새로 만들기"를 엶.' },
-                { kind: 'concept', min: 3, title: '부탁 글은 세 칸으로', key: 'tr-tab-seed', flowArrow: false,
-                    flow: cards([['🔒 꼭 지킬 것', tile('승인 전에는', '배포하지 않기', RSOFT, RED), '어기면 되돌리기<br>어려운 것만'], ['🎯 이룰 결과', tile('한 장 80자', '45분 분량', SOFT, PRI), '숫자로,<br>확인할 수 있게'], ['✅ 확인 방법', tile('고치기 전 · 후', '화면 사진', GSOFT, GRN), '무엇을 보면<br>믿을 수 있는가']]),
-                    body: '<p>다음 활동에서 예시 조각을 칸에 끌어 놓아 완성함.</p>',
-                    note: '이 장은 전자칠판만 봄. 다음 장(실습 B-1)에서 노트북의 예시 조각을 칸으로 끌어 놓으면 부탁 글이 자동으로 만들어지고 📋 복사할 수 있음. 실제 Claude 에 붙여넣어 보게 해도 좋음.' },
-                { kind: 'how', min: 10, title: '실습 B-1: 갈래 활동 (10분)', mode: 'phone', key: 'tr-tab-pick', flowArrow: false,
-                    flow: cards([['🌱 처음이라면', I.chips, '부탁 글 쓰기'], ['🌳 써 봤다면', I.sort, '규칙 카드 분류']]),
-                    body: '<p>같은 조 안에서 갈래가 달라도 됨.</p>',
-                    note: '순회하면서 🔒 칸에 7장 넘게 넣은 분께 "이것을 어기면 되돌릴 수 없나?" 하고 물음.' },
-                { kind: 'how', min: 7, title: '실습 B-2: 실험 하네스 설계서 (7분)', mode: 'phone', key: 'tr-tab-sheet',
-                    flowArrow: false,
-                    flow: cards([['1', I.question, '탐구 질문'], ['2', I.mistake, '오개념 · 실수'], ['3', I.lockBig, '잠글 곳'], ['4', I.aiRule, '학생 AI 규칙'], ['5', I.record, '남길 기록']]),
-                    body: '<p>코딩 대신 <b>교사의 전문성</b>을 적는 다섯 칸임.</p>',
-                    note: '노트북 📄 탭의 다섯 칸을 채우고 📋 복사함. 한두 분의 설계서를 골라 강사가 즉석에서 Claude Code 에 넣어 보면 효과적임.' },
-                { kind: 'ask', min: 3, title: '이 문장은 어느 칸에 두어야 할까?', key: 'my-tr-rule', mode: 'phone',
-                    ask: '“머지하면 바로 배포됨. 승인 없이 머지하지 않음.”',
-                    resp: { type: 'pick', choices: ['🔒 꼭 지킬 것', '🎯 이룰 결과', '✅ 확인', '🗑 빼도 됨'], answer: 0 },
-                    reveal: '<p><b>🔒 꼭 지킬 것</b>: 어기면 되돌리기 어려운 일만 이 칸에 둠.</p>' }
-            ],
-            /* ===== 마무리 ===== */
+            /* ===== 마무리 (12분): 내 실험 수업 부탁 글 쓰기 8분 → 다음 주에 해 볼 한 가지 2분 → 가져갈 자료 2분 =====
+               2026-12-29 '내 수업 첫걸음': 예전에는 가져갈 자료(연수 뒤에 하는 활동)였던 🌱 부탁 글을 연수 시간에 직접 씀 (key tr-tab-seed → 참여 화면 마무리의 🌱 탭이 열림) */
             wrap: [
-                { kind: 'concept', min: 3, title: '정리: AI 에게 일을 맡기는 세 원칙', flowArrow: false,
-                    flow: cards([['🔒', tile('안내문', '458줄 → 약 120줄', RSOFT, RED), '꼭 지킬 규칙은<br>적게'], ['🎯', tile('한 장 80자', '단추 44px', SOFT, PRI), '이룰 결과는<br>정확하게'], ['✅', tile('자동 시험', '가상 수업 · 승인', GSOFT, GRN), '확인은<br>반드시']]),
-                    body: '<p>오늘 본 장치를 세 원칙에 다시 놓아 봄.</p>',
-                    note: '1 · 2교시에서 본 장치 = 결과, 3교시의 자동 시험과 가상 수업 = 확인, 3교시의 안내문과 4교시의 설계서 = 규칙. 오늘 본 것을 세 줄에 다시 연결함.' },
-                { kind: 'concept', min: 2, title: '하네스는 계속 고쳐 가는 것',
-                    flow: [{ img: FIG.cycle }],
-                    body: '<p>연수를 준비하는 동안에도 빈 곳을 찾아 <b>PR 자동 시험</b>을 추가함.</p>',
-                    note: '하네스 분석 보고서의 개선 1번(시험을 기계가 확인)이 연수 준비 중에 실제로 반영됨. 완벽한 하네스는 없으며 고쳐 가는 것임.' },
-                { kind: 'ask', min: 4, title: '우리 학교에서 먼저 해 볼 한 가지', key: 'my-tr-next', mode: 'phone',
-                    ask: '다음 주에 시도해 볼 것 하나를 적기.',
+                { kind: 'how', min: 8, title: '내 실험 수업 부탁 글 쓰기 (8분)', mode: 'phone', key: 'tr-tab-seed',
+                    flow: cards([['①', I.idea, '내 실험을<br>한 줄로 입력'], ['②', I.chips, '조각으로<br>세 칸 채우기'], ['③', I.say, '📝 부탁 글 보기<br>📋 복사']]),
+                    body: '<p>내 화면의 <b>🌱 부탁 글</b> 탭에서 내 실험 수업의 부탁 글을 직접 작성하고, 복사해서 가져가기.</p>',
+                    note: '<p><b>진행</b>: 참여 교사 화면에 ‘🌱 부탁 글’ 탭이 열림.</p><ol><li>‘할 일’ 에 내 과목의 실험 하나를 한 줄로 입력함(예시를 선택해도 됨).</li><li>조각을 세 칸(꼭 지킬 것 · 이룰 결과 · 확인 방법)에 놓음. 노트북은 끌어서 놓고, 폰은 조각을 누른 뒤 칸을 선택함. ‘조각 직접 만들기’ 로 내 수업의 조건을 추가함.</li><li>‘📝 부탁 글 보기’ → ‘📋 복사’ 를 누름. 복사한 글은 Claude 에 그대로 붙여넣어 사용할 수 있음.</li></ol><p><b>강조할 점</b>: 이룰 결과에는 숫자를 넣음. 비어 있는 칸과 모호한 표현은 화면이 알려 줌.</p><p><b>확인</b>: 화면 아래의 📋 진행 상황에서 조마다 ‘✅ 활동 완료’ 수를 확인함(‘📤 제출’ 탭에는 부탁 글을 만든 사람이 🌱 ✓ 로 표시됨). 두세 명의 글을 함께 읽음.</p><p><b>시간이 부족하면</b>: 3분만 진행하고, 나머지는 연수 뒤에 이어서 하도록 안내함.</p>' },
+                { kind: 'ask', min: 2, title: '다음 주에 내 수업에서 해 볼 한 가지', key: 'my-tr-next', mode: 'phone',
+                    ask: '다음 주에 내\u00a0수업에서 해 볼 것 하나를 적기.',   // 전자칠판에서 '내 / 수업에서' 로 줄이 갈라지지 않게 붙임
                     resp: { type: 'text' }, img: FIG.next,
-                    reveal: '<p>작게 시작하고, <b>확인하면서</b> 넓혀 감.</p>',
-                    note: '질의응답: 학교 와이파이 · 기기, 개인 API 키 보안(강사 브라우저에만 남김) · 비용(조마다 한도), Claude Code 시작 안내.' },
-                { kind: 'why', min: 2, title: '수고 많으셨음',
-                    body: '<p>사이트: <b>aks-sci-lab.web.app</b></p><p>오늘의 노트북 화면은 다시 열어 볼 수 있음.</p>',
-                    img: FIG.site,
-                    note: '연수 화면 주소: projects/training.html. 수업 없이 열면 혼자 보기로 열리며, 활동 내용은 그 브라우저에 남음.' }
+                    reveal: '<p>작게 시작하고, <b>확인하면서</b> 범위를 넓히기.</p>',
+                    note: '<p><b>진행</b>: 두세 개를 선택해서 읽어 줌.</p><p><b>자주 나오는 질문</b></p><ul><li>학교 와이파이 · 기기: 설치 없이 브라우저만 사용하고, 학생은 로그인 없이 QR 로 입장함.</li><li>학생 자료: 만든 날부터 6개월 뒤 자동으로 삭제되고, 학번 · 성별은 수집하지 않음.</li><li>AI 키 · 비용: 키는 교사 브라우저에만 저장됨(사이트 서버로 보내지 않음). 사용한 만큼 요금이 부과되므로 AI 회사 사이트에서 사용 한도를 설정하고, 수업마다 조별 🤖 AI 질문 한도를 둠.</li><li>실험 장비: 조마다 없어도 강사 시범 한 세트와 🧪 연습용 값으로 진행할 수 있음(오늘 진행한 방식).</li><li>Claude Code 요금 · 시작 방법: 다음 장의 ‘시작 안내’ QR.</li></ul>' },
+                { kind: 'why', min: 2, title: '가져갈 자료', mode: 'phone', key: 'tr-tab-mine', flowArrow: false,
+                    // QR 은 뒷자리에서도 폰으로 찍히게 크게: 카드를 셋으로(가져갈 자료 한 장 + QR 둘) — 다섯 칸이면 QR 한 변이 화면 폭의 1/10 뿐임
+                    flow: [{ n: '내 마무리 화면', img: FIG.take, t: '✏️ 내 수업<br>🌱 부탁 글<br>🌳 규칙 카드<br>📄 설계서' }, { n: '사이트', img: FIG.site, t: 'aks-sci-lab<br>.web.app' }, { n: '시작 안내', img: FIG.start, t: 'Claude Code<br>시작 안내' }],
+                    body: '<p>내 마무리 화면의 <b>가져갈 자료</b>는 연수 뒤에도 사용할 수 있음. Claude\u00a0Code\u00a0는 <b>시작 안내</b> QR 로 시작함.</p>',
+                    note: '<p><b>진행</b>: 참여 교사 화면에 ‘✏️ 내 수업’ 탭이 열림. 연수 뒤에 해 볼 활동이므로 연수 시간에는 하지 않음.</p><p><b>QR 두 개</b>: 사이트 첫 화면 · Claude Code 시작 안내. ‘A 내 수업’ 탭의 버튼으로도 열 수 있음.</p><p><b>수업 마치기</b>: 화면 아래의 📋 진행 상황 → ✅ 수업 마치기 → 팝업의 ‘수업 마치기’ 를 누름. 참여 교사가 작성한 내용은 각자의 브라우저에 저장되어 있음.</p>' }
             ]
         }
     };
 
     // 듣는 사람이 학생이 아니라 교사 — 장 머리말 · 안내 글을 연수용으로 (js/lesson-slides.js 의 words).
     // lesson.words 는 강사가 📖 수업 자료 편집에서 더한 새 장에도 같은 글이 쓰이게 하는 수업 전체 값
-    var WORDS = { kinds: { why: '교사 연수', concept: '핵심 내용', how: '활동 안내', ask: '함께 생각할 물음', vars: '변인 통제', safety: '안전' }, kindResp: '응답 물음',
-        wait: '→ 의견을 나눈 뒤 다음으로 넘기면 풀이가 열림', resp: '📱 노트북 · 폰에서 응답함', note: '🔧 강사용' };
+    var WORDS = { kinds: { why: '교사 연수', concept: '핵심 내용', how: '활동 안내', ask: '함께 생각할 질문', vars: '변인 통제', safety: '안전' }, kindResp: '응답 질문',
+        wait: '→ 의견을 나눈 뒤 다음으로 넘기면 답이 공개됨', resp: '📱 노트북 · 폰에서 응답함', note: '🔧 강사용' };
+    // 응답 질문(고르기 · 글 쓰기)은 정답이 없는 조사라서 '답이 공개됨' 대신 '결과를 함께 확인함' (2026-12-29)
+    var WAIT_RESP = '→ 응답이 모이면 다음으로 넘겨서 결과를 함께 확인함';
     lesson.words = WORDS;
     /* 화면 채움 (2026-12-24 선생님 '화면에 정보가 최소 70퍼센트 있도록'): 글 · 그림이 전자칠판보다 작은 장은 넘치지 않는 데까지 키움
-       (js/lesson-slides.js fit). 체험에서 여는 발포 비타민 로켓 설명 장과 같은 방식 — 강사가 편집 화면에서 더한 새 장도 같은 값(lesson.grow) */
+       (js/lesson-slides.js fit). 체험에서 여는 발포 비타민 로켓 설명 장과 같은 방식 — 강사가 편집 화면에서 더한 새 장도 같은 값(lesson.grow).
+       장에 grow 를 따로 적었으면 그 값(2026-12-28: 4교시 돌아보기의 글이 짧은 네 장은 1.7 — 1.35 로는 기준 화면에서 66~69 % 였음. node tools/screen-fill.cjs training) */
     var GROW = 1.35;
     lesson.grow = GROW;
     Object.keys(lesson.stages).forEach(function (k) {
         lesson.stages[k].forEach(function (s) {
-            s.words = { kind: s.resp ? WORDS.kindResp : WORDS.kinds[s.kind], wait: WORDS.wait, resp: WORDS.resp, note: WORDS.note };
-            s.grow = GROW;
+            s.words = { kind: s.resp ? WORDS.kindResp : WORDS.kinds[s.kind], wait: s.resp ? WAIT_RESP : WORDS.wait, resp: WORDS.resp, note: WORDS.note };
+            s.grow = typeof s.grow === 'number' ? s.grow : GROW;
         });
     });
 

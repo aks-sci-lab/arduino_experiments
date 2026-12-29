@@ -186,7 +186,7 @@
             var row = [numIn(p[0], 0, 50, name + ' 전압'), numIn(p[1], 0, 1000, name + ' 전류')];
             if (p.length > 2) row.push(p[2] == null ? null : numIn(p[2], 0, 50, name + ' 저항 전압'));
             if (p.length > 3) row.push(p[3] == null ? null : numIn(p[3], 0, 1e7, name + ' 저항'));
-            if (p.length > 4) row.push(p[4] ? 1 : 0);
+            if (p.length > 4) row.push(Number(p[4]) === 2 ? 2 : p[4] ? 1 : 0);   // 값의 출처: 1 = 블루투스 센서, 2 = 🧪 연습용 값(실제 측정값 아님, js/planck-cloud.js encodeIv)
             return row;
         });
         var s = JSON.stringify(out);

@@ -52,19 +52,19 @@ test('발포 비타민 로켓 설명 장: 그림 속 보기 숫자는 학생 화
     const { lesson, examples: EX, rubric } = require('../js/lesson-content/vrocket.js');
     const M = require('../js/vitamin-rocket-math.js');
     let no = 1;
-    const run = (water, t) => ({ no: no++, cond: M.cleanCond({ water, tablet: 0.5, temp: 20, piece: 'whole', mass: 0 }), tWait: t, tFlight: 1.4 });
-    const judge = b => M.verdict(EX.base.map(t => run(5, t)).concat(b.map(t => run(15, t))), { change: 'water', val1: '5', val2: '15', predict: 'faster' });
-    // '↕ 조금 다르면 지지일까?': ① 평균 15.2 s, ② 평균 14.8 s → 차이 0.4 < 오차 1.2 → 판단 보류
+    const run = (water, h) => ({ no: no++, cond: M.cleanCond({ water, tablet: 1, temp: 20, piece: 'whole', mass: 0 }), tWait: 10, tFlight: Math.sqrt(8 * h / M.G) });
+    const judge = b => M.verdict(EX.base.map(t => run(5, t)).concat(b.map(t => run(15, t))), { change: 'water', val1: '5', val2: '15', predict: 'higher' });
+    // '↕ 조금 다르면 지지일까?': 최고 높이 ① 평균 2.4 m, ② 평균 2.6 m → 차이 0.2 < 오차 0.6 → 판단 보류
     const close = judge(EX.close);
-    assert.deepEqual([close.a.stat.mean, close.b.stat.mean, Math.abs(close.diff), close.jitter, close.state, close.verdict], [15.2, 14.8, 0.4, 1.2, 'unclear', 'hold']);
+    assert.deepEqual([close.a.stat.mean, close.b.stat.mean, Math.abs(close.diff), close.jitter, close.state, close.verdict], [2.4, 2.6, 0.2, 0.6, 'unclear', 'hold']);
     const all = Object.values(lesson.stages).flat();
-    assert.match(all.find(s => s.key === 'vr-spread').body, /① 평균 15\.2 s, ② 평균 14\.8 s/);
-    // '📊 차이와 오차 견주기': 차이 3.3 > 오차 1.2 → 예상한 방향이면 지지
+    assert.match(all.find(s => s.key === 'vr-spread').body, /① 평균 2\.4 m, ② 평균 2\.6 m/);
+    // '📊 차이와 오차 견주기': 차이 1.1 > 오차 0.6 → 예상한 방향이면 지지
     const clear = judge(EX.clear);
-    assert.deepEqual([clear.b.stat.mean, Math.abs(clear.diff), clear.jitter, clear.state, clear.verdict], [11.9, 3.3, 1.2, 'clear', 'support']);
-    // '🔄 결과가 가설과 반대라면?': 차이 3.4 > 오차 1.2, 방향이 반대 → 기각
+    assert.deepEqual([clear.b.stat.mean, Math.abs(clear.diff), clear.jitter, clear.state, clear.verdict], [3.5, 1.1, 0.6, 'clear', 'support']);
+    // '🔄 결과가 가설과 반대라면?': 차이 1.0 > 오차 0.6, 방향이 반대 → 기각
     const opp = judge(EX.opposite);
-    assert.deepEqual([opp.b.stat.mean, opp.diff, opp.jitter, opp.state, opp.verdict], [18.6, 3.4, 1.2, 'clear', 'reject']);
+    assert.deepEqual([opp.b.stat.mean, opp.diff, opp.jitter, opp.state, opp.verdict], [1.4, -1, 0.6, 'clear', 'reject']);
     // 📏 h = g t² / 8: 강사용 글의 보기(1.4 s → 약 2.4 m)
     assert.equal(M.round(M.height(1.4), 1), 2.4);
     // 📋 평가 기준 그림: 이름 · 비중 · 🤖(자료로 미리 점검) 표시
@@ -99,7 +99,7 @@ test('발포 비타민 로켓 설명 장: 4K(3840×2160 배율 100·150·200%) �
         T.on('pageerror', e => errors.push(e.message));
         await T.goto(ROOT + 'projects/class-teacher.html#class=' + q.space + '&view=present');
         await T.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 20000 });
-        assert.match(await T.textContent('#pSlides .ls-title'), /먼저 보기/, '1 목적 첫 장 = 먼저 보기 물음');
+        assert.match(await T.textContent('#pSlides .ls-title'), /더 높이 올라갈까/, '1 목적 첫 장 = 먼저 보기 물음');
         assert.equal(await T.locator('#pSlides .ls-reveal').count(), 0, '풀이는 아직 없음');
         assert.equal(await T.locator('#pSlides svg').count() >= 1, true, '필름통 그림');
         for (const [w, h] of [[3840, 2160], [2560, 1440], [1920, 1080]]) {

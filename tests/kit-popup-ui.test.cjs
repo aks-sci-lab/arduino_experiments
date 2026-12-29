@@ -226,7 +226,7 @@ test('입력: 처음 글 · Enter · 고칠 점 보이기 · 빈칸 · 그만두
         assert.equal(await page.evaluate(() => window.__r), '별똥별', '앞뒤 빈칸은 뗌');
         await K.gone(page);
 
-        await page.evaluate(() => { window.__r = LabKit.ask('우리 생각', { required: true, ok: '저장' }); });
+        await page.evaluate(() => { window.__r = LabKit.ask('나의 생각', { required: true, ok: '저장' }); });
         await K.shown(page);
         await page.click('.kit-btn.primary');
         assert.match(await page.textContent('.kit-error'), /빈칸/);

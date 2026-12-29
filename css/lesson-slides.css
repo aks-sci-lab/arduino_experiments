@@ -57,12 +57,23 @@
 .ls-tight .ls-choices { gap: 0.15em; }
 .ls-tight .ls-choices li { padding: 0.08em 0.5em; }
 .ls-tight .ls-easy { margin-top: 0.15em; }
-.ls-foot { display: flex; align-items: flex-end; gap: 1em; margin-top: 0.4em; }
+.ls-foot { position: relative; display: flex; align-items: flex-end; gap: 1em; margin-top: 0.4em; }
 .ls-dots { display: flex; gap: 0.3em; }
 .ls-dots i { width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--c-line); }
 .ls-dots i.on { background: var(--c-primary); }
 .ls-note { margin: 0 0 0 auto; font-size: 0.55em; max-width: 60%; }
 .ls-note > summary { font-size: 1em; }
+/* 🔧 선생님용 · 강사용 말은 펴면 장 위에 뜨는 카드로 (2026-12-28 교사 연수 가상 수업: 펴면 본문 칸이 줄어들어 글 · 그림 · 단추와 겹쳐 둘 다 못 읽었음).
+   카드는 자리를 차지하지 않아 본문이 그대로이고, 긴 말은 카드 안에서 스크롤. 높이는 그 장에 남은 자리까지(js/lesson-slides.js 가 펼 때 맞춤, 아래 값은 그 전의 기본),
+   글씨는 장 배율(--ls-scale · grow)과 상관없이 화면 높이에 맞춤. 바깥을 누르거나 장을 넘기면 접힘 */
+.ls-note[open] > summary { color: var(--c-primary); }
+.ls-note[open] > div { position: absolute; left: 0; right: 0; bottom: calc(100% + 0.5em); z-index: 6; box-sizing: border-box;
+    max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; padding: 0.7em 1em;
+    background: var(--c-card); color: var(--c-text); border: 2px solid var(--c-primary); border-radius: 0.5em; box-shadow: 0 0.4em 1.4em rgba(15, 23, 42, .28);
+    font-size: max(15px, 2.3vh); font-weight: 400; line-height: 1.55; text-align: left; }
+/* 카드를 닫는 ✕: 글이 길어 스크롤해도 오른쪽 위에 남고, 글은 그 옆으로 흐름(손가락으로 누를 44px) */
+.ls-slide .ls-note > div > .ls-note-x { position: sticky; top: 0; float: right; aspect-ratio: 1; width: auto; min-width: 44px; height: auto; min-height: 44px; margin: -0.25em -0.45em 0.2em 0.6em; padding: 0;
+    display: flex; align-items: center; justify-content: center; border: 1px solid var(--c-line); border-radius: 50%; background: var(--c-card); color: var(--c-text); font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; }
 /* 내용 파일 본문의 표(측정값 예·비교)와 식 강조 */
 .ls-body table, .ls-reveal table { border-collapse: collapse; margin: 0.3em 0 0.5em; font-size: 0.9em; }
 .ls-body th, .ls-body td, .ls-reveal th, .ls-reveal td { border: 1px solid var(--c-line); padding: 0.25em 0.7em; text-align: center; vertical-align: middle; }
@@ -88,6 +99,8 @@
 .ls-rbar { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w, 0%); background: var(--c-primary-soft); z-index: 0; }
 .ls-cnt { position: relative; z-index: 1; min-width: 1.6em; text-align: right; }
 .ls-texts { margin: 0; padding-left: 1.2em; columns: 2; column-gap: 2.2em; font-size: 0.85em; }
+/* 받은 글 한 줄이 두 칸에 걸쳐 갈라지지 않게 (2026-12-29 연수 가상 수업: 답이 하나일 때 앞 두 줄은 왼쪽 칸 · 끝 줄은 오른쪽 칸에 놓였음) */
+.ls-texts li { break-inside: avoid; }
 .ls-rnote { margin: 0.35em 0 0; font-size: 0.7em; color: var(--c-muted); }
 .ls-who { font-size: 0.55em; }
 /* 그림 카드 흐름 (로켓 '이렇게 재요' 2026-11-27, 초3 가족이 프로젝터로 한눈에): 카드마다 번호·큰 그림·두세 낱말, 사이에 ➜ */
@@ -101,6 +114,11 @@
 .ls-step-ic svg { width: 100%; height: auto; max-height: calc(36vh * var(--ls-scale)); }
 .ls-step-t { font-size: calc(1.05em * var(--ls-card-k, 1)); line-height: 1.2; color: var(--c-text); }
 .ls-arr { align-self: center; flex: 0 0 auto; font-size: 1.4em; color: var(--c-primary); }
+/* 카드가 다섯 장 이상(ls-flow-many): 칸이 좁아 '프롬프 / 트'처럼 낱말 가운데서 줄이 바뀜(2026-12-28 교사 연수 가상 수업) → 카드 글 · 화살표 · 사이 · 안쪽 여백을 줄임 */
+.ls-slide .ls-flow.ls-flow-many { gap: calc(0.12em / max(1, var(--ls-scale, 1))); }
+.ls-slide .ls-flow.ls-flow-many .ls-step { padding-left: calc(0.08em / max(1, var(--ls-scale, 1))); padding-right: calc(0.08em / max(1, var(--ls-scale, 1))); }
+.ls-slide .ls-flow.ls-flow-many .ls-step-t { font-size: 0.82em; }
+.ls-slide .ls-flow.ls-flow-many .ls-arr { font-size: calc(0.9em / max(1, var(--ls-scale, 1))); }
 .ls-aside { margin: 0.2em 0 0; font-size: 0.72em; color: var(--c-muted); }
 /* 채워 갈 결과 표 (안 B) */
 .ls-body table.ls-fill { width: 100%; font-size: 1.05em; margin: 0.2em 0 0.4em; }

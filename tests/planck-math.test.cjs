@@ -127,3 +127,47 @@ test('averageSensor averages valid samples and rejects too few or reversed wirin
     // 0 근처에서 살짝 음수로 흔들리는 값은 0 으로
     assert.equal(P.averageSensor([{ voltage: 1.5, current: -0.02 }, { voltage: 1.5, current: 0 }]).i, 0);
 });
+
+// ---------- 🧪 연습용 값 (장비 없이 화면 연습 · 교사 연수, 2026-12-28 '실험이 70퍼센트 분량') ----------
+test('sampleIV: 8점 · 전압 순 · 직선 부분 점이 넉넉함 · 전류는 10 mA 아래 · 모두 연습용 표시', () => {
+    for (const led of P.LED_PRESETS) {
+        const pts = P.sampleIV(led.lambda, { rand: P.seededRand('t:' + led.lambda) });
+        assert.equal(pts.length, 8, led.name);
+        assert.ok(pts.every((p, k) => k === 0 || p.v > pts[k - 1].v), led.name + ' 전압 순');
+        assert.ok(pts.every(p => p.src === 'sim' && p.r === 330 && p.i >= 0 && p.vr >= 0), led.name + ' 표시 · 저항');
+        assert.ok(pts.every(p => Math.abs(p.i - p.vr / p.r * 1000) < 1e-4), led.name + ' I = V_R ÷ R');
+        assert.ok(Math.max(...pts.map(p => p.i)) < 10, led.name + ' 가장 큰 전류');
+        assert.ok(pts.filter(p => p.i >= 1).length >= 4, led.name + ' 1 mA 넘는 점');
+        assert.ok(pts.filter(p => p.i < 0.5).length >= 2, led.name + ' 문턱 아래 점');
+        const t = P.thresholdByExtrapolation(pts, 1);
+        assert.ok(!t.error, led.name + ' ' + t.error);
+        // 문턱 전압은 광자 에너지 전압보다 조금 낮다(0.03 ~ 0.2 V)
+        const gap = P.photonVolt(led.lambda) - t.v0;
+        assert.ok(gap > 0.02 && gap < 0.22, led.name + ' 어긋남 ' + gap);
+    }
+    assert.deepEqual(P.sampleIV(0), []);
+    assert.equal(P.sampleIV(625, { n: 5, r: 100 }).length, 5);
+    assert.equal(P.sampleIV(625, { n: 5, r: 100 })[0].r, 100);
+});
+
+test('sampleIV: 같은 씨앗은 같은 값(같은 조는 같은 연습용 값), 씨앗이 다르면 다른 값', () => {
+    const a = P.sampleIV(525, { rand: P.seededRand('3-0001:525') }), b = P.sampleIV(525, { rand: P.seededRand('3-0001:525') });
+    const c = P.sampleIV(525, { rand: P.seededRand('3-0002:525') });
+    assert.deepEqual(a, b);
+    assert.notDeepEqual(a, c);
+    const r = P.seededRand('x');
+    for (let k = 0; k < 50; k++) { const v = r(); assert.ok(v >= 0 && v < 1); }
+    assert.equal(P.seededRand(''), Math.random);
+});
+
+test('sampleIV 로 LED 다섯 개를 채우면 h 가 기준값보다 조금 큼(재료마다 어긋남) — 조마다 3 ~ 22 % 안', () => {
+    const errs = [];
+    for (let jo = 1; jo <= 12; jo++) {
+        const items = P.LED_PRESETS.filter(l => l.on).map(l => ({ lambda: l.lambda, v0: P.thresholdByExtrapolation(P.sampleIV(l.lambda, { rand: P.seededRand(jo + '-000' + jo + ':' + l.lambda) }), 1).v0 }));
+        const f = P.planckFit(items);
+        assert.ok(f && f.fit.r2 > 0.97, jo + '조 R² ' + (f && f.fit.r2));
+        errs.push(f.errorPct);
+    }
+    assert.ok(errs.every(e => e > 3 && e < 22), errs.map(e => e.toFixed(1)).join(' '));
+    assert.ok(new Set(errs.map(e => e.toFixed(1))).size > 6, '조마다 값이 달라야 함');
+});

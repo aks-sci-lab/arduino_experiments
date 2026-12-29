@@ -55,7 +55,12 @@
         var c = h.space ? byId(h.space) : null;
         if (h.space && !c) { state.sub = 'list'; $('listMsg').className = 'note err'; $('listMsg').textContent = '⚠️ 그 수업을 찾지 못함 (지웠거나 다른 계정의 수업).'; }
         else state.sub = h.sub;
-        if (c && state.watching !== c.space) { state.watching = c.space; state.last = null; state.detail = null; $('detail').hidden = true; }
+        if (c && state.watching !== c.space) {
+            // 발표 보기를 띄운 채 주소로 다른 수업에 감(즐겨찾기 · 붙여 넣은 링크 · 뒤로 가기): 앞 수업의 발표 보기를 먼저 닫음.
+            // 보는 수업을 먼저 바꾸면 닫을 때의 장 기록(lesson.on = false · 앞 수업의 단계 · 장)이 새 수업 문서에 적히고, 앞 수업 학생 화면에는 👀 띠가 남았음 (2026-12-28 연수 가상 수업)
+            if (pres && pres.space && pres.space !== c.space) closePresent();
+            state.watching = c.space; state.last = null; state.detail = null; $('detail').hidden = true;
+        }
         setView(state.view);
     }
     window.addEventListener('hashchange', route);
@@ -1216,7 +1221,7 @@
     }
     function paintNext(c, si) {
         var nb = $('btnPNext'), g = edgeGate(c, si), t = g ? '다음 단계 열기: ' + stepNames(c)(g) : '다음';
-        var vn = visitNow(); if (vn && visit.seen !== vn.id && !pres.panel) { g = ''; t = visitName(vn) + ' 교사 화면 열기'; } else vn = null;
+        var vn = visitNow(); if (vn && !vn.step && visit.seen !== vn.id && !pres.panel) { g = ''; t = visitName(vn) + ' 교사 화면 열기'; } else vn = null;   // 단계가 적힌 장(보고서 쓰기 · AI 시험)은 ▶ 가 그대로 '다음'
         nb.classList.toggle('good', !!g || !!vn); nb.classList.toggle('secondary', !g && !vn);
         nb.title = t + ' (→)'; nb.setAttribute('aria-label', t);
         nb.disabled = !!g && !!state.stageBusy;
@@ -1306,7 +1311,9 @@
     // 학생 화면에 알림(수업 문서 lesson·lessonOpen): 장을 넘길 때마다 한 번 (빠르게 여러 장을 넘기면 마지막 것만)
     var lsync = { t: 0, last: '' };
     function lessonSync(now) {
-        var c = watched(); if (!c || !c.space) return;
+        var c = watched();
+        if (pres.space && (!c || c.space !== pres.space)) c = byId(pres.space);   // 장 기록은 발표 보기를 띄운 그 수업에만 적음 (보는 수업이 그 사이 바뀌었어도)
+        if (!c || !c.space) return;
         framePush();
         var s = lesson.on ? lesson.list[lesson.i] : null;
         // 'phone' 장은 풀이를 열기 전까지 학생 띠가 '✍️ 내 화면에서 해요' (풀이를 열면 '👀 앞 화면을 봐요')
@@ -1380,7 +1387,8 @@
         if (vn && vn.step && visit.opened !== vn.id) { visit.opened = vn.id; CC.classStage(vn.space, visitStage(vn)).catch(function () { visit.opened = ''; }); }
         if (!vn) visit.seen = '';
         else if (vx) {
-            var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'ct-visit-open'; vb.textContent = '🎬 ' + visitName(vn).replace(/ \(.*$/, '') + ' 교사 화면 열기';
+            var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'ct-visit-open' + (vn.step ? ' ct-visit-peek' : '');
+            vb.textContent = vn.step ? '🔍 학생 화면 크게 보기 · ' + CC.stepName(vn.exp, vn.step) : '🎬 ' + visitName(vn).replace(/ \(.*$/, '') + ' 교사 화면 열기';
             vb.addEventListener('click', function () { visitOpen(vn); });
             vx.appendChild(vb);
         }
@@ -1393,24 +1401,27 @@
         lessonSync();
     }
     /* ---------- 🎬 함께 만든 수업의 교사 화면을 이 전자칠판 안에서 (2026-12-24 선생님 '교사용 전자칠판 화면은 안가져온거같아', 교사 연수) ----------
-       설명 장 key 'tr-go-<실험>[-<단계>]' (js/training.js 가 참가자 화면에 그 실험을 여는 것과 같은 key) → ▶ 한 번 더(또는 장의 단추)로
+       설명 장 key 'tr-go-<실험>[-<단계>][-<숫자>]' (ClassCloud.visitKey — js/training.js 가 참가자 화면에 그 실험을 여는 것과 같은 key) → ▶ 한 번 더(또는 장의 단추)로
        그 수업(수업 문서 setup.visits)의 🎬 발표 보기를 화면 가득 띄움 → 참가자의 그 실험 화면이 여기서 넘기는 장을 따라옴. '✕ 연수 전자칠판'으로 돌아와 이어서.
        · 안쪽은 같은 교사 화면 페이지(?visit=<실험>). 단계가 적힌 장(보고서 AI 미션)은 설명 장을 띄우지 않고 그 단계의 학생 화면만 — 참가자 화면을 비우지 않게. 이때 그 수업의 단계는 장에 도착하면 모두 열어 줌(예전에는 강사가 따로 '모두 열기'를 눌러야 했음)
+       · 단계가 적힌 장에서는 ▶ 가 바로 다음 장(2026-12-28 교사 연수 가상 수업: ▶ 가 학생 화면을 크게 열고 그 안의 ▶ 는 화면만 내려, 강사가 안내에 없는 '✕ → ▶' 를 찾아야 했음).
+         참가자는 그 장에 도착할 때 이미 그 단계에 있으므로 크게 보기는 시범을 보일 때만 — 장의 '🔍 학생 화면 크게 보기' 단추로. 그동안 전자칠판에는 할 일을 적은 장이 그대로 남음
        · 닫을 때는 안쪽 발표 보기를 먼저 닫음 → 참가자 실험 화면의 '앞 화면을 봐요' 도 내려감 */
     var VISIT = (function () { var q = new URLSearchParams(location.search), ok = function (v) { return /^[a-z0-9]{1,20}$/.test(v || '') ? v : ''; }; return { exp: ok(q.get('visit')), step: ok(q.get('step')) }; })();
+    var VISIT_BACK = '✕ 연수 전자칠판';   // 띄운 수업을 닫는 단추의 글 (안쪽 화면의 마지막 장 알림도 이 이름을 씀)
     var visit = { box: null, frame: null, seen: '', opened: '' };
     function visitNow() {
-        var c = watched(), s = lesson.on && lesson.list[lesson.i], m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec((s && s.key) || '');
-        var v = m && c && c.setup && c.setup.visits && c.setup.visits[m[1]];
-        return v && v.s && !VISIT.exp ? { exp: m[1], step: m[2] || '', space: String(v.s), id: s.key, title: String(s.title || '').replace(/<[^>]*>/g, '') } : null;
+        var c = watched(), s = lesson.on && lesson.list[lesson.i], m = CC.visitKey(s && s.key);
+        var v = m && c && c.setup && c.setup.visits && c.setup.visits[m.exp];
+        return v && v.s && !VISIT.exp ? { exp: m.exp, step: m.step, space: String(v.s), id: s.key, title: String(s.title || '').replace(/<[^>]*>/g, '') } : null;
     }
     function visitName(v) { var e = CC.expInfo(v.exp); return e ? e.icon + ' ' + e.name : v.exp; }
     // 이 장(key 'tr-go-<실험>')이 여는 수업이 실험 등록(visits)에는 있는데 이 수업 문서에는 없으면 그 수업 이름, 아니면 ''
     function visitMissing() {
-        var c = watched(), s = lesson.on && lesson.list[lesson.i], m = /^tr-go-([a-z0-9]+)(?:-([a-z0-9]+))?$/.exec((s && s.key) || '');
-        if (!m || !c || VISIT.exp || ((CC.EXPS[c.exp] || {}).visits || []).indexOf(m[1]) < 0) return '';
-        if (c.setup && c.setup.visits && c.setup.visits[m[1]]) return '';
-        return visitName({ exp: m[1] });
+        var c = watched(), s = lesson.on && lesson.list[lesson.i], m = CC.visitKey(s && s.key);
+        if (!m || !c || VISIT.exp || ((CC.EXPS[c.exp] || {}).visits || []).indexOf(m.exp) < 0) return '';
+        if (c.setup && c.setup.visits && c.setup.visits[m.exp]) return '';
+        return visitName({ exp: m.exp });
     }
     // 할 일 단계가 적힌 장에서 그 수업을 어디까지 열지: 그 단계 다음까지 — 결론까지 모두 열면 변인 카드의 '골라야 다음'이 풀림(js/report-ai.js '처음 쓰는 기기') → 결론을 쓰는 장에서만 모두
     function visitStage(v) { var g = CC.gateSteps(v.exp) || [], i = g.indexOf(v.step); return i < 0 || i + 2 >= g.length ? CC.STAGE_ALL : i + 2; }
@@ -1420,9 +1431,9 @@
         var box = visit.box = document.createElement('div'), bar = document.createElement('div'), b = document.createElement('b'), x = document.createElement('button'), f = document.createElement('iframe');
         box.id = 'ctVisit'; box.className = 'ct-visit'; bar.className = 'ct-visit-bar';
         b.textContent = visitName(v) + ' · ' + v.title;
-        x.type = 'button'; x.id = 'btnVisitClose'; x.className = 'secondary'; x.textContent = '✕ 연수 전자칠판';
+        x.type = 'button'; x.id = 'btnVisitClose'; x.className = 'secondary'; x.textContent = VISIT_BACK;
         x.addEventListener('click', visitClose);
-        f.title = visitName(v) + ' 교사 화면'; f.allow = 'fullscreen';
+        f.title = visitName(v) + (v.step ? ' 학생 화면' : ' 교사 화면'); f.allow = 'fullscreen';
         bar.append(b, x); box.append(bar, f); document.body.appendChild(box);
         document.documentElement.classList.add('ct-visiting');
         renderPresentBar();
@@ -1589,7 +1600,8 @@
             return;
         }
         var nx = si.gate[k + 1];
-        if (!nx) { presentToast('마지막 장임 · 수업을 마치려면 📋 진행 상황 → ✅ 수업 마치기'); return; }
+        // 연수 전자칠판 안에 띄운 수업(VISIT)은 여기서 마치지 않음: 그 수업은 뒤 교시에 다시 열리므로 위의 '✕ 연수 전자칠판' 으로 돌아감 (2026-12-28 연수 예행연습: '수업 마치기' 안내가 헷갈림)
+        if (!nx) { presentToast(VISIT.exp ? '이 수업의 마지막 장임 · 위의 ‘' + VISIT_BACK + '’ 으로 돌아가기' : '마지막 장임 · 수업을 마치려면 📋 진행 상황 → ✅ 수업 마치기'); return; }
         if (k + 1 < si.n) {   // 열려 있는 다음 단계
             if (lessonStart(nx, 0)) return;
             lessonOff(); frameToGate(nx);   // 설명 장이 없는 단계: 그 단계 학생 화면
@@ -1624,7 +1636,7 @@
         if (pres.panel) { setPanel(''); return; }   // 🏆·🧩 를 띄운 동안 → ← 는 하던 설명·학생 화면으로 돌아감
         // 설명 장: ← 는 앞 장(첫 장이면 앞 단계 마지막 장) · → 는 다음 장(마지막 장 다음은 다음 단계 첫 장·열기 확인, lessonEdge)
         var vn = dir > 0 ? visitNow() : null;
-        if (vn && visit.seen !== vn.id) { visitOpen(vn); return; }
+        if (vn && !vn.step && visit.seen !== vn.id) { visitOpen(vn); return; }
         if (lesson.on) { if (!lessonMove(dir)) lessonEdge(dir); return; }
         var d = frameDoc(), c = watched();
         if (!d || !c) return;

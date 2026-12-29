@@ -15,7 +15,7 @@
     // 변인: kind 'num' 은 숫자(tol = 이 안이면 같은 값), 'cat' 은 고르기
     var VARS = {
         water: { name: '물의 양', unit: 'mL', kind: 'num', tol: 0.5, base: 10 },
-        tablet: { name: '발포 비타민 양', unit: '알', kind: 'num', tol: 0.01, base: 0.5 },
+        tablet: { name: '발포 비타민 양', unit: '알', kind: 'num', tol: 0.01, base: 1 },
         temp: { name: '물의 온도', unit: '°C', kind: 'num', tol: 3, base: 20 },
         piece: { name: '조각 크기', unit: '', kind: 'cat', base: 'whole' },
         mass: { name: '로켓에 붙인 점토', unit: 'g', kind: 'num', tol: 0.5, base: 0 }
@@ -163,7 +163,7 @@
         lower: { metric: 'h', dir: -1, label: '② 에서 덜 올라갈 것이다' },
         same: { metric: '', dir: 0, label: '① 과 ② 가 거의 같을 것이다' }
     };
-    function defaultMetric(change) { return change === 'mass' ? 'h' : 'wait'; }
+    function defaultMetric(change) { return change === 'mass' || change === 'water' ? 'h' : 'wait'; }   // 첫 물음이 '물의 양 → 어느 쪽이 더 높이'
 
     // 가설 판정: plan = { change, val1, val2, predict }, metric 은 없으면 예상에서
     //  → { state: 'none'|'nochange'|'onelevel'|'norep'|'unclear'|'clear', a, b, diff, jitter, dir, metric, verdict: 'support'|'reject'|'hold', why, text }
