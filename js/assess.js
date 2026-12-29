@@ -91,14 +91,17 @@
         Object.keys(INFO).forEach(function (id) { $(id).value = p[INFO[id]] == null ? '' : p[INFO[id]]; });
         $('fStandards').value = p.standards.join('\n');
         $('fPer').value = p.deduct.per; $('fMax').value = p.deduct.max; $('fBig').checked = !!p.deduct.big;
+        p.ai = AP.aiRule(p.ai); $('fAiPer').value = p.ai.per; $('fAiThink').checked = p.ai.think; drawRules();
     }
     function readInfo() {
         var p = st.plan;
         Object.keys(INFO).forEach(function (id) { p[INFO[id]] = id === 'fWeight' ? Number($(id).value) || 0 : $(id).value; });
         p.standards = $('fStandards').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
         p.deduct = { per: Number($('fPer').value) || 0, max: Number($('fMax').value) || 0, big: $('fBig').checked };
+        p.ai = AP.aiRule({ per: $('fAiPer').value, think: $('fAiThink').checked }); drawRules();
     }
-    Object.keys(INFO).concat(['fStandards', 'fPer', 'fMax', 'fBig']).forEach(function (id) {
+    function drawRules() { $('aiRules').innerHTML = AP.aiRuleLines(st.plan.ai).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join(''); }
+    Object.keys(INFO).concat(['fStandards', 'fPer', 'fMax', 'fBig', 'fAiPer', 'fAiThink']).forEach(function (id) {
         $(id).addEventListener('input', function () { if (st.plan) { readInfo(); setDirty(true); } });
         $(id).addEventListener('change', function () { if (st.plan) { readInfo(); setDirty(true); } });
     });

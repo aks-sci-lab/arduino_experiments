@@ -34,7 +34,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         if (req.method() === 'GET') return json({ data: [{ id: 'claude-sonnet-5-5' }] });
         const body = JSON.parse(req.postData());
         const test = /한 단어/.test(body.system); if (!test) aiN++;
-        return json({ content: [{ type: 'text', text: test ? '준비' : '가짜 답: 근거가 되는 값은?' }] });
+        return json({ content: [{ type: 'text', text: test ? '준비' : !/내 이론에서 빠진 개념/.test(body.messages[0].content) ? '[되묻기]\n식의 어느 글자가 막혔을까?' : '[받음]\n가짜 답: 근거가 되는 값은?' }] });
     };
     const ctx = async (opt, name) => {
         const c = await browser.newContext(opt);
@@ -77,7 +77,7 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         await S.click('nav.steps button[data-step="conclusion"]');
         await S.waitForSelector('#report-ai .rai-card');
         const rules = await S.textContent('#report-ai .rai-rules');
-        assert.match(rules, /붙여넣기가 막혀 있음/); assert.match(rules, /프롬프트\(AI 에게 쓴 질문\)도 평가됨/);
+        assert.match(rules, /붙여넣기가 막혀 있음/); assert.match(rules, /과정을 묻는 질문만 받음/); assert.match(rules, /이 화면의 AI 만 쓰기/);
         assert.equal(await S.isVisible('#report-ai .rai-class-only'), true);
 
         // 붙여넣기: 보고서 칸·프롬프트 칸 모두 막히고 셈, 글은 안 들어감
@@ -96,6 +96,13 @@ test('보고서 AI 규칙: 붙여넣기 막기·기록 · 학생 한 명 질문 
         assert.deepEqual(p.log.map(x => x.w + ':' + x.k), ['theory:paste', 'prompt:theory:paste', 'theory:big']);
 
         // 학생 한 명 한도 1: 두 번째 질문은 AI 를 부르지 않음
+        await S.fill('#rai-h-theory', '각도와 밝기를 잇는 말이 빠진 듯함');
+        // AI 가 되물은 질문은 횟수에서 뺌 (2026-12-29)
+        await S.fill('#rai-p-theory', '이거 어려운데'); await S.click('[data-askbtn="theory"]');
+        await S.waitForFunction(() => /어느 글자가 막혔을까/.test(document.getElementById('rai-l-theory').textContent), null, { timeout: 20000 });
+        assert.ok(!/되묻기/.test(await S.textContent('#rai-l-theory .rai-a')));
+        assert.equal(aiN, 1); aiN = 0;
+        assert.match(await S.textContent('#rai-status'), /나는 0 \/ 1번/);
         await S.fill('#rai-p-theory', '내 이론에서 빠진 개념이 있을까?');
         await S.click('[data-askbtn="theory"]');
         await S.waitForFunction(() => /가짜 답/.test(document.getElementById('rai-l-theory').textContent), null, { timeout: 20000 });

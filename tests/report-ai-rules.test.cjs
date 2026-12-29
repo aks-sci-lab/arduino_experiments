@@ -94,6 +94,25 @@ test('규칙: 보고서 AI — 학생은 답을 못 위조, 다른 기기·다�
         await RUT.assertFails(f('s1').doc(base + '/aiDesk/status').set({ on: true, provider: '', model: '', seenAt: ts(), expireAt: later() }));
         assert.equal((await S1({ action: 'aiMine', space: sp })).desk.fresh, true);
 
+        // 이 수업의 AI 규칙: 주인만 붙이고 학생은 읽기만 · '먼저 쓴 내 생각' 길이 · 되물음 상태 (2026-12-29)
+        const rule = { v: 1, exp: 'malus', ai: { per: 3, think: true }, items: [] };
+        assert.equal((await T1({ action: 'aiRuleSave', space: sp, rule })).ok, true);
+        assert.equal((await T2({ action: 'aiRuleSave', space: sp, rule })).ok, false);
+        const ruleDoc = { data: '{}', updatedAt: ts(), expireAt: later() };
+        await RUT.assertFails(f('s1').doc(base + '/aiDesk/rule').set(ruleDoc), '학생은 규칙을 못 바꿈');
+        await RUT.assertFails(f('t2').doc(base + '/aiDesk/rule').set(ruleDoc), '남의 교사도 못 바꿈');
+        await RUT.assertFails(f('t1').doc(base + '/aiDesk/other').set(ruleDoc), '정한 문서 이름만');
+        await RUT.assertFails(f('t1').doc(base + '/aiDesk/rule').set(Object.assign({}, ruleDoc, { data: 'x'.repeat(40001) })), '규칙이 너무 김');
+        assert.equal((await S1({ action: 'aiMine', space: sp })).rule.ai.per, 3);
+        await RUT.assertFails(f('s2').doc(base + '/aiAsk/a' + 'g'.repeat(19)).set(Object.assign({}, okAsk, { uid: 's2', createdAt: ts(), think: 'x'.repeat(501) })), '내 생각이 너무 김');
+        const q3 = await S2({ action: 'aiAsk', space: sp, group: g1, section: 'theory', prompt: '잘 모르겠는 것', think: '각도가 헷갈림' });
+        assert.equal(q3.ok, true, q3.error);
+        await RUT.assertFails(f('s2').doc(base + '/aiAsk/' + q3.id).update({ status: 'reject' }), '학생이 되물음으로 바꾸지 못함');
+        assert.equal((await T1({ action: 'aiClaim', space: sp, id: q3.id })).ok, true);
+        assert.equal((await T1({ action: 'aiAnswer', space: sp, id: q3.id, status: 'reject', answer: '어디까지 해 봤을까?' })).ok, true);
+        const got = (await T1({ action: 'aiList', space: sp })).asks.find(x => x.id === q3.id);
+        assert.equal(got.status, 'reject'); assert.equal(got.think, '각도가 헷갈림');
+
         // 보고서: 본인만 읽기·쓰기, 제출 뒤 잠김, 교사만 다시 열기
         assert.equal((await S1({ action: 'reportSave', space: sp, group: g1, device: 'nabc123', sections: { conclusion: '내 결론' }, external: { prompt: '외부' } })).ok, true);
         assert.equal((await S3({ action: 'reportSave', space: sp, group: g2, sections: { conclusion: '2조 결론' } })).ok, true);
