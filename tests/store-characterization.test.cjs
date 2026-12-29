@@ -344,6 +344,11 @@ async function script(ask) {
     await ask('T1', { action: 'bleSensorDelete', id: 'thermo-1' });
     await ask('S1', { action: 'bleSensorDelete', id: 'thermo-1' });
 
+    // (9-2) 이 수업의 AI 규칙 붙이기
+    await ask('T2', { action: 'aiRuleSave', space: sp, rule: { v: 1, ai: { per: 2, think: true }, items: [] } });
+    await ask('T1', { action: 'aiRuleSave', space: sp, rule: { v: 1, ai: { per: 2, think: true }, items: [] } });
+    await ask('S1', { action: 'aiMine', space: sp });
+
     // (10) 수업 지우기
     await ask('T2', { action: 'deleteClass', space: sp });
     await ask('T1', { action: 'deleteClass', space: rs });

@@ -32,7 +32,7 @@ test('AI 디펜스: 학생 한 명씩 질문 5개 → 말하기·쓰기·붙여�
         if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
         const json = o => route.fulfill({ status: 200, headers: Object.assign({ 'Content-Type': 'application/json' }, CORS), body: JSON.stringify(o) });
         if (req.method() === 'GET') return json({ data: [{ id: 'claude-sonnet-5-5' }] });
-        const body = JSON.parse(req.postData()), user = body.messages[0].content, system = body.system;
+        const body = JSON.parse(req.postData()), user = body.messages[0].content, system = [].concat(body.system).map(b => b.text || b).join('');
         if (/심사위원/.test(system)) {   // 디펜스 질문 만들기
             const n = Number(/이번은 질문 (\d+)/.exec(user)[1]);
             asks.push({ system, user, key: req.headers()['x-api-key'] });
@@ -72,6 +72,11 @@ test('AI 디펜스: 학생 한 명씩 질문 5개 → 말하기·쓰기·붙여�
         // 평가 계획서에 🎓 디펜스 요소 넣어 두기 (projects/assess.html 에서 하는 일)
         const sv = await T.evaluate(() => { const p = AssessPlan.defaultPlan('malus'); p.items.push(AssessPlan.defenseItem()); return LabStore.call('lab:', { action: 'assessPlanSave', id: 'malus', plan: p }); });
         assert.equal(sv.ok, true, sv.error);
+        // 수업에 붙은 기준은 만들 때 것 → 계획서를 고쳤으면 '지금 계획서로 바꾸기'
+        await T.selectOption('#aiView', space); await T.click('#aiViewRefresh');
+        await T.click('#aiRulePlan'); await yes(T, /지금 계획서로 바꿀까/);
+        await T.waitForFunction(() => /이 수업에 적용함/.test(document.getElementById('aiRuleMsg').textContent));
+        assert.match(app.db.docs.get('labClasses/' + space + '/aiDesk/rule').data, /defense/);
 
         // ---- 학생 (375px): 1조 1번 → 보고서 → 최종 제출 ----
         const S = await ctx({ viewport: { width: 375, height: 800 } }, 'S', FAKE_SR);

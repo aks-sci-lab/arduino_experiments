@@ -59,15 +59,12 @@
     }
     async function load() {
         var c = st.cls; msg('⏳ 불러오는 중…');
-        var pid = c.exp + (c.flow === 'hd' ? '-hd' : ''), plan = null; st.planMine = false;
-        if (/^[a-z0-9]{1,20}(-hd)?$/.test(pid)) {
-            var pr = await LS.call('lab:', { action: 'assessPlanGet', id: pid }).catch(function () { return {}; });
-            if (pr && pr.ok && pr.plan) { plan = pr.plan; st.planMine = true; }
-        }
-        st.plan = AP.normalize(plan || AP.defaultPlan(c.exp, { flow: c.flow === 'hd' ? 'hd' : 'steps', expName: expName(c) }));
-        $('grPlan').innerHTML = (st.planMine ? '📝 내 평가 계획서' : '📝 기본 채점 기준표 (평가 계획서를 저장하지 않음 — ⚙ 설정 → 📖 수업 자료 → 📝 평가 계획서)') +
+        // 채점 기준: 수업에 붙여 둔 것(학생이 본 기준)이 먼저. 없는 예전 수업은 내 평가 계획서 → 기본 틀
+        var a = await call(c.space, { action: 'aiList' }), mine = await window.ClassRule.planFor(c), rule = a.ok ? a.rule : null;
+        st.planMine = mine.mine; st.rule = rule; st.limit = a.limit; st.plan = rule ? AP.normalize(rule) : mine.plan;
+        $('grPlan').innerHTML = (rule ? '📏 이 수업의 기준 (학생이 본 것과 같음)' + (AP.sameCriteria(rule, mine.plan) ? '' : ' · ⚠️ 저장한 평가 계획서와 다름 (바꾸는 곳: ③ 보고서 AI 의 📏 이 수업의 AI 규칙)') : st.planMine ? '📝 내 평가 계획서' : '📝 기본 채점 기준표 (평가 계획서를 저장하지 않음 — ⚙ 설정 → 📖 수업 자료 → 📝 평가 계획서)') +
             ' · 요소 ' + st.plan.items.length + '개 · 만점 ' + AP.total(st.plan) + '점 · 붙여넣기 1회 −' + esc(st.plan.deduct.per) + '점 (최대 −' + esc(st.plan.deduct.max) + ')';
-        var a = await call(c.space, { action: 'aiList' }), r = await call(c.space, { action: 'reportList' }), g = await call(c.space, { action: 'gradeList' });
+        var r = await call(c.space, { action: 'reportList' }), g = await call(c.space, { action: 'gradeList' });
         var df = await call(c.space, { action: 'defenseList' });
         if (!a.ok || !r.ok || !g.ok) { msg('⚠️ ' + (a.error || r.error || g.error), true); return; }
         st.asks = a.asks; st.seats = seatsOf(r.reports, a.asks, df.ok ? df.defenses : []); st.grades = {};
@@ -92,10 +89,10 @@
     // ---------- AI 채점 ----------
     async function gradeOne(s) {
         if (!keyNow() || !modelNow()) return { ok: false, error: '위 🔑 API 키·모델을 먼저 넣기.' };
-        var pr = AG.buildPrompt(st.plan, s.rep, s.asks, expName(st.cls), s.def);
-        var res = await RA.callAI({ provider: provNow(), model: modelNow(), key: keyNow(), system: pr.system, user: pr.user, maxTokens: pr.maxTokens, timeoutMs: 120000 });
+        var pr = AG.buildPrompt(st.plan, s.rep, s.asks, expName(st.cls), s.def, RA.expFacts(st.plan.exp));
+        var res = await RA.callAI({ provider: provNow(), model: modelNow(), key: keyNow(), system: pr.system, user: RA.maskPersonal(pr.user), maxTokens: pr.maxTokens, cache: { len: pr.system.length }, timeoutMs: 120000 });
         if (!res.ok) return { ok: false, error: res.error };
-        var p = AG.parseAnswer(res.text, st.plan, s.rep, s.asks, s.def);
+        var p = AG.parseAnswer(res.text, st.plan, s.rep, s.asks, s.def, { aiOff: st.limit === 0 });
         if (!p.ok) return p;
         var old = gOf(s), cancel = old ? old.cancel : 0;
         var sv = await save(s, p.grade, cancel, 'ai');
@@ -143,7 +140,7 @@
             (s.reports.length > 1 ? ' <small>(기기 ' + s.reports.length + '대 — ' + (s.rep.submitted ? '제출한' : '최근') + ' 보고서를 채점)</small>' : '') + '</h3>';
         var items = st.plan.items.map(function (it) {
             var x = grade.items[it.key] || { li: -1, score: null, why: '', quote: '', qok: false, by: '' };
-            var opts = '<option value="-1">— 고르기</option>' + it.levels.map(function (l, i) { return '<option value="' + i + '"' + (i === x.li ? ' selected' : '') + '>' + esc(l.label) + ' (' + esc(l.score) + '점)</option>'; }).join('');
+            var opts = '<option value="-1">— 고르기</option>' + (it.kind === 'prompt' || it.kind === 'defense' ? '<option value="skip"' + (x.skip ? ' selected' : '') + '>빼고 환산 (할 수 없었음)</option>' : '') + it.levels.map(function (l, i) { return '<option value="' + i + '"' + (i === x.li ? ' selected' : '') + '>' + esc(l.label) + ' (' + esc(l.score) + '점)</option>'; }).join('');
             return '<div class="ct-gr-item" data-key="' + esc(it.key) + '"><div class="ct-gr-ihead"><b>' + esc(it.name) + '</b> <small>배점 ' + esc(it.max) + '</small>' +
                 '<select data-lv="' + esc(it.key) + '" aria-label="' + esc(it.name) + ' 수준">' + opts + '</select>' +
                 (x.by === 'teacher' ? ' <small>✏️ 선생님</small>' : x.by === 'ai' ? ' <small>🤖 AI</small>' : '') + '</div>' +
@@ -153,7 +150,7 @@
         }).join('');
         var marks = (grade.marks || []).length ? '<details class="ct-gr-marks"><summary>🤖 AI 질문 ' + grade.marks.length + '개 — 프롬프트 평가</summary><ol>' +
             grade.marks.map(function (m, i) { var q = AG.usedAsks(s.asks)[i] || {};
-                return '<li>' + esc(String(q.prompt || '').slice(0, 160)) + '<br><small>' + [m.specific ? '✔ 구체적' : '✘ 구체성 부족', m.thinking ? '✔ 생각을 물음' : '✘ 답을 대신 써 달라', m.basis ? '✔ 자료 붙임' : '✘ 자료 없음', m.verify ? '✔ 검증 메모' : '✘ 검증 메모 없음'].join(' · ') + '</small></li>'; }).join('') + '</ol></details>' : '';
+                return '<li>' + esc(String(q.prompt || '').slice(0, 160)) + '<br><small>' + [m.specific ? '✔ 구체적' : '✘ 구체성 부족', m.thinking ? '✔ 생각을 물음' : '✘ 답을 대신 써 달라', m.basis ? '✔ 자료 붙임' : '✘ 자료 없음', m.verify ? '✔ 답을 확인하거나 고침' : '✘ 확인 · 고침 없음'].join(' · ') + '</small></li>'; }).join('') + '</ol></details>' : '';
         var pn = s.paste.n + s.paste.big;
         var paste = '<div class="ct-gr-paste">📋 붙여넣기 ' + s.paste.n + '번' + (s.paste.big ? ' · 한꺼번에 많이 입력 ' + s.paste.big + '번' : '') +
             (pn ? ' · 감점에서 뺄 횟수 <input type="number" id="grCancel" min="0" max="' + pn + '" value="' + esc(cancel) + '" aria-label="감점에서 뺄 횟수"> <small>(학생 말을 듣고 정당한 입력이면)</small>' : '') + '</div>';
@@ -164,15 +161,34 @@
             (s.def.paste ? ' · 📋 막은 붙여넣기 ' + esc(s.def.paste) + '번' : '') + '</summary><ol>' + AD.turns(s.def).map(function (x) {
                 return '<li><b>🤖 ' + esc(x.q) + '</b><br>' + (x.a ? (x.how === 'say' ? '🎤 ' : '⌨️ ') + esc(x.a).replace(/\n/g, '<br>') : '<span class="note">(답 없음)</span>') + '</li>'; }).join('') + '</ol></details>' :
             hasDefItem ? '<p class="note">🎓 이 학생은 아직 AI 디펜스를 하지 않음.</p>' : '';
-        el.innerHTML = head + '<div id="grTot" class="ct-gr-total"></div>' + items + marks + paste + def + text +
+        el.innerHTML = head + '<div id="grTot" class="ct-gr-total"></div>' + items + compareHtml(s, grade) + marks + paste + def + text +
             '<div class="ct-row ct-gr-btns"><button type="button" id="grSave" class="secondary">💾 초안으로 저장</button><button type="button" id="grDone" class="good">✅ 확정</button>' +
             '<button type="button" id="grRedo" class="secondary">🤖 이 학생 다시 AI 채점</button></div><p id="grDMsg" class="note" role="status" aria-live="polite"></p>';
         showTotal();
     }
+    // 🔎 AI 답과 비교: 항목마다 그때 초안·질문 | 사이트 AI 힌트 | 최종 글을 나란히, 아래에 AI 의 비교와 선생님 판단
+    function compareHtml(s, grade) {
+        var secs = AG.compareSecs(s.asks, st.plan.flow), rej = s.asks.filter(function (q) { return q.status === 'reject'; }).length;
+        var note = rej ? ' <small>되물은 질문 ' + rej + '번</small>' : '';
+        if (!secs.length) return '<p class="note">🔎 사이트 AI 답을 받은 질문이 없어 비교할 것이 없음.' + note + '</p>';
+        var br = function (t) { return esc(t).replace(/\n/g, '<br>'); };
+        return '<section class="ct-gr-cmp"><h4>🔎 AI 답과 비교' + note + '</h4><p class="note">다르다고 다른 AI 를 썼다는 뜻은 아님. ⚠️ 가 붙은 항목은 읽어 보고 판단을 고르기. 점수에는 저절로 들어가지 않음.</p>' + secs.map(function (c) {
+            var x = (grade.compare || []).filter(function (y) { return y.key === c.key; })[0], fl = AG.flagged(x);
+            return '<details' + (fl ? ' open' : '') + ' class="' + (fl ? 'flag' : '') + '"><summary>' + (fl ? '⚠️ ' : '') + '<b>' + esc(c.name) + '</b> — ' + (x ? esc(AG.REL[x.rel] || 'AI 가 비교하지 못함') : 'AI 채점을 하면 비교가 나옴') + (x && x.judge ? ' · 👩‍🏫 ' + esc(AG.JUDGE[x.judge]) : '') + '</summary>' +
+                '<div class="ct-gr-cols"><div><h5>① 그때 초안과 질문</h5>' + c.asks.map(function (q) { return '<p>' + (q.draft ? br(q.draft) : '<span class="note">(초안을 함께 보내지 않음)</span>') + '</p>' + (q.think ? '<p><b>내 생각</b> ' + br(q.think) + '</p>' : '') + '<p>🙋 ' + br(q.prompt) + '</p>'; }).join('<hr>') + '</div>' +
+                '<div><h5>② 사이트 AI 힌트</h5>' + c.asks.map(function (q) { return '<p>' + br(q.answer) + '</p>' + (q.verify ? '<p>✍️ ' + br(q.verify) + '</p>' : ''); }).join('<hr>') + '</div>' +
+                '<div><h5>③ 낸 보고서</h5><p>' + (br((s.rep.sections || {})[c.key] || '') || '<span class="note">(비어 있음)</span>') + '</p></div></div>' +
+                (x ? (x.why ? '<p>💬 ' + esc(x.why) + '</p>' : '') + (x.aq ? '<p class="ct-gr-quote">' + (x.aok ? '✔' : '⚠ AI 답에서 찾지 못한 인용') + ' 힌트 “' + esc(x.aq) + '”</p>' : '') + (x.rq ? '<p class="ct-gr-quote">' + (x.rok ? '✔' : '⚠ 보고서에서 찾지 못한 인용') + ' 보고서 “' + esc(x.rq) + '”</p>' : '') +
+                    (x.run ? '<p>📎 힌트와 글자까지 같은 부분: “' + esc(x.run) + '”</p>' : '') +
+                    '<label class="ct-gr-judge">👩‍🏫 선생님 판단 <select data-cj="' + esc(c.key) + '"><option value="">— 판단 전</option>' + Object.keys(AG.JUDGE).map(function (k) { return '<option value="' + k + '"' + (x.judge === k ? ' selected' : '') + '>' + esc(AG.JUDGE[k]) + '</option>'; }).join('') + '</select></label>' : '') + '</details>';
+        }).join('') + '</section>';
+    }
+    // 확정 전에 판단해야 하는 항목 (⚠️ 인데 판단 전 · 아직 학생과 이야기하기로 둔 것)
+    function toJudge(grade) { return (grade.compare || []).filter(function (x) { return x.judge === 'talk' || AG.flagged(x) && !x.judge; }); }
     function showTotal() {
         var s = seatById(st.sel); if (!s || !$('grTot')) return;
         var t = AG.totals(st.plan, st.draft.grade, s.paste, st.draft.cancel);
-        $('grTot').innerHTML = '총점 <b>' + t.total + '</b> / ' + t.max + ' <small>(요소 합 ' + t.sum + (t.deduct ? ' − 붙여넣기 ' + t.deduct : '') + ')' + (t.open ? ' · 아직 안 정한 요소 ' + t.open + '개' : '') + '</small>';
+        $('grTot').innerHTML = '총점 <b>' + t.total + '</b> / ' + t.max + ' <small>(요소 합 ' + (t.skipped ? t.raw + ' → ' + t.max + '점 만점으로 환산 ' + t.sum : t.sum) + (t.deduct ? ' − 붙여넣기 ' + t.deduct : '') + ')' + (t.open ? ' · 아직 안 정한 요소 ' + t.open + '개' : '') + '</small>';
     }
 
     $('grOpen').addEventListener('click', open);
@@ -194,6 +210,9 @@
     });
     $('grDetail').addEventListener('change', function (e) {
         var k = e.target.getAttribute('data-lv');
+        if (k != null && e.target.value === 'skip') { AG.setSkip(st.draft.grade, k); st.draft.dirty = true; renderDetail(true); return; }
+        var cj = e.target.getAttribute('data-cj');
+        if (cj != null) { (st.draft.grade.compare || []).forEach(function (x) { if (x.key === cj) x.judge = e.target.value; }); st.draft.dirty = true; return; }
         if (k != null) { AG.setLevel(st.plan, st.draft.grade, k, Number(e.target.value)); if (Number(e.target.value) < 0) st.draft.grade.items[k].score = null; st.draft.dirty = true; renderDetail(true); return; }
         if (e.target.id === 'grCancel') { st.draft.cancel = Math.max(0, Math.floor(Number(e.target.value) || 0)); st.draft.dirty = true; showTotal(); }
     });
@@ -210,6 +229,8 @@
         }
         var done = id === 'grDone', t = AG.totals(st.plan, st.draft.grade, s.paste, st.draft.cancel);
         if (done && t.open) { m.className = 'note err'; m.textContent = '⚠️ 아직 안 정한 요소가 ' + t.open + '개 있음. 수준을 고르기.'; return; }
+        var tj = done ? toJudge(st.draft.grade) : [];
+        if (tj.length) { m.className = 'note err'; m.textContent = '⚠️ AI 답과 비교에서 판단이 남은 항목: ' + tj.map(function (x) { return secName(x.key); }).join(' · ') + '. 인정함 / 인정하지 않음을 고르기.'; return; }
         m.textContent = '⏳ 저장하는 중…';
         var sv = await save(s, st.draft.grade, st.draft.cancel, done ? 'done' : 'ai');
         if (!sv.ok) { m.className = 'note err'; m.textContent = '⚠️ ' + sv.error; return; }

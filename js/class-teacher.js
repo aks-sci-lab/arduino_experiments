@@ -388,7 +388,7 @@
     function isTeamExp(exp) { var e = CC.expInfo(exp); return !!(e && e.team); }
     function inputs() {
         var team = isTeamExp(chosenExp());
-        var o = { ban: Number($('inBan').value), nStudents: Number($('inN').value), groupSize: Number($('inSize').value), exp: chosenExp(), aiLimit: $('inAiLimit').value === '' ? 20 : Number($('inAiLimit').value), aiSeat: $('inAiSeat') && $('inAiSeat').value !== '' ? Number($('inAiSeat').value) : 0 };
+        var o = { ban: Number($('inBan').value), nStudents: Number($('inN').value), groupSize: Number($('inSize').value), exp: chosenExp(), aiLimit: $('inAiLimit').value === '' ? 20 : Number($('inAiLimit').value), aiSeat: $('inAiSeat') && $('inAiSeat').value !== '' ? Number($('inAiSeat').value) : 0, aiPer: Math.round(Number($('inAiPer').value)) };
         if (team) { o.mode = 'team'; o.nTeams = Number($('inTeams').value); o.nStudents = o.nTeams; o.groupSize = 1; o.aiLimit = 0; o.aiSeat = 0; o.setup = readSetup($('teamSetup')); }
         var fl = document.querySelector('input[name=inFlow]:checked');
         if (!team && CC.canFlow(o.exp) && fl && fl.value === 'hd') o.flow = 'hd';
@@ -396,10 +396,10 @@
     }
     function renderPreview() {
         var o = inputs(), team = o.mode === 'team', g = team ? (o.nTeams >= 1 && o.nTeams <= 40 && o.nTeams % 1 === 0 ? [o.nTeams] : []) : CC.splitGroups(o.nStudents, o.groupSize);
-        var ok = g.length && o.ban >= 1 && o.ban <= 99 && o.ban % 1 === 0 && !!o.exp && o.aiLimit >= 0 && o.aiLimit <= 200 && o.aiLimit % 1 === 0 && o.aiSeat >= 0 && o.aiSeat <= 200 && o.aiSeat % 1 === 0;
+        var ok = g.length && o.ban >= 1 && o.ban <= 99 && o.ban % 1 === 0 && !!o.exp && o.aiLimit >= 0 && o.aiLimit <= 200 && o.aiLimit % 1 === 0 && o.aiSeat >= 0 && o.aiSeat <= 200 && o.aiSeat % 1 === 0 && (team || o.aiPer >= 1 && o.aiPer <= 10);
         $('btnCreate').disabled = !ok;
         $('customRow').hidden = $('inExp').value !== 'custom' || !!state.makeFixed;
-        $('rowN').hidden = $('rowSize').hidden = $('rowAi').hidden = $('rowAiSeat').hidden = team; $('rowTeams').hidden = $('teamBox').hidden = !team;
+        $('rowN').hidden = $('rowSize').hidden = $('rowAi').hidden = $('rowAiSeat').hidden = $('rowAiPer').hidden = team; $('rowTeams').hidden = $('teamBox').hidden = !team;
         $('rowFlow').hidden = team || !CC.canFlow(o.exp);
         if (team) {
             $('expNote').innerHTML = '';
@@ -412,10 +412,23 @@
             : e && !e.ready ? '⚠️ 이 실험 페이지는 아직 수업 참여 띠를 붙이는 중임. 수업은 만들 수 있지만, 학생 화면에 조·번호 고르기가 아직 안 나올 수 있음.' : '';
         $('preview').innerHTML = ok
             ? '👥 ' + o.nStudents + '명 → <b>' + g.length + '개 조</b>: ' + g.map(function (k, i) { return (i + 1) + '조 ' + k + '명'; }).join(', ')
-            + ' · 🤖 AI 질문 조마다 ' + o.aiLimit + '번' + (o.aiSeat > 0 ? '·학생 한 명 ' + o.aiSeat + '번' : '') + (CC.canFlow(o.exp) ? ' · ' + CC.FLOW_NAMES[CC.flowOf(o.flow)] : '')
+            + ' · 🙋 AI 질문 항목마다 ' + o.aiPer + '번 · 🤖 AI 질문 조마다 ' + o.aiLimit + '번' + (o.aiSeat > 0 ? '·학생 한 명 ' + o.aiSeat + '번' : '') + (CC.canFlow(o.exp) ? ' · ' + CC.FLOW_NAMES[CC.flowOf(o.flow)] : '')
             + (e && e.visits ? '<br>➕ ' + e.visits.map(function (k) { return CC.EXPS[k].icon + ' ' + esc(CC.EXPS[k].name); }).join(' · ') + ' 수업도 함께 만듦. 참가자는 이 수업 코드 하나로 모두 들어감.' : '') : '반(1~99), 학생 수(1~60), 조별 인원(1~10), AI 질문 한도(0~200)를 정수로 넣기.';
     }
     ['inBan', 'inN', 'inSize', 'inExp', 'inCustom', 'inAiLimit', 'inAiSeat', 'inTeams'].forEach(function (id) { $(id).addEventListener('input', renderPreview); });
+    // 항목마다 질문 횟수는 평가 계획서 값에서 시작, 조 안전 한도는 그 횟수에 맞춰 넉넉히 (선생님이 직접 고친 칸은 건드리지 않음)
+    var aiTouched = {}, perFor = '';
+    ['inAiPer', 'inAiLimit'].forEach(function (id) { $(id).addEventListener('input', function () { aiTouched[id] = true; fitAi(); renderPreview(); }); });
+    ['inSize', 'inExp'].forEach(function (id) { $(id).addEventListener('input', fitAi); $(id).addEventListener('change', fitAi); });
+    document.querySelectorAll('input[name=inFlow]').forEach(function (r) { r.addEventListener('change', fitAi); });
+    function fitAi() {
+        var o = inputs();
+        if (!aiTouched.inAiLimit && o.mode !== 'team') { var n = Math.min(200, Math.max(20, 6 * o.aiPer * o.groupSize)); if (n) $('inAiLimit').value = n; }
+        var k = o.exp + '~' + (o.flow || '');
+        if (k === perFor || aiTouched.inAiPer || !window.ClassRule || !state.user || !state.user.google || !ClassRule.hasReport(o)) return;
+        perFor = k;
+        ClassRule.planFor(o).then(function (p) { if (perFor !== k || aiTouched.inAiPer) return; $('inAiPer').value = p.plan.ai.per; fitAi(); renderPreview(); });
+    }
     $('teamSetup').addEventListener('input', renderPreview); $('teamSetup').addEventListener('change', renderPreview);
     document.querySelectorAll('input[name=inFlow]').forEach(function (r) { r.addEventListener('change', renderPreview); });
     $('inExp').addEventListener('change', renderPreview);
@@ -470,7 +483,15 @@
         state.busy = true; $('btnCreate').disabled = true;
         msg.className = 'note'; msg.textContent = '⏳ 수업을 만드는 중…';
         var r = await CC.createClass('lab:', o);
+        // 평가 계획서의 기준 · 학생 AI 규칙을 새 수업에 붙임 (교사 연수는 함께 만든 수업에도)
+        var ruleBad = '';
+        if (r.ok && window.ClassRule) for (var rc of [r].concat(r.also || [])) {
+            if (!ClassRule.hasReport(rc)) continue;
+            var rr = await ClassRule.publish(rc, o.aiPer).catch(function (e) { return { ok: false, error: String(e && e.message || e) }; });
+            if (!rr.ok) ruleBad = rr.error;
+        }
         state.busy = false; renderPreview();
+        if (ruleBad) LabKit.notice('수업은 만들었지만 AI 규칙을 붙이지 못함. ⚙ 설정 → 🤖 보고서 AI 에서 붙이기', { kind: 'warn' });
         if (!r.ok) { msg.className = 'note err'; msg.textContent = '⚠️ ' + r.error; return; }
         if (isBlk && state.newUrl) blockUrlSet(r.space, state.newUrl);
         msg.className = 'note'; msg.textContent = '✅ 수업 ' + r.classCode + ' 을 만듦.';

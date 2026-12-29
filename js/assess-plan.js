@@ -67,6 +67,13 @@
                 levels: lv.slice(0, LIMITS.levels).map(function (l, i) { return { label: str(l, 10), score: sc[i] != null ? sc[i] : 0, desc: str(c.desc && c.desc[l], LIMITS.desc) }; }) };
         });
     }
+    // 🤖 학생 AI 규칙 (2026-12-29 선생님 결정): per = 학생 한 명이 보고서 항목마다 물을 수 있는 횟수(되물은 질문은 빼고 셈), think = 내 생각을 먼저 써야 물을 수 있음
+    var AI_RULE = { per: 2, perMax: 10, think: true };
+    function aiRule(a) { a = a && typeof a === 'object' ? a : {}; return { per: int(a.per == null || a.per === '' ? AI_RULE.per : a.per, 1, AI_RULE.perMax, AI_RULE.per), think: a.think !== false }; }
+    // 수업에 붙여 두는 기준(labClasses/{수업}/aiDesk/rule): 학생 화면 · AI 힌트 · 채점 · 디펜스가 모두 이것 하나를 봄 → 계획서를 나중에 고쳐도 학생이 본 기준 그대로
+    function classRule(plan) { var p = normalize(plan); return { v: 1, exp: p.exp, flow: p.flow, title: p.title, ai: p.ai, items: p.items, deduct: p.deduct }; }
+    // 두 기준의 평가 요소 · 감점이 같은가 (횟수처럼 수업마다 다르게 정할 수 있는 것은 보지 않음)
+    function sameCriteria(a, b) { var f = function (x) { x = normalize(x); return JSON.stringify([x.items, x.deduct]); }; return f(a) === f(b); }
     // 실험별 기본 성취기준 (2022 개정 과학과 교육과정) — 새 계획서에 미리 채워 두고 선생님이 학교 교육과정에 맞게 고침.
     //  문장은 교육부 고시 원문 파일이 아니라 그것을 옮겨 적은 자료에서 확인함(2026-12-28) — 화면에 '교육과정 원문과 견주어 확인하기'를 함께 보임(projects/assess.html #stdNote).
     //  2026-12-28 교사 연수 주제(과학탐구실험1 · 물리학 [12물리01-03] · [12물리03-04~05])에 맞춘 두 실험만. 다른 실험은 비워 둠(선생님이 적음).
@@ -85,7 +92,7 @@
         items.push(promptItem());
         return { v: 1, exp: String(exp || ''), flow: flow, title: (opts.expName ? opts.expName + ' ' : '') + '실험 보고서', grade: '', subject: '', area: '수행평가 · 실험 보고서',
             weight: 20, when: '', method: '실험 뒤 웹앱 보고서 쓰기(AI 피드백 포함) → 최종 제출 → 채점 기준표로 채점(AI 초안 + 교사 확정)',
-            standards: (STANDARDS[String(exp || '')] || []).slice(), items: items, deduct: { per: 1, max: 3, big: true } };
+            standards: (STANDARDS[String(exp || '')] || []).slice(), items: items, deduct: { per: 1, max: 3, big: true }, ai: aiRule() };
     }
     // 받은 계획서를 모양에 맞게 (저장 전·불러온 뒤 늘 거침)
     function normalize(p) {
@@ -93,7 +100,7 @@
         var out = { v: 1, exp: str(p.exp, 40), flow: p.flow === 'hd' ? 'hd' : 'report', title: str(p.title, LIMITS.field), grade: str(p.grade, 40), subject: str(p.subject, 40),
             area: str(p.area, LIMITS.field), weight: int(p.weight, 0, 100, 0), when: str(p.when, LIMITS.field), method: str(p.method, LIMITS.desc),
             standards: (Array.isArray(p.standards) ? p.standards : []).map(function (s) { return str(s, LIMITS.standard).trim(); }).filter(Boolean).slice(0, LIMITS.standards),
-            items: [], deduct: { per: 0, max: 0, big: true } };
+            items: [], deduct: { per: 0, max: 0, big: true }, ai: aiRule(p.ai) };
         var seen = {};
         (Array.isArray(p.items) ? p.items : []).slice(0, LIMITS.items).forEach(function (it, i) {
             if (!it || typeof it !== 'object') return;
@@ -124,6 +131,18 @@
     function newItem(n) { return { key: 'my' + n, name: '새 평가 요소', kind: 'other', secs: [], max: 2, levels: makeLevels(2, ['', '', '']) }; }
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    // 학생 AI 사용 규칙 글 (계획서 화면 · 인쇄가 함께 씀)
+    function aiRuleLines(ai) {
+        ai = aiRule(ai);
+        return ['보고서에는 웹앱 안의 AI 만 씀. 모든 학생이 선생님이 정한 같은 AI 를 씀 (다른 AI 를 쓴 글은 인정하지 않음)',
+            '질문은 학생 한 명이 보고서 항목마다 ' + ai.per + '번. 되물은 질문은 횟수에서 뺌',
+            '과정을 묻는 질문만 받음. "그냥 해 줘" · "모르겠어"에는 답하지 않고 무엇을 해 봤는지 되물음. 다듬으면 좋아질 질문에는 고칠 방향을 알려 주고 다시 묻게 함']
+            .concat(ai.think ? ['질문하기 전에 지금까지 해 본 것 · 내 생각을 먼저 씀'] : [])
+            .concat(['AI 는 답이 아니라 힌트만 줌',
+                '질문의 질과, 힌트를 받아 글을 어떻게 고쳤는지를 평가함. AI 가 학생 글과 AI 답을 비교해 근거를 보이고 점수는 교사가 확정함',
+                'AI 답을 받지 못한 학생(교사 화면이 꺼짐 · AI 고장)은 AI 활용 요소를 빼고 환산함',
+                '질문과 답 기록은 평가에만 쓰고 수업을 만든 날부터 183일 뒤 지움. 이름 · 학번 · 연락처는 쓰지 않고, 연락처 같은 것은 AI 로 보내기 전에 지움']);
+    }
     // 인쇄용 한 장 (평가 계획서 + 채점 기준표)
     function planHtml(p, expName) {
         p = normalize(p);
@@ -143,11 +162,10 @@
                     Array.apply(null, Array(nLv)).map(function (_, i) { var l = it.levels[i]; return '<td>' + (l ? '<b>' + l.score + '점</b> ' + esc(l.desc) : '') + '</td>'; }).join('') + '</tr>';
             }).join('') + '</tbody></table>' +
             '<h2>감점</h2><p>붙여넣기 시도' + (p.deduct.big ? '·한꺼번에 많이 입력한 것' : '') + ' 1회마다 ' + p.deduct.per + '점, 최대 ' + p.deduct.max + '점 (웹앱이 기록, 교사가 확인 후 확정)</p>' +
-            '<h2>AI 사용 규칙</h2><ul><li>모든 학생이 같은 AI(선생님이 정한 회사·모델)를 웹앱 안에서만 씀</li><li>질문 횟수는 수업마다 정한 한도 안에서</li>' +
-            '<li>AI 는 대신 써 주지 않고 피드백·질문만 줌. 프롬프트(질문)와 검증 메모도 평가함</li><li>붙여넣기는 막히고 시도는 기록되어 감점</li>' +
+            '<h2>AI 사용 규칙</h2><ul>' + aiRuleLines(p.ai).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '<li>붙여넣기는 막히고 시도는 기록되어 감점</li>' +
             (p.items.some(function (it) { return it.kind === 'defense'; }) ? '<li>🎓 AI 디펜스: 최종 제출 뒤 학생 한 명씩 AI 가 보고서를 두고 질문(꼬리 질문 포함)하고 학생이 말하거나 써서 답함. AI 가 초안을 매기고 교사가 확정</li>' : '') + '</ul></body></html>';
     }
 
-    return { LIMITS: LIMITS, KINDS: KINDS, PROMPT_POINTS: PROMPT_POINTS, BASE: BASE, FLOW_SECS: FLOW_SECS, STANDARDS: STANDARDS,
+    return { AI_RULE: AI_RULE, aiRule: aiRule, aiRuleLines: aiRuleLines, classRule: classRule, sameCriteria: sameCriteria, LIMITS: LIMITS, KINDS: KINDS, PROMPT_POINTS: PROMPT_POINTS, BASE: BASE, FLOW_SECS: FLOW_SECS, STANDARDS: STANDARDS,
         defaultPlan: defaultPlan, registerRubric: registerRubric, hasPreset: function (e) { return !!PRESETS[String(e || '')]; }, normalize: normalize, total: total, pasteDeduct: pasteDeduct, newItem: newItem, defenseItem: defenseItem, DEFENSE_LEVELS: DEFENSE_LEVELS, makeLevels: makeLevels, planHtml: planHtml, esc: esc };
 });

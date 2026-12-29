@@ -84,6 +84,7 @@ test('평가 계획서 만들기·저장·되돌리기', { skip: !chromium && 'p
         assert.equal(await T.textContent('#totalPts'), '19');
 
         await T.click('#asTabs [data-tab="rule"]');
+        if (process.env.ASSESS_SHOTS) await T.screenshot({ path: path.join(process.env.ASSESS_SHOTS, 'assess-rule.png'), fullPage: true });
         await T.fill('#fMax', '5'); await T.uncheck('#fBig');
         await T.click('#asTabs [data-tab="preview"]');
         const prev = await T.frameLocator('#preview').locator('body').textContent();

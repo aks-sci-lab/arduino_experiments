@@ -636,3 +636,17 @@ html.ct-visiting { overflow: hidden; }
 
 /* 물음 팝업(js/kit/popup.js)은 🕹 진행 팝업(1100) · 결과판(1150)에서 눌러도 그 위에 보이게 (2026-12-28) */
 body .kit-layer { z-index: 1200; }
+/* 🔎 AI 답과 비교 · 📏 이 수업의 AI 규칙 (2026-12-29) */
+.ct-gr-cmp { margin: var(--sp-3) 0; }
+.ct-gr-cmp h4, .ct-gr-cmp h5 { margin: 0 0 4px; }
+.ct-gr-cmp details { border: 1px solid var(--c-line); border-radius: 10px; padding: 0 var(--sp-3); margin: var(--sp-2) 0; }
+.ct-gr-cmp details.flag { border-left: 4px solid var(--c-warn-text); }
+.ct-gr-cmp summary { min-height: 44px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; cursor: pointer; }
+.ct-gr-cols { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.ct-gr-cols > div { min-width: 0; background: var(--c-fill); border-radius: 8px; padding: var(--sp-2); overflow-wrap: anywhere; max-height: 18rem; overflow: auto; }
+.ct-gr-cols p, .ct-gr-cmp details > p { margin: 4px 0; overflow-wrap: anywhere; }
+.ct-gr-cols hr { border: 0; border-top: 1px solid var(--c-line); }
+.ct-gr-judge { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0; font-weight: 700; }
+.ct-gr-judge select { min-height: 44px; max-width: 100%; }
+.ct-ai-rule { background: var(--c-primary-soft); border-radius: var(--r-ctl); padding: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0; }
+.ct-ai-rule input { width: 4.5em; min-height: 44px; }

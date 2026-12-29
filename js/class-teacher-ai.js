@@ -56,7 +56,19 @@
                 });
             } else if (bridgeCtl) { bridgeCtl.destroy(); bridgeCtl = null; bbox.innerHTML = ''; }
         }
+        renderPolicy(p);
         renderDesk();
+    }
+    // 회사마다 학생 글을 어떻게 다루는지 (2026-12-29 각 회사 약관 · 도움말에서 확인. 바뀔 수 있어 링크를 함께 보임)
+    var POLICY = {
+        gemini: ['⚠️ Gemini API 약관은 만 18세 미만이 쓰는 앱에 쓰지 못하게 함. 무료 키로 보낸 글은 Google 이 제품 개선에 씀. 학생 질문에는 다른 회사 키를 권함.', 'https://ai.google.dev/gemini-api/terms'],
+        claude: ['🔒 API 로 보낸 글은 AI 학습에 쓰지 않음(상업 약관). 학생이 쓰면 AI 임을 알리고 보호 장치를 두어야 함.', 'https://support.claude.com/en/articles/9307344-responsible-use-of-anthropic-s-models-guidelines-for-organizations-serving-minors'],
+        gpt: ['🔒 API 로 보낸 글은 따로 동의하지 않으면 AI 학습에 쓰지 않음. 점검용 기록은 최대 30일 보관됨. 만 13세 미만의 개인정보는 보내지 않기.', 'https://developers.openai.com/api/docs/guides/your-data'],
+        bridge: ['⚠️ 구독 AI 는 API 가 아니라 개인 계정임. 학습 사용 여부가 계정 설정에 따라 다르므로 학생 질문에는 API 키를 쓰기.', '']
+    };
+    function renderPolicy(p) {
+        var x = POLICY[p], el = $('aiPolicy'); if (!el) return;
+        el.innerHTML = x ? esc(x[0]) + (x[1] ? ' <a href="' + x[1] + '" target="_blank" rel="noopener">약관 보기 ↗</a>' : '') : '';
     }
     function saveKey() {
         var p = prov(), k = keyNow(), rem = $('aiRemember').checked;
@@ -169,6 +181,10 @@
         if (used >= limit) return { status: 'limit', used: used, error: '이 조는 이 수업에서 AI 질문을 ' + limit + '번까지 쓸 수 있는데 다 씀. 이제는 스스로 검토하거나 선생님께 물어보기.' };
         var all = done(function () { return true; });
         if (all >= limit * groups.length) return { status: 'limit', used: used, error: '이 수업 전체의 AI 질문 한도(' + limit * groups.length + '번)를 다 씀.' };
+        // 선생님이 정한 '항목마다 횟수' (되물은 질문은 빼고 셈) + 되묻는 답도 항목마다 5번까지 (되묻기도 AI 를 부르므로)
+        var per = Number(((x.r.rule || {}).ai || {}).per) || 0, sameSec = function (a) { return a.uid === q.uid && a.section === q.section; };
+        if (q.uid && per > 0 && done(sameSec) >= per) return { status: 'limit', used: used, error: '이 항목에서 물을 수 있는 횟수(' + per + '번)를 다 씀. 받은 힌트로 스스로 고쳐 보거나 선생님께 물어보기.' };
+        if (q.uid && asks.filter(function (a) { return a.status === 'reject' && a.id !== q.id && sameSec(a); }).length >= RA.LIMITS.rejects) return { status: 'limit', used: used, error: '이 항목에서 되묻는 답을 ' + RA.LIMITS.rejects + '번 받음. 무엇에서 막혔는지 선생님과 이야기하기.' };
         var seat = Number(x.r.seat) || 0;
         if (q.uid && seat > 0 && done(function (a) { return a.uid === q.uid; }) >= seat) return { status: 'limit', used: used, error: '학생 한 명이 쓸 수 있는 AI 질문(' + seat + '번)을 다 씀. 이제는 스스로 검토하거나 선생님께 물어보기.' };
         if (q.uid && done(function (a) { return a.uid === q.uid; }) >= limit) return { status: 'limit', used: used, error: '이 기기에서 쓸 수 있는 AI 질문(' + limit + '번)을 다 씀.' };
@@ -197,11 +213,15 @@
         }
         var cl = await call(c.space, { action: 'aiClaim', id: q.id });
         if (!cl.ok) return;   // 다른 화면이 잡음
-        var pr = RA.buildPrompt(q, await expNameFor(q.exp));
-        var res = await RA.callAI({ provider: prov(), model: $('aiModel').value.trim(), key: keyNow(), system: pr.system, user: pr.user });
+        var prev = x.r.asks.filter(function (a) { return a.status === 'done' && a.uid && a.uid === q.uid && a.section === q.section && a.id !== q.id; });
+        // 바로 앞 질문이 되물은 것이면 함께 알림 (고쳐 온 질문을 또 되묻지 않게)
+        var last = x.r.asks.filter(function (a) { return (a.status === 'done' || a.status === 'reject') && a.uid && a.uid === q.uid && a.section === q.section && a.id !== q.id && +new Date(a.createdAt) <= +new Date(q.createdAt); }).sort(function (a, b) { return +new Date(b.createdAt) - +new Date(a.createdAt); })[0];
+        var pr = RA.buildPrompt(q, await expNameFor(q.exp), { rule: x.r.rule, prev: prev, last: last && last.status === 'reject' ? last : null });
+        var res = await RA.callAI({ provider: prov(), model: $('aiModel').value.trim(), key: keyNow(), system: pr.system, user: RA.maskPersonal(pr.user), cache: pr.cache });
         if (res.ok) {
-            await call(c.space, { action: 'aiAnswer', id: q.id, status: 'done', answer: res.text, provider: prov(), model: $('aiModel').value.trim(), used: used + 1, limit: limit });
-            q.status = 'done'; state.answered++; state.lastErr = '';
+            var rp = RA.parseReply(res.text), rej = rp.kind === 'reject';
+            await call(c.space, { action: 'aiAnswer', id: q.id, status: rp.kind, answer: rp.text, provider: prov(), model: $('aiModel').value.trim(), used: used + (rej ? 0 : 1), limit: limit });
+            q.status = rp.kind; state.answered++; state.lastErr = '';
         } else if (!res.status || res.status === 401 || res.status === 403 || res.status === 429 || res.status >= 500) {
             // 키·한도·인터넷 문제: 학생 질문은 그대로 기다리게 두고(다시 '기다림'), 30초 쉬었다 다시 — 선생님이 위에서 고치면 이어서 답함
             state.lastErr = res.error; state.pauseUntil = Date.now() + 30000;
@@ -244,8 +264,9 @@
         if (AD.answered(d) >= qn) { await call(c.space, { action: 'defenseNext', id: d.id, done: true, end: AD.END_TEXT }); return; }
         var rep = reports.filter(function (r) { return r.id === d.id; })[0];
         if (!rep || !rep.submitted) { await call(c.space, { action: 'defenseNext', id: d.id, status: 'error', error: '최종 제출한 보고서를 찾지 못함. 선생님께 말하기.' }); return; }
-        var pr = AD.buildAsk(rep, d, await expNameFor(d.exp), qn);
-        var res = await RA.callAI({ provider: prov(), model: $('aiModel').value.trim(), key: keyNow(), system: pr.system, user: pr.user, maxTokens: pr.maxTokens });
+        var ar = state.asks[c.space] || {}, uid = String(d.id).split('~')[1] || '';
+        var pr = AD.buildAsk(rep, d, await expNameFor(d.exp), qn, { rule: ar.rule, asks: (ar.asks || []).filter(function (q) { return q.uid && q.uid === uid; }) });
+        var res = await RA.callAI({ provider: prov(), model: $('aiModel').value.trim(), key: keyNow(), system: pr.system, user: RA.maskPersonal(pr.user), maxTokens: pr.maxTokens });
         var pq = res.ok ? AD.parseQuestion(res.text) : null;
         if (pq && pq.ok) {
             await call(c.space, { action: 'defenseNext', id: d.id, q: pq.q });
@@ -280,6 +301,7 @@
         state.viewAsks = a.asks; state.reports = r.reports; state.viewLimit = a.limit; state.viewDef = df.ok ? df.defenses : [];
         m.textContent = '🕘 ' + new Date().toLocaleTimeString('ko-KR') + ' 에 불러옴';
         renderView();
+        if (window.ClassRule) ClassRule.show(c, a.rule);
     }
     // 같은 조·같은 번호 학생이 기기를 바꿔 쓴 보고서는 한 묶음으로 (번호가 없는 예전 보고서는 기기마다 따로). 묶음 안은 최근 저장 먼저
     function bySeat(list) {
@@ -328,11 +350,11 @@
             }).join('') : '<p class="note">아직 보고서를 저장한 기기가 없음.</p>') +
             '<h3>🤖 AI 기록 (' + asks.length + '개)</h3>' +
             (asks.length ? asks.map(function (q) {
-                return '<div class="ct-ai-ask"><p><b>[' + esc(q.sectionName || q.section) + ']</b> ' + esc(q.prompt) + ' <span class="note">' + esc(new Date(q.createdAt).toLocaleString('ko-KR')) + ' · 함께 보냄: ' +
+                return '<div class="ct-ai-ask"><p><b>[' + esc(q.sectionName || q.section) + ']</b> ' + esc(q.prompt) + (q.status === 'reject' ? ' <b>↩ 되물음</b>' : '') + (q.think ? '<br><span class="note">먼저 쓴 내 생각: ' + esc(q.think) + '</span>' : '') + ' <span class="note">' + esc(new Date(q.createdAt).toLocaleString('ko-KR')) + ' · 함께 보냄: ' +
                     esc((q.attach || []).map(function (x) { return x === 'draft' ? '내 초안' : '계산 결과'; }).join('·') || '없음') + '</span></p>' +
                     (q.draft ? '<details><summary>보낸 내 초안</summary><p>' + esc(q.draft).replace(/\n/g, '<br>') + '</p></details>' : '') +
                     (q.calc ? '<details><summary>보낸 계산 결과</summary><pre>' + esc(q.calc) + '</pre></details>' : '') +
-                    '<p class="ct-ai-ans">' + (q.status === 'done' ? '🤖 ' + esc(q.answer).replace(/\n/g, '<br>') : q.status === 'wait' || q.status === 'busy' ? '⏳ 기다리는 중' : '⚠️ ' + esc(q.error)) + '</p>' +
+                    '<p class="ct-ai-ans">' + (q.status === 'done' || q.status === 'reject' ? '🤖 ' + esc(q.answer).replace(/\n/g, '<br>') : q.status === 'wait' || q.status === 'busy' ? '⏳ 기다리는 중' : '⚠️ ' + esc(q.error)) + '</p>' +
                     (q.verify ? '<p>✍️ <b>검증·수정 메모</b>: ' + esc(q.verify).replace(/\n/g, '<br>') + '</p>' : '') + '</div>';
             }).join('') : '<p class="note">아직 AI 질문이 없음.</p>');
     }

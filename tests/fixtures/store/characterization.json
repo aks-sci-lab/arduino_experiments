@@ -1832,6 +1832,7 @@
     "ok": true,
     "limit": 2,
     "seat": 0,
+    "rule": null,
     "now": "2026-12-10T01:00:37.000Z",
     "desk": {
      "on": false,
@@ -1864,6 +1865,7 @@
     "classCode": "2-3379",
     "limit": 2,
     "seat": 0,
+    "rule": null,
     "groups": [
      {
       "jo": 1,
@@ -1885,6 +1887,7 @@
       "section": "conclusion",
       "sectionName": "결론",
       "prompt": "검토해 줘",
+      "think": "",
       "attach": [
        "draft",
        "calc"
@@ -1959,6 +1962,7 @@
     "ok": true,
     "limit": 2,
     "seat": 0,
+    "rule": null,
     "now": "2026-12-10T01:00:41.000Z",
     "desk": {
      "on": false,
@@ -1974,6 +1978,7 @@
       "section": "conclusion",
       "sectionName": "결론",
       "prompt": "검토해 줘",
+      "think": "",
       "attach": [
        "draft",
        "calc"
@@ -2029,6 +2034,7 @@
     "ok": true,
     "limit": 2,
     "seat": 0,
+    "rule": null,
     "now": "2026-12-10T01:00:43.000Z",
     "desk": {
      "on": true,
@@ -2047,6 +2053,7 @@
       "section": "conclusion",
       "sectionName": "결론",
       "prompt": "검토해 줘",
+      "think": "",
       "attach": [
        "draft",
        "calc"
@@ -2142,6 +2149,7 @@
     "ok": true,
     "limit": 2,
     "seat": 0,
+    "rule": null,
     "now": "2026-12-10T01:00:47.000Z",
     "desk": {
      "on": true,
@@ -2160,6 +2168,7 @@
       "section": "conclusion",
       "sectionName": "결론",
       "prompt": "검토해 줘",
+      "think": "",
       "attach": [
        "draft",
        "calc"
@@ -2185,6 +2194,7 @@
       "section": "theory",
       "sectionName": "",
       "prompt": "두 번째",
+      "think": "",
       "attach": [],
       "status": "wait",
       "answer": "",
@@ -2207,6 +2217,7 @@
       "section": "theory",
       "sectionName": "",
       "prompt": "세 번째",
+      "think": "",
       "attach": [],
       "status": "wait",
       "answer": "",
@@ -2236,6 +2247,7 @@
     "classCode": "2-3379",
     "limit": 2,
     "seat": 0,
+    "rule": null,
     "groups": [
      {
       "jo": 1,
@@ -2257,6 +2269,7 @@
       "section": "conclusion",
       "sectionName": "결론",
       "prompt": "검토해 줘",
+      "think": "",
       "attach": [
        "draft",
        "calc"
@@ -2285,6 +2298,7 @@
       "section": "theory",
       "sectionName": "",
       "prompt": "두 번째",
+      "think": "",
       "attach": [],
       "status": "wait",
       "answer": "",
@@ -2310,6 +2324,7 @@
       "section": "theory",
       "sectionName": "",
       "prompt": "세 번째",
+      "think": "",
       "attach": [],
       "status": "wait",
       "answer": "",
@@ -5224,6 +5239,146 @@
   {
    "who": "T2",
    "body": {
+    "action": "aiRuleSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "rule": {
+     "v": 1,
+     "ai": {
+      "per": 2,
+      "think": true
+     },
+     "items": []
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": "이 수업을 만든 선생님만 볼 수 있음."
+   }
+  },
+  {
+   "who": "T1",
+   "body": {
+    "action": "aiRuleSave",
+    "space": "c3gm24ijg88ytyicqdqqii2p",
+    "rule": {
+     "v": 1,
+     "ai": {
+      "per": 2,
+      "think": true
+     },
+     "items": []
+    }
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "who": "S1",
+   "body": {
+    "action": "aiMine",
+    "space": "c3gm24ijg88ytyicqdqqii2p"
+   },
+   "result": {
+    "ok": true,
+    "limit": 2,
+    "seat": 0,
+    "rule": {
+     "v": 1,
+     "ai": {
+      "per": 2,
+      "think": true
+     },
+     "items": []
+    },
+    "now": "2026-12-10T01:01:59.000Z",
+    "desk": {
+     "on": true,
+     "seenAt": "2026-12-10T01:01:10.000Z",
+     "provider": "claude",
+     "model": "m",
+     "fresh": true,
+     "defense": true
+    },
+    "asks": [
+     {
+      "id": "a3gppw6ndi4mzke8is44",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "conclusion",
+      "sectionName": "결론",
+      "prompt": "검토해 줘",
+      "think": "",
+      "attach": [
+       "draft",
+       "calc"
+      ],
+      "status": "done",
+      "answer": "좋은 질문임",
+      "error": "",
+      "provider": "claude",
+      "model": "m",
+      "used": 1,
+      "limit": 2,
+      "verify": "교과서로 확인",
+      "createdAt": "2026-12-10T01:00:36.000Z",
+      "answeredAt": "2026-12-10T01:00:40.000Z",
+      "busyAt": "2026-12-10T01:00:38.000Z",
+      "device": ""
+     },
+     {
+      "id": "a3fyz4crufqxcyrngstn",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "theory",
+      "sectionName": "",
+      "prompt": "두 번째",
+      "think": "",
+      "attach": [],
+      "status": "wait",
+      "answer": "",
+      "error": "",
+      "provider": "",
+      "model": "",
+      "used": null,
+      "limit": null,
+      "verify": "",
+      "createdAt": "2026-12-10T01:00:45.000Z",
+      "answeredAt": "",
+      "busyAt": "",
+      "device": ""
+     },
+     {
+      "id": "ai2j79hfgzu2yj78bizg",
+      "group": "2-1-3379",
+      "jo": 1,
+      "exp": "malus",
+      "section": "theory",
+      "sectionName": "",
+      "prompt": "세 번째",
+      "think": "",
+      "attach": [],
+      "status": "wait",
+      "answer": "",
+      "error": "",
+      "provider": "",
+      "model": "",
+      "used": null,
+      "limit": null,
+      "verify": "",
+      "createdAt": "2026-12-10T01:00:46.000Z",
+      "answeredAt": "",
+      "busyAt": "",
+      "device": ""
+     }
+    ]
+   }
+  },
+  {
+   "who": "T2",
+   "body": {
     "action": "deleteClass",
     "space": "c3gm24ijg88ytyicqdqqii2p"
    },
@@ -5426,8 +5581,8 @@
       },
       "state": "open",
       "reply": "",
-      "createdAt": "2026-12-10T01:01:58.000Z",
-      "updatedAt": "2026-12-10T01:02:00.000Z"
+      "createdAt": "2026-12-10T01:02:01.000Z",
+      "updatedAt": "2026-12-10T01:02:03.000Z"
      }
     ]
    }
@@ -5475,8 +5630,8 @@
       },
       "state": "open",
       "reply": "",
-      "createdAt": "2026-12-10T01:01:58.000Z",
-      "updatedAt": "2026-12-10T01:02:00.000Z"
+      "createdAt": "2026-12-10T01:02:01.000Z",
+      "updatedAt": "2026-12-10T01:02:03.000Z"
      }
     ]
    }
@@ -5489,7 +5644,7 @@
    "result": {
     "ok": true,
     "code": "847515",
-    "until": "2026-12-10T01:12:05.000Z"
+    "until": "2026-12-10T01:12:08.000Z"
    }
   },
   {
@@ -5535,8 +5690,8 @@
     "pcs": [
      {
       "pc": "anon-3",
-      "at": "2026-12-10T01:02:07.000Z",
-      "until": "2027-06-08T01:02:08.000Z"
+      "at": "2026-12-10T01:02:10.000Z",
+      "until": "2027-06-08T01:02:11.000Z"
      }
     ]
    }
@@ -5931,19 +6086,24 @@
    "timestamp": "2026-12-10T01:01:55.000Z",
    "expireAt": "2027-06-11T01:01:56.000Z"
   },
+  "labClasses/c3gm24ijg88ytyicqdqqii2p/aiDesk/rule": {
+   "data": "{\"v\":1,\"ai\":{\"per\":2,\"think\":true},\"items\":[]}",
+   "updatedAt": "2026-12-10T01:01:58.000Z",
+   "expireAt": "2027-06-11T01:00:12.000Z"
+  },
   "flowNotes/teacher-1/notes/np4rgmqghqv5fi2u": {
    "v": 1,
    "exp": "malus",
    "data": "{\"k\":3,\"gate\":\"process\",\"i\":0,\"title\":\"한 가지만 바꾸기\",\"dev\":\"phone\",\"x\":500,\"y\":300,\"text\":\"더 크게\"}",
    "state": "open",
    "reply": "",
-   "createdAt": "2026-12-10T01:01:58.000Z",
-   "updatedAt": "2026-12-10T01:02:00.000Z"
+   "createdAt": "2026-12-10T01:02:01.000Z",
+   "updatedAt": "2026-12-10T01:02:03.000Z"
   },
   "labBoardPairs/847515": {
    "uid": "anon-3",
-   "createdAt": "2026-12-10T01:02:03.000Z",
-   "expireAt": "2026-12-11T01:02:04.000Z"
+   "createdAt": "2026-12-10T01:02:06.000Z",
+   "expireAt": "2026-12-11T01:02:07.000Z"
   }
  }
 }
