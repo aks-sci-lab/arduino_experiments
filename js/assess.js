@@ -78,9 +78,11 @@
             if (!r || !r.ok) { $('saveMsg').textContent = '⚠ ' + ((r && r.error) || '불러오지 못함'); st.plan = AP.defaultPlan(exp, { flow: flow, expName: expName(exp) }); }
             else if (r.plan) { st.plan = AP.normalize(r.plan); st.plan.exp = exp; st.plan.flow = flow; $('saveMsg').textContent = '✅ 저장한 계획서를 불러옴' + (r.updatedAt ? ' (' + r.updatedAt.slice(0, 10) + ')' : ''); }
             else { st.plan = AP.defaultPlan(exp, { flow: flow, expName: expName(exp) }); $('saveMsg').textContent = '기본 틀임. 고친 뒤 💾 저장하면 내 계정에 남음.'; }
-            setDirty(false); fillInfo(); drawItems();
+            setDirty(false); fillInfo(); drawItems(); stdNote(!(r && r.ok && r.plan));
         });
     }
+    // 기본 틀에 성취기준을 미리 채운 실험(발포 비타민 로켓 · 플랑크)이면 '학교 교육과정에 맞게 고치기' 한 줄을 보임. 저장한 계획서를 불러왔으면 숨김
+    function stdNote(isDefault) { $('stdNote').hidden = !(isDefault && st.plan && st.plan.standards.length); }
     function setDirty(on) { st.dirty = !!on; $('dirtyMsg').textContent = on ? '● 저장 안 함' : ''; }
     window.addEventListener('beforeunload', function (e) { if (st.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -91,14 +93,17 @@
         Object.keys(INFO).forEach(function (id) { $(id).value = p[INFO[id]] == null ? '' : p[INFO[id]]; });
         $('fStandards').value = p.standards.join('\n');
         $('fPer').value = p.deduct.per; $('fMax').value = p.deduct.max; $('fBig').checked = !!p.deduct.big;
+        p.ai = AP.aiRule(p.ai); $('fAiPer').value = p.ai.per; $('fAiThink').checked = p.ai.think; drawRules();
     }
     function readInfo() {
         var p = st.plan;
         Object.keys(INFO).forEach(function (id) { p[INFO[id]] = id === 'fWeight' ? Number($(id).value) || 0 : $(id).value; });
         p.standards = $('fStandards').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
         p.deduct = { per: Number($('fPer').value) || 0, max: Number($('fMax').value) || 0, big: $('fBig').checked };
+        p.ai = AP.aiRule({ per: $('fAiPer').value, think: $('fAiThink').checked }); drawRules();
     }
-    Object.keys(INFO).concat(['fStandards', 'fPer', 'fMax', 'fBig']).forEach(function (id) {
+    function drawRules() { $('aiRules').innerHTML = AP.aiRuleLines(st.plan.ai).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join(''); }
+    Object.keys(INFO).concat(['fStandards', 'fPer', 'fMax', 'fBig', 'fAiPer', 'fAiThink']).forEach(function (id) {
         $(id).addEventListener('input', function () { if (st.plan) { readInfo(); setDirty(true); } });
         $(id).addEventListener('change', function () { if (st.plan) { readInfo(); setDirty(true); } });
     });
@@ -251,7 +256,7 @@
     $('btnReset').addEventListener('click', async function () {
         if (!await LabKit.confirm('저장한 계획서를 지우고 기본 틀로 되돌릴까?', { ok: '기본 틀로 되돌리기', danger: true })) return;
         call({ action: 'assessPlanReset', id: planId(st.exp, st.flow) }).then(function (r) {
-            if (r && r.ok) { delete st.saved[planId(st.exp, st.flow)]; st.plan = AP.defaultPlan(st.exp, { flow: st.flow, expName: expName(st.exp) }); setDirty(false); fillInfo(); drawItems(); $('saveMsg').textContent = '↩ 기본 틀로 되돌림'; }
+            if (r && r.ok) { delete st.saved[planId(st.exp, st.flow)]; st.plan = AP.defaultPlan(st.exp, { flow: st.flow, expName: expName(st.exp) }); setDirty(false); fillInfo(); drawItems(); stdNote(true); $('saveMsg').textContent = '↩ 기본 틀로 되돌림'; }
             else $('saveMsg').textContent = '⚠ 되돌리지 못함: ' + ((r && r.error) || '알 수 없음');
         });
     });

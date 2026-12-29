@@ -1,5 +1,5 @@
 // 탄소 양자점 실험을 실험 틀(js/kit/frame.js)로 옮긴 뒤의 화면 시험 (리빌딩 4단계, Playwright · 가짜 저장소)
-//  ① 노트북: 틀 약속을 어긴 곳 없음 · 머리 한 줄 · 1 목적(그림 | 우리 생각) · 7 결론(보고서 | 예상 ↔ 결과)이 두 칸 · 그래프 둘은 공통 그래프
+//  ① 노트북: 틀 약속을 어긴 곳 없음 · 머리 한 줄 · 1 목적(그림 | 나의 생각) · 7 결론(보고서 | 예상 ↔ 결과)이 두 칸 · 그래프 둘은 공통 그래프
 //  ② 태블릿 가로: 카메라 왼쪽 · 기록 칸 오른쪽, '📸 기록' 단추가 스크롤 없이 한 화면에 (전에는 카메라가 화면을 다 차지해 아래로 밀렸음)
 //  ③ 이 기기에서 잰 시료: 카드 줄(형광 색 점) → 자세히 팝업 → 이 시료 지우기 → ↶ 되돌리기, 보정 지우기도 팝업으로 — 기본 알림 창은 한 번도 뜨지 않음
 //  ④ 노트북 QR 로 연 폰 화면: 단계 탭 · 단추 줄 · 진행 방법 고르기 없이 측정만
@@ -64,10 +64,10 @@ test('양자점 틀: 노트북 — 틀 약속 · 머리 한 줄 · 두 칸 · �
         assert.equal(await page.isVisible('.kit-head #device-switch select'), true, '기기 고르기는 머리 안');
         assert.equal(await page.locator('nav.steps').count(), 1, '단계 탭은 틀이 그린 하나');
         assert.equal(await page.locator('.step-panel:not([hidden]) > .step-next').count(), 1, '이전 · 다음 단추 줄 하나');
-        // 1 목적: 왼쪽 그림 · 오른쪽 우리 생각 — 노트북 한 화면에 (스크롤 없음)
+        // 1 목적: 왼쪽 그림 · 오른쪽 나의 생각 — 노트북 한 화면에 (스크롤 없음)
         await go(page, 'purpose');
         const look = await box(page, '.qd-look'), ask = await box(page, '[data-step="purpose"] .rai-inline[data-sec="problem"]');
-        assert.ok(ask.x >= look.r - 1 && Math.abs(ask.y - look.y) < 8, '우리 생각 칸이 그림 오른쪽에 나란히');
+        assert.ok(ask.x >= look.r - 1 && Math.abs(ask.y - look.y) < 8, '나의 생각 칸이 그림 오른쪽에 나란히');
         assert.equal(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, '1 목적은 스크롤 없이 한 화면');
         // 2 이론: 7단계에서는 가설 쓰기 칸이 없으니 이론(작은 탭 여섯)이 온 폭을 씀
         await go(page, 'theory');

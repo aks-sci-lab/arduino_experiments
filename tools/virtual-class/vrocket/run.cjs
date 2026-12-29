@@ -48,7 +48,7 @@ const GROUPS = [
         m1: [[c({ water: 5 }), 17.0, 1.40], [c({ water: 5 }), 16.1, 1.42], [c({ water: 5 }), 17.4, 1.38]], m2: [[c({ water: 15 }), 12.4, 1.46], [c({ water: 15 }), 11.9, 1.44]],
         verdict: '[판정] 지지\n물이 많을 때 더 빨랐다.' }
 ];
-const ANS = { 'my-vr-hyp': [1, 1, 0, 1, 1, 1, 1, 2], 'my-vr-rep': [2, 2, 1, 0, 2, 2, 1, 2], 'my-vr-react': [1, 1, 2, 1, 1, 1, 0, 1], 'my-vr-verdict': [0, 0, 0, 0, 1, 2, 0, 0] };
+const ANS = { 'my-vr-up': [1, 0, 1, 1, 2, 1, 0, 1], 'my-vr-hyp': [1, 1, 0, 1, 1, 1, 1, 2], 'my-vr-rep': [2, 2, 1, 0, 2, 2, 1, 2], 'my-vr-react': [1, 1, 2, 1, 1, 1, 0, 1], 'my-vr-verdict': [0, 0, 0, 0, 1, 2, 0, 0] };
 const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조각, 통', '모르겠음', '물 양, 비타민, 온도', '조각, 물 온도, 통 종류', '물, 비타민, 누르는 사람', '비타민 양, 온도, 같은 통', '같게'],
     'my-vr-fix': ['느린 영상으로 잰다', '같은 사람이 누른다', '더 빨리 누른다', '여러 번 잰다', '영상으로 잰다', '뜬 시간은 영상으로', '더 많이 잰다', '모르겠다'] };
 
@@ -114,7 +114,8 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
         // ── 보고서 AI: 질문·한도·붙여넣기 (결론 도출 단계에서) ──
         async function raiPart() {
             const o = {};
-            const ask = async (pg, key, q) => { await pg.click('.rai-tabs button[data-tab="' + key + '"]').catch(() => {}); await pg.waitForTimeout(300); await pg.fill('#rai-p-' + key, q); await pg.waitForTimeout(200);
+            const ask = async (pg, key, q) => { await pg.click('.rai-tabs button[data-tab="' + key + '"]').catch(() => {}); await pg.waitForTimeout(300); if (await pg.locator('#rai-h-' + key).isVisible().catch(() => false)) await pg.fill('#rai-h-' + key, '표의 값으로 보면 그런 듯함');
+                await pg.fill('#rai-p-' + key, q); await pg.waitForTimeout(200);
                 // 한도를 다 쓰면 단추가 꺼지고 '🚫 AI 질문 다 씀' 으로 바뀜(PR #261) → 누르지 않고 그 글을 돌려줌
                 const b = pg.locator('[data-askbtn="' + key + '"]'), txt = (await b.textContent()).trim();
                 if (/다 씀/.test(txt)) return txt + ' — ' + (await b.getAttribute('title') || '');

@@ -175,7 +175,7 @@
                 <div class="ct-row"><button id="btnSetupSave" class="good">💾 설정 저장</button></div><p id="setupMsg" class="note" role="status" aria-live="polite"></p>
                 <p class="note">가족 화면은 도전 화면을 열 때 새 목표를 받음.</p></details>
         </section>
-        <!-- 🧩 모아 보기: 조별 예상·우리 생각·결론 주장·보낸 숫자 (js/class-teacher-gather.js) -->
+        <!-- 🧩 모아 보기: 조별 예상·나의 생각·결론 주장·보낸 숫자 (js/class-teacher-gather.js) -->
         <section class="ct-card" id="gatherCard" hidden></section>
         <!-- 💡 플랑크 상수 수업이면 조별 V₀–f·h (예전 Apps Script 웹앱의 선생님 화면, js/class-teacher-planck.js) -->
         <section class="ct-card" id="planckCard" hidden></section>
@@ -254,7 +254,7 @@
     <div class="tab-panel" data-tab="ai">
         <section class="ct-card">
             <h2>🤖 보고서 AI — 선생님 키로 학생 질문에 답하기</h2>
-            <p class="note">학생이 7단계 보고서에서 <b>🤖 AI에게 묻기</b>를 누르면 질문이 여기로 오고, <b>이 화면이 선생님 키로 AI 를 불러</b> 답을 돌려줌. 키는 <b>이 브라우저에만</b> 있고 학생·사이트 저장소로 가지 않음. <b>이 화면(탭)이 열려 있어야</b> 답이 감 — 수업 중에는 이 탭을 켜 두기. AI 는 대신 써 주지 않고 피드백·질문만 주도록 정해져 있음.</p>
+            <p class="note">학생이 7단계 보고서에서 <b>🤖 AI에게 묻기</b>를 누르면 질문이 여기로 오고, <b>이 화면이 선생님 키로 AI 를 불러</b> 답을 돌려줌. 키는 <b>이 브라우저에만</b> 있고 학생·사이트 저장소로 가지 않음. <b>이 화면(탭)이 열려 있어야</b> 답이 감 — 수업 중에는 이 탭을 켜 두기. AI 는 대신 써 주지 않고 힌트만 주며, 과정을 묻지 않는 질문은 되묻도록 정해져 있음.</p>
             <div class="ct-grid3">
                 <label class="ct-field">AI 회사 <select id="aiProvider"></select></label>
                 <label class="ct-field">모델 <input type="text" id="aiModel" list="aiModelList" autocomplete="off" spellcheck="false"><datalist id="aiModelList"></datalist></label>
@@ -269,6 +269,7 @@
                     <button id="aiTest" class="good">🔑 키 시험</button>
                 </div>
             </div>
+            <p id="aiPolicy" class="note"></p>
             <div id="aiBridgeBox" hidden></div>
             <p id="aiTestMsg" class="note" role="status" aria-live="polite"></p>
             <div class="ct-row"><label class="ct-check"><input type="checkbox" id="aiOn"> 학생 질문에 AI 로 답하기 켜기</label>
@@ -281,6 +282,7 @@
                 <label class="ct-field ct-inline">수업 <select id="aiView"></select></label>
                 <button id="aiViewRefresh" class="secondary">🔄 새로 보기</button>
             </div>
+            <div id="aiRuleBox" class="ct-ai-rule" hidden></div>
             <p id="aiViewMsg" class="note" role="status" aria-live="polite"></p>
             <div id="aiGroups" class="ct-ai-groups"></div>
             <div class="ct-row">
@@ -293,7 +295,7 @@
         </section>
         <section class="ct-card" id="grCard">
             <h2>📝 보고서 채점 — AI 초안 → 선생님 확정</h2>
-            <p class="note">제출한 보고서를 <b>📝 평가 계획서의 채점 기준표</b>로 AI 가 먼저 채점하고(평가 요소마다 수준·까닭·학생 글 인용), 선생님이 보고 고친 뒤 <b>✅ 확정</b>함. 붙여넣기 감점은 AI 가 아니라 웹앱 기록으로 셈함. 위의 같은 키·모델을 씀. 채점 결과는 학생에게 보이지 않음.</p>
+            <p class="note">제출한 보고서를 <b>📝 평가 계획서의 채점 기준표</b>로 AI 가 먼저 채점하고(평가 요소마다 수준·까닭·학생 글 인용), 선생님이 보고 고친 뒤 <b>✅ 확정</b>함. 학생 글과 사이트 AI 답도 항목마다 비교해 보여 줌(다르다고 바로 감점하지 않음 — 선생님이 판단). 붙여넣기 감점은 AI 가 아니라 웹앱 기록으로 셈함. 위의 같은 키·모델을 씀. 채점 결과는 학생에게 보이지 않음.</p>
             <div class="ct-row"><button id="grOpen" class="good">📝 채점하기 (위에서 고른 수업)</button></div>
         </section>
         <section class="ct-card" id="aiGroupDetail" hidden>
@@ -364,10 +366,13 @@
                 <p class="note">👨‍👩‍👧 <b>팀 이름으로 입장</b>: 조를 미리 나누지 않음. 가족이 QR 로 들어와 팀 이름(별명)을 정하면 빈 자리 하나를 차지함. 이름·학번은 받지 않음.</p>
                 <details class="ct-key" id="teamSetupBox"><summary>🧪 예비 실험 값·목표 — 기본값 그대로 써도 됨 (눌러서 고치기)</summary><div id="teamSetup"></div></details>
             </div>
-            <label class="ct-field" id="rowAi">🤖 AI 질문 한도 (조마다, 이 수업에서 몇 번까지. 0 이면 끔)
+            <label class="ct-field" id="rowAiPer">🙋 학생 한 명이 보고서 항목마다 물을 수 있는 횟수 (되물은 질문은 빼고 셈)
+                <input type="number" id="inAiPer" min="1" max="10" inputmode="numeric" value="2">
+            </label>
+            <label class="ct-field" id="rowAi">🤖 AI 요금 안전 한도 (조마다, 이 수업에서 몇 번까지. 0 이면 AI 를 끔)
                 <input type="number" id="inAiLimit" min="0" max="200" inputmode="numeric" value="20">
             </label>
-            <label class="ct-field" id="rowAiSeat">🙋 학생 한 명 AI 질문 한도 (기기마다, 비우거나 0 이면 조 한도만)
+            <label class="ct-field" id="rowAiSeat">🤖 학생 한 명 전체 한도 (기기마다, 비우거나 0 이면 조 한도만)
                 <input type="number" id="inAiSeat" min="0" max="200" inputmode="numeric" placeholder="예: 5">
             </label>
             <label class="ct-field" id="customRow" hidden>선생님이 만든 실험의 번호 (주소 <code>custom-lab.html?id=</code> 뒤의 글자)
@@ -435,9 +440,10 @@
 <script src="../js/report-ai.js"></script>
 <script src="../js/ai-bridge-ui.js"></script>
 <script src="../js/assess-defense.js"></script>
-<script src="../js/class-teacher-ai.js"></script>
 <script src="../js/assess-plan.js"></script>
 <script src="../js/vitamin-rocket-math.js"></script>
+<script src="../js/class-teacher-rule.js"></script>
+<script src="../js/class-teacher-ai.js"></script>
 <script src="../js/assess-grade.js"></script>
 <script src="../js/class-teacher-grade.js"></script>
 <script>

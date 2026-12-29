@@ -24,7 +24,8 @@
 #flowSeg button.on { border-color: var(--c-primary); color: var(--c-primary); background: rgba(21, 101, 192, .08); }
 .as-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-2) var(--sp-3); }
 .as-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: .92rem; min-width: 0; }
-.as-form label.wide, .as-form fieldset.wide { grid-column: 1 / -1; }
+.as-form label.wide, .as-form fieldset.wide, .as-form p.wide { grid-column: 1 / -1; }
+.as-form p.wide { margin: 0; }
 .as-form label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; min-height: var(--tap); }
 .as-form input, .as-form select, .as-form textarea { font: inherit; font-weight: 400; min-height: var(--tap); padding: 6px 10px; border: 1px solid var(--c-line); border-radius: 8px; box-sizing: border-box; width: 100%; }
 .as-form input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; }

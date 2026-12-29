@@ -1,5 +1,5 @@
 /* 교사 화면 — 🧩 모아 보기 (2026-11-22, 선생님이 고른 "교사 화면 '모아 보기'", 과학교육학 교수 세션 공통 원칙 6)
-   조별 🔮 예상 방향·까닭, 💭 우리 생각, ✍️ 결론 주장(보고서 항목) + 실험이 보내는 요약 숫자(summary)를 한 화면에 모아 프로젝터로 띄운다.
+   조별 🔮 예상 방향·까닭, 💭 나의 생각, ✍️ 결론 주장(보고서 항목) + 실험이 보내는 요약 숫자(summary)를 한 화면에 모아 프로젝터로 띄운다.
    - 같은 예상끼리 묶어 '예상과 다른 조'를 고르기 쉽게, 결과 방향([결과])을 고른 조는 ✅/🤔
    - 숫자 하나를 고르면 조별 점 그래프(평균선)
    - 프로젝터 화면에는 아직 못 한 조의 번호를 띄우지 않음(수만 '아직 3조'). 어느 조인지는 교사 노트북의 '🔧 선생님용' 접기에만. 학생 이름·번호는 없음
@@ -105,13 +105,13 @@
         });
         return s + '</svg>';
     }
-    var TABS = [['predict', '🔮 예상'], ['think', '💭 우리 생각'], ['claim', '✍️ 결론 주장'], ['nums', '📊 숫자']];
+    var TABS = [['predict', '🔮 예상'], ['think', '💭 나의 생각'], ['claim', '✍️ 결론 주장'], ['nums', '📊 숫자']];
     // 프로젝터 화면 한 판 (탭 하나) — 못 한 조는 수만
     function boardHtml(G, tab, key) {
         var waitLine = function (n, what) { return n ? '<p class="ctg-wait">아직 ' + n + '개 조가 ' + what + '</p>' : ''; };   // 어느 조인지는 쓰지 않음(교사 노트북 접기에만)
         if (tab === 'think') {
             var t = G.rows.filter(function (g) { return g.think; });
-            return (t.length ? '<ul class="ctg-list">' + t.map(function (g) { return '<li><b>' + esc(g.jo) + '조</b> ' + esc(g.think) + '</li>'; }).join('') + '</ul>' : '<p class="ctg-empty">아직 우리 생각을 쓴 조가 없음.</p>') + waitLine(G.missing.think.length, '쓰는 중임');
+            return (t.length ? '<ul class="ctg-list">' + t.map(function (g) { return '<li><b>' + esc(g.jo) + '조</b> ' + esc(g.think) + '</li>'; }).join('') + '</ul>' : '<p class="ctg-empty">아직 나의 생각을 쓴 조가 없음.</p>') + waitLine(G.missing.think.length, '쓰는 중임');
         }
         if (tab === 'claim') {
             var c = G.rows.filter(function (g) { return g.claim; });
@@ -138,7 +138,7 @@
     // 교사 노트북 전용: 어느 조가 아직인지 (프로젝터 화면에는 넣지 않음)
     function teacherHtml(G) {
         var line = function (label, a) { return '<li>' + label + ': ' + (a.length ? a.map(function (j) { return esc(j) + '조'; }).join(', ') : '모두 함') + '</li>'; };
-        return '<ul class="ctg-teach">' + line('🔮 예상 안 고른 조', G.missing.predict) + line('💭 우리 생각 안 쓴 조', G.missing.think) + line('✍️ 결론 주장 안 쓴 조', G.missing.claim) + '</ul>';
+        return '<ul class="ctg-teach">' + line('🔮 예상 안 고른 조', G.missing.predict) + line('💭 나의 생각 안 쓴 조', G.missing.think) + line('✍️ 결론 주장 안 쓴 조', G.missing.claim) + '</ul>';
     }
 
     function mount() {
@@ -147,7 +147,7 @@
         var $ = function (id) { return document.getElementById(id); };
         var st = { cls: null, status: null, reports: null, tab: 'predict', key: '', loadedAt: '' };
         card.innerHTML = '<div class="ct-row"><h2 style="margin:0">🧩 모아 보기</h2><button id="btnGather" class="good">🖥 모아 보기 (프로젝터)</button></div>' +
-            '<p class="note">조별 예상·까닭, 우리 생각, 결론 주장, 보낸 숫자를 한 화면에 모으기. 같은 예상끼리 묶여 있어 "예상과 다른 조"를 골라 물어보기 좋음.</p>' +
+            '<p class="note">조별 예상·까닭, 나의 생각, 결론 주장, 보낸 숫자를 한 화면에 모으기. 같은 예상끼리 묶여 있어 "예상과 다른 조"를 골라 물어보기 좋음.</p>' +
             '<details class="ct-teach" id="gatherTeach"><summary>🔧 선생님용: 아직 못 한 조 (프로젝터에는 수만 나옴)</summary><div id="gatherTeachBody" class="note">모아 보기를 한 번 열면 보임.</div></details>';
         big.innerHTML = '<div class="ct-row ctg-head"><h2>🧩 모아 보기</h2><div class="subtabs ctg-tabs" role="tablist">' +
             TABS.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +

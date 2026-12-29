@@ -74,6 +74,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `js/lesson-flow-notes.js`, `tools/flow-notes.cjs` — 💬 점검 화면 코멘트(자리를 눌러 달기)와 PC 의 Claude Code 연결(스킬 `fix-comments`)
 - `js/report-ai.js`, `css/report-ai.css`, `js/class-teacher-ai.js` — 보고서 쓰기 · AI 피드백
 - `js/assess-grade.js`, `js/class-teacher-grade.js` — 📝 보고서 채점(AI 초안 → 선생님 확정)
+- `js/class-teacher-rule.js` — 📏 이 수업의 AI 규칙(평가 계획서의 기준을 수업에 붙임, 학생 화면 · 힌트 · 채점 · 디펜스가 같이 봄)
 - `js/assess-defense.js`, `js/report-defense.js` — 🎓 AI 디펜스(학생 한 명씩 AI 가 질문, 교사 화면 ③ 이 질문 만듦)
 - `projects/class-teacher.html` — 수업 연결
 - `projects/assess.html`, `js/assess.js`, `js/assess-plan.js`, `css/assess.css` — 📝 평가 계획서 · 채점 기준표(교사)
@@ -94,6 +95,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `projects/thermal-equilibrium.html` — 열평형 실험
 - `projects/vitamin-rocket.html` — 발포 비타민 로켓
 - `projects/training.html`, `js/training.js`, `js/lesson-content/training.js` — 교사 연수(50분 × 4교시, 기획 `docs/teacher-training-4h-plan.md`)
+- `projects/claude-code-start.html` — 🚀 Claude Code 시작 안내 한 장(연수 마지막 장의 QR · 가져갈 자료 탭에서 엶, 적은 사실은 공식 문서에서 확인한 날짜와 함께)
 - `projects/vernier-temp-lab.html` — 🛠 버니어 Go Direct 무선 온도 센서 시험 페이지
 - `js/ble-help.js`, `js/vernier-godirect.js`, `vendor/godirect/`, `js/sciencecube.js` — 블루투스 공통 도우미 · 버니어 · 사이언스큐브(SC) 센서
 - `firmware/em-induction/` — 전자기 유도 실험용 아두이노 펌웨어

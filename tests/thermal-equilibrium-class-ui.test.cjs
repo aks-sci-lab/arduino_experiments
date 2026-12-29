@@ -2,7 +2,7 @@
 // Playwright, 가짜 저장소(tests/fake-lab-store.cjs)
 //  A ① 설명 화면을 쓴 수업: 1 목적 '🎯 실험 목적 보기'(닫힘)·2 이론 th-eq·th-loss 답 문장이 풀이 전에는 학생 노트북에 안 보임
 //      → 교사 🎬 발표 보기에서 '오늘 알아낼 것' 풀이를 열면 실험 목적이 열리고, 이론 풀이를 열면 그 답 문장이 보임
-//    ② 수업 없이 연 화면은 처음부터 다 보임(실험 목적은 접혀 있지만 가리지 않음), '우리 생각' 칸 안내에 변인 쓰기 예
+//    ② 수업 없이 연 화면은 처음부터 다 보임(실험 목적은 접혀 있지만 가리지 않음), '나의 생각' 칸 안내에 변인 쓰기 예
 //  C ③ 수업에서 회차 저장·CSV 불러오기 → 저절로 선생님께(교사 classStatus 에 그 조 제출), 회차 목록 '✅ 선생님께 보냄'
 //    ④ 수업 없이 연 화면은 보내지 않음(보낸 상태 줄도 없음). 375px 가로 스크롤 없음·단추 44px
 const test = require('node:test');
@@ -79,13 +79,13 @@ test('열평형 A: 설명 화면을 쓴 수업에서 1 목적·2 이론 답 문�
         const T = await newPage(browser, app, { viewport: { width: 1920, height: 1080 } }, true);
         await T.page.goto(ORIGIN + '/projects/class-teacher.html#class=' + cls.space + '&view=present');
         await T.page.waitForFunction(() => document.querySelector('#presentPane.ls-on .ls-slide'), null, { timeout: 20000 });
-        assert.match((await slide(T.page)).title, /먼저 보기/);
+        assert.match((await slide(T.page)).title, /두 물이 만나면/);
         await waitShown(L.page, 'th-purpose', true);
         const lock = await L.page.evaluate(() => { const e = document.querySelector('details.th-purpose'); return { vis: getComputedStyle(e).visibility, after: getComputedStyle(e, '::after').content }; });
         assert.equal(lock.vis, 'hidden');
         assert.match(lock.after, /1\. 목적 설명 뒤에 열림/);
         assert.doesNotMatch(await shownText(L.page, 'purpose'), /열의 이동 방향/, '풀이 전 목적 글 안 보임');
-        // '우리 생각' 칸은 변인을 쓰게 이끔 (답은 주지 않음)
+        // '나의 생각' 칸은 변인을 쓰게 이끔 (답은 주지 않음)
         assert.match(await L.page.evaluate(() => document.querySelector('.step-panel[data-step="purpose"] .th-ask').textContent), /○○이 많으면/);
 
         // 풀이 → 다음 장('오늘 알아낼 것') → 풀이: 그 key 가 열리면 실험 목적이 보임

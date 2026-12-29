@@ -59,7 +59,7 @@
     var CUSTOM_EXP_RE = /^custom:[A-Za-z0-9_-]{1,40}$/;
     var DEV_EXPS = { heartrate: 1, facehr: 1 };
     // 보고서 AI (js/report-ai.js). 한도는 교사 화면이 셈 (규칙은 크기·필드만)
-    var AI = { LIMIT_DEFAULT: 20, LIMIT_MAX: 200, PROMPT: 1500, DRAFT: 6000, CALC: 4000, ANSWER: 8000, VERIFY: 2000, TEXT: 8000, EXTERNAL: 3000, SECTIONS: 12, PASTE_LOG: 40, STALE_MS: 3 * 60000, DESK_MS: 150000 };
+    var AI = { LIMIT_DEFAULT: 20, LIMIT_MAX: 200, PROMPT: 1500, THINK: 500, RULE: 40000, DRAFT: 6000, CALC: 4000, ANSWER: 8000, VERIFY: 2000, TEXT: 8000, EXTERNAL: 3000, SECTIONS: 12, PASTE_LOG: 40, STALE_MS: 3 * 60000, DESK_MS: 150000 };
     var SECTION_RE = /^[a-z0-9_-]{1,20}$/;
     var ASK_ID_RE = /^a[a-z0-9]{19}$/;
     // '팀 이름으로 입장' (가족 행사): 팀 이름 1~12글자, 같은 수업에서 겹치지 않게. 이 실험의 줄은 그 팀 폰만 쓴다
@@ -186,7 +186,7 @@
             var row = [numIn(p[0], 0, 50, name + ' 전압'), numIn(p[1], 0, 1000, name + ' 전류')];
             if (p.length > 2) row.push(p[2] == null ? null : numIn(p[2], 0, 50, name + ' 저항 전압'));
             if (p.length > 3) row.push(p[3] == null ? null : numIn(p[3], 0, 1e7, name + ' 저항'));
-            if (p.length > 4) row.push(p[4] ? 1 : 0);
+            if (p.length > 4) row.push(Number(p[4]) === 2 ? 2 : p[4] ? 1 : 0);   // 값의 출처: 1 = 블루투스 센서, 2 = 🧪 연습용 값(실제 측정값 아님, js/planck-cloud.js encodeIv)
             return row;
         });
         var s = JSON.stringify(out);
@@ -1316,7 +1316,7 @@
         }
         function publicAsk(id, d, full) {
             var o = { id: id, group: String(d.group || ''), jo: Number(d.jo) || 0, exp: String(d.exp || ''), section: String(d.section || ''), sectionName: String(d.sectionName || ''),
-                prompt: String(d.prompt || ''), attach: Array.isArray(d.attach) ? d.attach.map(String) : [], status: String(d.status || 'wait'),
+                prompt: String(d.prompt || ''), think: String(d.think || ''), attach: Array.isArray(d.attach) ? d.attach.map(String) : [], status: String(d.status || 'wait'),
                 answer: String(d.answer || ''), error: String(d.error || ''), provider: String(d.provider || ''), model: String(d.model || ''),
                 used: d.used == null ? null : Number(d.used), limit: d.limit == null ? null : Number(d.limit), verify: String(d.verify || ''),
                 createdAt: iso(d.createdAt), answeredAt: iso(d.answeredAt || ''), busyAt: iso(d.busyAt || ''), device: String(d.device || '') };
@@ -1336,12 +1336,12 @@
             if (prompt.length > AI.PROMPT) fail('프롬프트가 너무 긺 (' + AI.PROMPT + '자까지).');
             var attach = (Array.isArray(b.attach) ? b.attach : []).map(String).filter(function (x, i, a) { return (x === 'draft' || x === 'calc') && a.indexOf(x) === i; });
             var draft = attach.indexOf('draft') >= 0 ? block(b.draft, AI.DRAFT) : '', calc = attach.indexOf('calc') >= 0 ? block(b.calc, AI.CALC) : '';
-            var device = String(b.device || ''), id = 'a' + randomChars(19);
-            await db.set(classPath(c, 'aiAsk') + '/' + id, {
+            var device = String(b.device || ''), id = 'a' + randomChars(19), think = block(b.think, AI.THINK).trim();
+            await db.set(classPath(c, 'aiAsk') + '/' + id, Object.assign(think ? { think: think } : {}, {
                 uid: auth.uid, group: group, jo: Number(g.jo), exp: text(c.exp, 60), section: section, sectionName: text(b.sectionName, 40),
                 prompt: prompt, attach: attach, draft: draft, calc: calc, device: DEVICE_RE.test(device) ? device : '', status: 'wait',
                 createdAt: db.stamp(), expireAt: classExpire(c)
-            });
+            }));
             return { ok: true, id: id };
         }
         // 학생: 내가(이 기기의 익명 uid) 만든 질문과 답 + 선생님 화면이 켜져 있는지
@@ -1350,7 +1350,7 @@
             var c = await joinedClass(b);
             var rows = await db.query(classPath(c, 'aiAsk'), [['uid', auth.uid]], { live: true });
             var desk = await getOrNull(classPath(c, 'aiDesk') + '/status', { live: true });
-            return { ok: true, limit: aiLimitOf(c), seat: aiSeatOf(c), now: db.now().toISOString(), desk: deskInfo(desk),
+            return { ok: true, limit: aiLimitOf(c), seat: aiSeatOf(c), rule: await ruleOf(c), now: db.now().toISOString(), desk: deskInfo(desk),
                 asks: rows.map(function (r) { return publicAsk(r.id, r.data, false); }).sort(byTime) };
         }
         function deskInfo(d) {
@@ -1371,7 +1371,7 @@
         async function aiList(b, auth) {
             var c = await ownedClass(b, auth);
             var rows = await db.query(classPath(c, 'aiAsk'), [], { live: true });
-            return { ok: true, space: c.space, classCode: c.classCode, limit: aiLimitOf(c), seat: aiSeatOf(c), groups: c.groups || [], asks: rows.map(function (r) { return publicAsk(r.id, r.data, true); }).sort(byTime) };
+            return { ok: true, space: c.space, classCode: c.classCode, limit: aiLimitOf(c), seat: aiSeatOf(c), rule: await ruleOf(c), groups: c.groups || [], asks: rows.map(function (r) { return publicAsk(r.id, r.data, true); }).sort(byTime) };
         }
         // 교사: 답하기 전에 '답하는 중'으로 잡기 (교사 화면 두 개가 같은 질문을 두 번 부르지 않게)
         async function aiClaim(b, auth) {
@@ -1389,7 +1389,7 @@
             var c = await ownedClass(b, auth), id = String(b.id || '');
             if (!ASK_ID_RE.test(id)) fail('질문 번호가 올바르지 않음.');
             var status = String(b.status || '');
-            if (['done', 'error', 'limit', 'wait'].indexOf(status) < 0) fail('답 상태가 올바르지 않음.');
+            if (['done', 'reject', 'error', 'limit', 'wait'].indexOf(status) < 0) fail('답 상태가 올바르지 않음.');
             var path = classPath(c, 'aiAsk') + '/' + id;
             if (!(await db.get(path))) fail('그 질문을 찾지 못함.');
             if (status === 'wait') { await db.update(path, { status: 'wait' }); return { ok: true }; }   // 키·한도 문제로 못 답함 → 다시 기다리게
@@ -1398,13 +1398,27 @@
             await db.update(path, up);
             return { ok: true };
         }
+        // 이 수업의 학생 AI 규칙 · 평가 기준 (js/assess-plan.js classRule 모양). 학생도 읽음. 없으면 null = 2026-12-29 전에 만든 수업
+        async function ruleOf(c) {
+            var d = await getOrNull(classPath(c, 'aiDesk') + '/rule', { live: true });
+            if (!d) return null;
+            try { var o = JSON.parse(String(d.data || 'null')); return o && typeof o === 'object' ? o : null; } catch (e) { return null; }
+        }
+        async function aiRuleSave(b, auth) {
+            var c = await ownedClass(b, auth);
+            if (!b.rule || typeof b.rule !== 'object' || Array.isArray(b.rule)) fail('AI 규칙 모양이 올바르지 않음.');
+            var json = JSON.stringify(b.rule);
+            if (json.length > AI.RULE) fail('평가 기준 글이 너무 긺. 수준 설명을 조금 줄이기.');
+            await db.set(classPath(c, 'aiDesk') + '/rule', { data: json, updatedAt: db.stamp(), expireAt: classExpire(c) });
+            return { ok: true };
+        }
         // 교사: AI 켜짐 신호 (1분마다). 학생 화면은 2분 30초 안에 신호가 있으면 '선생님 화면 켜짐'
         async function aiDeskBeat(b, auth) {
             var c = await ownedClass(b, auth);
             await db.set(classPath(c, 'aiDesk') + '/status', { on: !!b.on, defense: !!b.on && !!b.defense, provider: text(b.provider, 20), model: text(b.model, 60), seenAt: db.stamp(), expireAt: classExpire(c) });
             return { ok: true };
         }
-        share(K, { aiAnswer: aiAnswer, aiAsk: aiAsk, aiClaim: aiClaim, aiDeskBeat: aiDeskBeat, aiList: aiList, aiMine: aiMine, aiVerify: aiVerify,
+        share(K, { aiAnswer: aiAnswer, aiAsk: aiAsk, aiClaim: aiClaim, aiDeskBeat: aiDeskBeat, aiList: aiList, aiMine: aiMine, aiRuleSave: aiRuleSave, aiVerify: aiVerify,
             classExpire: classExpire, classPath: classPath, deskInfo: deskInfo, groupIn: groupIn, joinedClass: joinedClass, needUid: needUid });
     }
     // ── 부분: 보고서 글 ──
@@ -1666,7 +1680,7 @@
     // ── 부분: 요청 나누기 (action → 함수) ──
     function partHandle(K) {
         var aiAnswer = lend(K, 'aiAnswer'), aiAsk = lend(K, 'aiAsk'), aiClaim = lend(K, 'aiClaim'), aiDeskBeat = lend(K, 'aiDeskBeat'), aiList = lend(K, 'aiList'),
-            aiMine = lend(K, 'aiMine'), aiVerify = lend(K, 'aiVerify'), answerList = lend(K, 'answerList'), answerMine = lend(K, 'answerMine'),
+            aiMine = lend(K, 'aiMine'), aiRuleSave = lend(K, 'aiRuleSave'), aiVerify = lend(K, 'aiVerify'), answerList = lend(K, 'answerList'), answerMine = lend(K, 'answerMine'),
             flowNoteDelete = lend(K, 'flowNoteDelete'), flowNoteList = lend(K, 'flowNoteList'), flowNoteSave = lend(K, 'flowNoteSave'), flowPcEnd = lend(K, 'flowPcEnd'), flowPcLink = lend(K, 'flowPcLink'), flowPcList = lend(K, 'flowPcList'),
             answerSave = lend(K, 'answerSave'), assessPlanGet = lend(K, 'assessPlanGet'), assessPlanList = lend(K, 'assessPlanList'),
             assessPlanReset = lend(K, 'assessPlanReset'), assessPlanSave = lend(K, 'assessPlanSave'), bleSensorDelete = lend(K, 'bleSensorDelete'),
@@ -1767,6 +1781,7 @@
                 if (a === 'aiList') return await aiList(body, auth);
                 if (a === 'aiClaim') return await aiClaim(body, auth);
                 if (a === 'aiAnswer') return await aiAnswer(body, auth);
+                if (a === 'aiRuleSave') return await aiRuleSave(body, auth);
                 if (a === 'aiDeskBeat') return await aiDeskBeat(body, auth);
                 if (a === 'reportSave') return await reportSave(body, auth);
                 if (a === 'reportGet') return await reportGet(body, auth);
@@ -2144,7 +2159,7 @@
         var st = demoInit();
         // 예시 수업에서는 수업 만들기·지우기·개발 자료·센서 등록을 받지 않음 (보기용)
         var a = String(body && body.action || '');
-        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|pageImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset|siteEditSave|gradeSave|flowNoteSave|flowNoteDelete|flowPcLink|flowPcEnd)$/.test(a))
+        if (/^(createClass|deleteClass|devSave|devExport|bleSensorSave|bleSensorDelete|lessonEditSave|lessonEditReset|lessonImgSave|pageImgSave|assessPlanSave|assessPlanReset|pageEditSave|pageEditReset|siteEditSave|gradeSave|aiRuleSave|flowNoteSave|flowNoteDelete|flowPcLink|flowPcEnd)$/.test(a))
             return Promise.resolve({ ok: false, error: '🧪 개발자 모드에서는 보기만 할 수 있음 (만들기·저장·지우기는 진짜 화면에서).' });
         return st.core.handle(body, auth).then(function (r) {
             if (a === 'classLesson' && r && r.ok && r.lesson && r.lesson.q) demoAnswers(st.db, body.space || '', r.lesson);
@@ -2303,20 +2318,20 @@
     }
 
     /* 보고서 AI 기록 CSV: 한 줄 = 질문 하나(웹앱 안) 또는 보고서 하나의 외부 AI 기록. 프롬프트·답·검증 메모 포함 */
-    var AI_STATUS = { wait: '기다리는 중', busy: '답하는 중', done: '답함', error: '오류', limit: '한도 넘음' };
+    var AI_STATUS = { wait: '기다리는 중', busy: '답하는 중', done: '답함', error: '오류', limit: '한도 넘음', reject: '되물음' };
     function aiCsv(asks, reports, groups) {
         var joOf = {}; (groups || []).forEach(function (g) { joOf[g.code] = g.jo; });
-        var head = ['조', '조 코드', '어디서', '보고서 항목', '시각', '프롬프트', '함께 보낸 참고 자료', '보낸 내 초안', '보낸 계산 결과', 'AI 답 (외부: 채택한 부분)', '검증·수정 메모', '상태', 'AI 회사', '모델', '조 사용 횟수', '한도'];
+        var head = ['조', '조 코드', '어디서', '보고서 항목', '시각', '프롬프트', '함께 보낸 참고 자료', '보낸 내 초안', '보낸 계산 결과', 'AI 답 (외부: 채택한 부분)', '검증·수정 메모', '상태', 'AI 회사', '모델', '조 사용 횟수', '한도', '질문 전에 쓴 내 생각'];
         var rows = [];
         (asks || []).forEach(function (q) {
             rows.push([joOf[q.group] || q.jo || '', q.group, '웹앱 안', q.sectionName || q.section, q.createdAt, q.prompt,
                 (q.attach || []).map(function (x) { return x === 'draft' ? '내 초안' : x === 'calc' ? '계산 결과' : x; }).join('·') || '없음',
-                q.draft || '', q.calc || '', q.status === 'done' ? q.answer : q.error || q.answer, q.verify, AI_STATUS[q.status] || q.status, q.provider, q.model, q.used == null ? '' : q.used, q.limit == null ? '' : q.limit]);
+                q.draft || '', q.calc || '', q.status === 'done' || q.status === 'reject' ? q.answer : q.error || q.answer, q.verify, AI_STATUS[q.status] || q.status, q.provider, q.model, q.used == null ? '' : q.used, q.limit == null ? '' : q.limit, q.think || '']);
         });
         (reports || []).forEach(function (r) {
             var e = r.external || {};
             if (!(e.prompt || e.adopted || e.verify)) return;
-            rows.push([joOf[r.group] || r.jo || '', r.group, '외부 AI (학생이 적음)', '', r.updatedAt, e.prompt || '', '', '', '', e.adopted || '', e.verify || '', '', '', '', '', '']);
+            rows.push([joOf[r.group] || r.jo || '', r.group, '외부 AI (학생이 적음)', '', r.updatedAt, e.prompt || '', '', '', '', e.adopted || '', e.verify || '', '', '', '', '', '', '']);
         });
         rows.sort(function (a, b) { return (Number(a[0]) || 0) - (Number(b[0]) || 0) || String(a[4]).localeCompare(String(b[4])); });
         return { csv: '\ufeff' + [head].concat(rows).map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n', rows: rows.length };

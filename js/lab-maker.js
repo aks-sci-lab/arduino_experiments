@@ -117,7 +117,7 @@
 
     $('lmNew').addEventListener('click', function () {
         var spec = M.defaultSpec({ id: 'lab-' + Date.now().toString(36).slice(-4), title: '새 과학 실험' });
-        spec.menus[0].blocks.push({ k: 'b-intro', type: 'intro', heading: '👀 먼저 보기', ask: '무엇이 달라질까?' });
+        spec.menus[0].blocks.push({ k: 'b-intro', type: 'intro', heading: '👀 살펴보기', ask: '무엇이 달라질까?' });
         spec.menus[4].blocks.push({ k: 'b-ti', type: 'tableInput', heading: '📝 측정값 기록' }, { k: 'b-runs', type: 'runs', heading: '🗂️ 저장한 회차' });
         spec.menus[5].blocks.push({ k: 'b-chart', type: 'chart', heading: '📈 실험 그래프', fit: 'linear' }, { k: 'b-stats', type: 'repeatStats', heading: '📊 반복 오차 판정' });
         spec.menus[6].blocks.push({ k: 'b-report', type: 'report' });

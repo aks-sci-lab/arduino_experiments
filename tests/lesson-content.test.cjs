@@ -58,6 +58,9 @@ test('LessonSlides: 가설연역은 같은 패널 키 장을 이어 붙임, 물�
     assert.doesNotMatch(LessonSlides.render(s, false), /<p>풀이/, '열기 전에는 풀이를 넣지 않음');
     assert.match(LessonSlides.render(s, true), /class="ls-reveal"><p>풀이/);
     assert.match(LessonSlides.render(s, false), /details class="ct-teach ls-note"/);
+    // 선생님용 말: 문장이 끝난 뒤의 ① ~ ⑨ 는 줄을 바꿔 순서가 보이게, 문장 가운데의 ① 은 그대로 (2026-12-28 연수 가상 수업)
+    const n = LessonSlides.render({ kind: 'how', title: 'N', note: '▶ 를 누르면 열림. ① 10분 — 값을 ① · ② 로 맞춤(응답). ② 9분 — ‘이제 ① 조건 재기’ 를 띄움. “무엇을 견줄까?” ③ 받은 답을 봄.' }, false);
+    assert.match(n, /열림\.<br>① 10분 — 값을 ① · ② 로 맞춤\(응답\)\.<br>② 9분 — ‘이제 ① 조건 재기’ 를 띄움\. “무엇을 견줄까\?”<br>③ 받은 답을 봄\./);
     assert.ok(LessonSlides.check('x', { title: 't', stages: { a: [{ kind: 'nope', title: '' }] } }).length >= 2);
     assert.ok(LessonSlides.check('x', { title: 't', stages: { a: [{ kind: 'why', title: 't', body: '<img onerror=alert(1)>' }] } }).length === 1);
     assert.ok(LessonSlides.check('x', { title: 't', stages: { a: [{ kind: 'vars', title: 't', vars: { change: 'a' } }] } }).length === 1);

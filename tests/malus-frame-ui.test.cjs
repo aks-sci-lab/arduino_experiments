@@ -88,10 +88,10 @@ test('말루스 틀: 노트북 7단계 — 틀 약속 · 머리 한 줄 · 한 �
             for (let i = 1; i < names.length; i++) { await tab(page, step, i); assert.ok(await over(page) <= 0, step + ' ' + names[i] + ' 한 화면: 넘친 높이 ' + await over(page)); }
             if (names.length) await tab(page, step, 0);
         }
-        // 1 목적: 목적 왼쪽 | 우리 생각 쓰기 오른쪽
+        // 1 목적: 목적 왼쪽 | 나의 생각 쓰기 오른쪽
         await go(page, 'purpose');
         const goal = await box(page, '[data-key="purpose"]'), ask = await box(page, '[data-rai-slot="problem"]');
-        assert.ok(ask.x >= goal.r - 1 && Math.abs(ask.y - goal.y) < 120, '우리 생각 쓰기는 목적 오른쪽');
+        assert.ok(ask.x >= goal.r - 1 && Math.abs(ask.y - goal.y) < 120, '나의 생각 쓰기는 목적 오른쪽');
         // 4 과정: 예측 · 계획 · 판단 기준(작은 탭) 왼쪽 | 순서 오른쪽, ① 예측 안은 고르기 | 그리기
         await go(page, 'procedure');
         assert.deepEqual(await tabs(page, 'procedure'), ['① 예측', '② 계획', '③ 판단 기준']);

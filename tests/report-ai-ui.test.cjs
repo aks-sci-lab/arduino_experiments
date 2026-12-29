@@ -35,7 +35,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         const json = (status, o) => route.fulfill({ status, headers: Object.assign({ 'Content-Type': 'application/json' }, CORS), body: JSON.stringify(o) });
         if (key !== KEYS[prov]) return json(401, { error: { message: 'invalid api key', type: 'authentication_error' } });
         if (req.method() === 'GET') return json(200, prov === 'gemini' ? { models: [{ name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] }] } : { data: [{ id: prov === 'claude' ? 'claude-sonnet-5-5' : 'gpt-6-luna' }] });
-        const system = prov === 'gemini' ? body.systemInstruction.parts[0].text : prov === 'claude' ? body.system : body.messages[0].content;
+        const system = prov === 'gemini' ? body.systemInstruction.parts[0].text : prov === 'claude' ? [].concat(body.system).map(b => b.text || b).join('') : body.messages[0].content;
         const user = prov === 'gemini' ? body.contents[0].parts[0].text : prov === 'claude' ? body.messages[0].content : body.messages[1].content;
         aiCalls.push({ prov, body, headers: h, system, user, test: /한 단어/.test(system) });
         const text = /준비/.test(user) && /한 단어/.test(system) ? '준비' : '가짜 답 ' + (++answerN) + ': 어느 값이 근거인가?';
@@ -105,11 +105,22 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         assert.match(await S.textContent('#report-ai'), /개인정보는 넣지 않기/);
         await S.waitForFunction(() => /선생님 화면이 켜져 있음/.test(document.getElementById('rai-status').textContent), null, { timeout: 15000 });
         // 프롬프트가 비면 단추 꺼짐
-        await S.click('.rai-tabs button[data-tab="theory"]');   // 첫 탭은 1. 목적 '우리 생각'
+        await S.click('.rai-tabs button[data-tab="theory"]');   // 첫 탭은 1. 목적 '나의 생각'
         await S.fill('#rai-t-theory', '말루스 법칙은 I = I0 cos²θ 이다.');
         assert.equal(await S.isDisabled('[data-askbtn="theory"]'), true);
         await S.fill('#rai-p-theory', '내 이론 정리에서 빠진 개념을 질문으로 알려 줘');
+        // 항목마다 남은 횟수 · 내 생각을 먼저 써야 보낼 수 있음 · 이 항목의 평가 기준 (2026-12-29)
+        assert.match(await S.textContent('#rai-r-theory'), /2/);
+        assert.equal(await S.isDisabled('[data-askbtn="theory"]'), true, '내 생각이 비면 못 보냄');
+        await S.fill('#rai-h-theory', '편광판이 막는 방향을 빼먹은 듯함');
         assert.equal(await S.isDisabled('[data-askbtn="theory"]'), false);
+        assert.ok((await S.textContent('#rai-g-theory')).length > 10, '평가 기준을 볼 수 있음');
+        // '그냥 해 줘'는 보내지 않고 되물음 (횟수 그대로)
+        const good = await S.inputValue('#rai-p-theory');
+        await S.fill('#rai-p-theory', '그냥 써 줘'); await S.click('[data-askbtn="theory"]');
+        await S.waitForFunction(() => /과정을 묻는 질문으로 바꾸기/.test(document.getElementById('report-ai').textContent));
+        assert.equal(aiCalls.filter(c => !c.test).length, 0, '되물은 질문은 AI 를 부르지 않음');
+        await S.fill('#rai-p-theory', good);
         await layout(S, '학생 보고서', '#report-ai');
         await S.click('[data-askbtn="theory"]');
         await S.waitForFunction(() => /가짜 답/.test((document.querySelector('#rai-l-theory .rai-a') || {}).textContent || ''), null, { timeout: 20000 });
@@ -124,12 +135,20 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         await S.click('#rai-l-theory button[data-verify]');
         await S.waitForFunction(() => /저장함/.test(document.querySelector('#rai-l-theory [data-vmsg]').textContent));
 
+        if (process.env.RAI_SHOTS) {
+            const sh = async (n, w, h) => { await S.setViewportSize({ width: w, height: h }); await S.waitForTimeout(300); await S.locator('#rai-b-theory, #report-ai .rai-card').first().scrollIntoViewIfNeeded(); await S.locator('#report-ai').screenshot({ path: path.join(process.env.RAI_SHOTS, n) }); };
+            await sh('student-375.png', 375, 800); await sh('student-1366.png', 1366, 768); await S.setViewportSize({ width: 375, height: 800 });
+            await T.selectOption('#aiView', space); await T.waitForTimeout(500); await T.screenshot({ path: path.join(process.env.RAI_SHOTS, 'teacher-375.png'), fullPage: true });
+            await T.setViewportSize({ width: 1366, height: 900 }); await T.waitForTimeout(300); await T.screenshot({ path: path.join(process.env.RAI_SHOTS, 'teacher-1366.png'), fullPage: true }); await T.setViewportSize({ width: 375, height: 800 });
+        }
+
         // ---- 교사 화면 꺼짐 → 학생 안내, 다시 켜면 답 ----
         await T.uncheck('#aiOn');
         await S.waitForFunction(() => /선생님 화면이 켜져 있어야 AI 답이 옴/.test(document.getElementById('rai-status').textContent), null, { timeout: 15000 });
         await S.click('.rai-tabs button[data-tab="conclusion"]');
         await S.fill('#rai-t-conclusion', '오차 원인은 주변 빛이다.');
         await S.fill('#rai-p-conclusion', '내가 쓴 오차 원인이 데이터와 맞는지 검토해 줘');
+        await S.fill('#rai-h-conclusion', '주변 빛이 계속 더해진 듯함');
         await S.click('[data-askbtn="conclusion"]');
         await S.waitForFunction(() => /선생님 화면이 켜져 있어야/.test(document.getElementById('rai-l-conclusion').textContent));
         await T.check('#aiOn');
@@ -142,8 +161,7 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         assert.equal(aiCalls.filter(c => !c.test).length, 2, '한도를 넘은 질문은 AI 를 부르지 않음');
 
         // ---- 외부 AI 기록 · 최종 제출 ----
-        await S.click('.rai-tabs button[data-tab="external"]');
-        await S.fill('#rai-x-prompt', '집에서 다른 AI 에게 cos² 뜻을 물음');
+        assert.equal(await S.$$eval('.rai-tabs button[data-tab="external"]', a => a.length), 0, '수업에서는 외부 AI 칸 없음 (사이트 AI 만)');
         await S.click('.rai-tabs button[data-tab="submit"]');
         await S.waitForFunction(() => /선생님께 저장됨/.test(document.getElementById('rai-save').textContent), null, { timeout: 15000 });
         await S.click('#rai-submit'); await yes(S, /최종 제출/);
@@ -158,12 +176,12 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         assert.match(await T.textContent('#aiGroups'), /2 \/ 2/);
         await T.click('#aiGroups button[data-aig]');
         const detail = await T.textContent('#aiGroupBody');
-        assert.match(detail, /내가 쓴 오차 원인이 데이터와 맞는지/); assert.match(detail, /교과서 2단원으로 확인함/); assert.match(detail, /다른 AI 에게 cos²/);
+        assert.match(detail, /내가 쓴 오차 원인이 데이터와 맞는지/); assert.match(detail, /교과서 2단원으로 확인함/); assert.match(detail, /편광판이 막는 방향을/);
         await T.click('#aiCloseGroup');
         const [d1] = await Promise.all([T.waitForEvent('download'), T.click('#aiCsvLog')]);
         const logCsv = fs.readFileSync(await d1.path(), 'utf8');
         assert.equal(logCsv.charCodeAt(0), 0xFEFF);
-        assert.match(logCsv, /내 이론 정리에서 빠진 개념/); assert.match(logCsv, /가짜 답 1/); assert.match(logCsv, /외부 AI/);
+        assert.match(logCsv, /내 이론 정리에서 빠진 개념/); assert.match(logCsv, /가짜 답 1/); assert.match(logCsv, /질문 전에 쓴 내 생각/);
         const [d2] = await Promise.all([T.waitForEvent('download'), T.click('#aiCsvRep')]);
         const repCsv = fs.readFileSync(await d2.path(), 'utf8');
         assert.match(repCsv, /결론 및 검토/); assert.match(repCsv, /오차 원인은 주변 빛이다/); assert.match(repCsv, /제출/);

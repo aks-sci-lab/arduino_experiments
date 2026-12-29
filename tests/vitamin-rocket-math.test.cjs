@@ -28,7 +28,7 @@ test('변인 통제: 바꿀 것 말고 바뀐 회차는 견주기에서 빼고 �
     // 바꿀 것을 안 정했으면 두 가지 넘게 바뀐 회차만 ⚠, 하나만 바뀌었으면 그것을 짐작
     const c2 = M.control(mk([[{ water: 5 }, 16, 1], [{ water: 15 }, 12, 1]]), '');
     assert.equal(c2.mixed.length, 0); assert.equal(c2.guess, 'water');
-    assert.equal(M.control(mk([[{ water: 5 }, 16, 1], [{ water: 15, tablet: 1 }, 12, 1]]), '').mixed.length, 1);
+    assert.equal(M.control(mk([[{ water: 5 }, 16, 1], [{ water: 15, tablet: 0.5 }, 12, 1]]), '').mixed.length, 1);
 });
 
 test('가설 판정: 차이 > 오차면 방향으로 지지·기각, 아니면 판단 보류, 반복 없으면 보류', () => {
@@ -37,7 +37,8 @@ test('가설 판정: 차이 > 오차면 방향으로 지지·기각, 아니면 �
     assert.equal(v.state, 'clear'); assert.equal(v.verdict, 'support'); assert.equal(v.metric, 'wait');
     assert.equal(M.resultDir(v), 'faster');
     assert.equal(M.verdict(clear, Object.assign({}, PLAN, { predict: 'slower' })).verdict, 'reject');
-    assert.equal(M.verdict(clear, Object.assign({}, PLAN, { predict: 'same' })).verdict, 'reject');
+    assert.equal(M.verdict(clear, Object.assign({}, PLAN, { predict: 'same' }), 'wait').verdict, 'reject');
+    assert.equal(M.verdict(clear, Object.assign({}, PLAN, { predict: 'same' })).metric, 'h', '물의 양은 높이를 먼저 견줌(첫 물음과 같게)');
     // ①·② 를 거꾸로 적어도 계획 값에 맞춰 견줌
     v = M.verdict(clear, Object.assign({}, PLAN, { val1: '15 mL', val2: '5 mL', predict: 'slower' }));
     assert.equal(v.a.label, '15 mL'); assert.equal(v.verdict, 'support');
@@ -45,7 +46,7 @@ test('가설 판정: 차이 > 오차면 방향으로 지지·기각, 아니면 �
     const fuzzy = mk([[{ water: 5 }, 15, 1], [{ water: 5 }, 16, 1], [{ water: 5 }, 14, 1], [{ water: 15 }, 14.8, 1], [{ water: 15 }, 15.6, 1], [{ water: 15 }, 14.2, 1]]);
     v = M.verdict(fuzzy, PLAN);
     assert.equal(v.state, 'unclear'); assert.equal(v.verdict, 'hold'); assert.equal(M.resultDir(v), 'same');
-    assert.equal(M.verdict(fuzzy, Object.assign({}, PLAN, { predict: 'same' })).verdict, 'support');
+    assert.equal(M.verdict(fuzzy, Object.assign({}, PLAN, { predict: 'same' }), 'wait').verdict, 'support');
     // 한 번씩만
     v = M.verdict(mk([[{ water: 5 }, 16, 1], [{ water: 15 }, 10, 1]]), PLAN);
     assert.equal(v.state, 'norep'); assert.equal(v.verdict, 'hold');

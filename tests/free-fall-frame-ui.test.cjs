@@ -66,7 +66,7 @@ test('자유낙하 틀: 노트북 — 틀 약속 · 머리 한 줄 · 한 화면
         const head = await box(page, '.kit-head');
         assert.ok(head.h <= 64, '머리 한 줄: ' + head.h);
 
-        // 1 목적: 목표 · 실험 종류 고르기 왼쪽, 우리 생각 쓰는 칸 오른쪽
+        // 1 목적: 목표 · 실험 종류 고르기 왼쪽, 나의 생각 쓰는 칸 오른쪽
         await go(page, 'purpose');
         assert.equal(await over(page), 0, '1 목적 한 화면');
         const goal = await box(page, P('purpose') + '[data-key="purpose"]'), ask = await box(page, P('purpose') + '[data-key="problem"]');
