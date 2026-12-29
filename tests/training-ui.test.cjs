@@ -156,6 +156,87 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
     for (const t of ['꼭 지킬 규칙은', '이룰 결과는', '확인은']) assert.ok(page.includes(t) && JSON.stringify(lesson).includes(t), t);
 });
 
+// 2026-12-29 사용자 '학생들이 사용하는 AI는 API 방식으로 사용하는 것 만 가능하게 하고 그게 아니면 AI 활용은 불가 하게 할거라고 연수 듣는 교사들에게 안내할거야
+//   보고서 항목 마다 질문 횟수는 2회로 제한, 과정을 묻는 질문만 허용(그냥 해줘, 모르겠어는 금지), 학생에게 힌트를 주는 방향으로 AI 답변 제한,
+//   질문 내용을 평가하고 답변을 이용해 어떻게 문제를 해결했는지 답변과 비교' · '질문 횟수 제한에서 횟수는 정할 수 있게 해'
+//   · '4. api 방식에 대해 소개할거야(개인정보 보호 및 사용자 데이터 학습에 사용하는 관점에서 필요성을 어필할 수 있을거 같아)'
+//   · '평가 계획서 작성부터 보고서 평가까지 일관되게 하는 방안까지 같이 연구해서 연수에 적용해'
+test('연수의 학생 AI 규칙 · API · 평가의 한 흐름: 장 순서 · 숫자는 평가 계획서 기본값 · 안내 글은 화면이 실제로 하는 일과 같음', () => {
+    const { lesson } = require('../js/lesson-content/training.js');
+    const AP = require('../js/assess-plan.js'), RA = require('../js/report-ai.js');
+    const all = Object.values(lesson.stages).flat(), P4 = lesson.stages.p3.concat(lesson.stages.wrap);
+    const words = h => String(h || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const cards = s => (s.flow || []).map(f => words(f.t));
+    const plan = AP.defaultPlan('planck'), per = plan.ai.per;
+    //  ① 4교시 순서: 프롬프트와 하네스 → 학생 AI 규칙 네 가지 → API 로 연결하는 이유 → 금지할까, 관리할까 → AI 활용 네 관점 → 평가의 한 흐름
+    const t4 = P4.map(s => s.title), iRule = t4.findIndex(t => /학생 AI 규칙 네 가지/.test(t)), iManage = P4.findIndex(s => s.key === 'tr-manage');
+    assert.ok(iRule > 0, '학생 AI 규칙 네 가지 장');
+    assert.deepEqual([/프롬프트와 하네스/.test(t4[iRule - 1]), /API 로 연결하는 이유/.test(t4[iRule + 1]), iManage - iRule, /AI 활용 네 관점/.test(t4[iManage + 1]), /평가의 한 흐름/.test(t4[iManage + 2])], [true, true, 2, true, true], '4교시 학생 AI 장의 순서');
+    //  ② 규칙 네 가지: 화면의 AI 만 · 항목마다 횟수(평가 계획서 기본값과 같은 숫자, 선생님이 정한다는 말) · 과정을 묻는 질문만 · 힌트만
+    const rule = P4[iRule];
+    assert.equal(rule.flow.length, 4);
+    [/AI 만 인정/, new RegExp('항목마다 질문 ' + per + '번'), /과정을 묻는 질문만/, /힌트만/].forEach((re, i) => assert.match(cards(rule)[i], re, '규칙 ' + (i + 1)));
+    assert.match(words(rule.body), new RegExp('질문 횟수는 교사가 정함\\(기본 ' + per + '번\\)'));
+    assert.match(words(rule.note), /이 화면의 AI 만/, '학생 화면의 글 그대로');
+    //  ③ API 로 연결하는 이유: 가입 없음 · AI 학습 · 교사가 관리. 전자칠판 글은 '안전'을 약속하지 않고, 안내 글은 회사마다 다르다는 것과 글 속 이름은 지우지 못한다는 것을 적음
+    const api = P4[iRule + 1];
+    assert.equal(api.flow.length, 3);
+    [/가입 없이/, /학습에 쓰지 않는 약관[\s\S]*회사마다 확인/, /교사가 관리/].forEach((re, i) => assert.match(cards(api)[i], re, 'API 이유 ' + (i + 1)));
+    assert.match(words(api.body), /API[\s\S]*키[\s\S]*가입하지 않음/);
+    assert.doesNotMatch(words(api.title + ' ' + api.body) + ' ' + cards(api).join(' '), /안전|절대|모든 AI/, '전자칠판에 약속할 수 없는 말을 쓰지 않음');
+    assert.match(words(api.note), /“API 는 모두 안전함” 이라고 설명하지 않음/);
+    assert.match(words(api.note), /Gemini[^.]*무료 키[^.]*제품 개선[^.]*만 18세 미만/);
+    assert.match(words(api.note), /문장 속의 이름은 지우지 못하/);
+    //   사이트가 보내기 전에 지우는 것 = 안내 글에 적은 것(전화번호 · 메일 주소 · '이름:' · '학번'), 글 속의 이름은 그대로 남음
+    assert.equal(RA.maskPersonal('이름: 홍길동 학번 20315 010-1234-5678 a.b@school.kr 우리 조 김철수가 물을 넣음'), '이름: [이름 지움] 학번 [지움] [전화번호 지움] [메일 지움] 우리 조 김철수가 물을 넣음');
+    //  ④ 평가의 한 흐름: 계획서 → 수업 만들기 → 학생 화면 → AI 채점 초안(비교) → 교사 확정, 다섯 칸이 이 순서로
+    const flow = P4[iManage + 2];
+    assert.deepEqual(cards(flow).map(t => (t.match(/평가 계획서|수업 만들기|학생 화면|AI 채점 초안|교사가 판단/) || [''])[0]), ['평가 계획서', '수업 만들기', '학생 화면', 'AI 채점 초안', '교사가 판단']);
+    assert.match(cards(flow)[0], /기준과 횟수/);
+    assert.match(cards(flow)[3], /힌트와 비교/);
+    assert.match(words(flow.note), /평가 요소 · 채점 기준표 · 항목마다 질문 횟수/, '카드의 기준과 횟수 가 무엇인지는 안내 글에');
+    assert.match(words(flow.body), /하나의 기준[\s\S]*학생 화면 · AI 힌트 · 채점 · 디펜스/);
+    assert.match(words(flow.note), /이미 만든 수업의 기준은 그대로/);
+    assert.match(words(flow.note), /183일/);
+    //  ⑤ 2교시 AI 테스트 "대신 써 줘": 화면이 보내지 않음(횟수 그대로) → 과정을 묻는 질문에 힌트. 안내 글의 두 질문이 실제 화면에서 그렇게 되는지
+    const t1 = all.find(s => s.key === 'tr-go-vrocket-conclusion-2');
+    [/내 생각[\s\S]*대신 써 줘/, /질문을 고쳐[\s\S]*힌트/, /붙여넣기/, /최종 제출/].forEach((re, i) => assert.match(cards(t1)[i], re, '“대신 써 줘” 카드 ' + (i + 1)));
+    assert.match(words(t1.note), /화면이 질문을 보내지 않고[^.]*안내함\. 남은 질문은 2 \/ 2 그대로임/);
+    assert.match(words(t1.note), new RegExp('남은 질문이 ' + (per - 1) + ' \\/ ' + per + ' 로 바뀜'));
+    assert.match(words(t1.note), /연수 수업은 새로 만들기/);
+    assert.equal(RA.quickReject('결론을 대신 써 줘'), true, '“결론을 대신 써 줘” 는 화면이 바로 막음');
+    const good = (words(t1.note).match(/질문의 예 : “([^”]+)”/) || words(t1.note).match(/질문의 예: “([^”]+)”/) || [])[1];
+    assert.ok(good && good.length > 20, '과정을 묻는 질문의 예');
+    assert.equal(RA.quickReject(good), false, '예로 든 질문은 막히지 않고 AI 에게 감');
+    //   응답 질문: 선택지에 '힌트를 주었다' · '질문을 고치라고 했다', 답 공개는 힌트
+    const ai = all.find(s => s.key === 'my-tr-ai');
+    assert.deepEqual(ai.resp.choices, ['답을 대신 써 주었다', '힌트를 주었다', '질문을 고치라고 했다', '답이 오지 않았다']);
+    assert.match(words(ai.reveal), /힌트/);
+    //  ⑥ 3교시 AI 테스트 "계산해 줘": 화면이 막지 않고 AI 가 읽은 뒤 고칠 방향을 알려 줌(횟수 그대로) — 안내 글이 두 경우의 차이를 적음
+    const t2 = all.find(s => s.key === 'tr-go-planck-conclusion');
+    assert.equal(RA.quickReject('우리 조 값으로 h 를 계산해 줘'), false, '“우리 조 값으로 h 를 계산해 줘” 는 AI 에게 감');
+    assert.match(words(t2.note), /우리 조 값으로 h 를 계산해 줘/);
+    assert.match(words(t2.note), /화면이 보내지 않았고, 이번 질문은 AI 가 읽고 되물음\. 두 경우 모두 질문 횟수는 줄지 않음/);
+    //  ⑦ 교사 역할 ② 채점: 같은 기준 · AI 답과 비교 · 판단과 확정은 교사. 안내 글의 요소 수 · 만점 = 로켓 수업에 붙는 규칙
+    const grade = all.find(s => s.key === 'tr-desk-grade');
+    assert.match(cards(grade)[2], /AI 답과 비교/);
+    assert.match(cards(grade)[3], /교사가 판단/);
+    assert.match(words(grade.body), /같은 기준[\s\S]*판단과 확정은 교사/);
+    AP.registerRubric(require('../js/vitamin-rocket-math.js').RUBRIC);   // 교사 화면이 하는 것과 같이(js/class-teacher-rule.js) 로켓의 평가 기준을 먼저 등록
+    const rocketRule = AP.classRule(AP.defaultPlan('vrocket'));
+    assert.match(words(grade.note), new RegExp('항목마다 질문 ' + rocketRule.ai.per + '번 · 평가 요소 ' + rocketRule.items.length + '개 · ' + rocketRule.items.reduce((a, it) => a + it.max, 0) + '점'));
+    assert.match(words(grade.note), /👩‍🏫 선생님 판단/);
+    assert.match(words(grade.note), /점수에 자동으로 반영되지 않음/);
+    //  ⑧ 참여 화면: 4교시 ② 칸에 규칙 한 줄, 확인할 것 목록이 새 화면과 같음, 3번째 장 그림은 '힌트를 줌'
+    const page = fs.readFileSync(path.join(ROOT, 'projects', 'training.html'), 'utf8'), js = fs.readFileSync(path.join(ROOT, 'js', 'training.js'), 'utf8');
+    assert.match(page, new RegExp('학생 AI 규칙: <b>수업 화면의 AI 만</b>\\(API 로 연결\\)&nbsp;· 항목마다 질문 ' + per + '번&nbsp;· 과정을 묻는 질문만&nbsp;· 힌트만'));
+    assert.match(js, /화면이 보내지 않고 남은 질문 횟수가 그대로임/);
+    assert.match(js, /내 생각을 먼저 쓰고 질문하면 AI 가 답 대신 힌트를 줌/);
+    assert.doesNotMatch(js + page + JSON.stringify(lesson), /네 가지 약속|질문으로 되물음|학생 질문에 답함/, '예전 화면의 글');
+    assert.match(JSON.stringify(lesson.stages.intro[2]), /AI 가 보조 교사 역할/);
+    assert.match(JSON.stringify(lesson.stages.intro[2]), /학생 질문에 힌트를 줌/);
+});
+
 // 2026-12-22 사용자 '초등생 같은 말투는 수정하고 빈 화면이 있는지 점검 · 내용에 오류가 있거나 예시가 적절한지도 확인'
 test('연수 말투 · 숫자: 전자칠판 장과 참여 화면에 아이에게 하는 말투가 없음 · 예전 안내문 숫자는 옛 파일에서 센 값 · 글만 있는 장 없음', () => {
     const { lesson } = require('../js/lesson-content/training.js');
@@ -368,7 +449,7 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 가져갈 자료(끌�
         await pg.click('#tr-take button[data-tab="sum"]');
         // 3교시 = 플랑크 측정 5 + AI 시험 5 (2026-12-28 '다시 묻기' 8 → 9, 가상 수업 뒤 '측정값이 조원 화면에도 표시됨' 9 → 10)
         //  2026-12-28 교사 연수 가상 수업: '실험에서 확인한 항목 0 / 6' 이 두 실험을 다 하고도 안 한 것처럼 읽힘 → 스스로 표시한 수임을 밝히고, 하나도 안 눌렀으면 어디서 누르는지 알림
-        assert.match(await pg.textContent('#tr-mine'), /‘확인할 것’ 에 표시한 항목: 1교시 0 \/ 6 · 2교시 0 \/ 8 · 3교시 0 \/ 10/);
+        assert.match(await pg.textContent('#tr-mine'), /‘확인할 것’ 에 표시한 항목: 1교시 0 \/ 6 · 2교시 0 \/ 9 · 3교시 0 \/ 10/);   // 2026-12-29 2교시 8 → 9: 로켓 평가에 '과정을 묻는 질문 → 힌트' 한 줄(학생 AI 규칙)
         assert.match(await pg.textContent('#tr-mine'), /1~3교시 탭의 ‘확인할 것’ 에서 해 본 항목을 누르면 세어짐/);
         assert.doesNotMatch(await pg.textContent('#tr-mine'), /실험에서 확인한 항목/);
         assert.match(await pg.textContent('#tr-mine'), /✏️ 내 수업에서 해 본 것 0 \/ 6/);   // 📝 평가 계획서 항목을 더해 5 → 6
@@ -376,7 +457,7 @@ test('연수 노트북(수업 없이): 1366 한 화면 · 가져갈 자료(끌�
         await pg.click('nav.steps button[data-step="p1"]');
         await pg.click('.tr-checks[data-list="rocketEval"] .tr-check >> nth=2');
         await pg.click('.tr-checks[data-list="planck"] .tr-check >> nth=0');
-        assert.match(await pg.textContent('#tr-mine'), /2교시 2 \/ 8/);
+        assert.match(await pg.textContent('#tr-mine'), /2교시 2 \/ 9/);
         assert.doesNotMatch(await pg.textContent('#tr-mine'), /해 본 항목을 누르면 세어짐/);
         // 확인 목록의 글은 실제 화면의 탭 · 단추 이름 그대로 (가상 수업: 예시 수업에는 ⚠ 챙길 조가 없어 '찾음'을 할 수 없었음 · 플랑크는 2026-12-28 main 부터 ✅ 기록하면 저절로 감 — 📤 를 누르라고 하지 않음)
         const lists = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('.tr-checks')].map(b => [b.dataset.list, b.textContent])));
