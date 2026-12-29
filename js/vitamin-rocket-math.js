@@ -67,13 +67,17 @@
         return { n: a.length, mean: round(mean, 2), min: round(min, 2), max: round(max, 2), range: round(max - min, 2) };
     }
 
-    // 같은 조건끼리 묶기 (온도는 ±3 °C 안이면 같은 조건)
+    // 🧪 연습용 값(how: 'sim')은 실제로 잰 값이 아님 → 판정 · 자동 점검 · 선생님께 가는 요약에서 뺌 (2026-12-30, 연수 가상 검증에서 진짜 값과 섞였음)
+    function isSim(r) { return !!r && r.how === 'sim'; }
+    function measured(runs) { return (runs || []).filter(function (r) { return !isSim(r); }); }
+
+    // 같은 조건끼리 묶기 (온도는 ±3 °C 안이면 같은 조건). 연습용 값은 같은 조건이어도 따로 묶음(sim: true)
     function groups(runs) {
         var gs = [];
         (runs || []).forEach(function (r) {
             var c = cleanCond(r.cond), g = null;
-            for (var i = 0; i < gs.length; i++) if (!condDiff(gs[i].cond, c).length) { g = gs[i]; break; }
-            if (!g) { g = { no: gs.length + 1, cond: c, label: condLabel(c), runs: [] }; gs.push(g); }
+            for (var i = 0; i < gs.length; i++) if (gs[i].sim === isSim(r) && !condDiff(gs[i].cond, c).length) { g = gs[i]; break; }
+            if (!g) { g = { no: gs.length + 1, cond: c, label: condLabel(c), sim: isSim(r), runs: [] }; gs.push(g); }
             g.runs.push(r);
         });
         gs.forEach(function (g) {
@@ -167,7 +171,9 @@
 
     // 가설 판정: plan = { change, val1, val2, predict }, metric 은 없으면 예상에서
     //  → { state: 'none'|'nochange'|'onelevel'|'norep'|'unclear'|'clear', a, b, diff, jitter, dir, metric, verdict: 'support'|'reject'|'hold', why, text }
-    function verdict(runs, plan, metric) {
+    //  연습용 값은 빼고 판정함. practice 가 true 면 연습용 값까지 넣어 봄(화면에서 '연습'이라고 밝히는 줄에만 씀)
+    function verdict(runs, plan, metric, practice) {
+        if (!practice) runs = measured(runs);
         plan = plan || {};
         var change = plan.change || '', p = PREDICT[plan.predict] || null;
         metric = metric || (p && p.metric) || defaultMetric(change);
@@ -249,6 +255,7 @@
 
     // 자료로 매길 수 있는 기준 셋(ctrl·data·verify)의 수준과 근거. text = { verdict, conclusion, analysis } 보고서 글
     function autoCheck(runs, plan, text) {
+        runs = measured(runs);
         plan = plan || {};
         var out = {}, change = plan.change || '';
         var ctl = control(runs, change), lv = ctl.levels;
@@ -277,14 +284,18 @@
 
     // ---------- 조 공유 ----------
     function summaryOf(runs, plan) {
+        var nSim = (runs || []).length;
+        runs = measured(runs); nSim -= runs.length;
         var ctl = control(runs, plan && plan.change), ns = ctl.levels.map(function (l) { return l.runs.length; });
         var v = verdict(runs, plan || {});
-        return {
+        var out = {
             '조건 수': groups(runs).length,
             '함께 바뀜': ctl.mixed.length,
             '최소 반복': ns.length ? Math.min.apply(null, ns) : 0,
             '자료 판정': VERDICT_NAMES[v.verdict]
         };
+        if (nSim) out['🧪 연습용 값'] = nSim + '개 (판정에서 뺌)';
+        return out;
     }
     function fin(v) { return isFinite(v) ? v : null; }
     function buildItems(runs, plan) {
@@ -293,7 +304,7 @@
             var c = cleanCond(r.cond);
             return {
                 id: 'r' + r.no,
-                title: '회차 ' + r.no + ' · ' + valLabel('water', c.water) + ' · ' + valLabel('tablet', c.tablet),
+                title: (isSim(r) ? '🧪 연습용 · ' : '') + '회차 ' + r.no + ' · ' + valLabel('water', c.water) + ' · ' + valLabel('tablet', c.tablet),
                 n: 1,
                 // 조 전체 점검(교사 📋 챙길 조) 먼저, 그다음 이 회차 값. NaN 은 저장소가 받지 않아 null
                 summary: Object.assign({}, sum, {
@@ -337,7 +348,7 @@
     return {
         levelRank: levelRank, G: G, VARS: VARS, KEYS: KEYS, PIECES: PIECES, PIECE_ORDER: PIECE_ORDER, METRICS: METRICS, PREDICT: PREDICT, RUBRIC: RUBRIC, VERDICT_NAMES: VERDICT_NAMES,
         round: round, fmt: fmt, tabletLabel: tabletLabel, valLabel: valLabel, condLabel: condLabel, cleanCond: cleanCond, condDiff: condDiff, sameVal: sameVal,
-        height: height, metricOf: metricOf, stat: stat, groups: groups, parsePlanVal: parsePlanVal, control: control, refCond: refCond, defaultMetric: defaultMetric,
+        isSim: isSim, measured: measured, height: height, metricOf: metricOf, stat: stat, groups: groups, parsePlanVal: parsePlanVal, control: control, refCond: refCond, defaultMetric: defaultMetric,
         verdict: verdict, resultDir: resultDir, verdictText: verdictText, studentVerdict: studentVerdict, autoCheck: autoCheck,
         summaryOf: summaryOf, buildItems: buildItems, applyIncoming: applyIncoming, simulate: simulate
     };

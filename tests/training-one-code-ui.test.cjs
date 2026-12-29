@@ -90,6 +90,15 @@ test('참가자: 연수에 한 번 입장 → 실험 장에서 로켓 · 플랑�
             }
         }
         assert.equal(await L.locator('#tr-go iframe[src*="vitamin-rocket"]').count(), 1, '1교시에 연 그 화면을 다시 씀');
+        // 뒤이은 응답 질문 장: 화면은 접혀도 쓰던 보고서로 돌아가는 버튼이 남음 (2026-12-30 연수 가상 검증: 7명이 제출을 못 마치고 멈춤)
+        await slide('p1', 3, 'my-tr-ai');
+        for (const p of [L, P]) {
+            await p.waitForSelector('#tr-go', { state: 'hidden', timeout: 40000 });
+            await p.waitForSelector('.tr-enter[data-exp="vrocket"]:visible', { timeout: 10000 });
+        }
+        await L.click('.tr-enter[data-exp="vrocket"]:visible');
+        await L.waitForSelector('#tr-go:not([hidden]) iframe[src*="vitamin-rocket"]:not([hidden])', { timeout: 10000 });
+        await L.click('#tr-go-close');
         // 2교시 끝: 노트북에 플랑크가 조 · 번호 그대로 열림
         await slide('p1', 3, 'tr-go-planck', true);
         await L.waitForSelector('#tr-go:not([hidden]) iframe[src*="planck-led"]:not([hidden])', { timeout: 40000 });   // 로켓 화면이 플랑크로 바뀔 때까지

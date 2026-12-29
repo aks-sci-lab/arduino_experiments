@@ -96,6 +96,7 @@ python3 -I -m unittest discover -s tests -p 'test_*.py'
 - `projects/vitamin-rocket.html` — 발포 비타민 로켓
 - `projects/training.html`, `js/training.js`, `js/lesson-content/training.js` — 교사 연수(50분 × 4교시, 기획 `docs/teacher-training-4h-plan.md`)
 - `projects/claude-code-start.html` — 🚀 Claude Code 시작 안내 한 장(연수 마지막 장의 QR · 가져갈 자료 탭에서 엶, 적은 사실은 공식 문서에서 확인한 날짜와 함께)
+- `projects/ai-notice.html` — 📄 학생 AI 안내문 예시 한 장(교사가 고쳐 쓰는 글, 연수 · 수업 연결 화면에서 엶)
 - `projects/vernier-temp-lab.html` — 🛠 버니어 Go Direct 무선 온도 센서 시험 페이지
 - `js/ble-help.js`, `js/vernier-godirect.js`, `vendor/godirect/`, `js/sciencecube.js` — 블루투스 공통 도우미 · 버니어 · 사이언스큐브(SC) 센서
 - `firmware/em-induction/` — 전자기 유도 실험용 아두이노 펌웨어

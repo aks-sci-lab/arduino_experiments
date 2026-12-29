@@ -68,7 +68,7 @@
         } else {
             const v1 = M.parsePlanVal(ch, p.val1), v2 = M.parsePlanVal(ch, p.val2), cur = state.cond[ch];
             const which = v1 != null && M.sameVal(ch, cur, v1) ? '①' : v2 != null && M.sameVal(ch, cur, v2) ? '②' : '';
-            const ctl = M.control(runs, ch);
+            const ctl = M.control(M.measured(runs), ch);
             const lv = ctl.levels.find(l => M.sameVal(ch, l.value, cur));
             const off = v1 != null && v2 != null && !which;
             $('planLine').innerHTML = '🔓 바꿀 것: <b>' + esc(V[ch].name) + '</b> ' + esc(p.val1 || '①') + ' → ' + esc(p.val2 || '②') +
@@ -208,7 +208,7 @@
         name: runName,
         card: r => {
             const ch = plan().change, c = M.cleanCond(r.cond), mixed = mixedOf();
-            return { sub: ch ? M.valLabel(ch, c[ch]) : M.valLabel('water', c.water), value: fmt(r.tWait), unit: 's', flag: mixed.set.has(r) ? '⚠ 함께 바뀜' : '' };
+            return { sub: ch ? M.valLabel(ch, c[ch]) : M.valLabel('water', c.water), value: fmt(r.tWait), unit: 's', flag: M.isSim(r) ? '🧪 연습용 값' : mixed.set.has(r) ? '⚠ 함께 바뀜' : '' };
         },
         detail: r => {
             const c = M.cleanCond(r.cond), ch = plan().change, mixed = mixedOf(), m = mixed.ctl.mixed.find(x => x.run === r);
@@ -216,6 +216,7 @@
             rows.push(['발사까지 걸린 시간', fmt(r.tWait) + ' s']);
             rows.push(['뜬 시간', r.tFlight ? fmt(r.tFlight) + ' s' : '–']);
             rows.push(['최고 높이 h', r.tFlight ? fmt(M.height(r.tFlight)) + ' m' : '–']);
+            if (M.isSim(r)) rows.push(['🧪 연습용 값', '실제로 잰 값이 아님 — 판정 · 점검에서 뺌']);
             if (m) rows.push(['⚠ 함께 바뀜', m.names.join(' · ') + '도 바뀜 — 견주기에서 뺌']);
             if (r._ext) rows.push(['📥 받은 회차', r.from ? r.from + '에서 잼' : '조원 기기에서 잼']);
             return rows;
@@ -229,7 +230,8 @@
             columns: [
                 { label: 'no', key: 'no' }, { label: 'water_mL', get: r => M.cleanCond(r.cond).water }, { label: 'tablet', get: r => M.cleanCond(r.cond).tablet },
                 { label: 'temp_C', get: r => M.cleanCond(r.cond).temp }, { label: 'piece', get: r => M.cleanCond(r.cond).piece }, { label: 'clay_g', get: r => M.cleanCond(r.cond).mass },
-                { label: 't_wait_s', key: 'tWait' }, { label: 't_flight_s', get: r => r.tFlight == null ? '' : r.tFlight }, { label: 'h_m', get: r => r.tFlight ? M.height(r.tFlight) : '' }
+                { label: 't_wait_s', key: 'tWait' }, { label: 't_flight_s', get: r => r.tFlight == null ? '' : r.tFlight }, { label: 'h_m', get: r => r.tFlight ? M.height(r.tFlight) : '' },
+                { label: 'source', get: r => M.isSim(r) ? 'practice' : 'measured' }   // 연습용 값은 파일로 옮겨도 연습용으로 남게
             ],
             onImport: table => {
                 const n = fromCsv(table);
@@ -253,8 +255,8 @@
     // 조건 묶음을 바꿀 것의 작은 값부터 (같은 값끼리는 먼저 잰 순서)
     const ordered = (gs, change) => change ? gs.slice().sort((a, b) => M.levelRank(change, a.cond[change]) - M.levelRank(change, b.cond[change]) || a.no - b.no) : gs;
     function renderResults() {
-        const runs = allRuns(), p = plan(), V = M.VARS;
-        const ctl = M.control(runs, p.change), gs = M.groups(runs), ns = ctl.levels.map(l => l.runs.length);
+        const all = allRuns(), runs = M.measured(all), nSim = all.length - runs.length, p = plan(), V = M.VARS;   // 연습용 값은 점검 · 판정에서 뺌
+        const ctl = M.control(runs, p.change), gs = M.groups(all), ns = ctl.levels.map(l => l.runs.length);
         const items = [];
         if (!p.change) items.push({ state: 'bad', text: '바꿀 것을 아직 정하지 않음 — 4. 과정의 변인 카드' + (ctl.guess ? ' (자료로는 ' + V[ctl.guess].name + '만 바뀜)' : '') });
         else {
@@ -264,16 +266,18 @@
         if (ctl.mixed.length) items.push({ state: 'bad', text: '⚠ 함께 바뀐 회차 ' + ctl.mixed.length + '개 (' + ctl.others.join('·') + ') — 견주기에서 뺌' });
         else if (runs.length) items.push({ state: 'ok', text: '✅ 바꿀 것 말고 달라진 조건이 없음' });
         if (p.change) {
-            if (ctl.levels.length < 2) items.push({ state: 'warn', text: '📏 조건 하나만 잼 — ② 조건으로도 재기' });
+            if (!ctl.levels.length) items.push({ state: 'warn', text: '📏 아직 잰 조건이 없음 — ① 조건부터 재기' });
+            else if (ctl.levels.length < 2) items.push({ state: 'warn', text: '📏 조건 하나만 잼 — ② 조건으로도 재기' });
             else items.push({ state: Math.min(...ns) >= 3 ? 'ok' : 'warn', text: '↕ 조건마다 ' + ctl.levels.map(l => l.label + ' ' + l.runs.length + '번').join(', ') + (Math.min(...ns) >= 3 ? ' ✅' : ' — 3번씩 재면 오차를 알 수 있음') });
         }
+        if (nSim) items.push({ state: 'warn', text: '🧪 연습용 값 ' + nSim + '개는 점검 · 판정에서 뺌 (실제로 잰 값이 아님)' });
         if (part('control')) part('control').set(items);
         const st = (x, unit) => x ? fmt(x.mean) + unit + (x.n < 2 ? ' (한 번만 잼)' : ' (' + fmt(x.range) + unit + ')') : '–';
         const isMixed = g => ctl.mixed.some(m => g.runs.includes(m.run));
         if (part('means')) part('means').set({
             label: '조건별 평균과 오차', rows: ordered(gs, p.change), empty: '회차를 저장하면 같은 조건끼리 묶임.',
             columns: [
-                { label: '조건', get: g => g.label + (isMixed(g) ? ' ⚠' : ''), head: true },
+                { label: '조건', get: g => (g.sim ? '🧪 연습용 · ' : '') + g.label + (isMixed(g) ? ' ⚠' : ''), head: true },
                 { label: '횟수', get: g => g.runs.length, num: true },
                 { label: '발사까지 평균 (오차 범위)', get: g => st(g.wait, ' s'), num: true },
                 { label: '높이 h 평균 (오차 범위)', get: g => st(g.h, ' m'), num: true }
@@ -284,19 +288,26 @@
         $('selMetric').value = state.metric;
         const v = M.verdict(runs, p, metricNow());
         const badge = { support: ['ok', '✅ 자료는 가설을 지지함'], reject: ['bad', '❌ 자료는 가설과 맞지 않음 (기각)'], hold: ['warn', '🤔 아직 판정할 수 없음'] }[v.verdict];
-        const next = v.state === 'norep' ? '🔁 한 번만 잰 조건을 같은 조건으로 더 재기.' : v.state === 'unclear' && v.verdict === 'hold' ? '🔁 더 재거나 ①·② 값 차이를 크게 해 보기.' : v.state === 'onelevel' ? '📏 ② 조건으로 재기.' : '';
+        const next = v.state === 'norep' ? '🔁 한 번만 잰 조건을 같은 조건으로 더 재기.' : v.state === 'unclear' && v.verdict === 'hold' ? '🔁 재는 방법을 점검하거나 ①·② 값 차이를 크게 해 보기.' : v.state === 'onelevel' ? '📏 ② 조건으로 재기.' : '';
         $('verdictBox').innerHTML = '<p class="vr-v ' + badge[0] + '" data-verdict="' + v.verdict + '">' + badge[1] + '</p><p>' + esc(M.verdictText(v)) + '</p>' + (next ? '<p class="note">' + next + '</p>' : '') +
+            practiceLine(all, nSim, p) +
             '<p class="note">보고서에는 이 판정을 그대로 옮기지 말고, <b>차이</b>와 <b>오차</b> 두 숫자를 들어 내 말로 쓰기.</p>';
-        drawChart(ctl, metricNow());
+        drawChart(nSim ? M.control(all, p.change) : ctl, metricNow());
         renderRubric();
         if (window.ReportAI && ReportAI.current && ReportAI.current.renderCompare) ReportAI.current.renderCompare();
     }
+    // 연습용 값까지 넣어 본 판정: 로켓 없이 화면을 익힐 때(교사 연수 등) 판정 도우미가 어떻게 말하는지 보는 줄. 위 판정 · 점검 · 선생님 화면에는 쓰지 않음
+    function practiceLine(all, nSim, p) {
+        if (!nSim) return '';
+        const v = M.verdict(all, p, metricNow(), true);
+        return '<div class="vr-prac" data-practice="' + v.verdict + '"><b>🧪 연습용 값까지 넣어 보면: ' + esc(M.VERDICT_NAMES[v.verdict]) + '</b> <small>(화면 연습용 — 보고서에 쓰지 않기)</small><br><small>' + esc(M.verdictText(v)) + '</small></div>';
+    }
     function drawChart(ctl, metric) {
         const g = part('graph'); if (!g) return;
-        const lv = ctl.levels, pts = [], means = [], range = [];
+        const lv = ctl.levels, pts = [], sims = [], means = [], range = [];
         lv.forEach((l, i) => {
-            l.runs.forEach((r, j) => { const y = M.metricOf(r, metric); if (isFinite(y)) pts.push({ x: i + (j - (l.runs.length - 1) / 2) * 0.06, y }); });
-            const s = M.stat(l.runs.map(r => M.metricOf(r, metric)));
+            l.runs.forEach((r, j) => { const y = M.metricOf(r, metric); if (isFinite(y)) (M.isSim(r) ? sims : pts).push({ x: i + (j - (l.runs.length - 1) / 2) * 0.06, y }); });
+            const s = M.stat(M.measured(l.runs).map(r => M.metricOf(r, metric)));
             if (s) { means.push({ x: i, y: s.mean }); range.push({ x: i, y: s.min, gap: true }, { x: i, y: s.max }); }
         });
         const labels = lv.map(l => l.label), mt = M.METRICS[metric];
@@ -308,7 +319,7 @@
                 { label: '오차 범위', pts: range, color: 'rgba(239,108,0,.45)', width: 8, tip: false },
                 { label: '회차', pts, line: false, dots: 5, color: '#1565c0' },
                 { label: '평균', pts: means, dots: 7, color: '#ef6c00' }
-            ],
+            ].concat(sims.length ? [{ label: '🧪 연습용 값', pts: sims, line: false, dots: 4, color: '#9e9e9e' }] : []),
             legend: true
         });
     }
@@ -338,7 +349,7 @@
         let n = 0;
         table.items.forEach(f => {
             if (f.t_wait_s === '' || f.t_wait_s == null || !isFinite(Number(f.t_wait_s))) return;
-            state.runs.push({ no: state.nextNo++, cond: M.cleanCond({ water: f.water_mL, tablet: f.tablet, temp: f.temp_C, piece: f.piece, mass: f.clay_g }), tWait: Number(f.t_wait_s), tFlight: f.t_flight_s === '' || f.t_flight_s == null ? null : Number(f.t_flight_s), how: 'csv', at: Date.now() + n });
+            state.runs.push({ no: state.nextNo++, cond: M.cleanCond({ water: f.water_mL, tablet: f.tablet, temp: f.temp_C, piece: f.piece, mass: f.clay_g }), tWait: Number(f.t_wait_s), tFlight: f.t_flight_s === '' || f.t_flight_s == null ? null : Number(f.t_flight_s), how: f.source === 'practice' ? 'sim' : 'csv', at: Date.now() + n });
             n++;
         });
         return n;
@@ -357,7 +368,7 @@
             // 차이가 오차 안이면 '예상과 달라요' 가 아니라 '아직 말할 수 없어요' (가상 수업 7조)
             const hold = v.state === 'unclear';
             return { dir: hold ? 'unknown' : M.resultDir(v), text: esc(M.verdictText(v)) + ' <b>→ ' + esc(M.VERDICT_NAMES[v.verdict]) + '</b>' +
-                (hold ? '<br>🤔 차이가 오차 안이라 예상이 맞았는지 <b>아직 말할 수 없음</b> — 반복을 늘리거나 ①·② 값 차이를 크게 해 보기.' : '') };
+                (hold ? '<br>🤔 차이가 오차 안이라 예상이 맞았는지 <b>아직 말할 수 없음</b> — 재는 방법을 점검하거나 ①·② 값 차이를 크게 해 보기.' : '') };
         }
     };
 

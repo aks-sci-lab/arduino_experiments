@@ -192,6 +192,10 @@ textarea#tr-task-own[hidden] { display: none; }
 @media (max-width: 699px) { .tr-how-wide { display: none; } .tr-how-narrow { display: revert; } }
 .tr-tray { display: flex; flex-wrap: wrap; gap: var(--sp-2); min-height: 60px; padding: var(--sp-2); border: 2px dashed var(--c-line); border-radius: 12px; background: var(--c-fill); }
 .tr-tray.ready, .tr-tray.over { border-color: var(--c-primary); }
+/* 글자 수: 다 차면 빨간 글 */
+.tr-count { display: block; margin-top: 4px; }
+.tr-count[hidden] { display: none; }
+.tr-count.full { color: var(--c-danger); font-weight: 700; }
 .tr-addrow { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
 .tr-addrow .tr-btn { flex: none; width: 56px; padding: 0; }
 .tr-chip { min-height: var(--tap); padding: 6px var(--sp-3); border: 1px solid #b0bec5; border-radius: 22px; background: var(--c-card); color: var(--c-text);

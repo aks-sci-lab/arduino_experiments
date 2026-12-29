@@ -94,6 +94,13 @@ test('AI 디펜스: 학생 한 명씩 질문 5개 → 말하기·쓰기·붙여�
         await S.click('#rai-submit'); await yes(S, /최종 제출/);
         await S.waitForFunction(() => /최종 제출함/.test(document.getElementById('rai-smsg').textContent), null, { timeout: 15000 });
         await S.waitForSelector('#rai-def [data-def="start"]', { timeout: 20000 });
+        // 선생님이 디펜스를 열지 않았으면 빈 자리 대신 한 줄 안내 (2026-12-30 연수 가상 검증)
+        const closed = await S.evaluate(() => {
+            const el = document.createElement('div'); document.body.appendChild(el);
+            const d = ReportDefense.attach({ el: el, ctx: () => ({ why: '' }), call: async () => ({ ok: true, defense: null, desk: { defense: false } }) });
+            return d.refresh().then(() => { const r = { hidden: el.hidden, t: el.textContent, btn: el.querySelectorAll('button').length }; el.remove(); return r; });
+        });
+        assert.equal(closed.hidden, false); assert.equal(closed.btn, 0); assert.match(closed.t, /지금은 열려 있지 않음/);
         assert.match(await S.textContent('#rai-def'), /한 사람씩/);
         if (shots) await S.screenshot({ path: path.join(shots, 'defense-card-phone.png') });
 

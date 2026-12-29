@@ -18,7 +18,7 @@
     // 확인 항목: 따옴표 안의 글 · 단추 이름은 실제 화면에 보이는 그대로 (로켓 · 플랑크 수업 화면의 띠 · 단추는 학생용 말투 그대로)
     var CHECKS = {
         // 1교시 로켓 실험 ① 설계 · 측정 · 가설 검증 (1 목적 ~ 6 결과)
-        rocket: ['전자칠판을 볼 차례에는 내 화면에 \'👀 앞 화면 보기\' 가 표시됨', '응답 질문이 내 화면에 열리고, 내 응답이 전자칠판의 막대에 반영됨', '변인 카드: 바꿀 것 하나를 선택하면 나머지는 🔒 통제 변인으로 잠김', '5. 데이터: \'💾 이 회차 저장\' 을 누른 회차가 같은 조의 다른 화면에도 표시됨', '발사하지 못한 조건은 \'🧪 연습용 값 만들기\' 로 채움', '6. 결과: ⚖️ 가설 판정 도우미가 우리 조 측정값으로 채워짐'],
+        rocket: ['전자칠판을 볼 차례에는 내 화면에 \'👀 앞 화면 보기\' 가 표시됨', '응답 질문이 내 화면에 열리고, 내 응답이 전자칠판의 막대에 반영됨', '변인 카드: 바꿀 것 하나를 선택하면 나머지는 🔒 통제 변인으로 잠김', '5. 데이터: \'💾 이 회차 저장\' 을 누른 회차가 같은 조의 다른 화면에도 표시됨', '발사하지 못한 조건은 \'🧪 연습용 값 만들기\' 로 채움', '6. 결과: ⚖️ 가설 판정 도우미가 우리 조 측정값으로 채워짐 (🧪 연습용 값은 따로 표시됨)'],
         // 2교시 ① 로켓 평가 (7 결론 · 보고서 AI · 교사 역할) — 2026-12-29 학생 AI 규칙: "대신 써 줘" 는 화면이 보내지 않음 · 내 생각 먼저 · 힌트만 (js/report-ai.js quickReject · GATE_RULES)
         rocketEval: ['7. 결론: \'📌 보고서 쓰기 약속\' 과 \'📋 평가 기준 · 우리 조 점검\' 을 확인함', '\'결론 및 검토\' 탭의 🤖 AI에게 묻기 "결론을 대신 써 줘": 화면이 보내지 않고 남은 질문 횟수가 그대로임', '과정을 묻는 질문: 내 생각을 먼저 쓰고 질문하면 AI 가 답 대신 힌트를 줌', '붙여넣기: 차단되고 횟수가 기록됨', '제출·인쇄 탭의 📤 최종 제출을 누름', '교사 역할: 개발자 모드의 📋 진행 상황에서 조별 단계와 챙길 조 줄을 확인함'],
         // 2교시 ② 플랑크 실험 ① 예상과 설계 (1 목적 ~ 5 데이터 첫 장) — 수업에서는 변인 카드를 고르지 않아도 다음 단계가 열리므로(js/report-ai.js classLed) '잠김'이라고 쓰지 않음
@@ -103,7 +103,7 @@
     // 활동 장(key 'tr-go-<실험>-<단계>'): 전자칠판에는 할 일이 남아 있고 이 화면(전자칠판 옆 학생 화면도)은 그 단계로 바로 열림. 다음 장으로 가면 접힘.
     // key 끝의 '-<숫자>' 는 같은 수업 · 같은 단계를 여는 또 다른 장(3교시에 플랑크 수업을 이어서 엶 · 7. 결론을 여는 두 장, 2026-12-28) — key 가 달라지므로 접혔다가 다시 열림.
     // 측정값 · 응답은 그 수업에 따로 모임. 새 탭이 아니라 화면 안 틀이라 팝업 막힘이 없고 연수 자리도 그대로.
-    var go = { visits: null, me: null, seat: '', key: '', on: '', seen: false, rev: false, timer: 0, frames: {} }, goBox = $('tr-go'), PRESENT = /[?&]present=1(?:&|$)/.test(location.search);
+    var go = { visits: null, me: null, seat: '', key: '', on: '', seen: false, rev: false, last: null, timer: 0, frames: {} }, goBox = $('tr-go'), PRESENT = /[?&]present=1(?:&|$)/.test(location.search);
     function goExp(key) { return window.ClassCloud.visitKey(key); }   // 'tr-go-<실험>[-<단계>][-<숫자>]' → { exp, step } (전자칠판과 같은 풀이, js/class-cloud.js)
     // 자리를 고르지 않았으면 저절로 열지 않음. 팀 이름으로 들어가는 수업(가족 필름통 로켓처럼 조마다 폰 한 대)은 폰에서만 저절로 — 단추로는 열 수 있음
     //  (지금 연수의 두 수업 — 고등 발포 비타민 로켓 · 플랑크 — 은 조 · 번호 수업이라 노트북 · 폰 모두 저절로 열림)
@@ -181,8 +181,15 @@
             else if (rev !== go.rev && goExp(go.key) && !goExp(go.key).step) { go.seen = false; if (rev && go.on) goClose(); }   // 강사가 교사 화면을 열거나 닫음
         }
         var g = goExp(go.key);
+        // 활동 장(그 실험의 단계를 연 장) 바로 뒤의 응답 · 교사 역할 장에서도 다시 여는 버튼을 남김: 보고서를 덜 낸 사람이 돌아갈 길이 없어 강사가 앞 장으로 되돌아가야 했음 (2026-12-30 연수 가상 검증).
+        //  다음 실험 장이 나오거나 교시가 바뀌면 사라짐. 저절로 열리지는 않음(응답 칸을 가리지 않게)
+        if (lesson && lesson.on) {
+            if (g) go.last = g.step ? { exp: g.exp, step: g.step, stage: lesson.stage } : null;
+            else if (go.last && go.last.stage !== lesson.stage) go.last = null;
+        }
+        var again = g ? ((g.step || go.rev) ? g : null) : go.last;
         // 여는 단추는 강사가 그 실험을 열어 둔 동안에만 (저절로 열리므로 참여 교사가 먼저 누를 일이 없음 — 실수로 닫았을 때 다시 여는 길. 2026-12-29 사용자 '참여교사한테 이게 필요할까')
-        document.querySelectorAll('.tr-enter').forEach(function (b) { b.hidden = !(g && g.exp === b.dataset.exp && (g.step || go.rev) && go.visits && go.visits[g.exp]); b.disabled = !go.me; });
+        document.querySelectorAll('.tr-enter').forEach(function (b) { b.hidden = !(again && again.exp === b.dataset.exp && go.visits && go.visits[again.exp]); b.disabled = !go.me; });
         if (g && (g.step || go.rev) && !go.seen && go.visits && go.visits[g.exp] && goAuto(g.exp)) { go.seen = true; goOpen(g.exp, g.step); }
     }
     document.querySelectorAll('.tr-enter').forEach(function (b) { b.addEventListener('click', function () { goOpen(b.dataset.exp); }); });
@@ -332,15 +339,22 @@
     }
     var seed = { root: seedRoot, tray: $('tr-tray'), zones: $('tr-zones'), items: seedItems(), place: st.seed.place, onChange: function () { st.seed.place = seed.place; save(); seedTips(); progress(); } };
     var seedBoard = makeBoard(seed);
+    // 글자 수: 많이 쓰면 '몇 / 최대' 를 보이고, 꽉 차면 더 들어가지 않는다고 알림 (2026-12-30 가상 검증: 60 · 120자에서 말없이 잘려 문장 뒤가 사라졌음)
+    function countLen(o) {
+        var el = $(o.id + '-n'), n = o.value.length, max = o.maxLength, full = n >= max;
+        el.hidden = o.hidden || n < max * 0.6; el.classList.toggle('full', full);
+        el.textContent = n + ' / ' + max + '자' + (full ? ' — 더 입력되지 않음. 짧게 줄이기' : '');
+    }
     var taskSel = $('tr-task');
     taskSel.selectedIndex = Math.min(st.seed.task || 0, taskSel.options.length - 1);
     $('tr-task-own').value = st.seed.own || '';
     function taskText() { return taskSel.value ? taskSel.value : $('tr-task-own').value.trim(); }
     // 직접 입력 칸: 글이 길어지면 아래로 늘어나서 쓴 문장이 모두 표시됨(한 줄일 때는 예전 높이 그대로 — 1366×768 첫 화면이 길어지지 않음)
     function growOwn() { var o = $('tr-task-own'); if (o.hidden) return; o.style.height = 'auto'; o.style.height = Math.max(o.scrollHeight + 2, 44) + 'px'; }
-    function syncTask() { $('tr-task-own').hidden = !!taskSel.value; growOwn(); }
+    function syncTask() { $('tr-task-own').hidden = !!taskSel.value; growOwn(); countLen($('tr-task-own')); }
     taskSel.addEventListener('change', function () { st.seed.task = taskSel.selectedIndex; save(); syncTask(); seedTips(); if (!taskSel.value) $('tr-task-own').focus(); });
-    $('tr-task-own').addEventListener('input', function () { st.seed.own = this.value; save(); seedTips(); growOwn(); });
+    $('tr-task-own').addEventListener('input', function () { st.seed.own = this.value; save(); seedTips(); growOwn(); countLen(this); });
+    $('tr-own-chip').addEventListener('input', function () { countLen(this); });
     // 줄을 바꾸는 글이 아니므로 Enter 는 입력을 마침(줄바꿈을 넣지 않음)
     $('tr-task-own').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.blur(); } });
     // 탭이 열리거나 화면 폭이 바뀌어 칸의 폭이 달라지면 높이를 다시 맞춤(숨은 탭 안에서는 높이를 잴 수 없음)
@@ -351,9 +365,9 @@
         var t = $('tr-own-chip').value.trim();
         if (!t) { $('tr-own-chip').focus(); return; }
         var id = 'u' + Date.now().toString(36);
-        st.seed.extra = (st.seed.extra || []).concat([{ id: id, t: t.slice(0, 60) }]);
-        seed.items[id] = { t: t.slice(0, 60), own: true };
-        $('tr-own-chip').value = ''; save(); seedBoard.draw();
+        st.seed.extra = (st.seed.extra || []).concat([{ id: id, t: t }]);
+        seed.items[id] = { t: t, own: true };
+        $('tr-own-chip').value = ''; countLen($('tr-own-chip')); save(); seedBoard.draw();
     });
     $('tr-own-chip').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('tr-add-chip').click(); } });
     function inZone(z) { return Object.keys(seed.place).filter(function (id) { return seed.place[id] === z && seed.items[id]; }).map(function (id) { return seed.items[id]; }); }

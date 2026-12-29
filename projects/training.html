@@ -258,6 +258,7 @@
                         <a class="tr-btn secondary" href="lesson-editor.html" target="_blank" rel="noopener">📖 수업 자료 편집: 설명 화면 · 응답 질문</a>
                         <a class="tr-btn secondary" href="custom-lab.html?edit=new" target="_blank" rel="noopener">➕ 내 과목 실험 새로 만들기</a>
                         <a class="tr-btn secondary" href="assess.html" target="_blank" rel="noopener">📝 평가 계획서 · 채점 기준표</a>
+                        <a class="tr-btn secondary" href="ai-notice.html" target="_blank" rel="noopener">📄 학생 AI 안내문 예시</a>
                         <a class="tr-btn secondary" href="claude-code-start.html" target="_blank" rel="noopener">🚀 Claude Code 시작 안내</a>
                     </div>
                 </div>
@@ -290,17 +291,19 @@
                                 <option>효소 반응 실험: 조별 측정값을 한 화면에 모아 비교하는 웹 페이지 만들기</option>
                             </select>
                             <!-- 2026-12-29: 한 줄 칸에서는 긴 문장의 뒤가 잘려 다시 읽기 어려웠음(가상 수업) → 글이 길어지면 아래로 늘어나는 칸(js/training.js growOwn) -->
-                            <textarea id="tr-task-own" class="tr-own" rows="1" placeholder="예: 용수철 진동 실험의 표와 그래프 만들기" hidden maxlength="120" aria-label="내 실험 수업 직접 입력"></textarea>
+                            <textarea id="tr-task-own" class="tr-own" rows="1" placeholder="예: 용수철 진동 실험의 표와 그래프 만들기" hidden maxlength="300" aria-label="내 실험 수업 직접 입력" aria-describedby="tr-task-own-n"></textarea>
                         </div>
+                        <small class="note tr-count" id="tr-task-own-n" role="status" hidden></small>
                     </div>
                     <!-- 폰(폭 700px 미만)은 조각을 누르면 칸을 선택하는 팝업이 열림(js/training.js narrow) → 안내도 그 방법으로 -->
                     <p class="note tr-how-wide">조각을 <b>끌어서</b> 🔒&nbsp;· 🎯&nbsp;· ✅ 칸에 놓기(조각을 누른 뒤 칸을 눌러도 됨).</p>
                     <p class="note tr-how-narrow">조각을 <b>누른 뒤</b> 놓을 칸(🔒&nbsp;· 🎯&nbsp;· ✅) 선택하기.</p>
                     <div class="tr-tray" id="tr-tray" aria-label="부탁 글 조각"></div>
                     <div class="tr-addrow">
-                        <input id="tr-own-chip" placeholder="조각 직접 만들기" maxlength="60" aria-label="조각 직접 만들기">
+                        <input id="tr-own-chip" placeholder="조각 직접 만들기" maxlength="150" aria-label="조각 직접 만들기" aria-describedby="tr-own-chip-n">
                         <button type="button" class="tr-btn secondary" id="tr-add-chip" aria-label="조각 추가">➕</button>
                     </div>
+                    <small class="note tr-count" id="tr-own-chip-n" role="status" hidden></small>
                 </div>
                 <div class="card">
                     <div class="tr-zones" id="tr-zones">
