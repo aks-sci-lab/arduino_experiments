@@ -63,6 +63,8 @@ details.vr-purpose > summary, .vr-timer-card details > summary { min-height: var
 .vr-v.ok { background: #e8f5e9; color: #1b5e20; }
 .vr-v.bad { background: #fdecea; color: #b71c1c; }
 .vr-v.warn { background: #fff8e1; color: #6d4c00; }
+/* 🧪 연습용 값까지 넣어 본 판정 — 진짜 판정과 헷갈리지 않게 점선 상자 */
+.vr-prac { border: 1.5px dashed var(--c-line, #bdbdbd); border-radius: var(--r-ctl); padding: 8px 12px; margin: 0 0 8px; color: #555; }
 
 /* 7. 평가 기준 */
 .vr-rubric th, .vr-rubric td { text-align: left; vertical-align: top; min-width: 9em; }

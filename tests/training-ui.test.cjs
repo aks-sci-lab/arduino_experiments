@@ -140,6 +140,7 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
     const mine = page.slice(page.indexOf('<div class="tab-panel" data-tab="mine">'), page.indexOf('<div class="tab-panel" data-tab="seed">'));
     assert.match(mine, /href="assess\.html"[^>]*>📝 평가 계획서 · 채점 기준표</);
     assert.match(mine, /href="claude-code-start\.html"[^>]*>🚀 Claude Code 시작 안내</);
+    assert.match(mine, /href="ai-notice\.html"[^>]*>📄 학생 AI 안내문 예시</);
     //  ⑤ 마지막 장: QR 이 뒷자리에서도 찍히게 카드는 셋(가져갈 자료 한 장 + QR 둘) — 주소는 tests/training-qr.test.cjs 가 읽어 봄
     assert.equal(lesson.stages.wrap.find(s => s.key === 'tr-tab-mine').flow.length, 3);
     // 한 수업을 두 교시에 걸쳐 여는 장: 단계를 한꺼번에 열면 뒤 교시 내용이 먼저 열림 — 강사 안내에 '모두 열기 는 누르지 않음', 이어 여는 장에는 '멈춘 장에서 이어서'
@@ -751,7 +752,7 @@ test('연수 폰: 접어 둔 칸을 눌러 펴기(세로 · 가로로 돌린 큰
         const short = await P.page.evaluate(() => document.documentElement.scrollHeight);
         assert.ok(short <= 664 * 1.5, '짧은 폰의 ✏️ 내 수업 탭 길이 ' + short + 'px = ' + (short / 664).toFixed(2) + '화면 (한 화면 반 = 996px 안)');
         assert.equal(m.over, 0, '가로 스크롤');
-        assert.equal(m.links.length, 6); assert.ok(Math.min(...m.links) >= 44, '단추 44px 이상: ' + m.links);
+        assert.equal(m.links.length, 7); assert.ok(Math.min(...m.links) >= 44, '단추 44px 이상: ' + m.links);
         assert.equal(m.done, true, '✅ 활동 완료 단추는 접지 않고 보임');
         if (SHOTS) await P.page.screenshot({ path: SHOTS + '/11-폰-수업중-가져갈자료.png', fullPage: true });
         //  ⑧ 폰의 🌳 규칙 카드: 카드를 누르면 칸 선택 창(칸 넷), 비교한 뒤에는 카드를 누르면 '이유' 창 하나만

@@ -84,7 +84,7 @@ test('발포 비타민 로켓 ①: 가설연역 기본 · 변인 카드 → 초�
         await pg.click('.vr-cond[data-var="temp"] [data-inc]');
         assert.equal(await pg.isVisible('#condWarn'), true);
         assert.match(await pg.textContent('#condWarn'), /물의 온도.*견주기에서 빠짐/);
-        await pg.click('.vr-sim summary'); await pg.click('#btnSim');
+        await pg.evaluate(() => window.__vrocket.addRun(12, 1.4, 'test'));   // 온도까지 바뀐 회차 하나
         await pg.click('.vr-cond[data-var="temp"] [data-dec]');
         assert.equal(await pg.isVisible('#condWarn'), false);
         // 손으로 짧게 잰 첫 회차는 회차 목록에서 지우고(카드 → 이 회차 지우기, 묻지 않고 ↶ 되돌리기 알림) 준비한 값으로
@@ -105,7 +105,7 @@ test('발포 비타민 로켓 ①: 가설연역 기본 · 변인 카드 → 초�
         const ctrl = await pg.textContent('[data-key="control"]');
         assert.match(ctrl, /바꿀 것\(조작 변인\): 물의 양/);
         assert.match(ctrl, /함께 바뀐 회차 1개 \(물의 온도\)/);
-        assert.equal(await pg.locator('[data-key="runs"] .kit-run-flag', { hasText: '함께 바뀜' }).count(), 1, '온도까지 바뀐 연습 회차 카드에 ⚠ 표시');
+        assert.equal(await pg.locator('[data-key="runs"] .kit-run-flag', { hasText: '함께 바뀜' }).count(), 1, '온도까지 바뀐 회차 카드에 ⚠ 표시');
         assert.equal(await pg.locator('[data-key="means"] tbody tr[data-state="bad"]').count(), 1, '조건별 평균 표에서도 그 줄을 짚음');
         // 그래프는 공통 그래프로 (Chart.js 를 불러오지 않음)
         assert.equal(await pg.evaluate(() => typeof window.Chart), 'undefined');
@@ -125,6 +125,17 @@ test('발포 비타민 로켓 ①: 가설연역 기본 · 변인 카드 → 초�
         assert.match(await pg.textContent('#verdictBox'), /① 5 mL .* → ② 15 mL/);
         // 예상 ↔ 결과 칸은 페이지가 계산한 결과로
         assert.match(await pg.textContent('[data-step="result"] .rai-cmp'), /예상과 같은 방향/);
+        // 🧪 연습용 값: 측정값과 섞이지 않음 — 표시가 붙고, 점검 · 판정 숫자는 그대로 (2026-12-30 연수 가상 검증)
+        const before = await pg.evaluate(() => ({ v: document.querySelector('#verdictBox [data-verdict]').outerHTML, a: JSON.stringify(VRocketMath.autoCheck(window.__vrocket.state.runs, { change: 'water', val1: '5 mL', val2: '15 mL', predict: 'faster' }, {})) }));
+        await go(pg, 'data');
+        await pg.click('.vr-sim summary'); await pg.click('#btnSim'); await pg.click('#btnSim');
+        assert.equal(await pg.locator('[data-key="runs"] .kit-run-flag', { hasText: '🧪 연습용 값' }).count(), 2, '연습용 회차 카드에 표시');
+        await go(pg, 'result');
+        const after = await pg.evaluate(() => ({ v: document.querySelector('#verdictBox [data-verdict]').outerHTML, a: JSON.stringify(VRocketMath.autoCheck(window.__vrocket.state.runs, { change: 'water', val1: '5 mL', val2: '15 mL', predict: 'faster' }, {})) }));
+        assert.deepEqual(after, before, '연습용 값을 더해도 판정 · 자동 점검이 그대로');
+        assert.match(await pg.textContent('[data-key="control"]'), /연습용 값 2개는 점검 · 판정에서 뺌/);
+        assert.match(await pg.textContent('.vr-prac'), /연습용 값까지 넣어 보면/);
+        assert.match(await pg.textContent('[data-key="means"]'), /🧪 연습용/);
         // 7 평가 기준: 자료로 변인 통제 '중'(⚠ 1회), 반복 '상', 판정 '하'(아직 안 씀) → 판정 쓰면 '상'
         await go(pg, 'conclusion');
         const lv = k => pg.textContent('#rubricBody tr[data-crit="' + k + '"] .vr-lv');

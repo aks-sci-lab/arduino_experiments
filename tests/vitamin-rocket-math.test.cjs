@@ -96,6 +96,21 @@ test('조 공유: 요약에 조 점검 먼저, NaN 없음, 받은 회차 합치�
     assert.equal(who({}), '조원');
 });
 
+test('연습용 값은 측정값과 섞이지 않음: 따로 묶고, 판정 · 자동 점검 · 요약에서 뺌', () => {
+    const real = mk([[{ water: 5 }, 16.8, 1.4], [{ water: 5 }, 17.2, 1.4], [{ water: 15 }, 12.1, 1.5], [{ water: 15 }, 12.5, 1.5]]);
+    const sim = mk([[{ water: 5 }, 3, 1.4], [{ water: 15 }, 30, 1.5], [{ water: 15, temp: 40 }, 6, 1.4]]).map((r, i) => Object.assign(r, { no: 10 + i, how: 'sim' }));
+    const all = real.concat(sim);
+    assert.deepEqual(M.verdict(all, PLAN), M.verdict(real, PLAN));
+    assert.deepEqual(M.autoCheck(all, PLAN, {}), M.autoCheck(real, PLAN, {}));
+    assert.equal(M.verdict(sim, PLAN).state, 'none', '연습용 값만으로는 판정하지 않음');
+    assert.equal(M.verdict(sim, PLAN, null, true).state === 'none', false, '연습이라고 밝힌 줄에서만 넣어 봄');
+    assert.equal(M.groups(all).length, 5); assert.equal(M.groups(all).filter(g => g.sim).length, 3);
+    const s = M.summaryOf(all, PLAN);
+    assert.equal(s['최소 반복'], 2); assert.equal(s['함께 바뀜'], 0); assert.match(s['🧪 연습용 값'], /3개/);
+    assert.equal('🧪 연습용 값' in M.summaryOf(real, PLAN), false);
+    assert.match(M.buildItems(all, PLAN)[4].title, /^🧪 연습용/);
+});
+
 test('연습용 값: 물이 많으면·따뜻하면·잘게 나누면 빨리, 점토를 붙이면 덜 높이', () => {
     let k = 0; const rnd = () => ((k = (k * 9301 + 49297) % 233280) / 233280);
     const avg = c => { let s = 0, h = 0; for (let i = 0; i < 20; i++) { const x = M.simulate(c, rnd); s += x.tWait; h += M.height(x.tFlight); } return [s / 20, h / 20]; };

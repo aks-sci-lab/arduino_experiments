@@ -22,7 +22,8 @@
         function cardHtml() {
             var d = run.d;
             if (!d) {
-                if (!deskOn()) return '';
+                // 닫혀 있을 때도 한 줄로 알림: 아무 표시가 없으면 고장인지 아직 안 연 것인지 알 수 없었음 (2026-12-30 연수 가상 검증)
+                if (!deskOn()) return run.checked ? '<h3>🎓 AI 디펜스</h3><p class="rai-note" data-def-closed>🔒 지금은 열려 있지 않음. 선생님이 열면 이 자리에 시작 버튼이 생김.</p>' : '';
                 return '<h3>🎓 AI 디펜스</h3><p class="rai-note">AI 가 <b>내 보고서</b>를 읽고 질문 ' + QN + '개를 하기(앞 답을 듣고 더 묻기도 함). <b>한 사람씩</b> 내 말로 답하기 — 말하거나 써서. ' +
                     '정답·힌트는 주지 않음. 붙여넣기는 막혀 있고 기록됨.</p><div class="rai-row"><button type="button" class="rai-btn good" data-def="start">🎓 디펜스 시작</button></div>';
             }
