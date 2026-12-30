@@ -125,3 +125,15 @@ html.cs-solo .rai .rai-class-only { display: none; }
 .rai .rai-crit > summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font-weight: 700; }
 .rai .rai-crit p { margin: var(--sp-1) 0 0; }
 .rai .rai-crit ul { margin: 0 0 var(--sp-1); padding-left: 20px; line-height: 1.6; }
+/* 폰 (2026-12-29): 묻는 칸은 팝업 · 결론 단계는 '보고서 쓰기 | 결과 · 점검' 하나씩 · 탭은 두 줄 */
+.rai .rai-open { display: none; width: 100%; }
+html.device-phone .rai .rai-open { display: block; }
+html.device-phone .rai .rai-ask > .rai-form:not(.rai-form-on) { display: none; }
+html.device-phone .rai .rai-ask { margin-top: var(--sp-2); padding: 0; background: none; }
+html.device-phone .rai .rai-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html.device-phone .rai .rai-tabs button { padding: 0 2px; font-size: .85rem; line-height: 1.2; }
+html.device-phone .rai .rai-text { height: 128px; }
+.rai.rai-pop { margin: 0; }
+.rai.rai-pop .rai-form > .rai-label:first-child { display: none; }   /* 팝업 제목과 같은 말 */
+.step-panel[data-rai-view="report"] .rai-away, .step-panel[data-rai-view="rest"] .rai { display: none !important; }
+.subtabs.rai-view { margin: 0 0 var(--sp-2); }

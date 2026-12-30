@@ -81,10 +81,12 @@ function fakeCams(bpm, rear) {
     })();`;
 }
 
-test('얼굴 심박 개발 페이지: 동시 카메라 → 측정·비교, 실패 → 두 번째 폰, 375px', { skip: !chromium && 'playwright 없음', timeout: 300000 }, async () => {
+test('얼굴 심박 개발 페이지: 동시 카메라 → 측정·비교, 실패 → 두 번째 폰, 375px', { skip: !chromium && 'playwright 없음', timeout: 300000 }, async t => {
     await new Promise(r => api.listen(0, r)); await new Promise(r => stat.listen(0, r));
     const API = 'http://127.0.0.1:' + api.address().port + '/exec', ROOT = 'http://127.0.0.1:' + stat.address().port + '/';
     const browser = await chromium.launch(), errors = [];
+    // 중간에 실패해도 닫음 (안 닫으면 이 파일이 10분 시간 초과까지 멈추고, 다음 시험은 서버를 다시 열지 못했음, 2026-12-29)
+    t.after(async () => { await browser.close(); for (const s of [api, stat]) { s.closeAllConnections(); await new Promise(r => s.close(r)); } });
     async function ctx(opt, name, cam) {
         const c = await browser.newContext(opt);
         await c.route('**/js/pendulum-config.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.LAB_STORE_FAKE_URL=${JSON.stringify(API)};window.PENDULUM_CONFIG={pollSeconds:3};` }));
@@ -223,7 +225,6 @@ test('얼굴 심박 개발 페이지: 동시 카메라 → 측정·비교, 실�
     await shot(B, 'face-412-phone2-analysis');
 
     assert.deepEqual(errors, []);
-    await browser.close(); api.close(); stat.close();
 });
 
 // 개발 데이터 자동 수집 (docs/dev-data.md): 선생님 기기(사이트 관리 교사 구글 로그인)에서 카메라로 잰 측정만 'facehr' 로, 손목 수를 고치면 같은 id 로 고쳐 씀

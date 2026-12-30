@@ -135,7 +135,7 @@
         } else {
             var stale = st.resp ? [] : S.filter(function (x) { return x.ready && cardOn(x); });
             out.push(stale.length ? { id: 'resp', name: '응답 칸', ok: false, text: '응답 장이 아닌데 ' + devs(stale) + ' 화면에 앞 물음의 답 칸이 남아 있음.', fix: SITE_FIX }
-                : { id: 'resp', name: '응답 칸', ok: true, text: st.resp ? '풀이를 연 뒤 — 전자칠판 보기' : '응답 장 아님' });
+                : { id: 'resp', name: '응답 칸', ok: true, text: st.resp ? '풀이를 연 뒤 — 앞 화면 보기' : '응답 장 아님' });
         }
         // ④ 글 넘침: 전자칠판 글자를 많이 줄여야 들어감 · 프로젝터 글 80자 넘음 · 학생 화면 가로 스크롤
         var n = textLen(s), sc = st.board && st.board.scale, wide = S.filter(function (x) { return x.ready && x.hscroll > 1; }), why = [];
