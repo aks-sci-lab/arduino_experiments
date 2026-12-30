@@ -114,7 +114,7 @@ const TXT = { 'my-vr-keep': ['비타민 양, 조각, 물 온도', '물 양, 조�
         // ── 보고서 AI: 질문·한도·붙여넣기 (결론 도출 단계에서) ──
         async function raiPart() {
             const o = {};
-            const ask = async (pg, key, q) => { await pg.click('.rai-tabs button[data-tab="' + key + '"]').catch(() => {}); await pg.waitForTimeout(300); if (await pg.locator('#rai-h-' + key).isVisible().catch(() => false)) await pg.fill('#rai-h-' + key, '표의 값으로 보면 그런 듯함');
+            const ask = async (pg, key, q) => { await pg.click('.rai-tabs button[data-tab="' + key + '"]').catch(() => {}); await pg.waitForTimeout(300); { const o = pg.locator('[data-askopen="' + key + '"]'); if (await o.isVisible().catch(() => false)) { await o.click(); await pg.waitForTimeout(400); } } if (await pg.locator('#rai-h-' + key).isVisible().catch(() => false)) await pg.fill('#rai-h-' + key, '표의 값으로 보면 그런 듯함');
                 await pg.fill('#rai-p-' + key, q); await pg.waitForTimeout(200);
                 // 한도를 다 쓰면 단추가 꺼지고 '🚫 AI 질문 다 씀' 으로 바뀜(PR #261) → 누르지 않고 그 글을 돌려줌
                 const b = pg.locator('[data-askbtn="' + key + '"]'), txt = (await b.textContent()).trim();
