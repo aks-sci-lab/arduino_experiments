@@ -274,6 +274,8 @@ html.lab-present .tr-split > .card { margin-bottom: var(--sp-3); }
 .tr-score { margin: var(--sp-2) 0 0; color: var(--c-text); }
 .tr-links { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
 .tr-links .tr-btn { justify-content: flex-start; }
+/* 폰: 바로 위 탭 이름과 같은 제목은 뺌 — 짧은 폰(390×664)에서도 수업 중 한 화면 반 안 (docs/ui-rules.md) */
+html.device-phone .tr-tabname { display: none; }
 textarea.tr-own { min-height: 0; padding: 6px var(--sp-2); font-family: var(--font); resize: vertical; line-height: 1.4; }
 .tr-sheet { margin-top: 2px; }
 .tab-panel[data-tab="sheet"] .tr-task { margin-bottom: var(--sp-2); }

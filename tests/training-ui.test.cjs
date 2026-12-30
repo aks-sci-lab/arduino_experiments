@@ -331,7 +331,7 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
         await T.page.keyboard.press('ArrowRight');   // Claude 는 어떻게 도울까?
         await T.page.waitForFunction(() => /Claude 는 어떻게 도울까/.test(document.querySelector('#pSlides .ls-title').textContent));
         // 참여자는 교사 → 안내 띠가 연수 말투('앞 화면' 대신 전자칠판, '선생님' 대신 강사)
-        await L.page.waitForFunction(() => document.documentElement.classList.contains('cs-blank') && /전자칠판 보기/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
+        await L.page.waitForFunction(() => document.documentElement.classList.contains('cs-blank') && /앞 화면 보기/.test((document.querySelector('.cs-look-band') || {}).textContent || ''), null, { timeout: 15000 });
         // 세 원칙 물음(4교시 돌아보기의 둘째 장): 풀이 전에는 노트북에서도 가림 → 풀이를 열면 열림
         //  그 앞의 실험 장들(전자칠판 안에 로켓 · 플랑크 수업이 열림)은 tests/training-board-visit-ui · training-one-code-ui 가 봄 → 여기서는 그 장으로 바로 감(새로 고친 전자칠판은 수업 문서의 장에서 이어 보임)
         await app.post({ action: 'classStage', space: cls.space, stage: 5 });
@@ -344,11 +344,11 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
         assert.deepEqual(await L.page.evaluate(() => { const el = document.querySelector('[data-lesson-answer="tr-three"]'); return [el.getAttribute('aria-label'), getComputedStyle(el, '::after').content.replace(/"/g, '')]; }),
             ['🔒 강사의 설명 뒤에 열림', '🔒 강사의 설명 뒤에 열림'], '가린 칸 글');
         // 앞을 보는 장 → 참여 화면은 비움 (2026-12-23). 말투는 비우기를 잠깐 풀고 화면 전체에서 확인
-        assert.equal((await L.page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim(), '👀 전자칠판 보기');
-        //  (확인할 것 목록이 작은따옴표로 옮긴 실험 화면의 띠 이름 '👀 앞 화면 보기' 는 뺌 — 로켓 · 플랑크 수업 화면은 학생용 말투 그대로라서)
+        assert.equal((await L.page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim(), '👀 앞 화면 보기');
+        //  (확인할 것 목록이 작은따옴표로 옮긴 실험 화면의 띠 이름 '👀 앞 화면 보기' 는 뺌. 수업 띠 이름 '앞 화면 보기' 자체는 2026-12-29 부터 연수 화면도 실험 화면과 같음 — 용어 사전)
         const body = await L.page.evaluate(() => { const h = document.documentElement; h.classList.remove('cs-blank'); const t = document.body.innerText; h.classList.add('cs-blank'); return t; });
         assert.match(body, /① AI 에게 일을 맡기려면\?[\s\S]*② 학생의 AI 사용[\s\S]*④ 모호한 표현을 숫자로[\s\S]*③ 확인은 반드시/, '참여 화면은 강사가 연 4교시 단계 — 돌아보기 칸 넷이 한 화면에');
-        assert.doesNotMatch(body.replace(/'[^'\n]*'/g, ' '), /선생님|앞 화면|해요|봐요/, '참여 화면에 학생용 말투 없음');
+        assert.doesNotMatch(body.replace(/'[^'\n]*'|앞 화면 보기/g, ' '), /선생님|앞 화면|해요|봐요/, '참여 화면에 학생용 말투 없음');
         // 측정값이 없는 수업 → 전자칠판 아래 띠에 빈 화면만 나오던 🧩 모아 보기 단추를 보이지 않음
         assert.equal(await T.page.evaluate(() => document.getElementById('btnPGather').hidden), true, '연수 수업엔 🧩 모아 보기 없음');
         if (SHOTS) await L.page.screenshot({ path: SHOTS + '/4-노트북-풀이전-가림-1366.png' });
@@ -746,6 +746,10 @@ test('연수 폰: 접어 둔 칸을 눌러 펴기(세로 · 가로로 돌린 큰
             links: [...document.querySelectorAll('.tab-panel[data-tab="mine"] a.tr-btn')].map(a => Math.round(a.getBoundingClientRect().height)),
             done: !!document.querySelector('.tab-panel[data-tab="mine"] .tr-done').offsetParent }));
         assert.ok(m.h <= 844 * 1.5, '수업 중 폰의 ✏️ 내 수업 탭 길이 ' + m.h + 'px = ' + (m.h / 844).toFixed(2) + '화면 (한 화면 반 = 1266px 안)');
+        // 짧은 폰(아이폰 SE · 주소 줄이 큰 브라우저, 390×664)에서도 (2026-12-28 연수 가상 수업: 1.63화면이었음)
+        await resize(P.page, 390, 664);
+        const short = await P.page.evaluate(() => document.documentElement.scrollHeight);
+        assert.ok(short <= 664 * 1.5, '짧은 폰의 ✏️ 내 수업 탭 길이 ' + short + 'px = ' + (short / 664).toFixed(2) + '화면 (한 화면 반 = 996px 안)');
         assert.equal(m.over, 0, '가로 스크롤');
         assert.equal(m.links.length, 6); assert.ok(Math.min(...m.links) >= 44, '단추 44px 이상: ' + m.links);
         assert.equal(m.done, true, '✅ 활동 완료 단추는 접지 않고 보임');
