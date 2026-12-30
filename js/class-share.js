@@ -546,6 +546,7 @@
         }
         function chipOpen() {
             if (chip.pop) return;
+            if (gateSt.toast) gateSt.toast.hidden = true;   // '참여함' 알림은 팝업에 같은 내용이 있으니 바로 내림 (폰에서 팝업 글 · 단추를 가리지 않게)
             chip.home = document.createComment('cs-bar'); bar.parentNode.insertBefore(chip.home, bar);
             var box = document.createElement('div'); box.className = 'cs-bar-pop'; box.appendChild(bar);
             chip.pop = window.LabKit.popup({ title: '🏫 수업 참여', body: box, actions: [{ label: '닫기', value: null }] });
