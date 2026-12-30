@@ -76,8 +76,9 @@ test('선생님이 만든 실험 보고서 AI: 가설연역 수업 글·질문·
         assert.equal(await S.page.isVisible('#rai-tabs button[data-tab="theory"]'), false);
         await S.page.click('#rai-tabs button[data-tab="hypothesis"]');
         assert.equal(await S.page.inputValue('#rai-t-hypothesis'), '전압을 두 배로 하면 전류도 두 배가 될 것이다.');
+        await S.page.click('[data-askopen="hypothesis"]');   // 폰: 묻는 칸은 팝업
         await S.page.fill('#rai-p-hypothesis', '내 가설이 실험으로 확인할 수 있는 모양인지 봐 줘.');
-        await S.page.check('#report-ai input[data-sec="hypothesis"][data-att="calc"]');
+        await S.page.check('.rai-pop input[data-sec="hypothesis"][data-att="calc"]');
         await S.page.click('[data-askbtn="hypothesis"]');
         const ask = await until(() => [...app.db.docs.entries()].find(([k]) => k.startsWith('labClasses/' + cls.space + '/aiAsk/')));
         assert.ok(ask, 'AI 질문이 저장됨');
