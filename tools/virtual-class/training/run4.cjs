@@ -60,7 +60,7 @@ function curve(lambda, seed, n) {   // tools/virtual-class/planck/run.cjs 와 �
     }
     return pts;
 }
-const PKG = { 1: { red: 8 }, 2: { green: 5 }, 3: { blue: 8 }, 4: {}, 5: { red: 8, blue: 8 }, 6: { red: 3 } };   // 조마다 실제로 잰 LED 와 점 수
+const PKG = { 1: { red: 8 }, 2: { blue: 8 }, 3: { green: 8 }, 4: {}, 5: { yellow: 8 }, 6: { red: 3 } };   // 2027-01-02 조마다 한 색(4조는 키트 없음, 6조는 점이 모자람) — 나머지는 🏫 반 전체 값으로
 const pkData = jo => Object.fromEntries(Object.keys(PKG[jo]).map((k, i) => { let pts = curve(LAM[k], jo * 100 + i + 7, PKG[jo][k]); if (jo === 3) pts = pts.map(p => ({ v: p.v, vr: +(p.vr / 1000).toFixed(4) })); return [k, pts]; }));   // 3조: V 값을 mV 칸에
 const ANS = { 'my-tr-hard': [0, 1, 0, 2, 0, 3, 4, 5], 'my-tr-ai': [1, 1, 1, 1, 1, 2, 1, 1], 'my-tr-eased': [0, 1, 0, 5, 1, 3, 0, 2],   // 어려운 이유 · 줄어든 어려움은 선택지 여섯(2026-12-29)
     'my-vr-up': [1, 1, 0, 1, 1, 2, 1, 0], 'my-vr-hyp': [1, 1, 2, 1, 1, 0, 1, 1], 'my-vr-rep': [2, 2, 0, 2, 2, 1, 2, 1], 'my-vr-react': [1, 1, 2, 1, 1, 0, 1, 1],
@@ -398,8 +398,8 @@ function activity(label, kind, plan, ps) {
                     await f.locator('#btn-add-iv').waitFor({ state: 'visible', timeout: 15000 });
                     for (const led of Object.keys(p.pk)) { await pkPoints(p, f, led, p.pk[led], p.pkDone[led] || 0, p.pk[led].length); p.pkDone[led] = p.pk[led].length; }
                     const G = rep.c.planck[p.jo]; G.before = await pkRows(f);
-                    await f.locator('#pk-more > summary').click(); cost(p, 'tap', 1); cost(p, 'read', 200);
-                    await f.locator('#btn-sim').click(); cost(p, 'tap', 1); await sleep(1200);
+                    if (!Object.keys(p.pk).length) { await f.locator('#pk-more > summary').click(); cost(p, 'tap', 1); cost(p, 'read', 200);   // 키트가 없는 조만 🧪
+                        await f.locator('#btn-sim').click(); cost(p, 'tap', 1); await sleep(1200); }
                     G.after = await pkRows(f); G.simMsg = one(await f.locator('#pk-more').innerText().catch(() => '')).slice(0, 200);
                 });
                 // 재고 나면 3초 뒤 저절로 선생님께 감(📤 를 누르지 않음): 값을 넣은 기기의 '✅ 보냄' 줄 → 같은 조의 다른 기기에 값이 오나
@@ -433,6 +433,14 @@ function activity(label, kind, plan, ps) {
                 await shot(BY['나'].pg, '플랑크-모으기', 2500); await shot(BY['라'].pg, '플랑크-모으기');
             },
             'my-pk-graph': async sl => {
+                // 2027-01-02: 6 결과 표 1 위 '🏫 반 전체 값 모으기' (모두 자기 화면에서)
+                await actAll('플랑크 반 전체 값 모으기', 2, async p => {
+                    const f = fr(p, 'planck'), b = f.locator('#btn-class'), R = (rep.c.classVals = rep.c.classVals || {})[p.id] = {};
+                    R.before = (await pkRows(f)).sum.length; await b.waitFor({ state: 'visible', timeout: 12000 }); await b.click(); cost(p, 'tap', 1);
+                    await f.waitForFunction(() => !document.getElementById('btn-class').disabled, null, { timeout: 30000 }); await sleep(600);
+                    R.msg = one(await f.locator('#class-msg').innerText()); R.sum = (await pkRows(f)).sum; cost(p, 'read', 150);
+                });
+                for (const id of ['가', '나', '바', '아']) await shot(BY[id].pg, '플랑크-반전체', 300);
                 await respSlide('my-pk-graph', () => visitFrame(bd), 'planck', sl.min);
                 for (const p of here()) { const f = fr(p, 'planck'); await f.locator('input[data-obs][value="up"]').check({ timeout: 2500 }).catch(() => {}); }
             },
@@ -505,7 +513,7 @@ function activity(label, kind, plan, ps) {
             return one(await f.locator('#rai-smsg').innerText());
         }
 
-        // ════ 바깥 33장 ════
+        // ════ 바깥 모든 장 ════
         rep.c.rocket = {}; rep.c.planck = {}; for (let j = 1; j <= 6; j++) { rep.c.rocket[j] = { plan: {}, runs: {}, savedAt: {} }; rep.c.planck[j] = {}; }
         const openCheck = async (n, label, exp, step) => { const s = await allUntil(label, st => st.go && st.exp === exp && st.step === step, 20000); rep.b1.push({ slide: n, label, exp, step, ok: s.ok, n: s.n, in5: Object.values(s.ms).filter(v => v >= 0 && v <= 5000).length, ms: s.ms, bad: s.bad }); };
         const backCheck = async label => { const s = await allUntil(label, st => !st.go, 12000); rep.b2.push({ label, ok: s.ok, n: s.n, max: s.max, bad: s.bad }); };
@@ -548,6 +556,18 @@ function activity(label, kind, plan, ps) {
                     R.hs = await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
                 });
                 await shot(BY['가'].pg, '마무리-부탁-글', 600); await shot(BY['나'].pg, '마무리-부탁-글'); await shot(BY['라'].pg, '마무리-부탁-글'); await hscroll('마무리 부탁 글');
+            },
+            // 부탁 글을 Claude 에 보내고 한 번 고치기(14분): 대본은 팝업을 열고 고치는 문장을 복사하는 데까지만(진짜 Claude 는 부르지 않음)
+            'tr-tab-seed-2': async o => {
+                await sleep(2500); rep.c.fix = {};
+                await actAll('Claude 에 보내고 한 번 고치기', o.min, async p => {
+                    const R = rep.c.fix[p.id] = {}; await p.pg.click('#tr-fix'); cost(p, 'tap', 1);
+                    await p.pg.waitForSelector('.tr-fixline', { timeout: 8000 }); cost(p, 'read', 300);
+                    R.links = await p.pg.$$eval('#tr-pop a', l => l.map(a => a.getAttribute('href'))); await p.pg.locator('.tr-fixline').first().click(); cost(p, 'tap', 1); await sleep(400);
+                    R.msg = one(await p.pg.locator('#tr-fix-msg').innerText()); R.hs = await p.pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+                    if (p.id === '가' || p.id === '나') await shot(p.pg, '마무리-보내고-고치기');
+                    cost(p, 'ai', 240); cost(p, 'sent', 2); cost(p, 'think', 4); await p.pg.keyboard.press('Escape');   // Claude 가 만드는 시간(가정 2분씩 두 번)
+                });
             },
             'tr-go-vrocket': async o => {
                 await press(bd); await openCheck(o.n, '5 로켓 열기', 'vrocket', 'purpose'); await talk(10);
@@ -822,7 +842,7 @@ function activity(label, kind, plan, ps) {
         const T = n => (OUT[n - 1] || {}).t1, T0 = n => (OUT[n - 1] || {}).t0, span = (a, b) => T(b) != null && T0(a) != null ? +((T(b) - T0(a)) / 60).toFixed(1) : null, nOf = k => (OUT.find(o => o.key === k) || {}).n;   // 묶음은 장 번호가 아니라 열쇠로(장이 더해져도 어긋나지 않게)
         const stN = (st, last) => { const l = OUT.filter(o => o.stage === st); return l.length ? l[last ? l.length - 1 : 0].n : null; };
         rep.d = { periods: { 1: span(stN('intro'), stN('rocket', true)), 2: span(stN('p1'), stN('p1', true)), 3: span(stN('p2'), stN('p2', true)), 4: span(stN('p3'), stN('wrap', true)) },
-            bundles: { '로켓 ① (44)': span(nOf('tr-go-vrocket'), nOf('tr-go-vrocket')), '로켓 평가 (23)': span(nOf('tr-go-vrocket-conclusion'), nOf('tr-desk-grade')), '플랑크 ① (27)': span(nOf('tr-go-planck'), nOf('tr-go-planck')), '플랑크 ② (26)': span(nOf('tr-go-planck-2'), nOf('tr-go-planck-2')), 'AI 테스트 (9)': span(nOf('tr-go-planck-conclusion'), nOf('tr-go-planck-conclusion')), '디펜스 (7)': span(nOf('tr-go-planck-conclusion-2'), nOf('tr-go-planck-conclusion-2')) },
+            bundles: { '로켓 ① (39)': span(nOf('tr-go-vrocket'), nOf('tr-go-vrocket')), '로켓 평가 (23)': span(nOf('tr-go-vrocket-conclusion'), nOf('tr-desk-grade')), '플랑크 ① (27)': span(nOf('tr-go-planck'), nOf('tr-go-planck')), '플랑크 ② (15)': span(nOf('tr-go-planck-2'), nOf('tr-go-planck-2')), 'AI 테스트 (9)': span(nOf('tr-go-planck-conclusion'), nOf('tr-go-planck-conclusion')), '디펜스 (7)': span(nOf('tr-go-planck-conclusion-2'), nOf('tr-go-planck-conclusion-2')) },
             total: +(CLK.T / 60).toFixed(1), exp: span(nOf('tr-go-vrocket'), nOf('tr-desk-defense')), share: span(nOf('tr-go-vrocket'), nOf('tr-desk-defense')) != null && CLK.T ? +(span(nOf('tr-go-vrocket'), nOf('tr-desk-defense')) * 60 / CLK.T * 100).toFixed(1) : null,
             people: PEOPLE.map(p => ({ id: p.id, lv: p.lv ? '중급' : '초보', spills: p.spills.length, spillMax: Math.max(0, ...p.spills.map(x => x.s)), spillOver3: p.spills.filter(x => x.s > 180).map(x => x.label + ' ' + x.s + 's'), waitSum: +(p.waits.reduce((a, x) => a + x.s, 0) / 60).toFixed(1), waitMax: Math.max(0, ...p.waits.map(x => x.s)), waitOver4: p.waits.filter(x => x.s > 240).map(x => x.label + ' ' + x.s + 's') })) };
         save();

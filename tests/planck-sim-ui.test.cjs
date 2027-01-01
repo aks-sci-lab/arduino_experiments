@@ -249,6 +249,15 @@ test('🏫 반 전체 값 모으기: 우리 조가 먼저 재야 함 · 연습�
         await p.waitForFunction(() => !document.getElementById('btn-class').disabled);
         assert.equal(await p.locator('#sum-body tr').count(), 5);
         assert.match(await p.textContent('#results'), /3개/, '세 색으로 계산');
+        // 먼저 연습용 값을 넣어 둔 조(4조 + 실제 한 색): 다른 조가 잰 색에서는 연습용 값이 빠지고 나머지만 🧪
+        const q = D.page;
+        await q.click('nav.steps button[data-step="data"]');
+        await q.selectOption('#sel-led', await q.locator('#sel-led option', { hasText: '노랑' }).first().getAttribute('value'));
+        await q.fill('#in-v', '2.00'); await q.fill('#in-vr', '0.30'); await q.click('#btn-add-iv');
+        await q.click('nav.steps button[data-step="result"]'); await q.click('#btn-class');
+        await q.waitForFunction(() => /그 색의 연습용 값은 뺌/.test(document.getElementById('class-msg').textContent), null, { timeout: 20000 });
+        const mix = await q.evaluate(() => [...document.querySelectorAll('#sum-body tr td:first-child')].map(td => td.innerText.replace(/\s+/g, ' ').trim()));
+        assert.deepEqual(mix.filter(x => /초록|파랑/.test(x)), ['초록 🏫 2조', '파랑 🏫 3조']); assert.ok(mix.some(x => /주황 🧪/.test(x)));
         await p.click('#btn-send2');
         await p.waitForFunction(() => /보냄/.test(document.getElementById('send2-status').textContent), null, { timeout: 20000 });
         const mine = (await app.get({ action: 'list', exp: 'planck', group: await p.evaluate(() => JSON.parse(localStorage.getItem('planck-led-v1')).share.group) })).items;

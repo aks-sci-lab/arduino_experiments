@@ -534,9 +534,12 @@
             const entries = rs.flatMap(x => PCL.entriesFromServer(x.r.items, state.share.device).map(e => Object.assign(e, { src: 'c:' + x.jo + ':' + e.src.slice(2), label: x.jo + '조', iv: e.iv.filter(p => p.src !== 'sim') }))).filter(e => e.iv.length + e.glow.length);
             state.leds.forEach(l => { l.ext = noClass(l).ext; });   // 다시 누르면 지금 값으로 바꿈
             PCL.applyEntries(state.leds, entries, newLedId);
+            // 다른 조가 실제로 잰 색에 남아 있던 연습용 값(🧪)은 뺌 — 섞이면 V₀ 가 실제 값이 아니게 됨
+            let cut = 0; const real = a => (a || []).filter(p => p.src !== 'sim' || !++cut);
+            state.leds.filter(l => classFrom(l)).forEach(l => { l.iv = real(l.iv); Object.keys(l.ext).forEach(k => { l.ext[k].iv = real(l.ext[k].iv); if (!l.ext[k].iv.length && !(l.ext[k].glow || []).length) delete l.ext[k]; }); });
             save(); renderAll();
             const jo = [...new Set(entries.map(e => e.label))], led = new Set(entries.map(e => e.lambda));
-            msg.textContent = entries.length ? '✅ ' + jo.join(' · ') + '의 LED ' + led.size + '색을 모음. 다시 누르면 새 값으로 바뀜.' : '아직 다른 조가 보낸 측정값이 없음. 조금 뒤 다시 누르기.';
+            msg.textContent = entries.length ? '✅ ' + jo.join(' · ') + '의 LED ' + led.size + '색을 모음. ' + (cut ? '그 색의 연습용 값은 뺌. ' : '') + '다시 누르면 새 값으로 바뀜.' : '아직 다른 조가 보낸 측정값이 없음. 조금 뒤 다시 누르기.';
         } catch (e) { msg.textContent = '모으지 못함. 인터넷 연결을 확인하고 다시 누르기.'; }
         finally { btn.disabled = false; }
     }
