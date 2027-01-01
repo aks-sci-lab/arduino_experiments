@@ -50,6 +50,12 @@ details.vr-purpose > summary, .vr-timer-card details > summary { min-height: var
 .vr-sim { margin-top: var(--sp-2); padding: var(--sp-2); border: 1px dashed #7e57c2; border-radius: var(--r-ctl); background: #f5f0ff; }
 
 /* 표 (7. 평가 기준) · 보냄 표시 */
+/* 폰: 조건 글이 한두 글자씩 세로로 접히지 않게 첫 칸 폭을 지킴. 칸 이름은 두 줄로 접어 숫자 칸이 첫 화면에 들어오게 */
+@media (max-width: 600px) {
+    [data-key="means"] .kit-table tbody th { min-width: 7.5rem; word-break: keep-all; }
+    [data-key="means"] .kit-table thead th { white-space: normal; word-break: keep-all; vertical-align: bottom; }
+    [data-key="means"] .kit-table th, [data-key="means"] .kit-table td { padding-left: 6px; padding-right: 6px; }
+}
 .vr-tbl { overflow-x: auto; max-width: 100%; margin: var(--sp-2) 0; }
 .vr-tbl table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .vr-tbl th, .vr-tbl td { border: 1px solid var(--c-line); padding: 6px 8px; text-align: center; }

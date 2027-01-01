@@ -61,36 +61,40 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
     //  실험 장 = 로켓 · 플랑크 수업을 여는 장(key tr-go-…) · 그 실험의 응답 물음(my-tr-ai) · 교사 자리 장(key tr-desk-…). 전체의 68~72 % = 로켓 70분 + 플랑크 70분
     const lab = s => /^tr-(go|desk)-/.test(s.key || '') || s.key === 'my-tr-ai';
     const labMin = sum(all.filter(lab));
-    assert.ok(labMin / min >= 0.68 && labMin / min <= 0.72, '실험 ' + labMin + ' / ' + min + '분 = ' + Math.round(labMin / min * 100) + ' %');
+    //  2027-01-02 사용자 카드 '1교시 미리 보기 + 보내 보기'(실험 약 62 %): 로켓 측정 67 → 62분, 플랑크는 조마다 한 색 + 반 전체 값으로 73 → 62분. 그 시간은 미리 보기 5분 · 부탁 글 보내고 고치기 14분
+    assert.ok(labMin / min >= 0.60 && labMin / min <= 0.64, '실험 ' + labMin + ' / ' + min + '분 = ' + Math.round(labMin / min * 100) + ' %');
     const firstPk = all.findIndex(s => /^tr-go-planck/.test(s.key || ''));
-    assert.deepEqual([sum(all.slice(0, firstPk).filter(lab)), sum(all.slice(firstPk).filter(lab))], [67, 73], '로켓 · 플랑크 실험 분');   // 2026-12-29 시작이 3 → 6분(어려운 이유 조사 · Claude 의 도움)이 되어 로켓 70 → 67, 3교시 끝 정리가 줄어 플랑크 70 → 73
+    assert.deepEqual([sum(all.slice(0, firstPk).filter(lab)), sum(all.slice(firstPk).filter(lab))], [62, 62], '로켓 · 플랑크 실험 분');   // 2026-12-29 시작이 3 → 6분(어려운 이유 조사 · Claude 의 도움)이 되어 로켓 70 → 67, 3교시 끝 정리가 줄어 플랑크 70 → 73
     //  1~3교시는 실험만: 실험이 아닌 시간은 시작 6분 + 3교시 끝의 4분(줄어든 어려움 확인 · 실험 정리)뿐(10분 안), 단계마다 실험 장이 맨 앞에 이어짐
     const P13 = of(['intro', 'rocket', 'p1', 'p2']), P4 = of(['p3', 'wrap']);
-    assert.ok(sum(P13) - sum(P13.filter(lab)) <= 10, '1~3교시의 실험 아닌 시간 ' + (sum(P13) - sum(P13.filter(lab))) + '분');
+    //   2027-01-01: 시작 6 → 11분(미리 보기) · 3교시 끝에 학생 AI 다섯 장 11분(4교시에서 옮김)
+    assert.ok(sum(P13) - sum(P13.filter(lab)) <= 26, '1~3교시의 실험 아닌 시간 ' + (sum(P13) - sum(P13.filter(lab))) + '분');
     for (const k of ['rocket', 'p1', 'p2']) { const l = lesson.stages[k], n = l.filter(lab).length; assert.ok(n > 0 && l.slice(0, n).every(lab), k + ': 실험 장이 먼저'); }
     assert.deepEqual([lesson.stages.rocket.every(lab), lesson.stages.p1.every(lab)], [true, true], '1 · 2교시는 모두 실험 장');
     //  4교시 50분이 돌아보기(인사이트): 실험 장이 없고, 하네스 이야기가 한 교시에 이어짐(세 원칙 → 학생의 AI → 하네스의 확인), 라이브 시연 13분
     assert.equal(P4.filter(lab).length, 0, '4교시에는 실험 장이 없음');
-    assert.deepEqual(P4.filter(s => s.key).map(s => s.key), ['tr-three', 'tr-manage', 'tr-shortcut', 'tr-criteria', 'tr-tab-seed', 'my-tr-next', 'tr-tab-mine']);
-    assert.equal(P4.find(s => /라이브 시연/.test(s.title)).min, 13, '라이브 시연 13분');
+    assert.deepEqual(P4.filter(s => s.key).map(s => s.key), ['tr-three', 'tr-shortcut', 'tr-criteria', 'tr-tab-seed', 'tr-tab-seed-2', 'my-tr-next', 'tr-tab-mine']);
+    assert.equal(P4.find(s => /라이브 시연/.test(s.title)).min, 10, '라이브 시연 10분');
     // 2026-12-29 사용자 '이 연수의 목적은 나의 노력을 어필하는게 아니라 교사들이 클로드를 이용해 쉽게 실험 수업을 계획하고 수행할 수 있는 여건을 마련해 주는거야
     //   1. 실험 수업을 하기 어려운 이유 조사 2. 클로드가 어떻게 도움을 주는가 3. 그래서 실제 실험이 어떻게 이루어지는가 — 이런 내용을 꼭 넣고 싶어'
     //   · 같은 날 카드 '내 수업 첫걸음으로 바꿈'(4교시에서 사이트를 만든 과정 이야기를 빼고, 부탁 글을 직접 쓰고, 시연은 참여 교사의 주제로)
     //  ① 시작: 어려운 이유를 묻고(선택지 여섯 = 전국 조사의 항목) 답을 열면 조사 결과 그림 → 바로 다음 장이 Claude 의 도움 → 오늘의 순서
     const intro = lesson.stages.intro, hard = intro.find(s => s.key === 'my-tr-hard');
-    assert.deepEqual(intro.map(s => s.key || ''), ['', 'my-tr-hard', '', ''], '시작 네 장');
+    assert.deepEqual(intro.map(s => s.key || ''), ['', 'my-tr-hard', '', 'tr-preview', ''], '시작 다섯 장');
     assert.match(hard.ask, /실험 수업을 하기 어려운/);
     assert.equal(hard.resp.choices.length, 6);
     assert.match(hard.revealImg, /814명[\s\S]*64 %[\s\S]*20 %/, '답을 열면 전국 조사 결과(대상 수 · 가장 큰 값 63.9 → 64 % · 가장 작은 값 20.1 → 20 %)');
     assert.match(intro[2].title, /Claude 는 어떻게 도울까/);
-    assert.match(intro[3].title, /실제 실험[\s\S]*오늘의 순서/);
-    assert.equal(sum(intro), 6, '시작 6분');
+    assert.match(intro[3].title, /미리 보기/);
+    for (const p of ['prompt-example.html', 'prompt-example-made.html']) assert.ok(fs.existsSync(path.join(ROOT, 'projects', p)), p);
+    assert.match(intro[4].title, /실제 실험[\s\S]*오늘의 순서/);
+    assert.equal(sum(intro), 11, '시작 11분');
     //  ② 3교시 끝: 처음에 고른 어려움 가운데 무엇이 줄었는지 — 선택지 글이 처음 질문과 글자까지 같아야 견줄 수 있음('안전 문제' 대신 '줄어든 것이 없음')
     const eased = lesson.stages.p2.find(s => s.key === 'my-tr-eased');
     assert.deepEqual(eased.resp.choices.slice(0, 5), hard.resp.choices.slice(0, 5));
     assert.equal(eased.resp.choices[5], '줄어든 것이 없음');
     //  ③ 마무리: 내 실험 수업 부탁 글을 직접 쓰는 8분(참여 화면의 🌱 탭이 따라옴) → 다음 주에 해 볼 한 가지 → 가져갈 자료
-    assert.deepEqual(lesson.stages.wrap.map(s => [s.key, s.min, s.mode]), [['tr-tab-seed', 8, 'phone'], ['my-tr-next', 2, 'phone'], ['tr-tab-mine', 2, 'phone']]);
+    assert.deepEqual(lesson.stages.wrap.map(s => [s.key, s.min, s.mode]), [['tr-tab-seed', 8, 'phone'], ['tr-tab-seed-2', 14, 'phone'], ['my-tr-next', 2, 'phone'], ['tr-tab-mine', 2, 'phone']]);
     assert.match(P4.find(s => /라이브 시연/.test(s.title)).title, /내 실험/, '시연은 참여 교사의 실험 주제로');
     //  ④ 전자칠판 장에는 사이트를 만든 과정의 숫자(안내문 458줄 · 약 13만 자)를 싣지 않음 — 참여 화면의 🌳 규칙 카드 탭에만 남음
     assert.doesNotMatch(JSON.stringify(all.map(s => [s.title, s.body, s.ask, s.reveal, s.flow, s.img, s.revealImg])), /458줄|13만 자/);
@@ -108,12 +112,12 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
         assert.ok(all.some(s => s.key === k && s.reveal), k + ' 물음 장');
         // 풀이 뒤에 열리는 칸은 그 장이 있는 단계(4교시 돌아보기)의 화면에 — 다른 단계에 있으면 풀이를 열어도 참여 화면에 안 보임
         const st = Object.keys(lesson.stages).find(x => lesson.stages[x].some(s => s.key === k));
-        assert.equal(st, 'p3', k + ' 장은 4교시에');
+        assert.equal(st, k === 'tr-manage' ? 'p2' : 'p3', k + ' 장의 교시');   // 학생 AI 장은 2027-01-01 3교시로
         assert.match(panelOf(st), new RegExp('data-lesson-answer="' + k + '"'), k + ' 칸');
     }
     // 마무리의 작은 탭을 전자칠판 장이 끌고 감 (2026-12-21 4교시 연수 가상 수업): 'tr-tab-<탭>' 의 탭이 참여 화면에 있어야 · '가져갈 자료' 장에 붙어 있어야
-    const tabKeys = all.filter(s => /^tr-tab-/.test(s.key || '')).map(s => s.key.slice(7));
-    assert.deepEqual(tabKeys, ['seed', 'mine']);   // 2026-12-29 '내 실험 수업 부탁 글 쓰기' 장이 🌱 부탁 글 탭을 엶
+    const tabKeys = all.filter(s => /^tr-tab-/.test(s.key || '')).map(s => s.key.slice(7).replace(/-\d+$/, ''));
+    assert.deepEqual(tabKeys, ['seed', 'seed', 'mine']);   // 2026-12-29 '내 실험 수업 부탁 글 쓰기' 장이 🌱 부탁 글 탭을 엶
     assert.equal((lesson.stages.wrap.find(s => /가져갈 자료/.test(s.title)) || {}).key, 'tr-tab-mine');
     const take = page.slice(page.indexOf('id="tr-take"'));
     assert.match(page, /<section class="step-panel" data-step="wrap"[^>]*>\s*<nav class="subtabs" id="tr-take"/, '가져갈 자료 탭은 마무리 단계에');
@@ -124,7 +128,7 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
     assert.match(all.find(s => s.key === 'tr-go-planck').body, /\[12물리03-04~05\][\s\S]*전자기와 양자/);
     //  ② AI 활용 네 관점(평가 계획서 기본 틀의 네 가지 · 4점 · 붙여넣기 감점)을 '금지할까, 관리할까' 바로 다음 장에 — 숫자는 js/assess-plan.js 기본 틀과 같아야 함
     const AP = require('../js/assess-plan.js');
-    const iManage = P4.findIndex(s => s.key === 'tr-manage'), four = P4[iManage + 1];
+    const P3 = lesson.stages.p2, iManage = P3.findIndex(s => s.key === 'tr-manage'), four = P3[iManage + 1];
     assert.match(four.title, /AI 활용 네 관점/);
     assert.equal(four.key, undefined, '앞을 보는 장(참여 화면에 따로 여는 칸 없음)');
     const plan = AP.defaultPlan('planck'), pItem = plan.items.find(it => it.kind === 'prompt');
@@ -136,7 +140,7 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
     assert.deepEqual(all.find(s => s.key === 'tr-go-planck-conclusion').flow.map(f => f.t.replace(/<br>/g, ' ')), ['계산을 요청', '좋은 질문으로 다시 묻기', '받은 답에 검증 메모', '📤 최종 제출']);
     assert.match(fs.readFileSync(path.join(ROOT, 'js', 'training.js'), 'utf8'), /다시 묻기: /);
     //  ④ 참여 화면: 4교시 칸에 평가 계획서의 점수 한 줄, 가져갈 자료(✏️ 내 수업)에 📝 평가 계획서 · 🚀 Claude Code 시작 안내
-    assert.match(panelOf('p3'), /평가 계획서: <b>AI 활용 4점<\/b> · 붙여넣기 1회마다 1점 감점/);
+    assert.match(panelOf('p2'), /평가 계획서: <b>AI 활용 4점<\/b> · 붙여넣기 1회마다 1점 감점/);
     const mine = page.slice(page.indexOf('<div class="tab-panel" data-tab="mine">'), page.indexOf('<div class="tab-panel" data-tab="seed">'));
     assert.match(mine, /href="assess\.html"[^>]*>📝 평가 계획서 · 채점 기준표</);
     assert.match(mine, /href="claude-code-start\.html"[^>]*>🚀 Claude Code 시작 안내</);
@@ -165,14 +169,14 @@ test('연수 설명 장: 약속(80자·장마다 분·50분 × 4교시) · 응�
 test('연수의 학생 AI 규칙 · API · 평가의 한 흐름: 장 순서 · 숫자는 평가 계획서 기본값 · 안내 글은 화면이 실제로 하는 일과 같음', () => {
     const { lesson } = require('../js/lesson-content/training.js');
     const AP = require('../js/assess-plan.js'), RA = require('../js/report-ai.js');
-    const all = Object.values(lesson.stages).flat(), P4 = lesson.stages.p3.concat(lesson.stages.wrap);
+    const all = Object.values(lesson.stages).flat(), P4 = lesson.stages.p2;   // 2027-01-01 학생 AI 다섯 장은 3교시(AI 테스트 · 디펜스 바로 뒤)
     const words = h => String(h || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     const cards = s => (s.flow || []).map(f => words(f.t));
     const plan = AP.defaultPlan('planck'), per = plan.ai.per;
     //  ① 4교시 순서: 프롬프트와 하네스 → 학생 AI 규칙 네 가지 → API 로 연결하는 이유 → 금지할까, 관리할까 → AI 활용 네 관점 → 평가의 한 흐름
     const t4 = P4.map(s => s.title), iRule = t4.findIndex(t => /학생 AI 규칙 네 가지/.test(t)), iManage = P4.findIndex(s => s.key === 'tr-manage');
     assert.ok(iRule > 0, '학생 AI 규칙 네 가지 장');
-    assert.deepEqual([/프롬프트와 하네스/.test(t4[iRule - 1]), /API 로 연결하는 이유/.test(t4[iRule + 1]), iManage - iRule, /AI 활용 네 관점/.test(t4[iManage + 1]), /평가의 한 흐름/.test(t4[iManage + 2])], [true, true, 2, true, true], '4교시 학생 AI 장의 순서');
+    assert.deepEqual([/교사 역할 ③/.test(t4[iRule - 1]), /API 로 연결하는 이유/.test(t4[iRule + 1]), iManage - iRule, /AI 활용 네 관점/.test(t4[iManage + 1]), /평가의 한 흐름/.test(t4[iManage + 2])], [true, true, 2, true, true], '4교시 학생 AI 장의 순서');
     //  ② 규칙 네 가지: 화면의 AI 만 · 항목마다 횟수(평가 계획서 기본값과 같은 숫자, 선생님이 정한다는 말) · 과정을 묻는 질문만 · 힌트만
     const rule = P4[iRule];
     assert.equal(rule.flow.length, 4);
@@ -348,7 +352,7 @@ test('연수 수업: 전자칠판 발표 보기 → 노트북 답 칸·막대 �
         assert.equal((await L.page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim(), '👀 앞 화면 보기');
         //  (확인할 것 목록이 작은따옴표로 옮긴 실험 화면의 띠 이름 '👀 앞 화면 보기' 는 뺌. 수업 띠 이름 '앞 화면 보기' 자체는 2026-12-29 부터 연수 화면도 실험 화면과 같음 — 용어 사전)
         const body = await L.page.evaluate(() => { const h = document.documentElement; h.classList.remove('cs-blank'); const t = document.body.innerText; h.classList.add('cs-blank'); return t; });
-        assert.match(body, /① AI 에게 일을 맡기려면\?[\s\S]*② 학생의 AI 사용[\s\S]*④ 모호한 표현을 숫자로[\s\S]*③ 확인은 반드시/, '참여 화면은 강사가 연 4교시 단계 — 돌아보기 칸 넷이 한 화면에');
+        assert.match(body, /① AI 에게 일을 맡기려면\?[\s\S]*② 모호한 표현을 숫자로[\s\S]*③ 확인은 반드시/, '참여 화면은 강사가 연 4교시 단계 — 돌아보기 칸 셋이 한 화면에(학생 AI 칸은 2027-01-01 3교시로)');
         assert.doesNotMatch(body.replace(/'[^'\n]*'|앞 화면 보기/g, ' '), /선생님|앞 화면|해요|봐요/, '참여 화면에 학생용 말투 없음');
         // 측정값이 없는 수업 → 전자칠판 아래 띠에 빈 화면만 나오던 🧩 모아 보기 단추를 보이지 않음
         assert.equal(await T.page.evaluate(() => document.getElementById('btnPGather').hidden), true, '연수 수업엔 🧩 모아 보기 없음');
@@ -581,7 +585,7 @@ test('연수 폰: 접어 둔 칸을 눌러 펴기(세로 · 가로로 돌린 큰
     try {
         const FOLD = '.step-panel:not([hidden]) details[data-phone-fold]:visible';
         const folds = pg => pg.locator(FOLD).evaluateAll(l => l.map(d => d.open));
-        const N = { intro: 1, rocket: 1, p1: 2, p2: 2, p3: 4, wrap: 1 };   // 단계마다 접는 칸 수 (마무리는 '✏️ 내 수업' 탭의 '해 본 것')
+        const N = { intro: 1, rocket: 1, p1: 2, p2: 3, p3: 3, wrap: 1 };   // 단계마다 접는 칸 수 (마무리는 '✏️ 내 수업' 탭의 '해 본 것')
         for (const [name, dev, size] of [['세로 폰', 'iPhone 13', { width: 390, height: 844 }], ['가로로 돌린 큰 폰', 'Galaxy S9+', { width: 915, height: 412 }]]) {
             const S = await newPage(browser, app, Object.assign({}, devices[dev], { viewport: size }));
             const pg = S.page;

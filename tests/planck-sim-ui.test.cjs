@@ -199,3 +199,60 @@ test('연습용 값 넣기(수업): 같은 조 노트북 · 교사 화면에도 
         for (const P of [A, B, T]) { assert.deepEqual(P.dialogs, []); assert.deepEqual(P.errors, []); }
     } finally { await browser.close(); }
 });
+
+// 2027-01-01 연수 가상 검증 제안 '조마다 한 색 + 반 전체 값': 다른 조가 실제로 잰 색만 모음. 우리 조가 보내는 V₀ 에는 섞이지 않음
+test('🏫 반 전체 값 모으기: 우리 조가 먼저 재야 함 · 연습용 값은 빼고 · h 가 나옴 · 보내는 줄은 우리 조 LED 만', { skip: !chromium && 'Playwright 없음', timeout: 240000 }, async () => {
+    const app = loadLabStore();
+    const browser = await chromium.launch();
+    try {
+        const cls = await app.post({ action: 'createClass', ban: 2, nStudents: 8, groupSize: 2, exp: 'planck', stage: 99 });
+        const url = ORIGIN + '/projects/planck-led.html?c=' + cls.classCode + '&s=' + cls.space;
+        // 조마다 한 색: V₀ 근처부터 직선으로 다섯 점(R 100 Ω 이면 V_R 0.1 V = 1 mA)
+        const join = async (jo, led) => {
+            const P = await newPage(browser, app), page = P.page;
+            await page.goto(url);
+            await page.waitForSelector('#cs-cpick:not([hidden])');
+            await page.selectOption('#cs-cjo', String(jo)); await page.selectOption('#cs-cnum', '1'); await page.click('#cs-cjoin');
+            await page.waitForSelector('.cs-chip:visible, #cs-cjoined:visible');
+            await page.click('nav.steps button[data-step="procedure"]');
+            const vc = page.locator('.rai-inline.rai-vc:not([hidden])').first();
+            await vc.locator('input[data-vc="change"]').first().check();
+            await vc.locator('input[data-vc="val1"]').fill('빨강'); await vc.locator('input[data-vc="val2"]').fill('파랑');
+            await vc.locator('input[data-vc="predict"]').first().check();
+            await page.click('nav.steps button[data-step="data"]');
+            await page.waitForSelector('#btn-add-iv');
+            if (led) {
+                await page.selectOption('#sel-led', await page.locator('#sel-led option', { hasText: led[0] }).first().getAttribute('value'));
+                assert.doesNotMatch(await page.textContent('#led-lambda'), /eV/, '재기 전에는 광자 에너지(이론값)를 보이지 않음');
+                for (let i = 1; i <= 5; i++) { await page.fill('#in-v', (led[1] + i * 0.03).toFixed(2)); await page.fill('#in-vr', (i * 0.15).toFixed(2)); await page.click('#btn-add-iv'); }
+                assert.match(await page.textContent('#thr-out [data-photon]'), /광자 에너지 hc\/λ = \d\.\d\d eV/, 'V₀ 를 구한 뒤에 비교');
+            }
+            return P;
+        };
+        const B = await join(2, ['초록', 2.1]), C = await join(3, ['파랑', 2.5]), D = await join(4, null);
+        await D.page.locator('#pk-more > summary').click(); await D.page.locator('#btn-sim').click();   // 4조는 연습용 값만
+        for (const P of [B, C, D]) { await P.page.click('nav.steps button[data-step="result"]'); await P.page.click('#btn-send2'); await P.page.waitForFunction(() => /보냄/.test(document.getElementById('send2-status').textContent), null, { timeout: 20000 }); }
+        const A = await join(1, null), pg = A.page;
+        await pg.click('nav.steps button[data-step="result"]');
+        await pg.click('#btn-class');
+        assert.match(await pg.textContent('#class-msg'), /우리 조가 한 색을 먼저/);
+        await A.ctx.close();
+        const A2 = await join(1, ['빨강', 1.6]), p = A2.page;
+        await p.click('nav.steps button[data-step="result"]');
+        await p.click('#btn-class');
+        await p.waitForFunction(() => /✅ 2조 · 3조의 LED 2색을 모음/.test(document.getElementById('class-msg').textContent), null, { timeout: 20000 });
+        const rows = await p.evaluate(() => [...document.querySelectorAll('#sum-body tr td:first-child')].map(td => td.innerText.replace(/\s+/g, ' ').trim()));
+        assert.deepEqual(rows, ['빨강', '주황', '노랑', '초록 🏫 2조', '파랑 🏫 3조'], '4조의 연습용 값은 빠짐');
+        assert.match(await p.textContent('#results'), /플랑크 상수 h/);
+        if (process.env.PK_SHOTS) await p.screenshot({ path: process.env.PK_SHOTS + '/pk-class.png' });
+        await p.click('#btn-class');   // 다시 눌러도 겹치지 않음
+        await p.waitForFunction(() => !document.getElementById('btn-class').disabled);
+        assert.equal(await p.locator('#sum-body tr').count(), 5);
+        assert.match(await p.textContent('#results'), /3개/, '세 색으로 계산');
+        await p.click('#btn-send2');
+        await p.waitForFunction(() => /보냄/.test(document.getElementById('send2-status').textContent), null, { timeout: 20000 });
+        const mine = (await app.get({ action: 'list', exp: 'planck', group: await p.evaluate(() => JSON.parse(localStorage.getItem('planck-led-v1')).share.group) })).items;
+        assert.equal(mine.filter(x => JSON.parse(x.ivData || '[]').length).length, 1, '우리 조 이름으로는 우리가 잰 LED 만 보냄');
+        for (const P of [A2, B, C, D]) { assert.deepEqual(P.dialogs, []); assert.deepEqual(P.errors, []); }
+    } finally { await browser.close(); }
+});
