@@ -53,7 +53,7 @@ for i in $(seq 1 50); do s=$(gh run list --repo aks-sci-lab/arduino_experiments 
 - **Deploy Firestore rules**: `firestore.rules`·`firestore.indexes.json` 이 바뀌면 돈다. 로그에서 `released rules`·`deployed indexes` 확인:
   `gh run view <id> --repo aks-sci-lab/arduino_experiments --log | sed -E 's/\x1b\[[0-9;]*m//g' | grep -E "Error|released|deployed indexes|Deploy complete"`
 - 손으로 다시 돌리기: `gh workflow run deploy-firestore-rules.yml --repo aks-sci-lab/arduino_experiments --ref main` (정리 작업은 `firestore-cleanup.yml`).
-- 이 작업 환경에서는 사이트 주소(`aks-sci-lab.web.app`)에 직접 접속이 막혀 있다 — 배포 성공은 Actions 로 확인하고, 사용자에게 "직접 열어 보지는 못했다"고 말한다.
+- Actions 가 성공이면 바뀐 파일 몇 개를 실제 사이트에서 받아 `main` 과 같은지 견준다: `curl -s https://aks-sci-lab.web.app/<파일> | sha1sum` ↔ `git show origin/main:<파일> | sha1sum`. 접속이 막힌 환경이면 "직접 열어 보지는 못했다"고 말한다.
 
 ## 4. 자주 난 실패와 고치는 법
 

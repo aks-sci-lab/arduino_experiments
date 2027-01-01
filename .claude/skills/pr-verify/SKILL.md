@@ -49,7 +49,7 @@ cd <작업 폴더> && NODE_PATH=$E/node_modules $E/node_modules/.bin/firebase em
 - **요금 새는 길**: 선생님 키·서버 비용을 쓰는 기능(보고서 AI 등)은 한도를 무엇으로 세는지. 학생이 바꿀 수 있는 값(조 코드·uid)으로만 세면 우회된다 — 수업의 실제 조 목록 확인·수업 전체 상한·기기별 상한.
 - **비밀값**: `git diff origin/main...HEAD | grep -nE "sk-|AIza|BEGIN PRIVATE|key.txt"`. `AIzaSyCYVme6…` 는 원래 공개인 Firebase 웹 설정값(기존 `js/phone-accel-cloud.js` 와 같으면 괜찮음). API 키·서비스 계정은 절대 커밋·Firestore 에 넣지 않는다.
 - **받은 글 실행**: 다른 기기에서 온 값을 `innerHTML` 로 넣는 곳이 `esc()`·숫자 변환(`cleanSample` 같은 정리)을 거치는지.
-- **개인정보**: 이름·학번·성별을 받지 않는지, `firestore.rules` 안 선생님 이메일을 PR 설명·글에 옮기지 않는지.
+- **개인정보**: 학번·성별을 받지 않는지, 학생 이름을 저장하면 그 수업 주인 교사만 읽는지(규칙 시험으로), `firestore.rules` 안 선생님 이메일을 PR 설명·글에 옮기지 않는지.
 
 ## 4. 화면 (노트북·폰·태블릿)
 
