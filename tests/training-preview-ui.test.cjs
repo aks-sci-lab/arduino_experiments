@@ -50,7 +50,7 @@ test('부탁 글: 수업 조건은 비워도 되고 쓰면 부탁 글에 들어�
         for (const h of await p.$$eval('.tr-fixline', l => l.map(e => e.getBoundingClientRect().height))) assert.ok(h >= 44);
         await p.locator('.tr-fixline').first().click();
         await p.waitForFunction(() => /복사함/.test(document.getElementById('tr-fix-msg').textContent));
-        assert.match(await p.evaluate(() => navigator.clipboard.readText()), /예시 값을 넣은 결과/);
+        assert.match(await p.evaluate(() => navigator.clipboard.readText()), /한 칸에 ___ 를 잘못 넣었더니/);
         assert.deepEqual(errors, []);
     } finally { await b.close(); }
 });

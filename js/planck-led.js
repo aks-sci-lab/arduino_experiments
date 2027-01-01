@@ -89,13 +89,19 @@
     const view = led => PCL.merged(led);
     const thr = (led, m) => P.thresholdOf(view(led), methodKey(m), { iMin: state.iMin, iRef: state.iRef });
     const color = led => P.wavelengthColor(led.lambda);
+    // 기준값과의 차이를 표준오차와 비교하는 한 줄 (10 % 안이라고 '잘 맞음'이라 하지 않음, 2027-01-02)
+    const againstErr = res => {
+        if (!(res.sH > 0)) return ' 점 3개 이상이면 차이를 표준오차와 비교할 수 있음.';
+        const n = Math.abs(res.h - P.H_TRUE) / res.sH;
+        return n <= 2 ? ' 차이가 표준오차의 2배 안 — 오차로 설명할 수 있음.' : ' 차이가 표준오차의 ' + (n < 10 ? n.toFixed(1) : Math.round(n)) + '배 — 우연한 오차만으로 설명하기 어려움. 7. 결론의 \'오차의 원인\'을 살펴보기.';
+    };
     // V₀ 를 못 구한 까닭 한 줄 (전류 기준, 가상 수업 2026-12-09: 단위 실수·직선 부분 모자람이 '–' 로만 보였음)
     const whyNo = (led, t) => {
         if (state.method === 'glow' || !t || !t.error) return '';
         const iv = view(led).iv;
         if (!iv.length) return '아직 안 잼';
         const imax = Math.max.apply(null, iv.map(p => p.i));
-        if (imax < 0.1) return '⚠ 전류가 아주 작음 — 저항 전압 단위(mV · V)를 확인하기';
+        if (imax < 0.1 && iv.length >= 3) return '⚠ 전류가 아주 작음 — 저항 전압 단위(mV · V)를 확인하기';
         if (state.curMode === 'extrapolate') return state.iMin + ' mA 넘는 점이 ' + iv.filter(p => p.i >= state.iMin).length + '개 — 전압을 더 올려 재기';
         return '전류가 ' + state.iRef + ' mA 까지 안 올라감 — 전압을 더 올려 재기';
     };
@@ -356,6 +362,7 @@
         const warns = [];
         if (i > parseFloat(state.iMax)) warns.push('⚠️ 전류가 ' + state.iMax + ' mA 를 넘음. LED 가 뜨거워지면 문턱 전압이 바뀜. 전압을 더 올리지 않기.');
         if (i > 30) warns.push('⚠️ 30 mA 이상은 LED 가 망가질 수 있음. 단위(mA, V/mV)를 확인하기.');
+        if (rec.vr >= 5) warns.push('⚠️ 저항 전압이 ' + rec.vr + ' V 로 큼. mV 로 잰 값이면 단위를 mV 로 바꾸고 이 점을 지우기.');
         $('iv-warn').innerHTML = warns.join('<br>'); $('iv-warn').hidden = !warns.length;
         save(); renderAll();
         $('in-i').value = ''; $('in-vr').value = '';
@@ -580,7 +587,7 @@
         verdict.hidden = false;
         verdict.className = err <= 10 ? 'ok' : 'warn';
         verdict.innerHTML = '기준: <b>' + methodName(state.method) + '</b>. 기준값 h = 6.626 × 10<sup>−34</sup> J·s 와 ' +
-            (err <= 10 ? '잘 맞음 (차이 ' + err.toFixed(1) + ' %).' : err <= 25 ? '조금 차이가 남 (차이 ' + err.toFixed(1) + ' %). 7. 결론의 \'오차의 원인\'을 살펴보기.' : '차이가 큼 (차이 ' + err.toFixed(1) + ' %). 파장 값, LED 극성, 전압계 연결 위치(LED 다리에 바로), 단위(mA)를 확인하기.');
+            (err <= 10 ? '차이 ' + err.toFixed(1) + ' %.' + againstErr(res) : err <= 25 ? '조금 차이가 남 (차이 ' + err.toFixed(1) + ' %). 7. 결론의 \'오차의 원인\'을 살펴보기.' : '차이가 큼 (차이 ' + err.toFixed(1) + ' %). 파장 값, LED 극성, 전압계 연결 위치(LED 다리에 바로), 단위(mA)를 확인하기.');
         const miss = rows.filter(r => r.t.error && view(r.led).iv.length && state.method !== 'glow').map(r => r.led.name);
         if (miss.length) verdict.innerHTML += '<br>⚠ V₀ 를 못 구한 LED(' + esc(miss.join(', ')) + ')는 빠지고 ' + f.n + '개로 계산함 — 위 표의 까닭을 보고 다시 재기.';
         if (state.method !== 'glow' && items.some(x => hasSim(x.led))) verdict.innerHTML += '<br>🧪 연습용 값이 들어간 LED 가 있음 — 실제 측정 결과로 쓰지 않기.';

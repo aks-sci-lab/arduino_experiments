@@ -406,12 +406,12 @@
         popup('📝 Claude 에게 보낼 내 실험 수업 부탁 글', '<pre class="tr-pre">' + esc(seedText()) + '</pre>' + seedCheck().filter(function (t) { return t[0] === 'warn'; }).map(function (t) { return '<p class="tr-tip warn">' + esc(t[1]) + '</p>'; }).join(''), seedText());
     });
     // ✏️ 보내고 고치기 (2027-01-02 사용자 카드 '1교시 미리 보기 + 보내 보기'): 부탁 글을 Claude 에 보낸 뒤 확인 → 고칠 점 하나를 다시 보냄. 문장을 누르면 복사됨
-    var FIXES = ['예시 값을 넣은 결과와 계산 과정을 보여 주기. 내가 손으로 계산한 값은 ___ 임.', '학생이 헷갈릴 만한 곳 세 가지를 찾아 고치기. 고친 것을 한 줄씩 알려 주기.', '폰에서 ___ 버튼이 작아 누르기 어려움. 그 부분만 고치고 나머지는 그대로 두기.'];
+    var FIXES = ['한 칸에 ___ 를 잘못 넣었더니 알림 없이 ___ 가 나옴. 그 칸 옆에 알려 주고, 값을 저절로 빼지는 않기. 나머지는 그대로 두기.', '예시 값을 넣은 결과와 계산 과정을 보여 주기. 내가 손으로 계산한 값은 ___ 임.', '학생이 헷갈릴 만한 곳 세 가지를 찾아 고치기. 고친 것을 한 줄씩 알려 주기.', '폰에서 ___ 버튼이 작아 누르기 어려움. 그 부분만 고치고 나머지는 그대로 두기.'];
     $('tr-fix').addEventListener('click', function () {
         popup('✏️ Claude 에 보내고 한 번 고치기', '<ol class="tr-send"><li><b>보내기</b>: 📝 부탁 글을 복사해 <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기 (새 탭)</a> → 붙여넣기. 학생 이름 · 점수는 넣지 않기</li>' +
-            '<li><b>확인</b>: 예시 값을 넣고, 값 하나는 손으로 계산해 비교하기</li><li><b>고치기</b>: 고칠 점 <b>하나</b>만 골라 다시 보내기. 아래 문장을 누르면 복사됨</li></ol>' +
+            '<li><b>확인</b>: ① 답을 아는 값을 넣어 손 계산과 비교 ② 학생이 할 실수를 <b>한 칸만</b> 넣어 보기(소수점 · 단위 · 빈칸)</li><li><b>고치기</b>: 고칠 점 <b>하나</b>만 골라 다시 보내기. Claude 가 되물은 것의 답도 짧게 함께. 아래 문장을 누르면 복사됨</li><li><b>전후 비교</b>: 같은 값을 다시 넣어 고친 것만 바뀌었는지 보기</li></ol>' +
             FIXES.map(function (t, i) { return '<button type="button" class="tr-fixline" data-fix="' + i + '">📋 ' + esc(t) + '</button>'; }).join('') + '<p class="note" id="tr-fix-msg" role="status"></p>' +
-            '<p class="note">로그인한 Claude 가 없으면 옆 사람과 함께 하거나 <a href="prompt-example.html" target="_blank" rel="noopener">🌱 예시 화면</a>에서 고칠 점을 찾기.</p>');
+            '<p class="note">학생에게 나눠 주기: <a href="claude-code-start.html#cc-give" target="_blank" rel="noopener">시작 안내 ⑤</a>. 로그인한 Claude 가 없으면 옆 사람과 함께 하거나 <a href="prompt-example.html" target="_blank" rel="noopener">🌱 예시 화면</a>에서 고칠 점을 찾기.</p>');
     });
     document.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('.tr-fixline'); if (!b) return;

@@ -134,6 +134,11 @@ test('보고서 AI: 교사 키 → 학생 질문 → 답 → 꺼짐 안내 → �
         await S.fill('#rai-l-theory textarea[data-vid]', '교과서 2단원으로 확인함');
         await S.click('#rai-l-theory button[data-verify]');
         await S.waitForFunction(() => /저장함/.test(document.querySelector('#rai-l-theory [data-vmsg]').textContent));
+        // 몇 초마다 다시 읽어 와도 '저장함'과 쓰던 커서가 남음 (2027-01-02 연수 가상 검증: 쓰는 중에 칸이 새로 그려짐)
+        await S.focus('#rai-l-theory textarea[data-vid]');
+        await S.waitForTimeout(12000);
+        assert.match(await S.textContent('#rai-l-theory [data-vmsg]'), /저장함/);
+        assert.equal(await S.evaluate(() => !!(document.activeElement && document.activeElement.dataset.vid)), true, '커서가 메모 칸에 남음');
 
         if (process.env.RAI_SHOTS) {
             const sh = async (n, w, h) => { await S.setViewportSize({ width: w, height: h }); await S.waitForTimeout(300); await S.locator('#rai-b-theory, #report-ai .rai-card').first().scrollIntoViewIfNeeded(); await S.locator('#report-ai').screenshot({ path: path.join(process.env.RAI_SHOTS, n) }); };

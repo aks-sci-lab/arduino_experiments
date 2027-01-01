@@ -214,6 +214,11 @@
             res.verdict = res.dir === p.dir ? 'support' : 'reject';
             res.why = res.verdict === 'support' ? '예상한 방향으로, 오차보다 크게 달라짐.' : '예상과 반대 방향으로 오차보다 크게 달라짐.';
         }
+        // 두 번씩만 잰 자료는 방향만 말하고 판정은 미룸 — 설명 장 '3번 이상 재야 오차를 앎'과 같게 (2027-01-02 연수 가상 검증)
+        if (res.verdict !== 'hold' && Math.min(sa.n, sb.n) < 3) {
+            res.lean = res.verdict; res.verdict = 'hold';
+            res.why = '지금 값은 ' + VERDICT_NAMES[res.lean] + ' 쪽이지만 2번만 잰 조건이 있음 — 조건마다 3번 이상 재고 판정하기.';
+        }
         return res;
     }
     var VERDICT_NAMES = { support: '지지', reject: '기각', hold: '판단 보류' };
@@ -285,6 +290,7 @@
         var mentionsSpread = /오차|흔들|범위|↕|반복/.test(all);
         out.verify = { data: v.verdict, mine: mine };
         if (!mine) { out.verify.level = '하'; out.verify.why = '보고서에 가설 판정(지지·기각·판단 보류)이 아직 없음.'; }
+        else if (v.lean && mine === v.lean) { out.verify.level = '중'; out.verify.why = '방향은 자료와 맞음 — 조건마다 3번 이상 재야 "' + VERDICT_NAMES[mine] + '"라고 말할 수 있음.'; }
         else if (mine !== v.verdict) { out.verify.level = '하'; out.verify.why = '내 판정 "' + VERDICT_NAMES[mine] + '" ↔ 자료가 말하는 것 "' + VERDICT_NAMES[v.verdict] + '" — 차이와 오차를 다시 보기.'; }
         else if (hasNum && mentionsSpread) { out.verify.level = '상'; out.verify.why = '판정이 자료와 맞고, 숫자와 오차를 함께 들었음.'; }
         else { out.verify.level = '중'; out.verify.why = '판정은 자료와 맞음 — ' + (hasNum ? '오차(범위)와 견준 말을 더하기.' : '근거 숫자를 더하기.'); }
