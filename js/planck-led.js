@@ -89,13 +89,19 @@
     const view = led => PCL.merged(led);
     const thr = (led, m) => P.thresholdOf(view(led), methodKey(m), { iMin: state.iMin, iRef: state.iRef });
     const color = led => P.wavelengthColor(led.lambda);
+    // 기준값과의 차이를 표준오차와 비교하는 한 줄 (10 % 안이라고 '잘 맞음'이라 하지 않음, 2027-01-02)
+    const againstErr = res => {
+        if (!(res.sH > 0)) return ' 점 3개 이상이면 차이를 표준오차와 비교할 수 있음.';
+        const n = Math.abs(res.h - P.H_TRUE) / res.sH;
+        return n <= 2 ? ' 차이가 표준오차의 2배 안 — 오차로 설명할 수 있음.' : ' 차이가 표준오차의 ' + (n < 10 ? n.toFixed(1) : Math.round(n)) + '배 — 우연한 오차만으로 설명하기 어려움. 7. 결론의 \'오차의 원인\'을 살펴보기.';
+    };
     // V₀ 를 못 구한 까닭 한 줄 (전류 기준, 가상 수업 2026-12-09: 단위 실수·직선 부분 모자람이 '–' 로만 보였음)
     const whyNo = (led, t) => {
         if (state.method === 'glow' || !t || !t.error) return '';
         const iv = view(led).iv;
         if (!iv.length) return '아직 안 잼';
         const imax = Math.max.apply(null, iv.map(p => p.i));
-        if (imax < 0.1) return '⚠ 전류가 아주 작음 — 저항 전압 단위(mV · V)를 확인하기';
+        if (imax < 0.1 && iv.length >= 3) return '⚠ 전류가 아주 작음 — 저항 전압 단위(mV · V)를 확인하기';
         if (state.curMode === 'extrapolate') return state.iMin + ' mA 넘는 점이 ' + iv.filter(p => p.i >= state.iMin).length + '개 — 전압을 더 올려 재기';
         return '전류가 ' + state.iRef + ' mA 까지 안 올라감 — 전압을 더 올려 재기';
     };
@@ -268,7 +274,7 @@
         showCalc();
 
         const led = current();
-        $('led-lambda').innerHTML = led ? '<span class="dot" style="background:' + color(led) + '"></span>광자 에너지 hc/λ = ' + P.photonVolt(led.lambda).toFixed(2) + ' eV' : '';
+        $('led-lambda').innerHTML = led ? '<span class="dot" style="background:' + color(led) + '"></span>파장 ' + led.lambda + ' nm' : '';   // 광자 에너지(이론값)는 문턱 전압을 구한 뒤에 — 먼저 보이면 값을 맞추려 함 (2026-12-29 연수 가상 검증)
         ['in-v', 'in-i', 'in-vr', 'btn-add-iv', 'in-gv', 'btn-add-glow', 'btn-clear-led'].forEach(id => { $(id).disabled = !led; });
         renderSensorButtons();
         if (!led) {
@@ -286,7 +292,7 @@
             if (glow) extra = ' (평균, ' + t.n + '회' + (t.n > 1 ? ', 표준편차 ' + t.sd.toFixed(3) + ' V' : '') + ')';
             else if (state.curMode === 'extrapolate') extra = ' (직선 연장, 점 ' + t.used + '개, 직선 기울기 ' + t.slope.toFixed(1) + ' mA/V)';
             else extra = ' (' + state.iRef + ' mA 에 이르는 전압)';
-            $('thr-out').innerHTML = '<b>' + esc(led.name) + '</b> 문턱 전압 V₀ = <b>' + t.v0.toFixed(3) + ' V</b>' + '<span class="note">' + extra + '</span>';
+            $('thr-out').innerHTML = '<b>' + esc(led.name) + '</b> 문턱 전압 V₀ = <b>' + t.v0.toFixed(3) + ' V</b>' + '<span class="note">' + extra + '</span>' + '<br><span class="note" data-photon>비교: 광자 에너지 hc/λ = ' + P.photonVolt(led.lambda).toFixed(2) + ' eV</span>';
         }
 
         // 불러온 값은 📥 표시, 삭제 단추 대신 출처 (지우려면 5. 데이터 아래쪽 '조 공유'의 '불러온 값 지우기')
@@ -356,6 +362,7 @@
         const warns = [];
         if (i > parseFloat(state.iMax)) warns.push('⚠️ 전류가 ' + state.iMax + ' mA 를 넘음. LED 가 뜨거워지면 문턱 전압이 바뀜. 전압을 더 올리지 않기.');
         if (i > 30) warns.push('⚠️ 30 mA 이상은 LED 가 망가질 수 있음. 단위(mA, V/mV)를 확인하기.');
+        if (rec.vr >= 5) warns.push('⚠️ 저항 전압이 ' + rec.vr + ' V 로 큼. mV 로 잰 값이면 단위를 mV 로 바꾸고 이 점을 지우기.');
         $('iv-warn').innerHTML = warns.join('<br>'); $('iv-warn').hidden = !warns.length;
         save(); renderAll();
         $('in-i').value = ''; $('in-vr').value = '';
@@ -516,11 +523,42 @@
         return (v / Math.pow(10, exp)).toFixed(d) + ' × 10<sup>' + String(exp).replace('-', '−') + '</sup>';
     }
 
+    // 🏫 반 전체 값: 다른 조가 잰 LED 를 ext['c:<조>:<노트북>'] 에 (같은 조 값 'n:' 과 따로). 연습용 값(🧪)은 가져오지 않음 — 실제로 잰 값만 모음
+    const isClassSrc = k => k.indexOf('c:') === 0;
+    const classFrom = led => [...new Set(Object.keys(led.ext || {}).filter(isClassSrc).map(k => led.ext[k].label))].join(' · ');
+    const noClass = led => Object.assign({}, led, { ext: Object.fromEntries(Object.entries(led.ext || {}).filter(([k]) => !isClassSrc(k))) });
+    const classSum = () => state.leds.reduce((n, l) => n + Object.keys(l.ext || {}).filter(isClassSrc).reduce((m, k) => m + (l.ext[k].iv || []).length + (l.ext[k].glow || []).length, 0), 0);
+    async function gatherClass() {
+        const info = share && share.classInfo(), me = share && share.me(), btn = $('btn-class'), msg = $('class-msg');
+        if (!info || !me) { msg.textContent = '조와 번호를 먼저 고르기.'; return; }
+        if (!usedLeds().some(l => noSim(noClass(l)).length)) { msg.textContent = '우리 조가 한 색을 먼저 재고 기록한 뒤에 모으기.'; return; }
+        btn.disabled = true; msg.textContent = '모으는 중…';
+        try {
+            const url = share.server().url + (share.server().url.indexOf('?') >= 0 ? '&' : '?') + 'exp=' + PCL.EXP;
+            const rs = await Promise.all((info.groups || []).filter(g => Number(g.jo) !== Number(me.jo)).map(async g => ({ jo: g.jo, r: await PCF.list(url, g.code) })));
+            const bad = rs.filter(x => !x.r.ok);
+            if (bad.length) { msg.textContent = '모으지 못함: ' + (bad[0].r.error || '인터넷 연결을 확인하기') + ' 다시 누르기.'; return; }
+            const entries = rs.flatMap(x => PCL.entriesFromServer(x.r.items, state.share.device).map(e => Object.assign(e, { src: 'c:' + x.jo + ':' + e.src.slice(2), label: x.jo + '조', iv: e.iv.filter(p => p.src !== 'sim') }))).filter(e => e.iv.length + e.glow.length);
+            state.leds.forEach(l => { l.ext = noClass(l).ext; });   // 다시 누르면 지금 값으로 바꿈
+            PCL.applyEntries(state.leds, entries, newLedId);
+            // 다른 조가 실제로 잰 색에 남아 있던 연습용 값(🧪)은 뺌 — 섞이면 V₀ 가 실제 값이 아니게 됨
+            let cut = 0; const real = a => (a || []).filter(p => p.src !== 'sim' || !++cut);
+            state.leds.filter(l => classFrom(l)).forEach(l => { l.iv = real(l.iv); Object.keys(l.ext).forEach(k => { l.ext[k].iv = real(l.ext[k].iv); if (!l.ext[k].iv.length && !(l.ext[k].glow || []).length) delete l.ext[k]; }); });
+            save(); renderAll();
+            const jo = [...new Set(entries.map(e => e.label))], led = new Set(entries.map(e => e.lambda));
+            msg.textContent = entries.length ? '✅ ' + jo.join(' · ') + '의 LED ' + led.size + '색을 모음. ' + (cut ? '그 색의 연습용 값은 뺌. ' : '') + '다시 누르면 새 값으로 바뀜.' : '아직 다른 조가 보낸 측정값이 없음. 조금 뒤 다시 누르기.';
+        } catch (e) { msg.textContent = '모으지 못함. 인터넷 연결을 확인하고 다시 누르기.'; }
+        finally { btn.disabled = false; }
+    }
+    const noSim = led => view(led).iv.filter(p => p.src !== 'sim').concat(view(led).glow);
+    $('btn-class').addEventListener('click', gatherClass);
+
     function renderResults() {
+        $('row-class').hidden = !(share && share.me() && share.classInfo() && (share.classInfo().groups || []).length > 1);
         const { rows, items, res } = analysis();
         $('cmp-head').textContent = state.method === 'glow' ? '비교: 전류 기준' : '비교: 빛 기준';
         $('sum-body').innerHTML = rows.length ? rows.map(({ led, t, other }) =>
-            '<tr data-id="' + esc(led.id) + '"><td><span class="dot" style="background:' + color(led) + '"></span>' + esc(led.name) + (state.method !== 'glow' && hasSim(led) ? ' 🧪' : '') + '</td>' +
+            '<tr data-id="' + esc(led.id) + '"><td><span class="dot" style="background:' + color(led) + '"></span>' + esc(led.name) + (state.method !== 'glow' && hasSim(led) ? ' 🧪' : '') + (classFrom(led) ? '<br><small class="note">🏫 ' + esc(classFrom(led)) + '</small>' : '') + '</td>' +
             '<td>' + led.lambda + '</td><td>' + (P.freqOf(led.lambda) / 1e14).toFixed(3) + '</td>' +
             '<td><b>' + (t.error ? '–' : t.v0.toFixed(3)) + '</b>' + (t.error && whyNo(led, t) ? '<br><small class="pk-why">' + esc(whyNo(led, t)) + '</small>' : '') + '</td><td>' + (other.error ? '–' : other.v0.toFixed(3)) + '</td>' +
             '<td>' + P.photonVolt(led.lambda).toFixed(3) + '</td>' +
@@ -549,7 +587,7 @@
         verdict.hidden = false;
         verdict.className = err <= 10 ? 'ok' : 'warn';
         verdict.innerHTML = '기준: <b>' + methodName(state.method) + '</b>. 기준값 h = 6.626 × 10<sup>−34</sup> J·s 와 ' +
-            (err <= 10 ? '잘 맞음 (차이 ' + err.toFixed(1) + ' %).' : err <= 25 ? '조금 차이가 남 (차이 ' + err.toFixed(1) + ' %). 아래 \'결과가 기준값과 다른 까닭\'을 살펴보기.' : '차이가 큼 (차이 ' + err.toFixed(1) + ' %). 파장 값, LED 극성, 전압계 연결 위치(LED 다리에 바로), 단위(mA)를 확인하기.');
+            (err <= 10 ? '차이 ' + err.toFixed(1) + ' %.' + againstErr(res) : err <= 25 ? '조금 차이가 남 (차이 ' + err.toFixed(1) + ' %). 7. 결론의 \'오차의 원인\'을 살펴보기.' : '차이가 큼 (차이 ' + err.toFixed(1) + ' %). 파장 값, LED 극성, 전압계 연결 위치(LED 다리에 바로), 단위(mA)를 확인하기.');
         const miss = rows.filter(r => r.t.error && view(r.led).iv.length && state.method !== 'glow').map(r => r.led.name);
         if (miss.length) verdict.innerHTML += '<br>⚠ V₀ 를 못 구한 LED(' + esc(miss.join(', ')) + ')는 빠지고 ' + f.n + '개로 계산함 — 위 표의 까닭을 보고 다시 재기.';
         if (state.method !== 'glow' && items.some(x => hasSim(x.led))) verdict.innerHTML += '<br>🧪 연습용 값이 들어간 LED 가 있음 — 실제 측정 결과로 쓰지 않기.';
@@ -797,7 +835,7 @@
             // 수업: 재거나 지우면 조금 뒤 바뀐 LED 만 저절로 선생님께. V₀ · h 는 계산 기준과 '사용' 표시에도 달려 있어 함께 봄
             autoSend: {
                 delay: 3000,
-                items: () => state.leds.filter(l => l.iv.length + l.glow.length).map(l => ({ id: l.id, sig: JSON.stringify([l.name, l.lambda, l.on, l.fit, l.iv, l.glow, state.curMode, state.iMin, state.iRef]) })),
+                items: () => state.leds.filter(l => l.iv.length + l.glow.length).map(l => ({ id: l.id, sig: JSON.stringify([l.name, l.lambda, l.on, l.fit, l.iv, l.glow, state.curMode, state.iMin, state.iRef].concat(classSum() ? [classSum()] : [])) })),   // 반 전체 값을 모으면 함께 보내는 h 가 바뀌므로 한 번 더 보냄
                 what: () => '측정 ' + myPoints() + '점'
             },
             pollWhen: () => ['data', 'result', 'conclusion'].includes(state.tab),
@@ -805,7 +843,8 @@
                 const cur = fitFor('current', false).res, gl = fitFor('glow', false).res;
                 const b = PCL.buildPayloads({
                     group: ctx.group, device: ctx.device, leds: state.leds.concat((state.gone || []).map(g => Object.assign({ iv: [], glow: [] }, g))), sent: ctx.sent,
-                    v0: (led, m) => { const t = thr(led, m); return t.error ? null : t.v0; },
+                    v0: (led, m) => { const t = thr(noClass(led), m);   // 우리 조가 보내는 V₀ 에는 다른 조 값이 섞이지 않게
+                        return t.error ? null : t.v0; },
                     summary: { hCurrent: cur ? cur.h / 1e-34 : null, errorPct: cur ? cur.errorPct : null, r2: cur ? cur.fit.r2 : null, hGlow: gl ? gl.h / 1e-34 : null },
                     curMode: state.curMode, iMin: state.iMin
                 }, PCF.isGroupCode);

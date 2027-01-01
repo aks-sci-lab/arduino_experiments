@@ -40,7 +40,10 @@
     function plan() {
         const api = window.ReportAI && ReportAI.current;
         const o = api && api.vars ? api.vars() : null;
-        return o || {};
+        if (!o) return {};
+        // 가설연역에서는 ② 가설 글이 말하는 값(높이 · 발사 시간)도 함께 → 예상과 다르면 판정하지 않고 알림
+        const st = api.state && api.state(), hyp = api.flow && api.flow() === 'hd' && st && st.sections ? st.sections.hypothesis : '';
+        return Object.assign({}, o, { hypMetric: M.metricOfText(hyp) });
     }
 
     // ---------- 5-1 조건 ----------
@@ -288,7 +291,7 @@
         $('selMetric').value = state.metric;
         const v = M.verdict(runs, p, metricNow());
         const badge = { support: ['ok', '✅ 자료는 가설을 지지함'], reject: ['bad', '❌ 자료는 가설과 맞지 않음 (기각)'], hold: ['warn', '🤔 아직 판정할 수 없음'] }[v.verdict];
-        const next = v.state === 'norep' ? '🔁 한 번만 잰 조건을 같은 조건으로 더 재기.' : v.state === 'unclear' && v.verdict === 'hold' ? '🔁 재는 방법을 점검하거나 ①·② 값 차이를 크게 해 보기.' : v.state === 'onelevel' ? '📏 ② 조건으로 재기.' : '';
+        const next = v.lean ? '🔁 두 조건을 3번 이상씩 채워 재기.' : v.state === 'norep' ? '🔁 한 번만 잰 조건을 같은 조건으로 더 재기.' : v.state === 'unclear' && v.verdict === 'hold' ? '🔁 재는 방법을 점검하거나 ①·② 값 차이를 크게 해 보기.' : v.state === 'onelevel' ? '📏 ② 조건으로 재기.' : v.state === 'othermetric' ? '🔮 4. 과정의 변인 카드에서 예상을 다시 고르기.' : '';
         $('verdictBox').innerHTML = '<p class="vr-v ' + badge[0] + '" data-verdict="' + v.verdict + '">' + badge[1] + '</p><p>' + esc(M.verdictText(v)) + '</p>' + (next ? '<p class="note">' + next + '</p>' : '') +
             practiceLine(all, nSim, p) +
             '<p class="note">보고서에는 이 판정을 그대로 옮기지 말고, <b>차이</b>와 <b>오차</b> 두 숫자를 들어 내 말로 쓰기.</p>';
@@ -300,7 +303,7 @@
     function practiceLine(all, nSim, p) {
         if (!nSim) return '';
         const v = M.verdict(all, p, metricNow(), true);
-        return '<div class="vr-prac" data-practice="' + v.verdict + '"><b>🧪 연습용 값까지 넣어 보면: ' + esc(M.VERDICT_NAMES[v.verdict]) + '</b> <small>(화면 연습용 — 보고서에 쓰지 않기)</small><br><small>' + esc(M.verdictText(v)) + '</small></div>';
+        return '<div class="vr-prac" data-practice="' + v.verdict + '"><small>🧪 화면 연습용 (실제 자료 아님 — 보고서에 쓰지 않기): 연습용 값까지 넣어 보면 ' + esc(M.VERDICT_NAMES[v.verdict]) + '</small><br><small>' + esc(M.verdictText(v)) + '</small></div>';
     }
     function drawChart(ctl, metric) {
         const g = part('graph'); if (!g) return;
@@ -393,7 +396,7 @@
     document.addEventListener('click', e => { if (e.target && e.target.id === 'btnResend') sendToTeacher(true); });
     $('selMetric').addEventListener('change', e => { state.metric = e.target.value; saveState(); renderResults(); });
     document.addEventListener('report-ai-vars', () => { startFromPlan(); renderAll(); });
-    document.addEventListener('input', e => { if (e.target && e.target.closest && e.target.closest('#report-ai, [data-rai-slot]')) { clearTimeout(renderRubric._t); renderRubric._t = setTimeout(renderRubric, 400); } });
+    document.addEventListener('input', e => { if (e.target && e.target.closest && e.target.closest('#report-ai, [data-rai-slot]')) { clearTimeout(renderRubric._t); renderRubric._t = setTimeout(renderResults, 400); } });
 
     // 틀이 수업 연결 → 단계 탭 → 보고서를 예전과 같은 순서로 붙임
     lab = LabKit.frame({

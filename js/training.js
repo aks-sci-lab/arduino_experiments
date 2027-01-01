@@ -1,4 +1,5 @@
 /* 교사 연수 참여 화면 (projects/training.html, 2026-12-09, 12-15 4교시로, 12-28 실험 70 % · 돌아보기 30 % 로 — 돌아보기는 4교시에 모음)
+   - 2027-01-02 사용자 카드 '1교시 미리 보기 + 보내 보기': 학생 AI 칸은 3교시로, 부탁 글에 수업 조건 칸 · ✏️ 보내고 고치기 팝업
    - 단계 = 시작·1교시 로켓 실험·2교시 로켓 평가 · 플랑크 설계·3교시 플랑크 측정 · 평가·4교시 돌아보기·마무리 (전자칠판 설명 장은 js/lesson-content/training.js)
      1~3교시는 실험(고등 발포 비타민 로켓 · 플랑크 수업을 이 화면 위에 엶), 4교시는 돌아보기 칸을 한 화면에 모음. 예전 4교시 실습은 마무리의 '가져갈 자료' 탭(#tr-take)
    - 수업(?c=)이면 ClassShare: 강사가 연 단계만, 👀 전자칠판 띠·응답 물음 응답 칸·풀이 전 가리기([data-lesson-answer])
@@ -24,7 +25,7 @@
         // 2교시 ② 플랑크 실험 ① 예상과 설계 (1 목적 ~ 5 데이터 첫 장) — 수업에서는 변인 카드를 고르지 않아도 다음 단계가 열리므로(js/report-ai.js classLed) '잠김'이라고 쓰지 않음
         planck: ['전자칠판에서 답이 공개된 뒤에만 내 화면에서도 답을 볼 수 있음', '변인 카드: 바꿀 것 \'빛의 진동수 (LED 색)\' 를 선택하고 문턱 전압의 변화를 예상함', '4. 실험 과정: \'③ 회로 꾸미기\' 그림으로 회로를 확인함'],
         // 3교시 ① 플랑크 실험 ② 측정과 h 구하기 (5 데이터 · 6 결과)
-        planckData: ['5. 데이터: ① V_LED · ② V_R 를 입력하고 ✅ 기록을 누름', '기록한 값이 표와 I–V 그래프에 바로 표시됨', '기록한 값이 자동으로 선생님께 전송되고(✅ 선생님께 보냄) 같은 조의 다른 화면에도 표시됨', '측정하지 못한 LED 는 \'🧪 재지 않은 LED 에 연습용 값 넣기\' 로 채움', '6. 결과: 그래프의 기울기에서 플랑크 상수 h 가 계산됨'],
+        planckData: ['5. 데이터: ① V_LED · ② V_R 를 입력하고 ✅ 기록을 누름', '기록한 값이 표와 I–V 그래프에 바로 표시됨', '기록한 값이 자동으로 선생님께 전송되고(✅ 선생님께 보냄) 같은 조의 다른 화면에도 표시됨', '6. 결과: \'🏫 반 전체 값 모으기\' 로 다른 조가 잰 색을 가져오고, 그래도 빈 LED 는 \'🧪 재지 않은 LED 에 연습용 값 넣기\' 로 채움', '6. 결과: 그래프의 기울기에서 플랑크 상수 h 가 계산됨'],
         // 3교시 ② 플랑크 평가 (7 결론 · 보고서 AI: 계산 요청 → 다시 묻기 → 검증 메모 · 🎓 AI 디펜스)
         planckEval: ['\'데이터 분석\' 탭의 🤖 AI에게 묻기 "h 를 계산해 줘": AI 가 계산해 주지 않고 질문을 고칠 방향을 알려 줌 (횟수 그대로)', '다시 묻기: \'내 초안 (위 글)\' · \'코드로 계산한 결과\' 를 함께 보내면서 질문을 수정하면 힌트를 받음', '받은 답 아래 \'✍️ 검증·수정 메모\' 에 한 줄을 작성함', '제출·인쇄 탭의 📤 최종 제출을 누름', '🎓 디펜스 시작: 질문에 말(🎤)이나 글로 답하고 📤 답 보내기를 누름'],
         // 가져갈 자료 A: 연수 뒤에 내 수업을 고쳐 보는 활동 (예전 4교시 실습 A, 2026-12-28 평가 계획서를 더함)
@@ -41,7 +42,7 @@
         { id: 'c4', t: '측정값 10줄을 입력하면 그래프가 그려짐', z: 'goal' },
         { id: 'c5', t: '학생 폰에서 가로 스크롤 없이 보임', z: 'goal' },   // 2026-12-29: '폭 375px' 는 교사에게 낯선 말이라 뺌(가상 수업의 두 참여 교사 모두 뜻을 모름)
         { id: 'c6', t: '3번 측정한 값의 평균이 계산됨', z: 'goal' },
-        { id: 'c7', t: '45분 안에 끝나는 분량', z: 'goal' },
+        { id: 'c7', t: '한 차시(45~50분) 안에 끝나는 분량', z: 'goal' },
         { id: 'c8', t: '완성된 화면 사진 보여 주기', z: 'check' },
         { id: 'c9', t: '예시 값으로 계산 결과 보여 주기', z: 'check' },
         { id: 'c10', t: '학생 역할로 해 보고 어려운 부분 알려 주기', z: 'check' },
@@ -350,7 +351,11 @@
     $('tr-task-own').value = st.seed.own || '';
     function taskText() { return taskSel.value ? taskSel.value : $('tr-task-own').value.trim(); }
     // 직접 입력 칸: 글이 길어지면 아래로 늘어나서 쓴 문장이 모두 표시됨(한 줄일 때는 예전 높이 그대로 — 1366×768 첫 화면이 길어지지 않음)
-    function growOwn() { var o = $('tr-task-own'); if (o.hidden) return; o.style.height = 'auto'; o.style.height = Math.max(o.scrollHeight + 2, 44) + 'px'; }
+    function growOwn() { [$('tr-task-own'), $('tr-cond')].forEach(function (o) { if (o.hidden) return; o.style.height = 'auto'; o.style.height = Math.max(o.scrollHeight + 2, 44) + 'px'; }); }
+    // 수업 조건(학생 · 기자재 · 안전): 비워도 됨. 쓰면 부탁 글의 둘째 묶음으로 들어감
+    $('tr-cond').value = st.seed.cond || '';
+    $('tr-cond').addEventListener('input', function () { st.seed.cond = this.value; save(); seedTips(); growOwn(); countLen(this); });
+    $('tr-cond').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.blur(); } });
     function syncTask() { $('tr-task-own').hidden = !!taskSel.value; growOwn(); countLen($('tr-task-own')); }
     taskSel.addEventListener('change', function () { st.seed.task = taskSel.selectedIndex; save(); syncTask(); seedTips(); if (!taskSel.value) $('tr-task-own').focus(); });
     $('tr-task-own').addEventListener('input', function () { st.seed.own = this.value; save(); seedTips(); growOwn(); countLen(this); });
@@ -383,7 +388,8 @@
         if (!c.length) tips.push(['warn', '✅ 확인 방법이 비어 있음. 확인 방법이 없으면 AI 가 덜 만들고도 완성했다고 답할 수 있음.']);
         var vague = r.concat(g, c).filter(function (x) { return x.z === 'vague'; });
         if (vague.length) tips.push(['warn', '"' + vague[0].t + '" 은(는) 모호한 표현임. 무엇을 보면 잘된 것인지 숫자로 바꾸어 보기.']);
-        if (!tips.length) tips.push(['ok', '할 일과 세 칸이 모두 채워짐. 📝 부탁 글 보기\u00a0→ 📋\u00a0복사 후 Claude 에 붙여넣기.']);
+        if (!$('tr-cond').value.trim()) tips.push(['note', '🧪 수업 조건이 비어 있음. 학생 수준 · 기자재 · 안전을 적으면 우리 과학실에 맞는 화면이 나옴.']);
+        if (!tips.some(function (t) { return t[0] === 'warn'; })) tips.push(['ok', '할 일과 세 칸이 모두 채워짐. 📝 부탁 글 보기\u00a0→ 📋\u00a0복사 후 Claude 에 붙여넣기.']);
         return tips;
     }
     function seedTips() {
@@ -392,12 +398,25 @@
     }
     function seedText() {
         var list = function (z) { var a = inZone(z); return a.length ? a.map(function (x) { return '- ' + x.t; }).join('\n') : '- (비어 있음)'; };
-        return '[할 일]\n' + (taskText() || '(할 일을 입력하기)') + '\n\n[꼭 지킬 것]\n' + list('rule') + '\n\n[이룰 결과: 이것이 되면 끝]\n' + list('goal') +
+        return '[할 일]\n' + (taskText() || '(할 일을 입력하기)') + ($('tr-cond').value.trim() ? '\n\n[수업 조건]\n' + $('tr-cond').value.trim() : '') + '\n\n[꼭 지킬 것]\n' + list('rule') + '\n\n[이룰 결과: 이것이 되면 끝]\n' + list('goal') +
             '\n\n[확인 방법]\n' + list('check') + '\n\n모르는 것은 지어내지 말고 먼저 질문하기.';
     }
     $('tr-make').addEventListener('click', function () {
         st.made = true; save(); progress();
         popup('📝 Claude 에게 보낼 내 실험 수업 부탁 글', '<pre class="tr-pre">' + esc(seedText()) + '</pre>' + seedCheck().filter(function (t) { return t[0] === 'warn'; }).map(function (t) { return '<p class="tr-tip warn">' + esc(t[1]) + '</p>'; }).join(''), seedText());
+    });
+    // ✏️ 보내고 고치기 (2027-01-02 사용자 카드 '1교시 미리 보기 + 보내 보기'): 부탁 글을 Claude 에 보낸 뒤 확인 → 고칠 점 하나를 다시 보냄. 문장을 누르면 복사됨
+    var FIXES = ['한 칸에 ___ 를 잘못 넣었더니 알림 없이 ___ 가 나옴. 그 칸 옆에 알려 주고, 값을 저절로 빼지는 않기. 나머지는 그대로 두기.', '예시 값을 넣은 결과와 계산 과정을 보여 주기. 내가 손으로 계산한 값은 ___ 임.', '학생이 헷갈릴 만한 곳 세 가지를 찾아 고치기. 고친 것을 한 줄씩 알려 주기.', '폰에서 ___ 버튼이 작아 누르기 어려움. 그 부분만 고치고 나머지는 그대로 두기.'];
+    $('tr-fix').addEventListener('click', function () {
+        popup('✏️ Claude 에 보내고 한 번 고치기', '<ol class="tr-send"><li><b>보내기</b>: 📝 부탁 글을 복사해 <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기 (새 탭)</a> → 붙여넣기. 학생 이름 · 점수는 넣지 않기</li>' +
+            '<li><b>확인</b>: ① 답을 아는 값을 넣어 손 계산과 비교 ② 학생이 할 실수를 <b>한 칸만</b> 넣어 보기(소수점 · 단위 · 빈칸)</li><li><b>고치기</b>: 고칠 점 <b>하나</b>만 골라 다시 보내기. Claude 가 되물은 것의 답도 짧게 함께. 아래 문장을 누르면 복사됨</li><li><b>전후 비교</b>: 같은 값을 다시 넣어 고친 것만 바뀌었는지 보기</li></ol>' +
+            FIXES.map(function (t, i) { return '<button type="button" class="tr-fixline" data-fix="' + i + '">📋 ' + esc(t) + '</button>'; }).join('') + '<p class="note" id="tr-fix-msg" role="status"></p>' +
+            '<p class="note">학생에게 나눠 주기: <a href="claude-code-start.html#cc-give" target="_blank" rel="noopener">시작 안내 ⑤</a>. 로그인한 Claude 가 없으면 옆 사람과 함께 하거나 <a href="prompt-example.html" target="_blank" rel="noopener">🌱 예시 화면</a>에서 고칠 점을 찾기.</p>');
+    });
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.tr-fixline'); if (!b) return;
+        var t = FIXES[+b.dataset.fix], msg = $('tr-fix-msg'), no = function () { msg.textContent = '복사하지 못함. 문장을 보고 직접 입력하기.'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { msg.textContent = '✅ 복사함. ___ 를 내 내용으로 바꿔 보내기.'; }, no); else no();
     });
     $('tr-seed-reset').addEventListener('click', function () { Object.keys(seed.place).forEach(function (k) { delete seed.place[k]; }); seed.onChange(); seedBoard.draw(); });
 
@@ -527,7 +546,7 @@
     // 전자칠판 장을 따라 마무리의 작은 탭도 바뀜 (2026-12-21 4교시 연수 가상 수업: 전자칠판은 다음 활동인데 노트북은 앞 탭에 머묾).
     //   js/lesson-content/training.js 의 key 'tr-tab-<탭>' 장 (지금은 '가져갈 자료' 장 = tr-tab-mine)
     function followTab(key) {
-        var m = /^tr-tab-([a-z]+)$/.exec(key || ''); if (!m || !take) return;
+        var m = /^tr-tab-([a-z]+)(?:-\d+)?$/.exec(key || ''); if (!m || !take) return;
         if (m[1] !== take.current()) take.show(m[1], true);
     }
     // 수업 단추(🏫 1반 · 1조 1번 ▾)를 제목 줄로 옮김 (2026-12-29): 공통 코드는 단추를 띠가 있던 자리에 한 줄로 두는데, 연수 화면은

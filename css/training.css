@@ -185,7 +185,7 @@ html.cs-resp-only .wrap { display: none; }
 .tr-taskrow select { flex: 1 1 250px; min-width: 0; }
 .tr-taskrow .tr-own { flex: 1.5 1 300px; min-width: 0; margin-top: 0; }
 /* 직접 입력 칸(2026-12-29 한 줄 칸 → 글이 길면 아래로 늘어나는 칸, js/training.js growOwn): 한 줄일 때는 예전과 같은 높이(44px), 손으로 크기를 바꾸는 손잡이는 없앰 */
-textarea#tr-task-own { min-height: var(--tap); padding: 10px var(--sp-2); resize: none; overflow: hidden; display: block; }
+textarea#tr-task-own, textarea#tr-cond { min-height: var(--tap); padding: 10px var(--sp-2); resize: none; overflow: hidden; display: block; }
 textarea#tr-task-own[hidden] { display: none; }
 /* 놓는 방법 안내: 넓은 화면은 끌기, 폰(폭 700px 미만 — js/training.js narrow 와 같은 폭)은 누른 뒤 칸 선택 */
 .tr-how-narrow { display: none; }
@@ -241,6 +241,13 @@ html.tr-dragging, html.tr-dragging * { cursor: grabbing !important; user-select:
         linear-gradient(rgba(15, 23, 42, .16), transparent) 0 0 / 100% 10px no-repeat scroll,
         linear-gradient(transparent, rgba(15, 23, 42, .16)) 0 100% / 100% 10px no-repeat scroll,
         var(--c-fill); }
+#tr-zones { margin-top: var(--sp-2); }
+/* 낮은 노트북(1366×768) 수업 중: 수업 단추가 제목 줄을 높여도 부탁 글 쓰기가 한 화면 */
+@media (min-width: 900px) and (max-height: 800px) { .tab-panel[data-tab="seed"] .card { padding-top: 8px; padding-bottom: 8px; } .tab-panel[data-tab="seed"] .tr-tray { gap: 5px var(--sp-2); padding: 6px var(--sp-2); } .tab-panel[data-tab="seed"] .tr-row { margin-top: var(--sp-2); } .tab-panel[data-tab="seed"] .tr-done-row { margin-top: var(--sp-2); padding-top: var(--sp-2); } }
+.tr-tip.note { background: var(--c-fill); }
+.tr-send { margin: 0 0 var(--sp-2); padding-left: 1.3em; line-height: 1.7; }
+.tr-fixline { display: block; width: 100%; min-height: var(--tap); margin: 6px 0; padding: 8px var(--sp-3); text-align: left; border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-card); color: var(--c-text); font: inherit; font-size: var(--fs-sm); cursor: pointer; word-break: keep-all; }
+.tr-fixline:hover { border-color: var(--c-primary); }
 .tr-slim li { margin: 4px 0; }
 .tr-quote { background: var(--c-fill); padding: var(--sp-2) var(--sp-3); border-radius: 8px; }
 .tr-mine { padding-left: 1.2em; line-height: 1.9; }

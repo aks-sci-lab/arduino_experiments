@@ -505,7 +505,7 @@
         <ol>
             <li>5. 데이터 수집 탭에서 '⚡ 전류 기준'을 고르고, 측정할 LED 를 고름.</li>
             <li>손잡이를 − 쪽 끝(0 V)에서 시작해 천천히 돌리면서, V<sub>LED</sub> 가 <b>약 0.1 V</b> 오를 때마다 V<sub>LED</sub> 와 V<sub>R</sub> 을 읽어 기록함.</li>
-            <li>V<sub>R</sub> 이 0 에서 늘어나기 시작하면(전류가 흐르기 시작하면) <b>0.02~0.05 V</b> 씩 더 촘촘히 기록함.</li>
+            <li data-lesson-answer="my-pk-dense">V<sub>R</sub> 이 0 에서 늘어나기 시작하면(전류가 흐르기 시작하면) <b>0.02~0.05 V</b> 씩 더 촘촘히 기록함.</li>
             <li>전류가 약 <b>8 mA</b> 가 되거나 손잡이 끝에 닿으면 멈춤. 전류가 1 mA 이상인 점이 <b>4개 이상</b> 있어야 직선을 잘 그을 수 있음.</li>
             <li>손잡이를 − 쪽 끝으로 되돌린 뒤 LED 를 바꿔 꽂고(긴 다리는 9번 줄), 다른 색 LED 도 같은 방법으로 측정함.</li>
         </ol>
@@ -652,6 +652,11 @@
         <h2>6. 실험 결과</h2>
         <p class="note" style="margin:2px 0">LED 마다 구한 문턱 전압 V₀ 와 진동수 f = c / λ 로 직선 <b>V₀ = a·f + b</b> 를 최소제곱법으로 구하고, <b>h = e × a</b> 를 계산함.</p>
         <div class="lab-split"><div class="lab-main">
+        <!-- 2027-01-01 연수 가상 검증 제안: 조마다 한 색만 재고 반 전체 값으로 그래프 그리기(측정 시간을 줄임). 수업에 들어온 화면에서만 보임 -->
+        <div class="row" id="row-class" hidden>
+            <button type="button" class="secondary" id="btn-class">🏫 반 전체 값 모으기</button>
+            <span class="note" id="class-msg" role="status">다른 조가 잰 색을 가져와 한 그래프에 그림 (연습용 값은 빼고).</span>
+        </div>
         <h3>표 1. LED 별 문턱 전압</h3>
         <div class="tbl-wrap" style="max-height:none"><table class="sum-table">
             <thead><tr><th>LED</th><th>λ (nm)</th><th>f (10¹⁴ Hz)</th><th>V₀ (V)</th><th id="cmp-head">비교 V₀</th><th>hc/eλ (V)</th><th>사용</th></tr></thead>

@@ -169,6 +169,13 @@
     };
     function defaultMetric(change) { return change === 'mass' || change === 'water' ? 'h' : 'wait'; }   // 첫 물음이 '물의 양 → 어느 쪽이 더 높이'
 
+    // 가설 글이 무엇을 말하나: 높이만 말하면 'h', 발사 시간만 말하면 'wait', 둘 다이거나 알 수 없으면 '' (판정이 가설과 다른 값으로 '지지' 를 내지 않게)
+    function metricOfText(t) {
+        t = String(t || '');
+        var h = /높|덜 올라|더 올라/.test(t), w = /빨리|빠르|늦게|늦어|느리|걸린 시간|발사 시간|발사까지|먼저 발사/.test(t);
+        return h === w ? '' : h ? 'h' : 'wait';
+    }
+
     // 가설 판정: plan = { change, val1, val2, predict }, metric 은 없으면 예상에서
     //  → { state: 'none'|'nochange'|'onelevel'|'norep'|'unclear'|'clear', a, b, diff, jitter, dir, metric, verdict: 'support'|'reject'|'hold', why, text }
     //  연습용 값은 빼고 판정함. practice 가 true 면 연습용 값까지 넣어 봄(화면에서 '연습'이라고 밝히는 줄에만 씀)
@@ -179,6 +186,8 @@
         metric = metric || (p && p.metric) || defaultMetric(change);
         var res = { metric: metric, verdict: 'hold', state: 'none' };
         if (!(runs || []).length) { res.why = '아직 잰 회차가 없음.'; return res; }
+        // 가설은 높이인데 예상에서 고른 것이 발사 시간이면(또는 반대) 그 값으로 가설을 판정할 수 없음 (2026-12-29 연수 가상 검증)
+        if (plan.hypMetric && p && p.metric && p.metric !== plan.hypMetric) { res.state = 'othermetric'; res.why = '가설은 ' + METRICS[plan.hypMetric].name + ', 예상은 ' + METRICS[p.metric].name + ' — 변인 카드의 예상을 가설과 같은 값으로 고르기.'; return res; }
         if (!change) { res.state = 'nochange'; res.why = '변인 카드에서 바꿀 것을 먼저 정하기.'; return res; }
         var ctl = control(runs, change), lv = ctl.levels.slice().sort(function (a, b) { return a.first - b.first; });   // 먼저 잰 순서
         res.mixed = ctl.mixed.length;
@@ -204,6 +213,11 @@
         } else if (res.state === 'clear') {
             res.verdict = res.dir === p.dir ? 'support' : 'reject';
             res.why = res.verdict === 'support' ? '예상한 방향으로, 오차보다 크게 달라짐.' : '예상과 반대 방향으로 오차보다 크게 달라짐.';
+        }
+        // 두 번씩만 잰 자료는 방향만 말하고 판정은 미룸 — 설명 장 '3번 이상 재야 오차를 앎'과 같게 (2027-01-02 연수 가상 검증)
+        if (res.verdict !== 'hold' && Math.min(sa.n, sb.n) < 3) {
+            res.lean = res.verdict; res.verdict = 'hold';
+            res.why = '지금 값은 ' + VERDICT_NAMES[res.lean] + ' 쪽이지만 2번만 잰 조건이 있음 — 조건마다 3번 이상 재고 판정하기.';
         }
         return res;
     }
@@ -276,6 +290,7 @@
         var mentionsSpread = /오차|흔들|범위|↕|반복/.test(all);
         out.verify = { data: v.verdict, mine: mine };
         if (!mine) { out.verify.level = '하'; out.verify.why = '보고서에 가설 판정(지지·기각·판단 보류)이 아직 없음.'; }
+        else if (v.lean && mine === v.lean) { out.verify.level = '중'; out.verify.why = '방향은 자료와 맞음 — 조건마다 3번 이상 재야 "' + VERDICT_NAMES[mine] + '"라고 말할 수 있음.'; }
         else if (mine !== v.verdict) { out.verify.level = '하'; out.verify.why = '내 판정 "' + VERDICT_NAMES[mine] + '" ↔ 자료가 말하는 것 "' + VERDICT_NAMES[v.verdict] + '" — 차이와 오차를 다시 보기.'; }
         else if (hasNum && mentionsSpread) { out.verify.level = '상'; out.verify.why = '판정이 자료와 맞고, 숫자와 오차를 함께 들었음.'; }
         else { out.verify.level = '중'; out.verify.why = '판정은 자료와 맞음 — ' + (hasNum ? '오차(범위)와 견준 말을 더하기.' : '근거 숫자를 더하기.'); }
@@ -348,7 +363,7 @@
     return {
         levelRank: levelRank, G: G, VARS: VARS, KEYS: KEYS, PIECES: PIECES, PIECE_ORDER: PIECE_ORDER, METRICS: METRICS, PREDICT: PREDICT, RUBRIC: RUBRIC, VERDICT_NAMES: VERDICT_NAMES,
         round: round, fmt: fmt, tabletLabel: tabletLabel, valLabel: valLabel, condLabel: condLabel, cleanCond: cleanCond, condDiff: condDiff, sameVal: sameVal,
-        isSim: isSim, measured: measured, height: height, metricOf: metricOf, stat: stat, groups: groups, parsePlanVal: parsePlanVal, control: control, refCond: refCond, defaultMetric: defaultMetric,
+        isSim: isSim, measured: measured, height: height, metricOf: metricOf, stat: stat, groups: groups, parsePlanVal: parsePlanVal, control: control, refCond: refCond, defaultMetric: defaultMetric, metricOfText: metricOfText,
         verdict: verdict, resultDir: resultDir, verdictText: verdictText, studentVerdict: studentVerdict, autoCheck: autoCheck,
         summaryOf: summaryOf, buildItems: buildItems, applyIncoming: applyIncoming, simulate: simulate
     };

@@ -158,7 +158,7 @@ test('🔍 수업 흐름 점검: 연수의 로켓 · 플랑크 장에서 학생 
         const next = async () => { await page.evaluate(() => LessonFlow.stepOne(1)); await page.waitForFunction(() => !LessonFlow.state.busy, null, { timeout: 60000 }); };
         await go('로켓 실험 ① 설계 · 측정 · 가설 검증');
         // 단계 이름은 '1교시 로켓 실험' 그대로 (순번을 앞에 붙여 1교시가 '2 교시 로켓 체험'으로 보였음, 2026-12-24)
-        assert.match(await page.textContent('#lfBoardCap'), /^1교시 로켓 실험 · 5장/);   // 처음부터 센 장 번호(시작 4장 다음 — 2026-12-29 시작에 '어려운 이유' · 'Claude 는 어떻게 도울까?' 가 들어가 3 → 4장)
+        assert.match(await page.textContent('#lfBoardCap'), /^1교시 로켓 실험 · 6장/);   // 2027-01-01 시작에 미리 보기가 들어가 6장. 처음부터 센 장 번호(시작 4장 다음 — 2026-12-29 시작에 '어려운 이유' · 'Claude 는 어떻게 도울까?' 가 들어가 3 → 4장)
         assert.deepEqual(await page.$$eval('.lf-grp > span', l => l.map(e => e.textContent)), ['시작', '1교시 로켓 실험', '2교시 로켓 평가 · 플랑크 설계', '3교시 플랑크 측정 · 평가', '4교시 돌아보기', '마무리']);
         await next();
         const ROCKET = '/발포 비타민 로켓/.test((d.querySelector("h1") || {}).textContent || "") && !!arg', PLANCK = '/플랑크 상수/.test((d.querySelector("h1") || {}).textContent || "") && !!arg';

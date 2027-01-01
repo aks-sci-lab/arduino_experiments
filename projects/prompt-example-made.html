@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<!-- 2026-12-29: projects/prompt-example.html 왼쪽의 부탁 글을 Claude 에 그대로 넣어 한 번에 나온 화면. 예시이므로 고치지 않고 그대로 둠 -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경사면 수레 실험</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: #f3f5f8; color: #17202a; font-size: 16px; line-height: 1.4; }
+  main { max-width: 520px; margin: 0 auto; padding: 10px; }
+  h1 { font-size: 20px; margin: 2px 0 8px; }
+  section { background: #fff; border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  .row { display: flex; gap: 8px; }
+  .row label { flex: 1; min-width: 0; font-weight: 600; }
+  input, select { width: 100%; min-width: 0; min-height: 44px; font-size: 18px; border: 1.5px solid #9aa7b5; border-radius: 8px; padding: 4px 8px; background: #fff; color: inherit; }
+  input.bad { border-color: #c4161c; background: #fff3f3; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border-bottom: 1px solid #dde3ea; padding: 4px 3px; text-align: center; }
+  th { font-size: 13px; color: #4b5866; }
+  button { min-height: 44px; width: 100%; font-size: 15px; border: 1.5px solid #5b6b7c; border-radius: 8px; background: #fff; color: #17202a; }
+  button[aria-pressed="true"] { background: #4b5866; color: #fff; }
+  tr.out input, tr.out .v { text-decoration: line-through; color: #7b8794; background: #eef0f3; }
+  .hint { font-size: 13px; color: #4b5866; margin: 4px 0 0; }
+  .warn { color: #c4161c; font-weight: 700; margin: 6px 0 0; }
+  .warn:empty { display: none; }
+  /* 숫자를 치는 도중에 경고가 깜빡이지 않게 0.8초 뒤에 보임 */
+  #timeWarn { animation: later 0s .8s both; }
+  @keyframes later { from { visibility: hidden; } to { visibility: visible; } }
+  #result td { font-size: 22px; font-weight: 700; padding: 6px 2px; overflow-wrap: anywhere; }
+  #count { font-size: 13px; color: #4b5866; margin: 4px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🛒 경사면 수레 실험</h1>
+
+  <section>
+    <div class="row">
+      <label>우리 조
+        <select id="group"><option value="">고르기</option></select>
+      </label>
+      <label>거리 (m)
+        <input id="dist" inputmode="decimal" autocomplete="off" placeholder="예: 0.8">
+      </label>
+    </div>
+    <p class="hint">단위는 m. 80 cm → 0.8</p>
+    <p class="warn" id="distWarn" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <h2>같은 거리에서 3번 재기</h2>
+    <table>
+      <colgroup><col style="width:13%"><col style="width:35%"><col style="width:28%"><col style="width:24%"></colgroup>
+      <thead><tr><th>회</th><th>시간 (s)</th><th>속력 (m/s)</th><th>실패</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint">수레가 걸리거나 잘못 잰 회만 '제외' (다시 누르면 취소)</p>
+    <p class="warn" id="timeWarn" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <h2>결과</h2>
+    <table id="result">
+      <thead><tr><th>평균 시간 (s)</th><th>평균 속력 (m/s)</th></tr></thead>
+      <tbody><tr><td id="avgT">–</td><td id="avgV">–</td></tr></tbody>
+    </table>
+    <p id="count" aria-live="polite"></p>
+    <p class="hint">평균 속력 = 거리 ÷ 평균 시간</p>
+  </section>
+
+  <button id="reset" type="button">모두 지우기</button>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'cart-lab-v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var out = [false, false, false];
+
+  for (var g = 1; g <= 8; g++) $('group').add(new Option(g + '조', g));
+
+  for (var i = 0; i < 3; i++) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + (i + 1) + '</td>' +
+      '<td><input class="t" inputmode="decimal" autocomplete="off" aria-label="' + (i + 1) + '회 시간(초)"></td>' +
+      '<td class="v">–</td>' +
+      '<td><button type="button" class="ex" aria-pressed="false" aria-label="' + (i + 1) + '회 제외">제외</button></td>';
+    $('rows').appendChild(tr);
+  }
+  var times = document.querySelectorAll('.t');
+  var buttons = document.querySelectorAll('.ex');
+
+  // 빈칸은 null, 0 이하이거나 숫자가 아니면 NaN. 쉼표는 소수점으로 봄
+  function read(input) {
+    var s = input.value.trim().replace(',', '.');
+    if (s === '') return null;
+    var n = /^(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+    return n > 0 && isFinite(n) ? n : NaN;
+  }
+
+  function update() {
+    var d = read($('dist'));
+    var used = [], empty = 0, wrong = 0, excluded = 0;
+    $('dist').classList.toggle('bad', Number.isNaN(d));
+    $('distWarn').textContent = Number.isNaN(d) ? '거리는 0보다 큰 숫자만 쓰기'
+      : d > 5 ? '거리 ' + d + ' m 맞는지 확인 (cm 로 쓰지 않았는지)' : '';
+
+    times.forEach(function (input, i) {
+      var t = read(input);
+      var tr = input.closest('tr');
+      input.classList.toggle('bad', Number.isNaN(t));
+      tr.classList.toggle('out', out[i]);
+      buttons[i].setAttribute('aria-pressed', String(out[i]));
+      buttons[i].textContent = out[i] ? '제외됨' : '제외';
+      tr.querySelector('.v').textContent = d > 0 && t > 0 ? (d / t).toFixed(2) : '–';
+      if (out[i]) excluded++;
+      else if (t === null) empty++;
+      else if (Number.isNaN(t)) wrong++;
+      else used.push(t);
+    });
+
+    var msg = [];
+    if (wrong) msg.push('시간은 0보다 큰 숫자만 쓰기');
+    if (used.length > 1) {
+      // 1.5 - 1.2 같은 소수 계산 오차를 막으려고 1/1000 초 정수로 비교
+      var diff = Math.round(Math.max.apply(null, used) * 1000) - Math.round(Math.min.apply(null, used) * 1000);
+      if (diff > 300) msg.push('⚠ 시간의 최대-최소가 ' + (diff / 1000) + '초 (0.3초 넘음). 측정 과정 확인하기');
+    }
+    $('timeWarn').textContent = msg.join(' / ');
+
+    // 제외하지 않은 칸이 모두 올바르게 채워졌을 때만 평균을 냄
+    var ready = used.length > 0 && !empty && !wrong;
+    var mean = ready ? used.reduce(function (a, b) { return a + b; }, 0) / used.length : null;
+    $('avgT').textContent = ready ? mean.toFixed(2) : '–';
+    $('avgV').textContent = ready && d > 0 ? (d / mean).toFixed(2) : '–';
+    $('count').textContent = excluded === 3 ? '모두 제외됨. 다시 재기'
+      : !ready ? '시간 칸을 모두 채우면 평균이 나옴'
+      : used.length + '번의 평균' + (excluded ? ' (' + excluded + '번 제외)' : '') + (d > 0 ? '' : '. 거리도 쓰기');
+
+    save();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        group: $('group').value, dist: $('dist').value,
+        times: Array.prototype.map.call(times, function (x) { return x.value; }), out: out
+      }));
+    } catch (e) { /* 저장이 막힌 브라우저에서도 계산은 됨 */ }
+  }
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (!s) return;
+      $('group').value = s.group;
+      $('dist').value = s.dist;
+      times.forEach(function (x, i) { x.value = s.times[i]; });
+      out = s.out.map(Boolean);
+    } catch (e) { /* 저장된 값이 없거나 깨짐 */ }
+  }
+
+  buttons.forEach(function (b, i) {
+    b.addEventListener('click', function () { out[i] = !out[i]; update(); });
+  });
+  document.querySelector('main').addEventListener('input', update);
+
+  // 실수로 지우지 않도록 두 번 눌러야 지움
+  var armed = null;
+  function disarm() { clearTimeout(armed); armed = null; $('reset').textContent = '모두 지우기'; }
+  $('reset').addEventListener('click', function () {
+    if (!armed) {
+      $('reset').textContent = '한 번 더 누르면 지움';
+      armed = setTimeout(disarm, 3000);
+      return;
+    }
+    disarm();
+    $('dist').value = '';
+    times.forEach(function (x) { x.value = ''; });
+    out = [false, false, false];
+    update();
+  });
+
+  load();
+  update();
+})();
+</script>
+</body>
+</html>

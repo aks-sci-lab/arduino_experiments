@@ -23,7 +23,7 @@ test('설치 명령 · 바깥 링크는 공식 주소만, 안쪽 링크는 있�
     const cmds = [...html.matchAll(/<span class="cc-cmd"><b>[^<]*<\/b>([^<]+)<\/span>/g)].map(m => m[1].trim());
     assert.deepEqual(cmds, ['curl -fsSL https://claude.ai/install.sh | bash', 'irm https://claude.ai/install.ps1 | iex']);
     // 페이지에 적힌 모든 http 주소(링크 · 글 · 명령)는 공식 주소
-    const OFFICIAL = ['claude.ai', 'claude.com', 'code.claude.com', 'academy.claude.com'];
+    const OFFICIAL = ['claude.ai', 'claude.com', 'code.claude.com', 'academy.claude.com', 'support.claude.com'];
     const body = html.slice(html.indexOf('<body'));
     const urls = [...body.matchAll(/https?:\/\/[^\s"'<>)]+/g)].map(m => m[0]);
     assert.ok(urls.length >= 7, '공식 안내 링크가 있음');
@@ -34,8 +34,9 @@ test('설치 명령 · 바깥 링크는 공식 주소만, 안쪽 링크는 있�
     const inner = [...body.matchAll(/<a [^>]*href="([^"#]+)"/g)].map(m => m[1]).filter(h => !/^https?:/.test(h));
     assert.ok(inner.includes('training.html') && inner.includes('../index.html'));
     inner.forEach(h => assert.ok(fs.existsSync(path.join(REPO, 'projects', h)), '없는 파일로 가는 링크: ' + h));
-    // 값(요금)은 적지 않음 — 자주 바뀌므로 공식 요금 안내를 가리킴
-    assert.doesNotMatch(body.replace(/<[^>]+>/g, ' '), /\$\s?\d|\d+\s?(달러|원)\b/, '요금을 숫자로 적지 않음');
+    // 값(요금)은 Pro 하나만 확인한 날과 함께 — 자주 바뀌므로 나머지는 공식 요금 안내를 가리킴 (2027-01-01 연수 가상 검증: '대략값이라도')
+    assert.deepEqual(body.replace(/<[^>]+>/g, ' ').match(/\$\s?\d+|\d+\s?(달러|원)(?![가-힣])/g), ['20달러'], '요금은 Pro 하나만');
+    assert.match(body, /요금 · 나눠 주기는 2027-01-01/);
     assert.match(body, /확인한 날: 2026-12-28/);
 });
 
@@ -76,14 +77,14 @@ test('화면: 노트북은 네 칸 모두 펼침 · 폰은 접어 두고 누른 
         // 노트북 1366 × 768: 모두 펼쳐 두 칸
         const L = await open({ viewport: { width: 1366, height: 768 } }, '노트북');
         let m = await measure(L);
-        assert.deepEqual([m.over, m.open, m.small, m.cols], [0, [true, true, true, true], [], 2]);
+        assert.deepEqual([m.over, m.open, m.small, m.cols], [0, [true, true, true, true, true], [], 2]);
         // 폰: 네 칸이 접혀 한 화면 남짓, 누른 칸만 펼쳐짐
         const P = await open(devices['iPhone 13'], '폰');
         m = await measure(P);
-        assert.deepEqual([m.over, m.open, m.small, m.cols], [0, [false, false, false, false], [], 1]);
+        assert.deepEqual([m.over, m.open, m.small, m.cols], [0, [false, false, false, false, false], [], 1]);
         const h = await P.evaluate(() => document.documentElement.scrollHeight / innerHeight);
         assert.ok(h <= 1.5, '폰 첫 화면: 1.5화면 안 (' + h.toFixed(2) + ')');
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 5; i++) {
             await P.locator('details[data-phone-fold] > summary').nth(i).click();
             m = await measure(P);
             assert.deepEqual([m.over, m.open[i], m.small], [0, true, []], (i + 1) + '번 칸을 펼친 화면');
@@ -93,8 +94,8 @@ test('화면: 노트북은 네 칸 모두 펼침 · 폰은 접어 두고 누른 
         //   (넓은 화면에서는 제목 줄이 누르는 곳이 아니게 해 두었는데, 폰까지 그러면 접힌 칸을 열 길이 없음)
         const W = await open(Object.assign({}, devices['Galaxy S9+'], { viewport: { width: 915, height: 412 } }), '가로로 돌린 큰 폰');
         m = await measure(W);
-        assert.deepEqual([m.over, m.open, m.small, m.cols], [0, [false, false, false, false], [], 2]);
-        for (let i = 0; i < 4; i++) {
+        assert.deepEqual([m.over, m.open, m.small, m.cols], [0, [false, false, false, false, false], [], 2]);
+        for (let i = 0; i < 5; i++) {
             await W.locator('details[data-phone-fold] > summary').nth(i).tap({ timeout: 5000 });
             m = await measure(W);
             assert.deepEqual([m.over, m.open[i], m.small], [0, true, []], '가로 폰 ' + (i + 1) + '번 칸을 펼친 화면');

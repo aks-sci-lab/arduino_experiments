@@ -50,6 +50,12 @@ test('가설 판정: 차이 > 오차면 방향으로 지지·기각, 아니면 �
     // 한 번씩만
     v = M.verdict(mk([[{ water: 5 }, 16, 1], [{ water: 15 }, 10, 1]]), PLAN);
     assert.equal(v.state, 'norep'); assert.equal(v.verdict, 'hold');
+    // 두 번씩만: 차이가 커도 방향만 말하고 보류, 점검은 보류라고 쓴 글을 낮추지 않음 (2027-01-02)
+    const two = mk([[{ water: 5 }, 16.8, 1.4], [{ water: 5 }, 17.5, 1.4], [{ water: 15 }, 12.1, 1.4], [{ water: 15 }, 12.9, 1.4]]);
+    v = M.verdict(two, PLAN);
+    assert.equal(v.verdict, 'hold'); assert.equal(v.lean, 'support'); assert.match(v.why, /3번 이상/); assert.equal(M.resultDir(v), 'faster');
+    assert.equal(M.autoCheck(two, PLAN, { verdict: '판단 보류. 차이 4.65 초, 오차 0.8 초지만 두 번씩만 잼' }).verify.level, '상');
+    assert.equal(M.autoCheck(two, PLAN, { verdict: '가설을 지지함. 차이 4.65 초 > 오차 0.8 초' }).verify.level, '중');
     // 조건 하나
     assert.equal(M.verdict(mk([[{ water: 5 }, 16, 1]]), PLAN).state, 'onelevel');
     // 높이 (점토)
@@ -94,6 +100,17 @@ test('조 공유: 요약에 조 점검 먼저, NaN 없음, 받은 회차 합치�
     assert.equal(who({ device: 'pab3k9z', from: '📱 폰 3K9Z' }), '폰 3K9Z');
     assert.equal(who({ device: 'nab3k9z' }), '기기 3K9Z');
     assert.equal(who({}), '조원');
+});
+
+test('가설과 다른 값으로 판정하지 않음: 가설은 높이, 예상은 발사 시간이면 보류', () => {
+    assert.equal(M.metricOfText('물이 많을수록 더 높이 올라갈 것이다'), 'h');
+    assert.equal(M.metricOfText('물이 많으면 더 빨리 발사될 것이다'), 'wait');
+    assert.equal(M.metricOfText('더 빨리 발사되고 더 높이 올라간다'), ''); assert.equal(M.metricOfText(''), '');
+    const runs = mk([[{ water: 5 }, 16.8, 1.4], [{ water: 5 }, 17.2, 1.4], [{ water: 5 }, 17, 1.4], [{ water: 15 }, 12.1, 1.5], [{ water: 15 }, 12.5, 1.5], [{ water: 15 }, 12.3, 1.5]]);
+    assert.equal(M.verdict(runs, PLAN).verdict, 'support');
+    const v = M.verdict(runs, Object.assign({ hypMetric: 'h' }, PLAN));
+    assert.equal(v.verdict, 'hold'); assert.equal(v.state, 'othermetric'); assert.match(v.why, /최고 높이.*예상/);
+    assert.equal(M.verdict(runs, Object.assign({ hypMetric: 'wait' }, PLAN)).verdict, 'support');
 });
 
 test('연습용 값은 측정값과 섞이지 않음: 따로 묶고, 판정 · 자동 점검 · 요약에서 뺌', () => {

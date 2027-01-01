@@ -19,7 +19,8 @@
      예전 4교시 실습(내 수업 · 부탁 글 · 규칙 카드 · 설계서)은 마무리의 '가져갈 자료' 탭으로 옮김.
      2026-12-29 사용자 '이 연수의 목적은 … 교사들이 클로드를 이용해 쉽게 실험 수업을 계획하고 수행할 수 있는 여건을 마련해 주는거야' · 카드 '내 수업 첫걸음으로 바꿈':
      시작 화면에 연수의 목적과 세 질문, 4교시 끝에 🌱 부탁 글을 연수 시간에 직접 씀(전자칠판 장 key tr-tab-seed 가 그 탭을 엶).
-     같은 날 '일상생활에서 잘 쓰지 않는 말투가 많아': 끝말(~함 · ~기)은 두고 낯선 말(단추 · 물음 · 까닭 · 견주다 · 띠 · 씀 · 봄)을 평소 쓰는 말로. -->
+     같은 날 '일상생활에서 잘 쓰지 않는 말투가 많아': 끝말(~함 · ~기)은 두고 낯선 말(단추 · 물음 · 까닭 · 견주다 · 띠 · 씀 · 봄)을 평소 쓰는 말로.
+     2027-01-02 사용자 카드 '1교시 미리 보기 + 보내 보기': 시작 화면에 부탁 글 예시(prompt-example.html) 링크, 학생 AI 칸은 3교시 왼쪽 카드로, 부탁 글 탭에 수업 조건 칸과 ✏️ 보내고 고치기. -->
 <div class="wrap">
     <a class="back" href="../index.html">← 메인 페이지</a>
     <h1>🧑‍🏫 웹앱 하나로 끝내는 과학실험 수업</h1>
@@ -40,7 +41,7 @@
             <h2>연수의 목적 <small class="note">Claude 로 실험 수업을 쉽게 계획하고 수행하기</small></h2>
             <ol class="tr-steps-row tr-goal-row">
                 <li><b>①</b> 실험 수업은 왜 어려울까?<small>전국 교사 조사와 우리의 응답</small></li>
-                <li><b>②</b> Claude 는 어떻게 도울까?<small>수업 화면&nbsp;· 자료&nbsp;· 평가 도구</small></li>
+                <li><b>②</b> Claude 는 어떻게 도울까?<small><a href="prompt-example.html" target="_blank" rel="noopener">🌱 부탁 글과 만들어진 화면 보기</a></small></li>
                 <li><b>③</b> 실제 실험은 어떻게 이루어질까?<small>로켓&nbsp;· 플랑크 실험을 직접 수행</small></li>
             </ol>
             <h3>오늘의 순서 <small class="note">(50분 × 4교시)</small></h3>
@@ -48,7 +49,7 @@
                 <li><b>1교시</b> 로켓 실험<small>설계&nbsp;· 측정&nbsp;· 가설&nbsp;검증</small></li>
                 <li><b>2교시</b> 로켓 평가&nbsp;· 플랑크 설계<small>보고서&nbsp;· 채점&nbsp;→ 예상&nbsp;· 회로</small></li>
                 <li><b>3교시</b> 플랑크 측정&nbsp;· 평가<small>h 구하기&nbsp;· 보고서&nbsp;· AI 디펜스</small></li>
-                <li><b>4교시</b> 돌아보기&nbsp;· 내 수업에 적용<small>Claude 에게 맡기는 방법&nbsp;· 부탁 글 쓰기</small></li>
+                <li><b>4교시</b> 내 수업에 적용<small>부탁 글 쓰기&nbsp;→ 보내기&nbsp;→ 고치기</small></li>
             </ol>
         </div>
         <div class="tr-split">
@@ -84,10 +85,10 @@
                 </form>
                 <p class="note">조와 번호는 연수에서 선택한 그대로 사용함. 강사가 실험을 열면 자동으로 열림.</p>
                 <ol class="tr-order">
-                    <li><b>9분</b> 나의 생각&nbsp;· 이론&nbsp;· 가설</li>
-                    <li><b>8분</b> 안전&nbsp;· 변인 카드</li>
-                    <li><b>16분</b> 발사&nbsp;· 반복&nbsp;측정</li>
-                    <li><b>11분</b> 차이와 오차&nbsp;· 가설&nbsp;검증</li>
+                    <li><b>8분</b> 나의 생각&nbsp;· 이론&nbsp;· 가설</li>
+                    <li><b>7분</b> 안전&nbsp;· 변인 카드</li>
+                    <li><b>14분</b> 발사&nbsp;· 반복&nbsp;측정</li>
+                    <li><b>10분</b> 차이와 오차&nbsp;· 가설&nbsp;검증</li>
                 </ol>
             </div>
             <details class="card tr-look" data-phone-fold open>
@@ -135,12 +136,19 @@
     <section class="step-panel" data-step="p2" hidden>
         <div class="tr-split">
             <div class="card">
-                <h2>3교시 ①: 플랑크 실험 (측정 · h 구하기) <small class="note">26분</small></h2>
-                <p>같은 플랑크 수업이 이어서 열림. LED 의 전류와 전압을 측정하고, 그래프의 기울기에서 h 를 구함.</p>
+                <h2>3교시 ①: 플랑크 실험 (측정 · h 구하기) <small class="note">15분</small></h2>
+                <p>같은 플랑크 수업이 이어서 열림. <b>조마다 한 색</b>만 측정하고, <b>반 전체 값</b>을 모아 그래프의 기울기에서 h 를 구함.</p>
                 <button type="button" class="tr-btn tr-wide tr-enter" data-exp="planck" hidden>💡 플랑크 수업 다시 열기</button>
                 <details class="tr-look" data-phone-fold open>
                     <summary><h3>확인할 것 <small class="note">확인한 항목을 누르기</small></h3></summary>
                     <div class="tr-checks" data-list="planckData"></div>
+                </details>
+                <details class="tr-look" data-phone-fold open>
+                    <summary><h3>학생의 AI 사용: 금지할까, 관리할까?</h3></summary>
+                    <div class="tr-manage" data-lesson-answer="tr-manage"><b>관리</b>함. 학생이 AI 에게 무엇을 질문하고 어떻게 검증했는지가 <b>과정 평가</b>의 근거임.
+                        <p class="tr-score">📌 학생 AI 규칙: <b>수업 화면의 AI 만</b>(API 로 연결)&nbsp;· 항목마다 질문 2번&nbsp;· 과정을 묻는 질문만&nbsp;· 힌트만</p>
+                        <p class="tr-score">📝 평가 계획서: <b>AI 활용 4점</b> · 붙여넣기 1회마다 1점 감점<br>네 관점: <b>구체성</b> · <b>근거 제공</b> · <b>생각을 묻기</b> · <b>검증</b></p>
+                    </div>
                 </details>
             </div>
             <div class="card">
@@ -150,12 +158,12 @@
                     <summary><h3>확인할 것 <small class="note">확인한 항목을 누르기</small></h3></summary>
                     <div class="tr-checks" data-list="planckEval"></div>
                 </details>
-                <p class="note">교시 끝 4분 동안 두 실험을 정리함. 쉬는 시간 뒤 4교시에는 내 수업에 적용할 방법을 정리함.</p>
+                                <p class="note">교시 끝 15분 동안 학생 AI 규칙과 평가를 정리함. 4교시에는 Claude 에게 내 수업을 직접 부탁함.</p>
             </div>
         </div>
     </section>
 
-    <!-- ===================== 4교시 돌아보기 · 내 수업에 적용 (실험 없음): 강사가 답을 공개하면 칸이 하나씩 열림 — 넓은 가로 화면은 세 칸, 폰은 접어 둠 ===================== -->
+    <!-- ===================== 4교시 내 수업에 적용 (실험 없음, 학생 AI 칸은 2027-01-01 3교시로): 강사가 답을 공개하면 칸이 하나씩 열림 — 넓은 가로 화면은 세 칸, 폰은 접어 둠 ===================== -->
     <section class="step-panel" data-step="p3" hidden>
         <div class="tr-back">
             <details class="card tr-look tr-child" data-phone-fold open>
@@ -172,15 +180,7 @@
             </details>
             <div class="tr-back-col">
                 <details class="card tr-look" data-phone-fold open>
-                    <summary><h2>② 학생의 AI 사용: 금지할까, 관리할까?</h2></summary>
-                    <div class="tr-manage" data-lesson-answer="tr-manage"><b>관리</b>함. 학생이 AI 에게 무엇을 질문하고 어떻게 검증했는지가 <b>과정 평가</b>의 근거임.
-                        <p class="tr-score">📌 학생 AI 규칙: <b>수업 화면의 AI 만</b>(API 로 연결)&nbsp;· 항목마다 질문 2번&nbsp;· 과정을 묻는 질문만&nbsp;· 힌트만</p>
-                        <ul class="tr-points"><li><b>구체성</b> 무엇을 모르는지 밝힘</li><li><b>근거 제공</b> 내 초안 · 데이터를 함께 제시함</li><li><b>생각을 묻기</b> 답 대신 확인 방법 · 반례를 질문함</li><li><b>검증</b> 받은 답을 검증 메모로 확인함</li></ul>
-                        <p class="tr-score">📝 평가 계획서: <b>AI 활용 4점</b> · 붙여넣기 1회마다 1점 감점</p>
-                    </div>
-                </details>
-                <details class="card tr-look" data-phone-fold open>
-                    <summary><h2>④ 모호한 표현을 숫자로</h2></summary>
+                    <summary><h2>② 모호한 표현을 숫자로</h2></summary>
                     <table class="tr-table">
                         <thead><tr><th>모호한 표현</th><th>확인할 수 있는 기준</th></tr></thead>
                         <tbody>
@@ -210,7 +210,7 @@
                 </div>
                 <!-- 2026-12-29 '이어서 할 것' 은 ④ 칸에서 마지막 칸(③) 끝으로: 가운데 열에 학생 AI 규칙 한 줄이 들어가 1366×768 한 화면을 넘었음(815px). 오른쪽 열에는 자리가 남음 -->
                 <h3>이어서 할 것</h3>
-                <p class="note"><b>✓ 마무리</b>에서 내 실험 수업의 부탁 글을 직접 작성함(8분). 가져갈&nbsp;자료: 내 수업 고쳐 보기&nbsp;· 규칙 카드 분류&nbsp;· 실험 하네스 설계서</p>
+                <p class="note"><b>✓ 마무리</b>에서 내 실험 수업의 부탁 글을 작성하고(8분), Claude 에 보내서 한 번 고쳐 봄(14분). 가져갈&nbsp;자료: 내 수업 고쳐 보기&nbsp;· 규칙 카드 분류&nbsp;· 실험 하네스 설계서</p>
             </details>
         </div>
     </section>
@@ -306,6 +306,12 @@
                     <small class="note tr-count" id="tr-own-chip-n" role="status" hidden></small>
                 </div>
                 <div class="card">
+                    <!-- 2026-12-29 연수 가상 검증: 다 쓰고 나서야 학생 수준 · 기자재 · 안전을 빠뜨린 것을 알았음 → 한 칸(비워도 됨) -->
+                    <div class="tr-task">
+                        <label for="tr-cond">수업 조건 <small class="note">학생 · 기자재 · 안전</small></label>
+                        <textarea id="tr-cond" class="tr-own" rows="1" placeholder="예: 고1, 조마다 태블릿 1대, 염산은 보안경 쓰고 사용" maxlength="200" aria-describedby="tr-cond-n"></textarea>
+                        <small class="note tr-count" id="tr-cond-n" role="status" hidden></small>
+                    </div>
                     <div class="tr-zones" id="tr-zones">
                         <!-- 2026-12-29: 작은 글 '적게 · 숫자로 · 반드시' 만으로는 뜻이 헷갈림('적게' 를 '적어라' 로 읽음) → 세 원칙의 말 + 무엇을 하면 되는지 -->
                         <div class="tr-zone rule" data-zone="rule"><h3>🔒 꼭 지킬 것 <small>적게&nbsp;· 3개까지</small></h3><div class="tr-drop"></div></div>
@@ -314,7 +320,8 @@
                     </div>
                     <div class="tr-row">
                         <button type="button" class="tr-btn" id="tr-make">📝 부탁 글 보기</button>
-                        <button type="button" class="tr-btn secondary" id="tr-seed-reset">↺ 처음으로</button>
+                        <button type="button" class="tr-btn secondary" id="tr-fix">✏️ 보내고 고치기</button>
+                        <button type="button" class="tr-btn secondary" id="tr-seed-reset" aria-label="처음으로">↺</button>
                     </div>
                     <div id="tr-seed-tips" class="tr-tips" role="status"></div>
                     <div class="tr-done-row"><button type="button" class="tr-btn ok tr-done">✅ 활동 완료</button><span class="note tr-done-msg" role="status"></span></div>

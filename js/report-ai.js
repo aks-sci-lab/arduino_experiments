@@ -50,7 +50,7 @@
         analysis: { name: '데이터 분석', hint: '표·그래프에서 무엇을 읽었는지, 숫자를 들어 쓰기.', placeholder: '예: 그래프에서 내가 읽은 경향이 맞는지 해석 질문을 해 줘.',
             guide: '데이터 분석: 계산은 하지 않는다. 페이지가 코드로 계산한 결과(있으면)를 그대로 인용만 하고, 그래프 모양·기울기·절편·오차가 무엇을 뜻하는지 학생이 해석하도록 질문한다.' },
         conclusion: { name: '결론 및 검토', hint: '목적에 대한 답, 오차의 원인과 근거(데이터), 개선 방법.', placeholder: '예: 내가 쓴 오차 원인이 측정 데이터와 맞는지 검토해 줘. 내 생각은 ~이야.',
-            guide: '결론 및 검토: 학생이 쓴 오차 원인이 데이터와 맞는지 검토한다. "공기저항", "측정 실수"처럼 일반론이면 표·그래프의 어느 값이 근거인지 물어 데이터 근거를 요구한다. 결론 문장을 대신 써 주지 않는다.' }
+            guide: '결론 및 검토: 학생이 쓴 오차 원인이 데이터와 맞는지 검토한다. "측정 실수", "기기 오차"처럼 일반론이면 표·그래프의 어느 값이 근거인지 물어 데이터 근거를 요구한다. 결론 문장을 대신 써 주지 않는다.' }
     };
     // 가설연역 6단계 항목 (docs/inquiry-types-design.md). 7단계와 같이 써도 sections 칸은 12개까지(규칙 okReport)
     Object.assign(SECTIONS, {
@@ -834,16 +834,24 @@
             all.forEach(function (s) {
                 var el = $m('#rai-l-' + s.key), list = run.asks.filter(function (q) { return q.section === s.key; });
                 var open = {}; el.querySelectorAll('textarea[data-vid]').forEach(function (t) { if (document.activeElement === t || t.dataset.dirty) open[t.dataset.vid] = t.value; });
-                el.innerHTML = list.length ? list.slice().reverse().map(function (q) {
-                    var vv = open[q.id] != null ? open[q.id] : q.verify;
+                var html = list.length ? list.slice().reverse().map(function (q) {
+                    var vv = q.verify;
                     return '<div class="rai-item" data-id="' + esc(q.id) + '"><p class="rai-q">🙋 ' + esc(q.prompt) + (q.think ? '<br><span class="rai-note">내 생각: ' + esc(q.think) + '</span>' : '') + ' <span class="rai-note">(' + esc(new Date(q.createdAt).toLocaleTimeString('ko-KR')) + ' · 함께 보냄: ' +
                         esc((q.attach || []).map(function (x) { return x === 'draft' ? '내 초안' : '계산 결과'; }).join('·') || '없음') + ')</span></p>' + statusLine(q) +
                         (q.answer ? '<div class="rai-a">🤖 ' + esc(q.answer).replace(/\n/g, '<br>') + '</div>' : '') + (q.answer && q.status !== 'reject' ?
-                            '<label class="rai-label" for="rai-v-' + esc(q.id) + '">✍️ 검증·수정 메모 <span class="rai-note">(선택: AI 답을 어떻게 확인하고 고쳤나?)</span></label>' +
+                            '<label class="rai-label" for="rai-v-' + esc(q.id) + '">✍️ 검증·수정 메모 <span class="rai-note">(AI 답을 어떻게 확인하고 고쳤나? 채점 때 함께 봄)</span></label>' +
                             '<textarea id="rai-v-' + esc(q.id) + '" rows="2" data-vid="' + esc(q.id) + '"' + (st.submitted ? ' readonly' : '') + '>' + esc(vv) + '</textarea>' +
                             '<div class="rai-row"><button type="button" class="rai-btn secondary" data-verify="' + esc(q.id) + '"' + (st.submitted ? ' disabled' : '') + '>메모 저장</button><span class="rai-note" data-vmsg="' + esc(q.id) + '"></span></div>' : '') + '</div>';
                 }).join('') : '';
-                el.querySelectorAll('textarea[data-vid]').forEach(function (t) { if (open[t.dataset.vid] != null) t.dataset.dirty = '1'; t.addEventListener('input', function () { t.dataset.dirty = '1'; }); });
+                // 몇 초마다 다시 읽어 와도 바뀐 것이 없으면 그대로 둠 — 새로 그리면 쓰던 메모 칸의 커서와 '✅ 저장함'이 사라짐 (2027-01-02)
+                if (el._html === html) return;
+                el._html = html;
+                var act = document.activeElement, on = act && el.contains(act) && act.dataset.vid ? { id: act.dataset.vid, a: act.selectionStart, b: act.selectionEnd } : null, msgs = {};
+                el.querySelectorAll('[data-vmsg]').forEach(function (m) { msgs[m.dataset.vmsg] = m.innerHTML; });
+                el.innerHTML = html;
+                el.querySelectorAll('[data-vmsg]').forEach(function (m) { if (msgs[m.dataset.vmsg]) m.innerHTML = msgs[m.dataset.vmsg]; });
+                el.querySelectorAll('textarea[data-vid]').forEach(function (t) { if (open[t.dataset.vid] != null) t.value = open[t.dataset.vid]; if (on && on.id === t.dataset.vid) { t.focus({ preventScroll: true }); t.setSelectionRange(on.a, on.b); }
+                    if (open[t.dataset.vid] != null) t.dataset.dirty = '1'; t.addEventListener('input', function () { t.dataset.dirty = '1'; }); });
             });
         }
         // '✅ 보냄' 글은 답(되물음 · 오류 · 한도 포함)이 오면 지움 — 답이 와 있는데 '답이 곧 나옴'이 남지 않게

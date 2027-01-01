@@ -56,6 +56,8 @@
         .cc-three .goal { border-color: var(--c-primary); }
         .cc-three .check { border-color: var(--c-success); }
         .cc-three small { color: var(--c-muted); }
+        .cc-give { margin: var(--sp-2) 0; padding-left: 1.4rem; display: grid; gap: var(--sp-1); }
+        .cc-give li { word-break: keep-all; }
         /* 더 읽을 곳 */
         .cc-links { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin-top: var(--sp-2); }
         .cc-links a { justify-content: flex-start; }
@@ -84,14 +86,14 @@
 <div class="wrap">
     <a class="back" href="training.html">← 교사 연수</a>
     <h1>🚀 Claude Code 시작 안내</h1>
-    <p class="cc-lead">연수에서 본 것처럼 <b>쉬운 말로 부탁해</b> 수업 도구를 만드는 순서임. 준비물을 확인하고, 세 가지 방법 중 하나로 시작해서, 첫 부탁 글을 보내면 됨.</p>
+    <p class="cc-lead">연수에서 본 것처럼 <b>쉬운 말로 부탁해</b> 수업 도구를 만드는 순서임. 준비물을 확인하고, 세 가지 방법 중 하나로 시작해서, 첫 부탁 글을 보내면 됨. <b>화면 하나만 만들어 볼 때는 무료 채팅(<a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>)에 부탁 글을 붙여넣어도 됨</b> — 아래 준비물은 Claude Code 를 쓸 때 필요함.</p>
 
     <div class="cc-grid">
         <!-- ① 준비물 -->
         <details class="card cc-wide" data-phone-fold open>
             <summary><h2>① 준비물</h2></summary>
             <ul class="cc-list row">
-                <li><span>💳</span><div><b>Claude 유료 요금제</b><small>Pro · Max · Ultra · Team · Enterprise 중 하나. 가격은 요금 안내에서 확인하기</small></div></li>
+                <li><span>💳</span><div><b>Claude 유료 요금제</b><small>Pro(월 20달러) · Max · Ultra · Team · Enterprise 중 하나. 세금 별도</small></div></li>
                 <li><span>💻</span><div><b>컴퓨터</b><small>윈도우 · 맥은 데스크톱 앱, 설치가 어려우면 브라우저(웹)</small></div></li>
                 <li><span>📁</span><div><b>작업 폴더 하나</b><small>빈 폴더면 됨. 학생 자료가 들어 있는 폴더는 선택하지 않기</small></div></li>
                 <li><span>🐙</span><div><b>GitHub 계정</b><small>웹에서 사용하거나, 만든 것을 사이트에 올릴 때만 필요함(무료)</small></div></li>
@@ -203,6 +205,24 @@
             </ul>
         </details>
 
+        <!-- ⑤ 학생에게 나눠 주기 (2027-01-01: 연수 가상 검증의 참여 교사 다섯 명 모두 '만든 화면을 학생에게 어떻게 주나' 를 물음).
+             적은 사실은 support.claude.com 'Share artifacts' · code.claude.com/docs 'artifacts' · claude.com/pricing 에서 2027-01-01 확인 -->
+        <details class="card cc-wide" data-phone-fold open id="cc-give">
+            <summary><h2>⑤ 학생에게 나눠 주기 <small>링크 하나로</small></h2></summary>
+            <ol class="cc-give">
+                <li><b>부탁하기</b>: “이 화면을 아티팩트(링크로 여는 웹 페이지)로 만들어 줘”</li>
+                <li><b>공유 범위 고르기</b>: 열린 페이지의 <b>Share</b>(공유)에서 <b>Anyone with the link</b>(링크가 있는 누구나) 고르기</li>
+                <li><b>확인하기</b>: 로그인하지 않은 폰에서 링크를 열어 예시 값을 넣어 보기</li>
+                <li><b>나눠 주기</b>: 링크를 학급 게시판에 올리거나 QR 로 보여 주기</li>
+            </ol>
+            <ul class="cc-list">
+                <li><span>👤</span><div><b>학생은 Claude 에 가입하지 않아도 열 수 있음</b><small>학교 · 회사용 요금제(Team · Enterprise)는 관리자가 허용해야 함</small></div></li>
+                <li><span>🔓</span><div><b>링크를 아는 사람은 누구나 볼 수 있음</b><small>학생 이름 · 점수를 화면에 넣지 않기. 수업이 끝나면 공유 끄기</small></div></li>
+                <li><span>💬</span><div><b>채팅(claude.ai)은 무료 요금제로도 화면 하나를 만들어 볼 수 있음</b><small>부탁 글을 그대로 붙여넣기. 사용량 한도가 있고, Claude Code 는 유료 요금제에서 사용함</small></div></li>
+            </ul>
+            <a class="cc-btn" href="https://support.claude.com/en/articles/9547008-share-artifacts" target="_blank" rel="noopener">공식 안내: 공유하기(영어)</a>
+        </details>
+
         <!-- 더 읽을 곳 -->
         <section class="card cc-wide">
             <h2 style="margin:0;font-size:var(--fs-h2)">더 읽을 곳</h2>
@@ -212,7 +232,7 @@
                 <a class="cc-btn" href="https://academy.claude.com/courses/claude-code-101" target="_blank" rel="noopener">🎓 무료 강의 Claude Code 101</a>
                 <a class="cc-btn" href="../index.html">🏠 센서 기반 실험실</a>
             </div>
-            <p class="note cc-foot">확인한 날: 2026-12-28 (Claude Code 공식 문서). 요금제 이름 · 화면 이름 · 설치 명령은 바뀔 수 있으므로 공식 안내를 먼저 확인하기. 사용량 한도는 요금제마다 다름.</p>
+            <p class="note cc-foot">확인한 날: 2026-12-28 (Claude Code 공식 문서), 요금 · 나눠 주기는 2027-01-01. 요금제 이름 · 화면 이름 · 설치 명령은 바뀔 수 있으므로 공식 안내를 먼저 확인하기. 사용량 한도는 요금제마다 다름.</p>
         </section>
     </div>
 </div>
